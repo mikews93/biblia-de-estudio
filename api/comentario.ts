@@ -24,6 +24,9 @@
 // «Del diccionario bíblico» en el buscador (src/lib/diccionario.ts): una palabra se explica en español desde Easton,
 // Smith y Nave (api/_diccionario.ts), con IA la primera vez, y queda guardada para todos.
 // POST { diccionario: 'getsemani' }  -> { explicacion: Explicacion } o { explicacion: null } si no hay fuentes.
+// Clásicos de apologética (src/lib/apologetica.ts, área «apologetica» de api/_teologia.ts):
+// GET  ?apologetica=morison&seccion=12 (número de la parte dentro de la obra)  -> { texto, estado } o { texto: null };  POST { apologetica: { obra, seccion } }
+//      traduce esa parte una vez para todos, como una ficha.
 //
 // Sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards; pipeline/build_sermones.py, _sermones.ts):
 // GET  ?sermon=spurgeon-547  -> { partes: n, originales: [texto en inglés por parte], cabecera, traducidas: [...] }
@@ -48,6 +51,7 @@ import {
   sermonTexto,
 } from './_sermones';
 import { entrada, etiqueta, tema } from './_diccionario';
+import { leerSeccion } from './_teologia';
 import { conClaude } from './_quilate';
 import { waitUntil } from './_seguir';
 import { ACTIVAS, Fuente } from '../src/lib/comentarioFuentes';
@@ -67,6 +71,8 @@ const MAX_NOTE = 500;
 const FICHAS_PER_DAY = Number(process.env.FICHAS_DIA ?? 300);
 const FICHA_ID = /^[gh]\d{4}[a-z]?$/;
 const OBJETO_ID = /^(flora|fauna|realia)-\d+(\.\d+){0,4}$/;
+// Clásicos de apologética (src/lib/apologetica.ts): obra y número de sección del índice de /teologia.
+const APOLOGETICA_ID = /^[a-z][a-z-]{1,30}$/;
 
 const SCHEMA = `
 create table if not exists comentarios_es (
@@ -183,6 +189,18 @@ Reglas:
 - Usa un español claro y actual, neutro para Latinoamérica y España, y los nombres de la Reina-Valera 1909.
 - Las marcas de referencia como ⟦jhn.19.29⟧ van exactamente iguales. Los títulos «## …» se traducen y quedan como títulos; las *cursivas* y **negritas** en su sitio.
 - Mantén los párrafos separados por una línea en blanco. Responde solo con la traducción.`;
+
+const TRANSLATE_APOLOGETICA = `Traduces al español clásicos de dominio público que defienden la fe cristiana (Paley, Greenleaf, Morison, Machen, The Fundamentals) para una app bíblica gratuita. Se leen por partes: te llega una parte de un capítulo.
+
+Reglas:
+- Traduce con fidelidad todo el texto: no resumas, no omitas, no añadas explicaciones ni opiniones tuyas, no suavices ni cambies lo que el autor afirma ni sus argumentos.
+- Usa un español claro y actual, neutro para Latinoamérica y España. Moderniza el inglés antiguo, pero conserva la voz del autor: el razonamiento paso a paso de Paley, el tono de jurista de Greenleaf, el de periodista de Morison.
+- El texto viene de libros escaneados: si una palabra quedó mal leída o partida, tradúcela por la que el sentido pide, sin avisar. Deja fuera números de página, encabezados de página repetidos y llamadas de notas sueltas.
+- Un párrafo de la traducción por cada párrafo del original, separados por una línea en blanco. Si el original trae una lista numerada o títulos internos, consérvalos (los títulos con «## »).
+- Las citas bíblicas, con las palabras de la Reina-Valera 1909 cuando las conozcas con seguridad; si no, tradúcelas con naturalidad. Los libros de la Biblia con su nombre en español y la referencia como «Juan 20:27».
+- Usa los términos de la tradición cristiana histórica en español: gracia, cruz, expiación, resurrección, Espíritu Santo, el Señor, los apóstoles.
+- Los nombres de personas y lugares antiguos como en español (Pilato, Caifás, José de Arimatea, Tácito, Josefo); los de autores modernos, como están.
+- Responde solo con la traducción, sin comentarios antes ni después.`;
 
 const CONTEXTO = `Escribes una línea de contexto para la imagen de un versículo que alguien va a compartir en sus redes, en una app bíblica gratuita.
 
@@ -326,6 +344,7 @@ async function getHandler(request: Request) {
   if (q.ficha) return getFicha(q.ficha);
   if (q.sermon) return getSermon(request, q.sermon);
   if (q.objeto) return getObjeto(q.objeto);
+  if (q.apologetica) return getApologetica(q.apologetica, q.seccion);
   const { fuente, libro, capitulo, secciones } = await chapter(request, q);
   const verse = Number(q.versiculo ?? 0);
   const seccion =
@@ -660,6 +679,30 @@ async function translateFicha(request: Request, id: unknown) {
   );
 }
 
+// Las partes de los clásicos de apologética, en la misma tabla que las fichas («apo:<obra>:<sección>») y con su tope.
+function apologeticaClave(obra: unknown, seccion: unknown) {
+  const n = Number(seccion);
+  if (typeof obra !== 'string' || !APOLOGETICA_ID.test(obra) || !Number.isInteger(n) || n < 0) throw new Fail('Parte no válida');
+  return { obra, n, clave: `apo:${obra}:${n}` };
+}
+
+async function getApologetica(obra: string, seccion: unknown) {
+  const { clave } = apologeticaClave(obra, seccion);
+  const sql = await db();
+  const [row] = await sql<{ texto: string; estado: string }[]>`
+    select texto, estado from fichas_es where id = ${clave} and texto is not null`;
+  return Response.json(row ?? { texto: null }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function translateApologetica(request: Request, body: unknown) {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  const { obra, n, clave } = apologeticaClave(b.obra, b.seccion);
+  const s = await leerSeccion(request, obra, n);
+  if (!s) throw new Fail('Parte no encontrada', 404);
+  const cabeza = `Obra: ${s.obra.autor}, ${s.obra.titulo} (${s.obra.año}). Capítulo: ${s.titulo}.`;
+  return translateGuardado(clave, TRANSLATE_APOLOGETICA, `${cabeza}\n\nTraduce:\n\n${s.parrafos.join('\n\n')}`, 'apologetica');
+}
+
 /** Traduce un texto una vez para todos (tabla fichas_es) y lo envía por partes como NDJSON. */
 async function translateGuardado(clave: string, system: string, content: string, etiqueta: string) {
   const ficha = { id: clave };
@@ -900,6 +943,7 @@ export async function POST(request: Request) {
     if (body.ficha !== undefined) return await translateFicha(request, body.ficha);
     if (body.titulos !== undefined) return await titulosSermones(request, body.titulos);
     if (body.objeto !== undefined) return await translateObjeto(request, body.objeto);
+    if (body.apologetica !== undefined) return await translateApologetica(request, body.apologetica);
     if (body.diccionario !== undefined) return await diccionario(request, body.diccionario);
     if (body.contexto && typeof body.contexto === 'object') return await contexto(request, body.contexto as Record<string, unknown>);
     return await translate(request, body);

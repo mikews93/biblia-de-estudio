@@ -11,8 +11,8 @@ const DIR = process.env.TEOLOGIA_DIR ?? path.join(process.cwd(), 'dist', 'teolog
 // Secciones por archivo de texto (SHARD en pipeline/build_teologia.py)
 const SHARD = 40;
 
-export type Area = 'sistematicas' | 'canon' | 'credos' | 'herejias' | 'concilios' | 'padres' | 'historia';
-export const AREAS: Area[] = ['sistematicas', 'canon', 'credos', 'herejias', 'concilios', 'padres', 'historia'];
+export type Area = 'sistematicas' | 'canon' | 'credos' | 'herejias' | 'concilios' | 'padres' | 'filosofia' | 'apologetica' | 'historia';
+export const AREAS: Area[] = ['sistematicas', 'canon', 'credos', 'herejias', 'concilios', 'padres', 'filosofia', 'apologetica', 'historia'];
 export type Obra = {
   id: string;
   autor: string;
@@ -124,6 +124,24 @@ export async function buscarTeologia(request: Request, busqueda: string, area: A
     }),
   );
   return hallazgos.filter((h): h is Hallazgo => !!h);
+}
+
+/**
+ * Una sección entera de una obra, por su número dentro de la obra (0, 1, 2…), para leerla traducida (los clásicos de
+ * apologética en /apologetica/<obra>). Así la llave de lo traducido no cambia si se añaden otras obras. Devuelve null si
+ * no existe.
+ */
+export async function leerSeccion(request: Request, obraId: string, k: number): Promise<Hallazgo | null> {
+  const ix = await getIndice(request);
+  if (!ix) return null;
+  const o = ix.obras.findIndex((x) => x.id === obraId);
+  const primera = ix.secciones.findIndex((s) => s[0] === o);
+  const i = primera + k;
+  const s = o >= 0 && primera >= 0 ? ix.secciones[i] : undefined;
+  if (!s || s[0] !== o) return null;
+  const texto = await json<Record<string, string[]>>(request, `textos/${Math.floor(i / SHARD)}.json.gz`);
+  const parrafos = texto?.[String(i)] ?? [];
+  return parrafos.length ? { obra: ix.obras[o], titulo: s[1], url: s[2], parrafos } : null;
 }
 
 /** Los párrafos con más palabras buscadas, sin pasar de «max» palabras, en el orden de la obra. */

@@ -33,8 +33,11 @@ jobs:
             echo "$code $(stat -c %s "fuentes/$name" 2>/dev/null) $name $url"
             [ "$code" = 200 ] || rm -f "fuentes/$name"
           done
+          # Si ya estaban todas, no hay nada que publicar.
+          if [ -z "$(ls -A fuentes)" ]; then echo "Todas las fuentes ya están en $TAG."; exit 0; fi
           cd fuentes && sha256sum * | tee ../sha256-$(date +%Y%m%d%H%M).txt
       - name: Publicar los archivos
+        if: hashFiles('fuentes/*') != ''
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Fuentes de sermones (dominio público)" \
             --notes "Copias de sermones de dominio público para pipeline/build_sermones.py." --prerelease
