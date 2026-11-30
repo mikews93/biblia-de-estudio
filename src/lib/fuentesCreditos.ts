@@ -116,6 +116,11 @@ export const GRUPOS: GrupoCreditos[] = [
       { obra: 'Vida y tiempos de Jesús el Mesías, El templo y La vida social judía', autor: 'Alfred Edersheim', año: '1874-1883', licencia: DP, uso: 'La IA los consulta para el trasfondo histórico y las costumbres judías.', url: 'https://ccel.org/ccel/edersheim' },
       { obra: 'Antigüedades y Guerras de los judíos', autor: 'Flavio Josefo (trad. William Whiston, 1737)', licencia: DP, uso: 'La IA lo consulta para la historia del siglo I. No es Escritura.', url: 'https://ccel.org/ccel/josephus/complete' },
       { obra: 'Historia del canon del Nuevo Testamento', autor: 'B. F. Westcott', licencia: DP, uso: 'Consulta de la IA sobre el canon.' },
+      { obra: '¿Quién movió la piedra?', autor: 'Frank Morison', año: '1930', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe y la IA lo consulta sobre la resurrección. Dominio público en EE. UU. desde 2026 y en el resto del mundo desde 2021.', url: 'https://archive.org/details/whomovedstone00mori' },
+      { obra: 'El testimonio de los evangelistas', autor: 'Simon Greenleaf', año: '1846', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://www.gutenberg.org/ebooks/34989' },
+      { obra: 'Teología natural y Evidencias del cristianismo', autor: 'William Paley', año: '1802 y 1794', licencia: DP, uso: 'Se leen traducidos con IA en Defender la fe; fuentes de la IA.', url: 'https://www.gutenberg.org/ebooks/14780' },
+      { obra: 'Cristianismo y liberalismo', autor: 'J. Gresham Machen', año: '1923', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://ccel.org/m/machen/liberalism/home.html' },
+      { obra: 'The Fundamentals', autor: 'R. A. Torrey, A. C. Dixon y otros (eds.)', año: '1910-1915', licencia: DP, uso: 'Los ensayos de defensa de la fe se leen traducidos con IA en Defender la fe; fuente de la IA.', url: 'https://archive.org/details/fundamentalstest01chic' },
     ],
   },
   {
