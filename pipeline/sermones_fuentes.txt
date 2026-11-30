@@ -91,3 +91,7 @@ latimer-sermons.xml https://ccel.org/ccel/l/latimer/sermons.xml
 owen-sermons.xml https://ccel.org/ccel/o/owen/sermons.xml
 watson-beatitudes.xml https://ccel.org/ccel/w/watson/beatitudes.xml
 knox-works1.xml https://ccel.org/ccel/k/knox/works1.xml
+ryle-holiness.xml https://ccel.org/ccel/r/ryle/holiness.xml
+ryle-upper_room.xml https://ccel.org/ccel/r/ryle/upper_room.xml
+moody-greatjoy.txt https://archive.org/download/greatjoycomprisi00mood/greatjoycomprisi00mood_djvu.txt
+moody-gospelawakening.txt https://archive.org/download/thegospelawaken00mood/thegospelawaken00mood_djvu.txt
