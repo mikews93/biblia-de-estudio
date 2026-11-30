@@ -66,3 +66,24 @@ wesley.xml https://ccel.org/ccel/w/wesley/sermons.xml
 whitefield.xml https://ccel.org/ccel/w/whitefield/sermons.xml
 edwards.xml https://ccel.org/ccel/e/edwards/sermons.xml
 mcheyne-1863.txt https://archive.org/download/sermonsofrevrobe00mche/sermonsofrevrobe00mche_djvu.txt
+# Páginas de autor de CCEL: solo para ver qué obras tienen (no las lee build_sermones.py)
+autor-maclaren.html https://ccel.org/ccel/maclaren
+autor-ryle.html https://ccel.org/ccel/ryle
+autor-moody.html https://ccel.org/ccel/moody
+autor-mcheyne.html https://ccel.org/ccel/mcheyne
+autor-luther.html https://ccel.org/ccel/luther
+autor-calvin.html https://ccel.org/ccel/calvin
+autor-bonar.html https://ccel.org/ccel/bonar
+autor-winslow.html https://ccel.org/ccel/winslow
+autor-davies.html https://ccel.org/ccel/davies
+autor-knox.html https://ccel.org/ccel/knox
+autor-latimer.html https://ccel.org/ccel/latimer
+autor-watson.html https://ccel.org/ccel/watson
+autor-bunyan.html https://ccel.org/ccel/bunyan
+autor-baxter.html https://ccel.org/ccel/baxter
+autor-owen.html https://ccel.org/ccel/owen
+autor-sibbes.html https://ccel.org/ccel/sibbes
+autor-flavel.html https://ccel.org/ccel/flavel
+autor-henry.html https://ccel.org/ccel/henry
+autor-finney.html https://ccel.org/ccel/finney
+autor-chalmers.html https://ccel.org/ccel/chalmers
