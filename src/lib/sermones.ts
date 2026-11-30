@@ -56,6 +56,23 @@ export function getIndice(): Promise<SermonInfo[]> {
   return indiceCache;
 }
 
+let diaCache: Promise<SermonInfo[]> | null = null;
+
+/** El sermón de hoy para «Una palabra de…» en Hoy: uno por día del año (sermones/dia.json, unos 70 KB). */
+export async function sermonDelDia(hoy = new Date()): Promise<SermonInfo | null> {
+  diaCache ??= fetch(`${API}/sermones/dia.json`)
+    .then((res) => (res.ok ? (res.json() as Promise<SermonInfo[]>) : []))
+    .catch(() => {
+      diaCache = null;
+      return [];
+    });
+  const lista = await diaCache;
+  if (!lista.length) return null;
+  const inicio = new Date(hoy.getFullYear(), 0, 1);
+  const dia = Math.floor((hoy.getTime() - inicio.getTime()) / 86_400_000);
+  return lista[dia % lista.length];
+}
+
 /** ¿El sermón predica sobre este capítulo (o este versículo)? */
 export function predicaSobre(s: SermonInfo, libro: string, cap: number, versiculo?: number) {
   if (s.libro !== libro || cap < s.cap || cap > s.cap2) return false;

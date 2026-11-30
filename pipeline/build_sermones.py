@@ -369,6 +369,16 @@ def main():
                 json.dump({"cabecera": s["cabecera"], "bloques": s["bloques"]}, f, ensure_ascii=False, separators=(",", ":"))
     indice.sort(key=lambda s: (ORDEN[s["libro"]], s["cap"], s["v"], s["autor"], s["n"]))
     (out / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, separators=(",", ":")))
+    # «Una palabra de…» en Hoy: un sermón por día del año, rotando los predicadores, de lectura de 7 a 30 minutos.
+    # Archivo aparte y pequeño para que Hoy no cargue el índice entero.
+    autores = sorted({s["autor"] for s in indice}, key=lambda a: -sum(1 for s in indice if s["autor"] == a))
+    pozos = {a: sorted((s for s in indice if s["autor"] == a and 1200 <= s["palabras"] <= 6000), key=lambda s: s["id"]) for a in autores}
+    dia = []
+    for d in range(366):
+        a = autores[d % len(autores)]
+        if pozos[a]:
+            dia.append(pozos[a][(d * 7919) % len(pozos[a])])
+    (out / "dia.json").write_text(json.dumps(dia, ensure_ascii=False, separators=(",", ":")))
     por_autor = {}
     for s in indice:
         por_autor[s["autor"]] = por_autor.get(s["autor"], 0) + 1

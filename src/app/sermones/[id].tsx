@@ -17,9 +17,10 @@ import {
 } from 'react-native';
 
 import Appear from '@/components/Appear';
-import { CheckIcon, ChevronRightIcon, ScrollIcon, ShareIcon, StarIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, ListenIcon, PauseIcon, ScrollIcon, ShareIcon, StarIcon } from '@/components/icons';
 import NoEncontrada from '@/components/NoEncontrada';
 import { type Book, type Verse, getBooks, getChapter } from '@/lib/data';
+import { useNarrador } from '@/lib/narrador';
 import { usePantallaEncendida } from '@/lib/pantalla';
 import { verseHref } from '@/lib/routes';
 import {
@@ -64,6 +65,12 @@ export default function SermonScreen() {
   const cerca = useRef(false);
   const marcas = useMarcas();
   const marca = id ? marcas[id] : undefined;
+  // «Escuchar»: la voz del teléfono (gratis) lee las partes ya traducidas, párrafo por párrafo, con la voz de Tomás.
+  const leibles = useMemo(
+    () => parts.flatMap((p) => p.texto.split(/\n{2,}/).map((t) => t.replace(/^(## |> )/, '').trim()).filter(Boolean)),
+    [parts],
+  );
+  const voz = useNarrador(leibles, { hablante: 'tomas', ritmo: 1 });
 
   useEffect(() => {
     let alive = true;
@@ -230,6 +237,15 @@ export default function SermonScreen() {
               label={marca?.leido ? 'Leído' : 'Marcar leído'}
               colors={colors}
             />
+            {!original && parts.length > 0 && (
+              <Accion
+                activa={voz.sonando}
+                onPress={() => (voz.sonando ? voz.parar() : voz.leer())}
+                icon={voz.sonando ? <PauseIcon color={colors.warm} size={17} /> : <ListenIcon color={colors.text} size={17} />}
+                label={voz.sonando ? 'Detener' : 'Escuchar'}
+                colors={colors}
+              />
+            )}
             <Accion onPress={compartir} icon={<ShareIcon color={colors.text} size={17} />} label="Compartir" colors={colors} />
             <View style={{ flex: 1 }} />
             <View style={[styles.idioma, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
