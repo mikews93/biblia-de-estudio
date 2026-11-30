@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconText } from '@/components/comunidad/ui';
+import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { CheckIcon } from '@/components/icons';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks, getPlaces } from '@/lib/data';
@@ -167,6 +168,8 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
       >
         <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 15 }}>Crear tarjetas para recordar este capítulo ›</Text>
       </Pressable>
+
+      <SermonesCapitulo book={book} chapter={chapter} colors={colors} />
 
       {next && (
         <Pressable onPress={onNext} style={[styles.next, { backgroundColor: colors.accentSoft }]}>
