@@ -121,6 +121,10 @@ export const GRUPOS: GrupoCreditos[] = [
       { obra: 'Teología natural y Evidencias del cristianismo', autor: 'William Paley', año: '1802 y 1794', licencia: DP, uso: 'Se leen traducidos con IA en Defender la fe; fuentes de la IA.', url: 'https://www.gutenberg.org/ebooks/14780' },
       { obra: 'Cristianismo y liberalismo', autor: 'J. Gresham Machen', año: '1923', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://ccel.org/m/machen/liberalism/home.html' },
       { obra: 'The Fundamentals', autor: 'R. A. Torrey, A. C. Dixon y otros (eds.)', año: '1910-1915', licencia: DP, uso: 'Los ensayos de defensa de la fe se leen traducidos con IA en Defender la fe; fuente de la IA.', url: 'https://archive.org/details/fundamentalstest01chic' },
+      { obra: 'Dificultades de la Biblia', autor: 'R. A. Torrey', año: '1907', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA para las objeciones concretas.', url: 'https://archive.org/details/difficultiesalle0000torr' },
+      { obra: 'Muchas pruebas indubitables', autor: 'Arthur T. Pierson', año: '1886', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://archive.org/details/manyinfalliblepr00pieruoft' },
+      { obra: 'La analogía de la religión', autor: 'Joseph Butler', año: '1736', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://ccel.org/ccel/butler/analogy' },
+      { obra: 'La visión cristiana de Dios y del mundo', autor: 'James Orr', año: '1893', licencia: DP, uso: 'Se lee traducido con IA en Defender la fe; fuente de la IA.', url: 'https://ccel.org/ccel/orr/view' },
     ],
   },
   {

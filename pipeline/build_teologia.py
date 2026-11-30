@@ -370,6 +370,29 @@ OBRAS = [
                     ("fundamentals10.txt", "fundamentalstest10chic", [r"INTERNAL EVIDENCE OF THE FOURTH", r"APOLOGETIC VALUE"]),
                     ("fundamentals11.txt", "fundamentalstest11chic", [r"FULFILLED PROPHECY"]),
                 ]]},
+    {"id": "torrey", "autor": "R. A. Torrey", "titulo": "Difficulties and Alleged Errors and Contradictions in the Bible",
+     "corto": "Torrey, Dificultades de la Biblia", "año": 1907, "tradicion": "evangélica (Instituto Bíblico Moody)",
+     "area": "apologetica", "url": "https://archive.org/details/difficultiesalle0000torr",
+     "partes": [{"ocr_caps": "torrey-b.txt", "archive": "difficultiesalle0000torr", "fin": r"^INDEX OF BIBLE TEXTS",
+                 # Los encabezados de página («48 DIFFICULTIES IN THE BIBLE», «DAVID’S SIN 69»)
+                 "quitar": [r"^[\d\W]*[A-Z][A-Z’'“”\" ,.?\-]{5,}[\d\W]*$"],
+                 "lineas": [[351, "Introduction"], [378, "A General Statement of the Case"], [699, "Classes of Difficulties"], [1096, "How Shall We Deal with the Difficulties of the Bible?"], [1206, "Is the First Chapter of Genesis Historical and Scientific?"], [1390, "The Antiquity of Man According to the Bible and According to Science"], [1515, "Where Did Cain Get His Wife?"], [1611, "Jehovah's Command to Abraham to Offer Up Isaac"], [1712, "God Hardening Pharaoh's Heart"], [1853, "The Slaughter of the Canaanites by God's Command"], [2101, "Joshua Commanding the Sun to Stand Still"], [2246, "Deborah's Praise of Jael"], [2309, "The Sacrifice of Jephthah's Daughter"], [2357, "Impure Bible Stories"], [2570, "David's Sin"], [2740, "The Imprecatory Psalms"], [2848, "Does God Send Lying Spirits to Men?"], [2973, "Jonah and the Whale"], [3114, "Some Important Contradictions in the Bible"], [3659, "Mistakes in the Bible"], [3989, "The Two Genealogies of Jesus"], [4110, "Three Days and Three Nights in the Heart of the Earth"], [4366, "The Unrighteous Steward"], [4543, "Were Jesus and Paul Mistaken about His Return?"], [4822, "Did Jesus Preach to the Spirits in Prison?"]]}]},
+    {"id": "pierson", "autor": "Arthur T. Pierson", "titulo": "Many Infallible Proofs: The Evidences of Christianity",
+     "corto": "Pierson, Muchas pruebas indubitables", "año": 1886, "tradicion": "presbiteriana (evangélica)",
+     "area": "apologetica", "url": "https://archive.org/details/manyinfalliblepr00pieruoft",
+     "partes": [{"ocr_caps": "pierson-a.txt", "archive": "manyinfalliblepr00pieruoft", "marca": r"^CHAPTER\s+[IVXL]+\.\s*$",
+                 "desde": 170, "fin": r"^(HOW\s+TO\s+OBTAIN|A\s+CLASSIFIED\s+LIST)",
+                 "quitar": [r"^[\d\W]*[A-Z][A-Z’'“”\" ,.;:?\-]{5,}[\d\W]*$"]}]},
+    {"id": "butler", "autor": "Joseph Butler", "titulo": "The Analogy of Religion, Natural and Revealed",
+     "corto": "Butler, La analogía de la religión", "año": 1736, "tradicion": "anglicana", "area": "apologetica",
+     "url": "https://ccel.org/ccel/butler/analogy",
+     "partes": [{"thml": "butler-analogy.xml", "ccel": "butler/analogy", "roots": ["iii", "iv.i", "iv.ii"]}]},
+    {"id": "orr", "autor": "James Orr", "titulo": "The Christian View of God and the World",
+     "corto": "Orr, La visión cristiana de Dios y del mundo", "año": 1893, "tradicion": "presbiteriana (Escocia)",
+     "area": "apologetica", "url": "https://ccel.org/ccel/orr/view",
+     # Las nueve conferencias y sus apéndices; las notas eruditas del final no.
+     "partes": [{"thml": "orr-vision.xml", "ccel": "orr/view",
+                 "roots": ["vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx", "xxi"]}]},
 ]
 
 
@@ -945,11 +968,12 @@ def apologetica_obra(o, chunks):
     es = json.loads(TITULOS_ES.read_text()).get(o["id"], {}) if TITULOS_ES.exists() else {}
     capitulos = []
     for k, (_, _, paras, path) in enumerate(chunks):
-        t = path[-1]
-        if not capitulos or capitulos[-1]["en"] != t:
+        # Un título repetido en otra parte de la obra («Conclusion») se busca con el de su parte: «Parte › Conclusion».
+        t = " › ".join(path[-2:]) if " › ".join(path[-2:]) in es else path[-1]
+        if not capitulos or capitulos[-1]["path"] != path:
             if t not in es:
                 print(f"  {o['id']}: falta el título en español de «{t}»")
-            capitulos.append({"en": t, "t": es.get(t, t), "s": [], "w": 0})
+            capitulos.append({"path": path, "t": es.get(t, t), "s": [], "w": 0})
         capitulos[-1]["s"].append(k)
         capitulos[-1]["w"] += sum(len(p.split()) for p in paras)
     return {"id": o["id"], "url": o["url"], "capitulos": [{k: c[k] for k in ("t", "s", "w")} for c in capitulos]}

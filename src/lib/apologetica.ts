@@ -54,7 +54,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Todo lo que comienza a existir tiene una causa. El universo comenzó a existir, así que tiene una causa fuera del tiempo, del espacio y de la materia.',
     pasaje: 'Génesis 1:1',
     pregunta: '¿Por qué el universo necesita una causa?',
-    clasicos: ['paley-natural'],
+    clasicos: ['paley-natural', 'orr'],
     libros: ['turek-fe', 'mcdowell-evidencia', 'craig-fe'],
   },
   {
@@ -74,7 +74,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Todos sabemos que torturar a un niño por diversión está mal, en cualquier cultura. Una ley moral que obliga a todos apunta a un Legislador.',
     pasaje: 'Romanos 2:14-15',
     pregunta: 'Si no hay Dios, ¿existe de verdad el bien y el mal?',
-    clasicos: ['paley-natural'],
+    clasicos: ['paley-natural', 'butler'],
     libros: ['lewis-mero', 'turek-fe'],
   },
   {
@@ -84,7 +84,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Jesús afirmó ser Dios, perdonar pecados y juzgar al mundo. Quien dice eso no es solo un buen maestro: o miente, o está equivocado, o es el Señor.',
     pasaje: 'Juan 10:30-33',
     pregunta: '¿Pudo Jesús ser solo un buen maestro y no Dios?',
-    clasicos: ['machen', 'fundamentals'],
+    clasicos: ['machen', 'fundamentals', 'orr', 'pierson'],
     libros: ['lewis-mero', 'mcdowell-carpintero', 'lewis-banquillo'],
   },
   {
@@ -104,7 +104,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Siglos antes, los profetas anunciaron dónde nacería el Mesías, cómo sufriría y que vencería la muerte. Jesús cumplió lo que nadie podía arreglar.',
     pasaje: 'Isaías 53:5-6',
     pregunta: '¿Cumplió Jesús las profecías del Antiguo Testamento?',
-    clasicos: ['paley-evidencias', 'fundamentals'],
+    clasicos: ['paley-evidencias', 'fundamentals', 'pierson'],
     libros: ['mcdowell-evidencia', 'mcdowell-carpintero'],
   },
   {
@@ -114,7 +114,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Un jurista que enseñaba las reglas de la prueba examinó a los evangelistas como testigos en un juicio: escriben como quien vio, con detalles que se pueden comprobar.',
     pasaje: 'Lucas 1:1-4',
     pregunta: '¿Son confiables los evangelios como testimonio de lo que pasó?',
-    clasicos: ['greenleaf', 'paley-evidencias'],
+    clasicos: ['greenleaf', 'paley-evidencias', 'torrey'],
     libros: ['strobel-cristo', 'mcdowell-evidencia', 'wallace-caso'],
   },
   {
@@ -124,7 +124,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Del Nuevo Testamento hay miles de copias antiguas, muchas más que de cualquier otro libro de su época. Al compararlas se ve que el mensaje no cambió.',
     pasaje: 'Isaías 40:8',
     pregunta: '¿Cambió la Biblia con el paso de los siglos?',
-    clasicos: ['fundamentals'],
+    clasicos: ['fundamentals', 'torrey'],
     libros: ['mcdowell-evidencia', 'turek-fe'],
   },
   {
@@ -134,7 +134,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Si existe un Dios que creó el universo, no es extraño que actúe en él. El mayor milagro, el comienzo de todo, ya ocurrió.',
     pasaje: 'Juan 20:30-31',
     pregunta: '¿Es razonable creer en milagros?',
-    clasicos: ['paley-evidencias', 'greenleaf'],
+    clasicos: ['paley-evidencias', 'greenleaf', 'pierson', 'butler'],
     libros: ['lewis-milagros', 'turek-fe', 'lewis-banquillo'],
   },
   {
@@ -144,7 +144,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Para llamar «mal» a algo necesitamos una medida del bien. La cruz muestra a un Dios que no mira el sufrimiento de lejos, sino que lo carga.',
     pasaje: 'Romanos 8:18-21',
     pregunta: 'Si Dios es bueno y todopoderoso, ¿por qué existe el mal?',
-    clasicos: ['paley-natural'],
+    clasicos: ['paley-natural', 'torrey', 'orr'],
     libros: ['lewis-dolor', 'graham-paz', 'strobel-fe'],
   },
   {
@@ -154,7 +154,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'Las religiones se contradicen en lo más importante: quién es Dios y cómo nos salvamos. No pueden ser verdad todas a la vez; Jesús dijo ser el único camino.',
     pasaje: 'Juan 14:6',
     pregunta: '¿No llevan todas las religiones a Dios?',
-    clasicos: ['machen'],
+    clasicos: ['machen', 'orr'],
     libros: ['turek-fe', 'graham-paz', 'keller-razonable'],
   },
   {
@@ -164,7 +164,7 @@ export const ARGUMENTOS: Argumento[] = [
     idea: 'La ciencia moderna nació de creyentes que esperaban orden en la creación. La ciencia explica cómo funciona el mundo; no puede explicar por qué existe.',
     pasaje: 'Romanos 1:20',
     pregunta: '¿La ciencia contradice la fe cristiana?',
-    clasicos: ['paley-natural', 'fundamentals'],
+    clasicos: ['paley-natural', 'fundamentals', 'torrey'],
     libros: ['turek-fe', 'strobel-creador', 'lennox-ciencia'],
   },
 ];
@@ -237,6 +237,42 @@ export const CLASICOS: Clasico[] = [
     año: 1910,
     quien: 'Pastores y profesores evangélicos de Estados Unidos, Inglaterra y Escocia.',
     resumen: 'Doce tomos que defendieron la inspiración de la Biblia, la divinidad de Cristo, su resurrección y la fe frente a la crítica de su tiempo.',
+  },
+  {
+    id: 'torrey',
+    autor: 'R. A. Torrey',
+    titulo: 'Dificultades de la Biblia',
+    original: 'Difficulties and Alleged Errors and Contradictions in the Bible',
+    año: 1907,
+    quien: 'Evangelista y primer director del Instituto Bíblico Moody de Chicago.',
+    resumen: '¿De dónde sacó Caín a su esposa? ¿Por qué los cananeos? ¿Y las dos genealogías de Jesús? Responde una por una las preguntas que más le hacían.',
+  },
+  {
+    id: 'pierson',
+    autor: 'Arthur T. Pierson',
+    titulo: 'Muchas pruebas indubitables',
+    original: 'Many Infallible Proofs: The Evidences of Christianity',
+    año: 1886,
+    quien: 'Pastor presbiteriano e impulsor de las misiones; predicó en el Tabernáculo de Spurgeon en Londres cuando este murió.',
+    resumen: 'Las profecías cumplidas, los milagros y la persona de Cristo, explicados para quien duda con un lenguaje cálido y directo.',
+  },
+  {
+    id: 'butler',
+    autor: 'Joseph Butler',
+    titulo: 'La analogía de la religión',
+    original: 'The Analogy of Religion, Natural and Revealed',
+    año: 1736,
+    quien: 'Obispo anglicano de Durham, uno de los grandes pensadores ingleses de su siglo.',
+    resumen: 'Responde a los deístas: las mismas dificultades que se le ponen a la Biblia aparecen en la naturaleza, que ellos sí aceptan como obra de Dios.',
+  },
+  {
+    id: 'orr',
+    autor: 'James Orr',
+    titulo: 'La visión cristiana de Dios y del mundo',
+    original: 'The Christian View of God and the World',
+    año: 1893,
+    quien: 'Teólogo presbiteriano escocés, editor de la enciclopedia bíblica ISBE y autor en The Fundamentals.',
+    resumen: 'El cristianismo como una visión completa de la realidad, con Cristo en el centro, frente al materialismo y el pesimismo de su tiempo.',
   },
 ];
 
