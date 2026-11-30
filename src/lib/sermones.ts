@@ -160,6 +160,22 @@ export async function traducirParteSermon(
   return { parte, texto, estado };
 }
 
+export type Resumen = { resumen: string; bosquejo: { punto: string; detalle: string }[] };
+
+/** El resumen y el bosquejo en español (la IA los hace la primera vez y quedan para todos). */
+export async function getResumen(id: string): Promise<Resumen> {
+  const res = await fetch(`${API}/api/comentario`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resumen: id }),
+  }).catch(() => {
+    throw new Error('Sin conexión. El resumen necesita internet.');
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? `No se pudo preparar el resumen (${res.status})`);
+  return body as Resumen;
+}
+
 export async function reportarSermon(id: string, parte: number, nota: string) {
   const res = await fetch(`${API}/api/comentario`, {
     method: 'POST',

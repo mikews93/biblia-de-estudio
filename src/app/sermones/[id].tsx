@@ -26,9 +26,11 @@ import { verseHref } from '@/lib/routes';
 import {
   PREDICADORES,
   type ParteSermon,
+  type Resumen,
   type Sermon,
   abrirSermon,
   fechaLarga,
+  getResumen,
   getSermon,
   marcarGuardado,
   marcarLeido,
@@ -265,6 +267,8 @@ export default function SermonScreen() {
             </View>
           </Appear>
 
+          <ResumenSermon id={sermon.id} colors={colors} />
+
           <View style={[styles.rule, { backgroundColor: colors.border }]} />
 
           {original ? (
@@ -351,6 +355,71 @@ export default function SermonScreen() {
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** «Resumen y bosquejo»: se pide al tocar (la IA lo prepara una vez para todos) y se abre y cierra en su sitio. */
+function ResumenSermon({ id, colors }: { id: string; colors: Colors }) {
+  const [abierto, setAbierto] = useState(false);
+  const [r, setR] = useState<Resumen | null>(null);
+  const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(false);
+  useEffect(() => {
+    setAbierto(false);
+    setR(null);
+    setError('');
+  }, [id]);
+  const tocar = () => {
+    const abrir = !abierto;
+    setAbierto(abrir);
+    if (!abrir || r || cargando) return;
+    setCargando(true);
+    setError('');
+    getResumen(id)
+      .then(setR)
+      .catch((e) => setError(e instanceof Error ? e.message : 'No se pudo preparar el resumen'))
+      .finally(() => setCargando(false));
+  };
+  return (
+    <View style={[styles.resumen, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Pressable onPress={tocar} accessibilityRole="button" accessibilityState={{ expanded: abierto }} style={({ pressed }) => [styles.resumenHead, pressed && styles.pressed]}>
+        <ScrollIcon color={colors.warm} size={18} />
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>Resumen y bosquejo</Text>
+        <View style={{ transform: [{ rotate: abierto ? '90deg' : '0deg' }] }}>
+          <ChevronRightIcon color={colors.muted} size={16} />
+        </View>
+      </Pressable>
+      {abierto && (
+        <View style={styles.resumenCuerpo}>
+          {cargando && (
+            <View style={styles.traduciendo}>
+              <ActivityIndicator color={colors.muted} size="small" />
+              <Text style={{ color: colors.muted, fontSize: 14 }}>Leyendo el sermón completo para resumirlo…</Text>
+            </View>
+          )}
+          {error !== '' && <Text style={{ color: colors.warm, fontSize: 14, lineHeight: 20 }}>{error}</Text>}
+          {r && (
+            <>
+              <Text style={{ color: colors.text, fontSize: 16, lineHeight: 25, fontFamily: serif }}>{r.resumen}</Text>
+              <View style={{ gap: 12, marginTop: 16 }}>
+                {r.bosquejo.map((b, i) => (
+                  <View key={i} style={styles.punto}>
+                    <View style={[styles.puntoNum, { backgroundColor: colors.warmSoft }]}>
+                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13 }}>{i + 1}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, lineHeight: 21 }}>{b.punto}</Text>
+                      {b.detalle !== '' && <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 2 }}>{b.detalle}</Text>}
+                    </View>
+                  </View>
+                ))}
+              </View>
+              <Text style={{ color: colors.muted, fontSize: 12, marginTop: 14 }}>Hecho con IA a partir del sermón completo.</Text>
+            </>
+          )}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -466,6 +535,11 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
 }
 
 const styles = StyleSheet.create({
+  resumen: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, marginTop: 16, overflow: 'hidden' },
+  resumenHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14 },
+  resumenCuerpo: { paddingHorizontal: 16, paddingBottom: 16 },
+  punto: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  puntoNum: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   content: { padding: 22, paddingBottom: 80, maxWidth: 700, width: '100%', alignSelf: 'center' },
   overline: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 8 },
   title: { fontSize: 32, lineHeight: 39, marginTop: 6 },

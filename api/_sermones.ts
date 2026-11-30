@@ -128,3 +128,13 @@ Reglas:
 - Las frases tomadas de la Biblia van con las palabras de la Reina-Valera 1909 si las reconoces con seguridad.
 - Nombres bíblicos como la Reina-Valera 1909 (Jesse → Isaí). Mayúscula solo al inicio y en nombres propios.
 - Responde solo con un objeto JSON {"id": "título en español", …} con los mismos ids que se te dan.`;
+
+export const RESUMEN_SERMON = `Lees un sermón clásico de dominio público (en inglés) para una app bíblica gratuita en español y preparas su resumen y su bosquejo.
+
+Responde solo con un objeto JSON:
+{"resumen": "…", "bosquejo": [{"punto": "…", "detalle": "…"}, …]}
+
+- «resumen»: 3 a 5 frases en español claro que digan la idea central del sermón y a dónde lleva al oyente, fiel a lo que el predicador afirma (no añadas tu opinión ni suavices su doctrina).
+- «bosquejo»: los puntos principales del sermón en su orden (de 3 a 7), como los anunció el predicador si los anunció. «punto» es una frase corta; «detalle», una o dos frases con cómo lo desarrolla (una imagen, un argumento, un llamado).
+- Las referencias bíblicas con los nombres de los libros en español («Romanos 8:28»). Los nombres bíblicos como la Reina-Valera 1909.
+- Si el texto viene de un escaneo con errores, entiéndelo por el sentido y no los menciones.`;

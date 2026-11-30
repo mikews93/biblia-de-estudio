@@ -37,6 +37,7 @@ import postgres from 'postgres';
 
 import { Section, sections } from './_comentarios';
 import {
+  RESUMEN_SERMON,
   REVISAR_SERMON,
   SERMON_ID,
   SermonInfo,
@@ -123,6 +124,12 @@ create table if not exists diccionario_uso (
 create table if not exists sermones_uso (
   dia date primary key,
   n int not null default 0
+);
+create table if not exists sermones_resumen (
+  id text primary key,
+  resumen text not null,
+  bosquejo jsonb not null,
+  creado timestamptz not null default now()
 );
 create table if not exists sermones_titulos (
   id text primary key,
@@ -591,6 +598,47 @@ async function titulosSermones(request: Request, ids: unknown) {
   return Response.json({ titulos }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
+type Bosquejo = { punto: string; detalle: string }[];
+
+/** El resumen y el bosquejo de un sermón en español: se hacen una vez con el texto en inglés y se guardan para todos. */
+async function resumenSermon(request: Request, id: unknown) {
+  if (typeof id !== 'string' || !SERMON_ID.test(id)) throw new Fail('Sermón no válido');
+  const sql = await db();
+  const [hecho] = await sql<{ resumen: string; bosquejo: Bosquejo }[]>`select resumen, bosquejo from sermones_resumen where id = ${id}`;
+  if (hecho) return Response.json(hecho, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+  const { info, partes } = await sermonDe(request, id);
+  // Cuenta como una parte traducida para el tope diario de sermones
+  const [usage] = await sql`select n from sermones_uso where dia = current_date`;
+  if (usage && usage.n >= SERMONES_PER_DAY) throw new Fail('Hoy ya se prepararon muchos sermones nuevos. Vuelve mañana.', 429);
+  const texto = partes.join('\n\n');
+  const res = await conClaude('Resumir sermón', { fn: 'comentario', model: MODEL, input: id }, () =>
+    client.messages.create({
+      model: MODEL,
+      max_tokens: 3000,
+      system: RESUMEN_SERMON,
+      messages: [{ role: 'user', content: `Sermón «${info.titulo}», de ${quien(info.autor)}.\n\n${texto}` }],
+    }),
+  );
+  const out = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+  let json: { resumen?: unknown; bosquejo?: unknown };
+  try {
+    json = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+  } catch {
+    throw new Fail('No se pudo resumir el sermón. Inténtalo de nuevo.', 502);
+  }
+  const resumen = typeof json.resumen === 'string' ? json.resumen.trim().slice(0, 1500) : '';
+  const bosquejo: Bosquejo = Array.isArray(json.bosquejo)
+    ? json.bosquejo
+        .filter((p): p is { punto: string; detalle?: string } => !!p && typeof (p as { punto?: unknown }).punto === 'string')
+        .slice(0, 8)
+        .map((p) => ({ punto: p.punto.trim().slice(0, 200), detalle: typeof p.detalle === 'string' ? p.detalle.trim().slice(0, 400) : '' }))
+    : [];
+  if (!resumen || !bosquejo.length) throw new Fail('No se pudo resumir el sermón. Inténtalo de nuevo.', 502);
+  await sql`insert into sermones_resumen (id, resumen, bosquejo) values (${id}, ${resumen}, ${sql.json(bosquejo)}) on conflict (id) do nothing`;
+  await sql`insert into sermones_uso (dia, n) values (current_date, 1) on conflict (dia) do update set n = sermones_uso.n + 1`;
+  return Response.json({ resumen, bosquejo }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
 type FichaSource = { id: string; nombre: string; en: string; glosario?: Record<string, string> };
 
 /** El artículo en inglés de la ficha, de los archivos de la web (como los comentarios libres, ver _comentarios.ts). */
@@ -899,6 +947,7 @@ export async function POST(request: Request) {
     if (body.reporte && typeof body.reporte === 'object') return await report(request, body.reporte as Record<string, unknown>);
     if (body.ficha !== undefined) return await translateFicha(request, body.ficha);
     if (body.titulos !== undefined) return await titulosSermones(request, body.titulos);
+    if (body.resumen !== undefined) return await resumenSermon(request, body.resumen);
     if (body.objeto !== undefined) return await translateObjeto(request, body.objeto);
     if (body.diccionario !== undefined) return await diccionario(request, body.diccionario);
     if (body.contexto && typeof body.contexto === 'object') return await contexto(request, body.contexto as Record<string, unknown>);
