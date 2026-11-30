@@ -62,3 +62,33 @@ npnf214.xml https://ccel.org/ccel/s/schaff/npnf214.xml
 padres.tar.gz https://codeload.github.com/HistoricalChristianFaith/Commentaries-Database/tar.gz/refs/heads/master
 # Tomás de Aquino, Summa Theologica (trad. Padres Dominicos, 1920): solo para la IA en filosofía y argumentos sobre Dios (Mike, 2026-11-17)
 aquino.xml https://ccel.org/ccel/a/aquinas/summa.xml
+# Apologética: clásicos de dominio público que defienden la fe (área «apologetica»)
+greenleaf.html https://www.gutenberg.org/cache/epub/34989/pg34989-images.html
+paley-evidencias.html https://www.gutenberg.org/cache/epub/14780/pg14780-images.html
+paley-natural.txt https://archive.org/download/naturaltheology01pale_0/naturaltheology01pale_0_djvu.txt
+machen-0.html https://ccel.org/m/machen/liberalism/home.html
+machen-1.html https://ccel.org/m/machen/liberalism/chr_and_lib_1.html
+machen-2.html https://ccel.org/m/machen/liberalism/chr_and_lib_2.html
+machen-3.html https://ccel.org/m/machen/liberalism/chr_and_lib_3.html
+machen-4.html https://ccel.org/m/machen/liberalism/chr_and_lib_4.html
+machen-5.html https://ccel.org/m/machen/liberalism/chr_and_lib_5.html
+machen-6.html https://ccel.org/m/machen/liberalism/chr_and_lib_6.html
+machen-7.html https://ccel.org/m/machen/liberalism/chr_and_lib_7.html
+machen.txt https://archive.org/download/christianitylibe00mach_0/christianitylibe00mach_0_djvu.txt
+morison-a.txt https://archive.org/download/whomovedstone00mori/whomovedstone00mori_djvu.txt
+morison-b.txt https://archive.org/download/WhoMovedTheStoneByFrankMorison/WhoMovedTheStoneByFrankMorison_djvu.txt
+morison-c.txt https://archive.org/download/whomovedthestonepdfdrive.com/Who%20Moved%20The%20Stone%20_%20%28%20PDFDrive.com%20%29_djvu.txt
+morison-d.txt https://archive.org/download/whomovedstone0000mori_z4f5/whomovedstone0000mori_z4f5_djvu.txt
+fundamentals01.txt https://archive.org/download/fundamentalstest01chic/fundamentalstest01chic_djvu.txt
+fundamentals02.txt https://archive.org/download/fundamentalstest02chic/fundamentalstest02chic_djvu.txt
+fundamentals03.txt https://archive.org/download/fundamentalstest03chic/fundamentalstest03chic_djvu.txt
+fundamentals04.txt https://archive.org/download/fundamentalstest04chic/fundamentalstest04chic_djvu.txt
+fundamentals05.txt https://archive.org/download/fundamentalstest05chic/fundamentalstest05chic_djvu.txt
+fundamentals06.txt https://archive.org/download/fundamentalstest06chic/fundamentalstest06chic_djvu.txt
+fundamentals07.txt https://archive.org/download/fundamentalstest07chic/fundamentalstest07chic_djvu.txt
+fundamentals08.txt https://archive.org/download/fundamentalstest08chic/fundamentalstest08chic_djvu.txt
+fundamentals09.txt https://archive.org/download/fundamentalstest09chic/fundamentalstest09chic_djvu.txt
+fundamentals10.txt https://archive.org/download/fundamentalstest10chic/fundamentalstest10chic_djvu.txt
+fundamentals11.txt https://archive.org/download/fundamentalstest11chic/fundamentalstest11chic_djvu.txt
+fundamentals12.txt https://archive.org/download/fundamentalstest12chic/fundamentalstest12chic_djvu.txt
+fundamentals17.txt https://archive.org/download/fundamentalstest17chic/fundamentalstest17chic_djvu.txt
