@@ -277,6 +277,99 @@ OBRAS = [
      "corto": "Josefo, Antigüedades y Guerras de los judíos", "año": 94, "tradicion": "historiador judío del siglo I",
      "area": "historia", "url": "https://ccel.org/ccel/josephus/complete",
      "partes": [{"thml": "josefo.xml", "ccel": "josephus/complete", "base": "libros", "roots": ["i", "ii", "iii", "iv"]}]},
+    # Apologética (pedido de Mike, 2026-11-30): clásicos de dominio público que defienden la fe. Además de la IA, se
+    # leen enteros en /apologetica/<id>, traducidos por partes (apologetica.json). Van al final de la lista para no
+    # mover los números de sección de las demás obras, y sus partes se guardan por su número dentro de la obra.
+    {"id": "morison", "autor": "Frank Morison", "titulo": "Who Moved the Stone?", "corto": "Morison, ¿Quién movió la piedra?",
+     "año": 1930, "tradicion": "anglicana (periodista inglés)", "area": "apologetica",
+     "url": "https://archive.org/details/whomovedstone0000mori_z4f5",
+     "partes": [{"ocr_caps": "morison-d.txt", "marca": r"^Chapter [IVXL]+\s*$", "desde": 160, "fin": r"^THE END\s*$",
+                 "quitar": [r"^Who Moved the Stone\?\s*$"],
+                 # El OCR no dejó leer el título de estos capítulos
+                 "titulos": {11: "The Evidence of the Prisoner's Brother", 12: "The Evidence of the Man from Tarsus"}}]},
+    {"id": "greenleaf", "autor": "Simon Greenleaf", "titulo": "An Examination of the Testimony of the Four Evangelists by the Rules of Evidence",
+     "corto": "Greenleaf, El testimonio de los evangelistas", "año": 1846, "tradicion": "episcopal (jurista de Harvard)",
+     "area": "apologetica", "url": "https://www.gutenberg.org/ebooks/34989",
+     # Solo lo que escribió Greenleaf: la dedicatoria, el examen y la nota sobre la resurrección (no la armonía de
+     # los evangelios, que es el texto bíblico, ni los escritos de otros sobre el juicio de Jesús).
+     "partes": [{"gutenberg_h1": "greenleaf-a.html", "url": "https://www.gutenberg.org/ebooks/34989",
+                 "capitulos": [[[2], "To the Members of the Legal Profession"],
+                               [[5], "An Examination of the Testimony of the Evangelists"],
+                               [[7], "Note on the Resurrection"]],
+                 "partir": {"An Examination of the Testimony of the Evangelists": 2600}}]},
+    {"id": "paley-natural", "autor": "William Paley", "titulo": "Natural Theology", "corto": "Paley, Teología natural",
+     "año": 1802, "tradicion": "anglicana", "area": "apologetica",
+     "url": "https://archive.org/details/naturaltheology01pale_0",
+     "partes": [{"ocr_caps": "paley-natural.txt", "fin": r"^AMERICAN TR", "quitar": [r"NATURAL THEOLOGY", r"^\W*\d+\W*$"],
+                 "lineas": [[341, "State of the Argument"], [581, "State of the Argument Continued"],
+                            [892, "Application of the Argument"], [1990, "Of the Succession of Plants and Animals"],
+                            [2214, "Application of the Argument Continued"], [2807, "The Argument Cumulative"],
+                            [2883, "Of the Mechanical and Immechanical Parts and Functions of Animals and Vegetables"],
+                            [3327, "Of Mechanical Arrangement in the Human Frame"], [4264, "Of the Muscles"],
+                            [5045, "Of the Vessels of Animal Bodies"], [6178, "Of the Animal Structure Regarded as a Mass"],
+                            [6990, "Comparative Anatomy"], [7933, "Peculiar Organizations"], [8267, "Prospective Contrivances"],
+                            [8541, "Relations"], [8958, "Compensation"],
+                            [9433, "The Relation of Animated Bodies to Inanimate Nature"], [9685, "Instincts"],
+                            [10282, "Of Insects"], [11059, "Of Plants"], [11722, "The Elements"], [12042, "Astronomy"],
+                            [12918, "Of the Personality of the Deity"], [13938, "The Natural Attributes of the Deity"],
+                            [14159, "Of the Unity of the Deity"], [14337, "Of the Goodness of the Deity"],
+                            [16808, "Conclusion"]]}]},
+    {"id": "paley-evidencias", "autor": "William Paley", "titulo": "A View of the Evidences of Christianity",
+     "corto": "Paley, Evidencias del cristianismo", "año": 1794, "tradicion": "anglicana", "area": "apologetica",
+     "url": "https://www.gutenberg.org/ebooks/14780",
+     "partes": [{"gutenberg_h1": "paley-evidencias-a.html", "url": "https://www.gutenberg.org/ebooks/14780",
+                 "capitulos": [[[2], "Preparatory Considerations: the Credibility of Miracles"],
+                               [[3, 4], "I.1 The Original Witnesses Suffered: What Was Likely to Happen"],
+                               [[5], "I.2 The Testimony of the Early Christian Writers"],
+                               [[6], "I.3 The Testimony of Heathen Writers"],
+                               [[7], "I.4 The Testimony of the Scriptures"],
+                               [[8], "I.5 Observations on This History"],
+                               [[9], "I.6 It Could Not Have Been Otherwise"],
+                               [[10], "I.7 They Suffered for Miracles"],
+                               [[11], "I.8 The Story We Have Is the Story the Apostles Published"],
+                               [[12], "I.9 Why Trust the Gospels"],
+                               [[13], "I.9 Ancient Writers Quote the Gospels"],
+                               [[14], "I.9 The Ancient Catalogues of Scripture"],
+                               [[15], "I.9 The Apocryphal Books"],
+                               [[16], "I.10 Recapitulation"],
+                               [[17], "II.1 Prophecy: Isaiah 53"],
+                               [[18], "II.2 The Morality of the Gospel"],
+                               [[19], "II.3 The Candour of the Writers of the New Testament"],
+                               [[20], "II.4 The Identity of Christ's Character"],
+                               [[21], "II.5 Christ Did Not Follow the Ideas of His Time"],
+                               [[22], "II.6 Undesigned Coincidences with History"],
+                               [[23], "II.7 Paul's Letters and the Acts Agree"],
+                               [[24], "II.8 The History of the Resurrection"],
+                               [[25, 26, 27], "II.9 The Propagation of Christianity"],
+                               [[28], "III.1 Discrepancies between the Gospels"],
+                               [[29], "III.2 Errors Ascribed to the Scriptures"],
+                               [[30], "III.3 The Connexion with the Old Testament"],
+                               [[31], "III.4 The Rejection of Christianity"],
+                               [[32], "III.5 Why the Early Writers Do Not Recite More Miracles"],
+                               [[33], "III.6 Why the Evidence Is Not Irresistible"],
+                               [[34], "III.7 The Effects of Christianity"],
+                               [[35], "III.8 Conclusion"]]}]},
+    {"id": "machen", "autor": "J. Gresham Machen", "titulo": "Christianity and Liberalism", "corto": "Machen, Cristianismo y liberalismo",
+     "año": 1923, "tradicion": "presbiteriana (Princeton y Westminster)", "area": "apologetica",
+     "url": "https://ccel.org/m/machen/liberalism/home.html",
+     "partes": [{"ccel_html": f"machen-{n}.html", "url": f"https://ccel.org/m/machen/liberalism/chr_and_lib_{n}.html", "titulo": t}
+                for n, t in enumerate(["Introduction", "Doctrine", "God and Man", "The Bible", "Christ", "Salvation", "The Church"], 1)]},
+    {"id": "fundamentals", "autor": "R. A. Torrey, A. C. Dixon y otros (eds.)", "titulo": "The Fundamentals: A Testimony to the Truth",
+     "corto": "The Fundamentals", "año": 1910, "tradicion": "evangélica (varias denominaciones)", "area": "apologetica",
+     "url": "https://archive.org/details/fundamentalstest17chic",
+     # Solo los ensayos que defienden la fe; nada de los que atacan a otras iglesias ni los testimonios personales.
+     "partes": [{"ocr_caps": f, "marca": r"^\s*CHAPTER\s+[IVXL]+\.?\s*$", "archive": a, "autor_en_titulo": True,
+                 "quitar": [r"^\s*The\s+Fundamentals\s*$", r"^\s*(Christianity,?\s+No\s+Fable|Is\s+There\s+a\s+God\??)\s*$"],
+                 "elegir": e}
+                for f, a, e in [
+                    ("fundamentals17.txt", "fundamentalstest17chic",
+                     [r"DEITY OF CHRIST", r"TESTIMONY OF THE MONUMENTS", r"TESTIMONY OF ARCH", r"MORAL GLORY",
+                      r"CHRISTIAN EXPERIENCE", r"NO FABLE", r"SCIENCE AND CHRISTIAN", r"BOD.? ?ILY RESURRECTION",
+                      r"CONVERSION AND APOSTLESHIP", r"IS THERE A GOD", r"THE GOD-MAN", r"ORGANIC UNITY"]),
+                    ("fundamentals09.txt", "fundamentalstest09chic", [r"MODERN NEGATIONS"]),
+                    ("fundamentals10.txt", "fundamentalstest10chic", [r"INTERNAL EVIDENCE OF THE FOURTH", r"APOLOGETIC VALUE"]),
+                    ("fundamentals11.txt", "fundamentalstest11chic", [r"FULFILLED PROPHECY"]),
+                ]]},
 ]
 
 
@@ -529,6 +622,152 @@ def ocr_sections(parte):
     return out
 
 
+# ------------------------------------------------------------------------------------------------- Libros escaneados por capítulos (apologética)
+
+def _mayusculas(line):
+    letters = [c for c in line if c.isalpha()]
+    return len(letters) >= 3 and sum(c.isupper() for c in letters) / len(letters) > 0.7
+
+
+def ocr_parrafos(lines, quitar=()):
+    """Las líneas de un capítulo escaneado en párrafos: las líneas en blanco separan párrafos, pero un párrafo que no
+    termina en punto y sigue en minúscula es el mismo, cortado por el cambio de página."""
+    quitar = [re.compile(q) for q in quitar]
+    paras, cur = [], []
+    for raw in lines + [""]:
+        l = re.sub(r"\s+", " ", raw).strip()
+        if l and (any(q.search(l) for q in quitar) or re.fullmatch(r"[\W\d]{0,8}", l) or len(re.findall(r"[a-zA-Z]", l)) < 3):
+            continue
+        if not l:
+            if cur:
+                paras.append(cur)
+                cur = []
+            continue
+        if cur and cur[-1].endswith("-") and not cur[-1].endswith("--"):
+            cur[-1] = cur[-1][:-1] + l
+        else:
+            cur.append(l)
+    out = []
+    for p in paras:
+        t = clean(" ".join(p))
+        if out and not re.search(r"[.?!:;\"”’')\]]$", out[-1]) and re.match(r"^[a-z(“\"'‘]", t):
+            out[-1] = f"{out[-1]} {t}"
+        else:
+            out.append(t)
+    # Avisos del editor de 1910-1915 («Copyrighted by…»): sus derechos vencieron y no son parte del texto.
+    return [p for p in out if len(p.split()) >= 4 and not re.match(r"^\(?Copyrighted", p)]
+
+
+def ocr_capitulos(parte):
+    """Un libro escaneado (texto de Internet Archive) partido en capítulos, por una marca («Chapter IV») o por las líneas
+    donde empieza cada uno. El título son las líneas en mayúsculas tras la marca (sin «BY …», el autor)."""
+    lines = fetch(parte["ocr_caps"]).read_text(encoding="utf-8", errors="replace").split("\n")
+    url = f"https://archive.org/details/{parte['archive']}" if parte.get("archive") else None
+    if parte.get("lineas"):
+        starts = [(n - 1, t) for n, t in parte["lineas"]]
+    else:
+        marca = re.compile(parte["marca"])
+        starts = [(i, None) for i, l in enumerate(lines) if i >= parte.get("desde", 0) and marca.match(l)]
+    fin = len(lines)
+    if parte.get("fin"):
+        last = starts[-1][0]
+        fin = next((i for i in range(last + 1, len(lines)) if re.search(parte["fin"], lines[i])), fin)
+    out = []
+    for k, (i, titulo) in enumerate(starts):
+        end = starts[k + 1][0] if k + 1 < len(starts) else fin
+        j = i + 1
+        head = []
+        # El título: líneas en mayúsculas (y en blanco) justo después de la marca; «BY» empieza el autor.
+        autor = False
+        while j < end and j < i + 14:
+            l = lines[j].strip()
+            if not l:
+                j += 1
+                continue
+            if not _mayusculas(l):
+                break
+            if re.match(r"^BY\b", l):
+                autor = True
+            if not autor:
+                head.append(l)
+            j += 1
+        if titulo is None:
+            titulo = parte.get("titulos", {}).get(k + 1) or nice_title(re.sub(r"\s+", " ", " ".join(head)).replace("- ", "")).rstrip("*").strip()
+        if parte.get("elegir") and not any(re.search(e, re.sub(r"\s+", " ", " ".join(head)).replace("- ", "")) for e in parte["elegir"]):
+            continue
+        paras = ocr_parrafos(lines[j:end], parte.get("quitar", ()))
+        if paras:
+            out.append(([titulo], url or parte.get("url", ""), paras))
+    return out
+
+
+def gutenberg_capitulos(parte):
+    """Un libro de Gutenberg en HTML por capítulos elegidos: cada capítulo son los párrafos bajo uno o varios <h1>
+    (por su orden en el libro). «partir» corta un capítulo largo en varios de unas tantas palabras."""
+    from lxml import etree
+
+    doc = etree.HTML(fetch(parte["gutenberg_h1"]).read_bytes())
+    body = doc.find(".//body")
+    bloques, n = {}, -1
+    for el in body.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if el.tag == "h1":
+            n += 1
+            continue
+        if el.tag in ("p", "blockquote") and n >= 0 and el.getparent().tag != "blockquote":
+            if "footnote" in " ".join(filter(None, [el.get("class"), el.getparent().get("class")])):
+                continue
+            t = re.sub(r"\[\d+\]|\[pg \w+\]|\*+(?=\s|$)", "", text_of(el)).strip()
+            if t and len(t.split()) > 3 and not re.fullmatch(r"[_\W]+", t):
+                bloques.setdefault(n, []).append(clean(t))
+    out = []
+    for h1s, titulo in parte["capitulos"]:
+        paras = [p for h in h1s for p in bloques.get(h, [])]
+        tope = parte.get("partir", {}).get(titulo)
+        if not tope:
+            out.append(([titulo], parte["url"], paras))
+            continue
+        grupos, cur, w = [], [], 0
+        for p in paras:
+            cur.append(p)
+            w += len(p.split())
+            if w >= tope:
+                grupos.append(cur)
+                cur, w = [], 0
+        if cur:
+            if grupos and w < tope / 3:
+                grupos[-1] += cur
+            else:
+                grupos.append(cur)
+        for k, g in enumerate(grupos, 1):
+            out.append(([f"{titulo} ({k})"], parte["url"], g))
+    return out
+
+
+def ccel_html_capitulo(parte):
+    """Un capítulo de las páginas HTML de CCEL (Machen): los párrafos del texto, sin notas al pie ni números de página."""
+    from lxml import etree
+
+    doc = etree.HTML(fetch(parte["ccel_html"]).read_bytes().decode("latin-1"))
+    paras = []
+    for p in doc.iter("p"):
+        sizes = [f.get("size") for f in p.iter("font") if f.get("size")]
+        t = text_of(p)
+        # Notas al pie (letra 1), encabezados de página y el título del capítulo (letra 6)
+        if not t or "1" in sizes and "3" not in sizes or "6" in sizes or re.search(r"CHRISTIANITY & LIBERALISM, page", t):
+            continue
+        t = re.sub(r"(?<=[a-z.,;])\d{1,2}(?=\s|$)", "", t)  # llamadas de nota pegadas a la palabra
+        paras.append(t)
+    out = []
+    for t in paras:
+        if out and not re.search(r"[.?!:;\"”’')\]]$", out[-1]) and re.match(r"^[a-z(“\"'‘]", t):
+            out[-1] = f"{out[-1]} {t}"
+        else:
+            out.append(t)
+    return [([parte["titulo"]], parte["url"], [p for p in out if len(p.split()) >= 4])]
+
+
 # ------------------------------------------------------------------------------------------------- PDF (Westcott)
 
 def paragraphs(text):
@@ -694,12 +933,31 @@ def split(sections):
             if sum(len(p.split()) for p in c) < MIN_WORDS:
                 continue
             title = " › ".join(path) + (f" ({k + 1}/{len(chunks)})" if len(chunks) > 1 else "")
-            yield title, url, c
+            yield title, url, c, path
+
+
+TITULOS_ES = ROOT / "apologetica_titulos.json"
+
+
+def apologetica_obra(o, chunks):
+    """Los capítulos de un clásico de apologética: título en español y sus secciones, por su número dentro de la obra
+    (la llave de las traducciones guardadas; api/comentario.ts le suma el número de la primera sección de la obra)."""
+    es = json.loads(TITULOS_ES.read_text()).get(o["id"], {}) if TITULOS_ES.exists() else {}
+    capitulos = []
+    for k, (_, _, paras, path) in enumerate(chunks):
+        t = path[-1]
+        if not capitulos or capitulos[-1]["en"] != t:
+            if t not in es:
+                print(f"  {o['id']}: falta el título en español de «{t}»")
+            capitulos.append({"en": t, "t": es.get(t, t), "s": [], "w": 0})
+        capitulos[-1]["s"].append(k)
+        capitulos[-1]["w"] += sum(len(p.split()) for p in paras)
+    return {"id": o["id"], "url": o["url"], "capitulos": [{k: c[k] for k in ("t", "s", "w")} for c in capitulos]}
 
 
 def build():
     OUT.mkdir(exist_ok=True)
-    obras, secciones, textos = [], [], []
+    obras, secciones, textos, leer = [], [], [], []
     for o in OBRAS:
         sections = []
         for parte in o["partes"]:
@@ -712,6 +970,12 @@ def build():
                     sections += ocr_sections(parte)
                 elif "catecismo" in parte:
                     sections += catecismo_sections(parte)
+                elif "ocr_caps" in parte:
+                    sections += ocr_capitulos(parte)
+                elif "gutenberg_h1" in parte:
+                    sections += gutenberg_capitulos(parte)
+                elif "ccel_html" in parte:
+                    sections += ccel_html_capitulo(parte)
                 else:
                     sections += pdf_sections(parte)
             except OSError as err:
@@ -723,13 +987,15 @@ def build():
         oi = len(obras)
         obras.append({k: o[k] for k in ("id", "autor", "titulo", "corto", "año", "tradicion", "area", "url")})
         texto = {}
-        for title, url, paras in chunks:
+        if o["area"] == "apologetica":
+            leer.append(apologetica_obra(o, chunks))
+        for title, url, paras, _ in chunks:
             texto[str(len(secciones))] = paras
             # Los textos de prueba de los catecismos no cuentan para el índice: solo son siglas de libros.
             palabras = re.sub(r"\(Scripture: [^)]*\)", "", " ".join(paras))
             secciones.append([oi, title, url, Counter(terms(title + " " + palabras))])
         textos.append((o["id"], texto))
-        print(f"  {o['id']}: {len(chunks)} secciones, {sum(len(p.split()) for _, _, ps in chunks for p in ps)} palabras")
+        print(f"  {o['id']}: {len(chunks)} secciones, {sum(len(p.split()) for _, _, ps, _ in chunks for p in ps)} palabras")
 
     # tf-idf: en cada sección las palabras que más la distinguen, con peso de 0 a 1
     df = Counter()
@@ -752,6 +1018,8 @@ def build():
     shutil.rmtree(OUT)
     (OUT / "textos").mkdir(parents=True)
     write("indice.json.gz", {"obras": obras, "secciones": secciones})
+    # Los capítulos de los clásicos de apologética para leerlos (src/lib/apologeticaLeer.ts), sin comprimir: es pequeño.
+    (OUT / "apologetica.json").write_text(json.dumps({"obras": leer}, ensure_ascii=False, separators=(",", ":")))
     shards = {}
     for _, texto in textos:
         for n, paras in texto.items():

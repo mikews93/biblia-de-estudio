@@ -127,16 +127,21 @@ export async function buscarTeologia(request: Request, busqueda: string, area: A
 }
 
 /**
- * Una sección entera de una obra, por su número en el índice, para leerla traducida (los clásicos de apologética en
- * /apologetica/<obra>). Devuelve null si no existe o no es de esa obra.
+ * Una sección entera de una obra, por su número dentro de la obra (0, 1, 2…), para leerla traducida (los clásicos de
+ * apologética en /apologetica/<obra>). Así la llave de lo traducido no cambia si se añaden otras obras. Devuelve null si
+ * no existe.
  */
-export async function leerSeccion(request: Request, obraId: string, i: number): Promise<Hallazgo | null> {
+export async function leerSeccion(request: Request, obraId: string, k: number): Promise<Hallazgo | null> {
   const ix = await getIndice(request);
-  const s = ix?.secciones[i];
-  if (!ix || !s || ix.obras[s[0]].id !== obraId) return null;
+  if (!ix) return null;
+  const o = ix.obras.findIndex((x) => x.id === obraId);
+  const primera = ix.secciones.findIndex((s) => s[0] === o);
+  const i = primera + k;
+  const s = o >= 0 && primera >= 0 ? ix.secciones[i] : undefined;
+  if (!s || s[0] !== o) return null;
   const texto = await json<Record<string, string[]>>(request, `textos/${Math.floor(i / SHARD)}.json.gz`);
   const parrafos = texto?.[String(i)] ?? [];
-  return parrafos.length ? { obra: ix.obras[s[0]], titulo: s[1], url: s[2], parrafos } : null;
+  return parrafos.length ? { obra: ix.obras[o], titulo: s[1], url: s[2], parrafos } : null;
 }
 
 /** Los párrafos con más palabras buscadas, sin pasar de «max» palabras, en el orden de la obra. */

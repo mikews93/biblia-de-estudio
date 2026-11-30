@@ -25,7 +25,7 @@
 // Smith y Nave (api/_diccionario.ts), con IA la primera vez, y queda guardada para todos.
 // POST { diccionario: 'getsemani' }  -> { explicacion: Explicacion } o { explicacion: null } si no hay fuentes.
 // Clásicos de apologética (src/lib/apologetica.ts, área «apologetica» de api/_teologia.ts):
-// GET  ?apologetica=morison&seccion=4321  -> { texto, estado } o { texto: null };  POST { apologetica: { obra, seccion } }
+// GET  ?apologetica=morison&seccion=12 (número de la parte dentro de la obra)  -> { texto, estado } o { texto: null };  POST { apologetica: { obra, seccion } }
 //      traduce esa parte una vez para todos, como una ficha.
 
 import Anthropic from '@anthropic-ai/sdk';
