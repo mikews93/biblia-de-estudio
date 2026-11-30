@@ -55,6 +55,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run data
       - run: npm run comentarios
+      - run: npm run sermones
       - run: npm run teologia
       - run: npm run diccionario
       - run: npm run build:web

@@ -27,6 +27,11 @@
 // Clásicos de apologética (src/lib/apologetica.ts, área «apologetica» de api/_teologia.ts):
 // GET  ?apologetica=morison&seccion=12 (número de la parte dentro de la obra)  -> { texto, estado } o { texto: null };  POST { apologetica: { obra, seccion } }
 //      traduce esa parte una vez para todos, como una ficha.
+//
+// Sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards; pipeline/build_sermones.py, _sermones.ts):
+// GET  ?sermon=spurgeon-547  -> { partes: n, originales: [texto en inglés por parte], cabecera, traducidas: [...] }
+// POST { sermon, parte }      traduce esa parte por partes (NDJSON), igual que un comentario, y queda para todos.
+// POST { titulos: [ids] }     -> { titulos: { id: 'título en español' } }; los que faltan se traducen juntos y se guardan.
 
 import Anthropic from '@anthropic-ai/sdk';
 import { readFile } from 'node:fs/promises';
@@ -34,6 +39,17 @@ import path from 'node:path';
 import postgres from 'postgres';
 
 import { Section, sections } from './_comentarios';
+import {
+  REVISAR_SERMON,
+  SERMON_ID,
+  SermonInfo,
+  TITULOS,
+  TRADUCIR_SERMON,
+  indice,
+  partes as partesSermon,
+  quien,
+  sermonTexto,
+} from './_sermones';
 import { entrada, etiqueta, tema } from './_diccionario';
 import { leerSeccion } from './_teologia';
 import { conClaude } from './_quilate';
@@ -109,6 +125,15 @@ create table if not exists diccionario_es (
 create table if not exists diccionario_uso (
   dia date primary key,
   n int not null default 0
+);
+create table if not exists sermones_uso (
+  dia date primary key,
+  n int not null default 0
+);
+create table if not exists sermones_titulos (
+  id text primary key,
+  es text not null,
+  creado timestamptz not null default now()
 );
 create table if not exists comentarios_reportes (
   id bigserial primary key,
@@ -223,6 +248,9 @@ const DICCIONARIO_TOOL: Anthropic.Tool = {
   },
 };
 const DICCIONARIO_DIA = Number(process.env.DICCIONARIO_DIA ?? 150);
+// Tope de partes de sermón nuevas al día (un sermón de Spurgeon tiene unas 7) y de títulos nuevos por petición.
+const SERMONES_PER_DAY = Number(process.env.SERMONES_PARTES_DIA ?? 150);
+const TITULOS_POR_PETICION = 60;
 
 // Fuentes para la línea de contexto, en orden: notas modernas primero, después los clásicos.
 const FUENTES_CONTEXTO = ['tosn', 'jfb', 'mhc'];
@@ -232,7 +260,8 @@ const MAX_CONTEXTO = 110;
 type Book = { id: string; name: string; chapters: number };
 type Verse = [number, string];
 type Sql = ReturnType<typeof postgres>;
-type Key = { fuente: Fuente; libro: Book; capitulo: number; seccion: Section; parte: number };
+// Un sermón se guarda en comentarios_es como fuente «sermon», libro = id del sermón, capítulo 0 y sección 0.
+type Key = { fuente: Fuente; libro: Book; capitulo: number; seccion: Section; parte: number; sermon?: SermonInfo };
 
 class Fail extends Error {
   status: number;
@@ -313,6 +342,7 @@ const marks = (s: string) => (s.match(/⟦[^⟧]*⟧/g) ?? []).sort().join(' ');
 async function getHandler(request: Request) {
   const q = Object.fromEntries(new URL(request.url).searchParams);
   if (q.ficha) return getFicha(q.ficha);
+  if (q.sermon) return getSermon(request, q.sermon);
   if (q.objeto) return getObjeto(q.objeto);
   if (q.apologetica) return getApologetica(q.apologetica, q.seccion);
   const { fuente, libro, capitulo, secciones } = await chapter(request, q);
@@ -349,9 +379,16 @@ async function claim(sql: Sql, k: Key) {
     and desde = ${k.seccion.desde} and parte = ${k.parte}`;
   const [done] = await sql`select texto, estado from comentarios_es where ${where} and texto is not null`;
   if (done) return done as { texto: string; estado: string };
-  const [usage] = await sql`select n from comentarios_uso where dia = current_date`;
-  if (usage && usage.n >= PER_DAY) {
-    throw new Fail('Hoy ya se tradujeron muchos comentarios nuevos. Vuelve mañana o lee este pasaje en Enduring Word.', 429);
+  if (k.sermon) {
+    const [usage] = await sql`select n from sermones_uso where dia = current_date`;
+    if (usage && usage.n >= SERMONES_PER_DAY) {
+      throw new Fail('Hoy ya se tradujeron muchos sermones nuevos. Vuelve mañana o lee uno de los que ya están en español.', 429);
+    }
+  } else {
+    const [usage] = await sql`select n from comentarios_uso where dia = current_date`;
+    if (usage && usage.n >= PER_DAY) {
+      throw new Fail('Hoy ya se tradujeron muchos comentarios nuevos. Vuelve mañana o lee este pasaje en Enduring Word.', 429);
+    }
   }
   const inserted = await sql`
     insert into comentarios_es (fuente, libro, capitulo, desde, parte)
@@ -377,7 +414,7 @@ async function review(sql: Sql, k: Key, original: string, draft: string, ctx: st
       client.messages.create({
         model: REVIEW_MODEL,
         max_tokens: 16000,
-        system: REVIEW,
+        system: k.sermon ? REVISAR_SERMON : REVIEW,
         messages: [
           {
             role: 'user',
@@ -400,7 +437,8 @@ async function review(sql: Sql, k: Key, original: string, draft: string, ctx: st
 }
 
 async function translate(request: Request, body: Record<string, unknown>) {
-  const k = await key(request, body);
+  const sermon = body.sermon !== undefined ? await sermonKey(request, body) : null;
+  const k = sermon?.k ?? (await key(request, body));
   if (k.fuente.idioma === 'es') throw new Fail('Este comentario ya está en español');
   const sql = await db();
   const claimed = await claim(sql, k);
@@ -415,8 +453,8 @@ async function translate(request: Request, body: Record<string, unknown>) {
     });
   }
 
-  const original = source(k);
-  const ctx = context(k, await passage(k));
+  const original = sermon ? sermon.original : source(k);
+  const ctx = sermon ? sermon.ctx : context(k, await passage(k));
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (event: object) => controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
@@ -427,7 +465,7 @@ async function translate(request: Request, body: Record<string, unknown>) {
           const response = client.messages.stream({
             model: MODEL,
             max_tokens: 16000,
-            system: TRANSLATE,
+            system: k.sermon ? TRADUCIR_SERMON : TRANSLATE,
             messages: [{ role: 'user', content: `${ctx}\n\nTraduce:\n\n${original}` }],
           });
           for await (const event of response) {
@@ -443,8 +481,13 @@ async function translate(request: Request, body: Record<string, unknown>) {
         await sql`update comentarios_es set texto = ${texto}, estado = 'traducido', modelo = ${MODEL}, creado = now()
           where fuente = ${k.fuente.id} and libro = ${k.libro.id} and capitulo = ${k.capitulo}
             and desde = ${k.seccion.desde} and parte = ${k.parte}`;
-        await sql`insert into comentarios_uso (dia, n) values (current_date, 1)
-          on conflict (dia) do update set n = comentarios_uso.n + 1`;
+        if (k.sermon) {
+          await sql`insert into sermones_uso (dia, n) values (current_date, 1)
+            on conflict (dia) do update set n = sermones_uso.n + 1`;
+        } else {
+          await sql`insert into comentarios_uso (dia, n) values (current_date, 1)
+            on conflict (dia) do update set n = comentarios_uso.n + 1`;
+        }
         saved = true;
         send({ type: 'done', estado: 'traducido' });
         waitUntil(review(sql, k, original, texto, ctx));
@@ -455,7 +498,9 @@ async function translate(request: Request, body: Record<string, unknown>) {
             ? 'Hay muchas consultas ahora mismo. Inténtalo en un momento.'
             : err instanceof Anthropic.AuthenticationError
               ? 'Falta configurar la clave de la IA en el servidor.'
-              : 'No se pudo traducir el comentario. Inténtalo de nuevo.';
+              : k.sermon
+                ? 'No se pudo traducir el sermón. Inténtalo de nuevo.'
+                : 'No se pudo traducir el comentario. Inténtalo de nuevo.';
         send({ type: 'error', message });
       } finally {
         if (!saved) await release(sql, k).catch(() => {});
@@ -466,6 +511,103 @@ async function translate(request: Request, body: Record<string, unknown>) {
   return new Response(stream, {
     headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
   });
+}
+
+// ------------------------------------------------------------------------------------------- Sermones clásicos
+
+async function sermonDe(request: Request, id: unknown) {
+  if (typeof id !== 'string' || !SERMON_ID.test(id)) throw new Fail('Sermón no válido');
+  const info = (await indice(request)).get(id);
+  const texto = info && (await sermonTexto(request, id));
+  if (!info || !texto) throw new Fail('Sermón no encontrado', 404);
+  return { info, texto, partes: partesSermon(texto) };
+}
+
+/** La clave para traducir una parte de un sermón con las mismas funciones que un comentario. */
+async function sermonKey(request: Request, body: Record<string, unknown>) {
+  const { info, partes } = await sermonDe(request, body.sermon);
+  const parte = Number(body.parte);
+  if (!Number.isInteger(parte) || parte < 0 || parte >= partes.length) throw new Fail('Parte del sermón no válida');
+  const libro = (await books()).find((b) => b.id === info.libro);
+  if (!libro) throw new Fail('Sermón no válido');
+  const fuente = { id: 'sermon', obra: info.titulo, autor: quien(info.autor), idioma: 'en' } as unknown as Fuente;
+  const k: Key = {
+    fuente,
+    libro: { ...libro, id: info.id },
+    capitulo: 0,
+    seccion: { desde: 0, hasta: 0, titulo: '', partes },
+    parte,
+    sermon: info,
+  };
+  // El texto del sermón en la RV1909, para que las citas usen esas palabras.
+  const verses = JSON.parse(
+    await readFile(path.join(DATA_DIR, 'text', 'rv1909', info.libro, `${info.cap}.json`), 'utf8').catch(() => '[]'),
+  ) as Verse[];
+  const hasta = info.cap2 === info.cap && info.v2 ? info.v2 : info.v || verses.length;
+  const rv = verses
+    .filter(([n]) => n >= (info.v || 1) && n <= hasta)
+    .map(([n, t]) => `${n} ${t}`)
+    .join('\n');
+  const ref = `${libro.name} ${info.cap}${info.v ? `:${info.v}${hasta > info.v ? `-${hasta}` : ''}` : ''}`;
+  const ctx = `Sermón «${info.titulo}», de ${quien(info.autor)}${info.fecha ? ` (${info.fecha.slice(0, 4)})` : ''}. Parte ${parte + 1} de ${partes.length}. Texto del sermón: ${ref}.\n\nReina-Valera 1909:\n${rv}`;
+  return { k, original: partes[parte], ctx };
+}
+
+async function getSermon(request: Request, id: string) {
+  const { info, texto, partes } = await sermonDe(request, id);
+  const sql = await db();
+  const traducidas = await sql<{ parte: number; texto: string; estado: string }[]>`
+    select parte, texto, estado from comentarios_es
+    where fuente = 'sermon' and libro = ${info.id} and capitulo = 0 and desde = 0 and texto is not null
+    order by parte`;
+  const [titulo] = await sql<{ es: string }[]>`select es from sermones_titulos where id = ${info.id}`;
+  return Response.json(
+    { ...info, es: titulo?.es ?? info.es, cabecera: texto.cabecera, partes: partes.length, originales: partes, traducidas },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+/** Los títulos en español de varios sermones; los que faltan se traducen juntos, una vez para todos. */
+async function titulosSermones(request: Request, ids: unknown) {
+  if (!Array.isArray(ids) || ids.length > 400 || ids.some((i) => typeof i !== 'string' || !SERMON_ID.test(i))) {
+    throw new Fail('Lista de sermones no válida');
+  }
+  const todos = await indice(request);
+  const pedidos = [...new Set(ids as string[])].filter((i) => todos.has(i));
+  const sql = await db();
+  const hechos = pedidos.length
+    ? await sql<{ id: string; es: string }[]>`select id, es from sermones_titulos where id in ${sql(pedidos)}`
+    : [];
+  const titulos: Record<string, string> = Object.fromEntries(hechos.map((t) => [t.id, t.es]));
+  // Los que ya trae el índice (traducidos al generar) no se piden a la IA.
+  for (const i of pedidos) if (!titulos[i] && todos.get(i)!.es) titulos[i] = todos.get(i)!.es;
+  const faltan = pedidos.filter((i) => !titulos[i]).slice(0, TITULOS_POR_PETICION);
+  if (faltan.length) {
+    try {
+      const lista = Object.fromEntries(faltan.map((i) => [i, todos.get(i)!.titulo]));
+      const res = await conClaude('Traducir títulos de sermones', { fn: 'comentario', model: MODEL, input: JSON.stringify(lista) }, () =>
+        client.messages.create({
+          model: MODEL,
+          max_tokens: 8000,
+          system: TITULOS,
+          messages: [{ role: 'user', content: JSON.stringify(lista, null, 1) }],
+        }),
+      );
+      const out = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
+      const json = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)) as Record<string, unknown>;
+      const nuevos = faltan
+        .map((i) => ({ id: i, es: typeof json[i] === 'string' ? (json[i] as string).trim().slice(0, 200) : '' }))
+        .filter((t) => t.es);
+      if (nuevos.length) {
+        await sql`insert into sermones_titulos ${sql(nuevos, 'id', 'es')} on conflict (id) do nothing`;
+        for (const t of nuevos) titulos[t.id] = t.es;
+      }
+    } catch (err) {
+      // Sin títulos nuevos la lista se ve en inglés; no es motivo para fallar.
+      console.error('sermones: títulos', err);
+    }
+  }
+  return Response.json({ titulos }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 type FichaSource = { id: string; nombre: string; en: string; glosario?: Record<string, string> };
@@ -766,7 +908,7 @@ async function diccionario(request: Request, id: unknown) {
 }
 
 async function report(request: Request, body: Record<string, unknown>) {
-  const k = await key(request, body);
+  const k = body.sermon !== undefined ? (await sermonKey(request, body)).k : await key(request, body);
   const nota = typeof body.nota === 'string' ? body.nota.trim().slice(0, MAX_NOTE) : '';
   if (!nota) throw new Fail('Escribe qué está mal');
   const sql = await db();
@@ -799,6 +941,7 @@ export async function POST(request: Request) {
     }
     if (body.reporte && typeof body.reporte === 'object') return await report(request, body.reporte as Record<string, unknown>);
     if (body.ficha !== undefined) return await translateFicha(request, body.ficha);
+    if (body.titulos !== undefined) return await titulosSermones(request, body.titulos);
     if (body.objeto !== undefined) return await translateObjeto(request, body.objeto);
     if (body.apologetica !== undefined) return await translateApologetica(request, body.apologetica);
     if (body.diccionario !== undefined) return await diccionario(request, body.diccionario);

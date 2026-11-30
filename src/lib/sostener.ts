@@ -24,15 +24,15 @@ export type Fondo = {
 export const FONDO: Fondo | null = null;
 
 /**
- * Enlaces de pago de Stripe (Payment Links del producto «Sostén Zarza» de MB Technology Solutions LLC).
+ * Enlaces de pago de Stripe (Payment Links del producto «Sostén Zarza», en la cuenta Stripe «Zarza» de MB Technology Solutions LLC).
  * Cada mes: 1, 3 o 5 dólares. Una vez: el monto que la persona quiera (desde 1 dólar, sugiere 10).
  */
 export const STRIPE_MENSUAL: { monto: number; enlace: string }[] = [
-  { monto: 1, enlace: 'https://buy.stripe.com/3cI8wO2HybmT3cnd3RcEw02' },
-  { monto: 3, enlace: 'https://buy.stripe.com/aFaeVc0zq4YveV50h5cEw03' },
-  { monto: 5, enlace: 'https://buy.stripe.com/aFacN4fukgHd6oz6FtcEw04' },
+  { monto: 1, enlace: 'https://buy.stripe.com/3cI00i0Cv4vi7cwfp4d7q00' },
+  { monto: 3, enlace: 'https://buy.stripe.com/3cI5kCad5bXKeEY2Cid7q01' },
+  { monto: 5, enlace: 'https://buy.stripe.com/aFa00i5WP7Hu68s0uad7q02' },
 ];
-export const STRIPE_UNA_VEZ: string | null = 'https://donate.stripe.com/eVqdR80zqbmT5kv8NBcEw01';
+export const STRIPE_UNA_VEZ: string | null = 'https://donate.stripe.com/00weVc70Td1O0O80uad7q03';
 
 /** Perfil de GitHub Sponsors, por ejemplo https://github.com/sponsors/mikews93, cuando GitHub lo apruebe. */
 export const ENLACE_GITHUB: string | null = null;
@@ -41,7 +41,7 @@ export const ENLACE_GITHUB: string | null = null;
  * Dónde cambia o cancela su aporte mensual quien siembra: el enlace de inicio de sesión del portal de cliente de
  * Stripe. Mientras sea null, se cancela escribiendo a CORREO_SOSTENER.
  */
-export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/login/fZu7sK81Sez5cMX1l9cEw00';
+export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/login/3cI00i0Cv4vi7cwfp4d7q00';
 export const CORREO_SOSTENER = 'zarza@migueblanco.com';
 
 /** Hay al menos una forma de aportar abierta. */
