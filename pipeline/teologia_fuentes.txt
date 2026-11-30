@@ -78,3 +78,14 @@ fundamentals09.txt https://archive.org/download/fundamentalstest09chic/fundament
 fundamentals10.txt https://archive.org/download/fundamentalstest10chic/fundamentalstest10chic_djvu.txt
 fundamentals11.txt https://archive.org/download/fundamentalstest11chic/fundamentalstest11chic_djvu.txt
 fundamentals17.txt https://archive.org/download/fundamentalstest17chic/fundamentalstest17chic_djvu.txt
+# Apologética, segunda tanda (2026-11-30): búsquedas en Archive.org y candidatos
+butler-analogy.html https://gutenberg.pglaf.org/cache/epub/53346/pg53346-images.html
+butler-analogy.xml https://ccel.org/ccel/b/butler/analogy.xml
+torrey-dificultades.xml https://ccel.org/ccel/t/torrey/difficulties.xml
+orr-vision.xml https://ccel.org/ccel/o/orr/view.xml
+buscar-torrey.json https://archive.org/advancedsearch.php?q=creator%3A%28torrey%29%20AND%20title%3A%28difficulties%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
+buscar-orr.json https://archive.org/advancedsearch.php?q=creator%3A%28orr%2C%20james%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
+buscar-pierson.json https://archive.org/advancedsearch.php?q=title%3A%28many%20infallible%20proofs%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
+buscar-rogers.json https://archive.org/advancedsearch.php?q=title%3A%28eclipse%20of%20faith%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
+buscar-denney.json https://archive.org/advancedsearch.php?q=creator%3A%28denney%29%20AND%20title%3A%28jesus%20and%20the%20gospel%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
+buscar-bruce.json https://archive.org/advancedsearch.php?q=creator%3A%28bruce%2C%20alexander%29%20AND%20title%3A%28apologetics%29%20AND%20mediatype%3Atexts&fl[]=identifier&fl[]=title&fl[]=year&fl[]=creator&rows=40&output=json
