@@ -36,12 +36,28 @@ TITULOS_ES = ROOT / "sermones" / "titulos_es.json"
 OSIS = {b[3]: b[0] for b in BOOKS}
 ORDEN = {b[0]: i for i, b in enumerate(BOOKS)}
 
+MACLAREN = ("gen_num deut 2kings_eccl psalms expositorpsalms1 expositorpsalms2 expositorpsalms3 isa_jer ezek_matt1 matt2 mark "
+            "luke john1 john2 acts rom_cor iicor_tim expositorcolphm").split()
 FUENTES = [
     *[("spurgeon", f"spurgeon{i:02d}.xml") for i in range(1, 64)],
     ("wesley", "wesley.xml"),
     ("whitefield", "whitefield.xml"),
     ("edwards", "edwards.xml"),
+    # Las «Expositions of Holy Scripture» de Maclaren son sermones predicados en Manchester; CCEL las marca como
+    # comentario. Lo mismo las «Beatitudes» de Watson.
+    *[("maclaren", f"maclaren-{v}.xml") for v in MACLAREN],
+    ("luther", "luther-sermons.xml"),
+    ("latimer", "latimer-sermons.xml"),
+    ("owen", "owen-sermons.xml"),
+    ("watson", "watson-beatitudes.xml"),
+    # Ryle: cada capítulo de «Holiness» y «The Upper Room» es un sermón sobre el texto que cita primero.
+    ("ryle", "ryle-holiness.xml"),
+    ("ryle", "ryle-upper_room.xml"),
+    # M'Cheyne: solo hay escaneos (Archive.org, edición de 1863); se corta con pipeline/sermones_ocr.py
+    ("mcheyne", "mcheyne-1863.txt"),
 ]
+# Fuentes donde el pasaje viene como scripCom «Commentary» y no «Sermon»
+COMENTARIO = {"maclaren", "watson"}
 
 # Desde aquí ya no es el sermón (Spurgeon): exposición del capítulo leído antes y los himnos cantados.
 FIN = re.compile(r"^(EXPOSITIONS? BY|EXPOSITION\.|HYMNS FROM|PORTIONS OF SCRIPTURE READ|.*Adapted from The C\. H\. Spurgeon Collection)", re.I)
@@ -143,6 +159,7 @@ def bloques_de(div):
 
 def pasaje(osis):
     """«Bible:Matt.17.19-Matt.17.21» → (libro, cap, v, cap2, v2) o None."""
+    osis = re.sub(r"Bible\.[a-z]+:", "Bible:", osis or "")  # Owen: «Bible.kjv:Acts.16.9»
     m = re.match(r"Bible:([1-3]?[A-Za-z]+)\.(\d+)(?:\.(\d+))?(?:-(?:([1-3]?[A-Za-z]+)\.)?(\d+)(?:\.(\d+))?)?", osis or "")
     if not m or m.group(1) not in OSIS:
         return None
@@ -206,13 +223,31 @@ def lugar_de(textos):
 
 def titulo_de(autor, div, bloques):
     t = clean(div.get("title", ""))
-    t = re.sub(r"^(Sermon\s+\d+[a-z]?\.?|\d+\.)\s*", "", t, flags=re.I)
+    if autor == "owen" and re.match(r"^Sermon\s+[IVXL]+\.", t):
+        # «Sermon I. Acts xvi. 9.»: el título largo está en la parte que lo contiene
+        padre = div.getparent()
+        if padre is not None and re.match(r"^Sermon\s+[IVXL]+\.", padre.get("title", "")):
+            t = clean(padre.get("title", ""))
+        t = re.sub(r"\s*[1-3]?\s*[A-Z][a-z]+\.? [ivxlc]+\. [\d–\-, ]+\.?$", "", t)
+    if autor == "ryle" and re.match(r"^Chapter\s+[IVXL]+$", t):
+        hs = [x for tipo, x in bloques[:4] if tipo == "h" and not re.match(r"^(Chapter\s+)?[IVXL]+\.?$", x, re.I)]
+        t = hs[0] if hs else t
+    # «CHAPTER III Eccles. 12:12.SIMPLICITY IN PREACHING.» (Ryle, The Upper Room)
+    if re.match(r"^CHAPTER\s*[IVXL]+", t):
+        t = re.split(r"\d+\.?\s*(?=[\"“A-Z]{2})|^CHAPTER\s*[IVXL]+(?=[A-Z]{3})", t)[-1]
+    t = re.sub(r"^(Sermon\s+(\d+[a-z]?|[IVXL]+)\.?|\d+\.|[IVXL]+\.)\s*", "", t, flags=re.I)
     if autor == "wesley":
         # «Sermon 1» va en el h2 y el título en el siguiente
         hs = [x for tipo, x in bloques[:4] if tipo == "h" and not re.match(r"^Sermon \d+", x, re.I) and len(x) > 3]
         if hs and (not t or re.match(r"^Sermon", t, re.I)):
             t = re.sub(r"\s*\d+$", "", hs[0])
-    return t.strip(" .")
+    t = t.strip(" .:")
+    if t.isupper():
+        menores = {"of", "the", "and", "in", "on", "to", "a", "an", "for", "by", "with", "upon", "before", "at", "from", "into"}
+        t = " ".join(w.lower() if w.lower() in menores else re.sub(r"[a-z]", lambda m: m.group(0).upper(), w.lower(), count=1)
+                     for w in t.split())
+        t = t[:1].upper() + t[1:]
+    return t
 
 
 def numero_de(autor, div, cabecera):
@@ -241,11 +276,23 @@ def _div(el):
 
 
 def sermones_de(autor, archivo):
+    if archivo.endswith(".txt"):
+        from sermones_ocr import sermones_mcheyne
+
+        yield from sermones_mcheyne(fetch(archivo).read_text(encoding="utf-8", errors="replace"))
+        return
     from lxml import etree  # solo para generar: el despliegue solo copia
 
     parser = etree.XMLParser(recover=True, huge_tree=True, resolve_entities=False)
     body = etree.parse(str(fetch(archivo)), parser).find(".//ThML.body")
-    marcas = [sc for sc in body.iter("scripCom") if sc.get("type") == "Sermon"]
+    marcas = [sc for sc in body.iter("scripCom") if sc.get("type") == ("Commentary" if autor in COMENTARIO else "Sermon")]
+    if autor == "ryle":
+        # Los capítulos («I. Sin», «Chapter IV»): el pasaje es la primera scripRef
+        for d in body.iter("div1", "div2"):
+            if re.match(r"(Chapter\s+)?[IVXL]+\.?(\s|$)", d.get("title", "")):
+                ref = next(d.iter("scripRef"), None)
+                if ref is not None:
+                    marcas.append(ref)
     if autor == "whitefield":
         # Solo 15 de 59 traen scripCom: en los demás el pasaje es la primera scripRef del sermón
         con = {_div(sc).get("id") for sc in marcas}
@@ -268,16 +315,19 @@ def sermones_de(autor, archivo):
         titulo = titulo_de(autor, div, bloques)
         cabecera, cuerpo = separar_cabecera(autor, bloques)
         cuerpo = cortar_final(cuerpo)
+        # Lutero: la nota del editor de CCEL («The following sermon is taken from volume II…») no es del sermón
+        while cuerpo and re.match(r"^The following (short )?sermon", cuerpo[0][1]):
+            cabecera.append(cuerpo.pop(0)[1])
         # El texto citado («"Speak unto the children of Israel…" Exodus 14:15.») abre el cuerpo: va como cita
         if cuerpo and cuerpo[0][0] == "p" and len(cuerpo[0][1]) < 600 and (
-            re.search(r"\d+:\d+\.?\s*$", cuerpo[0][1]) or cuerpo[0][1][:1] in "\"“"):
+            re.search(r"(\d+:\d+|[ivxlc]+\. \d+)\.?\s*$", cuerpo[0][1]) or (autor == "watson" and len(cuerpo[0][1]) < 120) or cuerpo[0][1][:1] in "\"“‘'"):
             cuerpo[0] = ["c", cuerpo[0][1]]
         palabras = sum(len(t.split()) for _, t in cuerpo)
         fecha = fecha_de(cabecera + [t for _, t in bloques[:6]])
         # Spurgeon predicó de 1850 a 1891: una fecha fuera de eso es la de publicación póstuma
         if autor == "spurgeon" and fecha and not 1850 <= int(fecha[:4]) <= 1892:
             fecha = ""
-        if palabras < 300:
+        if palabras < 300 or titulo.startswith("Extracts from"):
             continue
         yield {
             "autor": autor,
@@ -304,7 +354,7 @@ def main():
             print(f"  {archivo}: {e}")
             continue
         for s in lista:
-            base = f"{autor}-{s['n']}" if s["n"] else f"{autor}-{re.sub(r'[^a-z0-9]+', '-', s['titulo'].lower()).strip('-')[:40]}"
+            base = f"{autor}-{s['n']}" if s["n"] else f"{autor}-{re.sub(r'[^a-z0-9]+', '-', s['titulo'].lower()).strip('-')[:40].strip('-')}"
             sid, k = base, 2
             while sid in vistos:
                 sid, k = f"{base}-{k}", k + 1
@@ -319,6 +369,16 @@ def main():
                 json.dump({"cabecera": s["cabecera"], "bloques": s["bloques"]}, f, ensure_ascii=False, separators=(",", ":"))
     indice.sort(key=lambda s: (ORDEN[s["libro"]], s["cap"], s["v"], s["autor"], s["n"]))
     (out / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, separators=(",", ":")))
+    # «Una palabra de…» en Hoy: un sermón por día del año, rotando los predicadores, de lectura de 7 a 30 minutos.
+    # Archivo aparte y pequeño para que Hoy no cargue el índice entero.
+    autores = sorted({s["autor"] for s in indice}, key=lambda a: -sum(1 for s in indice if s["autor"] == a))
+    pozos = {a: sorted((s for s in indice if s["autor"] == a and 1200 <= s["palabras"] <= 6000), key=lambda s: s["id"]) for a in autores}
+    dia = []
+    for d in range(366):
+        a = autores[d % len(autores)]
+        if pozos[a]:
+            dia.append(pozos[a][(d * 7919) % len(pozos[a])])
+    (out / "dia.json").write_text(json.dumps(dia, ensure_ascii=False, separators=(",", ":")))
     por_autor = {}
     for s in indice:
         por_autor[s["autor"]] = por_autor.get(s["autor"], 0) + 1

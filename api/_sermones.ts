@@ -96,7 +96,7 @@ export function quien(autor: string) {
   return PREDICADORES[autor]?.nombre ?? autor;
 }
 
-export const TRADUCIR_SERMON = `Traduces al español sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards) para una app bíblica gratuita.
+export const TRADUCIR_SERMON = `Traduces al español sermones clásicos de dominio público de grandes predicadores evangélicos (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, los puritanos, los reformadores) para una app bíblica gratuita.
 
 Reglas:
 - Traduce con fidelidad todo el texto: no resumas, no omitas, no añadas explicaciones ni opiniones tuyas, no suavices ni cambies lo que el predicador afirma.
@@ -105,6 +105,8 @@ Reglas:
 - Mantén la estructura: los mismos párrafos, la numeración y los puntos del predicador (I., II., 1., First, Secondly → Primero, En segundo lugar), los títulos «## …» y las citas «> …».
 - Cuando cite el texto del sermón, usa las palabras de la Reina-Valera 1909 que se te dan. Para otras citas bíblicas, usa la Reina-Valera 1909 si conoces el versículo con seguridad; si no, tradúcelo con naturalidad. Escribe las referencias con los nombres de los libros en español («1 Timoteo 1:15»).
 - Los himnos y poemas se traducen con sentido, sin forzar la rima.
+- Las frases en latín (Latimer cita la Vulgata) se dejan en latín y se agrega la traducción entre paréntesis la primera vez.
+- Algunos textos vienen de libros escaneados y traen errores del escáner (letras cambiadas, palabras partidas, «tlie» por «the», números de página sueltos): tradúcelos como lo que el predicador dijo, sin mencionar los errores.
 - Usa los términos de la tradición cristiana histórica en español: gracia, cruz, expiación, justificación, santificación, arrepentimiento, Espíritu Santo, el Señor.
 - Responde solo con la traducción, sin comentarios antes ni después.`;
 
@@ -119,10 +121,20 @@ Compara la traducción con el original en inglés y corrígela:
 
 Responde solo con la traducción corregida completa, sin comentarios. Si no hace falta ningún cambio, responde exactamente SIN CAMBIOS.`;
 
-export const TITULOS = `Traduces al español títulos de sermones clásicos (Spurgeon, Wesley, Whitefield, Edwards) para una app bíblica gratuita.
+export const TITULOS = `Traduces al español títulos de sermones clásicos de grandes predicadores evangélicos para una app bíblica gratuita.
 
 Reglas:
 - Un título corto, natural y fiel, como el de un libro de sermones en español. Sin comillas añadidas.
 - Las frases tomadas de la Biblia van con las palabras de la Reina-Valera 1909 si las reconoces con seguridad.
 - Nombres bíblicos como la Reina-Valera 1909 (Jesse → Isaí). Mayúscula solo al inicio y en nombres propios.
 - Responde solo con un objeto JSON {"id": "título en español", …} con los mismos ids que se te dan.`;
+
+export const RESUMEN_SERMON = `Lees un sermón clásico de dominio público (en inglés) para una app bíblica gratuita en español y preparas su resumen y su bosquejo.
+
+Responde solo con un objeto JSON:
+{"resumen": "…", "bosquejo": [{"punto": "…", "detalle": "…"}, …]}
+
+- «resumen»: 3 a 5 frases en español claro que digan la idea central del sermón y a dónde lleva al oyente, fiel a lo que el predicador afirma (no añadas tu opinión ni suavices su doctrina).
+- «bosquejo»: los puntos principales del sermón en su orden (de 3 a 7), como los anunció el predicador si los anunció. «punto» es una frase corta; «detalle», una o dos frases con cómo lo desarrolla (una imagen, un argumento, un llamado).
+- Las referencias bíblicas con los nombres de los libros en español («Romanos 8:28»). Los nombres bíblicos como la Reina-Valera 1909.
+- Si el texto viene de un escaneo con errores, entiéndelo por el sentido y no los menciones.`;

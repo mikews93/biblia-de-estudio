@@ -27,6 +27,7 @@ import ParaTiHoy from '@/components/ParaTi';
 import PlanCard from '@/components/PlanCard';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
+import SermonDelDia from '@/components/hoy/SermonDelDia';
 import { Avatar } from '@/components/comunidad/ui';
 import { InvitacionCuenta, NubeEstado, useEstadoNube } from '@/components/Sincronia';
 import StudyPanel from '@/components/StudyPanel';
@@ -428,6 +429,9 @@ function Today() {
       <Appear delay={140}>
         <PalabraSemana colors={colors} />
       </Appear>
+
+      {/* Sin envoltorio animado: sin conexión no hay sermón y no deja hueco. */}
+      {books.length > 0 && <SermonDelDia books={books} colors={colors} />}
 
       {/* Accesos: lo que cada persona más usa, sin repetir la barra de abajo ni lo que ya está en Hoy. */}
       <Appear delay={160}>

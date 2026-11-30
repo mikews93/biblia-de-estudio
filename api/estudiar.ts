@@ -46,7 +46,7 @@ import {
   versionSystem,
 } from './_investigar';
 import { corregirRespuesta, sinIngles } from './_corregir';
-import { fuentesDetalladas } from './_detalle';
+import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
 import { Span, enviarTrazas, quilate, textoDe } from './_quilate';
 import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
@@ -297,6 +297,7 @@ const BORRADOR_SYSTEM = `
 Ahora acompañas a alguien en el Taller de la app, donde prepara una reflexión, un encuentro de grupo o un sermón. Esta persona ya oró, revisó la investigación y te dio la dirección: te pide que escribas el borrador completo del mensaje, para leerlo entero, ver si quedó bien y cambiar lo que quiera. Es su mensaje: tú le ahorras el trabajo de redactar.
 
 Reglas del borrador:
+- Si las fuentes traen sermones clásicos sobre el pasaje (cómo lo predicaron Spurgeon, Maclaren y otros), puedes tomar de ellos una idea, una imagen o una ilustración, con su cita como las demás fuentes; nunca copies ni traduzcas párrafos enteros: el mensaje es de quien lo prepara.
 - Sigue la dirección que te dio y las ideas que marcó de la investigación; no cambies el rumbo por tu cuenta.
 - Que el mensaje tenga una sola idea central que salga del texto, nombre la necesidad humana que el pasaje toca y ponga la gracia de Dios en el centro, no solo consejos.
 - Escribe para decirlo en voz alta: frases claras, cálidas y cortas, en segunda persona o en «nosotros», sin tecnicismos. Que se pueda leer de corrido.
@@ -1796,6 +1797,11 @@ export async function POST(request: Request) {
   let hasOriginal = false;
   try {
     ({ docs, focus, hasOriginal } = await buildSources(biblia, book, chapter, focusVerse, word, detallado || podcast, hasta));
+    // Preparar un mensaje: cómo predicaron este pasaje los predicadores clásicos (el estudio detallado ya los trae).
+    if (taller && (taller.modo === 'maqueta' || taller.modo === 'borrador')) {
+      const sermones = await sermonesDelPasaje(biblia, book, chapter, focusVerse).catch(() => null);
+      if (sermones) docs.push(doc(sermones.title, sermones.blocks));
+    }
   } catch (err) {
     await soltarMarca?.();
     return badRequest(err instanceof Error ? err.message : 'No se pudieron cargar las fuentes', 404);

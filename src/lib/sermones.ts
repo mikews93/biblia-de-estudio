@@ -1,4 +1,4 @@
-// Sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards), traducidos al español la primera vez
+// Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, puritanos y reformadores), traducidos al español la primera vez
 // que alguien los abre y enlazados al pasaje que predican. Datos: pipeline/build_sermones.py; servidor: /api/comentario.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
@@ -54,6 +54,23 @@ export function getIndice(): Promise<SermonInfo[]> {
       throw err instanceof TypeError ? new Error('Sin conexión. La lista de sermones necesita internet.') : err;
     });
   return indiceCache;
+}
+
+let diaCache: Promise<SermonInfo[]> | null = null;
+
+/** El sermón de hoy para «Una palabra de…» en Hoy: uno por día del año (sermones/dia.json, unos 70 KB). */
+export async function sermonDelDia(hoy = new Date()): Promise<SermonInfo | null> {
+  diaCache ??= fetch(`${API}/sermones/dia.json`)
+    .then((res) => (res.ok ? (res.json() as Promise<SermonInfo[]>) : []))
+    .catch(() => {
+      diaCache = null;
+      return [];
+    });
+  const lista = await diaCache;
+  if (!lista.length) return null;
+  const inicio = new Date(hoy.getFullYear(), 0, 1);
+  const dia = Math.floor((hoy.getTime() - inicio.getTime()) / 86_400_000);
+  return lista[dia % lista.length];
 }
 
 /** ¿El sermón predica sobre este capítulo (o este versículo)? */
@@ -141,6 +158,22 @@ export async function traducirParteSermon(
 ): Promise<ParteSermon> {
   const { texto, estado } = await traducir({ sermon: id, parte }, onUpdate, 'No se pudo traducir el sermón', signal);
   return { parte, texto, estado };
+}
+
+export type Resumen = { resumen: string; bosquejo: { punto: string; detalle: string }[] };
+
+/** El resumen y el bosquejo en español (la IA los hace la primera vez y quedan para todos). */
+export async function getResumen(id: string): Promise<Resumen> {
+  const res = await fetch(`${API}/api/comentario`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resumen: id }),
+  }).catch(() => {
+    throw new Error('Sin conexión. El resumen necesita internet.');
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? `No se pudo preparar el resumen (${res.status})`);
+  return body as Resumen;
 }
 
 export async function reportarSermon(id: string, parte: number, nota: string) {
