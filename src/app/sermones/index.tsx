@@ -1,7 +1,7 @@
 // /sermones: la biblioteca de sermones clásicos de dominio público (src/lib/sermones.ts). Se puede filtrar por
 // predicador (?autor=spurgeon), por libro y capítulo (?libro=jhn&cap=3) o buscar por título o pasaje.
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -32,10 +32,26 @@ const PARA_EMPEZAR = [
   'wesley-45',
   'spurgeon-227',
   'spurgeon-176',
+  'mcheyne-1',
+  'ryle-holiness',
+  'maclaren-the-prodigal-and-his-father',
+  'latimer-sermon-of-the-plough',
+  'luther-the-parable-of-the-sower',
+  'owen-the-divine-power-of-the-gospel',
 ];
 const POR_PAGINA = 40;
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Los predicadores: en el teléfono, un carril que se desliza; en pantallas anchas, una cuadrícula de tres columnas. */
+function Carril({ ancho, children }: { ancho: boolean; children: ReactNode }) {
+  if (ancho) return <View style={[styles.predicadores, styles.predicadoresAncho]}>{children}</View>;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.carrilScroll} contentContainerStyle={styles.carril}>
+      {children}
+    </ScrollView>
+  );
+}
 
 export default function SermonesScreen() {
   const colors = useColors();
@@ -136,9 +152,9 @@ export default function SermonesScreen() {
         <Text style={[styles.overline, { color: colors.warm }]}>Predicadores de la historia</Text>
         <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>Sermones clásicos</Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
-          Spurgeon, Wesley, Whitefield y Edwards predicaron hace más de un siglo y sus sermones siguen encendiendo corazones.
-          Aquí están{todos ? ` los ${miles(todos.length)}` : ''}, cada uno junto al pasaje que predica, para leerlos
-          en español.
+          De Lutero y los puritanos a Spurgeon y M'Cheyne: predicadores de hace siglos cuyos sermones siguen encendiendo
+          corazones. Aquí están{todos ? ` los ${miles(todos.length)}` : ''}, cada uno junto al pasaje que predica, para
+          leerlos en español.
         </Text>
       </Appear>
 
@@ -166,13 +182,13 @@ export default function SermonesScreen() {
       {todos && (
         <>
           {/* Predicadores: elegir uno filtra la lista */}
-          <View style={[styles.predicadores, ancho && styles.predicadoresAncho]}>
+          <Carril ancho={ancho}>
             {ORDEN_PREDICADORES.map((id, i) => {
               const p = PREDICADORES[id];
               const activo = autor === id;
               const n = todos.filter((s) => s.autor === id).length;
               return (
-                <Appear key={id} delay={30 + i * 30} style={ancho ? styles.predicadorAncho : undefined}>
+                <Appear key={id} delay={30 + Math.min(i, 6) * 30} style={ancho ? styles.predicadorAncho : styles.predicadorCarril}>
                   <Pressable
                     onPress={() => setAutor(activo ? null : id)}
                     accessibilityRole="button"
@@ -200,7 +216,7 @@ export default function SermonesScreen() {
                 </Appear>
               );
             })}
-          </View>
+          </Carril>
 
           {autor && !libro && !q.trim() && (
             <Appear style={[styles.semblanza, { borderColor: colors.warm }]}>
@@ -327,7 +343,7 @@ export default function SermonesScreen() {
   );
 }
 
-function Seccion({ titulo, colors, children }: { titulo: string; colors: Colors; children: React.ReactNode }) {
+function Seccion({ titulo, colors, children }: { titulo: string; colors: Colors; children: ReactNode }) {
   return (
     <Appear delay={160} style={{ marginTop: 28 }}>
       <Text style={[styles.seccion, { color: colors.text, fontFamily: serif }]}>{titulo}</Text>
@@ -383,7 +399,10 @@ const styles = StyleSheet.create({
   error: { marginTop: 16, fontSize: 15 },
   predicadores: { gap: 10, marginTop: 20 },
   predicadoresAncho: { flexDirection: 'row', flexWrap: 'wrap' },
-  predicadorAncho: { width: '49%', flexGrow: 1 },
+  predicadorAncho: { width: '32%', flexGrow: 1 },
+  carril: { gap: 10, paddingHorizontal: 20, paddingVertical: 2 },
+  carrilScroll: { marginTop: 20, marginHorizontal: -20 },
+  predicadorCarril: { width: 248 },
   predicador: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
   monograma: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   monogramaText: { fontSize: 22, lineHeight: 26 },

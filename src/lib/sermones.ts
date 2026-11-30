@@ -1,4 +1,4 @@
-// Sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards), traducidos al español la primera vez
+// Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, puritanos y reformadores), traducidos al español la primera vez
 // que alguien los abre y enlazados al pasaje que predican. Datos: pipeline/build_sermones.py; servidor: /api/comentario.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';

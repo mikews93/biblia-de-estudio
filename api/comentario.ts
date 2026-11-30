@@ -25,7 +25,7 @@
 // Smith y Nave (api/_diccionario.ts), con IA la primera vez, y queda guardada para todos.
 // POST { diccionario: 'getsemani' }  -> { explicacion: Explicacion } o { explicacion: null } si no hay fuentes.
 //
-// Sermones clásicos de dominio público (Spurgeon, Wesley, Whitefield, Edwards; pipeline/build_sermones.py, _sermones.ts):
+// Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, puritanos y reformadores; pipeline/build_sermones.py, _sermones.ts):
 // GET  ?sermon=spurgeon-547  -> { partes: n, originales: [texto en inglés por parte], cabecera, traducidas: [...] }
 // POST { sermon, parte }      traduce esa parte por partes (NDJSON), igual que un comentario, y queda para todos.
 // POST { titulos: [ids] }     -> { titulos: { id: 'título en español' } }; los que faltan se traducen juntos y se guardan.
