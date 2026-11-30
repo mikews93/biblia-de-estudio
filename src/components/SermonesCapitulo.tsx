@@ -11,14 +11,24 @@ import { navigate } from '@/lib/transition';
 
 const MOSTRAR = 3;
 
-/** Al final del capítulo: los sermones clásicos que predican sobre él (src/lib/sermones.ts), si hay. */
-export default function SermonesCapitulo({ book, chapter, colors }: { book: Book; chapter: number; colors: Colors }) {
+type Props = {
+  book: Book;
+  chapter: number;
+  colors: Colors;
+  /** En el panel del versículo: solo los sermones cuyo texto incluye este versículo. */
+  versiculo?: number;
+  /** Se llama antes de abrir un sermón (el panel del versículo se cierra). */
+  onNavigate?: () => void;
+};
+
+/** Al final del capítulo o en el panel del versículo: los sermones clásicos que predican sobre él (src/lib/sermones.ts), si hay. */
+export default function SermonesCapitulo({ book, chapter, colors, versiculo, onNavigate }: Props) {
   const [lista, setLista] = useState<SermonInfo[]>([]);
   const marcas = useMarcas();
   useEffect(() => {
     let alive = true;
     setLista([]);
-    sermonesDe(book.id, chapter)
+    sermonesDe(book.id, chapter, versiculo)
       .then((l) => {
         if (!alive) return;
         // Primero los más conocidos (por predicador distinto), después el resto en orden de versículo
@@ -30,12 +40,17 @@ export default function SermonesCapitulo({ book, chapter, colors }: { book: Book
     return () => {
       alive = false;
     };
-  }, [book.id, chapter]);
+  }, [book.id, chapter, versiculo]);
   const visibles = lista.slice(0, MOSTRAR);
   useTitulosEs(visibles);
   if (!lista.length) return null;
 
   const autores = [...new Set(lista.map((s) => PREDICADORES[s.autor]?.corto))];
+  const ir = (href: string) => {
+    onNavigate?.();
+    navigate(() => router.push(href as never), 'forward');
+  };
+  const donde = versiculo ? `${book.name} ${chapter}:${versiculo}` : `${book.name} ${chapter}`;
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.head}>
@@ -45,7 +60,7 @@ export default function SermonesCapitulo({ book, chapter, colors }: { book: Book
         <View style={{ flex: 1 }}>
           <Text style={[styles.over, { color: colors.warm }]}>Sermones clásicos</Text>
           <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>
-            {lista.length === 1 ? `Un sermón sobre ${book.name} ${chapter}` : `${lista.length} sermones sobre ${book.name} ${chapter}`}
+            {lista.length === 1 ? `Un sermón sobre ${donde}` : `${lista.length} sermones sobre ${donde}`}
           </Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{autores.join(', ')}</Text>
         </View>
@@ -58,12 +73,12 @@ export default function SermonesCapitulo({ book, chapter, colors }: { book: Book
           nombre={book.name}
           colors={colors}
           marca={marcas[s.id]}
-          onPress={() => navigate(() => router.push(`/sermones/${s.id}` as never), 'forward')}
+          onPress={() => ir(`/sermones/${s.id}`)}
         />
       ))}
       {lista.length > MOSTRAR && (
         <Pressable
-          onPress={() => navigate(() => router.push(`/sermones?libro=${book.id}&cap=${chapter}` as never), 'forward')}
+          onPress={() => ir(`/sermones?libro=${book.id}&cap=${chapter}`)}
           accessibilityRole="link"
           style={({ pressed }) => [styles.todos, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
         >
