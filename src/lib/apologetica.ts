@@ -45,7 +45,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Juan 18:37-38',
     pregunta: '¿Existe la verdad absoluta o cada uno tiene la suya?',
     clasicos: ['machen'],
-    libros: ['turek-fe', 'lewis-mero'],
+    libros: ['turek-fe', 'lewis-mero', 'keller-razonable', 'schaeffer-razon'],
   },
   {
     id: 'apo-cosmologico',
@@ -55,7 +55,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Génesis 1:1',
     pregunta: '¿Por qué el universo necesita una causa?',
     clasicos: ['paley-natural'],
-    libros: ['turek-fe', 'mcdowell-evidencia'],
+    libros: ['turek-fe', 'mcdowell-evidencia', 'craig-fe'],
   },
   {
     id: 'apo-diseno',
@@ -65,7 +65,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Salmos 19:1',
     pregunta: '¿El orden del universo apunta a un Diseñador?',
     clasicos: ['paley-natural', 'fundamentals'],
-    libros: ['turek-fe', 'strobel-creador'],
+    libros: ['turek-fe', 'strobel-creador', 'lennox-ciencia'],
   },
   {
     id: 'apo-moral',
@@ -85,7 +85,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Juan 10:30-33',
     pregunta: '¿Pudo Jesús ser solo un buen maestro y no Dios?',
     clasicos: ['machen', 'fundamentals'],
-    libros: ['lewis-mero', 'mcdowell-carpintero'],
+    libros: ['lewis-mero', 'mcdowell-carpintero', 'lewis-banquillo'],
   },
   {
     id: 'apo-resurreccion',
@@ -95,7 +95,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: '1 Corintios 15:3-8',
     pregunta: '¿Qué pruebas hay de que Jesús resucitó?',
     clasicos: ['morison', 'greenleaf', 'paley-evidencias'],
-    libros: ['mcdowell-evidencia', 'strobel-cristo', 'turek-fe'],
+    libros: ['mcdowell-evidencia', 'strobel-cristo', 'turek-fe', 'wallace-caso'],
   },
   {
     id: 'apo-profecias',
@@ -115,7 +115,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Lucas 1:1-4',
     pregunta: '¿Son confiables los evangelios como testimonio de lo que pasó?',
     clasicos: ['greenleaf', 'paley-evidencias'],
-    libros: ['strobel-cristo', 'mcdowell-evidencia'],
+    libros: ['strobel-cristo', 'mcdowell-evidencia', 'wallace-caso'],
   },
   {
     id: 'apo-manuscritos',
@@ -135,7 +135,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Juan 20:30-31',
     pregunta: '¿Es razonable creer en milagros?',
     clasicos: ['paley-evidencias', 'greenleaf'],
-    libros: ['lewis-milagros', 'turek-fe'],
+    libros: ['lewis-milagros', 'turek-fe', 'lewis-banquillo'],
   },
   {
     id: 'apo-mal',
@@ -145,7 +145,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Romanos 8:18-21',
     pregunta: 'Si Dios es bueno y todopoderoso, ¿por qué existe el mal?',
     clasicos: ['paley-natural'],
-    libros: ['lewis-dolor', 'graham-paz'],
+    libros: ['lewis-dolor', 'graham-paz', 'strobel-fe'],
   },
   {
     id: 'apo-religiones',
@@ -155,7 +155,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Juan 14:6',
     pregunta: '¿No llevan todas las religiones a Dios?',
     clasicos: ['machen'],
-    libros: ['turek-fe', 'graham-paz'],
+    libros: ['turek-fe', 'graham-paz', 'keller-razonable'],
   },
   {
     id: 'apo-ciencia',
@@ -165,7 +165,7 @@ export const ARGUMENTOS: Argumento[] = [
     pasaje: 'Romanos 1:20',
     pregunta: '¿La ciencia contradice la fe cristiana?',
     clasicos: ['paley-natural', 'fundamentals'],
-    libros: ['turek-fe', 'strobel-creador'],
+    libros: ['turek-fe', 'strobel-creador', 'lennox-ciencia'],
   },
 ];
 
@@ -250,7 +250,7 @@ export type Libro = {
   buscar: string;
 };
 
-/** Libros con derechos: la app solo los recomienda. Pedido de Mike: Lewis, Turek, McDowell y Billy Graham. */
+/** Libros con derechos: la app solo los recomienda. Pedido de Mike: Lewis, Turek, McDowell y Billy Graham, y otros apologistas evangélicos conocidos. */
 export const LIBROS: Libro[] = [
   {
     id: 'turek-fe',
@@ -321,6 +321,55 @@ export const LIBROS: Libro[] = [
     autor: 'Lee Strobel',
     detalle: 'Lo que la cosmología, la física y la biología dicen del diseño.',
     buscar: 'El caso del Creador Lee Strobel',
+  },
+  {
+    id: 'keller-razonable',
+    titulo: '¿Es razonable creer en Dios?',
+    autor: 'Timothy Keller',
+    detalle: 'Las objeciones de hoy (el mal, las otras religiones, la ciencia) respondidas por un pastor de Nueva York.',
+    buscar: 'Es razonable creer en Dios Timothy Keller',
+  },
+  {
+    id: 'craig-fe',
+    titulo: 'Fe razonable',
+    autor: 'William Lane Craig',
+    detalle: 'El comienzo del universo, el sentido de la vida y la resurrección, con rigor filosófico.',
+    buscar: 'Fe razonable William Lane Craig',
+  },
+  {
+    id: 'lennox-ciencia',
+    titulo: '¿Ha enterrado la ciencia a Dios?',
+    autor: 'John Lennox',
+    detalle: 'Un matemático de Oxford muestra que la ciencia y la fe no se excluyen.',
+    buscar: 'Ha enterrado la ciencia a Dios John Lennox',
+  },
+  {
+    id: 'wallace-caso',
+    titulo: 'Cristianismo, caso sin resolver',
+    autor: 'J. Warner Wallace',
+    detalle: 'Un detective de homicidios examina los evangelios como examina a los testigos.',
+    buscar: 'Cristianismo caso sin resolver J. Warner Wallace',
+  },
+  {
+    id: 'strobel-fe',
+    titulo: 'El caso de la fe',
+    autor: 'Lee Strobel',
+    detalle: 'Las ocho objeciones más duras contra el cristianismo, empezando por el sufrimiento.',
+    buscar: 'El caso de la fe Lee Strobel',
+  },
+  {
+    id: 'lewis-banquillo',
+    titulo: 'Dios en el banquillo',
+    autor: 'C. S. Lewis',
+    detalle: 'Ensayos breves sobre los milagros, el mal y las preguntas de quien duda.',
+    buscar: 'Dios en el banquillo C. S. Lewis',
+  },
+  {
+    id: 'schaeffer-razon',
+    titulo: 'Huyendo de la razón',
+    autor: 'Francis A. Schaeffer',
+    detalle: 'Cómo el pensamiento moderno perdió la verdad y por qué la Biblia la devuelve.',
+    buscar: 'Huyendo de la razón Francis Schaeffer',
   },
 ];
 
