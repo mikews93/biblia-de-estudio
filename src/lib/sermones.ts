@@ -1,4 +1,4 @@
-// Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, puritanos y reformadores), traducidos al español la primera vez
+// Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Moody, Ryle, puritanos y reformadores), traducidos al español la primera vez
 // que alguien los abre y enlazados al pasaje que predican. Datos: pipeline/build_sermones.py; servidor: /api/comentario.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
@@ -72,6 +72,9 @@ export async function sermonDelDia(hoy = new Date()): Promise<SermonInfo | null>
   const dia = Math.floor((hoy.getTime() - inicio.getTime()) / 86_400_000);
   return lista[dia % lista.length];
 }
+
+/** El predicador de un sermón, por su id («spurgeon-228» → «spurgeon»). */
+export const autorDe = (id: string) => id.split('-')[0];
 
 /** ¿El sermón predica sobre este capítulo (o este versículo)? */
 export function predicaSobre(s: SermonInfo, libro: string, cap: number, versiculo?: number) {

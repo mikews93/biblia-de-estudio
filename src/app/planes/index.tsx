@@ -77,6 +77,16 @@ export default function Planes() {
         ))}
       </View>
 
+      <SectionTitle>Con los predicadores</SectionTitle>
+      <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
+        Un capítulo al día y el sermón clásico que lo predica, ya en español.
+      </Text>
+      <View style={{ gap: 10 }}>
+        {PLANS.filter((p) => p.sermones).map((def) => (
+          <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
+        ))}
+      </View>
+
       <SectionTitle>Para un momento difícil</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
         Siete días, un capítulo cada día, para lo que estás viviendo. Todos terminan mirando a Jesús.
@@ -89,7 +99,7 @@ export default function Planes() {
 
       <SectionTitle>A tu ritmo</SectionTitle>
       <View style={{ gap: 10 }}>
-        {PLANS.filter((p) => !p.season && !p.tema).map((def) => (
+        {PLANS.filter((p) => !p.season && !p.tema && !p.sermones).map((def) => (
           <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
         ))}
         <Pressable

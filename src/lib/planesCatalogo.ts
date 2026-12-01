@@ -35,6 +35,11 @@ export type PlanDef = {
    * en la resurrección.
    */
   tema?: string;
+  /**
+   * Solo en «Con los predicadores»: el sermón clásico de cada día (src/lib/sermones.ts), en el mismo orden que los capítulos.
+   * Se lee como los de un tema: un capítulo al día, sin fechas ni ritmo.
+   */
+  sermones?: string[];
 };
 
 const OT = [
@@ -480,6 +485,69 @@ export const PLANS: PlanDef[] = [
       '¿Cuál es la salida que Dios te ha dado y que a veces no tomas? ¿Con quién podrías hablarlo?',
       'Jesús dice que la verdad hace libres. ¿Qué mentira crees cuando caes?',
       'La deuda fue clavada en la cruz. ¿Qué cambia saber que tu libertad empieza ahí y no en tu fuerza?',
+    ],
+  },
+  // ——— Con los predicadores: un capítulo y el sermón clásico que lo predica, de Génesis a Apocalipsis ———
+  {
+    id: 'predicadores',
+    title: 'Treinta días con los predicadores',
+    description:
+      'Cada día un capítulo y lo que predicó sobre él uno de los grandes: Spurgeon, Wesley, Whitefield, Edwards, M’Cheyne, Moody, Ryle, Lutero y más. De la caída al «Ven».',
+    icon: '✎',
+    icono: 'pergamino',
+    spec: [
+      ['gen', 3], ['gen', 22], ['exo', 12], ['psa', 23], ['psa', 45], ['psa', 51], ['isa', 53], ['isa', 55], ['jer', 23], ['ezk', 37],
+      ['mic', 6], ['mat', 5], ['mat', 6], ['mat', 11], ['mat', 16], ['luk', 8], ['luk', 15], ['luk', 23], ['jhn', 3], ['jhn', 14],
+      ['jhn', 20], ['act', 26], ['rom', 1], ['rom', 8], ['1co', 13], ['eph', 2], ['php', 4], ['col', 3], ['heb', 12], ['rev', 22],
+    ],
+    sermones: [
+      'whitefield-1', 'maclaren-faith-tested-and-crowned', 'spurgeon-228', 'spurgeon-1595', 'owen-the-excellency-of-christ', 'mcheyne-16',
+      'spurgeon-1099', 'maclaren-the-call-to-the-thirsty', 'whitefield-14', 'mcheyne-65', 'owen-of-walking-humbly-with-god', 'watson-5',
+      'latimer-sermons-on-the-lord-s-prayer', 'whitefield-21', 'edwards-a-divine-and-supernatural-light', 'luther-the-parable-of-the-sower',
+      'maclaren-the-prodigal-and-his-father', 'moody-the-penitent-thief', 'wesley-45', 'edwards-many-mansions', 'mcheyne-72',
+      'whitefield-43', 'owen-the-divine-power-of-the-gospel', 'mcheyne-74', 'wesley-91', 'wesley-1', 'spurgeon-2351', 'ryle-christ-is-all',
+      'ryle-holiness', 'spurgeon-279',
+    ],
+    days: [
+      'La simiente de la mujer', 'La fe probada y coronada', 'La sangre', 'El valle de sombra de muerte', 'La excelencia de Cristo',
+      'El corazón quebrantado', 'Varón de dolores', 'El llamado a los sedientos', 'Jehová, justicia nuestra', 'Los huesos secos',
+      'Andar humildemente con Dios', 'Los pobres en espíritu', 'Sobre el Padrenuestro', 'Descanso para los cansados',
+      'Una luz divina y sobrenatural', 'La parábola del sembrador', 'El pródigo y su padre', 'El ladrón arrepentido',
+      'El nuevo nacimiento', 'Muchas moradas', '¡Señor mío, y Dios mío!', 'El casi cristiano', 'El poder del evangelio',
+      '¿Quién nos separará?', 'El amor', 'Salvos por la fe', 'La oración, remedio de la inquietud', 'Cristo es el todo', 'La santidad',
+      'Ven, y bienvenido',
+    ],
+    questions: [
+      'En el mismo día de la caída Dios ya promete al que aplastará a la serpiente. ¿Qué te dice eso de su corazón?',
+      'Abraham no retuvo lo que más amaba. ¿Qué te cuesta poner en el altar?',
+      '«Veré la sangre y pasaré de vosotros». ¿En qué confías tú para estar a salvo?',
+      '¿Qué valle estás cruzando, o cruzaste, en el que supiste que Él iba contigo?',
+      'El salmo canta la hermosura del Rey. ¿Qué es lo que más te admira de Cristo hoy?',
+      'Dios no desprecia un corazón quebrantado. ¿Qué necesitas confesarle sin adornos?',
+      'Él cargó nuestros dolores. ¿Qué dolor tuyo le puedes entregar sabiendo que ya lo conoce?',
+      'La invitación es «sin dinero y sin precio». ¿Por qué nos cuesta tanto recibir algo gratis?',
+      'Jesús es nuestra justicia, no solo un ejemplo. ¿Qué cambia eso en los días en que fallas?',
+      '¿Hay algo en tu vida o en tu iglesia que parezca huesos secos? Pídele al Espíritu que sople ahí.',
+      'Hacer justicia, amar misericordia, andar humildemente. ¿Cuál de las tres te cuesta más esta semana?',
+      'Ser pobre en espíritu es saber que no tienes nada que ofrecer. ¿Dónde te cuesta reconocerlo?',
+      'Ora despacio el Padrenuestro y quédate en la frase que más te hable hoy. ¿Cuál fue?',
+      '«Venid a mí». ¿Qué cansancio cargas que todavía no le has llevado a Jesús?',
+      'Pedro no supo quién era Jesús por carne ni sangre, sino por revelación. Pídele a Dios que te muestre a Cristo hoy.',
+      '¿Qué tipo de tierra ha sido tu corazón esta semana? ¿Qué espinos ahogan la Palabra?',
+      'El padre corre hacia el hijo. ¿Te ves más como el pródigo o como el hermano mayor?',
+      'Un ladrón moribundo fue el primero en entrar al paraíso con Cristo. ¿Hay alguien a quien das por perdido?',
+      '«Os es necesario nacer de nuevo». ¿Cómo explicarías a un amigo qué es nacer de nuevo?',
+      'Jesús prepara lugar para los suyos. ¿Cómo cambia saberlo la manera en que vives hoy?',
+      'Tomás pasó de la duda a la adoración. ¿Qué duda tuya le puedes llevar a Jesús con honestidad?',
+      '«Por poco me persuades a ser cristiano». ¿Hay algo en lo que eres cristiano «casi», pero no del todo?',
+      '¿Te avergüenzas a veces del evangelio? ¿Con quién podrías compartirlo esta semana?',
+      'Nada nos separa del amor de Cristo. ¿Qué miedo pierde fuerza cuando crees eso?',
+      'Lee el capítulo poniendo tu nombre donde dice «el amor». ¿Dónde te quedas corto?',
+      'Por gracia, por medio de la fe, no por obras. ¿En qué te sigues apoyando que no es la gracia?',
+      'Convierte en oración, una por una, las tres cosas que más te inquietan hoy.',
+      '«Cristo es el todo, y en todos». ¿Qué ocupa el lugar que solo Él debería tener?',
+      'Sin santidad nadie verá al Señor. ¿Qué paso concreto de obediencia te está pidiendo?',
+      '«El que quiera, tome del agua de la vida gratuitamente». ¿A quién quieres invitar a venir?',
     ],
   },
 ];

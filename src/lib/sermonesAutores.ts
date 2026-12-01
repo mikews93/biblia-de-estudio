@@ -74,6 +74,16 @@ export const PREDICADORES: Record<string, Predicador> = {
       'Murió a los 29 años, después de solo siete de ministerio en la iglesia de San Pedro, en Dundee, donde hubo un gran avivamiento en 1839. Su amor por Cristo y por las almas se nota en cada sermón. Su plan para leer la Biblia en un año todavía se usa en todo el mundo.',
     obra: "Sermons of the Rev. Robert Murray M'Cheyne (1863)",
   },
+  moody: {
+    id: 'moody',
+    nombre: 'Dwight L. Moody',
+    corto: 'Moody',
+    vida: '1837–1899',
+    breve: 'Evangelista de Chicago, el predicador de los grandes avivamientos del siglo XIX.',
+    semblanza:
+      'Fue vendedor de zapatos y nunca estudió teología, pero llevó el evangelio a millones en Estados Unidos y Gran Bretaña con un lenguaje sencillo y lleno de historias. Estos sermones los tomaron taquígrafos en el Tabernáculo de Chicago en 1876, tal como los dijo, con sus llamados al final. Fundó el Instituto Bíblico Moody.',
+    obra: 'Great Joy: Sermons and Prayer-Meeting Talks (1877)',
+  },
   ryle: {
     id: 'ryle',
     nombre: 'J. C. Ryle',
@@ -126,4 +136,4 @@ export const PREDICADORES: Record<string, Predicador> = {
   },
 };
 
-export const ORDEN_PREDICADORES = ['spurgeon', 'maclaren', 'wesley', 'whitefield', 'edwards', 'mcheyne', 'ryle', 'owen', 'watson', 'latimer', 'luther'];
+export const ORDEN_PREDICADORES = ['spurgeon', 'maclaren', 'wesley', 'whitefield', 'edwards', 'mcheyne', 'moody', 'ryle', 'owen', 'watson', 'latimer', 'luther'];

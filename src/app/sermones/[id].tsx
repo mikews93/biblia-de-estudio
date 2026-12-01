@@ -17,12 +17,13 @@ import {
 } from 'react-native';
 
 import Appear from '@/components/Appear';
-import { CheckIcon, ChevronRightIcon, ListenIcon, PauseIcon, ScrollIcon, ShareIcon, StarIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, LecternIcon, ListenIcon, LiveIcon, PauseIcon, ScrollIcon, ShareIcon, StarIcon } from '@/components/icons';
 import NoEncontrada from '@/components/NoEncontrada';
 import { type Book, type Verse, getBooks, getChapter } from '@/lib/data';
 import { useNarrador } from '@/lib/narrador';
 import { usePantallaEncendida } from '@/lib/pantalla';
 import { verseHref } from '@/lib/routes';
+import { crearDesdeSermon } from '@/lib/taller';
 import {
   PREDICADORES,
   type ParteSermon,
@@ -345,8 +346,10 @@ export default function SermonScreen() {
             </Appear>
           )}
 
+          <Llevarlo sermon={sermon} titulo={sermon.es || sermon.titulo} libro={libro} colors={colors} />
+
           <Text style={[styles.credito, { color: colors.muted }]}>
-            {p.obra}. Texto en inglés de dominio público, de la Christian Classics Ethereal Library (ccel.org).
+            {p.obra}. Texto en inglés de dominio público, de {ESCANEADOS.has(sermon.autor) ? 'un libro escaneado del Internet Archive (archive.org)' : 'la Christian Classics Ethereal Library (ccel.org)'}.
             {!original && peor && ESTADOS[peor] ? ` ${ESTADOS[peor]}` : ''}
           </Text>
           {!original && parts.length > 0 && (
@@ -419,6 +422,73 @@ function ResumenSermon({ id, colors }: { id: string; colors: Colors }) {
           )}
         </View>
       )}
+    </View>
+  );
+}
+
+/**
+ * «Llévalo a tu grupo o a tu iglesia»: estudiar el mismo pasaje en vivo con el grupo, o empezar en el Taller un mensaje con
+ * el pasaje y el bosquejo del sermón (que luego se puede presentar en vivo). El bosquejo es el de «Resumen y bosquejo».
+ */
+/** Predicadores cuyo texto viene de libros escaneados (OCR) y no de la CCEL. */
+const ESCANEADOS = new Set(['mcheyne', 'moody']);
+
+function Llevarlo({ sermon, titulo, libro, colors }: { sermon: Sermon; titulo: string; libro?: Book; colors: Colors }) {
+  const [preparando, setPreparando] = useState(false);
+  const p = PREDICADORES[sermon.autor];
+  const vivo = () => navigate(() => router.push(`/vivo?libro=${sermon.libro}&capitulo=${sermon.cap}` as never), 'forward');
+  const preparar = async () => {
+    if (preparando) return;
+    setPreparando(true);
+    const r = await getResumen(sermon.id).catch(() => null);
+    const anio = sermon.fecha.slice(0, 4);
+    const id = await crearDesdeSermon({
+      titulo,
+      pasaje: {
+        book: sermon.libro,
+        chapter: sermon.cap,
+        from: sermon.v || undefined,
+        to: sermon.v && sermon.cap2 === sermon.cap && sermon.v2 > sermon.v ? sermon.v2 : undefined,
+      },
+      fuente: `A partir de «${titulo}», de ${p?.nombre ?? ''}${anio ? ` (${anio})` : ''}: zarzabiblia.com/sermones/${sermon.id}`,
+      resumen: r?.resumen,
+      bosquejo: r?.bosquejo,
+    });
+    setPreparando(false);
+    navigate(() => router.push(`/taller/${id}` as never), 'forward');
+  };
+  const filas = [
+    {
+      icon: <LiveIcon color={colors.warm} size={20} />,
+      titulo: 'Estudiarlo en vivo con tu grupo',
+      texto: `Todos leen ${libro ? `${libro.name} ${sermon.cap}` : 'el pasaje'} a la vez, en sus teléfonos, con preguntas y respuestas en secreto.`,
+      onPress: vivo,
+    },
+    {
+      icon: preparando ? <ActivityIndicator color={colors.warm} size="small" /> : <LecternIcon color={colors.warm} size={20} />,
+      titulo: preparando ? 'Preparando el bosquejo…' : 'Prepararlo para predicar o compartir',
+      texto: 'Abre el Taller con el pasaje y los puntos de este sermón. Tú le pones tus palabras, y desde ahí lo presentas en vivo.',
+      onPress: preparar,
+    },
+  ];
+  return (
+    <View style={[styles.llevar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.llevarTitulo, { color: colors.text, fontFamily: serif }]}>Llévalo a tu grupo o a tu iglesia</Text>
+      {filas.map((f, i) => (
+        <Pressable
+          key={i}
+          onPress={f.onPress}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.llevarFila, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }, pressed && styles.pressed]}
+        >
+          <View style={[styles.llevarIcono, { backgroundColor: colors.warmSoft }]}>{f.icon}</View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{f.titulo}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginTop: 2 }}>{f.texto}</Text>
+          </View>
+          <ChevronRightIcon color={colors.muted} size={16} />
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -568,6 +638,10 @@ const styles = StyleSheet.create({
   finTexto: { fontSize: 14, lineHeight: 21, textAlign: 'center' },
   finAcciones: { gap: 10, marginTop: 8, alignSelf: 'stretch' },
   finBoton: { borderRadius: 999, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center' },
+  llevar: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 6, marginTop: 20 },
+  llevarTitulo: { fontSize: 19, lineHeight: 25, marginBottom: 6 },
+  llevarFila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
+  llevarIcono: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   credito: { fontSize: 12, lineHeight: 18, marginTop: 24, textAlign: 'center' },
   input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, minHeight: 80, fontSize: 15 },
   pressed: { opacity: 0.75 },
