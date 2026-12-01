@@ -277,6 +277,31 @@ def _div(el):
     return div
 
 
+def _lxml():
+    """lxml lee el ThML de CCEL. La imagen de compilación de Vercel no lo trae:
+    sin él solo salían M'Cheyne y Moody (texto plano) y faltaban los demás
+    predicadores en producción. Se instala aquí la primera vez que hace falta."""
+    try:
+        from lxml import etree
+    except ImportError:
+        import subprocess
+        import sys
+
+        print("Instalando lxml para leer los sermones de CCEL…")
+        for extra in ([], ["--user"], ["--user", "--break-system-packages"]):
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "lxml", *extra])
+            if r.returncode == 0:
+                break
+        import importlib
+        import site
+
+        importlib.invalidate_caches()
+        if site.getusersitepackages() not in sys.path:
+            sys.path.append(site.getusersitepackages())
+        from lxml import etree
+    return etree
+
+
 def sermones_de(autor, archivo):
     if archivo.endswith(".txt"):
         from sermones_ocr import sermones_mcheyne, sermones_moody
@@ -284,7 +309,7 @@ def sermones_de(autor, archivo):
         texto = fetch(archivo).read_text(encoding="utf-8", errors="replace")
         yield from (sermones_moody if autor == "moody" else sermones_mcheyne)(texto)
         return
-    from lxml import etree  # solo para generar: el despliegue solo copia
+    etree = _lxml()
 
     parser = etree.XMLParser(recover=True, huge_tree=True, resolve_entities=False)
     body = etree.parse(str(fetch(archivo)), parser).find(".//ThML.body")
