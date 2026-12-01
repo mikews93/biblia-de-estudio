@@ -32,6 +32,7 @@ import {
 } from '@/lib/planes';
 import { WEEKLY_GOAL } from '@/lib/progress';
 import { chapterHref } from '@/lib/routes';
+import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -75,7 +76,7 @@ export default function PlanScreen() {
 
       {mine ? (
         <Active plan={mine} books={books} colors={colors} />
-      ) : def.tema ? (
+      ) : def.tema || def.sermones ? (
         <SetupTema def={def} books={books} colors={colors} />
       ) : (
         <Setup
@@ -145,7 +146,7 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
   return (
     <>
-      <SectionTitle>Un capítulo al día</SectionTitle>
+      <SectionTitle>{def.sermones ? 'Un capítulo y un sermón al día' : 'Un capítulo al día'}</SectionTitle>
       <Card>
         {readings.map(([b, c], i) => (
           <View key={i} style={[styles.temaDia, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
@@ -154,12 +155,15 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16 }}>{def.days?.[i]}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
                 {name(b)} {c}
+                {def.sermones?.[i] ? ` · con ${PREDICADORES[autorDe(def.sermones[i])]?.corto ?? ''}` : ''}
               </Text>
             </View>
           </View>
         ))}
         <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
-          Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.
+          {def.sermones
+            ? 'Primero el capítulo y después lo que un predicador de otro siglo vio en él, ya en español. Cada día trae una pregunta para la oración. Si un día no puedes, el plan te espera.'
+            : 'Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.'}
         </Text>
         <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
       </Card>
@@ -220,7 +224,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
         </Pressable>
       )}
 
-      {!plan.finished && !def?.season && !def?.tema && (
+      {!plan.finished && !def?.season && !def?.tema && !def?.sermones && (
         <>
           <SectionTitle>Tu ritmo</SectionTitle>
           <Chips
@@ -264,6 +268,7 @@ function DayRow({
   const target = day.readings.find((i) => !plan.done[i]) ?? day.readings[0];
   const [b, c] = plan.readings[target];
   const isToday = day.date === today;
+  const sermon = planDef(plan.def, books)?.sermones?.[day.readings[0]];
   return (
     <Pressable
       onPress={() => navigate(() => router.push(chapterHref(b, c)), 'forward')}
@@ -286,8 +291,36 @@ function DayRow({
         <Text style={{ color: day.title ? colors.muted : colors.text, fontSize: day.title ? 13 : 15, marginTop: 1 }}>
           {readingsLabel(plan, day.readings, books)} · {dayMinutes(plan, day, words)} min
         </Text>
+        {sermon && <SermonDelPlan id={sermon} colors={colors} />}
       </View>
       <ChevronRightIcon color={colors.muted} size={18} />
+    </Pressable>
+  );
+}
+
+/** El sermón del día en «Con los predicadores»: quién lo predicó y si ya se leyó. Abre el sermón traducido. */
+function SermonDelPlan({ id, colors }: { id: string; colors: Colors }) {
+  const marcas = useMarcas();
+  const leido = !!marcas[id]?.leido;
+  const p = PREDICADORES[autorDe(id)];
+  return (
+    <Pressable
+      onPress={() => navigate(() => router.push(`/sermones/${id}`), 'forward')}
+      hitSlop={6}
+      accessibilityRole="link"
+      accessibilityLabel={`Sermón de ${p?.nombre ?? ''}${leido ? ', leído' : ''}`}
+      style={({ pressed }) => [styles.sermon, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.7 }]}
+    >
+      <View style={[styles.sermonInicial, { backgroundColor: leido ? colors.accent : colors.accentSoft }]}>
+        {leido ? (
+          <CheckIcon color={colors.surface} size={11} strokeWidth={2.8} />
+        ) : (
+          <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', fontFamily: serif }}>{p?.corto[0]}</Text>
+        )}
+      </View>
+      <Text style={{ color: colors.text, fontSize: 13 }} numberOfLines={1}>
+        Sermón de {p?.corto}
+      </Text>
     </Pressable>
   );
 }
@@ -309,5 +342,18 @@ const styles = StyleSheet.create({
   day: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   temaDia: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
   temaN: { fontSize: 22, width: 22, textAlign: 'center' },
+  sermon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    alignSelf: 'flex-start',
+    marginTop: 7,
+    paddingVertical: 4,
+    paddingLeft: 4,
+    paddingRight: 11,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  sermonInicial: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

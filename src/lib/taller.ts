@@ -346,6 +346,32 @@ export async function crearMensaje(tipo: Tipo, pasaje: Pasaje | null = null, tit
   return m.id;
 }
 
+/**
+ * Un mensaje del Taller a partir de un sermón clásico (src/app/sermones/[id].tsx): el pasaje que predicó, su resumen en las
+ * notas de observación y un punto por cada punto de su bosquejo, con el detalle como claves. Lo demás lo escribe quien
+ * prepara: la idea es partir de lo que vio el predicador, no repetir su sermón. Desde ahí se puede presentar en vivo.
+ */
+export async function crearDesdeSermon(o: {
+  titulo: string;
+  pasaje: Pasaje;
+  fuente: string;
+  resumen?: string;
+  bosquejo?: { punto: string; detalle: string }[];
+}): Promise<string> {
+  const id = await crearMensaje('sermon', o.pasaje, o.titulo);
+  const m = state.find((x) => x.id === id)!;
+  const puntos = (o.bosquejo ?? []).slice(0, 6);
+  const secciones = puntos.length
+    ? [
+        m.secciones[0],
+        ...puntos.map((p, i) => ({ id: uid(), ...punto(i + 1), titulo: p.punto, texto: '', claves: p.detalle })),
+        m.secciones[m.secciones.length - 1],
+      ]
+    : m.secciones;
+  actualizarMensaje(id, { secciones, observacion: [o.fuente, o.resumen].filter(Boolean).join('\n\n') });
+  return id;
+}
+
 export function actualizarMensaje(id: string, patch: Partial<Mensaje>) {
   commit(state.map((m) => (m.id === id ? { ...m, ...patch, actualizado: new Date().toISOString() } : m)));
 }

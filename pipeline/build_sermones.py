@@ -55,6 +55,8 @@ FUENTES = [
     ("ryle", "ryle-upper_room.xml"),
     # M'Cheyne: solo hay escaneos (Archive.org, edición de 1863); se corta con pipeline/sermones_ocr.py
     ("mcheyne", "mcheyne-1863.txt"),
+    # D. L. Moody: «Great Joy» (1877), también escaneado; pasajes revisados a mano en pipeline/sermones/moody.json
+    ("moody", "moody-greatjoy.txt"),
 ]
 # Fuentes donde el pasaje viene como scripCom «Commentary» y no «Sermon»
 COMENTARIO = {"maclaren", "watson"}
@@ -277,9 +279,10 @@ def _div(el):
 
 def sermones_de(autor, archivo):
     if archivo.endswith(".txt"):
-        from sermones_ocr import sermones_mcheyne
+        from sermones_ocr import sermones_mcheyne, sermones_moody
 
-        yield from sermones_mcheyne(fetch(archivo).read_text(encoding="utf-8", errors="replace"))
+        texto = fetch(archivo).read_text(encoding="utf-8", errors="replace")
+        yield from (sermones_moody if autor == "moody" else sermones_mcheyne)(texto)
         return
     from lxml import etree  # solo para generar: el despliegue solo copia
 

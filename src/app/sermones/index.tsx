@@ -33,6 +33,7 @@ const PARA_EMPEZAR = [
   'spurgeon-227',
   'spurgeon-176',
   'mcheyne-1',
+  'moody-the-penitent-thief',
   'ryle-holiness',
   'maclaren-the-prodigal-and-his-father',
   'latimer-sermon-of-the-plough',
@@ -335,7 +336,7 @@ export default function SermonesScreen() {
       )}
 
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Los textos en inglés son de dominio público y vienen de la Christian Classics Ethereal Library (ccel.org). La app los
+        Los textos en inglés son de dominio público y vienen de la Christian Classics Ethereal Library (ccel.org) y, los de M’Cheyne y Moody, de libros escaneados del Internet Archive. La app los
         traduce al español con IA la primera vez que alguien abre cada sermón, y una segunda pasada de IA revisa la
         traducción. Desde ahí quedan para todos.
       </Text>

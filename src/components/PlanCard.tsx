@@ -7,6 +7,7 @@ import { Book } from '@/lib/data';
 import { MyPlan, Words, dayMinutes, parseDate, planDays, planDef, planStatus, todayKey } from '@/lib/planes';
 import { chapterHref } from '@/lib/routes';
 import { seasonTint } from '@/lib/retos';
+import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -39,6 +40,11 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
   const tint = def?.season ? seasonTint(def.season, colors) : null;
   const accent = tint?.accent ?? colors.accent;
   const question = def?.questions && day ? def.questions[day.readings[0]] : null;
+  // En «Con los predicadores», el sermón clásico que acompaña al capítulo de hoy
+  const sermon = def?.sermones && day ? def.sermones[day.readings[0]] : null;
+  const predicador = sermon ? PREDICADORES[autorDe(sermon)] : null;
+  const marcas = useMarcas();
+  const sermonLeido = !!(sermon && marcas[sermon]?.leido);
 
   const open = () => navigate(() => router.push(`/planes/${plan.def}`), 'forward');
   const read = () => {
@@ -74,6 +80,12 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
             <Text style={{ color: colors.text, fontSize: 16, marginTop: 2 }}>
               {readingsLabel(plan, day.readings, books)} · {dayMinutes(plan, day, words)} min
             </Text>
+            {predicador && (
+              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
+                Y el sermón de {predicador.nombre}
+                {sermonLeido ? ' · leído' : ''}
+              </Text>
+            )}
             {question && (
               <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 8, fontFamily: serif, fontStyle: 'italic' }}>
                 {question}
@@ -100,6 +112,15 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
           <Text style={{ color: tint?.soft ?? colors.surface, fontWeight: '700' }}>Leer lo de hoy</Text>
         </Pressable>
       )}
+      {sermon && !plan.finished && !waiting && (
+        <Pressable
+          onPress={() => navigate(() => router.push(`/sermones/${sermon}`), 'forward')}
+          style={({ pressed }) => [styles.read, styles.sermon, { borderColor: accent }, pressed && styles.pressed]}
+          accessibilityRole="button"
+        >
+          <Text style={{ color: accent, fontWeight: '700' }}>{sermonLeido ? 'Volver al sermón' : `Leer el sermón de ${predicador?.corto ?? ''}`}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -111,5 +132,6 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
   title: { fontSize: 22, marginTop: 4 },
   read: { borderRadius: 20, paddingVertical: 10, alignItems: 'center', marginTop: 14 },
+  sermon: { marginTop: 8, borderWidth: 1.5, paddingVertical: 8.5 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
 });
