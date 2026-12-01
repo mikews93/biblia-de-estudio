@@ -25,6 +25,8 @@ export const FUENTES = {
   diccionario: HAS_DATA && existsSync(path.join(DATA_DIR, 'diccionario-es/indice.json')),
   lexico: HAS_DATA && existsSync(path.join(DATA_DIR, 'lexico')),
   tsk: HAS_DATA && existsSync(path.join(DATA_DIR, 'tsk')),
+  /** Los sermones clásicos (npm run sermones y build:web, que la CI sí corre): api/_sermones.ts los lee de dist/sermones. */
+  sermones: HAS_DATA && existsSync(path.resolve(import.meta.dirname, '../../dist/sermones/indice.json')),
 };
 export const HAS_FUENTES = FUENTES.diccionario && FUENTES.lexico && FUENTES.tsk;
 
