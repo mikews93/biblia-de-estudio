@@ -45,7 +45,10 @@ describe('«Con los predicadores»', () => {
   });
 
   it.skipIf(!porId.size)('cada sermón existe y predica el capítulo de su día', () => {
+    // Sin lxml (como en CI) el índice solo trae los sermones escaneados: se revisan los de los predicadores que haya.
+    const autores = new Set([...porId.values()].map((s) => s.autor));
     plan.sermones!.forEach((id, i) => {
+      if (!autores.has(autorDe(id))) return;
       const [libro, cap] = plan.spec[i];
       const s = porId.get(id);
       expect(s, id).toBeDefined();
