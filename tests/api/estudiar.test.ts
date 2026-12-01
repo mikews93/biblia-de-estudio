@@ -10,6 +10,17 @@ import { parseScript } from '../../src/lib/podcast';
 import { parseCards } from '../../src/lib/tarjetas';
 import { client, DATA_DIR, DB_URL, ensureSchema, FUENTES, HAS_DATA, HAS_FUENTES, Post, prepareEnv, request } from './helpers';
 
+/** ¿El índice de sermones compilado trae alguno de ese capítulo? Sin lxml o sin compilar puede no estar. */
+function sermonesDe(libro: string, cap: number) {
+  const dir = process.env.SERMONES_DIR ?? path.join(process.cwd(), 'dist', 'sermones');
+  try {
+    const indice = JSON.parse(readFileSync(path.join(dir, 'indice.json'), 'utf8')) as { libro: string; cap: number; cap2: number }[];
+    return indice.some((s) => s.libro === libro && cap >= s.cap && cap <= s.cap2);
+  } catch {
+    return false;
+  }
+}
+
 type Event = { type: string; text?: string; n?: number; label?: string; ref?: string; url?: string; nota?: string; message?: string };
 
 let estudiar: Post;
@@ -201,6 +212,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       'Notas de estudio abiertas de Tyndale, Tyndale House Publishers (2022) · comentario sobre Juan 3',
       'Comentario de toda la Biblia, Matthew Henry (1706-1721) · comentario sobre Juan 3',
       'Personas, lugares y momento histórico de Juan 3 (fichas y línea de tiempo de la app; descripciones en inglés)',
+      // Los sermones clásicos solo si el índice compilado (pipeline/build_sermones.py) trae alguno de Juan 3
+      ...(sermonesDe('jhn', 3) ? ['Sermones clásicos de dominio público sobre Juan 3 (en inglés; cómo lo predicaron)'] : []),
       // El estudio profundo detallado (api/_detalle.ts): diccionario Tyndale, léxico UBS y Treasury
       ...(FUENTES.diccionario ? ['Diccionario bíblico Tyndale (moderno, evangélico, en español): artículos sobre Juan 3'] : []),
       ...(FUENTES.lexico ? ['Diccionario de las Sociedades Bíblicas Unidas (en español): las palabras del original de Juan 3'] : []),
