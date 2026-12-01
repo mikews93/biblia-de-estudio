@@ -8,6 +8,7 @@
 // antes de escribir (api/estudiar.ts, PROFUNDO_SYSTEM). El guion bajo hace que Vercel no la publique como función.
 
 import { TYNDALE, textoTyndale } from './_diccionario';
+import { indice, quien, sermonTexto } from './_sermones';
 import { Biblia, Block, Book, Word, firstWords } from './_investigar';
 import { leerJson } from './_teologia';
 import { type EntradaLexico, type FilaDiccionario, LEXICO_UBS, claveLexico, sentidoEn, vecesSentido } from '../src/lib/fuentesAbiertas';
@@ -181,6 +182,41 @@ export async function contextoDelPasaje(biblia: Biblia, book: Book, chapter: num
 }
 
 /** Todas las fuentes de más del estudio profundo; las que fallan se dejan fuera (son una ayuda, no un requisito). */
+// Sermones clásicos sobre el pasaje (pedido de Mike, 2026-11-30: que la IA del estudio también los use).
+const SERMONES = { max: 2, palabras: 380 };
+
+/** Cómo lo predicaron: el comienzo de los sermones clásicos cuyo texto es este pasaje (los de este versículo primero). */
+export async function sermonesDelPasaje(biblia: Biblia, book: Book, chapter: number, verse?: number): Promise<Fuente | null> {
+  const todos = [...(await indice(biblia.request)).values()].filter((s) => s.libro === book.id && chapter >= s.cap && chapter <= s.cap2);
+  const exactos = verse
+    ? todos.filter((s) => {
+        const desde = chapter === s.cap ? s.v : 1;
+        const hasta = chapter === s.cap2 && s.v2 ? s.v2 : 999;
+        return s.v > 0 && verse >= desde && verse <= hasta;
+      })
+    : todos;
+  // Un sermón por predicador, y antes los más cortos de pasaje (predican sobre ese texto y no sobre un capítulo entero)
+  const vistos = new Set<string>();
+  const elegidos = (exactos.length ? exactos : todos)
+    .sort((a, b) => (a.cap2 - a.cap) * 100 + (a.v2 - a.v) - ((b.cap2 - b.cap) * 100 + (b.v2 - b.v)))
+    .filter((s) => (vistos.has(s.autor) ? false : (vistos.add(s.autor), true)))
+    .slice(0, SERMONES.max);
+  if (!elegidos.length) return null;
+  const textos = await Promise.all(elegidos.map((s) => sermonTexto(biblia.request, s.id)));
+  const blocks = elegidos.flatMap((s, i) => {
+    const t = textos[i];
+    if (!t) return [];
+    const meta = { label: `${quien(s.autor)}, «${s.es || s.titulo}» (sermón)`, url: `https://zarzabiblia.com/sermones/${s.id}` };
+    const paras = t.bloques.filter(([tipo]) => tipo === 'p').map(([, x]) => x);
+    return firstWords(paras, SERMONES.palabras).map((text, j) => ({ text: j ? text : `${quien(s.autor)} predicó: ${text}`, meta }));
+  });
+  if (!blocks.length) return null;
+  return {
+    title: `Sermones clásicos de dominio público sobre ${book.name} ${chapter}${verse ? `:${verse}` : ''} (en inglés; cómo lo predicaron)`,
+    blocks,
+  };
+}
+
 export async function fuentesDetalladas(
   biblia: Biblia,
   book: Book,
@@ -194,6 +230,7 @@ export async function fuentesDetalladas(
     lexicoDelPasaje(biblia, book, chapter, verse, interlinear),
     treasuryDelPasaje(biblia, book, chapter, verse, refsOpenBible),
     contextoDelPasaje(biblia, book, chapter, verse),
+    sermonesDelPasaje(biblia, book, chapter, verse),
   ].map((p) =>
     p.catch((err) => {
       console.error('estudiar: fuentes del estudio profundo', err);

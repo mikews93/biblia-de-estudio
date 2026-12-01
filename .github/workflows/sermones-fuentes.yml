@@ -1,0 +1,44 @@
+name: Fuentes de sermones
+
+# Descarga los sermones de dominio público (CCEL e Internet Archive) y los deja como archivos de la versión «sermones-fuentes-v1» de este repositorio, para que pipeline/build_sermones.py las lea aunque
+# esos sitios no se puedan abrir desde el entorno de desarrollo. Se lanza al cambiar la lista o a mano.
+
+on:
+  push:
+    paths:
+      - pipeline/sermones_fuentes.txt
+      - .github/workflows/sermones-fuentes.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: sermones-fuentes-v1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar
+        run: |
+          mkdir -p fuentes
+          # Solo las que faltan en la versión: así un sitio lento (archive.org) no frena las nuevas.
+          gh release view "$TAG" --json assets -q '.assets[].name' > ya.txt 2>/dev/null || true
+          grep -v '^#' pipeline/sermones_fuentes.txt | while read -r name url; do
+            [ -z "$name" ] && continue
+            grep -qx "$name" ya.txt && continue
+            code=$(curl -sL --connect-timeout 30 --max-time 300 --retry 1 --retry-all-errors -A 'Mozilla/5.0 (biblia-de-estudio)' -o "fuentes/$name" -w '%{http_code}' "$url" || true)
+            echo "$code $(stat -c %s "fuentes/$name" 2>/dev/null) $name $url"
+            [ "$code" = 200 ] || rm -f "fuentes/$name"
+          done
+          # Si ya estaban todas, no hay nada que publicar.
+          if [ -z "$(ls -A fuentes)" ]; then echo "Todas las fuentes ya están en $TAG."; exit 0; fi
+          cd fuentes && sha256sum * | tee ../sha256-$(date +%Y%m%d%H%M).txt
+      - name: Publicar los archivos
+        if: hashFiles('fuentes/*') != ''
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Fuentes de sermones (dominio público)" \
+            --notes "Copias de sermones de dominio público para pipeline/build_sermones.py." --prerelease
+          gh release upload "$TAG" fuentes/* sha256-*.txt --clobber

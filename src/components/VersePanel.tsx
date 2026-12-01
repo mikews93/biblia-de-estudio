@@ -24,6 +24,7 @@ import LexicoUBS from '@/components/LexicoUBS';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, CloseIcon, PromiseIcon } from '@/components/icons';
 import PlaceMap from '@/components/PlaceMap';
 import { PromesasDelPasaje, abrirHilo } from '@/components/Promesas';
+import SermonesCapitulo from '@/components/SermonesCapitulo';
 import StudyPanel from '@/components/StudyPanel';
 import { ConcordanceButton, PalabraButton, WhyButton } from '@/components/WordCard';
 import { describeMorph } from '@/lib/morph';
@@ -183,7 +184,12 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
             )}
             {tab === 'mapa' && <Places book={book} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} />}
             {tab === 'comentario' && (
-              <Commentary book={book} books={books} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} />
+              <>
+                <Commentary book={book} books={books} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} />
+                <View style={{ marginTop: 18 }}>
+                  <SermonesCapitulo book={book} chapter={chapter} versiculo={verse} colors={colors} onNavigate={onClose} />
+                </View>
+              </>
             )}
             {tab === 'grupo' && <GroupNotes book={book} books={books} chapter={chapter} verse={verse} onNavigate={onClose} />}
           </ScrollView>

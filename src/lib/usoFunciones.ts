@@ -39,6 +39,7 @@ export const CORTO: Record<string, string> = {
   repaso: 'Repaso',
   promesas: 'Promesas',
   herejias: 'Herejías',
+  apologetica: 'Defender la fe',
   historia: 'Línea de tiempo',
   lugares: 'Lugares',
   'mapa-mental': 'Mapa mental',

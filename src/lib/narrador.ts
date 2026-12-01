@@ -18,18 +18,21 @@ export function callar() {
   Speech.stop();
 }
 
+/** Sin «voz», la de Ana del pódcast (o la de Tomás con hablante «tomas»); el ritmo, más lento para los niños. */
+export type Opciones = { voz?: string; ritmo?: number; hablante?: 'ana' | 'tomas' };
+
 /** Lee desde la parte «desde» hasta el final, o solo esa parte con «una». Sin «voz», la de Ana del pódcast. */
 export async function narrar(
   partes: string[],
   alCambiar: (i: number | null) => void,
   desde = 0,
   una = false,
-  opciones: { voz?: string; ritmo?: number } = {},
+  opciones: Opciones = {},
 ) {
   callar();
   pauseAudio();
   const mio = turno;
-  const voz = opciones.voz ? { voice: opciones.voz, pitch: 1 } : (await pickVoices()).ana;
+  const voz = opciones.voz ? { voice: opciones.voz, pitch: 1 } : (await pickVoices())[opciones.hablante ?? 'ana'];
   const parte = (i: number) => {
     if (mio !== turno) return;
     if (i >= partes.length || (una && i > desde)) return alCambiar(null);
@@ -58,7 +61,7 @@ export async function narrar(
 }
 
 /** Lo que suena ahora (índice de la parte) y cómo empezar o parar. Se calla al salir de la pantalla. */
-export function useNarrador(partes: string[]) {
+export function useNarrador(partes: string[], opciones: Opciones = {}) {
   const [actual, setActual] = useState<number | null>(null);
   const vivo = useRef(true);
   useEffect(() => {
@@ -74,7 +77,7 @@ export function useNarrador(partes: string[]) {
   return {
     actual,
     sonando: actual !== null,
-    leer: (desde = 0, una = false) => narrar(partes, cambiar, desde, una),
+    leer: (desde = 0, una = false) => narrar(partes, cambiar, desde, una, opciones),
     parar: () => {
       callar();
       setActual(null);
