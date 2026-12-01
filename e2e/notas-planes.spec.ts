@@ -34,7 +34,8 @@ test.describe('Resaltados y notas', () => {
     // Otro versículo, solo resaltado en verde
     await v(page.getByLabel('Quitar selección')).click();
     await tocarVersiculo(page, 'el que no naciere otra vez, no puede ver');
-    await expect(v(page.getByText('Juan 3:3', { exact: true }))).toBeVisible();
+    // La referencia del panel del versículo, no la de las tarjetas de sermones del final del capítulo
+    await expect(v(page.getByText('Juan 3:3', { exact: true }).locator('xpath=self::*[not(ancestor::a or ancestor::*[@role="link"])]'))).toBeVisible();
     await v(page.getByRole('button', { name: 'Resaltar en verde' })).click();
 
     // Todo aparece en «Mis resaltados y notas», también tras recargar
