@@ -370,14 +370,17 @@ test('el devocional profundo de Hoy y «Estudiar» del versículo en el lector s
   await page.getByLabel('Cerrar estudio').last().click();
 
   // En el capítulo, el «Estudiar» del versículo marcado abre ese mismo estudio, ya guardado: la IA no escribe otro
-  const antes = (await peticionesIA(request, '')).length;
+  // Sin contar la traducción de los títulos de los sermones del final del capítulo (api/comentario.ts)
+  const estudiosIA = async () =>
+    (await peticionesIA(request, '')).filter((r) => !JSON.stringify(r.system ?? '').includes('títulos de sermones')).length;
+  const antes = await estudiosIA();
   await page.getByRole('button', { name: 'Leer el capítulo' }).click();
   const segundo = page.waitForRequest(esEstudio);
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   expect((await segundo).postDataJSON()).toMatchObject({ book, chapter, verse, enfoque: 'profundo' });
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
-  expect((await peticionesIA(request, '')).length).toBe(antes);
+  expect(await estudiosIA()).toBe(antes);
 
   // Y desde ahí se puede pasar al estudio de todo el capítulo
   const capitulo = page.waitForRequest(esEstudio);
