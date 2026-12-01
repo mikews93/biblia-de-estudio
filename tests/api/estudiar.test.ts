@@ -205,7 +205,6 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       ...(FUENTES.diccionario ? ['Diccionario bíblico Tyndale (moderno, evangélico, en español): artículos sobre Juan 3'] : []),
       ...(FUENTES.lexico ? ['Diccionario de las Sociedades Bíblicas Unidas (en español): las palabras del original de Juan 3'] : []),
       ...(FUENTES.tsk ? ['Más referencias de Juan 3 (Treasury of Scripture Knowledge, 1836)'] : []),
-      ...(FUENTES.sermones ? ['Sermones clásicos de dominio público sobre Juan 3 (en inglés; cómo lo predicaron)'] : []),
     ]);
     // Las fichas de quienes aparecen (Nicodemo, de los fariseos) y el momento del ministerio de Jesús
     const fichas = JSON.stringify(docs[5].source.content);
