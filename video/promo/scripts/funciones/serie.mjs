@@ -5,6 +5,17 @@
 import { abrir } from './comun.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
+export const VARIAS = {
+  caballo: { texto: /cayendo en tierra/, modo: 'versiones', ruta: '/hechos/9' },
+  lucero: { texto: /Lucero/, modo: 'versiones', ruta: '/isaias/14' },
+  soportar: { texto: /tentación/, modo: 'versiones', ruta: '/1-corintios/10' },
+  dinero: { texto: /raíz de todos los males/, modo: 'versiones', ruta: '/1-timoteo/6' },
+  juzgar: { texto: /viga de tu ojo/, modo: 'versiones', ruta: '/mateo/7' },
+  todolopuedo: { texto: /Todo lo puedo/, modo: 'versiones', ruta: '/filipenses/4' },
+  jonas: { texto: /ballena/, modo: 'cumple', ruta: '/mateo/12' },
+  magos: { texto: /Y tú, Bethlehem/, modo: 'cumple', ruta: '/mateo/2' },
+};
+
 export const SERIE = {
   meson: { texto: /no había lugar para ellos/, modo: 'palabra', ruta: '/lucas/2', verso: 7, glosa: /cuarto de huéspedes/ },
   magos: { texto: /magos/, modo: 'palabra', ruta: '/mateo/2', verso: 1, glosa: /magos/i },
@@ -38,13 +49,13 @@ export const SERIE = {
   errar: { texto: /pecaron/, modo: 'palabra', ruta: '/romanos/3', verso: 23, glosa: /pecaron|pecado/i },
 };
 
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SERIE);
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(process.env.VARIAS ? VARIAS : SERIE);
 const ROOT = new URL('../../', import.meta.url).pathname;
 for (const id of ids) {
-  const c = SERIE[id];
+  const c = process.env.VARIAS ? VARIAS[id] : SERIE[id];
   const toques = {};
   try {
-    const { p, shot, toque, sinAviso, wait, cerrar } = await abrir(id);
+    const { p, shot, toque, sinAviso, wait, cerrar } = await abrir(process.env.VARIAS ? `${id}-v2` : id);
     const foto = async (n, loc) => { const t = loc ? await toque(loc) : null; toques[n] = t; await shot(n, t, 1200); };
     await p.goto(c.ruta);
     await wait(3500);
@@ -81,6 +92,24 @@ for (const id of ids) {
         await todas.click();
         await wait(3500);
         await foto('3-concordancia');
+      } else if (c.modo === 'versiones' || c.modo === 'cumple') {
+        const v = await buscar();
+        await foto('1-texto', v);
+        await v.click();
+        await wait(1500);
+        const b = p.getByText('Versiones', { exact: true }).filter({ visible: true }).last();
+        await foto('2-versiculo', c.modo === 'versiones' ? b : null);
+        await b.click();
+        await wait(3000);
+        if (c.modo === 'cumple') {
+          const ch = p.getByText(/Se cumple/).filter({ visible: true }).first();
+          await foto('3-panel', ch);
+          await ch.click();
+          await wait(3500);
+          await foto('4-cumple');
+        } else {
+          await foto('3-detalle');
+        }
       } else {
         const v = await buscar();
         await foto('1-texto', v);
@@ -96,7 +125,7 @@ for (const id of ids) {
       await cerrar();
     }
     mkdirSync(`${ROOT}src/funciones`, { recursive: true });
-    writeFileSync(`${ROOT}src/funciones/${id}.taps.json`, JSON.stringify(toques, null, 1) + '\n');
+    writeFileSync(`${ROOT}src/funciones/${process.env.VARIAS ? id + '-v2' : id}.taps.json`, JSON.stringify(toques, null, 1) + '\n');
     console.log('OK', id);
   } catch (e) {
     console.log('FALLA', id, String(e).split('\n')[0]);
