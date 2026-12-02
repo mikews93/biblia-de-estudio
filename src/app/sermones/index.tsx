@@ -206,11 +206,14 @@ export default function SermonesScreen() {
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.predNombre, { color: activo ? colors.background : colors.text, fontFamily: serif }]}>
+                      <Text style={[styles.predNombre, { color: activo ? colors.background : colors.text, fontFamily: serif }]} numberOfLines={2}>
                         {p.nombre}
                       </Text>
-                      <Text style={[styles.predVida, { color: activo ? colors.background : colors.muted }]} numberOfLines={2}>
-                        {p.vida} · {miles(n)} sermones
+                      <Text style={[styles.predVida, { color: activo ? colors.background : colors.muted }]} numberOfLines={1}>
+                        {p.vida}
+                      </Text>
+                      <Text style={[styles.predCuenta, { color: activo ? colors.background : colors.warm }]} numberOfLines={1}>
+                        {miles(n)} {n === 1 ? 'sermón' : 'sermones'}
                       </Text>
                     </View>
                   </Pressable>
@@ -400,15 +403,17 @@ const styles = StyleSheet.create({
   error: { marginTop: 16, fontSize: 15 },
   predicadores: { gap: 10, marginTop: 20 },
   predicadoresAncho: { flexDirection: 'row', flexWrap: 'wrap' },
+  // Cada tarjeta llena la altura de su fila (o del carril), así todas miden lo mismo aunque el nombre ocupe una o dos líneas.
   predicadorAncho: { width: '32%', flexGrow: 1 },
   carril: { gap: 10, paddingHorizontal: 20, paddingVertical: 2 },
   carrilScroll: { marginTop: 20, marginHorizontal: -20 },
   predicadorCarril: { width: 248 },
-  predicador: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
+  predicador: { flexGrow: 1, minHeight: 112, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
   monograma: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   monogramaText: { fontSize: 22, lineHeight: 26 },
   predNombre: { fontSize: 18, lineHeight: 23 },
-  predVida: { fontSize: 13, marginTop: 1 },
+  predVida: { fontSize: 13, lineHeight: 18, marginTop: 2 },
+  predCuenta: { fontSize: 12, lineHeight: 17, fontWeight: '700', letterSpacing: 0.2 },
   semblanza: { borderLeftWidth: 2, paddingLeft: 14, marginTop: 18 },
   semblanzaText: { fontSize: 15, lineHeight: 23 },
   resHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 12 },
