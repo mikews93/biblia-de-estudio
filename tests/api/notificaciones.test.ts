@@ -377,17 +377,19 @@ describe.skipIf(!DB_URL || !HAS_DATA)('avisos de la comunidad', () => {
     await com()('meGusta', { id: post }, ana.llave);
     expect(deliveredTo(sub.id)).toHaveLength(0);
 
-    await com()('meGusta', { id: post }, beto.llave);
-    await com()('meGusta', { id: post }, beto.llave);
+    // Una reacción sola no avisa (entra en el resumen del domingo); con una línea, sí.
+    await com()('meGusta', { id: post, reaccion: 'amen' }, beto.llave);
+    expect(deliveredTo(sub.id)).toHaveLength(0);
+    await com()('meGusta', { id: post, reaccion: 'ore', nota: 'Que Dios te muestre su gracia hoy' }, beto.llave);
     await com()('comentar', { id: post, texto: 'Un regalo que no merecemos.' }, beto.llave);
     await com()('pedirAmistad', { usuario: ana.id }, beto.llave);
 
     expect(deliveredTo(sub.id).map((e) => e.aviso)).toEqual([
       {
-        title: `A ${beto.nombre} y otra persona les gusta tu pregunta`,
-        body: '¿Qué es la gracia?',
+        title: `${beto.nombre} oró por ti`,
+        body: 'Que Dios te muestre su gracia hoy',
         url: `/comunidades/publicacion/${post}`,
-        tag: `megusta-${post}`,
+        tag: `reaccion-${post}-${beto.id}`,
       },
       {
         title: `${beto.nombre} comentó tu publicación`,
