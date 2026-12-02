@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DIAS_DESLIZAR, MAX_DESLIZAR, paraDeslizar } from './deslizar';
+import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, paraDeslizar } from './deslizar';
 import type { Publicacion } from './social';
 
 const ahora = Date.parse('2026-12-02T20:00:00Z');
@@ -52,5 +52,19 @@ describe('paraDeslizar', () => {
     const r = paraDeslizar([...muchos].reverse(), ahora);
     expect(r).toHaveLength(MAX_DESLIZAR);
     expect(r[0].id).toBe('p0');
+  });
+});
+
+describe('aspectoDe', () => {
+  it('la imagen compartida conserva su fondo y su letra', () => {
+    const a = aspectoDe(post({ tipo: 'imagen', datos: { estilo: 'Mar', letra: 'cursiva' } }));
+    expect(a.fondo.name).toBe('Mar');
+    expect(a.letra.id).toBe('cursiva');
+  });
+
+  it('lo demás recibe un fondo dibujado, siempre el mismo para la misma publicación', () => {
+    const p = post({ id: 'abc-123' });
+    expect(aspectoDe(p).fondo.grupo).toBe('ilustracion');
+    expect(aspectoDe(p).fondo.name).toBe(aspectoDe({ ...p }).fondo.name);
   });
 });

@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   NativeScrollEvent,
@@ -13,16 +13,16 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { Avatar } from '@/components/comunidad/ui';
 import { CloseIcon, CommentIcon, FlameIcon, HeartIcon, OpenBookIcon, PrayIcon } from '@/components/icons';
 import { ago, chapterHref, useAccount } from '@/lib/comunidad';
-import { HIGHLIGHT_COLORS } from '@/lib/highlights';
+import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, REACCIONES, Reaccion, chaptersLabel, like, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, paraDeslizar } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, paraDeslizar } from '@/lib/deslizar';
 
 const QUE: Record<Publicacion['tipo'], string> = {
   lectura: 'leyó',
@@ -99,6 +99,8 @@ export default function Deslizar() {
   };
 
   const columna = Math.min(ancho, 560);
+  // Sobre los fondos dibujados, la barra de arriba va en blanco; en la pantalla final, con los colores de la app.
+  const sobreArte = !!posts && actual < posts.length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
@@ -138,7 +140,7 @@ export default function Deslizar() {
           testID="deslizar-lista"
         >
           {posts!.map((p, i) => (
-            <Pantalla key={p.id} post={p} alto={alto} columna={columna} cerca={Math.abs(i - actual) <= 2} />
+            <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} />
           ))}
           {posts!.length ? (
             <Final
@@ -187,7 +189,7 @@ export default function Deslizar() {
               posts.map((p, i) => (
                 <View
                   key={p.id}
-                  style={[styles.raya, { backgroundColor: i <= actual ? colors.warm : colors.border }]}
+                  style={[styles.raya, { backgroundColor: i <= actual ? colors.warm : sobreArte ? 'rgba(128,128,128,0.45)' : colors.border }]}
                 />
               ))
             ) : (
@@ -200,7 +202,12 @@ export default function Deslizar() {
           <View style={{ flex: 1 }} />
         )}
         {posts && posts.length > 0 && (
-          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', minWidth: 38, textAlign: 'right' }}>
+          <Text
+            style={[
+              { color: sobreArte ? '#FFFFFF' : colors.muted, fontSize: 12, fontWeight: '700', minWidth: 38, textAlign: 'right' },
+              sobreArte && { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
+            ]}
+          >
             {actual >= posts.length ? '✓' : `${actual + 1}/${posts.length}`}
           </Text>
         )}
@@ -210,7 +217,7 @@ export default function Deslizar() {
 }
 
 /** Una publicación a pantalla completa. */
-function Pantalla({ post, alto, columna, cerca }: { post: Publicacion; alto: number; columna: number; cerca: boolean }) {
+function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; alto: number; ancho: number; columna: number; cerca: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [mia, setMia] = useState<Reaccion | null>(
@@ -220,7 +227,7 @@ function Pantalla({ post, alto, columna, cerca }: { post: Publicacion; alto: num
   const referencia = postReference(post);
   const capitulo = post.tipo === 'lectura' ? post.datos.capitulos?.at(-1) ?? post.capitulo : post.capitulo;
   const largo = (post.cita ?? post.texto ?? '').length;
-  const tam = largo > 320 ? 20 : largo > 180 ? 24 : largo > 90 ? 28 : 32;
+  const tam = largo > 320 ? 21 : largo > 180 ? 25 : largo > 90 ? 29 : 34;
 
   const reaccionar = (r: Reaccion) => {
     const antes = mia;
@@ -229,60 +236,74 @@ function Pantalla({ post, alto, columna, cerca }: { post: Publicacion; alto: num
     like(post.id, nueva !== null, nueva ?? undefined).catch(() => setMia(antes));
   };
 
+  // El mismo fondo dibujado de «compartir como imagen» detrás de cada pantalla.
+  const look = aspectoDe(post);
+  const { fondo, letra } = look;
+  const letras = useLetras(!!letra.family);
+  const xml = useMemo(() => {
+    if (!cerca) return null;
+    const svg = fondo.svg?.(Math.round(ancho), Math.round(alto));
+    return svg ? idsUnicos(svg, `d${post.id.replace(/[^a-zA-Z0-9]/g, '')}`) : null;
+  }, [cerca, fondo, ancho, alto, post.id]);
+  const sombra = fondo.sombra
+    ? { textShadowColor: fondo.sombra, textShadowRadius: 14, textShadowOffset: { width: 0, height: 1 } }
+    : null;
+  const verso = {
+    fontFamily: (letras && letra.family) || serif,
+    fontSize: tam * letra.escala,
+    lineHeight: tam * letra.escala * letra.interlinea,
+    textTransform: letra.mayusculas ? ('uppercase' as const) : ('none' as const),
+  };
+
   return (
-    <View style={{ height: alto, alignItems: 'center' }} testID="deslizar-pantalla">
+    <View style={{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }} testID="deslizar-pantalla">
+      {xml ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <SvgXml xml={xml} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+        </View>
+      ) : null}
       <View style={[styles.pantalla, { width: columna, paddingTop: insets.top + 56, paddingBottom: insets.bottom + 20 }]}>
         <Pressable onPress={() => go(`/comunidades/persona/${post.autorId}`)} style={styles.autor} accessibilityRole="link">
-          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={40} />
+          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={40} filled />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
-              {post.autor} <Text style={{ color: colors.muted, fontWeight: '500' }}>{QUE[post.tipo]}</Text>
+            <Text style={[{ color: fondo.text, fontWeight: '700', fontSize: 15 }, sombra]} numberOfLines={1}>
+              {post.autor} <Text style={{ color: fondo.muted, fontWeight: '500' }}>{QUE[post.tipo]}</Text>
             </Text>
-            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 1 }}>{ago(post.actualizado)}</Text>
+            <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]}>{ago(post.actualizado)}</Text>
           </View>
         </Pressable>
 
         <View style={styles.centro}>
           {!cerca ? null : post.tipo === 'lectura' ? (
             <>
-              <Text style={[styles.etiqueta, { color: colors.warm }]}>LEYÓ HOY</Text>
-              <Text style={[styles.grande, { color: colors.text, fontSize: 40, lineHeight: 48 }]}>{chaptersLabel(post)}</Text>
-              {post.texto ? <Text style={[styles.nota, { color: colors.muted }]}>{post.texto}</Text> : null}
+              <Text style={[styles.etiqueta, { color: fondo.accent }, sombra]}>LEYÓ HOY</Text>
+              <View style={[styles.raya2, { backgroundColor: fondo.accent }]} />
+              <Text style={[styles.grande, { color: fondo.text, fontSize: 44, lineHeight: 52, textAlign: 'center' }, sombra]}>{chaptersLabel(post)}</Text>
+              {post.texto ? <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]}>{post.texto}</Text> : null}
             </>
           ) : (
             <>
-              {post.texto && post.tipo !== 'resaltado' ? (
-                <Text
-                  style={[
-                    post.cita ? styles.nota : styles.grande,
-                    { color: post.cita ? colors.muted : colors.text },
-                    !post.cita && { fontSize: tam, lineHeight: tam * 1.32 },
-                  ]}
-                  numberOfLines={post.cita ? 4 : 12}
-                >
+              {post.texto && post.tipo !== 'resaltado' && post.cita ? (
+                <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]} numberOfLines={4}>
                   {post.texto}
                 </Text>
               ) : null}
-              {post.cita ? (
-                <View
-                  style={
-                    post.tipo === 'resaltado'
-                      ? [styles.resaltado, { backgroundColor: HIGHLIGHT_COLORS[post.datos.color ?? 'amarillo'] }]
-                      : undefined
-                  }
-                >
-                  <Text style={[styles.grande, { color: colors.text, fontSize: tam, lineHeight: tam * 1.32 }]} numberOfLines={14}>
-                    «{post.cita}»
-                  </Text>
-                </View>
-              ) : null}
+              <View style={[styles.raya2, { backgroundColor: fondo.accent }]} />
+              <Text
+                style={[styles.grande, verso, { color: fondo.text, textAlign: 'center' }, sombra]}
+                numberOfLines={post.cita ? 14 : 12}
+              >
+                {post.cita ? post.cita : post.texto}
+              </Text>
               {referencia ? (
-                <Text style={[styles.referencia, { color: colors.accent }]}>
+                <Text style={[styles.referencia, { color: fondo.accent, textAlign: 'center' }, sombra]}>
                   {referencia}
                   {post.version ? ` · ${post.version}` : ''}
                 </Text>
               ) : null}
-              {post.tipo === 'resaltado' && post.texto ? <Text style={[styles.nota, { color: colors.muted }]}>{post.texto}</Text> : null}
+              {post.tipo === 'resaltado' && post.texto ? (
+                <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]}>«{post.texto}»</Text>
+              ) : null}
             </>
           )}
         </View>
@@ -395,12 +416,12 @@ const styles = StyleSheet.create({
   raya: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   pantalla: { flex: 1, paddingHorizontal: 24, gap: 18 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  centro: { flex: 1, justifyContent: 'center', gap: 14 },
-  etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 1.4 },
+  centro: { flex: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 6 },
+  etiqueta: { fontSize: 12, fontWeight: '800', letterSpacing: 1.4, textAlign: 'center' },
+  raya2: { width: 36, height: 3, borderRadius: 2, alignSelf: 'center' },
   grande: { fontFamily: serif, fontWeight: '600', textAlign: 'left' },
   nota: { fontSize: 16, lineHeight: 23 },
   referencia: { fontWeight: '800', fontSize: 15 },
-  resaltado: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start' },
   leer: {
     flexDirection: 'row',
     alignItems: 'center',
