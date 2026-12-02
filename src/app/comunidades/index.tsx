@@ -1,5 +1,5 @@
 import { Stack, router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Post from '@/components/comunidad/Post';
@@ -8,7 +8,7 @@ import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
-import { ChevronRightIcon, HeartIcon, InviteIcon } from '@/components/icons';
+import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon } from '@/components/icons';
 import { paraDeslizar } from '@/lib/deslizar';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
@@ -128,71 +128,48 @@ export default function Comunidad() {
             style={({ pressed }) => [styles.deslizar, { backgroundColor: colors.warmSoft, borderColor: colors.warm }, pressed && { opacity: 0.8 }]}
           >
             <View style={styles.pila}>
-              {[2, 1, 0].map((n) => (
+              {[1, 0].map((n) => (
                 <View
                   key={n}
                   style={[
                     styles.hoja,
-                    { backgroundColor: colors.surface, borderColor: colors.warm, opacity: 1 - n * 0.28, transform: [{ translateY: -n * 5 }, { scale: 1 - n * 0.08 }] },
+                    { backgroundColor: colors.surface, borderColor: colors.warm, opacity: 1 - n * 0.35, transform: [{ translateY: -n * 4 }, { scale: 1 - n * 0.1 }] },
                   ]}
-                >
-                  {n === 0 && [16, 12, 14].map((w, i) => <View key={i} style={{ width: w, height: 2, borderRadius: 1, backgroundColor: colors.warm, opacity: 0.55, marginTop: i ? 4 : 0 }} />)}
-                </View>
+                />
               ))}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Deslizar lo de hoy</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
-                {posts === null
-                  ? 'Lo que leen y comparten tus amigos, uno a uno'
-                  : nuevas
-                    ? `${nuevas === 1 ? '1 cosa nueva' : `${nuevas} cosas nuevas`} · termina cuando estés al día`
-                    : 'Estás al día: nada nuevo por ahora'}
-              </Text>
-            </View>
-            <ChevronRightIcon color={colors.warm} size={20} />
-          </Pressable>
-
-          <EntradaEventos style={{ marginTop: 10 }} />
-          <Pressable
-            onPress={() => go('/recibidos')}
-            accessibilityRole="link"
-            accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : 'Versículos para ti'}
-            style={({ pressed }) => [styles.entry, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
-          >
-            <View style={[styles.entryIcon, { backgroundColor: colors.warmSoft }]}>
-              <HeartIcon color={colors.warm} size={20} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Versículos para ti</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
-                {versos ? `${versos === 1 ? 'Un amigo te envió uno' : `Te enviaron ${versos}`}: responde «Amén» o «Gracias»` : 'Los que te envían tus amigos y los que tú envías'}
-              </Text>
-            </View>
-            {versos > 0 ? (
-              <View style={[styles.badge, { backgroundColor: colors.warm }]}>
-                <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>{versos}</Text>
-              </View>
-            ) : (
-              <ChevronRightIcon color={colors.muted} size={18} />
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15, flex: 1 }} numberOfLines={1}>
+              Deslizar lo de hoy
+            </Text>
+            {posts !== null && (
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{nuevas ? `${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}` : 'Al día'}</Text>
             )}
+            <ChevronRightIcon color={colors.warm} size={18} />
           </Pressable>
 
-          <Pressable
-            onPress={() => go('/invitar')}
-            accessibilityRole="link"
-            testID="entrada-invitar"
-            style={({ pressed }) => [styles.entry, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
-          >
-            <View style={[styles.entryIcon, { backgroundColor: colors.warmSoft }]}>
-              <InviteIcon color={colors.warm} size={20} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Invitar amigos a Zarza</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>Un enlace para compartir: quien se une queda como tu amigo</Text>
-            </View>
-            <ChevronRightIcon color={colors.muted} size={18} />
-          </Pressable>
+          {/* Accesos en una sola fila, para que el muro se vea sin bajar. */}
+          <View style={styles.accesos}>
+            <Acceso
+              label="Eventos"
+              onPress={() => go('/eventos')}
+              icon={<ChurchIcon color={colors.warm} size={20} />}
+              accessibilityLabel="Eventos de la iglesia"
+            />
+            <Acceso
+              label="Para ti"
+              onPress={() => go('/recibidos')}
+              icon={<HeartIcon color={colors.warm} size={20} />}
+              badge={versos}
+              accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : 'Versículos para ti'}
+            />
+            <Acceso
+              label="Invitar"
+              onPress={() => go('/invitar')}
+              icon={<InviteIcon color={colors.warm} size={20} />}
+              testID="entrada-invitar"
+              accessibilityLabel="Invitar amigos a Zarza"
+            />
+          </View>
 
           <View style={styles.bar}>
             {jovenes ? (
@@ -253,15 +230,57 @@ export default function Comunidad() {
   );
 }
 
+/** Un acceso pequeño de la fila de Comunidad: ícono y una palabra. */
+function Acceso({
+  label,
+  icon,
+  onPress,
+  badge = 0,
+  testID,
+  accessibilityLabel,
+}: {
+  label: string;
+  icon: ReactNode;
+  onPress: () => void;
+  badge?: number;
+  testID?: string;
+  accessibilityLabel: string;
+}) {
+  const colors = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      style={({ pressed }) => [styles.acceso, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+    >
+      <View style={[styles.accesoIcon, { backgroundColor: colors.warmSoft }]}>
+        {icon}
+        {badge > 0 && (
+          <View style={[styles.badge, styles.badgeIcon, { backgroundColor: colors.warm }]}>
+            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>{badge}</Text>
+          </View>
+        )}
+      </View>
+      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 60, maxWidth: 640, width: '100%', alignSelf: 'center' },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 14 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  entry: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 12, marginTop: 10 },
-  deslizar: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 14, marginTop: 12 },
-  pila: { width: 34, height: 44, alignItems: 'center', justifyContent: 'flex-end' },
-  hoja: { position: 'absolute', bottom: 0, width: 30, height: 38, borderRadius: 7, borderWidth: 1.5, alignItems: 'flex-start', justifyContent: 'center', paddingLeft: 5 },
-  entryIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  deslizar: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10 },
+  pila: { width: 20, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
+  hoja: { position: 'absolute', bottom: 0, width: 18, height: 22, borderRadius: 4, borderWidth: 1.5 },
+  accesos: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  acceso: { flex: 1, alignItems: 'center', gap: 6, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
+  accesoIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  badgeIcon: { position: 'absolute', top: -4, right: -8 },
   badge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });

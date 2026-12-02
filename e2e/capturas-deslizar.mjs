@@ -51,7 +51,7 @@ const shot = async (p, name) => {
 async function recorrido(prefix, opts) {
   const p = await page(opts);
   await p.goto(`${BASE}/comunidades`);
-  await p.getByTestId('entrada-deslizar').getByText(/cosas nuevas/).waitFor({ timeout: 15000 });
+  await p.getByTestId('entrada-deslizar').getByText(/nuevas/).waitFor({ timeout: 15000 });
   await shot(p, `${prefix}-1-comunidad`);
   await p.getByTestId('entrada-deslizar').click();
   await p.getByTestId('deslizar-pantalla').first().waitFor();
