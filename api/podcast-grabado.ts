@@ -2,6 +2,10 @@
 // lo graba a partir del guion guardado por /api/estudiar, y desde ahí queda listo para todos.
 //   GET  ?book=jhn&chapter=3  → {estado: 'listo', url, duracion, credito} | {estado: 'grabando'} | {estado: 'ninguno'}
 //   POST {book, chapter}      → lo graba (necesita cuenta) y responde como GET. Tarda uno o dos minutos.
+//   GET  ?cuota=1 (con la llave) → {quedan, limite, cuida}: cuántos pódcasts nuevos puede grabar hoy esa cuenta.
+// Desde 2026-12 la app graba sola con voces naturales al preparar o escuchar un pódcast; cuando la cuenta llega a su
+// límite del día (o a ElevenLabs le quedan pocos créditos este mes) responde 429 con «limite» y la app sigue con la
+// voz del teléfono sin molestar.
 // Con ?palabra=jesed (o {palabra} en el POST) es el pódcast de «La historia de una palabra»: se guarda con el libro
 // «palabra:jesed» y el capítulo 0, y cuenta en los mismos límites diarios.
 // Con &version=pdt (o {version} en el POST) es el pódcast en esa versión libre: su guion se guarda en herramientas_ia
@@ -53,6 +57,13 @@ const TURNS_PER_CHUNK = 8;
 const PARALLEL = 3;
 const PER_ACCOUNT = Number(process.env.PODCAST_LIMITE_CUENTA ?? 3);
 const PER_DAY = Number(process.env.PODCAST_LIMITE_DIA ?? 15);
+/**
+ * Créditos de ElevenLabs que se guardan cada mes para lo demás (los dramatizados, lo que grabe quien cuida Zarza): si
+ * grabar este pódcast dejara menos, no se graba y suena con la voz del teléfono. Un pódcast gasta unos 2.400.
+ */
+const RESERVA = Number(process.env.PODCAST_RESERVA_CREDITOS ?? 15000);
+/** Cada cuánto se vuelve a preguntar a ElevenLabs cuántos créditos quedan. */
+const CREDITOS_MS = Number(process.env.PODCAST_CREDITOS_MS ?? 10 * 60_000);
 // Si una grabación lleva más que esto «grabando», la función se cortó: se puede volver a intentar.
 const STALE_MINUTES = 6;
 // Si una nivelación de una grabación vieja no terminó en este tiempo, otra visita la vuelve a intentar.
@@ -184,6 +195,14 @@ async function grabadas(s: NonNullable<typeof sql>, book: unknown, chapter: unkn
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  if (params.get('cuota') !== null) {
+    const s = await db().catch(() => null);
+    const user = s && (await account(s, request));
+    if (!s || !user) return json({ quedan: 0, limite: PER_ACCOUNT, cuida: false });
+    const { mias, todas, correo } = await usados(s, user);
+    const cuida = esCuidador(correo);
+    return json({ quedan: cuida ? PER_ACCOUNT : Math.max(0, Math.min(PER_ACCOUNT - mias, PER_DAY - todas)), limite: PER_ACCOUNT, cuida });
+  }
   if (params.get('grabadas') !== null) {
     const s = await db().catch(() => null);
     if (!s) return json({ versiones: [] });
@@ -286,6 +305,41 @@ export async function revisar(s: NonNullable<typeof sql>, where: Target, url: st
   } catch (err) {
     console.error('podcast-grabado: revisar', err);
   }
+}
+
+/** Cuántos pódcasts grabó la cuenta (y toda la app) en las últimas 24 horas, y su correo (para saber si cuida Zarza). */
+async function usados(s: NonNullable<typeof sql>, user: string) {
+  const [row] = await s<{ mias: number; todas: number; correo: string | null }[]>`select
+      count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas,
+      (select correo from usuarios where id = ${user}) as correo
+    from podcast_grabado where creado > now() - interval '1 day'`;
+  return row;
+}
+
+let creditos: { quedan: number; hasta: number } | null = null;
+/**
+ * ¿Le quedan a ElevenLabs créditos este mes para grabar este guion sin tocar la reserva? Se pregunta a lo más cada diez
+ * minutos. Si no se puede saber (la clave no deja leer la suscripción, la red falla), se graba como siempre.
+ */
+async function alcanzan(lines: Line[]): Promise<boolean> {
+  const gasto = lines.reduce((n, l) => n + l.text.length, 0);
+  if (!creditos || creditos.hasta < Date.now()) {
+    try {
+      const res = await fetch(`${ELEVEN_URL}/v1/user/subscription`, {
+        headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY ?? '' },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) return true;
+      const sub = (await res.json()) as { character_count?: number; character_limit?: number };
+      if (typeof sub.character_count !== 'number' || typeof sub.character_limit !== 'number') return true;
+      creditos = { quedan: sub.character_limit - sub.character_count, hasta: Date.now() + CREDITOS_MS };
+    } catch {
+      return true;
+    }
+  }
+  if (creditos.quedan - gasto < RESERVA) return false;
+  creditos.quedan -= gasto;
+  return true;
 }
 
 async function account(s: NonNullable<typeof sql>, request: Request): Promise<string | null> {
@@ -639,17 +693,17 @@ export async function POST(request: Request) {
   const lines = guion ? scriptLines(guion.texto) : [];
   if (!lines.length) return json({ error: 'Primero hay que preparar el guion del pódcast.' }, 409);
 
-  const [{ mias, todas, correo }] = await s<{ mias: number; todas: number; correo: string | null }[]>`select
-      count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas,
-      (select correo from usuarios where id = ${user}) as correo
-    from podcast_grabado where creado > now() - interval '1 day'`;
+  const { mias, todas, correo } = await usados(s, user);
   // Quienes cuidan Zarza (CUIDADORES en Vercel) pagan las voces: sin tope, para poder volver a grabar lo que haga falta.
   const cuida = esCuidador(correo);
   if (!cuida && mias >= PER_ACCOUNT) {
-    return json({ error: `Puedes grabar hasta ${PER_ACCOUNT} pódcasts al día. Vuelve mañana.` }, 429);
+    return json({ error: `Hoy ya grabaste tus ${PER_ACCOUNT} pódcasts con voces naturales. Mañana hay más.`, limite: 'cuenta' }, 429);
   }
   if (!cuida && todas >= PER_DAY) {
-    return json({ error: 'Por hoy ya se grabaron todos los pódcasts que permite la app. Vuelve mañana.' }, 429);
+    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app' }, 429);
+  }
+  if (!cuida && !(await alcanzan(lines))) {
+    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos' }, 429);
   }
 
   // Solo una grabación por capítulo: si otra persona empezó justo ahora, esta espera la suya.

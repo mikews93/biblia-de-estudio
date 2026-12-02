@@ -1,4 +1,4 @@
-// Preguntar mientras se escucha el pódcast: una entrada en el reproductor de abajo («Pregúntale a Ana y Tomás») que
+// Preguntar mientras se escucha el pódcast: un botón «Preguntar» en el reproductor de abajo que
 // pausa el audio y abre una hoja con la misma IA del Estudio. Arriba queda lo que sonaba al pausar; abajo, la caja de
 // preguntar con micrófono. «Seguir escuchando» (o cerrar) vuelve al pódcast donde se quedó. La conversación vive en
 // src/lib/podcastPreguntas.ts: cerrar la hoja no corta la respuesta.
@@ -38,7 +38,7 @@ type Props = {
 
 const SUGERENCIAS = ['Explícamelo más sencillo', '¿Dónde más aparece esto en la Biblia?', '¿Cómo lo aplico hoy?'];
 
-/** La entrada en el reproductor: parece una caja de preguntar y abre la hoja. */
+/** La entrada en el reproductor: un botón «Preguntar» en la fila de abajo, que pausa y abre la hoja. */
 export default function PodcastPreguntas({ book, chapter, title, lines, index, colors }: Props) {
   const [abierta, setAbierta] = useState(false);
   // Lo que sonaba cuando se abrió: no cambia aunque el reproductor avance después.
@@ -59,24 +59,18 @@ export default function PodcastPreguntas({ book, chapter, title, lines, index, c
       <Pressable
         onPress={abrir}
         accessibilityRole="button"
-        accessibilityLabel="Pausar y preguntar sobre lo que escuchas"
-        style={({ pressed }) => [styles.entrada, { backgroundColor: colors.background, borderColor: colors.border }, pressed && styles.pressed]}
+        accessibilityLabel={`Pausar y preguntar sobre lo que escuchas${hechas ? `. ${hechas} preguntas hechas` : ''}`}
+        style={({ pressed }) => [styles.entrada, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
       >
-        <View style={[styles.entradaIcono, { backgroundColor: colors.warmSoft }]}>
-          <SparkIcon color={colors.warm} size={14} />
-        </View>
-        <Text style={[styles.entradaTexto, { color: colors.muted }]} numberOfLines={1}>
-          Pregunta sobre lo que oyes
+        {estado.working ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.warm} size={15} />}
+        <Text style={[styles.entradaTexto, { color: colors.warm }]} numberOfLines={1}>
+          Preguntar
         </Text>
-        {estado.working ? (
-          <ActivityIndicator color={colors.warm} size="small" />
-        ) : hechas > 0 ? (
-          <View style={[styles.cuenta, { borderColor: colors.border }]}>
-            <CommentIcon color={colors.muted} size={12} />
-            <Text style={[styles.cuentaTexto, { color: colors.muted }]}>{hechas}</Text>
+        {hechas > 0 && !estado.working && (
+          <View style={[styles.cuenta, { backgroundColor: colors.surface }]}>
+            <CommentIcon color={colors.warm} size={11} />
+            <Text style={[styles.cuentaTexto, { color: colors.warm }]}>{hechas}</Text>
           </View>
-        ) : (
-          <Text style={[styles.entradaPista, { color: colors.muted }]}>IA del Estudio</Text>
         )}
       </Pressable>
       {abierta && (
@@ -332,21 +326,19 @@ function Hoja({
 const styles = StyleSheet.create({
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
   entrada: {
+    flexGrow: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 22,
-    paddingLeft: 6,
-    paddingRight: 14,
-    height: 42,
-    marginTop: 8,
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    height: 36,
   },
-  entradaIcono: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  entradaTexto: { flex: 1, fontSize: 14 },
-  entradaPista: { fontSize: 11.5, fontWeight: '600' },
-  cuenta: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
-  cuentaTexto: { fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  entradaTexto: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
+  cuenta: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 9, paddingHorizontal: 6, paddingVertical: 1 },
+  cuentaTexto: { fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   backdropTop: { height: '10%', minHeight: 40 },
   sheet: {

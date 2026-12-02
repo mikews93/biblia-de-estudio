@@ -1,6 +1,7 @@
-// Debajo de los controles del reproductor, mientras suena un pódcast: la música de fondo, las voces del dispositivo y
-// grabarlo con voces naturales. Tres botones con su ícono y su nombre; cada uno abre su hoja, para que el reproductor
-// no crezca.
+// Debajo de los controles del reproductor, mientras suena un pódcast, en la misma fila que «Preguntar»: la música de
+// fondo, las voces del teléfono (solo si suena con ellas) y cómo va la grabación con voces naturales (que se pide sola
+// al preparar o escuchar el pódcast). Botones pequeños con ícono y nombre; cada uno abre su hoja, para que el
+// reproductor no crezca.
 import { ReactNode, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -30,30 +31,34 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
   const suena = musica.encendida && sonando === musica.pista;
   const grabado = dispositivo ? extras?.grabado : undefined;
   const grabando = grabado?.estado === 'grabando';
-  const puedeGrabar = grabado?.estado === 'ninguno' || grabado?.estado === 'error' || grabando;
+  // Hoy no toca (límite, sin cuenta): no se ofrece; la pantalla del pódcast ya dijo por qué.
+  const puedeGrabar = grabado?.estado === 'ninguno' || (grabado?.estado === 'error' && !grabado.motivo) || grabando;
   // Cuánto lleva grabándose: sin esto, «Grabando…» un minuto entero parecía colgado.
+  // Con los cuatro botones a la vez (voces del teléfono y grabación en curso), Música y Voces quedan solo con su ícono
+  // para que «Preguntar» se lea entero en un teléfono angosto.
+  const compacto = dispositivo && puedeGrabar;
   const lleva = useSegundos(grabado?.estado === 'grabando' ? grabado.desde : 0, grabando);
   const reloj = `${Math.floor(lleva / 60)}:${String(lleva % 60).padStart(2, '0')}`;
 
   return (
-    <View style={[styles.row, { borderColor: colors.border }]}>
+    <>
       <Boton
         colors={colors}
         on={musica.encendida}
         icon={
-          suena ? <Barras color={colors.warm} size={16} /> : <MusicIcon color={musica.encendida ? colors.warm : colors.muted} size={18} />
+          suena ? <Barras color={colors.warm} size={16} /> : <MusicIcon color={musica.encendida ? colors.warm : colors.muted} size={16} />
         }
         label="Música"
-        detail={musica.encendida ? (pista?.nombre ?? '') : 'Apagada'}
+        soloIcono={compacto}
         a11y={`Música de fondo: ${musica.encendida ? pista?.nombre : 'apagada'}. Cambiar`}
         onPress={() => setHoja('musica')}
       />
       {dispositivo && (
         <Boton
           colors={colors}
-          icon={<TalkIcon color={colors.text} size={18} />}
+          icon={<TalkIcon color={colors.text} size={16} />}
           label="Voces"
-          detail="Del teléfono"
+          soloIcono={compacto}
           a11y="Cambiar las voces de Ana y Tomás"
           onPress={() => setHoja('voces')}
         />
@@ -62,9 +67,8 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
         <Boton
           colors={colors}
           on={grabando}
-          icon={grabando ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.text} size={18} />}
-          label={grabando ? 'Grabando…' : grabado?.estado === 'error' ? 'Reintentar' : 'Grabar'}
-          detail={grabando ? `${reloj} de ~1:30` : 'Voz natural'}
+          icon={grabando ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.text} size={16} />}
+          label={grabando ? reloj : grabado?.estado === 'error' ? 'Reintentar' : 'Voz natural'}
           a11y={grabando ? `Grabando con voces naturales, lleva ${reloj}` : 'Grabar este pódcast con voces naturales'}
           onPress={() => setHoja('grabar')}
         />
@@ -122,28 +126,31 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
           )}
         </Hoja>
       )}
-    </View>
+    </>
   );
 }
 
-function Boton(props: { colors: Colors; on?: boolean; icon: ReactNode; label: string; detail: string; a11y: string; onPress: () => void }) {
+function Boton(props: { colors: Colors; on?: boolean; icon: ReactNode; label: string; soloIcono?: boolean; a11y: string; onPress: () => void }) {
   const { colors } = props;
   return (
     <Pressable
       onPress={props.onPress}
       accessibilityRole="button"
       accessibilityLabel={props.a11y}
-      style={({ pressed }) => [styles.boton, props.on && { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.boton,
+        props.soloIcono && styles.soloIcono,
+        { borderColor: props.on ? 'transparent' : colors.border },
+        props.on && { backgroundColor: colors.warmSoft },
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.icono}>{props.icon}</View>
-      <View style={{ flexShrink: 1 }}>
+      {!props.soloIcono && (
         <Text style={[styles.label, { color: props.on ? colors.warm : colors.text }]} numberOfLines={1}>
           {props.label}
         </Text>
-        <Text style={[styles.detail, { color: colors.muted }]} numberOfLines={1}>
-          {props.detail}
-        </Text>
-      </View>
+      )}
     </Pressable>
   );
 }
@@ -172,26 +179,19 @@ function Hoja(props: { colors: Colors; kicker: string; title: string; onClose: (
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: 6,
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
   boton: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 12,
-    minHeight: 44,
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 11,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  icono: { width: 22, alignItems: 'center' },
-  label: { fontSize: 12.5, fontWeight: '700' },
-  detail: { fontSize: 11 },
+  soloIcono: { width: 40, paddingHorizontal: 0 },
+  icono: { width: 18, alignItems: 'center' },
+  label: { fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] },
   pressed: { opacity: 0.7 },
   nota: { fontSize: 13.5, lineHeight: 19 },
   grabar: {

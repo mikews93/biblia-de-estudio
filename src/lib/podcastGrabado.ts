@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { aiDenied, aiHeaders } from './comunidad';
+import { NEEDS_ACCOUNT, aiDenied, aiHeaders, sessionKey } from './comunidad';
 
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 const POLL_MS = 8000;
@@ -21,7 +21,11 @@ export type EstadoGrabacion =
   /** «desde»: cuándo empezó a esperarla este teléfono (para enseñar cuánto lleva). */
   | { estado: 'grabando'; desde: number }
   | ({ estado: 'listo' } & Grabacion)
-  | { estado: 'error'; error: string };
+  /**
+   * «motivo»: no es un fallo sino que hoy no toca (la cuenta o la app llegaron a su límite, ElevenLabs descansa este mes)
+   * o no hay cuenta. Entonces suena con la voz del teléfono y se dice por qué en una línea, sin «Reintentar».
+   */
+  | { estado: 'error'; error: string; motivo?: 'limite' | 'sinCuenta' };
 
 type Answer = { estado: 'ninguno' } | { estado: 'grabando' } | ({ estado: 'listo' } & Grabacion);
 
@@ -55,8 +59,35 @@ async function request({ book, chapter, palabra, version }: Target): Promise<Ans
   });
   if (res.status === 401) aiDenied();
   const body = await res.json().catch(() => null);
+  if (res.status === 429 && body?.limite) throw new Limite(body.error ?? 'Por hoy no quedan pódcasts con voces naturales.');
   if (!res.ok) throw new Error(body?.error ?? `No se pudo grabar el pódcast (${res.status})`);
   return body;
+}
+
+/** El servidor no graba más por hoy (o este mes): no es un fallo. */
+class Limite extends Error {}
+
+/** Cuántos pódcasts nuevos con voces naturales puede grabar hoy esta cuenta (null sin cuenta o sin respuesta). */
+export function useCuotaVoces(activo: boolean): { quedan: number; limite: number; cuida: boolean } | null {
+  const [cuota, setCuota] = useState<{ quedan: number; limite: number; cuida: boolean } | null>(null);
+  useEffect(() => {
+    if (!activo) return;
+    let vivo = true;
+    sessionKey()
+      .then((llave) =>
+        llave
+          ? fetch(`${API}/api/podcast-grabado?cuota=1`, { headers: { Authorization: `Bearer ${llave}` }, signal: conLimite(CONSULTA_MS) }).then((r) =>
+              r.ok ? r.json() : null,
+            )
+          : null,
+      )
+      .then((c) => vivo && c && typeof c.quedan === 'number' && setCuota(c))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [activo]);
+  return cuota;
 }
 
 /** Las versiones libres en que el capítulo ya tiene su pódcast grabado (ver elegirVersionPodcast). */
@@ -77,6 +108,7 @@ export function usePodcastGrabado(book: string, chapter: number, palabra?: strin
   const [state, setState] = useState<EstadoGrabacion>({ estado: 'cargando' });
   const alive = useRef(true);
   const actual = useRef(state);
+  const grabaciones = useRef(0);
   useEffect(() => {
     actual.current = state;
   });
@@ -85,10 +117,13 @@ export function usePodcastGrabado(book: string, chapter: number, palabra?: strin
     alive.current = true;
     const controller = new AbortController();
     setState({ estado: 'cargando' });
+    // Si mientras tanto se pidió grabar (la pantalla lo pide sola en cuanto hay guion), esta respuesta ya es vieja.
+    const pedidos = grabaciones.current;
+    const vigente = () => alive.current && !controller.signal.aborted && grabaciones.current === pedidos;
     check({ book, chapter, palabra, version }, controller.signal)
-      .then((a) => alive.current && !controller.signal.aborted && setState(desdeRespuesta(a)))
+      .then((a) => vigente() && setState(desdeRespuesta(a)))
       // Sin conexión con el servidor (o si no contesta a tiempo), la tarjeta no aparece: queda la voz del dispositivo.
-      .catch(() => alive.current && !controller.signal.aborted && setState({ estado: 'ninguno' }));
+      .catch(() => vigente() && setState({ estado: 'ninguno' }));
     return () => {
       alive.current = false;
       controller.abort();
@@ -123,6 +158,12 @@ export function usePodcastGrabado(book: string, chapter: number, palabra?: strin
   }, [grabando, book, chapter, palabra, version]);
 
   const record = useCallback(async () => {
+    grabaciones.current++;
+    // Sin cuenta no se llega a preguntar: suena con la voz del teléfono y se invita a entrar.
+    if (!(await sessionKey().catch(() => null))) {
+      if (alive.current) setState({ estado: 'error', error: NEEDS_ACCOUNT, motivo: 'sinCuenta' });
+      return;
+    }
     const desde = Date.now();
     setState({ estado: 'grabando', desde });
     try {
@@ -132,7 +173,9 @@ export function usePodcastGrabado(book: string, chapter: number, palabra?: strin
       if (!alive.current) return;
       // Un «no» del servidor (el límite del día, sin cuenta…) se enseña. Si solo se cortó la conexión (fetch lanza
       // TypeError: la app pasó a segundo plano o cambió la red), el servidor sigue grabando: se queda en «grabando» y la consulta de cada pocos segundos la recoge.
-      if (!(e instanceof TypeError)) setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo grabar.' });
+      if (e instanceof Limite) setState({ estado: 'error', error: e.message, motivo: 'limite' });
+      else if (e instanceof Error && e.message === NEEDS_ACCOUNT) setState({ estado: 'error', error: e.message, motivo: 'sinCuenta' });
+      else if (!(e instanceof TypeError)) setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo grabar.' });
     }
   }, [book, chapter, palabra, version]);
 

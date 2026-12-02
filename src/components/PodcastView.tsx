@@ -1,15 +1,18 @@
-// El pódcast de Ana y Tomás: un reproductor (con voces naturales si ya está grabado; si no, con la voz del dispositivo
-// y la opción de grabarlo) y la transcripción, que se ilumina y avanza con lo que suena. Lo usan el resumen de un
-// capítulo (/podcast/juan/3) y la historia de una palabra (/palabras/jesed/podcast).
+// El pódcast de Ana y Tomás: un reproductor y la transcripción, que se ilumina y avanza con lo que suena. Lo usan el
+// resumen de un capítulo (/podcast/juan/3) y la historia de una palabra (/palabras/jesed/podcast).
+// Suena con voces naturales (ElevenLabs) por defecto: al preparar el guion se manda a grabar en seguida, y si ya
+// estaba preparado, al tocar «Escuchar». Mientras se graba se puede escuchar ya con la voz del teléfono (y pasa sola a
+// la grabación desde la misma frase). Cuando la cuenta llega a su límite del día o no hay cuenta, suena con la voz del
+// teléfono y una línea dice por qué.
 import { router } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PlayIcon } from '@/components/audioIcons';
 
-import { TalkIcon } from '@/components/icons';
+import { SparkIcon, TalkIcon } from '@/components/icons';
 import { Sources } from '@/components/StudyPanel';
-import PreparandoPodcast from '@/components/PreparandoPodcast';
+import PreparandoPodcast, { useSegundos } from '@/components/PreparandoPodcast';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
 import { parseRef } from '@/lib/data';
@@ -28,10 +31,10 @@ import {
   useAudio,
 } from '@/lib/audio';
 import { Line, SPEAKERS, minutes, parseScript } from '@/lib/podcast';
-import { EstadoGrabacion, usePodcastGrabado } from '@/lib/podcastGrabado';
+import { EstadoGrabacion, useCuotaVoces, usePodcastGrabado } from '@/lib/podcastGrabado';
 import { publicarExtras, retirarExtras } from '@/lib/podcastExtras';
 import { verseHref } from '@/lib/routes';
-import { serif, useColors } from '@/lib/theme';
+import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 type Props = {
@@ -94,15 +97,51 @@ export default function PodcastView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seguir, ready]);
 
-  // El reproductor de abajo ofrece grabarlo con voces naturales mientras suena con la voz del dispositivo.
+  // Voces naturales por defecto. Se manda a grabar sola si el guion se preparó en esta visita (o se llegó desde el
+  // capítulo de al lado); si no, al tocar «Escuchar». Una sola vez por guion.
   const { record } = grabado;
+  const pedida = useRef(false);
+  /** Se tocó «Escuchar» y se espera la grabación: suena sola en cuanto esté. */
+  const quiere = useRef(false);
+  // Un guion nuevo (preparado ahora u otra versión) se puede volver a mandar a grabar.
+  useEffect(() => {
+    pedida.current = false;
+  }, [tool.text]);
+  const grabar = () => {
+    if (pedida.current) return;
+    pedida.current = true;
+    record();
+  };
+  useEffect(() => {
+    if (recorded || !ready || grabado.estado !== 'ninguno') return;
+    if (tool.pedido || seguir) grabar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recorded, ready, grabado.estado, seguir, tool.pedido]);
+  const cuota = useCuotaVoces(!recorded && ready && grabado.estado === 'ninguno');
+
+  const escuchar = () => {
+    if (!natural && grabado.estado === 'ninguno') {
+      quiere.current = true;
+      grabar();
+      return;
+    }
+    player.toggle();
+  };
+  // Mientras se graba, se puede escuchar ya con la voz del teléfono.
+  const yaConElTelefono = () => {
+    quiere.current = false;
+    player.jump(0);
+  };
+
+  // El reproductor de abajo enseña cómo va la grabación mientras suena con la voz del dispositivo.
   const errorGrabado = grabado.estado === 'error' ? grabado.error : '';
+  const motivoGrabado = grabado.estado === 'error' ? grabado.motivo : undefined;
   const desdeGrabado = grabado.estado === 'grabando' ? grabado.desde : 0;
   useEffect(() => {
     if (recorded || !ready) return;
     const estado: EstadoGrabacion | null =
       grabado.estado === 'error'
-        ? { estado: 'error', error: errorGrabado }
+        ? { estado: 'error', error: errorGrabado, motivo: motivoGrabado }
         : grabado.estado === 'grabando'
           ? { estado: 'grabando', desde: desdeGrabado }
           : grabado.estado === 'listo'
@@ -111,11 +150,26 @@ export default function PodcastView({
     if (!estado) return;
     publicarExtras({ book: bookId, chapter, grabado: estado, record });
     return () => retirarExtras(bookId, chapter);
-  }, [bookId, chapter, recorded, ready, grabado.estado, errorGrabado, desdeGrabado, record]);
+  }, [bookId, chapter, recorded, ready, grabado.estado, errorGrabado, motivoGrabado, desdeGrabado, record]);
 
   // Si termina de grabarse con voces naturales mientras suena con la voz del dispositivo, sigue en la grabación desde la
   // misma intervención.
   const remota = natural?.remote;
+  // Quien tocó «Escuchar» y esperó la grabación la oye en cuanto está.
+  useEffect(() => {
+    if (!remota || !quiere.current || player.started) return;
+    quiere.current = false;
+    player.jump(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remota?.url]);
+  // Si hoy no se puede grabar (límite, sin cuenta, un fallo), quien tocó «Escuchar» no espera: suena con el teléfono.
+  const fallo = grabado.estado === 'error';
+  useEffect(() => {
+    if (!fallo || !quiere.current || player.started) return;
+    quiere.current = false;
+    player.jump(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fallo]);
   const audioAhora = useAudio();
   const conVozDelDispositivo =
     audioAhora.open && audioAhora.kind === 'podcast' && audioAhora.book === bookId && audioAhora.chapter === chapter && audioAhora.speech;
@@ -160,27 +214,21 @@ export default function PodcastView({
         {/* El reproductor es la barra de abajo; aquí solo se empieza. Mientras suena, la transcripción lo sigue. */}
         {/* Mientras se escribe el guion, la tarjeta de abajo dice en qué va: el botón aparece cuando hay algo que escuchar. */}
         {!player.started && !(tool.busy && !tool.error && !lines.length) && (
-          <Pressable
-            onPress={player.toggle}
-            disabled={!ready || player.loading}
-            accessibilityRole="button"
-            accessibilityLabel="Escuchar"
-            style={({ pressed }) => [styles.start, { backgroundColor: ready ? colors.accent : colors.border }, pressed && styles.pressed]}
-          >
-            {!ready || player.loading ? <ActivityIndicator color={colors.surface} /> : <PlayIcon color={colors.surface} size={22} />}
-            <View>
-              <Text style={[styles.startText, { color: colors.surface }]}>{ready ? 'Escuchar' : 'Preparando…'}</Text>
-              {ready && (
-                <Text style={[styles.startDetail, { color: colors.surface }]}>
-                  {natural
-                    ? 'Con voces naturales'
-                    : grabado.estado === 'grabando'
-                      ? 'Grabándose con voces naturales'
-                      : 'Con la voz del teléfono'}
-                </Text>
-              )}
-            </View>
-          </Pressable>
+          <Empezar
+            colors={colors}
+            ready={ready}
+            loading={player.loading}
+            natural={!!natural}
+            grabado={grabado}
+            quedan={cuota && !cuota.cuida ? cuota.quedan : null}
+            onEscuchar={escuchar}
+            onTelefono={yaConElTelefono}
+            onReintentar={() => {
+              pedida.current = false;
+              quiere.current = true;
+              grabar();
+            }}
+          />
         )}
 
         {tool.busy && !tool.error && !lines.length ? (
@@ -229,6 +277,10 @@ export default function PodcastView({
           })}
         </View>
 
+        {/* Las voces naturales llevan su crédito aquí (el reproductor de abajo ya no lo repite, para ocupar menos). */}
+        {grabado.estado === 'listo' && !!grabado.credito && (
+          <Text style={[styles.credito, { color: colors.muted }]}>{grabado.credito}</Text>
+        )}
         {tool.done && !!tool.sources.length && <Sources sources={tool.sources} colors={colors} onOpen={open} />}
         <ToolFooter
           colors={colors}
@@ -240,6 +292,111 @@ export default function PodcastView({
           }}
         />
       </ScrollView>
+    </View>
+  );
+}
+
+/** Lo que tarda de ordinario una grabación con voces naturales. */
+const GRABAR_S = 90;
+const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/**
+ * El comienzo: «Escuchar» con qué voces sonará. Mientras se graba con voces naturales, cuánto lleva y la opción de
+ * escuchar ya con la voz del teléfono. Si hoy no toca (límite, sin cuenta), una línea dice por qué.
+ */
+function Empezar({
+  colors,
+  ready,
+  loading,
+  natural,
+  grabado,
+  quedan,
+  onEscuchar,
+  onTelefono,
+  onReintentar,
+}: {
+  colors: Colors;
+  ready: boolean;
+  loading: boolean;
+  natural: boolean;
+  grabado: EstadoGrabacion;
+  quedan: number | null;
+  onEscuchar: () => void;
+  onTelefono: () => void;
+  onReintentar: () => void;
+}) {
+  const grabando = grabado.estado === 'grabando';
+  const lleva = useSegundos(grabando ? grabado.desde : 0, grabando);
+
+  if (ready && grabando) {
+    // La barra avanza hasta casi el final con lo que suele tardar; si tarda más, se queda esperando ahí.
+    const avance = Math.min(0.94, lleva / GRABAR_S);
+    return (
+      <View style={[styles.grabando, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityLiveRegion="polite">
+        <View style={styles.grabandoHead}>
+          <View style={[styles.grabandoIcono, { backgroundColor: colors.accentSoft }]}>
+            <SparkIcon color={colors.accent} size={18} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.grabandoTitulo, { color: colors.text }]}>Grabando con voces naturales</Text>
+            <Text style={[styles.grabandoDetalle, { color: colors.muted }]}>
+              {`${reloj(lleva)} de ~${reloj(GRABAR_S)} · suena sola al terminar`}
+            </Text>
+          </View>
+        </View>
+        <View style={[styles.grabandoPista, { backgroundColor: colors.border }]}>
+          <View style={[styles.grabandoAvance, { backgroundColor: colors.accent, width: `${avance * 100}%` }]} />
+        </View>
+        <Pressable
+          onPress={onTelefono}
+          accessibilityRole="button"
+          accessibilityLabel="Escuchar ya con la voz del teléfono"
+          style={({ pressed }) => [styles.telefono, { borderColor: colors.border }, pressed && styles.pressed]}
+        >
+          <PlayIcon color={colors.text} size={16} />
+          <Text style={[styles.telefonoTexto, { color: colors.text }]}>Escuchar ya con la voz del teléfono</Text>
+        </Pressable>
+        <Text style={[styles.grabandoNota, { color: colors.muted }]}>
+          Si empiezas ya, pasa a las voces naturales en cuanto estén, desde la misma frase.
+        </Text>
+      </View>
+    );
+  }
+
+  const conTelefono = grabado.estado === 'error';
+  const detalle = natural || !conTelefono ? `Con voces naturales${quedan != null && !natural ? ` · te quedan ${quedan} hoy` : ''}` : 'Con la voz del teléfono';
+  return (
+    <View style={{ marginTop: 18, gap: 10 }}>
+      <Pressable
+        onPress={onEscuchar}
+        disabled={!ready || loading}
+        accessibilityRole="button"
+        accessibilityLabel={ready ? 'Escuchar' : 'Preparando'}
+        accessibilityHint={ready ? detalle : undefined}
+        style={({ pressed }) => [styles.start, { backgroundColor: ready ? colors.accent : colors.border }, pressed && styles.pressed]}
+      >
+        {!ready || loading ? <ActivityIndicator color={colors.surface} /> : <PlayIcon color={colors.surface} size={22} />}
+        <View>
+          <Text style={[styles.startText, { color: colors.surface }]}>{ready ? 'Escuchar' : 'Preparando…'}</Text>
+          {ready && <Text style={[styles.startDetail, { color: colors.surface }]}>{detalle}</Text>}
+        </View>
+      </Pressable>
+      {ready && grabado.estado === 'error' && (
+        <View style={styles.motivo}>
+          <Text style={[styles.motivoTexto, { color: colors.muted }]}>
+            {grabado.motivo === 'sinCuenta'
+              ? 'Entra con tu cuenta gratuita para oírlo con voces naturales.'
+              : grabado.motivo === 'limite'
+                ? grabado.error
+                : 'No se pudo grabar con voces naturales.'}
+          </Text>
+          {!grabado.motivo && (
+            <Pressable onPress={onReintentar} hitSlop={8} accessibilityRole="button">
+              <Text style={[styles.motivoEnlace, { color: colors.accent }]}>Intentar otra vez</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
     </View>
   );
 }
@@ -328,11 +485,33 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 24,
     borderRadius: 28,
-    marginTop: 18,
   },
   startText: { fontSize: 16, fontWeight: '700' },
   startDetail: { fontSize: 12, opacity: 0.8 },
   pressed: { opacity: 0.7, transform: [{ scale: 0.96 }] },
+  grabando: { marginTop: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, gap: 12 },
+  grabandoHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  grabandoIcono: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  grabandoTitulo: { fontSize: 15, fontWeight: '700' },
+  grabandoDetalle: { fontSize: 12.5, marginTop: 1, fontVariant: ['tabular-nums'] },
+  grabandoPista: { height: 4, borderRadius: 2, overflow: 'hidden' },
+  grabandoAvance: { height: 4, borderRadius: 2 },
+  telefono: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 20,
+    height: 40,
+    paddingHorizontal: 14,
+  },
+  telefonoTexto: { fontSize: 13.5, fontWeight: '700' },
+  grabandoNota: { fontSize: 12, lineHeight: 17 },
+  credito: { fontSize: 12, textAlign: 'center', marginTop: 18 },
+  motivo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4 },
+  motivoTexto: { fontSize: 12.5, lineHeight: 18, flexShrink: 1 },
+  motivoEnlace: { fontSize: 12.5, fontWeight: '700' },
   line: {
     flexDirection: 'row',
     gap: 10,
