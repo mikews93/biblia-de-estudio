@@ -76,6 +76,8 @@ function useGuardado(storageKey: string, pedido: Pedido) {
   const [error, setError] = useState<string | null>(null);
   /** Se cortó la conexión y se está volviendo a pedir (el servidor sigue preparándolo). */
   const [retomando, setRetomando] = useState(false);
+  /** Se pidió al servidor en esta visita (no salió de lo guardado en el teléfono): el pódcast se manda a grabar solo. */
+  const [pedidoAhora, setPedidoAhora] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const ultimaNoticia = useRef(0);
 
@@ -87,6 +89,7 @@ function useGuardado(storageKey: string, pedido: Pedido) {
     setDone(false);
     setError(null);
     setRetomando(false);
+    setPedidoAhora(true);
     setText('');
     setSources([]);
     ultimaNoticia.current = Date.now();
@@ -167,7 +170,7 @@ function useGuardado(storageKey: string, pedido: Pedido) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preparando]);
 
-  return { text, sources, busy, done, error, retomando, retry: () => generate(), regenerate: () => generate(true) };
+  return { text, sources, busy, done, error, retomando, pedido: pedidoAhora, retry: () => generate(), regenerate: () => generate(true) };
 }
 
 const CITE = /⟦(\d+)⟧/g;

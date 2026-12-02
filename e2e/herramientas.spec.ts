@@ -96,7 +96,8 @@ test.describe('Herramientas del capítulo con IA', () => {
     await page.route('**/api/podcast-grabado**', () => new Promise(() => {}));
     await page.goto(`/podcast/juan/${cap}`);
     await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible({ timeout: 30_000 });
-    await expect(v(page.getByRole('button', { name: 'Escuchar', exact: true }))).toBeEnabled({ timeout: 20_000 });
+    // Se manda a grabar con voces naturales (tampoco contesta): mientras tanto se puede escuchar ya con el teléfono.
+    await expect(v(page.getByRole('button', { name: 'Escuchar ya con la voz del teléfono' }))).toBeEnabled({ timeout: 20_000 });
   });
 
   test('resumen en audio: la barra de abajo también pasa al capítulo de al lado desde el lector', async ({ page, request }, info) => {

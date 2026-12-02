@@ -157,7 +157,7 @@ test.describe('Reproductor único', () => {
     await expect(v(page.getByRole('button', { name: 'Pausar y preguntar sobre lo que escuchas' }))).toContainText('1');
   });
 
-  test('el pódcast con voces naturales se graba al pedirlo y suena en la barra', async ({ page, request }, info) => {
+  test('el pódcast se graba solo con voces naturales al prepararse y suena en la barra', async ({ page, request }, info) => {
     // Cada proyecto usa su capítulo: el guion lo prepara la IA simulada y el servidor lo guarda para todos.
     const cap = info.project.name === 'movil' ? 14 : 15;
     await page.route('**/audio/index.json', (r) => r.fulfill({ json: { dramatizado: [], podcast: [] } }));
@@ -176,11 +176,9 @@ test.describe('Reproductor único', () => {
 
     await page.goto(`/podcast/juan/${cap}`);
     await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible();
-    // Empieza con la voz del teléfono; desde el reproductor se pide grabarlo con voces naturales
+    // Se graba solo al prepararse el guion; al terminar, «Escuchar» suena con voces naturales
+    await expect(v(page.getByText('Con voces naturales', { exact: true }))).toBeVisible();
     await v(page.getByRole('button', { name: 'Escuchar', exact: true })).click();
-    await v(page.getByRole('button', { name: 'Grabar este pódcast con voces naturales' })).click();
-    await v(page.getByRole('button', { name: 'Grabar con voces naturales' })).click();
-    await expect(v(page.getByRole('button', { name: 'Grabando con voces naturales' }))).toBeVisible();
 
     // Ya grabado, sigue sonando con esas voces: se van la voz del teléfono y el botón de grabar
     await expect(v(page.getByText('Voces de prueba'))).toBeVisible();
