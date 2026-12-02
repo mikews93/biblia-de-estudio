@@ -2,6 +2,7 @@ import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { usePausa } from '@/components/comunidad/Pausa';
 import Welcome from '@/components/comunidad/Welcome';
 import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
@@ -18,15 +19,19 @@ export default function Publicar() {
   const [kind, setKind] = useState<Kind>('pregunta');
   // En el Modo Jóvenes solo se publica para los amigos: nada queda a la vista de desconocidos.
   const jovenes = useSettings().settings.modo === 'jovenes';
-  const [audience, setAudience] = useState<Audiencia>(jovenes ? 'amigos' : 'todos');
+  // Lo cercano primero: por defecto se comparte con los amigos; «Toda la comunidad» se elige a propósito.
+  const [audience, setAudience] = useState<Audiencia>('amigos');
   const [draft, setDraft] = useState('');
   const { busy, error, run } = useAction();
+  const { intentar, pausa } = usePausa();
 
   const send = () =>
-    run(async () => {
-      const { id } = await publish({ tipo: kind, audiencia: jovenes ? 'amigos' : audience, texto: draft });
-      navigate(() => router.replace(`/comunidades/publicacion/${id}`), 'forward');
-    });
+    intentar(draft, () =>
+      run(async () => {
+        const { id } = await publish({ tipo: kind, audiencia: jovenes ? 'amigos' : audience, texto: draft });
+        navigate(() => router.replace(`/comunidades/publicacion/${id}`), 'forward');
+      }),
+    );
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
@@ -62,14 +67,14 @@ export default function Publicar() {
           ) : (
             <Chips
               options={[
-                { value: 'todos', label: 'Toda la comunidad' },
                 { value: 'amigos', label: 'Mis amigos' },
+                { value: 'todos', label: 'Toda la comunidad' },
               ]}
               value={audience}
               onChange={setAudience}
             />
           )}
-          <Button label="Publicar" onPress={send} busy={busy} disabled={!draft.trim()} style={{ marginTop: 10 }} />
+          {pausa ? <View style={{ marginTop: 10 }}>{pausa}</View> : <Button label="Publicar" onPress={send} busy={busy} disabled={!draft.trim()} style={{ marginTop: 10 }} />}
           <ErrorText>{error}</ErrorText>
           <Text style={[text.small, { color: colors.muted }]}>
             Escribe con amor y respeto. Cualquiera puede reportar lo que no edifica.

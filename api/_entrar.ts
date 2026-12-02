@@ -10,7 +10,10 @@
 // - Google: AUTH_GOOGLE_ID y AUTH_GOOGLE_SECRET (cliente OAuth «Aplicación web» en Google Cloud).
 // - Apple: AUTH_APPLE_ID (el Services ID), AUTH_APPLE_TEAM_ID, AUTH_APPLE_KEY_ID y AUTH_APPLE_PRIVATE_KEY (el .p8);
 //   el «client secret» de Apple es un JWT que caduca, así que se firma aquí en cada viaje.
-// - Facebook: FACEBOOK_APP_ID y FACEBOOK_APP_SECRET. Solo se piden public_profile y email (sin revisión de Meta).
+// - Facebook: FACEBOOK_APP_ID y FACEBOOK_APP_SECRET. Se piden public_profile y email (sin revisión de Meta). Con
+//   FACEBOOK_AMIGOS=1 se pide también user_friends, para sugerir los amigos de Facebook que ya usan Zarza: ponerla
+//   solo cuando Meta haya aprobado ese permiso en la revisión de la app. Facebook solo entrega los amigos que también
+//   entraron a Zarza con Facebook (no la lista completa) y no permite invitar a quien no tiene la app.
 // La URI de vuelta de cada proveedor es https://<dominio>/api/auth/callback/<google|apple|facebook>.
 
 import type { AuthConfig } from '@auth/core';
@@ -33,6 +36,7 @@ const APPLE_KEY = env.AUTH_APPLE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 const FB_ID = env.FACEBOOK_APP_ID ?? env.AUTH_FACEBOOK_ID;
 const FB_SECRET = env.FACEBOOK_APP_SECRET ?? env.AUTH_FACEBOOK_SECRET;
 const FB_VERSION = env.FACEBOOK_API_VERSION ?? 'v26.0';
+const FB_AMIGOS = env.FACEBOOK_AMIGOS === '1';
 // Para las pruebas: un Facebook simulado (e2e/support/mock-facebook.ts).
 const FB_DIALOG = env.FACEBOOK_DIALOG_URL ?? `https://www.facebook.com/${FB_VERSION}/dialog/oauth`;
 const FB_GRAPH = env.FACEBOOK_GRAPH_URL ?? `https://graph.facebook.com/${FB_VERSION}`;
@@ -57,7 +61,37 @@ function appleSecret() {
 }
 
 /** Quién es la persona en el proveedor, como lo recibe comunidades. */
-export type Externo = { proveedor: Proveedor; id: string; nombre: string; correo: string | null; foto: string | null };
+export type Externo = {
+  proveedor: Proveedor;
+  id: string;
+  nombre: string;
+  correo: string | null;
+  foto: string | null;
+  /** Facebook: los ids de sus amigos que también usan Zarza (si dio el permiso user_friends). */
+  amigos?: string[];
+};
+
+/** Los amigos de Facebook que también entraron a Zarza con Facebook (ids de esta app). Nunca lanza. */
+async function amigosFacebook(token: string): Promise<string[] | undefined> {
+  if (!FB_AMIGOS || !token) return undefined;
+  try {
+    const ids: string[] = [];
+    let url: string | null =
+      `${FB_GRAPH}/me/friends?${new URLSearchParams({ limit: '500', appsecret_proof: createHmac('sha256', FB_SECRET!).update(token).digest('hex') })}`;
+    // Hasta 2.000 amigos: más que suficiente para sugerir.
+    for (let page = 0; url && page < 4; page++) {
+      const res: Response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) break;
+      const json = (await res.json()) as { data?: { id?: string }[]; paging?: { next?: string } };
+      for (const f of json.data ?? []) if (f.id) ids.push(String(f.id));
+      url = json.paging?.next ?? null;
+    }
+    return ids;
+  } catch (err) {
+    console.error('auth: amigos de Facebook', err);
+    return undefined;
+  }
+}
 
 type FbPerfil = { id: string; name?: string; email?: string; picture?: { data?: { url?: string; is_silhouette?: boolean } } };
 
@@ -93,7 +127,7 @@ function providers(listos: Record<Proveedor, boolean>, { Google, Apple, Facebook
       Facebook({
         clientId: FB_ID,
         clientSecret: FB_SECRET,
-        authorization: { url: FB_DIALOG, params: { scope: 'public_profile email' } },
+        authorization: { url: FB_DIALOG, params: { scope: FB_AMIGOS ? 'public_profile email user_friends' : 'public_profile email' } },
         token: `${FB_GRAPH}/oauth/access_token`,
         userinfo: {
           url: `${FB_GRAPH}/me`,
@@ -161,6 +195,7 @@ export async function authJs(request: Request, alVolver: (externo: Externo) => P
           nombre: (nombre && !nombre.includes('@') ? nombre : '').slice(0, 40),
           correo: user.email?.trim().toLowerCase() || null,
           foto,
+          amigos: account.provider === 'facebook' ? await amigosFacebook(String(account.access_token ?? '')) : undefined,
         });
       },
     },

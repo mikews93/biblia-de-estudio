@@ -78,7 +78,7 @@ test('entrar con Facebook crea la cuenta con su nombre y su foto', async ({ page
   await fb.getByRole('button', { name: 'Continuar como en Facebook' }).click();
 
   // La ventana de Facebook se cierra sola y la app sigue con la cuenta ya abierta.
-  await expect(page.getByText('Pregúntale algo a la comunidad…')).toBeVisible();
+  await expect(page.getByText('Comparte algo o pregúntales a tus amigos…')).toBeVisible();
   await page.goto('/cuenta');
   await expect(page.getByText(`Conectado como ${nombre}`)).toBeVisible();
   await expect(page.getByRole('textbox').first()).toHaveValue(nombre);
@@ -96,7 +96,7 @@ test('si la app se recarga mientras estás en Facebook, al volver sigue con la c
   await fb.getByLabel('Tu nombre en Facebook').fill(nombre);
   await fb.getByRole('button', { name: 'Continuar como en Facebook' }).click();
 
-  await expect(page.getByText('Pregúntale algo a la comunidad…')).toBeVisible();
+  await expect(page.getByText('Comparte algo o pregúntales a tus amigos…')).toBeVisible();
   await page.goto('/cuenta');
   await expect(page.getByText(`Conectado como ${nombre}`)).toBeVisible();
 });

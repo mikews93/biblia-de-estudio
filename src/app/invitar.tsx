@@ -6,10 +6,11 @@ import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Appear from '@/components/Appear';
 import Welcome from '@/components/comunidad/Welcome';
 import { Avatar, Chips, ErrorText, text } from '@/components/comunidad/ui';
-import { CheckIcon, ChevronRightIcon, CommentIcon, CopyIcon, InviteIcon, QrIcon, ShareIcon, type IconProps } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, CommentIcon, CopyIcon, InviteIcon, PersonIcon, QrIcon, ShareIcon, type IconProps } from '@/components/icons';
 import Qr from '@/components/Qr';
 import { shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
+import { elegirContacto, enlaceInvitacion, puedeElegirContacto } from '@/lib/contactos';
 import { ESTILOS, EstiloMensaje, inviteMessage, inviteUrl, shortUrl, whatsappUrl } from '@/lib/invitar';
 import { PersonaBreve, network } from '@/lib/social';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
@@ -45,6 +46,17 @@ export default function Invitar() {
   const url = inviteUrl(usuario ? codigo : null);
   const message = inviteMessage(estilo, url);
   const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && 'share' in navigator);
+
+  const contacto = async () => {
+    try {
+      const c = await elegirContacto();
+      if (!c) return;
+      const idioma = typeof navigator !== 'undefined' ? navigator.language : undefined;
+      Linking.openURL(enlaceInvitacion(c, message, idioma));
+    } catch {
+      // La persona cerró el selector o el navegador lo negó: no pasa nada.
+    }
+  };
 
   const copy = async () => {
     await Clipboard.setStringAsync(message);
@@ -82,6 +94,23 @@ export default function Invitar() {
                 <Action icon={copied ? CheckIcon : CopyIcon} label={copied ? 'Copiado' : 'Copiar'} colors={colors} onPress={copy} />
                 <Action icon={CommentIcon} label="WhatsApp" colors={colors} onPress={() => Linking.openURL(whatsappUrl(message))} />
               </View>
+              {puedeElegirContacto() && (
+                <Pressable
+                  onPress={contacto}
+                  accessibilityRole="button"
+                  testID="elegir-contacto"
+                  style={({ pressed }) => [styles.contacto, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.8 }]}
+                >
+                  <PersonIcon color={colors.warm} size={20} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: colors.text, fontWeight: '700' }}>Elegir a alguien de tus contactos</Text>
+                    <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
+                      Le escribimos por WhatsApp con su nombre. Tu lista de contactos no sale del teléfono.
+                    </Text>
+                  </View>
+                  <ChevronRightIcon color={colors.warm} size={18} />
+                </Pressable>
+              )}
             </>
           )}
           <ErrorText>{error}</ErrorText>
@@ -212,6 +241,7 @@ const styles = StyleSheet.create({
   linkText: { fontSize: 16, fontWeight: '600', textAlign: 'center', letterSpacing: 0.3 },
   actions: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   action: { flexGrow: 1, flexBasis: 100, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 24, paddingVertical: 12 },
+  contacto: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14, marginTop: 4 },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 12 },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   bubble: { borderRadius: 18, borderTopLeftRadius: 6, padding: 14 },

@@ -2,16 +2,17 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { CommentIcon, HeartIcon } from '@/components/icons';
+import { CommentIcon } from '@/components/icons';
 import VerseArt from '@/components/VerseArt';
 import { lookDeDatos } from '@/lib/compartir';
 import { ago, chapterHref } from '@/lib/comunidad';
 import { HIGHLIGHT_COLORS } from '@/lib/highlights';
-import { Publicacion, chaptersLabel, deletePost, like, postReference, report } from '@/lib/social';
+import { Publicacion, chaptersLabel, deletePost, postReference, report } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { confirm } from './confirm';
+import Reacciones from './Reacciones';
 import { Avatar, Card, text } from './ui';
 
 type Props = {
@@ -33,23 +34,12 @@ const KIND: Record<Publicacion['tipo'], string> = {
 export default function Post({ post, detail, onRemoved }: Props) {
   const colors = useColors();
   const { width: screen } = useWindowDimensions();
-  const [liked, setLiked] = useState(post.yoMeGusta);
-  const [likes, setLikes] = useState(post.meGusta);
   const [hidden, setHidden] = useState(false);
   const reference = postReference(post);
   const inner = Math.min(screen, 640) - 40 - 34;
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const openPost = () => !detail && go(`/comunidades/publicacion/${post.id}`);
-
-  const toggleLike = () => {
-    setLiked(!liked);
-    setLikes((n) => n + (liked ? -1 : 1));
-    like(post.id, !liked).catch(() => {
-      setLiked(liked);
-      setLikes(post.meGusta);
-    });
-  };
 
   const more = async () => {
     if (post.mia) {
@@ -150,23 +140,22 @@ export default function Post({ post, detail, onRemoved }: Props) {
       )}
 
       <View style={[styles.foot, { borderColor: colors.border }]}>
-        <Pressable
-          onPress={toggleLike}
-          hitSlop={8}
-          style={styles.footItem}
-          accessibilityRole="button"
-          aria-selected={liked}
-          accessibilityLabel={liked ? 'Ya no me gusta' : 'Me gusta'}
-        >
-          <HeartIcon color={liked ? '#C2410C' : colors.muted} size={20} filled={liked} />
-          <Text style={{ color: liked ? '#C2410C' : colors.muted, fontWeight: '600' }}>{likes || 'Me gusta'}</Text>
-        </Pressable>
-        <Pressable onPress={openPost} disabled={detail} hitSlop={8} style={styles.footItem} accessibilityRole="button">
-          <CommentIcon color={colors.muted} size={19} />
-          <Text style={{ color: colors.muted, fontWeight: '600' }}>
-            {post.comentarios ? `${post.comentarios} ${post.comentarios === 1 ? 'comentario' : 'comentarios'}` : 'Comentar'}
-          </Text>
-        </Pressable>
+        <Reacciones
+          post={post}
+          extra={
+            <Pressable
+              onPress={openPost}
+              disabled={detail}
+              hitSlop={8}
+              style={[styles.footItem, { marginLeft: 'auto' }]}
+              accessibilityRole="button"
+              accessibilityLabel={post.comentarios ? `${post.comentarios} ${post.comentarios === 1 ? 'comentario' : 'comentarios'}` : 'Comentar'}
+            >
+              <CommentIcon color={colors.muted} size={19} />
+              {post.comentarios ? <Text style={{ color: colors.muted, fontWeight: '600' }}>{post.comentarios}</Text> : null}
+            </Pressable>
+          }
+        />
       </View>
     </Card>
   );
@@ -179,6 +168,6 @@ const styles = StyleSheet.create({
   question: { fontFamily: serif, fontSize: 19, lineHeight: 27, fontWeight: '600' },
   quote: { borderLeftWidth: 3, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10 },
   quoteText: { fontFamily: serif, fontSize: 16, lineHeight: 24 },
-  foot: { flexDirection: 'row', gap: 24, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
+  foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
   footItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

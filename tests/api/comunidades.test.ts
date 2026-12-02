@@ -1,6 +1,7 @@
 // /api/comunidades contra un Postgres de verdad (DATABASE_URL). Ver tests/api/helpers.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import postgres from 'postgres';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { planById } from '../../src/lib/planesCatalogo';
@@ -380,7 +381,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       expect((await call('amigos', {}, ana.llave)).json.bloqueadas).toEqual([]);
     });
 
-    it('lo que se lee hoy aparece en el muro de los amigos, una publicación por libro que suma capítulos', async () => {
+    it('lo que se lee hoy no va al muro: se ve en «Cerca de ti» y abre la charla del capítulo', async () => {
       const ana = await persona('Ana');
       const beto = await persona('Beto');
       await amigos(ana, beto);
@@ -388,17 +389,48 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       await call('leido', { libro: 'rom', capitulo: 1 }, ana.llave);
       await call('leido', { libro: 'rom', capitulo: 8 }, ana.llave);
       expect((await call('leido', { libro: 'rom', capitulo: 17 }, ana.llave)).json.error).toBe('Capítulo no válido');
-      const lecturas = (await call('muro', { filtro: 'amigos' }, beto.llave)).json.publicaciones.filter(
-        (p: { tipo: string; autorId: string }) => p.tipo === 'lectura' && p.autorId === ana.id,
-      );
-      expect(lecturas).toHaveLength(1);
-      expect(lecturas[0]).toMatchObject({ libro: 'rom', libroNombre: 'Romanos', datos: { capitulos: [1, 8] }, audiencia: 'amigos' });
+      const muro = (await call('muro', { filtro: 'amigos' }, beto.llave)).json.publicaciones;
+      expect(muro.filter((p: { tipo: string }) => p.tipo === 'lectura')).toEqual([]);
+      const cerca = (await call('cerca', {}, beto.llave)).json;
+      expect(cerca.amigos).toBe(1);
+      expect(cerca.leyeron).toEqual([expect.objectContaining({ id: ana.id, libro: 'rom', libroNombre: 'Romanos', capitulos: [1, 8] })]);
+      expect(cerca.juntos).toEqual([]);
 
-      // Con «compartir lecturas» apagado no se publica nada
+      // La charla de Romanos 8 se abre a Beto solo después de leerlo.
+      expect((await call('charlar', { libro: 'rom', capitulo: 8, texto: 'Ninguna condenación hay' }, ana.llave)).status).toBe(200);
+      let charla = (await call('charla', { libro: 'rom', capitulo: 8 }, beto.llave)).json;
+      expect(charla).toMatchObject({ leido: false, total: 1, mensajes: [] });
+      expect((await call('charlar', { libro: 'rom', capitulo: 8, texto: 'Hola' }, beto.llave)).status).toBe(403);
+      await call('leido', { libro: 'rom', capitulo: 8 }, beto.llave);
+      charla = (await call('charla', { libro: 'rom', capitulo: 8 }, beto.llave)).json;
+      expect(charla.leido).toBe(true);
+      expect(charla.mensajes.map((m: { texto: string }) => m.texto)).toEqual(['Ninguna condenación hay']);
+      const juntos = (await call('cerca', {}, beto.llave)).json.juntos;
+      expect(juntos).toEqual([expect.objectContaining({ libro: 'rom', capitulo: 8, amigos: ['Ana'].map((n) => expect.stringContaining(n)), mensajes: 1 })]);
+
+      // Con «compartir lecturas» apagado, sus amigos no ven lo que lee
       await call('compartirLecturas', { si: false }, beto.llave);
       await call('leido', { libro: 'gen', capitulo: 1 }, beto.llave);
-      expect((await call('persona', { usuario: beto.id }, ana.llave)).json.publicaciones).toEqual([]);
+      expect((await call('cerca', {}, ana.llave)).json.leyeron).toEqual([]);
       expect((await call('amigos', {}, beto.llave)).json.compartirLecturas).toBe(false);
+    });
+
+    it('reacciones con una línea: solo quien publicó ve quién y qué le dijo', async () => {
+      const ana = await persona('Ana');
+      const beto = await persona('Beto');
+      await amigos(ana, beto);
+      const { id } = (await call('publicar', { tipo: 'reflexion', audiencia: 'amigos', texto: 'Dios es fiel' }, ana.llave)).json;
+      await call('meGusta', { id, reaccion: 'ore' }, beto.llave);
+      await call('meGusta', { id, reaccion: 'ore', nota: 'Oré por tu semana' }, beto.llave);
+      const [mia] = (await call('muro', { filtro: 'amigos' }, ana.llave)).json.publicaciones.filter((p: { id: string }) => p.id === id);
+      expect(mia.reacciones).toEqual({ ore: 1 });
+      const [suya] = (await call('muro', { filtro: 'amigos' }, beto.llave)).json.publicaciones.filter((p: { id: string }) => p.id === id);
+      expect(suya.reacciones).toBeNull();
+      expect(suya.miReaccion).toBe('ore');
+      expect((await call('reacciones', { id }, ana.llave)).json.reacciones).toEqual([
+        expect.objectContaining({ id: beto.id, reaccion: 'ore', nota: 'Oré por tu semana' }),
+      ]);
+      expect((await call('reacciones', { id }, beto.llave)).status).toBe(403);
     });
   });
 
@@ -639,5 +671,32 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       await call('preguntas', { grupo: g.id, libro: 'jhn', capitulo: 3, nuevas: true }, ana.llave);
       expect(aiRequests.length).toBe(before + 2);
     });
+  });
+});
+
+describe.skipIf(!DB_URL)('/api/comunidades: amigos de Facebook que ya usan Zarza', () => {
+  it('sugiere a los amigos de Facebook en los dos sentidos, y deja de hacerlo al ser amigos', async () => {
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
+    try {
+      const [a, b, c] = [await persona('Ana Face'), await persona('Beto Face'), await persona('Ciro Face')];
+      const fb = (p: { id: string }) => `fb-${p.id.slice(0, 8)}`;
+      for (const p of [a, b, c]) {
+        await sql`insert into cuentas_externas (proveedor, cuenta_id, usuario_id, nombre) values ('facebook', ${fb(p)}, ${p.id}, null)`;
+      }
+      // Solo Ana trajo su lista de Facebook (Beto la vinculó antes de pedir user_friends): basta con uno.
+      await sql`insert into amigos_externos (usuario_id, proveedor, cuenta_id) values (${a.id}, 'facebook', ${fb(b)})`;
+
+      type Sug = { id: string; origen?: string; grupo: string };
+      const sugerencias = async (p: { llave: string }) => (await call<{ sugerencias: Sug[] }>('amigos', {}, p.llave)).json.sugerencias;
+
+      expect((await sugerencias(a)).filter((s) => s.origen === 'facebook').map((s) => s.id)).toEqual([b.id]);
+      expect((await sugerencias(b)).find((s) => s.id === a.id)?.origen).toBe('facebook');
+      expect((await sugerencias(c)).some((s) => s.origen === 'facebook')).toBe(false);
+
+      await amigos(a, b);
+      expect((await sugerencias(a)).some((s) => s.id === b.id)).toBe(false);
+    } finally {
+      await sql.end();
+    }
   });
 });

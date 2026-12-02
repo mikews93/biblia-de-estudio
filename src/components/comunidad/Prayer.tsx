@@ -8,6 +8,7 @@ import { useColors } from '@/lib/theme';
 
 import { confirm } from './confirm';
 import { ComponerPeticion, EnviarAnimo, MisAnimos } from './PedirOracion';
+import { Respondio, SigueVigente } from './CicloOracion';
 import { IconText, SectionTitle, text } from './ui';
 
 /**
@@ -19,6 +20,8 @@ export default function Prayer({ group }: { group: string }) {
   const [items, setItems] = useState<Peticion[] | null>(null);
   const [animando, setAnimando] = useState<string | null>(null);
   const [viendo, setViendo] = useState<string | null>(null);
+  // La petición que se está cerrando con «Dios respondió» (con un testimonio opcional).
+  const [cerrando, setCerrando] = useState<string | null>(null);
 
   const load = useCallback(() => {
     api<{ peticiones: Peticion[] }>('peticiones', { grupo: group })
@@ -56,6 +59,26 @@ export default function Prayer({ group }: { group: string }) {
       <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
         {p.mia ? (p.anonima ? 'Tú, sin tu nombre' : 'Tú') : autorVisible(p.autor)} · {ago(p.creado)}
       </Text>
+
+      {p.respondida && p.testimonio ? (
+        <View style={[styles.testimonio, { backgroundColor: colors.warmSoft }]}>
+          <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>DIOS RESPONDIÓ</Text>
+          <Text style={[text.body, { color: colors.text, marginTop: 4 }]}>{p.testimonio}</Text>
+        </View>
+      ) : null}
+
+      {p.mia && p.revisar && !p.vencida && cerrando !== p.id && (
+        <SigueVigente orando={p.orando} onSigue={() => edit(p, { seguir: true })} onRespondio={() => setCerrando(p.id)} />
+      )}
+      {cerrando === p.id && (
+        <Respondio
+          onCancelar={() => setCerrando(null)}
+          onListo={async (testimonio) => {
+            setCerrando(null);
+            await edit(p, { respondida: true, testimonio });
+          }}
+        />
+      )}
 
       {p.mia && p.vencida && !p.respondida && (
         <View style={[styles.vencida, { backgroundColor: colors.accentSoft }]}>
@@ -95,7 +118,7 @@ export default function Prayer({ group }: { group: string }) {
         </Text>
         {p.mia && (
           <>
-            <Pressable onPress={() => edit(p, { respondida: !p.respondida })} hitSlop={8}>
+            <Pressable onPress={() => (p.respondida ? edit(p, { respondida: false }) : setCerrando(p.id))} hitSlop={8}>
               <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>{p.respondida ? 'Reabrir' : 'Dios respondió'}</Text>
             </Pressable>
             <Pressable onPress={() => remove(p)} hitSlop={8}>
@@ -155,5 +178,6 @@ const styles = StyleSheet.create({
   item: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' },
   pray: { borderWidth: 1.5, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 6 },
+  testimonio: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10 },
   vencida: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
 });

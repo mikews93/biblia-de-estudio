@@ -33,7 +33,8 @@ import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { esCuidador } from './_senales';
-import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA } from '../src/lib/pedirOracion';
+import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
+import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 
@@ -59,6 +60,9 @@ const POSTS_PER_HOUR = 20;
 const COMMENTS_PER_HOUR = 60;
 const PAGE = 30;
 // Con tantos reportes una publicación deja de verse para los demás (quien la reporta deja de verla al instante).
+/** Reacciones con sentido del deslizar de Comunidad (además del «me gusta» de siempre, que es null). */
+const REACCIONES = ['amen', 'ore', 'mehablo'] as const;
+type Reaccion = (typeof REACCIONES)[number];
 const REPORTS_TO_HIDE = 3;
 const POST_TYPES = ['resaltado', 'imagen', 'pregunta', 'reflexion'];
 const HIGHLIGHTS = ['amarillo', 'verde', 'azul', 'rosa'];
@@ -239,6 +243,10 @@ create table if not exists me_gusta (
   creado timestamptz not null default now(),
   primary key (publicacion_id, usuario_id)
 );
+-- Reacción con sentido («Amén», «Oré por esto», «Me habló»); null es el «me gusta» de siempre.
+alter table me_gusta add column if not exists reaccion text;
+-- «Oré por ti» con una línea: unas palabras que solo lee quien publicó (src/lib/cercaTexto.ts).
+alter table me_gusta add column if not exists nota text;
 create table if not exists comentarios (
   id uuid primary key default gen_random_uuid(),
   publicacion_id uuid not null references publicaciones on delete cascade,
@@ -275,7 +283,29 @@ create table if not exists versiculos_enviados (
   creado timestamptz not null default now()
 );
 create index if not exists versiculos_enviados_para on versiculos_enviados (para, creado desc);
-create index if not exists versiculos_enviados_de on versiculos_enviados (de, creado desc);`;
+create index if not exists versiculos_enviados_de on versiculos_enviados (de, creado desc);
+-- Ciclo de vida de una petición: a los 7 días se pregunta si sigue vigente (revisada = ya respondió que sí), y al
+-- cerrarse con «Dios respondió» puede quedar un testimonio corto para quienes oraron.
+alter table peticiones add column if not exists revisada boolean not null default false;
+alter table peticiones add column if not exists testimonio text;
+-- Leer juntos: la charla de un capítulo entre amigos que lo leyeron (src/lib/cercaTexto.ts).
+create table if not exists charlas (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references usuarios on delete cascade,
+  libro text not null,
+  capitulo int not null,
+  texto text not null,
+  creado timestamptz not null default now()
+);
+create index if not exists charlas_capitulo on charlas (libro, capitulo, creado desc);
+create index if not exists lecturas_dia on lecturas (dia, libro, capitulo);
+-- Los amigos de Facebook de cada quien que también usan Zarza (ids de la app), para sugerirlos (api/_entrar.ts).
+create table if not exists amigos_externos (
+  usuario_id uuid not null references usuarios on delete cascade,
+  proveedor text not null,
+  cuenta_id text not null,
+  primary key (usuario_id, proveedor, cuenta_id)
+);`;
 
 const QUESTIONS_SYSTEM = `Preparas preguntas para la reunión de un grupo pequeño cristiano (una célula, una familia o un grupo de la iglesia) que lee la Biblia en una app gratuita en español.
 
@@ -711,6 +741,12 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
       p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", p.usuario_id = ${me} as mia,
       (select count(*)::int from me_gusta g where g.publicacion_id = p.id) as "meGusta",
       exists (select 1 from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "yoMeGusta",
+      (select coalesce(g.reaccion, 'megusta') from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "miReaccion",
+      -- Cuántos reaccionaron de cada forma: solo lo ve quien publicó, nunca como contador público.
+      case when p.usuario_id = ${me} then (
+        select json_object_agg(r, n) from (
+          select coalesce(g.reaccion, 'megusta') as r, count(*)::int as n from me_gusta g where g.publicacion_id = p.id group by 1) x
+      ) end as reacciones,
       (select count(*)::int from comentarios c where c.publicacion_id = p.id) as comentarios
     from publicaciones p join usuarios u on u.id = p.usuario_id
     where ${visible(sql, me)} and ${where}
@@ -759,14 +795,14 @@ async function personByCode(sql: Sql, code: unknown) {
 }
 
 /** Freno para que nadie llene la comunidad de mensajes. */
-async function tooMany(sql: Sql, table: 'publicaciones' | 'comentarios', userId: string, max: number) {
+async function tooMany(sql: Sql, table: 'publicaciones' | 'comentarios' | 'charlas', userId: string, max: number) {
   const [{ n }] = await sql<{ n: number }[]>`
     select count(*)::int as n from ${sql(table)} where usuario_id = ${userId} and creado > now() - interval '1 hour'`;
   if (n >= max) throw new Fail('Has publicado mucho en poco tiempo. Vuelve a intentarlo en un rato.', 429);
 }
 
-/** Lo que se leyó hoy aparece en el muro de los amigos: una publicación por libro y día que va sumando capítulos. */
-async function shareReading(sql: Sql, userId: string, book: Book, chapter: number, today: string) {
+/** Antes, lo leído hoy aparecía en el muro como una publicación por libro y día. Se deja por si se vuelve a usar. */
+export async function shareReading(sql: Sql, userId: string, book: Book, chapter: number, today: string) {
   const [{ compartir }] = await sql<{ compartir: boolean }[]>`
     select compartir_lecturas as compartir from usuarios where id = ${userId}`;
   if (!compartir) return;
@@ -982,7 +1018,8 @@ const actions: Record<string, Handler> = {
     await sql`
       insert into lecturas (usuario_id, libro, capitulo, dia) values (${user.id}, ${book.id}, ${chapter}, ${today})
       on conflict do nothing`;
-    await shareReading(sql, user.id, book, chapter, today);
+    // Ya no se publica «Ana leyó Juan 3» en el muro (esa actividad automática se ignora, como vio YouVersion): lo leído
+    // se ve en «Cerca de ti» y abre la charla del capítulo con los amigos que también lo leyeron.
     return {};
   },
 
@@ -1167,7 +1204,9 @@ const actions: Record<string, Handler> = {
           then (select count(*)::int from animos a where a.peticion_id = p.id and not ${blocked(sql, user.id, sql`a.usuario_id`)})
         end as animos,
         exists (select 1 from animos a where a.peticion_id = p.id and a.usuario_id = ${user.id}) as "yoAnime",
-        p.creado < now() - make_interval(days => ${DIAS_VISIBLE}) as vencida
+        p.creado < now() - make_interval(days => ${DIAS_VISIBLE}) as vencida, p.testimonio,
+        (p.usuario_id = ${user.id} and not p.respondida and not p.revisada
+          and p.creado < now() - make_interval(days => ${DIAS_REVISAR})) as revisar
       from peticiones p join usuarios u on u.id = p.usuario_id
       where p.grupo_id = ${id}
         and (p.respondida or p.usuario_id = ${user.id} or p.creado >= now() - make_interval(days => ${DIAS_VISIBLE}))
@@ -1192,6 +1231,9 @@ const actions: Record<string, Handler> = {
       url: `/grupos/${id}?tab=oracion`,
       tag: `grupo-oracion-${id}`,
     }));
+    // Ruta de crisis: si la petición habla de hacerse daño, quien cuida el grupo recibe un aviso aparte para acercarse
+    // con cariño (la persona ya vio en la app a quién llamar hoy). Sin el texto, para no exponerla.
+    if (revisarPeticion(texto).riesgo) await avisarCuidadores(sql, id, user, Boolean(body.anonima));
     return { id: row.id };
   },
 
@@ -1258,8 +1300,22 @@ const actions: Record<string, Handler> = {
     const { admin } = await membership(sql, user, p.grupo_id);
     if (p.usuario_id !== user.id && !admin) throw new Fail('Solo quien la compartió puede cambiarla', 403);
     if (body.borrar) await sql`delete from peticiones where id = ${petitionId}`;
-    else if (body.renovar && p.usuario_id === user.id) await sql`update peticiones set creado = now() where id = ${petitionId}`;
-    else await sql`update peticiones set respondida = ${Boolean(body.respondida)} where id = ${petitionId}`;
+    else if (body.renovar && p.usuario_id === user.id) await sql`update peticiones set creado = now(), revisada = false where id = ${petitionId}`;
+    // «¿Sigue vigente?» → «Sí»: no se vuelve a preguntar hasta que la renueve.
+    else if (body.seguir && p.usuario_id === user.id) await sql`update peticiones set revisada = true where id = ${petitionId}`;
+    else {
+      const respondida = Boolean(body.respondida);
+      const testimonio =
+        respondida && typeof body.testimonio === 'string' && body.testimonio.trim() ? text(body.testimonio, MAX_PRAYER, 'el testimonio') : null;
+      const [antes] = await sql<{ respondida: boolean; anonima: boolean }[]>`
+        update peticiones x set respondida = ${respondida}, testimonio = ${respondida ? testimonio : null}
+        from peticiones y where x.id = ${petitionId} and y.id = x.id
+        returning y.respondida, x.anonima`;
+      // «Dios respondió» avisa a quienes oraron o enviaron ánimo: el final que el silencio no da.
+      if (respondida && antes && !antes.respondida && p.usuario_id === user.id) {
+        await avisarRespuesta(sql, petitionId, p.grupo_id, user, antes.anonima, testimonio);
+      }
+    }
     return {};
   },
 
@@ -1329,7 +1385,12 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const where: Fragment = body.filtro === 'todos' ? sql`true` : sql`(p.usuario_id = ${user.id} or p.usuario_id in (${friendIds(sql, user.id)}))`;
     const before = typeof body.antes === 'string' && !isNaN(Date.parse(body.antes)) ? body.antes : null;
-    return { publicaciones: await posts(sql, user.id, before ? sql`${where} and p.actualizado < ${before}` : where) };
+    // «Desde»: el deslizar de hoy pide solo lo reciente, para que tenga un final.
+    const since = typeof body.desde === 'string' && !isNaN(Date.parse(body.desde)) ? body.desde : null;
+    // Las lecturas viejas («Ana leyó Juan 3») ya no salen en el muro: lo leído vive en «Cerca de ti».
+    const base = sql`${where} and p.tipo <> 'lectura'`;
+    const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
+    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut) };
   },
 
   async publicacion({ sql, body, request }) {
@@ -1387,11 +1448,31 @@ const actions: Record<string, Handler> = {
     if (body.si === false) {
       await sql`delete from me_gusta where publicacion_id = ${post.id} and usuario_id = ${user.id}`;
     } else {
-      const added = await sql`
-        insert into me_gusta (publicacion_id, usuario_id) values (${post.id}, ${user.id}) on conflict do nothing returning 1`;
-      if (added.length && !post.mia) await avisarMeGusta(sql, post, user);
+      const reaccion = REACCIONES.includes(body.reaccion as Reaccion) ? (body.reaccion as Reaccion) : null;
+      // «Oré por ti» con una línea: unas palabras opcionales que solo lee quien publicó.
+      const nota = typeof body.nota === 'string' && body.nota.trim() ? text(body.nota, MAX_LINEA, 'tu línea') : null;
+      await sql`
+        insert into me_gusta (publicacion_id, usuario_id, reaccion, nota) values (${post.id}, ${user.id}, ${reaccion}, ${nota})
+        on conflict (publicacion_id, usuario_id) do update set reaccion = excluded.reaccion,
+          nota = coalesce(excluded.nota, case when me_gusta.reaccion is not distinct from excluded.reaccion then me_gusta.nota end)`;
+      // Una reacción sola no manda aviso: entra en el resumen del domingo (api/_semana.ts). Una línea sí, porque es un
+      // gesto de una persona para otra.
+      if (nota && !post.mia) await avisarReaccion(sql, post, user, reaccion, nota);
     }
     return {};
+  },
+
+  // Quién reaccionó a mi publicación y con qué línea: solo para quien publicó, nunca como contador público.
+  async reacciones({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const post = await visiblePost(sql, user.id, body.id);
+    if (!post.mia) throw new Fail('Solo quien publicó ve quién reaccionó', 403);
+    const rows = await sql`
+      select u.id, u.nombre, u.foto, coalesce(g.reaccion, 'megusta') as reaccion, g.nota, g.creado
+      from me_gusta g join usuarios u on u.id = g.usuario_id
+      where g.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`g.usuario_id`)}
+      order by g.nota is null, g.creado desc limit 200`;
+    return { reacciones: rows };
   },
 
   async comentar({ sql, body, request }) {
@@ -1447,6 +1528,17 @@ const actions: Record<string, Handler> = {
       where mine.usuario_id = ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
         and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
       order by u.id limit 30`;
+    // Amigos de Facebook que ya usan Zarza: en mi lista o yo en la suya (Facebook solo da los que dieron el permiso).
+    const deFacebook = await sql`
+      select distinct u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, 'Amigo en Facebook' as grupo, 'facebook' as origen
+      from usuarios u join cuentas_externas c on c.usuario_id = u.id and c.proveedor = 'facebook'
+      where u.id <> ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
+        and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
+        and (
+          exists (select 1 from amigos_externos x where x.usuario_id = ${user.id} and x.proveedor = 'facebook' and x.cuenta_id = c.cuenta_id)
+          or exists (select 1 from amigos_externos x join cuentas_externas mine on mine.usuario_id = ${user.id} and mine.proveedor = 'facebook'
+            where x.usuario_id = u.id and x.proveedor = 'facebook' and x.cuenta_id = mine.cuenta_id))
+      limit 50`;
     const bloqueadas = await sql`
       select u.id, u.nombre, u.foto from bloqueos b join usuarios u on u.id = b.a where b.de = ${user.id} order by u.nombre`;
     const pick = (estado: string) =>
@@ -1460,12 +1552,15 @@ const actions: Record<string, Handler> = {
       codigo,
       invitados,
       versiculosNuevos: nuevos,
+      // Sin el permiso user_friends aprobado por Meta no llega ninguna lista: no tiene sentido invitar a vincular Facebook.
+      facebookAmigos: process.env.FACEBOOK_AMIGOS === '1',
       bloqueadas,
       compartirLecturas: compartir,
       amigos: pick('amigos'),
       recibidas: pick('recibida'),
       enviadas: pick('enviada'),
-      sugerencias,
+      // Primero los de Facebook (gente que ya conoces), después los de tus grupos.
+      sugerencias: [...deFacebook, ...sugerencias.filter((g) => !deFacebook.some((f) => f.id === g.id)).map((g) => ({ ...g, origen: 'grupo' }))],
     };
   },
 
@@ -1633,6 +1728,134 @@ const actions: Record<string, Handler> = {
     return {};
   },
 
+  // --- Cerca de ti: el círculo de cada quien arriba de Comunidad (doc «Comunidad sana en Zarza») ---
+
+  async cerca({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const today = day(body.hoy);
+    const amigos = friendIds(sql, user.id);
+    // Lo que leyeron hoy mis amigos que comparten sus lecturas.
+    const hoy = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; libro: string; capitulos: number[] }[]>`
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, l.libro, array_agg(l.capitulo order by l.capitulo) as capitulos
+      from lecturas l join usuarios u on u.id = l.usuario_id
+      where l.dia = ${today} and l.usuario_id in (${amigos}) and u.compartir_lecturas and not ${blocked(sql, user.id, sql`u.id`)}
+      group by u.id, l.libro order by u.nombre limit 60`;
+    const all = await books();
+    const nombre = (id: string) => all.find((b) => b.id === id)?.name ?? id;
+    const leyeron = [...new Map(hoy.map((r) => [r.id, r])).values()].map((r) => {
+      const libros = hoy.filter((x) => x.id === r.id).sort((a, b) => b.capitulos.length - a.capitulos.length);
+      const { libro, capitulos } = libros[0];
+      return { id: r.id, nombre: r.nombre, foto: r.foto, racha: r.racha, servicio: r.servicio, libro, libroNombre: nombre(libro), capitulos };
+    });
+    // Leer juntos: capítulos que leí y que también leyó algún amigo en los últimos días, con su charla.
+    const juntos = await sql<{ libro: string; capitulo: number; amigos: string[]; mensajes: number; ultimo: string }[]>`
+      select l.libro, l.capitulo, array_agg(distinct u.nombre) as amigos, max(l.dia)::text as ultimo,
+        (select count(*)::int from charlas c where c.libro = l.libro and c.capitulo = l.capitulo
+          and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
+          and (c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}) as mensajes
+      from lecturas l join usuarios u on u.id = l.usuario_id
+      where l.usuario_id in (${amigos}) and u.compartir_lecturas and not ${blocked(sql, user.id, sql`u.id`)}
+        and l.dia > ${today}::date - ${DIAS_JUNTOS}::int
+        and exists (select 1 from lecturas m where m.usuario_id = ${user.id} and m.libro = l.libro and m.capitulo = l.capitulo)
+      group by l.libro, l.capitulo order by max(l.dia) desc, count(distinct u.id) desc limit 5`;
+    // Quién necesita oración en mis grupos y aún no oré por ello.
+    const oracion = await sql`
+      select p.id, p.texto, p.creado, p.grupo_id as "grupoId", g.nombre as grupo,
+        case when p.anonima then null else u.nombre end as autor
+      from peticiones p join miembros m on m.grupo_id = p.grupo_id and m.usuario_id = ${user.id}
+      join grupos g on g.id = p.grupo_id join usuarios u on u.id = p.usuario_id
+      where p.usuario_id <> ${user.id} and not p.respondida and p.creado >= now() - make_interval(days => ${DIAS_VISIBLE})
+        and not exists (select 1 from orando o where o.peticion_id = p.id and o.usuario_id = ${user.id})
+        and not ${blocked(sql, user.id, sql`p.usuario_id`)}
+      order by p.creado desc limit 3`;
+    // Mis peticiones abiertas de hace una semana: «¿sigue vigente?».
+    const revisar = await sql`
+      select p.id, p.texto, p.creado, p.grupo_id as "grupoId", g.nombre as grupo,
+        (select count(*)::int from orando o where o.peticion_id = p.id) as orando
+      from peticiones p join grupos g on g.id = p.grupo_id
+      where p.usuario_id = ${user.id} and not p.respondida and not p.revisada
+        and p.creado < now() - make_interval(days => ${DIAS_REVISAR}) and p.creado >= now() - make_interval(days => ${DIAS_VISIBLE})
+      order by p.creado limit 3`;
+    // La semana en compañía: días en que leí y también leyó algún amigo (sin ranking ni castigo).
+    const [{ dias, amigosN }] = await sql<{ dias: number; amigosN: number }[]>`
+      select (select count(distinct l.dia)::int from lecturas l
+          where l.usuario_id = ${user.id} and l.dia > ${today}::date - 7
+            and exists (select 1 from lecturas f join usuarios fu on fu.id = f.usuario_id
+              where f.dia = l.dia and f.usuario_id in (${amigos}) and fu.compartir_lecturas)) as dias,
+        (select count(*)::int from (${amigos}) a) as "amigosN"`;
+    return {
+      leyeron,
+      juntos: juntos.map((j) => ({ ...j, libroNombre: nombre(j.libro) })),
+      oracion,
+      revisar,
+      semana: { dias, de: 7 },
+      amigos: amigosN,
+    };
+  },
+
+  // La charla de un capítulo: solo se abre a quien ya lo leyó, y muestra lo que escribieron sus amigos.
+  async charla({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const book = await bookOf(body.libro);
+    const chapter = int(body.capitulo, 'Capítulo', 1, book.chapters);
+    const amigos = friendIds(sql, user.id);
+    const [leido] = await sql`select 1 from lecturas where usuario_id = ${user.id} and libro = ${book.id} and capitulo = ${chapter} limit 1`;
+    const lectores = await sql<{ id: string; nombre: string; foto: string | null }[]>`
+      select distinct u.id, u.nombre, u.foto from lecturas l join usuarios u on u.id = l.usuario_id
+      where l.libro = ${book.id} and l.capitulo = ${chapter} and l.dia > current_date - ${DIAS_JUNTOS}::int
+        and l.usuario_id in (${amigos}) and u.compartir_lecturas and not ${blocked(sql, user.id, sql`u.id`)}
+      order by u.nombre limit 30`;
+    const [{ n }] = await sql<{ n: number }[]>`
+      select count(*)::int as n from charlas c where c.libro = ${book.id} and c.capitulo = ${chapter}
+        and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
+        and (c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}`;
+    const mensajes = leido
+      ? await sql`
+          select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto",
+            ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", c.usuario_id = ${user.id} as mio
+          from charlas c join usuarios u on u.id = c.usuario_id
+          where c.libro = ${book.id} and c.capitulo = ${chapter} and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
+            and (c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}
+          order by c.creado limit 200`
+      : [];
+    return { libroNombre: book.name, leido: Boolean(leido), lectores, total: n, mensajes };
+  },
+
+  async charlar({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const book = await bookOf(body.libro);
+    const chapter = int(body.capitulo, 'Capítulo', 1, book.chapters);
+    const [leido] = await sql`select 1 from lecturas where usuario_id = ${user.id} and libro = ${book.id} and capitulo = ${chapter} limit 1`;
+    if (!leido) throw new Fail('Primero lee el capítulo: después ves lo que escribieron tus amigos.', 403);
+    const texto = text(body.texto, MAX_CHARLA, 'lo que quieres decir');
+    await tooMany(sql, 'charlas', user.id, COMMENTS_PER_HOUR);
+    const [row] = await sql<{ id: string }[]>`
+      insert into charlas (usuario_id, libro, capitulo, texto) values (${user.id}, ${book.id}, ${chapter}, ${texto}) returning id`;
+    // Avisa a los amigos que ya escribieron en esta charla (un solo aviso por capítulo que se va reemplazando).
+    const otros = await sql<{ usuario_id: string }[]>`
+      select distinct c.usuario_id from charlas c
+      where c.libro = ${book.id} and c.capitulo = ${chapter} and c.usuario_id <> ${user.id}
+        and c.creado > now() - make_interval(days => ${DIAS_JUNTOS}) and c.usuario_id in (${friendIds(sql, user.id)})
+        and not ${blocked(sql, user.id, sql`c.usuario_id`)}`;
+    await Promise.all(
+      otros.map((o) =>
+        notifyUser(sql, o.usuario_id, {
+          title: `${user.nombre} sobre ${book.name} ${chapter}`,
+          body: texto.length > 140 ? `${texto.slice(0, 139)}…` : texto,
+          url: `/comunidades/charla/${book.id}/${chapter}`,
+          tag: `charla-${book.id}-${chapter}`,
+        }),
+      ),
+    );
+    return { id: row.id };
+  },
+
+  async borrarCharla({ sql, body, request }) {
+    const user = await auth(sql, request);
+    await sql`delete from charlas where id = ${uuid(body.id)} and usuario_id = ${user.id}`;
+    return {};
+  },
+
   async persona({ sql, body, request }) {
     const user = await auth(sql, request);
     const id = uuid(body.usuario);
@@ -1683,19 +1906,60 @@ Object.assign(actions, circuloActions({ auth, fail: (message, status) => new Fai
 
 // --- Avisos push de la comunidad (api/_push.ts). Solo llegan a quien los activó en la pantalla de notificaciones. ---
 
-async function avisarMeGusta(sql: Sql, post: PostRow, user: User) {
-  const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from me_gusta where publicacion_id = ${post.id}`;
-  const otros = n - 1;
-  const quien = otros > 0 ? `A ${user.nombre} y ${otros === 1 ? 'otra persona' : `${otros} personas más`} les gusta` : `A ${user.nombre} le gusta`;
-  const que = post.tipo === 'pregunta' ? 'tu pregunta' : post.tipo === 'lectura' ? 'tu lectura' : 'tu publicación';
-  const cita = post.libroNombre && post.capitulo ? ` de ${post.libroNombre} ${post.capitulo}${post.versiculo ? `:${post.versiculo}` : ''}` : '';
+/** «Oré por ti» (o «Amén», «Me habló») con una línea: el gesto de una persona llega como un regalo. */
+async function avisarReaccion(sql: Sql, post: PostRow, user: User, reaccion: Reaccion | null, nota: string) {
+  const que = post.tipo === 'pregunta' ? 'tu pregunta' : 'lo que compartiste';
+  const title =
+    reaccion === 'ore'
+      ? `${user.nombre} oró por ti`
+      : reaccion === 'amen'
+        ? `${user.nombre} dijo «Amén» a ${que}`
+        : reaccion === 'mehablo'
+          ? `A ${user.nombre} le habló ${que}`
+          : `${user.nombre} te dejó unas palabras`;
   await notifyUser(sql, post.autorId as string, {
-    title: `${quien} ${que}${cita}`,
-    body: typeof post.texto === 'string' && post.texto ? post.texto.slice(0, 120) : typeof post.cita === 'string' ? `«${post.cita.slice(0, 118)}»` : 'Ábrela en la comunidad.',
+    title,
+    body: nota.length > 140 ? `${nota.slice(0, 139)}…` : nota,
     url: `/comunidades/publicacion/${post.id}`,
-    // Un solo aviso por publicación: cada nuevo «me gusta» reemplaza al anterior.
-    tag: `megusta-${post.id}`,
+    tag: `reaccion-${post.id}-${user.id}`,
   });
+}
+
+/** «Dios respondió»: llega a quienes oraron o enviaron ánimo, con el testimonio si lo hay. */
+async function avisarRespuesta(sql: Sql, petitionId: string, groupId: string, user: User, anonima: boolean, testimonio: string | null) {
+  const rows = await sql<{ usuario_id: string }[]>`
+    select usuario_id from orando where peticion_id = ${petitionId}
+    union select usuario_id from animos where peticion_id = ${petitionId}`;
+  const quien = anonima ? 'Una petición por la que oraste' : `La petición de ${user.nombre.split(' ')[0]}`;
+  await Promise.all(
+    rows
+      .filter((r) => r.usuario_id !== user.id)
+      .map((r) =>
+        notifyUser(sql, r.usuario_id, {
+          title: `Dios respondió · ${quien}`,
+          body: testimonio ? (testimonio.length > 140 ? `${testimonio.slice(0, 139)}…` : testimonio) : 'Gracias por orar. Ábrela para verla.',
+          url: `/grupos/${groupId}?tab=oracion`,
+          tag: `respondida-${petitionId}`,
+        }),
+      ),
+  );
+}
+
+/** Ruta de crisis: quienes cuidan el grupo (sus administradores) reciben un aviso discreto, sin el texto. */
+async function avisarCuidadores(sql: Sql, groupId: string, user: User, anonima: boolean) {
+  const admins = await sql<{ usuario_id: string; nombre: string }[]>`
+    select m.usuario_id, g.nombre from miembros m join grupos g on g.id = m.grupo_id
+    where m.grupo_id = ${groupId} and m.rol = 'admin' and m.usuario_id <> ${user.id}`;
+  await Promise.all(
+    admins.map((a) =>
+      notifyUser(sql, a.usuario_id, {
+        title: `Alguien de ${a.nombre} podría necesitar compañía`,
+        body: `${anonima ? 'Una petición' : `La petición de ${user.nombre.split(' ')[0]}`} habla de un momento muy duro. Acércate con cariño y, si hace falta, ayúdale a buscar ayuda.`,
+        url: `/grupos/${groupId}?tab=oracion`,
+        tag: `cuidar-${groupId}`,
+      }),
+    ),
+  );
 }
 
 async function avisarAmistadAceptada(sql: Sql, to: string, user: User) {
@@ -1800,6 +2064,17 @@ function textoVuelta(proveedor: Proveedor, resultado: string): [boolean, string,
 }
 
 /** La cuenta de Zarza para quien vuelve del proveedor: la conecta, entra en la suya o la crea. Devuelve el resultado. */
+/** Guarda la lista de amigos de Facebook que también usan Zarza (se reemplaza en cada entrada). */
+async function guardarAmigosExternos(sql: Sql, userId: string, proveedor: Proveedor, ids: string[]) {
+  const unicos = [...new Set(ids)].slice(0, 2000);
+  await sql.begin(async (tx) => {
+    await tx`delete from amigos_externos where usuario_id = ${userId} and proveedor = ${proveedor}`;
+    if (unicos.length) {
+      await tx`insert into amigos_externos ${tx(unicos.map((cuenta_id) => ({ usuario_id: userId, proveedor, cuenta_id })))} on conflict do nothing`;
+    }
+  });
+}
+
 async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
   const copyPhoto = async (userId: string) => {
     const pic = ext.foto ? await downloadPhoto(ext.foto) : null;
@@ -1920,6 +2195,7 @@ export async function authRoute(request: Request) {
     let done: { resultado: string; usuario: string | null };
     try {
       done = await vincular(sql, trip, ext);
+      if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
     } catch (err) {
       console.error('entrar', err);
       done = { resultado: 'error', usuario: trip.usuario_id };
