@@ -6,7 +6,7 @@ import { Share } from 'react-native';
 import { FONDOS, Fondo, LETRA_DEDICATORIA, Letra, fondoPorNombre, letraPorId, palabras } from './fondos';
 import { verseHref } from './routes';
 
-const SITE = 'https://zarzabiblia.com';
+export const SITE = 'https://zarzabiblia.com';
 
 export type VerseToShare = {
   book: string;

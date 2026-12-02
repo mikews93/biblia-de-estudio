@@ -71,7 +71,7 @@ test('dos amigos: enlace de amistad, aceptar, publicar, me gusta y comentarios',
   // Ana publica algo que aprendió, solo para amigos.
   const texto = `Hoy aprendí que la fe viene por el oír ${Date.now()}`;
   await pa.goto('/comunidades');
-  await pa.getByText('Pregúntale algo a la comunidad…').click();
+  await pa.getByText('Comparte algo o pregúntales a tus amigos…').click();
   await expect(pa).toHaveURL(/\/comunidades\/publicar$/);
   await pa.getByRole('radio', { name: 'Algo que aprendí' }).click();
   await pa.getByPlaceholder('¿Qué te enseñó Dios hoy en su Palabra?').fill(texto);
@@ -81,28 +81,37 @@ test('dos amigos: enlace de amistad, aceptar, publicar, me gusta y comentarios',
   await expect(pa.getByText(texto)).toBeVisible();
   await expect(pa.getByText('Ana Lucas compartió lo que aprendió')).toBeVisible();
 
-  // Beto lo ve en su muro, le da «me gusta» y comenta.
+  // Beto lo ve en su muro, dice «Amén» con unas palabras (sin contador público) y comenta.
   await pb.goto('/comunidades');
   await expect(pb.getByText(texto)).toBeVisible();
   await expect(pb.getByText(/· Amigos$/)).toBeVisible();
-  const gusto = respuesta(pb, 'meGusta');
-  await pb.getByRole('button', { name: 'Me gusta', exact: true }).click();
+  let gusto = respuesta(pb, 'meGusta');
+  await pb.getByRole('button', { name: 'Amén', exact: true }).click();
   await gusto;
-  await expect(pb.getByRole('button', { name: 'Ya no me gusta' })).toContainText('1');
-  await pb.getByRole('button', { name: /Comentar/ }).click();
+  await expect(pb.getByRole('button', { name: 'Dijiste Amén. Tocar para quitar' })).toBeVisible();
+  await expect(pb.getByText('1 Amén')).toHaveCount(0);
+  await pb.getByText('Añade unas palabras a Ana ›').click();
+  gusto = respuesta(pb, 'meGusta');
+  await pb.getByLabel('Unas palabras para Ana').fill('Gracias por compartirlo');
+  await pb.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await gusto;
+  await expect(pb.getByText('Ana recibió tus palabras')).toBeVisible();
+  await pb.getByRole('button', { name: 'Comentar', exact: true }).click();
   await expect(pb).toHaveURL(/\/comunidades\/publicacion\//);
   await pb.getByPlaceholder('Escribe un comentario…').fill('¡Amén, Ana! Romanos 10:17');
   await pb.getByRole('button', { name: 'Comentar', exact: true, disabled: false }).click();
   await expect(pb.getByText('¡Amén, Ana! Romanos 10:17')).toBeVisible();
   await expect(pb.getByRole('button', { name: /1 comentario/ })).toBeVisible();
 
-  // Ana ve el «me gusta» y el comentario de Beto; borra el comentario y después la publicación.
+  // Solo Ana ve el «Amén» y las palabras de Beto; borra el comentario y después la publicación.
   await pa.goto('/comunidades');
   await expect(pa.getByText(texto)).toBeVisible();
-  await expect(pa.getByRole('button', { name: 'Me gusta', exact: true })).toContainText('1');
+  await expect(pa.getByText('1 Amén ›')).toBeVisible();
   await pa.getByRole('button', { name: /1 comentario/ }).click();
   await expect(pa.getByText('¡Amén, Ana! Romanos 10:17')).toBeVisible();
-  await expect(pa.getByText('Beto Marcos', { exact: true })).toBeVisible();
+  await expect(pa.getByText('Lo que te dijeron')).toBeVisible();
+  await expect(pa.getByText('«Gracias por compartirlo»')).toBeVisible();
+  await expect(pa.getByText('Beto Marcos', { exact: true }).last()).toBeVisible();
   await pa.getByText('Borrar', { exact: true }).click();
   await expect(pa.getByText('¡Amén, Ana! Romanos 10:17')).toHaveCount(0);
   await expect(pa.getByText('Sé el primero en comentar')).toBeVisible();
@@ -157,28 +166,30 @@ test('un versículo resaltado en el lector se publica y el amigo lo ve con su ci
   await pb.context().close();
 });
 
-test('lo que se lee aparece en el muro de los amigos y «Mostrar lo que leo» lo apaga', async ({ browser, request }) => {
+test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y «Mostrar lo que leo» lo apaga', async ({ browser, request }) => {
   const ana = await cuentaNueva(request, 'Ana Lectora');
   const beto = await cuentaNueva(request, 'Beto Amigo');
   await hacerAmigos(request, ana, beto);
   const pa = await navegador(browser, ana);
   const pb = await navegador(browser, beto);
 
-  const terminar = async (capitulo: number) => {
-    await pa.goto(`/juan/${capitulo}`);
-    const leido = respuesta(pa, 'leido');
-    await pa.getByRole('button', { name: 'Terminé este capítulo' }).click();
+  const terminar = async (page: Page, capitulo: number) => {
+    await page.goto(`/juan/${capitulo}`);
+    const leido = respuesta(page, 'leido');
+    await page.getByRole('button', { name: 'Terminé este capítulo' }).click();
     await leido;
-    await expect(pa.getByText('Capítulo leído')).toBeVisible();
+    await expect(page.getByText('Capítulo leído')).toBeVisible();
   };
-  const lectura = pb.getByText(/^Juan [\d ,y]+$/);
+  const lectura = pb.getByTestId('cerca-leyo');
 
-  await terminar(3);
+  await terminar(pa, 3);
   await pb.goto('/comunidades');
-  await expect(pb.getByText('Ana Lectora leyó hoy')).toBeVisible();
-  await expect(lectura).toHaveText('Juan 3');
+  await expect(pb.getByText('Cerca de ti')).toBeVisible();
+  await expect(lectura).toHaveAccessibleName('Ana Lectora leyó Juan 3');
+  // Ya no se publica en el muro.
+  await expect(pb.getByText('Ana Lectora leyó hoy')).toHaveCount(0);
 
-  // Ana deja de compartir lo que lee: Juan 4 no llega al muro de Beto.
+  // Ana deja de compartir lo que lee: Juan 4 no llega a Beto.
   await pa.goto('/comunidades/amigos');
   const interruptor = pa.getByRole('switch');
   await expect(interruptor).toBeChecked();
@@ -188,19 +199,34 @@ test('lo que se lee aparece en el muro de los amigos y «Mostrar lo que leo» lo
   await expect(interruptor).not.toBeChecked();
   await pa.reload();
   await expect(pa.getByRole('switch')).not.toBeChecked();
-  await terminar(4);
+  await terminar(pa, 4);
   await pb.reload();
-  await expect(lectura).toHaveText('Juan 3');
+  await expect(pb.getByText('Cerca de ti')).toBeVisible();
+  await expect(lectura).toHaveCount(0);
 
-  // Al volver a encenderlo, Juan 5 se suma a la misma publicación del día.
+  // Al volver a encenderlo, se ven todos los capítulos de hoy.
   await pa.goto('/comunidades/amigos');
   cambio = respuesta(pa, 'compartirLecturas');
   await pa.getByRole('switch').click();
   await cambio;
-  await terminar(5);
+  await terminar(pa, 5);
   await pb.reload();
-  await expect(lectura).toHaveText('Juan 3 y 5');
-  await expect(pb.getByText('Ana Lectora leyó hoy')).toHaveCount(1);
+  await expect(lectura).toHaveAccessibleName('Ana Lectora leyó Juan 3, 4 y 5');
+
+  // La charla de Juan 5 se abre después de leerlo (primero lo tuyo).
+  await pa.goto('/comunidades/charla/jhn/5');
+  await pa.getByLabel('Tu mensaje').fill('Me impresionó el paralítico de Betesda');
+  await pa.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await expect(pa.getByText('Me impresionó el paralítico de Betesda')).toBeVisible();
+  await pb.goto('/comunidades/charla/jhn/5');
+  await expect(pb.getByText('Primero léelo tú')).toBeVisible();
+  await expect(pb.getByText(/Hay 1 mensaje de tus amigos/)).toBeVisible();
+  await terminar(pb, 5);
+  await pb.goto('/comunidades');
+  await expect(pb.getByTestId('cerca-juntos')).toContainText('Juan 5');
+  await pb.getByTestId('cerca-juntos').click();
+  await expect(pb).toHaveURL(/\/comunidades\/charla\/jhn\/5$/);
+  await expect(pb.getByText('Me impresionó el paralítico de Betesda')).toBeVisible();
 
   await pa.context().close();
   await pb.context().close();

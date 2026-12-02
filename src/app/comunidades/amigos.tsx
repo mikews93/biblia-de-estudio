@@ -190,7 +190,7 @@ export default function Amigos() {
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.text, fontWeight: '600' }}>Mostrar a mis amigos lo que leo</Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
-                Cuando terminas un capítulo, tus amigos lo ven en su muro. Nadie más.
+                Cuando terminas un capítulo, tus amigos lo ven en «Cerca de ti» y pueden conversar contigo sobre él. Nadie más.
               </Text>
             </View>
             <Switch

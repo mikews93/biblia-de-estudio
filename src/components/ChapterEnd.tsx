@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconText } from '@/components/comunidad/ui';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
-import { CheckIcon } from '@/components/icons';
+import { CheckIcon, CommentIcon, InviteIcon } from '@/components/icons';
+import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks, getPlaces } from '@/lib/data';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
@@ -35,7 +36,7 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
   );
   const week = weekDays(progress.days);
   const daysThisWeek = week.filter((d) => d.read).length;
-  const { grupos } = useAccount();
+  const { grupos, usuario } = useAccount();
   const [places, setPlaces] = useState(0);
 
   useEffect(() => {
@@ -129,6 +130,30 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
               </View>
             );
           })}
+          {/* Leer juntos: en vez de publicar «leyó Juan 3», una invitación a conversar o a leerlo con alguien. */}
+          <View style={[styles.juntos, { backgroundColor: colors.warmSoft }]} testID="leer-juntos">
+            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, fontWeight: '700' }}>¿Lo leemos juntos?</Text>
+            {usuario && (
+              <Pressable
+                onPress={() => navigate(() => router.push(`/comunidades/charla/${book.id}/${chapter}` as never), 'forward')}
+                style={styles.juntosFila}
+                accessibilityRole="link"
+              >
+                <CommentIcon color={colors.warm} size={16} />
+                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>Conversar con tus amigos que lo leyeron ›</Text>
+              </Pressable>
+            )}
+            <Pressable
+              onPress={() =>
+                shareMessage(`Estoy leyendo ${book.name} ${chapter} en Zarza. ¿Lo leemos juntos? ${SITE}${chapterHref(book.id, chapter)}`)
+              }
+              style={styles.juntosFila}
+              accessibilityRole="button"
+            >
+              <InviteIcon color={colors.warm} size={16} />
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>Invitar a alguien a leerlo contigo</Text>
+            </Pressable>
+          </View>
           {grupos?.map((g) => (
             <Pressable
               key={g.id}
@@ -182,6 +207,8 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
 }
 
 const styles = StyleSheet.create({
+  juntos: { alignSelf: 'stretch', borderRadius: 14, padding: 14, marginTop: 14, gap: 10 },
+  juntosFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   think: { alignSelf: 'stretch', borderRadius: 14, padding: 14, marginTop: 12 },
   wrap: { alignItems: 'center', marginTop: 40, gap: 16 },
   ornament: { width: 48, height: 2, borderRadius: 1, marginBottom: 8 },

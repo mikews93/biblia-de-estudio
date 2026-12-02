@@ -48,6 +48,14 @@ export const REACCIONES: { valor: Reaccion; nombre: string; corto: string; hecho
   { valor: 'mehablo', nombre: 'Me habló', corto: 'Me habló', hecho: 'Te habló' },
 ];
 
+/** «3 Amén · 1 Oré · 2 Me habló»: lo que ve quien publicó (nadie más ve números). */
+export function resumenReacciones(r: Publicacion['reacciones']) {
+  if (!r) return '';
+  const partes = REACCIONES.filter((x) => r[x.valor]).map((x) => `${r[x.valor]} ${x.corto}`);
+  if (r.megusta) partes.push(`${r.megusta} me gusta`);
+  return partes.join(' · ');
+}
+
 export type Comentario = {
   id: string;
   texto: string;
@@ -101,7 +109,10 @@ export const wall = (filtro: Audiencia, antes?: string, desde?: string) =>
 export const getPost = (id: string) => api<{ publicacion: Publicacion; comentarios: Comentario[] }>('publicacion', { id });
 export const publish = (p: NuevaPublicacion) => api<{ id: string }>('publicar', p);
 export const deletePost = (id: string) => api('borrarPublicacion', { id });
-export const like = (id: string, si: boolean, reaccion?: Reaccion) => api('meGusta', { id, si, reaccion });
+export const like = (id: string, si: boolean, reaccion?: Reaccion, nota?: string) => api('meGusta', { id, si, reaccion, nota });
+/** Quién reaccionó a una publicación mía, con su línea si la dejó (solo quien publicó lo ve). */
+export type ReaccionRecibida = { id: string; nombre: string; foto: string | null; reaccion: Reaccion | 'megusta'; nota: string | null; creado: string };
+export const reactionsOf = (id: string) => api<{ reacciones: ReaccionRecibida[] }>('reacciones', { id }).then((r) => r.reacciones);
 export const comment = (id: string, texto: string) => api<{ id: string }>('comentar', { id, texto });
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });

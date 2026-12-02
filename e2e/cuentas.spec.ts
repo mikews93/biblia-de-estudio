@@ -23,7 +23,7 @@ async function entrar(page: Page, correo: string, clave: string) {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
 
-const composer = (page: Page) => page.getByText('Pregúntale algo a la comunidad…');
+const composer = (page: Page) => page.getByText('Comparte algo o pregúntales a tus amigos…');
 
 test('crear la cuenta desde /registro deja la sesión abierta aunque se recargue', async ({ page }) => {
   const correo = correoUnico('Rut');
@@ -118,7 +118,7 @@ test('el nombre nuevo se guarda en la cuenta y se ve al entrar desde otro dispos
   const page2 = await otro.newPage();
   await page2.goto('/entrar');
   await entrar(page2, correo, CLAVE);
-  await expect(page2.getByText('Pregúntale algo a la comunidad…')).toBeVisible();
+  await expect(page2.getByText('Comparte algo o pregúntales a tus amigos…')).toBeVisible();
   await page2.goto('/cuenta');
   await expect(page2.getByRole('textbox').first()).toHaveValue('Pablo de Tarso');
   await otro.close();

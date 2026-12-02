@@ -2,22 +2,27 @@ import { Stack, router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import CercaDeTi from '@/components/comunidad/CercaDeTi';
 import Post from '@/components/comunidad/Post';
 import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
-import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon } from '@/components/icons';
+import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
+import { type Cerca, getCerca } from '@/lib/cerca';
 import { paraDeslizar } from '@/lib/deslizar';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
 import { Audiencia, Publicacion, network, wall } from '@/lib/social';
-import { useColors, useSettings } from '@/lib/theme';
+import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-/** La pestaña Comunidad: lo que leen y comparten tus amigos y la comunidad, con «me gusta» y comentarios. */
+/**
+ * La pestaña Comunidad. Primero «Cerca de ti» (tus amigos, lo que leyeron contigo, quién necesita oración), después
+ * deslizar lo de hoy y, al fondo, el muro de lo que comparten tus amigos o toda la comunidad (doc «Comunidad sana»).
+ */
 export default function Comunidad() {
   const colors = useColors();
   const { ready, usuario } = useAccount();
@@ -32,6 +37,7 @@ export default function Comunidad() {
   const [more, setMore] = useState(true);
   const [requests, setRequests] = useState(0);
   const [versos, setVersos] = useState(0);
+  const [cerca, setCerca] = useState<Cerca | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   // Solo cuenta la última carga: si se cambia de filtro a mitad, la respuesta anterior se descarta.
@@ -57,6 +63,7 @@ export default function Comunidad() {
     useCallback(() => {
       if (!usuario || !online) return;
       load(filter);
+      getCerca().then(setCerca).catch(() => {});
       network()
         .then((r) => (setRequests(r.recibidas.length), setVersos(r.versiculosNuevos ?? 0)))
         .catch(() => {});
@@ -70,6 +77,7 @@ export default function Comunidad() {
 
   const refresh = async () => {
     setRefreshing(true);
+    getCerca().then(setCerca).catch(() => {});
     await load(filter);
     setRefreshing(false);
   };
@@ -111,14 +119,7 @@ export default function Comunidad() {
         </>
       ) : (
         <>
-          <Pressable onPress={() => go('/comunidades/publicar')} accessibilityRole="button">
-            <Card style={styles.composer}>
-              <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={36} filled />
-              <Text style={{ color: colors.muted, flex: 1, fontSize: 15 }}>
-                {jovenes ? 'Pregúntales algo a tus amigos…' : 'Pregúntale algo a la comunidad…'}
-              </Text>
-            </Card>
-          </Pressable>
+          {cerca ? <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} /> : null}
 
           <Pressable
             onPress={() => go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`)}
@@ -170,6 +171,14 @@ export default function Comunidad() {
               accessibilityLabel="Invitar amigos a Zarza"
             />
           </View>
+
+          <Text style={[styles.seccion, { color: colors.text }]}>Lo que comparten</Text>
+          <Pressable onPress={() => go('/comunidades/publicar')} accessibilityRole="button">
+            <Card style={styles.composer}>
+              <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={36} filled />
+              <Text style={{ color: colors.muted, flex: 1, fontSize: 15 }}>Comparte algo o pregúntales a tus amigos…</Text>
+            </Card>
+          </Pressable>
 
           <View style={styles.bar}>
             {jovenes ? (
@@ -224,6 +233,20 @@ export default function Comunidad() {
               )}
             </View>
           )}
+
+          {/* La promesa de privacidad, a la vista (en contraste con apps que venden los pedidos de oración). */}
+          <Pressable
+            onPress={() => go('/comunidades/privacidad')}
+            style={({ pressed }) => [styles.promesa, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+            accessibilityRole="link"
+            testID="promesa-privacidad"
+          >
+            <LockIcon color={colors.muted} size={16} />
+            <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>
+              Tus oraciones y lo que compartes no se venden ni se analizan para anuncios.
+            </Text>
+            <ChevronRightIcon color={colors.muted} size={16} />
+          </Pressable>
         </>
       )}
     </ScrollView>
@@ -273,7 +296,9 @@ function Acceso({
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 60, maxWidth: 640, width: '100%', alignSelf: 'center' },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 14 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 14 },
+  seccion: { fontFamily: serif, fontSize: 20, fontWeight: '700', marginTop: 26, marginBottom: 10 },
+  promesa: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginTop: 28 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   deslizar: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10 },
   pila: { width: 20, height: 24, alignItems: 'center', justifyContent: 'flex-end' },

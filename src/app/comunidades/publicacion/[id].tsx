@@ -4,9 +4,10 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import Post from '@/components/comunidad/Post';
 import { confirm } from '@/components/comunidad/confirm';
+import { usePausa } from '@/components/comunidad/Pausa';
 import { Avatar, Button, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { ago } from '@/lib/comunidad';
-import { Comentario, Publicacion, comment, deleteComment, getPost } from '@/lib/social';
+import { Comentario, Publicacion, ReaccionRecibida, comment, deleteComment, getPost, reactionsOf } from '@/lib/social';
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -18,13 +19,17 @@ export default function PostScreen() {
   const [comments, setComments] = useState<Comentario[]>([]);
   const [draft, setDraft] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reacciones, setReacciones] = useState<ReaccionRecibida[]>([]);
   const { busy, error, run } = useAction();
+  const { intentar, pausa } = usePausa();
 
   const load = useCallback(() => {
     getPost(id)
       .then((r) => {
         setPost(r.publicacion);
         setComments(r.comentarios);
+        // Quién reaccionó y sus líneas: solo en lo mío.
+        if (r.publicacion.mia) reactionsOf(id).then(setReacciones).catch(() => {});
       })
       .catch((e) => setLoadError(e.message));
   }, [id]);
@@ -32,11 +37,13 @@ export default function PostScreen() {
   useEffect(load, [load]);
 
   const send = () =>
-    run(async () => {
-      await comment(id, draft);
-      setDraft('');
-      load();
-    });
+    intentar(draft, () =>
+      run(async () => {
+        await comment(id, draft);
+        setDraft('');
+        load();
+      }),
+    );
 
   const remove = async (c: Comentario) => {
     if (!(await confirm('¿Borrar este comentario?', '', 'Borrar'))) return;
@@ -58,6 +65,30 @@ export default function PostScreen() {
       <Stack.Screen options={{ title: post.tipo === 'pregunta' ? 'Pregunta' : 'Publicación' }} />
       {/* La clave cambia con el conteo para que la tarjeta muestre el número nuevo de comentarios. */}
       <Post key={`${post.id}-${post.comentarios}`} post={post} detail onRemoved={() => router.back()} />
+
+      {reacciones.length > 0 && (
+        <>
+          <SectionTitle>Lo que te dijeron</SectionTitle>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: -4, marginBottom: 10 }}>Solo tú lo ves.</Text>
+          <View style={{ gap: 10 }} testID="reacciones-recibidas">
+            {reacciones.map((r) => (
+              <View key={r.id} style={[styles.reaccion, { backgroundColor: r.nota ? colors.warmSoft : 'transparent' }]}>
+                <Avatar name={r.nombre} foto={r.foto} size={30} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text }}>
+                    <Text style={{ fontWeight: '700' }}>{r.nombre}</Text>{' '}
+                    <Text style={{ color: colors.muted }}>
+                      {r.reaccion === 'ore' ? 'oró por esto' : r.reaccion === 'amen' ? 'dijo Amén' : r.reaccion === 'mehablo' ? 'dice que le habló' : 'le gustó'}
+                    </Text>
+                  </Text>
+                  {r.nota ? <Text style={[text.body, { color: colors.text, fontStyle: 'italic', marginTop: 2 }]}>«{r.nota}»</Text> : null}
+                </View>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(r.creado)}</Text>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
 
       <SectionTitle>{comments.length ? 'Comentarios' : 'Sé el primero en comentar'}</SectionTitle>
       <View style={{ gap: 14 }}>
@@ -90,7 +121,7 @@ export default function PostScreen() {
           multiline
           maxLength={500}
         />
-        <Button label="Comentar" onPress={send} busy={busy} disabled={!draft.trim()} />
+        {pausa ?? <Button label="Comentar" onPress={send} busy={busy} disabled={!draft.trim()} />}
         <ErrorText>{error}</ErrorText>
       </View>
     </ScrollView>
@@ -102,4 +133,5 @@ const styles = StyleSheet.create({
   comment: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   bubble: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
   meta: { flexDirection: 'row', gap: 14, marginTop: 4 },
+  reaccion: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8 },
 });

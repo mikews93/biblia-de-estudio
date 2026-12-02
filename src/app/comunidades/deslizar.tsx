@@ -16,10 +16,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
 import { Avatar } from '@/components/comunidad/ui';
-import { CloseIcon, CommentIcon, FlameIcon, HeartIcon, OpenBookIcon, PrayIcon } from '@/components/icons';
+import Reacciones from '@/components/comunidad/Reacciones';
+import { CloseIcon, CommentIcon, FlameIcon, OpenBookIcon } from '@/components/icons';
+import { type Cerca, getCerca } from '@/lib/cerca';
+import { nombresJuntos } from '@/lib/cercaTexto';
 import { ago, chapterHref, useAccount } from '@/lib/comunidad';
 import { idsUnicos, useLetras } from '@/lib/fondos';
-import { Audiencia, Publicacion, REACCIONES, Reaccion, chaptersLabel, like, postReference, wall } from '@/lib/social';
+import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { DIAS_DESLIZAR, aspectoDe, paraDeslizar } from '@/lib/deslizar';
@@ -31,8 +34,6 @@ const QUE: Record<Publicacion['tipo'], string> = {
   pregunta: 'pregunta',
   reflexion: 'aprendió',
 };
-
-const ICONO: Record<Reaccion, typeof HeartIcon> = { amen: FlameIcon, ore: PrayIcon, mehablo: HeartIcon };
 
 /**
  * «Deslizar lo de hoy»: lo que compartieron tus amigos estos días, una cosa por pantalla, como en las apps de
@@ -52,6 +53,8 @@ export default function Deslizar() {
   const [posts, setPosts] = useState<Publicacion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actual, setActual] = useState(0);
+  // Para terminar con un gesto hacia alguien: orar por un pedido o conversar sobre un capítulo leído juntos.
+  const [cerca, setCerca] = useState<Cerca | null>(null);
   const lista = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
@@ -60,6 +63,7 @@ export default function Deslizar() {
     wall(filtro, undefined, desde)
       .then((p) => setPosts(paraDeslizar(p)))
       .catch((e) => (setError(e instanceof Error ? e.message : String(e)), setPosts([])));
+    getCerca().then(setCerca).catch(() => {});
   }, [usuario?.id, filtro]);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
@@ -97,6 +101,21 @@ export default function Deslizar() {
     const last = await getLastRead();
     go(last ? chapterHref(last.book, last.chapter) : '/libros');
   };
+
+  // El final propone un gesto hacia una persona antes de volver a la lectura propia (idea 9 del doc).
+  const pedido = cerca?.oracion[0];
+  const juntos = cerca?.juntos[0];
+  const gesto: Boton | null = pedido
+    ? {
+        label: `Orar por lo que pidió ${pedido.autor ? pedido.autor.split(' ')[0] : `alguien de ${pedido.grupo}`}`,
+        onPress: () => go(`/grupos/${pedido.grupoId}?tab=oracion`),
+      }
+    : juntos
+      ? {
+          label: `Conversar sobre ${juntos.libroNombre} ${juntos.capitulo} con ${nombresJuntos(juntos.amigos)}`,
+          onPress: () => go(`/comunidades/charla/${juntos.libro}/${juntos.capitulo}`),
+        }
+      : null;
 
   const columna = Math.min(ancho, 560);
   // Sobre los fondos dibujados, la barra de arriba va en blanco; en la pantalla final, con los colores de la app.
@@ -145,9 +164,10 @@ export default function Deslizar() {
           {posts!.length ? (
             <Final
               titulo="Ya estás al día"
-              texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. Lo que sigue es tu propia lectura.`}
+              texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`}
               botones={[
-                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo },
+                ...(gesto ? [gesto] : []),
+                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto },
                 { label: 'Volver a Comunidad', onPress: salir, quiet: true },
               ]}
               alto={alto}
@@ -220,21 +240,11 @@ export default function Deslizar() {
 function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; alto: number; ancho: number; columna: number; cerca: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const [mia, setMia] = useState<Reaccion | null>(
-    post.miReaccion && post.miReaccion !== 'megusta' ? post.miReaccion : null,
-  );
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const referencia = postReference(post);
   const capitulo = post.tipo === 'lectura' ? post.datos.capitulos?.at(-1) ?? post.capitulo : post.capitulo;
   const largo = (post.cita ?? post.texto ?? '').length;
   const tam = largo > 320 ? 21 : largo > 180 ? 25 : largo > 90 ? 29 : 34;
-
-  const reaccionar = (r: Reaccion) => {
-    const antes = mia;
-    const nueva = mia === r ? null : r;
-    setMia(nueva);
-    like(post.id, nueva !== null, nueva ?? undefined).catch(() => setMia(antes));
-  };
 
   // El mismo fondo dibujado de «compartir como imagen» detrás de cada pantalla.
   const look = aspectoDe(post);
@@ -335,41 +345,21 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
           </Pressable>
         ) : null}
 
-        <View style={styles.reacciones}>
-          {REACCIONES.map((r) => {
-            const Icono = ICONO[r.valor];
-            const on = mia === r.valor;
-            return (
-              <Pressable
-                key={r.valor}
-                onPress={() => reaccionar(r.valor)}
-                accessibilityRole="button"
-                aria-selected={on}
-                accessibilityLabel={on ? `${r.hecho}. Tocar para quitar` : r.nombre}
-                testID={`reaccion-${r.valor}`}
-                style={({ pressed }) => [
-                  styles.reaccion,
-                  { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : colors.surface },
-                  pressed && { transform: [{ scale: 0.96 }] },
-                ]}
-              >
-                <Icono color={on ? colors.warm : colors.muted} size={18} {...(r.valor !== 'ore' ? { filled: on } : {})} />
-                <Text style={{ color: on ? colors.warm : colors.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
-                  {r.corto}
-                </Text>
-              </Pressable>
-            );
-          })}
-          <Pressable
-            onPress={() => go(`/comunidades/publicacion/${post.id}`)}
-            accessibilityRole="button"
-            accessibilityLabel={post.tipo === 'pregunta' ? 'Responder' : 'Comentar'}
-            style={({ pressed }) => [styles.comentar, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}
-          >
-            <CommentIcon color={colors.muted} size={18} />
-            {post.comentarios ? <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{post.comentarios}</Text> : null}
-          </Pressable>
-        </View>
+        <Reacciones
+          post={post}
+          grande
+          extra={
+            <Pressable
+              onPress={() => go(`/comunidades/publicacion/${post.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={post.tipo === 'pregunta' ? 'Responder' : 'Comentar'}
+              style={({ pressed }) => [styles.comentar, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}
+            >
+              <CommentIcon color={colors.muted} size={18} />
+              {post.comentarios ? <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{post.comentarios}</Text> : null}
+            </Pressable>
+          }
+        />
       </View>
     </View>
   );
