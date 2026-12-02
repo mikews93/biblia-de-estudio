@@ -8,7 +8,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimens
 import Appear from '@/components/Appear';
 import { ChevronRightIcon, ExternalIcon, ScrollIcon } from '@/components/icons';
 import { openRef, preguntarHref } from '@/components/Preguntar';
-import { ARGUMENTOS, CLASICOS, GRUPOS, LIBROS, libroHref, type Argumento, type Clasico } from '@/lib/apologetica';
+import { ARGUMENTOS, CLASICOS, GRUPOS, LIBROS, PRUEBAS, libroHref, type Argumento, type Clasico } from '@/lib/apologetica';
 import { obraHref } from '@/lib/apologeticaLeer';
 import { parseCita } from '@/lib/cita';
 import { getBooks, getChapter, type Book } from '@/lib/data';
@@ -77,6 +77,7 @@ export default function ApologeticaScreen() {
                 <Tarjeta key={a.id} a={a} colors={colors} books={books} ancho={ancho} />
               ))}
             </View>
+            {g.id === 'espiritu' ? <Pruebas colors={colors} books={books} /> : null}
           </Appear>
         );
       })}
@@ -138,8 +139,7 @@ export default function ApologeticaScreen() {
 }
 
 function Tarjeta({ a, colors, books, ancho }: { a: Argumento; colors: Colors; books: Book[]; ancho: boolean }) {
-  const cita = books.length ? parseCita(a.pasaje, books) : null;
-  const ref = cita && !cita.problem && cita.verse !== undefined ? `${cita.book}.${cita.chapter}.${cita.verse}` : null;
+  const ref = refDe(a.pasaje, books);
   return (
     <Pressable
       onPress={() => go(preguntarHref(a.pregunta))}
@@ -175,6 +175,58 @@ function Tarjeta({ a, colors, books, ancho }: { a: Argumento; colors: Colors; bo
     </Pressable>
   );
 }
+
+/** Probar los espíritus (1 Juan 4): cinco preguntas para examinar una enseñanza, un video o una «palabra». */
+function Pruebas({ colors, books }: { colors: Colors; books: Book[] }) {
+  return (
+    <View style={[styles.pruebas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[styles.overline, { color: colors.warm, marginTop: 0 }]}>Guía para discernir</Text>
+      <Text style={[styles.pruebasTitulo, { color: colors.text, fontFamily: serif }]}>Probar los espíritus</Text>
+      <Text style={[styles.pruebasIntro, { color: colors.muted }]}>
+        Juan pide no creer a todo espíritu, sino probarlo. Antes de aceptar una enseñanza, un video o una «palabra» que
+        alguien dice tener de Dios, hazle estas cinco preguntas.
+      </Text>
+      {PRUEBAS.map((p, i) => {
+        const ref = refDe(p.pasaje, books);
+        return (
+          <View key={p.pasaje} style={[styles.prueba, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
+            <View style={[styles.pruebaNum, { backgroundColor: colors.warmSoft }]}>
+              <Text style={[styles.pruebaNumText, { color: colors.warm }]}>{i + 1}</Text>
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[styles.pruebaPregunta, { color: colors.text, fontFamily: serif }]}>{p.pregunta}</Text>
+              <Text style={[styles.pruebaDetalle, { color: colors.muted }]}>{p.detalle}</Text>
+              <Pressable
+                onPress={() => ref && openRef(ref)}
+                disabled={!ref}
+                accessibilityRole="link"
+                accessibilityLabel={`Leer ${p.pasaje}`}
+                hitSlop={4}
+                style={({ pressed }) => [styles.pasaje, styles.pruebaPasaje, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
+              >
+                <ScrollIcon color={colors.text} size={14} />
+                <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{p.pasaje}</Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      })}
+      <Pressable
+        onPress={() => go(preguntarHref('¿Cómo puedo saber si una enseñanza o una experiencia viene de Dios?'))}
+        accessibilityRole="link"
+        style={({ pressed }) => [styles.leer, { marginTop: 10, alignSelf: 'flex-start' }, pressed && styles.pressed]}
+      >
+        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>Preguntar con un caso propio</Text>
+        <ChevronRightIcon color={colors.accent} size={15} />
+      </Pressable>
+    </View>
+  );
+}
+
+const refDe = (pasaje: string, books: Book[]) => {
+  const cita = books.length ? parseCita(pasaje, books) : null;
+  return cita && !cita.problem && cita.verse !== undefined ? `${cita.book}.${cita.chapter}.${cita.verse}` : null;
+};
 
 function ClasicoCard({ c, colors, ancho }: { c: Clasico; colors: Colors; ancho: boolean }) {
   return (
@@ -247,5 +299,14 @@ const styles = StyleSheet.create({
   lomo: { width: 6, height: 38, borderRadius: 3 },
   libroTitulo: { fontSize: 17, lineHeight: 22 },
   libroAutor: { fontSize: 13, lineHeight: 18, marginTop: 2 },
+  pruebas: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 20, marginTop: 14 },
+  pruebasTitulo: { fontSize: 24, lineHeight: 30, marginTop: 4 },
+  pruebasIntro: { fontSize: 15, lineHeight: 22, marginTop: 6, marginBottom: 6, maxWidth: 640 },
+  prueba: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 14 },
+  pruebaNum: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  pruebaNumText: { fontSize: 14, fontWeight: '800' },
+  pruebaPregunta: { fontSize: 18, lineHeight: 24 },
+  pruebaDetalle: { fontSize: 15, lineHeight: 22 },
+  pruebaPasaje: { alignSelf: 'flex-start', marginTop: 4 },
   pie: { fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 32 },
 });

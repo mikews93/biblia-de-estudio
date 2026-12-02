@@ -11,13 +11,14 @@
 //
 // Los id de ARGUMENTOS son la llave de la respuesta guardada: no cambiarlos.
 
-export type GrupoArgumento = 'dios' | 'jesus' | 'biblia' | 'dificiles';
+export type GrupoArgumento = 'dios' | 'jesus' | 'biblia' | 'dificiles' | 'espiritu';
 
 export const GRUPOS: { id: GrupoArgumento; nombre: string; detalle: string }[] = [
   { id: 'dios', nombre: '¿Existe Dios?', detalle: 'La verdad, el universo, su orden y la conciencia' },
   { id: 'jesus', nombre: '¿Quién es Jesús?', detalle: 'Lo que afirmó, las profecías y la tumba vacía' },
   { id: 'biblia', nombre: '¿Se puede confiar en la Biblia?', detalle: 'Los testigos, las copias y los milagros' },
   { id: 'dificiles', nombre: 'Preguntas difíciles', detalle: 'El mal, las otras religiones y la ciencia' },
+  { id: 'espiritu', nombre: 'El Espíritu y los dones', detalle: 'Apóstoles, profecía, lenguas, sanidad y prosperidad' },
 ];
 
 export type Argumento = {
@@ -166,6 +167,120 @@ export const ARGUMENTOS: Argumento[] = [
     pregunta: '¿La ciencia contradice la fe cristiana?',
     clasicos: ['paley-natural', 'fundamentals', 'torrey'],
     libros: ['turek-fe', 'strobel-creador', 'lennox-ciencia'],
+  },
+  // El Espíritu y los dones (pedido de Mike, 2026-12-01, tras leer «Fuego extraño»). Donde los evangélicos leen
+  // distinto (si los dones siguen hoy) la respuesta muestra las dos lecturas; es firme solo donde hay acuerdo amplio.
+  {
+    id: 'apo-espiritu-obra',
+    grupo: 'espiritu',
+    nombre: 'Lo que el Espíritu hace hoy',
+    idea: 'El mayor milagro del Espíritu es un pecador que vuelve a nacer. Él convence, da vida nueva, vive en cada creyente, lo sella y lo hace parecerse a Cristo.',
+    pasaje: 'Juan 16:8',
+    pregunta: '¿Qué hace el Espíritu Santo hoy en la vida de un creyente?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-apostoles',
+    grupo: 'espiritu',
+    nombre: '¿Hay apóstoles hoy?',
+    idea: 'Los doce y Pablo vieron a Cristo resucitado y fueron enviados por él en persona. Sobre ellos se puso el fundamento de la iglesia, y un fundamento se pone una vez.',
+    pasaje: 'Efesios 2:20',
+    pregunta: '¿Existen apóstoles hoy como los del Nuevo Testamento?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-profecia',
+    grupo: 'espiritu',
+    nombre: 'Examinar la profecía',
+    idea: 'Una «palabra de Dios» se pesa con la Biblia: si lleva a otro evangelio o no se cumple, Dios no la dio. La Escritura basta para creer y vivir.',
+    pasaje: 'Deuteronomio 18:22',
+    pregunta: '¿Cómo saber si una profecía viene de Dios?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-lenguas',
+    grupo: 'espiritu',
+    nombre: 'El don de lenguas',
+    idea: 'En Pentecostés cada uno oyó el evangelio en su propio idioma. Pablo pidió orden, interpretación y edificar a los demás. Los evangélicos difieren sobre si el don sigue.',
+    pasaje: 'Hechos 2:8',
+    pregunta: '¿Qué era el don de lenguas y sigue hoy?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-sanidad',
+    grupo: 'espiritu',
+    nombre: '¿Dios sana hoy?',
+    idea: 'Sí: la Biblia manda orar por los enfermos y Dios responde como él quiere. Las sanidades de Jesús eran completas, al instante y sin cobrar a nadie.',
+    pasaje: 'Santiago 5:14-15',
+    pregunta: '¿Dios sigue sanando hoy y qué pasa si no me sana?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-caer',
+    grupo: 'espiritu',
+    nombre: '«Caer en el Espíritu»',
+    idea: 'En la Biblia, quien cae ante Dios lo hace con temor y sin que nadie lo empuje. El fruto del Espíritu incluye dominio propio, y él no produce desorden.',
+    pasaje: '1 Corintios 14:33',
+    pregunta: '¿Qué dice la Biblia sobre caer en el Espíritu?',
+    clasicos: [],
+    libros: ['macarthur-fuego'],
+  },
+  {
+    id: 'apo-lleno',
+    grupo: 'espiritu',
+    nombre: 'Ser lleno del Espíritu',
+    idea: 'No es una experiencia de una vez, sino vivir cada día bajo su control. Lo que Efesios dice del Espíritu, Colosenses lo dice de la Palabra que vive en nosotros.',
+    pasaje: 'Efesios 5:18',
+    pregunta: '¿Qué significa ser lleno del Espíritu Santo?',
+    clasicos: [],
+    libros: ['macarthur-fuego', 'grudem-sistematica'],
+  },
+  {
+    id: 'apo-prosperidad',
+    grupo: 'espiritu',
+    nombre: 'El evangelio de la prosperidad',
+    idea: 'Prometer salud y dinero a cambio de una ofrenda es otro evangelio. Jesús llamó a negarse a sí mismo, y el contentamiento vale más que la ganancia.',
+    pasaje: '1 Timoteo 6:6',
+    pregunta: '¿Qué dice la Biblia del evangelio de la prosperidad?',
+    clasicos: ['machen'],
+    libros: ['macarthur-fuego'],
+  },
+];
+
+/**
+ * Probar los espíritus: cinco preguntas para examinar una enseñanza, un video o una «palabra», sacadas de 1 Juan 4 como
+ * las leyó Jonathan Edwards (también las usa «Fuego extraño»; aquí van con palabras propias).
+ */
+export const PRUEBAS: { pregunta: string; detalle: string; pasaje: string }[] = [
+  {
+    pregunta: '¿Pone a Jesús en el centro?',
+    detalle: 'El Espíritu no se exalta a sí mismo ni a un predicador: da gloria al Cristo de la Biblia, Dios hecho hombre.',
+    pasaje: '1 Juan 4:2',
+  },
+  {
+    pregunta: '¿Me aleja del pecado?',
+    detalle: 'Lo que viene de Dios produce santidad y desapego del mundo, no ganas de tener más ni de ser visto.',
+    pasaje: '1 Juan 4:5',
+  },
+  {
+    pregunta: '¿Me lleva a la Biblia?',
+    detalle: 'El Espíritu que inspiró la Escritura no dice nada que la contradiga ni la pone en segundo lugar.',
+    pasaje: '1 Juan 4:6',
+  },
+  {
+    pregunta: '¿Afirma la verdad?',
+    detalle: 'La doctrina sana no se acomoda a lo que se siente. La experiencia se mide con la Palabra, no al revés.',
+    pasaje: 'Hechos 17:11',
+  },
+  {
+    pregunta: '¿Produce amor?',
+    detalle: 'Amor a Dios con el corazón y la mente, y servicio a los demás. Los dones son para edificar a otros.',
+    pasaje: '1 Juan 4:7',
   },
 ];
 
@@ -406,6 +521,21 @@ export const LIBROS: Libro[] = [
     autor: 'Francis A. Schaeffer',
     detalle: 'Cómo el pensamiento moderno perdió la verdad y por qué la Biblia la devuelve.',
     buscar: 'Huyendo de la razón Francis Schaeffer',
+  },
+  // Los dones: una lectura de cada lado, para que quien lea vea las dos (decisión de Mike, 2026-12-01).
+  {
+    id: 'macarthur-fuego',
+    titulo: 'Fuego extraño',
+    autor: 'John MacArthur',
+    detalle: 'Cómo probar lo que se presenta como obra del Espíritu; sostiene que los dones milagrosos cesaron.',
+    buscar: 'Fuego extraño John MacArthur',
+  },
+  {
+    id: 'grudem-sistematica',
+    titulo: 'Teología sistemática',
+    autor: 'Wayne Grudem',
+    detalle: 'Una teología evangélica completa; en los dones sostiene que siguen, con orden y examinados por la Biblia.',
+    buscar: 'Teología sistemática Wayne Grudem',
   },
 ];
 

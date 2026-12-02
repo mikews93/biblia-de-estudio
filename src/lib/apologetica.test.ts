@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOOKS } from '../../tests/fixtures/books';
-import { ARGUMENTOS, CLASICOS, GRUPOS, LIBROS, libroHref, librosParaIa } from './apologetica';
+import { ARGUMENTOS, CLASICOS, GRUPOS, LIBROS, PRUEBAS, libroHref, librosParaIa } from './apologetica';
 import { parseCita } from './cita';
 import { PREPARADAS } from './preguntasPreparadas';
 
@@ -13,6 +13,14 @@ describe('apologética', () => {
       expect(c && !c.problem && c.verse, a.pasaje).toBeTruthy();
       for (const id of a.clasicos) expect(CLASICOS.some((x) => x.id === id), id).toBe(true);
       for (const id of a.libros) expect(LIBROS.some((x) => x.id === id), id).toBe(true);
+    }
+  });
+
+  it('las cinco pruebas de 1 Juan 4 tienen pasajes válidos', () => {
+    expect(PRUEBAS).toHaveLength(5);
+    for (const p of PRUEBAS) {
+      const c = parseCita(p.pasaje, BOOKS, ['rv1909']);
+      expect(c && !c.problem && c.verse, p.pasaje).toBeTruthy();
     }
   });
 
