@@ -100,6 +100,10 @@ export type Peticion = {
   yoAnime: boolean;
   /** Abierta hace más de 30 días: ya no la ve el grupo (solo yo, para renovarla). */
   vencida: boolean;
+  /** Lo que contó quien pidió al cerrarla con «Dios respondió». */
+  testimonio?: string | null;
+  /** Mía, abierta hace una semana y sin confirmar: «¿Sigue vigente?». */
+  revisar?: boolean;
 };
 export type Animo = { autor: string; texto: string; creado: string };
 

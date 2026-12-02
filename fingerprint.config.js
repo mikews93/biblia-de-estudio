@@ -5,6 +5,8 @@
  * y ninguna actualización encontraría su app.
  * PackageJsonScriptsAll: los «scripts» de package.json solo sirven para compilar la web y los datos (no hay
  * postinstall ni scripts nativos); en el Lote 32 cambiar build:vercel obligó a reinstalar el APK sin necesidad.
+ * GitIgnore: .gitignore solo lista carpetas de datos y de compilación (la app usa CNG, no hay android/ ni ios/); en el
+ * Lote 283 añadir la línea public/sermones/ cambió la huella y obligó a reinstalar el APK sin nada nativo nuevo.
  * @type {import('expo/fingerprint').Config}
  */
 module.exports = {
@@ -16,5 +18,6 @@ module.exports = {
     'Easignore',
     'AutolinkingConfigPaths',
     'ExpoConfigExtraSection',
+    'GitIgnore',
   ],
 };

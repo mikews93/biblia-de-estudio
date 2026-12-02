@@ -43,10 +43,16 @@ let failNext = false;
 let mudaUltima = false;
 /** La voz sola falla (como si ElevenLabs rechazara el pedido). */
 let ttsFalla = false;
+/** Créditos que le quedan a la cuenta de ElevenLabs este mes. */
+let creditosQuedan = 100_000;
 const eleven = createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
+    if (req.url === '/v1/user/subscription') {
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ character_count: 500_000 - creditosQuedan, character_limit: 500_000 }));
+      return;
+    }
     // Falla el diálogo (la intervención final, grabada aparte con la voz sola, tiene sus propios caminos).
     if (failNext && !req.url?.startsWith('/v1/text-to-speech/')) {
       failNext = false;
@@ -100,6 +106,8 @@ beforeAll(async () => {
   process.env.PODCAST_STORE_DIR = await mkdtemp(path.join(tmpdir(), 'podcast-'));
   process.env.PODCAST_LIMITE_CUENTA = '2';
   process.env.PODCAST_LIMITE_DIA = '1000';
+  process.env.PODCAST_RESERVA_CREDITOS = '15000';
+  process.env.PODCAST_CREDITOS_MS = '0';
   // ElevenLabs simulada habla muy rápido (un segundo por tramo): que la duración esperada no la dé por cortada.
   process.env.PODCAST_CHARS_POR_S = '200';
   await prepareEnv();
@@ -399,7 +407,12 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
     expect((await post({ book: 'jud', chapter: 1 }, llaves[1])).status).toBe(200);
     const res = await post({ book: '2jn', chapter: 1 }, llaves[1]);
     expect(res.status).toBe(429);
-    expect((await res.json()).error).toContain('2 pódcasts al día');
+    const body = await res.json();
+    expect(body.error).toContain('tus 2 pódcasts');
+    // La app lee «limite» para seguir con la voz del teléfono sin enseñarlo como un fallo.
+    expect(body.limite).toBe('cuenta');
+    const cuota = await api.GET(new Request('http://localhost/api/podcast-grabado?cuota=1', { headers: { Authorization: `Bearer ${llaves[1]}` } })).then((r) => r.json());
+    expect(cuota).toMatchObject({ quedan: 0, limite: 2, cuida: false });
     // Quien cuida Zarza (CUIDADORES) no tiene tope: puede volver a grabar lo que haga falta.
     const correo = `cuida.${Date.now()}@prueba.test`;
     const hash = createHash('sha256').update(llaves[1]).digest('hex');
@@ -409,6 +422,26 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
       expect((await post({ book: '2jn', chapter: 1 }, llaves[1])).status).toBe(200);
     } finally {
       delete process.env.CUIDADORES;
+    }
+  });
+
+  it('si a ElevenLabs le quedan pocos créditos este mes, no graba y la app sigue con la voz del teléfono', async () => {
+    await sql`delete from podcast_grabado where libro = 'rut' and capitulo = 4`;
+    await sql`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes)
+      values ('podcast', 'rut', 4, ${SCRIPT}, '[]') on conflict do nothing`;
+    creditosQuedan = 15_100;
+    try {
+      const res = await post({ book: 'rut', chapter: 4 }, llaves[2]);
+      expect(res.status).toBe(429);
+      expect((await res.json()).limite).toBe('creditos');
+      expect(await get('rut', 4)).toEqual({ estado: 'ninguno' });
+      // Con créditos de sobra, sí.
+      creditosQuedan = 100_000;
+      expect((await post({ book: 'rut', chapter: 4 }, llaves[2])).status).toBe(200);
+    } finally {
+      creditosQuedan = 100_000;
+      await sql`delete from podcast_grabado where libro = 'rut' and capitulo = 4`;
+      await sql`delete from herramientas_ia where herramienta = 'podcast' and libro = 'rut' and capitulo = 4`;
     }
   });
 

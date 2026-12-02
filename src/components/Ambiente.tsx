@@ -81,11 +81,12 @@ export function Barras({ color, size = 16 }: { color: string; size?: number }) {
   }, [vals]);
   const w = Math.max(2, Math.round(size / 6));
   return (
-    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: w * 0.8 }}>
+    // Crecen desde el centro (no desde abajo): así quedan alineadas con el texto de al lado, como un ícono más.
+    <View style={{ width: size, height: size, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: w * 0.8 }}>
       {vals.map((v, i) => (
         <Animated.View
           key={i}
-          style={{ width: w, height: size * 0.9, borderRadius: w, backgroundColor: color, transform: [{ scaleY: v }], transformOrigin: 'bottom' }}
+          style={{ width: w, height: size * 0.9, borderRadius: w, backgroundColor: color, transform: [{ scaleY: v }], transformOrigin: 'center' }}
         />
       ))}
     </View>

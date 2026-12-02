@@ -33,8 +33,28 @@ export type Publicacion = {
   mia: boolean;
   meGusta: number;
   yoMeGusta: boolean;
+  /** Cómo reaccioné yo (null si no reaccioné). */
+  miReaccion?: Reaccion | 'megusta' | null;
+  /** Cuántos reaccionaron de cada forma; solo llega en mis publicaciones. */
+  reacciones?: Partial<Record<Reaccion | 'megusta', number>> | null;
   comentarios: number;
 };
+
+/** Reacciones con sentido del deslizar: en vez de un «me gusta» vacío. */
+export type Reaccion = 'amen' | 'ore' | 'mehablo';
+export const REACCIONES: { valor: Reaccion; nombre: string; corto: string; hecho: string }[] = [
+  { valor: 'amen', nombre: 'Amén', corto: 'Amén', hecho: 'Dijiste Amén' },
+  { valor: 'ore', nombre: 'Oré por esto', corto: 'Oré', hecho: 'Oraste por esto' },
+  { valor: 'mehablo', nombre: 'Me habló', corto: 'Me habló', hecho: 'Te habló' },
+];
+
+/** «3 Amén · 1 Oré · 2 Me habló»: lo que ve quien publicó (nadie más ve números). */
+export function resumenReacciones(r: Publicacion['reacciones']) {
+  if (!r) return '';
+  const partes = REACCIONES.filter((x) => r[x.valor]).map((x) => `${r[x.valor]} ${x.corto}`);
+  if (r.megusta) partes.push(`${r.megusta} me gusta`);
+  return partes.join(' · ');
+}
 
 export type Comentario = {
   id: string;
@@ -55,13 +75,16 @@ export type Red = {
   amigos: PersonaBreve[];
   recibidas: PersonaBreve[];
   enviadas: PersonaBreve[];
-  sugerencias: (PersonaBreve & { grupo: string })[];
+  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos. */
+  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' })[];
   /** Las personas que bloqueaste (servidores viejos no la envían). */
   bloqueadas?: PersonaBreve[];
   /** Versículos que te enviaron y aún no abriste. */
   versiculosNuevos?: number;
   /** Quienes se unieron a Zarza con tu enlace de invitación (src/lib/invitar.ts). */
   invitados?: PersonaBreve[];
+  /** Si Zarza ya puede leer la lista de amigos de Facebook (FACEBOOK_AMIGOS, tras la revisión de Meta). */
+  facebookAmigos?: boolean;
 };
 export type Persona = PersonaBreve & {
   bio: string | null;
@@ -84,12 +107,15 @@ export type NuevaPublicacion = {
   datos?: Publicacion['datos'];
 };
 
-export const wall = (filtro: Audiencia, antes?: string) =>
-  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes }).then((r) => r.publicaciones);
+export const wall = (filtro: Audiencia, antes?: string, desde?: string) =>
+  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes, desde }).then((r) => r.publicaciones);
 export const getPost = (id: string) => api<{ publicacion: Publicacion; comentarios: Comentario[] }>('publicacion', { id });
 export const publish = (p: NuevaPublicacion) => api<{ id: string }>('publicar', p);
 export const deletePost = (id: string) => api('borrarPublicacion', { id });
-export const like = (id: string, si: boolean) => api('meGusta', { id, si });
+export const like = (id: string, si: boolean, reaccion?: Reaccion, nota?: string) => api('meGusta', { id, si, reaccion, nota });
+/** Quién reaccionó a una publicación mía, con su línea si la dejó (solo quien publicó lo ve). */
+export type ReaccionRecibida = { id: string; nombre: string; foto: string | null; reaccion: Reaccion | 'megusta'; nota: string | null; creado: string };
+export const reactionsOf = (id: string) => api<{ reacciones: ReaccionRecibida[] }>('reacciones', { id }).then((r) => r.reacciones);
 export const comment = (id: string, texto: string) => api<{ id: string }>('comentar', { id, texto });
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });

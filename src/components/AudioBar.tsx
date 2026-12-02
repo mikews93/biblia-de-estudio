@@ -248,27 +248,38 @@ function Bar() {
         <ActivityIndicator color={colors.accent} style={{ marginVertical: 14 }} />
       ) : (
         <>
-          <Pressable
-            onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-            onPress={(e) => !speech && width && total && seekChapter((e.nativeEvent.locationX / width) * total)}
-            style={styles.trackHit}
-            accessibilityRole="adjustable"
-            accessibilityLabel={
-              speech
-                ? `Intervención ${speech.index + 1} de ${speech.lines.length}`
-                : `Posición ${clock(now)} de ${clock(total)}, faltan ${clock(total - now)}`
-            }
-          >
-            <View style={[styles.track, { backgroundColor: colors.border }]}>
-              <View style={[styles.fill, { backgroundColor: colors.accent, width: `${Math.min(1, progress) * 100}%` }]} />
-            </View>
-          </Pressable>
-          {!speech && total > 0 && (
-            <View style={styles.times} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={[styles.timeSmall, { color: colors.muted }]}>{clock(now)}</Text>
-              <Text style={[styles.timeSmall, { color: colors.muted }]}>−{clock(total - now)}</Text>
-            </View>
-          )}
+          {/* Lo que va y lo que falta a los lados de la barra, en la misma línea: el reproductor ocupa menos alto. */}
+          <View style={styles.trackRow}>
+            {!speech && total > 0 && (
+              <Text style={[styles.timeSmall, { color: colors.muted }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {clock(now)}
+              </Text>
+            )}
+            <Pressable
+              onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+              onPress={(e) => !speech && width && total && seekChapter((e.nativeEvent.locationX / width) * total)}
+              style={styles.trackHit}
+              accessibilityRole="adjustable"
+              accessibilityLabel={
+                speech
+                  ? `Intervención ${speech.index + 1} de ${speech.lines.length}`
+                  : `Posición ${clock(now)} de ${clock(total)}, faltan ${clock(total - now)}`
+              }
+            >
+              <View style={[styles.track, { backgroundColor: colors.border }]}>
+                <View style={[styles.fill, { backgroundColor: colors.accent, width: `${Math.min(1, progress) * 100}%` }]} />
+              </View>
+            </Pressable>
+            {!speech && total > 0 && (
+              <Text
+                style={[styles.timeSmall, styles.timeRight, { color: colors.muted }]}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                −{clock(total - now)}
+              </Text>
+            )}
+          </View>
           <View style={styles.controls}>
             {capitulos ? (
               <>
@@ -330,18 +341,23 @@ function Bar() {
             )}
           </View>
           {file?.note && <Text style={[styles.note, { color: colors.muted }]}>{file.note}</Text>}
-          {/* Preguntar sobre lo que suena: solo en el pódcast de un capítulo (el de una palabra no tiene capítulo). */}
-          {audio.kind === 'podcast' && audio.book && audio.chapter > 0 && podcastLines.length > 0 && (
-            <PodcastPreguntas
-              book={audio.book}
-              chapter={audio.chapter}
-              title={audio.title}
-              lines={podcastLines}
-              index={speech ? speech.index : currentVerse(now)}
-              colors={colors}
-            />
+          {/* Pódcast: una sola fila de botones pequeños. Preguntar (solo el de un capítulo: el de una palabra no tiene
+              capítulo), la música y, si suena con el teléfono, sus voces y cómo va la grabación con voces naturales. */}
+          {audio.kind === 'podcast' && (
+            <View style={[styles.acciones, { borderColor: colors.border }]}>
+              {audio.book && audio.chapter > 0 && podcastLines.length > 0 && (
+                <PodcastPreguntas
+                  book={audio.book}
+                  chapter={audio.chapter}
+                  title={audio.title}
+                  lines={podcastLines}
+                  index={speech ? speech.index : currentVerse(now)}
+                  colors={colors}
+                />
+              )}
+              <PodcastAjustes colors={colors} dispositivo={!!speech} extras={extras} />
+            </View>
           )}
-          {audio.kind === 'podcast' && <PodcastAjustes colors={colors} dispositivo={!!speech} extras={extras} />}
           {audio.kind === 'dramatizado' && file?.variantes && (
             <View style={styles.mezcla}>
               <View
@@ -371,9 +387,12 @@ function Bar() {
               </View>
             </View>
           )}
-          <Text style={[styles.credit, { color: colors.muted }]} numberOfLines={2}>
-            {speech ? 'Voz del dispositivo · guion preparado con IA a partir de las fuentes de la app' : file?.credit}
-          </Text>
+          {/* En el pódcast, el crédito de las voces está en su pantalla: aquí solo ocuparía alto. */}
+          {audio.kind !== 'podcast' && !!file?.credit && (
+            <Text style={[styles.credit, { color: colors.muted }]} numberOfLines={2}>
+              {file.credit}
+            </Text>
+          )}
         </>
       )}
     </View>
@@ -555,14 +574,15 @@ const styles = StyleSheet.create({
   avisoTexto: { fontSize: 12.5, lineHeight: 17 },
   avisoEnlace: { alignSelf: 'flex-start', marginTop: 4 },
   avisoCerrar: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  trackHit: { paddingVertical: 9, marginTop: 4 },
+  trackRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
+  trackHit: { flex: 1, paddingVertical: 9 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   time: { fontSize: 12, width: 44, fontVariant: ['tabular-nums'] },
-  // Lo que va y lo que falta, justo bajo la barra (también con los botones de capítulo, que no dejan sitio al lado).
-  times: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -4, marginBottom: 2 },
-  timeSmall: { fontSize: 11.5, fontVariant: ['tabular-nums'] },
+  timeSmall: { fontSize: 11.5, fontVariant: ['tabular-nums'], minWidth: 34 },
+  timeRight: { textAlign: 'right' },
+  acciones: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
   rate: { minWidth: 40, borderWidth: 1, borderRadius: 10, paddingVertical: 3, alignItems: 'center' },
   rateSpacer: { minWidth: 40 },
   small: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

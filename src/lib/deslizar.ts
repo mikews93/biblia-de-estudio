@@ -1,0 +1,36 @@
+// «Deslizar lo de hoy» (src/app/comunidades/deslizar.tsx): qué publicaciones entran y cuántas hay nuevas.
+// La idea viene de las apps que dejan deslizar versículos como videos, pero sin sus fallas:
+// el feed es corto y se acaba, es de personas que conoces y cada versículo lleva a su capítulo.
+
+import { type ImageLook, lookDeDatos } from './compartir';
+import { FONDOS, LETRAS } from './fondos';
+import type { Publicacion } from './social';
+
+/** Cuántos días hacia atrás mira el deslizar: lo de «hoy» con un poco de margen, nunca el muro entero. */
+export const DIAS_DESLIZAR = 3;
+/** Tope de pantallas por vez, aunque los amigos hayan compartido mucho. */
+export const MAX_DESLIZAR = 30;
+
+/** Lo que se puede deslizar: lo de los demás (no lo mío), con algo que mostrar, del más nuevo al más viejo. */
+export function paraDeslizar(posts: Publicacion[], ahora = Date.now()): Publicacion[] {
+  const limite = ahora - DIAS_DESLIZAR * 86_400_000;
+  return posts
+    .filter((p) => !p.mia && Date.parse(p.actualizado) > limite)
+    .filter((p) => (p.tipo === 'lectura' ? Boolean(p.libro && (p.datos.capitulos?.length || p.capitulo)) : Boolean(p.cita || p.texto)))
+    .sort((a, b) => Date.parse(b.actualizado) - Date.parse(a.actualizado))
+    .slice(0, MAX_DESLIZAR);
+}
+
+/** Los fondos dibujados de «compartir como imagen» (Amanecer, Montes, Mar…), los mismos de las imágenes del muro. */
+const ILUSTRADOS = FONDOS.filter((f) => f.grupo === 'ilustracion');
+
+/**
+ * Cómo se ve cada pantalla: la imagen compartida conserva su propio fondo y letra; lo demás recibe uno de los
+ * fondos dibujados, siempre el mismo para la misma publicación (sale de su id), para que no cambie al volver.
+ */
+export function aspectoDe(p: Publicacion): ImageLook {
+  if (p.tipo === 'imagen' && p.datos.estilo) return lookDeDatos(p.datos);
+  let h = 0;
+  for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { fondo: ILUSTRADOS[h % ILUSTRADOS.length], letra: LETRAS[0] };
+}

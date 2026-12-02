@@ -4,7 +4,8 @@ import { CheckIcon, ChevronRightIcon, ScrollIcon, StarIcon } from '@/components/
 import { PREDICADORES, type SermonInfo, minutos, pasajeDe, tituloDe } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 
-/** Un sermón en una lista: título en español (y el original), predicador, pasaje y minutos de lectura. */
+/** Un sermón en una lista: título en español (y el original), predicador, pasaje y minutos de lectura. Todas las filas
+ * miden lo mismo: el título va en una línea y la fila guarda el alto de la línea del original aunque aún no esté traducido. */
 export default function SermonFila({
   s,
   primero,
@@ -28,7 +29,7 @@ export default function SermonFila({
       style={({ pressed }) => [styles.fila, !primero && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }, pressed && { backgroundColor: colors.accentSoft }]}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.filaTitulo, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
+        <Text style={[styles.filaTitulo, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
           {es || s.titulo}
         </Text>
         {es !== '' && (
@@ -51,7 +52,7 @@ export default function SermonFila({
 
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, minHeight: 92 },
   filaTitulo: { fontSize: 17, lineHeight: 23 },
   filaEn: { fontSize: 13, fontStyle: 'italic' },
   filaMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },

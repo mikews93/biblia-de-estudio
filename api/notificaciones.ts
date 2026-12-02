@@ -21,6 +21,7 @@ import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../
 import { proximoAviso, REVISAR_CADA } from '../src/lib/avisosAgenda';
 import { rachaDue, rachaMessage } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
+import { avisoSemana, esDomingo } from './_semana';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -42,6 +43,8 @@ type Fila = Suscripcion & {
   pospuesto: Date | null;
   silencio_desde: number | null;
   silencio_hasta: number | null;
+  usuario_id: string | null;
+  comunidad: boolean;
 };
 
 class Fail extends Error {
@@ -291,7 +294,7 @@ const actions: Record<string, Action> = {
     const subs = await sql<Fila[]>`
       select endpoint, p256dh, auth, zona, hora, lectura, tarjetas, reto, racha, estado, enviado::text as enviado,
         racha_enviado::text as racha_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
-        silencio_desde, silencio_hasta
+        silencio_desde, silencio_hasta, usuario_id, comunidad
       from suscripciones where lectura or tarjetas or reto or racha or despertar is not null or pospuesto is not null`;
     const now = new Date();
     const keys = await vapid(sql);
@@ -332,6 +335,11 @@ const actions: Record<string, Action> = {
           // Se marca antes de enviar: si algo falla, mejor un aviso de menos que uno repetido.
           await sql`update suscripciones set enviado = ${fecha} where endpoint = ${s.endpoint}`;
           s.enviado = fecha;
+          // El domingo, con el recordatorio, el resumen de la semana en Comunidad (un aviso en vez de muchos sueltos).
+          if (s.usuario_id && s.comunidad && esDomingo(fecha)) {
+            const semana = await avisoSemana(sql, s.usuario_id);
+            if (semana) await sendMany(sql, [s], semana);
+          }
           const aviso = dailyMessage(s.estado ?? {}, s, fecha);
           if (!aviso) return;
           const [r] = await sendMany(sql, [s], aviso);

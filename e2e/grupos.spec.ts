@@ -170,7 +170,10 @@ test('peticiones de oración: compartir, «estoy orando» y marcarla respondida'
   await pestaña(pa, 'Oración').click();
   await expect(pa.getByText('1 persona ora por esto')).toBeVisible();
   await pa.getByText('Dios respondió').click();
+  await pa.getByLabel('Tu testimonio').fill('La operación salió muy bien');
+  await pa.getByRole('button', { name: 'Contar que Dios respondió' }).click();
   await expect(pa.getByText('Oraciones respondidas')).toBeVisible();
+  await expect(pa.getByText('La operación salió muy bien')).toBeVisible();
   await expect(pa.getByText('Reabrir')).toBeVisible();
 
   await pb.reload();
