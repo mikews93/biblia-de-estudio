@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import Welcome from '@/components/comunidad/Welcome';
-import { ChevronRightIcon, InviteIcon } from '@/components/icons';
+import { ChevronRightIcon, InviteIcon, PersonIcon } from '@/components/icons';
 import { Avatar, Button, Card, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
@@ -12,7 +12,7 @@ import { PersonaBreve, Red, answerFriend, askFriend, friendUrl, network, removeF
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-/** Tus amigos: tu código para que te agreguen, solicitudes, sugerencias de tus grupos y la lista. */
+/** Tus amigos: tu código para que te agreguen, solicitudes, sugerencias (Facebook y grupos) y la lista. */
 export default function Amigos() {
   const colors = useColors();
   const { ready, usuario } = useAccount();
@@ -47,6 +47,10 @@ export default function Amigos() {
   }
 
   const url = red ? friendUrl(red.codigo) : '';
+  const deFacebook = red?.sugerencias.filter((p) => p.origen === 'facebook') ?? [];
+  const deGrupos = red?.sugerencias.filter((p) => p.origen !== 'facebook') ?? [];
+  // Facebook está oculto en iPhone hasta tener Sign in with Apple (PR #80).
+  const sinFacebook = !!red?.facebookAmigos && Platform.OS !== 'ios' && !usuario.cuentas?.some((c) => c.proveedor === 'facebook');
   const message = `Agrégame como amigo para leer la Biblia juntos: ${url}`;
   const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && 'share' in navigator);
 
@@ -155,11 +159,36 @@ export default function Amigos() {
             </>
           )}
 
-          {red.sugerencias.length > 0 && (
+          {deFacebook.length > 0 && (
+            <>
+              <SectionTitle>Tus amigos de Facebook en Zarza</SectionTitle>
+              {deFacebook.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), 'Amigos en Facebook'))}
+            </>
+          )}
+
+          {deGrupos.length > 0 && (
             <>
               <SectionTitle>De tus grupos</SectionTitle>
-              {red.sugerencias.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
+              {deGrupos.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
             </>
+          )}
+
+          {sinFacebook && (
+            <Pressable
+              onPress={() => navigate(() => router.push('/cuenta' as never), 'forward')}
+              accessibilityRole="link"
+              testID="conectar-facebook"
+              style={({ pressed }) => [styles.invite, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }, pressed && { opacity: 0.8 }]}
+            >
+              <PersonIcon color={colors.accent} size={20} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.text, fontWeight: '700' }}>Encuentra a tus amigos de Facebook</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
+                  Vincula tu Facebook en Tu cuenta y te mostramos quiénes ya usan Zarza. Solo vemos a quienes también lo vincularon.
+                </Text>
+              </View>
+              <ChevronRightIcon color={colors.muted} size={18} />
+            </Pressable>
           )}
 
           <SectionTitle>Tus amigos ({red.amigos.length})</SectionTitle>

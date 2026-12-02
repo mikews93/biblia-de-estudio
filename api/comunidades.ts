@@ -298,7 +298,14 @@ create table if not exists charlas (
   creado timestamptz not null default now()
 );
 create index if not exists charlas_capitulo on charlas (libro, capitulo, creado desc);
-create index if not exists lecturas_dia on lecturas (dia, libro, capitulo);`;
+create index if not exists lecturas_dia on lecturas (dia, libro, capitulo);
+-- Los amigos de Facebook de cada quien que también usan Zarza (ids de la app), para sugerirlos (api/_entrar.ts).
+create table if not exists amigos_externos (
+  usuario_id uuid not null references usuarios on delete cascade,
+  proveedor text not null,
+  cuenta_id text not null,
+  primary key (usuario_id, proveedor, cuenta_id)
+);`;
 
 const QUESTIONS_SYSTEM = `Preparas preguntas para la reunión de un grupo pequeño cristiano (una célula, una familia o un grupo de la iglesia) que lee la Biblia en una app gratuita en español.
 
@@ -1521,6 +1528,17 @@ const actions: Record<string, Handler> = {
       where mine.usuario_id = ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
         and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
       order by u.id limit 30`;
+    // Amigos de Facebook que ya usan Zarza: en mi lista o yo en la suya (Facebook solo da los que dieron el permiso).
+    const deFacebook = await sql`
+      select distinct u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, 'Amigo en Facebook' as grupo, 'facebook' as origen
+      from usuarios u join cuentas_externas c on c.usuario_id = u.id and c.proveedor = 'facebook'
+      where u.id <> ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
+        and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
+        and (
+          exists (select 1 from amigos_externos x where x.usuario_id = ${user.id} and x.proveedor = 'facebook' and x.cuenta_id = c.cuenta_id)
+          or exists (select 1 from amigos_externos x join cuentas_externas mine on mine.usuario_id = ${user.id} and mine.proveedor = 'facebook'
+            where x.usuario_id = u.id and x.proveedor = 'facebook' and x.cuenta_id = mine.cuenta_id))
+      limit 50`;
     const bloqueadas = await sql`
       select u.id, u.nombre, u.foto from bloqueos b join usuarios u on u.id = b.a where b.de = ${user.id} order by u.nombre`;
     const pick = (estado: string) =>
@@ -1534,12 +1552,15 @@ const actions: Record<string, Handler> = {
       codigo,
       invitados,
       versiculosNuevos: nuevos,
+      // Sin el permiso user_friends aprobado por Meta no llega ninguna lista: no tiene sentido invitar a vincular Facebook.
+      facebookAmigos: process.env.FACEBOOK_AMIGOS === '1',
       bloqueadas,
       compartirLecturas: compartir,
       amigos: pick('amigos'),
       recibidas: pick('recibida'),
       enviadas: pick('enviada'),
-      sugerencias,
+      // Primero los de Facebook (gente que ya conoces), después los de tus grupos.
+      sugerencias: [...deFacebook, ...sugerencias.filter((g) => !deFacebook.some((f) => f.id === g.id)).map((g) => ({ ...g, origen: 'grupo' }))],
     };
   },
 
@@ -2043,6 +2064,17 @@ function textoVuelta(proveedor: Proveedor, resultado: string): [boolean, string,
 }
 
 /** La cuenta de Zarza para quien vuelve del proveedor: la conecta, entra en la suya o la crea. Devuelve el resultado. */
+/** Guarda la lista de amigos de Facebook que también usan Zarza (se reemplaza en cada entrada). */
+async function guardarAmigosExternos(sql: Sql, userId: string, proveedor: Proveedor, ids: string[]) {
+  const unicos = [...new Set(ids)].slice(0, 2000);
+  await sql.begin(async (tx) => {
+    await tx`delete from amigos_externos where usuario_id = ${userId} and proveedor = ${proveedor}`;
+    if (unicos.length) {
+      await tx`insert into amigos_externos ${tx(unicos.map((cuenta_id) => ({ usuario_id: userId, proveedor, cuenta_id })))} on conflict do nothing`;
+    }
+  });
+}
+
 async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
   const copyPhoto = async (userId: string) => {
     const pic = ext.foto ? await downloadPhoto(ext.foto) : null;
@@ -2163,6 +2195,7 @@ export async function authRoute(request: Request) {
     let done: { resultado: string; usuario: string | null };
     try {
       done = await vincular(sql, trip, ext);
+      if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
     } catch (err) {
       console.error('entrar', err);
       done = { resultado: 'error', usuario: trip.usuario_id };

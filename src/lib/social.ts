@@ -75,13 +75,16 @@ export type Red = {
   amigos: PersonaBreve[];
   recibidas: PersonaBreve[];
   enviadas: PersonaBreve[];
-  sugerencias: (PersonaBreve & { grupo: string })[];
+  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos. */
+  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' })[];
   /** Las personas que bloqueaste (servidores viejos no la envían). */
   bloqueadas?: PersonaBreve[];
   /** Versículos que te enviaron y aún no abriste. */
   versiculosNuevos?: number;
   /** Quienes se unieron a Zarza con tu enlace de invitación (src/lib/invitar.ts). */
   invitados?: PersonaBreve[];
+  /** Si Zarza ya puede leer la lista de amigos de Facebook (FACEBOOK_AMIGOS, tras la revisión de Meta). */
+  facebookAmigos?: boolean;
 };
 export type Persona = PersonaBreve & {
   bio: string | null;

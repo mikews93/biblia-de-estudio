@@ -1,6 +1,7 @@
 // /api/comunidades contra un Postgres de verdad (DATABASE_URL). Ver tests/api/helpers.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import postgres from 'postgres';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { planById } from '../../src/lib/planesCatalogo';
@@ -670,5 +671,32 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       await call('preguntas', { grupo: g.id, libro: 'jhn', capitulo: 3, nuevas: true }, ana.llave);
       expect(aiRequests.length).toBe(before + 2);
     });
+  });
+});
+
+describe.skipIf(!DB_URL)('/api/comunidades: amigos de Facebook que ya usan Zarza', () => {
+  it('sugiere a los amigos de Facebook en los dos sentidos, y deja de hacerlo al ser amigos', async () => {
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
+    try {
+      const [a, b, c] = [await persona('Ana Face'), await persona('Beto Face'), await persona('Ciro Face')];
+      const fb = (p: { id: string }) => `fb-${p.id.slice(0, 8)}`;
+      for (const p of [a, b, c]) {
+        await sql`insert into cuentas_externas (proveedor, cuenta_id, usuario_id, nombre) values ('facebook', ${fb(p)}, ${p.id}, null)`;
+      }
+      // Solo Ana trajo su lista de Facebook (Beto la vinculó antes de pedir user_friends): basta con uno.
+      await sql`insert into amigos_externos (usuario_id, proveedor, cuenta_id) values (${a.id}, 'facebook', ${fb(b)})`;
+
+      type Sug = { id: string; origen?: string; grupo: string };
+      const sugerencias = async (p: { llave: string }) => (await call<{ sugerencias: Sug[] }>('amigos', {}, p.llave)).json.sugerencias;
+
+      expect((await sugerencias(a)).filter((s) => s.origen === 'facebook').map((s) => s.id)).toEqual([b.id]);
+      expect((await sugerencias(b)).find((s) => s.id === a.id)?.origen).toBe('facebook');
+      expect((await sugerencias(c)).some((s) => s.origen === 'facebook')).toBe(false);
+
+      await amigos(a, b);
+      expect((await sugerencias(a)).some((s) => s.id === b.id)).toBe(false);
+    } finally {
+      await sql.end();
+    }
   });
 });
