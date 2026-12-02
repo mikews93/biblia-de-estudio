@@ -141,6 +141,7 @@ function AppStack() {
           <Stack.Screen name="comunidades/index" options={{ title: 'Comunidad' }} />
           <Stack.Screen name="comunidades/amigos" options={{ title: 'Amigos' }} />
           <Stack.Screen name="comunidades/publicar" options={{ title: 'Publicar' }} />
+          <Stack.Screen name="comunidades/deslizar" options={{ headerShown: false, title: 'Deslizar lo de hoy' }} />
           <Stack.Screen name="comunidades/publicacion/[id]" options={{ title: '' }} />
           <Stack.Screen name="comunidades/persona/[id]" options={{ title: '' }} />
           <Stack.Screen name="amigo/[codigo]" options={{ title: 'Amistad' }} />

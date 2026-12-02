@@ -59,6 +59,9 @@ const POSTS_PER_HOUR = 20;
 const COMMENTS_PER_HOUR = 60;
 const PAGE = 30;
 // Con tantos reportes una publicación deja de verse para los demás (quien la reporta deja de verla al instante).
+/** Reacciones con sentido del deslizar de Comunidad (además del «me gusta» de siempre, que es null). */
+const REACCIONES = ['amen', 'ore', 'mehablo'] as const;
+type Reaccion = (typeof REACCIONES)[number];
 const REPORTS_TO_HIDE = 3;
 const POST_TYPES = ['resaltado', 'imagen', 'pregunta', 'reflexion'];
 const HIGHLIGHTS = ['amarillo', 'verde', 'azul', 'rosa'];
@@ -239,6 +242,8 @@ create table if not exists me_gusta (
   creado timestamptz not null default now(),
   primary key (publicacion_id, usuario_id)
 );
+-- Reacción con sentido («Amén», «Oré por esto», «Me habló»); null es el «me gusta» de siempre.
+alter table me_gusta add column if not exists reaccion text;
 create table if not exists comentarios (
   id uuid primary key default gen_random_uuid(),
   publicacion_id uuid not null references publicaciones on delete cascade,
@@ -711,6 +716,12 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
       p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", p.usuario_id = ${me} as mia,
       (select count(*)::int from me_gusta g where g.publicacion_id = p.id) as "meGusta",
       exists (select 1 from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "yoMeGusta",
+      (select coalesce(g.reaccion, 'megusta') from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "miReaccion",
+      -- Cuántos reaccionaron de cada forma: solo lo ve quien publicó, nunca como contador público.
+      case when p.usuario_id = ${me} then (
+        select json_object_agg(r, n) from (
+          select coalesce(g.reaccion, 'megusta') as r, count(*)::int as n from me_gusta g where g.publicacion_id = p.id group by 1) x
+      ) end as reacciones,
       (select count(*)::int from comentarios c where c.publicacion_id = p.id) as comentarios
     from publicaciones p join usuarios u on u.id = p.usuario_id
     where ${visible(sql, me)} and ${where}
@@ -1329,7 +1340,10 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const where: Fragment = body.filtro === 'todos' ? sql`true` : sql`(p.usuario_id = ${user.id} or p.usuario_id in (${friendIds(sql, user.id)}))`;
     const before = typeof body.antes === 'string' && !isNaN(Date.parse(body.antes)) ? body.antes : null;
-    return { publicaciones: await posts(sql, user.id, before ? sql`${where} and p.actualizado < ${before}` : where) };
+    // «Desde»: el deslizar de hoy pide solo lo reciente, para que tenga un final.
+    const since = typeof body.desde === 'string' && !isNaN(Date.parse(body.desde)) ? body.desde : null;
+    const cut = since ? sql`${where} and p.actualizado > ${since}` : where;
+    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut) };
   },
 
   async publicacion({ sql, body, request }) {
@@ -1387,9 +1401,13 @@ const actions: Record<string, Handler> = {
     if (body.si === false) {
       await sql`delete from me_gusta where publicacion_id = ${post.id} and usuario_id = ${user.id}`;
     } else {
-      const added = await sql`
-        insert into me_gusta (publicacion_id, usuario_id) values (${post.id}, ${user.id}) on conflict do nothing returning 1`;
-      if (added.length && !post.mia) await avisarMeGusta(sql, post, user);
+      const reaccion = REACCIONES.includes(body.reaccion as Reaccion) ? (body.reaccion as Reaccion) : null;
+      // Cambiar de reacción no vuelve a avisar: solo la primera vez que alguien reacciona.
+      const [row] = await sql<{ nuevo: boolean }[]>`
+        insert into me_gusta (publicacion_id, usuario_id, reaccion) values (${post.id}, ${user.id}, ${reaccion})
+        on conflict (publicacion_id, usuario_id) do update set reaccion = excluded.reaccion
+        returning (xmax = 0) as nuevo`;
+      if (row?.nuevo && !post.mia) await avisarMeGusta(sql, post, user, reaccion);
     }
     return {};
   },
@@ -1683,14 +1701,22 @@ Object.assign(actions, circuloActions({ auth, fail: (message, status) => new Fai
 
 // --- Avisos push de la comunidad (api/_push.ts). Solo llegan a quien los activó en la pantalla de notificaciones. ---
 
-async function avisarMeGusta(sql: Sql, post: PostRow, user: User) {
+async function avisarMeGusta(sql: Sql, post: PostRow, user: User, reaccion: Reaccion | null = null) {
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from me_gusta where publicacion_id = ${post.id}`;
   const otros = n - 1;
-  const quien = otros > 0 ? `A ${user.nombre} y ${otros === 1 ? 'otra persona' : `${otros} personas más`} les gusta` : `A ${user.nombre} le gusta`;
+  const mas = otros > 0 ? ` (y ${otros === 1 ? 'otra persona' : `${otros} personas más`})` : '';
   const que = post.tipo === 'pregunta' ? 'tu pregunta' : post.tipo === 'lectura' ? 'tu lectura' : 'tu publicación';
   const cita = post.libroNombre && post.capitulo ? ` de ${post.libroNombre} ${post.capitulo}${post.versiculo ? `:${post.versiculo}` : ''}` : '';
+  const title =
+    reaccion === 'amen'
+      ? `${user.nombre}${mas} dijo «Amén» a ${que}${cita}`
+      : reaccion === 'ore'
+        ? `${user.nombre}${mas} oró por ${que}${cita}`
+        : reaccion === 'mehablo'
+          ? `A ${user.nombre}${mas} le habló ${que}${cita}`
+          : `${otros > 0 ? `A ${user.nombre} y ${otros === 1 ? 'otra persona' : `${otros} personas más`} les gusta` : `A ${user.nombre} le gusta`} ${que}${cita}`;
   await notifyUser(sql, post.autorId as string, {
-    title: `${quien} ${que}${cita}`,
+    title,
     body: typeof post.texto === 'string' && post.texto ? post.texto.slice(0, 120) : typeof post.cita === 'string' ? `«${post.cita.slice(0, 118)}»` : 'Ábrela en la comunidad.',
     url: `/comunidades/publicacion/${post.id}`,
     // Un solo aviso por publicación: cada nuevo «me gusta» reemplaza al anterior.

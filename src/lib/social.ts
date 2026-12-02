@@ -33,8 +33,20 @@ export type Publicacion = {
   mia: boolean;
   meGusta: number;
   yoMeGusta: boolean;
+  /** Cómo reaccioné yo (null si no reaccioné). */
+  miReaccion?: Reaccion | 'megusta' | null;
+  /** Cuántos reaccionaron de cada forma; solo llega en mis publicaciones. */
+  reacciones?: Partial<Record<Reaccion | 'megusta', number>> | null;
   comentarios: number;
 };
+
+/** Reacciones con sentido del deslizar: en vez de un «me gusta» vacío. */
+export type Reaccion = 'amen' | 'ore' | 'mehablo';
+export const REACCIONES: { valor: Reaccion; nombre: string; corto: string; hecho: string }[] = [
+  { valor: 'amen', nombre: 'Amén', corto: 'Amén', hecho: 'Dijiste Amén' },
+  { valor: 'ore', nombre: 'Oré por esto', corto: 'Oré', hecho: 'Oraste por esto' },
+  { valor: 'mehablo', nombre: 'Me habló', corto: 'Me habló', hecho: 'Te habló' },
+];
 
 export type Comentario = {
   id: string;
@@ -84,12 +96,12 @@ export type NuevaPublicacion = {
   datos?: Publicacion['datos'];
 };
 
-export const wall = (filtro: Audiencia, antes?: string) =>
-  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes }).then((r) => r.publicaciones);
+export const wall = (filtro: Audiencia, antes?: string, desde?: string) =>
+  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes, desde }).then((r) => r.publicaciones);
 export const getPost = (id: string) => api<{ publicacion: Publicacion; comentarios: Comentario[] }>('publicacion', { id });
 export const publish = (p: NuevaPublicacion) => api<{ id: string }>('publicar', p);
 export const deletePost = (id: string) => api('borrarPublicacion', { id });
-export const like = (id: string, si: boolean) => api('meGusta', { id, si });
+export const like = (id: string, si: boolean, reaccion?: Reaccion) => api('meGusta', { id, si, reaccion });
 export const comment = (id: string, texto: string) => api<{ id: string }>('comentar', { id, texto });
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });

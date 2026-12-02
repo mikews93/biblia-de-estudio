@@ -1,5 +1,5 @@
 import { Stack, router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Post from '@/components/comunidad/Post';
@@ -9,6 +9,7 @@ import { NeedsConnection } from '@/components/SinConexion';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
 import { ChevronRightIcon, HeartIcon, InviteIcon } from '@/components/icons';
+import { paraDeslizar } from '@/lib/deslizar';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
@@ -74,6 +75,8 @@ export default function Comunidad() {
   };
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
+  // Cuántas cosas nuevas hay para deslizar (de lo ya cargado: no pide nada más al servidor).
+  const nuevas = useMemo(() => (posts ? paraDeslizar(posts).length : 0), [posts]);
 
   return (
     <ScrollView
@@ -115,6 +118,39 @@ export default function Comunidad() {
                 {jovenes ? 'Pregúntales algo a tus amigos…' : 'Pregúntale algo a la comunidad…'}
               </Text>
             </Card>
+          </Pressable>
+
+          <Pressable
+            onPress={() => go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`)}
+            accessibilityRole="link"
+            testID="entrada-deslizar"
+            accessibilityLabel={nuevas ? `Deslizar lo de hoy, ${nuevas} nuevas` : 'Deslizar lo de hoy'}
+            style={({ pressed }) => [styles.deslizar, { backgroundColor: colors.warmSoft, borderColor: colors.warm }, pressed && { opacity: 0.8 }]}
+          >
+            <View style={styles.pila}>
+              {[2, 1, 0].map((n) => (
+                <View
+                  key={n}
+                  style={[
+                    styles.hoja,
+                    { backgroundColor: colors.surface, borderColor: colors.warm, opacity: 1 - n * 0.28, transform: [{ translateY: -n * 5 }, { scale: 1 - n * 0.08 }] },
+                  ]}
+                >
+                  {n === 0 && [16, 12, 14].map((w, i) => <View key={i} style={{ width: w, height: 2, borderRadius: 1, backgroundColor: colors.warm, opacity: 0.55, marginTop: i ? 4 : 0 }} />)}
+                </View>
+              ))}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Deslizar lo de hoy</Text>
+              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
+                {posts === null
+                  ? 'Lo que leen y comparten tus amigos, uno a uno'
+                  : nuevas
+                    ? `${nuevas === 1 ? '1 cosa nueva' : `${nuevas} cosas nuevas`} · termina cuando estés al día`
+                    : 'Estás al día: nada nuevo por ahora'}
+              </Text>
+            </View>
+            <ChevronRightIcon color={colors.warm} size={20} />
           </Pressable>
 
           <EntradaEventos style={{ marginTop: 10 }} />
@@ -223,6 +259,9 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 14 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   entry: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 12, marginTop: 10 },
+  deslizar: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 14, marginTop: 12 },
+  pila: { width: 34, height: 44, alignItems: 'center', justifyContent: 'flex-end' },
+  hoja: { position: 'absolute', bottom: 0, width: 30, height: 38, borderRadius: 7, borderWidth: 1.5, alignItems: 'flex-start', justifyContent: 'center', paddingLeft: 5 },
   entryIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   badge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });
