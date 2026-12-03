@@ -45,7 +45,7 @@ test('al preparar el pódcast se graba solo con voces naturales, y se puede escu
   await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible();
 
   // Sin tocar nada, ya se está grabando
-  await expect(v(page.getByText('Grabando con voces naturales'))).toBeVisible();
+  await expect(v(page.getByText('Grabando sus voces naturales'))).toBeVisible();
   expect(pedidos).toHaveLength(1);
   await captura(page, '1-grabando');
 
@@ -56,6 +56,22 @@ test('al preparar el pódcast se graba solo con voces naturales, y se puede escu
   await expect(v(page.getByRole('button', { name: /^Pausar y preguntar/ }))).toBeVisible();
   await captura(page, '2-telefono-mientras-graba');
   expect(pedidos).toHaveLength(1);
+});
+
+test('al terminar de grabar empieza a sonar solo, sin otro toque', async ({ page, request }) => {
+  const cap = capitulo(10);
+  const listo = { estado: 'listo', url: '/audio/podcast/jhn-3.mp3', duracion: 312, credito: 'Voces de ElevenLabs (Cristina Campos y Mauricio).' };
+  let terminar = () => {};
+  const pedidos = await simular(page, { post: (route) => new Promise<void>((r) => (terminar = () => r(route.fulfill({ json: listo })))) });
+  await conSesion(page, await cuentaNueva(request, 'Oyente'));
+  await page.goto(`/podcast/marcos/${cap}`);
+  // Guion y voces son un solo progreso: no asoma un «Escuchar» suelto entre los dos
+  await expect(v(page.getByText('Grabando sus voces naturales'))).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escuchar', exact: true })).toHaveCount(0);
+  await expect.poll(() => pedidos.length).toBe(1);
+  terminar();
+  await expect(v(page.getByText('Listo: ya empieza a sonar'))).toBeVisible();
+  await expect(v(page.getByText(/^Pódcast · habla/))).toBeVisible();
 });
 
 test('si hoy ya no quedan pódcasts con voces naturales, suena con el teléfono y dice por qué', async ({ page, request }) => {
