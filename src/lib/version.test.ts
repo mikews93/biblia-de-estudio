@@ -16,7 +16,8 @@ describe('versión de la app', () => {
 
   it('muestra la versión con el commit corto, y la compilación de la tienda si la hay', () => {
     expect(etiqueta(web)).toBe('1.0.0 · a1b2c3d');
-    expect(etiqueta({ ...web, build: '3', plataforma: 'android' })).toBe('1.0.0 (3) · a1b2c3d');
+    expect(etiqueta({ ...web, build: '3', plataforma: 'android' })).toBe('1.0.3 · a1b2c3d');
+    expect(etiqueta({ ...web, version: '1.2.0', build: '14', plataforma: 'android' })).toBe('1.2.14 · a1b2c3d');
     expect(etiqueta({ ...web, commit: '' })).toBe('1.0.0');
   });
 

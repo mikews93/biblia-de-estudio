@@ -19,4 +19,8 @@ describe('música de fondo del pódcast', () => {
     expect(decidir({ ...puesta, nuestra: false, quietoMs: PAUSA_MS })).toBeNull();
     expect(decidir({ ...puesta, sonando: true, encendida: false })).toBe('quitar');
   });
+
+  it('pausada desde la notificación en segundo plano, se apaga sin esperar', () => {
+    expect(decidir({ ...base, nuestra: true, ambiente: 'piano', quietoMs: Infinity })).toBe('quitar');
+  });
 });

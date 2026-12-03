@@ -310,7 +310,30 @@ function avisar(listeners: Set<(e: Escucha) => void>, e: Escucha) {
   });
 }
 
+// ---------------------------------------------------------------- cuando suena o se para el archivo
+// La música de fondo del pódcast (musicaPodcast.ts) se entera por aquí cuando se pausa o se reanuda desde la
+// notificación: con la app en segundo plano Android detiene los setInterval de JS, pero estos avisos siguen llegando.
+
+const alCambiarSonandoListeners = new Set<(sonando: boolean) => void>();
+let sonandoAntes = false;
+
+/** Cuando el archivo empieza a sonar o se para (pausa, final o la llamada), venga de la app o de la notificación. */
+export function alCambiarSonando(fn: (sonando: boolean) => void) {
+  alCambiarSonandoListeners.add(fn);
+  return () => alCambiarSonandoListeners.delete(fn);
+}
+
 function onStatus(status: AudioStatus) {
+  if (status.playing !== sonandoAntes) {
+    sonandoAntes = status.playing;
+    alCambiarSonandoListeners.forEach((fn) => {
+      try {
+        fn(status.playing);
+      } catch {
+        // un aviso que falla no para el audio
+      }
+    });
+  }
   if (!state.audio) return;
   const ultima = state.track + 1 >= state.audio.tracks.length;
   if (ultima && !terminoAvisado && status.duration > 0 && status.currentTime >= status.duration * CASI_TODO) avisarTermino();
