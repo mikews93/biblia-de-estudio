@@ -6,9 +6,10 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 
-import { PISTAS, playAmbiente, stopAmbiente, useAmbiente } from './ambiente';
-import { mainPlaying, podcastAbierto } from './audio';
+import { PISTAS, ambienteSonando, playAmbiente, stopAmbiente, useAmbiente } from './ambiente';
+import { alCambiarSonando, mainPlaying, podcastAbierto } from './audio';
 
 const KEY = 'musica-podcast';
 /** La pista que suena si nadie eligió otra: piano tranquilo, que no compite con las voces. */
@@ -80,11 +81,39 @@ function tick() {
   }
 }
 
+/**
+ * Pausar o reanudar desde la notificación con la app en segundo plano: ahí Android detiene los setInterval, así que
+ * tick() no corre y la música seguía sonando sola. El aviso del reproductor sí llega, y se actúa en el momento.
+ * Con la app abierta lo sigue haciendo tick(), que deja pasar los silencios cortos.
+ */
+export function enSegundoPlano(sonando: boolean, activa: boolean): Paso {
+  if (activa || !podcastAbierto()) return null;
+  return decidir({ sonando, encendida: state.encendida, nuestra, ambiente: ambienteSonando(), quietoMs: sonando ? 0 : Infinity });
+}
+
+let escuchando = false;
+function escucharReproductor() {
+  if (escuchando) return;
+  escuchando = true;
+  alCambiarSonando((sonando) => {
+    const paso = enSegundoPlano(sonando, AppState.currentState === 'active');
+    if (sonando) desde = Date.now();
+    if (paso === 'poner') {
+      nuestra = true;
+      playAmbiente(state.pista, { ya: true });
+    } else if (paso === 'quitar') {
+      nuestra = false;
+      stopAmbiente({ ya: true });
+    }
+  });
+}
+
 /** La página del pódcast la enciende: desde ahí sigue al reproductor aunque se cambie de pantalla. */
 export function useMusicaPodcast(): MusicaPodcast & { cambiar: (pista: string) => void; alternar: () => void } {
   const amb = useAmbiente();
   useEffect(() => {
     load();
+    escucharReproductor();
     desde = Date.now();
     timer ??= setInterval(tick, TICK);
   }, []);

@@ -109,7 +109,7 @@ type HojaProps = {
 export function AmbienteHoja({ colors, onClose, onElegir, onApagar, titulo = 'Para estudiar en calma', nota, marcada }: HojaProps) {
   const { sonando, elegida: ultima, volumen } = useAmbiente();
   const elegida = marcada ?? ultima;
-  const apagar = onApagar ?? stopAmbiente;
+  const apagar = onApagar ?? (() => stopAmbiente());
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>

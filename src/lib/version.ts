@@ -46,9 +46,20 @@ function enModoApp(): boolean {
 
 export const commitCorto = (commit: string) => commit.slice(0, 7);
 
-/** «1.0.0 · a1b2c3d», o con la compilación de la tienda: «1.0.0 (3) · a1b2c3d». */
+/**
+ * El número que se le enseña a la persona. En la app nativa el último número es la compilación de la tienda (el
+ * versionCode, que EAS sube solo en cada compilación): «1.0.6» en vez de «1.0.0 (6)», para que se vea avanzar.
+ * versionName (app.json) no se puede subir solo: EAS pone el versionCode después de leer la configuración.
+ */
+export function numeroVersion(c: Compilacion): string {
+  if (!c.build || !/^\d+$/.test(c.build)) return c.version;
+  const [mayor = '1', menor = '0'] = c.version.split('.');
+  return `${mayor}.${menor}.${c.build}`;
+}
+
+/** «1.0.0 · a1b2c3d» en la web; en la app, con la compilación como último número: «1.0.6 · a1b2c3d». */
 export function etiqueta(c: Compilacion): string {
-  const v = c.build ? `${c.version} (${c.build})` : c.version;
+  const v = numeroVersion(c);
   return c.commit ? `${v} · ${commitCorto(c.commit)}` : v;
 }
 

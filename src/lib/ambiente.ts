@@ -150,8 +150,11 @@ function tick() {
   if (!viva && !state.sonando) soltar();
 }
 
-/** Pone una pista (o la elegida) con una entrada suave. Si ya sonaba otra, se cruzan. */
-export async function playAmbiente(id?: string) {
+/**
+ * Pone una pista (o la elegida) con una entrada suave. Si ya sonaba otra, se cruzan. Con `ya`, a su volumen de una
+ * vez (en segundo plano la entrada suave no avanzaría).
+ */
+export async function playAmbiente(id?: string, { ya = false }: { ya?: boolean } = {}) {
   await load();
   const next = PISTAS.find((p) => p.id === (id ?? state.elegida)) ?? PISTAS[0];
   if (state.sonando === next.id && pista?.id === next.id) return;
@@ -164,6 +167,7 @@ export async function playAmbiente(id?: string) {
   const v = voces[activa];
   v.target = 1;
   v.fade = ENTRADA;
+  if (ya) v.gain = 1;
   v.player.volume = volumenReal(state.volumen, v.gain, mainPlaying());
   v.player.play();
   set({ sonando: next.id, elegida: next.id });
@@ -171,15 +175,28 @@ export async function playAmbiente(id?: string) {
   timer ??= setInterval(tick, TICK);
 }
 
-/** Apaga el ambiente con una salida suave. */
-export function stopAmbiente() {
+/**
+ * Apaga el ambiente con una salida suave. Con `ya`, de golpe: con la app en segundo plano (pausa desde la
+ * notificación) Android detiene los setInterval y la salida suave no llegaría nunca a bajar el volumen.
+ */
+export function stopAmbiente({ ya = false }: { ya?: boolean } = {}) {
   if (!state.sonando) return;
   for (const v of voces) {
     v.target = 0;
     v.fade = SALIDA;
+    if (!ya) continue;
+    v.gain = 0;
+    try {
+      v.player.pause();
+    } catch {
+      // soltado
+    }
   }
   set({ sonando: null });
 }
+
+/** La pista que suena ahora (sin esperar a que React vuelva a pintar, que en segundo plano no pasa). */
+export const ambienteSonando = () => state.sonando;
 
 export function toggleAmbiente() {
   if (state.sonando) stopAmbiente();
