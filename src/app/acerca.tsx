@@ -18,6 +18,7 @@ import {
   etiqueta,
   fechaLegible,
   nombrePlataforma,
+  numeroVersion,
   type Publicada,
   textoParaReportar,
   ultimaPublicada,
@@ -67,7 +68,7 @@ export default function AcercaScreen() {
   };
 
   const filas: [string, string, boolean?][] = [
-    ['Versión', c.version],
+    ['Versión', numeroVersion(c)],
     ...(c.build ? [['Compilación', c.build] as [string, string]] : []),
     ['Commit', c.commit ? commitCorto(c.commit) : 'sin dato', true],
     ['Compilada', fechaLegible(c.fecha) || 'sin dato'],
