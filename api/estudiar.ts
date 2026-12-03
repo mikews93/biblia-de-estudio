@@ -211,27 +211,33 @@ Herramientas: puedes investigar más allá del pasaje abierto: leer otros pasaje
 - Lo que encuentres con ellas se cita igual que los documentos. Si algo no está en ninguna fuente de la app, márcalo como «contexto general», breve y sin inventar fechas ni citas.
 - Antes de nombrar o copiar un versículo que no está en los documentos, léelo con «leer_pasaje» (o encuéntralo con «buscar_en_la_biblia»): nunca des una referencia de memoria.`;
 
+// Sermones clásicos sobre el pasaje (api/_detalle.ts, sermonesDelPasaje; pedido de Mike, 2026-12-03): llegan al estudio
+// y al pódcast como fuente, y la IA los usa como los comentarios, sin nombrar al predicador.
+const SERMONES_REGLA = `- Si los documentos traen sermones clásicos sobre el pasaje (cómo lo predicaron grandes predicadores evangélicos), úsalos cuando aporten: una idea, una imagen, una ilustración o una aplicación que ayude a vivir el texto. Son ayuda humana como los comentarios, no Escritura. Dilo con tus palabras en español, con su cita, sin copiar ni traducir párrafos y sin nombrar al predicador en el texto: la cita ya dice de quién es.`;
+
 // El estudio profundo (api/_detalle.ts): qué trae de más y qué investigar antes de escribir.
 const PROFUNDO_SYSTEM = `
 
-Estudio profundo: además de lo de siempre, recibes los artículos del diccionario bíblico Tyndale sobre el pasaje (moderno y ya en español), el léxico de las Sociedades Bíblicas Unidas de las palabras del original (en español, con el sentido que tiene cada palabra en este pasaje), más referencias del Treasury of Scripture Knowledge y las medidas y objetos del capítulo que la app enseña con imágenes.
+Estudio profundo: además de lo de siempre, recibes los artículos del diccionario bíblico Tyndale sobre el pasaje (moderno y ya en español), el léxico de las Sociedades Bíblicas Unidas de las palabras del original (en español, con el sentido que tiene cada palabra en este pasaje), más referencias del Treasury of Scripture Knowledge, las medidas y objetos del capítulo que la app enseña con imágenes y, si los hay, sermones clásicos sobre el pasaje.
 - Para «Palabras del original» apóyate primero en el léxico UBS: su definición en español es más precisa que la glosa.
 - Antes de escribir el estudio investiga, pidiendo a la vez lo que no dependa de otra cosa y sin pasar de cinco consultas:
   1. «teologia» con el área «historia» para el trasfondo y las costumbres del pasaje (búsqueda en inglés con las personas, lugares, grupos o costumbres que aparecen: «Zacharias priest incense temple course», «Pharisees Sabbath», «threshing floor harvest Boaz»).
   2. «temas_biblicos» con el tema central del pasaje, para «La Biblia sobre este tema»; antes de usar un pasaje que no esté en los documentos, léelo con «leer_pasaje».
   3. Si el pasaje toca doctrina (la gracia, la justificación, la Trinidad, la persona de Cristo, la elección, el bautismo), «teologia» con el área «sistematicas» o «credos».
   4. Si una costumbre, objeto o grupo importante no está en el diccionario de los documentos, «diccionario».
-- Edersheim y Josefo dan contexto histórico; Josefo no es Escritura y a veces exagera cifras. Si el texto bíblico y ellos no coinciden, manda el texto.`;
+- Edersheim y Josefo dan contexto histórico; Josefo no es Escritura y a veces exagera cifras. Si el texto bíblico y ellos no coinciden, manda el texto.
+${SERMONES_REGLA}`;
 
 // El pódcast del capítulo (pedido de Mike, 2026-11-08): las mismas fuentes que el estudio profundo y una
 // investigación corta antes de escribir el guion. Los guiones ya guardados no cambian (ni sus grabaciones); los
 // nuevos y los de «Preparar otra versión» salen con todo.
 const PODCAST_SYSTEM = `
 
-Pódcast: además de lo de siempre, recibes los artículos del diccionario bíblico Tyndale sobre el capítulo (en español), el léxico de las Sociedades Bíblicas Unidas de las palabras del original, más referencias del Treasury of Scripture Knowledge y las medidas y objetos del capítulo.
+Pódcast: además de lo de siempre, recibes los artículos del diccionario bíblico Tyndale sobre el capítulo (en español), el léxico de las Sociedades Bíblicas Unidas de las palabras del original, más referencias del Treasury of Scripture Knowledge, las medidas y objetos del capítulo y, si los hay, sermones clásicos sobre el capítulo.
 - Antes de escribir el guion investiga, pidiendo a la vez lo que no dependa de otra cosa y sin pasar de cuatro consultas: «teologia» con el área «historia» para las costumbres y el trasfondo del capítulo (búsqueda en inglés con sus personas, lugares, grupos o costumbres) y «temas_biblicos» con el tema central del capítulo. Antes de nombrar un pasaje que no esté en los documentos, léelo con «leer_pasaje».
 - Edersheim y Josefo dan contexto histórico; Josefo no es Escritura y a veces exagera cifras. Si el texto bíblico y ellos no coinciden, manda el texto.
 - Todo el guion va en español: lo que tomes de un comentario o de una obra en inglés, dilo con tus palabras en español, nunca copiado en inglés (la voz lo leería tal cual).
+${SERMONES_REGLA} En el diálogo, Ana o Tomás lo pueden contar como algo que leyeron («un predicador de hace siglos lo explicaba así…»), sin decir su nombre.
 - No escribas nada antes de terminar de investigar: el guion empieza por la primera línea del diálogo.`;
 
 // Preguntas durante el pódcast (src/lib/podcastPreguntas.ts): el guion es la primera respuesta y la persona lo pausó
