@@ -1,10 +1,27 @@
 import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ChevronRightIcon, ContrastIcon, DownloadIcon } from '@/components/icons';
+import { ChevronRightIcon, ContrastIcon, DevicesIcon, DownloadIcon } from '@/components/icons';
 import { navigate } from '@/lib/transition';
 
 import { Settings, sans, serif, themeSwatches, useColors, useSettings } from '@/lib/theme';
+
+/** Título de un ajuste que se guarda solo en este dispositivo (SOLO_DISPOSITIVO en src/lib/theme.ts). */
+function SoloAqui({ label }: { label: string }) {
+  const colors = useColors();
+  return (
+    <View style={styles.labelRow}>
+      <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
+      <View
+        style={[styles.chip, { backgroundColor: colors.accentSoft }]}
+        accessibilityLabel="Se guarda solo en este dispositivo"
+      >
+        <DevicesIcon color={colors.muted} size={13} />
+        <Text style={[styles.chipText, { color: colors.muted }]}>Solo este dispositivo</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function ReaderSettings({ onClose }: { onClose: () => void }) {
   const colors = useColors();
@@ -59,7 +76,7 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
           })}
         </View>
 
-        <Text style={[styles.label, { color: colors.muted }]}>Tamaño</Text>
+        <SoloAqui label="Tamaño" />
         <View style={styles.sizeRow}>
           <Pressable
             onPress={() => update({ fontSize: Math.max(14, settings.fontSize - 1) })}
@@ -87,6 +104,9 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
             <Text style={{ color: colors.text, fontSize: 22 }}>A</Text>
           </Pressable>
         </View>
+        <Text style={[styles.nota, { color: colors.muted }]}>
+          Cada pantalla guarda su tamaño: el de la tablet no cambia el del teléfono.
+        </Text>
 
         <Text style={[styles.label, { color: colors.muted }]}>Letra</Text>
         {segment('font', [
@@ -100,7 +120,7 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
           ['versiculo', 'Un versículo por línea'],
         ])}
 
-        <Text style={[styles.label, { color: colors.muted }]}>Pantalla al leer</Text>
+        <SoloAqui label="Pantalla al leer" />
         {segment('pantallaEncendida', [
           [true, 'Siempre encendida'],
           [false, 'Se apaga sola'],
@@ -141,6 +161,10 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   label: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 14, marginBottom: 8 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 6 },
+  chipText: { fontSize: 11, fontWeight: '600' },
+  nota: { fontSize: 12, lineHeight: 17, marginTop: 8 },
   swatches: { flexDirection: 'row', justifyContent: 'space-between' },
   swatchWrap: { alignItems: 'center' },
   swatch: { width: 64, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
