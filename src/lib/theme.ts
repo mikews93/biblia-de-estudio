@@ -122,13 +122,33 @@ function write(next: Settings) {
   listeners.forEach((l) => l());
 }
 
-// En la cuenta cada ajuste es una entrada: cambiar la letra en el teléfono no pisa el tema elegido en el computador.
+/**
+ * Ajustes que dependen de la pantalla: cada dispositivo guarda los suyos y no se mandan a la cuenta. Así la letra
+ * grande de la tablet no agranda la del teléfono, ni la pantalla siempre encendida del atril se pasa al bolsillo.
+ */
+export const SOLO_DISPOSITIVO = ['fontSize', 'pantallaEncendida'] as const satisfies readonly (keyof Settings)[];
+type SoloDispositivo = (typeof SOLO_DISPOSITIVO)[number];
+
+export function partirAjustes(s: Settings): Partial<Settings> {
+  const copia: Partial<Settings> = { ...s };
+  for (const k of SOLO_DISPOSITIVO) delete copia[k];
+  return copia;
+}
+
+/** Une lo que llegó de la cuenta con lo propio del dispositivo, que siempre se queda como estaba. */
+export function unirAjustes(entradas: Partial<Settings>, antes: Settings): Settings {
+  const propios = Object.fromEntries(SOLO_DISPOSITIVO.map((k) => [k, antes[k]])) as Pick<Settings, SoloDispositivo>;
+  return { ...DEFAULTS, ...entradas, ...propios };
+}
+
+// En la cuenta cada ajuste es una entrada: cambiar el tema en el teléfono no pisa la versión elegida en el computador.
+// Los de SOLO_DISPOSITIVO no viajan; si un dispositivo con una versión vieja de la app aún los manda, se ignoran.
 registrar<Settings>({
   nombre: 'ajustes',
   leer: () => load().then(() => current),
   escribir: write,
-  partir: (s) => s,
-  unir: (entradas) => ({ ...DEFAULTS, ...(entradas as Partial<Settings>) }),
+  partir: partirAjustes,
+  unir: (entradas, antes) => unirAjustes(entradas as Partial<Settings>, antes),
 });
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
