@@ -739,9 +739,23 @@ type Toma = { muestras: Float32Array; segmentos: Segmento[] };
 /** Si ElevenLabs rechaza la estabilidad o la continuidad (no todos los modelos las aceptan), se graba sin ellas. */
 let sinExtras = false;
 
+/**
+ * Pide a ElevenLabs y, si contesta 429 porque la cuenta ya tiene todas sus peticiones en paralelo ocupadas (por ejemplo,
+ * mientras se graba un pódcast), espera y vuelve a pedir en vez de dar el capítulo por fallido.
+ */
+async function conEspera(pedir: () => Promise<Response>): Promise<Response> {
+  for (let intento = 0; ; intento++) {
+    const res = await pedir();
+    if (res.status !== 429 || intento >= 5) return res;
+    const texto = await res.clone().text();
+    if (!/concurrent|too many/i.test(texto)) return res;
+    await new Promise((r) => setTimeout(r, 2000 * 2 ** intento));
+  }
+}
+
 async function grabarVoz(p: Pick<PiezaVoz, 'inputs' | 'estabilidad' | 'previo' | 'sigue'>): Promise<Toma> {
   const pedir = (extras: boolean) =>
-    fetch(`${ELEVEN_URL}/v1/text-to-dialogue/with-timestamps?output_format=pcm_${RATE}`, {
+    conEspera(() => fetch(`${ELEVEN_URL}/v1/text-to-dialogue/with-timestamps?output_format=pcm_${RATE}`, {
       method: 'POST',
       headers: xi(),
       body: JSON.stringify({
@@ -753,7 +767,7 @@ async function grabarVoz(p: Pick<PiezaVoz, 'inputs' | 'estabilidad' | 'previo' |
           ? { settings: { stability: p.estabilidad }, ...(p.previo ? { previous_text: p.previo } : {}), ...(p.sigue ? { future_text: p.sigue } : {}) }
           : {}),
       }),
-    });
+    }));
   let res = await pedir(!sinExtras);
   if (!res.ok && !sinExtras && (res.status === 400 || res.status === 422)) {
     const error = await res.text();
@@ -813,11 +827,11 @@ let modeloSonido = MODELO_SONIDO;
 
 async function grabarSonido(p: PiezaSonido): Promise<Float32Array> {
   const pedir = (model_id: string) =>
-    fetch(`${ELEVEN_URL}/v1/sound-generation?output_format=mp3_44100_128`, {
+    conEspera(() => fetch(`${ELEVEN_URL}/v1/sound-generation?output_format=mp3_44100_128`, {
       method: 'POST',
       headers: xi(),
       body: JSON.stringify({ text: p.prompt, duration_seconds: p.dur, prompt_influence: 0.5, loop: p.loop, model_id }),
-    });
+    }));
   let res = await pedir(modeloSonido);
   if (!res.ok && modeloSonido !== MODELO_SONIDO_RESERVA && (res.status === 400 || res.status === 404 || res.status === 422)) {
     console.error('dramatizado: modelo de sonidos', modeloSonido, res.status, (await res.text()).slice(0, 200));

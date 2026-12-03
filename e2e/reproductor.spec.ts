@@ -176,9 +176,7 @@ test.describe('Reproductor único', () => {
 
     await page.goto(`/podcast/juan/${cap}`);
     await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible();
-    // Se graba solo al prepararse el guion; al terminar, «Escuchar» suena con voces naturales
-    await expect(v(page.getByText('Con voces naturales', { exact: true }))).toBeVisible();
-    await v(page.getByRole('button', { name: 'Escuchar', exact: true })).click();
+    // Se graba solo al prepararse el guion y, al terminar, suena solo con voces naturales (sin tocar «Escuchar»)
 
     // Ya grabado, sigue sonando con esas voces: se van la voz del teléfono y el botón de grabar
     await expect(v(page.getByText('Voces de prueba'))).toBeVisible();
