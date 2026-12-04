@@ -257,6 +257,9 @@ export function useSala(codigo: string, conCuenta: boolean, sinCuenta = false) {
   const latest = useRef<Sala | null>(null);
 
   const apply = useCallback((next: Sala) => {
+    // Solo una sala completa: una respuesta a medias (un { ok: true } o un error sin forma) rompía la pantalla con
+    // «undefined is not an object (evaluating 'sala.sala.guia')».
+    if (!next?.sala?.guia) return;
     const keep = newest(latest.current, next);
     if (keep !== latest.current) {
       latest.current = keep;
