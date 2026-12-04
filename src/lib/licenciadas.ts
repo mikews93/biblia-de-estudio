@@ -229,3 +229,24 @@ export function chapterHtml(html: string): { verses: [number, string, string?][]
 }
 
 export const chapterVersesHtml = (html: string) => chapterHtml(html).verses;
+
+/**
+ * El nombre corto de quien tiene los derechos, para la píldora del final del capítulo:
+ * «… Copyright © 2005 by The Lockman Foundation …» → «© The Lockman Foundation»; «… · dominio público» → «Dominio público».
+ */
+export function titularCorto(credit: string): string {
+  const tramos = credit.split(' · ');
+  const conC = tramos.find((t) => t.includes('©'));
+  if (conC) {
+    const tras = conC.slice(conC.indexOf('©') + 1);
+    const por = tras.match(/\b(?:by|por)\s+(.+)$/i);
+    const nombre = (por ? por[1] : tras)
+      .replace(/®/g, '')
+      .replace(/^[\s\d,–-]+/, '')
+      .replace(/,?\s*\d{4}(?:[,\s–-]+\d{4})*\s*$/, '')
+      .trim();
+    if (nombre) return `© ${nombre}`;
+  }
+  if (/dominio público/i.test(credit)) return 'Dominio público';
+  return tramos[0];
+}

@@ -136,6 +136,9 @@ beforeAll(async () => {
   await writeFile(path.join(data, 'books.json'), JSON.stringify([{ id: 'oba', name: 'Abdías', chapters: 1 }]));
   await writeFile(path.join(data, 'versions.json'), JSON.stringify([]));
   await writeFile(path.join(data, 'text', 'rv1909', 'oba', '1.json'), JSON.stringify(VERSOS));
+  // Los dramatizados nuevos se graban en la PDT (uno solo por capítulo, para todas las versiones).
+  await mkdir(path.join(data, 'text', 'pdt', 'oba'), { recursive: true });
+  await writeFile(path.join(data, 'text', 'pdt', 'oba', '1.json'), JSON.stringify(VERSOS));
   // El trasfondo para ambientar: un lugar y una medida del capítulo.
   await mkdir(path.join(data, 'contexto', 'oba'), { recursive: true });
   await writeFile(
@@ -154,20 +157,20 @@ beforeAll(async () => {
   for (const nombre of ['Abel', 'Ester']) llaves.push((await call('registrarse', { nombre })).json.llave);
   sql = postgres(DB_URL, { max: 1, onnotice: () => {} });
   await api.GET(new Request('http://localhost/api/dramatizado?book=oba&chapter=1')); // crea la tabla
-  await sql`delete from drama_grabado where libro in ('oba', 'jud')`;
+  await sql`delete from drama_grabado where libro like 'oba%' or libro like 'jud%'`;
   await sql`delete from drama_voz where personaje = 'JUAN_BAUTISTA'`;
 });
 
 afterAll(async () => {
   eleven.close();
-  if (sql) await sql`delete from drama_grabado where libro in ('oba', 'jud')`;
+  if (sql) await sql`delete from drama_grabado where libro like 'oba%' or libro like 'jud%'`;
   if (sql) await sql`delete from drama_voz where personaje = 'JUAN_BAUTISTA'`;
   await sql?.end();
 });
 
 const get = (q = 'book=oba&chapter=1') => api.GET(new Request(`http://localhost/api/dramatizado?${q}`)).then((r) => r.json());
 const post = (body: unknown, llave?: string) => api.POST(request('/api/dramatizado', body, llave));
-const where = { book: 'oba', chapter: 1, version: 'rv1909', clave: 'oba' };
+const where = { book: 'oba', chapter: 1, version: 'pdt', clave: 'oba:pdt' };
 const ctx = { origen: 'http://localhost', cookie: null };
 
 describe.skipIf(!DB_URL)('/api/dramatizado', () => {
@@ -197,14 +200,14 @@ describe.skipIf(!DB_URL)('/api/dramatizado', () => {
     }
     const listo = await get();
     expect(listo.estado).toBe('listo');
-    expect(listo.url).toMatch(/^file:.*oba-1-\w+\.mp3$/);
+    expect(listo.url).toMatch(/^file:.*oba-pdt-1-\w+\.mp3$/);
     expect(listo.tiempos.map(([v]: [number, number]) => v)).toEqual([1, 2, 3, 4]);
     expect(listo.duracion).toBeGreaterThan(3);
     // La cortina de entrada suena sola antes de que empiece el narrador; y hay una versión «solo voces».
     expect(listo.tiempos[0][1]).toBeGreaterThanOrEqual(4.4);
-    expect(listo.soloVoces).toMatch(/^file:.*oba-1-\w+-voces\.mp3$/);
+    expect(listo.soloVoces).toMatch(/^file:.*oba-pdt-1-\w+-voces\.mp3$/);
 
-    const [row] = await sql<{ corregidos: number[]; voces: Record<string, string[]> }[]>`select corregidos, voces from drama_grabado where libro = 'oba'`;
+    const [row] = await sql<{ corregidos: number[]; voces: Record<string, string[]> }[]>`select corregidos, voces from drama_grabado where libro = 'oba:pdt'`;
     // El versículo 3 que la IA cambió lo lee el narrador con el texto exacto.
     expect(row.corregidos).toEqual([3]);
     const dialogos = calls.filter((c) => c.path.startsWith('/v1/text-to-dialogue'));
@@ -273,7 +276,7 @@ describe.skipIf(!DB_URL)('/api/dramatizado', () => {
     await sql`delete from usuarios where correo = 'cuida-drama@zarza.test'`;
     const cuida = (await call('registrarse', { nombre: 'Rut', correo: 'cuida-drama@zarza.test', clave: 'una clave larga' })).json.llave as string;
     // Una grabación de antes: sin «solo voces».
-    await sql`update drama_grabado set url_voces = null where libro = 'oba' and capitulo = 1`;
+    await sql`update drama_grabado set url_voces = null where libro = 'oba:pdt' and capitulo = 1`;
     expect(await get()).toMatchObject({ estado: 'listo', anterior: true });
     const antes = calls.length;
     expect(await (await post({ book: 'oba', chapter: 1, rehacer: true }, llaves[1])).json()).toMatchObject({ estado: 'listo' });
@@ -302,10 +305,10 @@ describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)',
     expect(antes.estado).toBe('listo');
     expect(antes.soloVoces).toBeTruthy();
     // Nadie más puede.
-    expect((await post({ book: 'oba', chapter: 1, remezclar: true }, llaves[1])).status).toBe(403);
+    expect((await post({ book: 'oba', chapter: 1, version: 'pdt', remezclar: true }, llaves[1])).status).toBe(403);
 
     const llamadas = calls.length;
-    const res = await post({ book: 'oba', chapter: 1, remezclar: true, pista: 'un bebé que llora en el v. 3' }, cuida);
+    const res = await post({ book: 'oba', chapter: 1, version: 'pdt', remezclar: true, pista: 'un bebé que llora en el v. 3' }, cuida);
     expect(await res.json()).toMatchObject({ estado: 'grabando', remezcla: true });
     for (let i = 0; i < 60 && (await get()).estado === 'grabando'; i++) {
       await api.avanzar(sql, where, ctx);
@@ -332,7 +335,7 @@ describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)',
 
     // Deshacer: vuelve el MP3 de antes, sin gastar nada.
     const llamadas2 = calls.length;
-    expect(await (await post({ book: 'oba', chapter: 1, deshacer: true }, cuida)).json()).toMatchObject({ estado: 'listo', url: antes.url });
+    expect(await (await post({ book: 'oba', chapter: 1, version: 'pdt', deshacer: true }, cuida)).json()).toMatchObject({ estado: 'listo', url: antes.url });
     expect((await get()).remezcla).toBeUndefined();
     expect(calls.length).toBe(llamadas2);
     delete process.env.CUIDADORES;
@@ -343,24 +346,46 @@ describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)',
     const cuida = (await client(comunidades, '2026-11-08')('entrar', { correo: 'cuida-remezcla@zarza.test', clave: 'una clave larga' })).json.llave as string;
     const antes = await get();
     // Como si faltara una toma de voz (por ejemplo, porque cambió el modelo).
-    const [{ piezas }] = await sql<{ piezas: Record<string, string> }[]>`select piezas from drama_grabado where libro = 'oba'`;
+    const [{ piezas }] = await sql<{ piezas: Record<string, string> }[]>`select piezas from drama_grabado where libro = 'oba:pdt'`;
     const voz = Object.keys(piezas).find((k) => piezas[`${k}#t`])!;
-    await sql`update drama_grabado set piezas = piezas - ${voz} where libro = 'oba'`;
+    await sql`update drama_grabado set piezas = piezas - ${voz} where libro = 'oba:pdt'`;
     const llamadas = calls.length;
-    await post({ book: 'oba', chapter: 1, remezclar: true }, cuida);
+    await post({ book: 'oba', chapter: 1, version: 'pdt', remezclar: true }, cuida);
     for (let i = 0; i < 60 && (await get()).estado === 'grabando'; i++) {
       await api.avanzar(sql, where, ctx);
       await new Promise((r) => setTimeout(r, 50));
     }
     expect(await get()).toMatchObject({ estado: 'listo', url: antes.url });
     expect(calls.length).toBe(llamadas);
-    await sql`update drama_grabado set piezas = piezas || ${sql.json({ [voz]: piezas[voz] })} where libro = 'oba'`;
+    await sql`update drama_grabado set piezas = piezas || ${sql.json({ [voz]: piezas[voz] })} where libro = 'oba:pdt'`;
     delete process.env.CUIDADORES;
   });
 
   it('la lista de capítulos dramatizados dice cuáles ya tienen sonidos añadidos', async () => {
     const { capitulos } = await get('lista=1');
-    expect(capitulos).toContainEqual({ libro: 'oba', capitulo: 1, version: 'rv1909', remezcla: false, nueva: true });
+    expect(capitulos).toContainEqual({ libro: 'oba', capitulo: 1, version: 'pdt', remezcla: false, nueva: true });
+  });
+});
+
+describe.skipIf(!DB_URL)('un solo dramatizado por capítulo', () => {
+  it('quien lee la RV1909, la PDT o una versión con derechos escucha el de la PDT; sin PDT, el que haya', async () => {
+    const pdt = await get();
+    expect(pdt).toMatchObject({ estado: 'listo', version: 'pdt' });
+    expect(await get('book=oba&chapter=1&version=pdt')).toMatchObject({ url: pdt.url, version: 'pdt' });
+    expect(await get('book=oba&chapter=1&version=nbla')).toMatchObject({ url: pdt.url, version: 'pdt' });
+    // Pedirlo desde la RV1909 no graba otro.
+    const antes = calls.length;
+    expect(await (await post({ book: 'oba', chapter: 1 }, llaves[1])).json()).toMatchObject({ estado: 'listo', version: 'pdt' });
+    expect(calls.length).toBe(antes);
+    // Aunque también haya uno en la RV1909, se escucha el de la PDT.
+    await sql`insert into drama_grabado (libro, capitulo, version, estado, url, duracion, credito, tiempos)
+      values ('oba', 1, 'rv1909', 'listo', 'file:///rv.mp3', 10, '', '[]'::jsonb)`;
+    expect(await get()).toMatchObject({ url: pdt.url, version: 'pdt' });
+    // Sin el de la PDT, el que haya (aquí el de la RV1909), también para quien lee la NBLA.
+    await sql`update drama_grabado set estado = 'error' where libro = 'oba:pdt'`;
+    expect(await get('book=oba&chapter=1&version=nbla')).toMatchObject({ url: 'file:///rv.mp3', version: 'rv1909' });
+    await sql`update drama_grabado set estado = 'listo' where libro = 'oba:pdt'`;
+    await sql`delete from drama_grabado where libro = 'oba'`;
   });
 });
 

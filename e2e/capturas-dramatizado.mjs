@@ -23,7 +23,7 @@ async function abrir({ desktop = false, theme, estado }) {
   await p.route('**/audio/index.json', (r) => r.fulfill({ json: { dramatizado: [], podcast: [] } }));
   await p.route('**/api/dramatizado**', (r) => r.fulfill({ json: ESTADOS[estado] }));
   await p.goto(`${BASE}/marcos/2`);
-  await p.getByRole('button', { name: /^Escuchar el capítulo: elegir/ }).filter({ visible: true }).click();
+  await p.getByRole('button', { name: /^Escuchar el capítulo:/ }).filter({ visible: true }).click();
   await p.waitForTimeout(500);
   await p.getByRole('button', { name: /^Dramatizado: narrador/ }).filter({ visible: true }).click();
   await p.waitForTimeout(1500);

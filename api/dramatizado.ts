@@ -57,7 +57,7 @@ import {
   sinTags,
 } from '../src/lib/dramaGuion';
 import { OBJETIVO_DB, gananciasLimite, muestrasA16, nivelar, pcmAMuestras, tramosPorSilencio, volumenHabla } from '../src/lib/nivelarVoces';
-import { conVersion, versionPodcast } from '../src/lib/podcastVersion';
+import { PODCAST_LIBRE, conVersion, versionPodcast } from '../src/lib/podcastVersion';
 import { diccionarioDelPasaje } from './_detalle';
 import { type Book as LibroCompleto, Biblia, commentaryBlocks, fichasDe, load, RV1909 } from './_investigar';
 import { codificarMp3, codificarMp3Estereo, decodificarMp3, decodificarMp3Estereo } from './_mp3';
@@ -997,10 +997,24 @@ function place(book: unknown, chapter: unknown, pedida: unknown): Target | null 
   return { book, chapter: ch, version, clave: conVersion(book, version) };
 }
 
-function answer(row: Row | undefined) {
+/**
+ * Un solo dramatizado por capítulo (Mike, 2026-12-04): cuesta miles de créditos, así que no se graba otra vez en cada
+ * versión. Se escucha el de la PDT si ya existe, si no el de la versión de quien lee, si no cualquiera ya grabado o en
+ * curso; los nuevos se graban en la PDT. Quien cuida la app, al remezclar o deshacer, nombra la versión exacta.
+ */
+async function unoPorCapitulo(s: Sql, where: Target): Promise<Target> {
+  const filas = await s<{ version: string }[]>`select version from drama_grabado
+    where (libro = ${where.book} or libro like ${where.book + ':%'}) and capitulo = ${where.chapter} and estado in ('listo', 'grabando')`;
+  const hay = filas.map((f) => f.version);
+  const version = [PODCAST_LIBRE, where.version].find((v) => hay.includes(v)) ?? hay[0] ?? PODCAST_LIBRE;
+  return version === where.version ? where : { ...where, version, clave: conVersion(where.book, version) };
+}
+
+function answer(row: Row | undefined, version?: string) {
   if (row?.estado === 'listo') {
     return {
       estado: 'listo',
+      ...(version ? { version } : {}),
       url: row.url,
       duracion: row.duracion,
       credito: row.credito,
@@ -1013,7 +1027,7 @@ function answer(row: Row | undefined) {
   }
   if (row?.estado === 'grabando') {
     const remezclando = row.fase === 'anadidos' || !!row.remezcla;
-    return { estado: 'grabando', fase: row.fase === 'anadidos' ? 'guion' : row.fase, hechas: row.hechas, total: row.total, ...(remezclando ? { remezcla: true } : {}) };
+    return { estado: 'grabando', ...(version ? { version } : {}), fase: row.fase === 'anadidos' ? 'guion' : row.fase, hechas: row.hechas, total: row.total, ...(remezclando ? { remezcla: true } : {}) };
   }
   if (row?.estado === 'error') return { estado: 'error' };
   return { estado: 'ninguno' };
@@ -1681,16 +1695,17 @@ export async function GET(request: Request) {
       from drama_grabado where estado = 'listo' order by libro, capitulo`;
     return json({ capitulos: filas.map((f) => ({ libro: f.libro.split(':')[0], capitulo: f.capitulo, version: f.version, remezcla: f.remezcla, nueva: f.nueva })) });
   }
-  const where = place(params.get('book') ?? undefined, params.get('chapter') ?? undefined, params.get('version'));
-  if (!where) return json({ error: 'Pedido no válido' }, 400);
+  const pedido = place(params.get('book') ?? undefined, params.get('chapter') ?? undefined, params.get('version'));
+  if (!pedido) return json({ error: 'Pedido no válido' }, 400);
   const s = await db().catch(() => null);
   if (!s) return json({ estado: 'ninguno' });
+  const where = await unoPorCapitulo(s, pedido);
   const [row] = await s<(Row & { libre: boolean })[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla,
       (trabajando is null or trabajando < now() - make_interval(mins => ${TRABAJO_MIN})) as libre
     from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
   // Una fase sin nadie que la trabaje (la llamada anterior se cortó o terminó): esta la retoma.
   if (row?.estado === 'grabando' && row.libre && process.env.ELEVENLABS_API_KEY) waitUntil(avanzar(s, where, contexto(request)));
-  return json(answer(row));
+  return json(answer(row, where.version));
 }
 
 export async function POST(request: Request) {
@@ -1707,8 +1722,10 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: 'Pedido no válido' }, 400);
   }
-  const where = place(body.book, body.chapter, body.version);
-  if (!where) return json({ error: 'Pedido no válido' }, 400);
+  const pedido = place(body.book, body.chapter, body.version);
+  if (!pedido) return json({ error: 'Pedido no válido' }, 400);
+  const exacta = body.remezclar === true || body.deshacer === true;
+  const where = exacta ? pedido : await unoPorCapitulo(s, pedido);
 
   const [current] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
     from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
@@ -1735,11 +1752,11 @@ export async function POST(request: Request) {
     }
     const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
       from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
-    return json(answer(row));
+    return json(answer(row, where.version));
   }
   // Quien cuida la app puede rehacer un capítulo ya listo (por ejemplo, uno grabado antes de la dirección nueva).
   const rehacer = body.rehacer === true && cuida && current?.estado === 'listo';
-  if (current && current.estado !== 'error' && !rehacer) return json(answer(current));
+  if (current && current.estado !== 'error' && !rehacer) return json(answer(current, where.version));
   if (!process.env.ELEVENLABS_API_KEY || !process.env.ANTHROPIC_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) {
     return json({ error: 'El audio dramatizado todavía no está activado en el servidor.' }, 503);
   }
@@ -1772,8 +1789,8 @@ export async function POST(request: Request) {
   if (!mine) {
     const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
       from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
-    return json(answer(row));
+    return json(answer(row, where.version));
   }
   waitUntil(avanzar(s, where, contexto(request)));
-  return json({ estado: 'grabando', fase: 'guion', hechas: 0, total: 0 });
+  return json({ estado: 'grabando', version: where.version, fase: 'guion', hechas: 0, total: 0 });
 }

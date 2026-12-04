@@ -46,11 +46,14 @@ test('la NBLA se elige en su grupo, se lee con su aviso de derechos y se informa
 
   await expect(texto(page, JN316)).toBeVisible();
   await expect(visible(page.getByRole('button', { name: /Cambiar versión/ }))).toHaveText('NBLA');
-  await expect(texto(page, 'Copyright © 2005 by The Lockman Foundation')).toBeVisible();
+  await expect(texto(page, '© 2005 by The Lockman Foundation · Usado con permiso')).toBeVisible();
   // Las notas al pie de la versión se pueden leer al final del capítulo
   await expect(texto(page, 'Notas de la NBLA')).toBeVisible();
   await expect(texto(page, 'O único')).toBeVisible();
-  const aviso = visible(page.getByRole('link', { name: 'NuevaBiblia.com (Español)' }));
+  // Al final, como en YouVersion: la píldora con el titular abre el aviso completo con sus enlaces
+  await visible(page.getByTestId('credito-version')).click();
+  await expect(visible(page.getByTestId('aviso-derechos'))).toContainText('Copyright © 2005 by The Lockman Foundation');
+  const aviso = visible(page.getByRole('link', { name: 'NuevaBiblia.com (Español)', exact: true }));
   await expect(aviso).toBeVisible();
   await expect(visible(page.getByRole('link', { name: 'Lockman.org (English)' }))).toBeVisible();
   await expect.poll(() => fums).toContain('ficha-jhn-3');
@@ -66,14 +69,15 @@ test('la NBLA se elige en su grupo, se lee con su aviso de derechos y se informa
   await expect(texto(page, JN316)).toBeVisible();
   await page.waitForTimeout(600);
   await page.screenshot({ path: `test-results/capturas/licencia-2-lectura-${test.info().project.name}.png` });
-  await visible(page.getByRole('link', { name: 'Lockman.org (English)' })).scrollIntoViewIfNeeded();
+  await visible(page.getByTestId('credito-version')).click();
+  await expect(visible(page.getByRole('link', { name: 'Lockman.org (English)' }))).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `test-results/capturas/licencia-3-aviso-${test.info().project.name}.png` });
 });
 
 // Lockman pidió ver dónde está el aviso: tiene que verse al abrir el capítulo, sin bajar hasta el final.
 for (const v of [NBLA, LBLA]) {
-  test(`la ${v.abbr} lleva su aviso de derechos arriba del capítulo y completo al terminar el texto`, async ({ page }) => {
+  test(`la ${v.abbr} lleva su aviso de derechos arriba del capítulo y completo a un toque al terminar el texto`, async ({ page }) => {
     await simularApiBible(page);
     await page.goto('/juan/3');
     await visible(page.getByRole('button', { name: 'Versión: Reina-Valera 1909. Cambiar versión' })).click();
@@ -87,14 +91,23 @@ for (const v of [NBLA, LBLA]) {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `test-results/capturas/aviso-${v.id}-1-arriba-${test.info().project.name}.png` });
 
+    // Al terminar el texto, antes de «Siguiente capítulo»: una píldora con el titular, como en YouVersion
+    const pildora = visible(page.getByTestId('credito-version'));
+    await expect(pildora).toHaveText('© The Lockman Foundation');
+    await pildora.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/capturas/aviso-${v.id}-2-final-${test.info().project.name}.png` });
+
+    // Al tocarla, el aviso completo con «Conocer más» y los enlaces de Lockman
+    await pildora.click();
     const completo = visible(page.getByTestId('aviso-derechos'));
     await expect(completo).toContainText(v.name);
     await expect(completo).toContainText(v.credit.split(' · ')[1]);
     await expect(completo).toContainText('Used by permission. Derechos Reservados - All Rights Reserved');
-    // Va justo después del texto, antes de «Siguiente capítulo»
-    await completo.scrollIntoViewIfNeeded();
+    await expect(visible(page.getByRole('link', { name: 'Conocer más en NuevaBiblia.com (Español)' }))).toBeVisible();
+    await expect(visible(page.getByRole('link', { name: 'Lockman.org (English)' }))).toBeVisible();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `test-results/capturas/aviso-${v.id}-2-final-${test.info().project.name}.png` });
+    await page.screenshot({ path: `test-results/capturas/aviso-${v.id}-3-hoja-${test.info().project.name}.png` });
   });
 }
 
@@ -113,7 +126,7 @@ test('los capítulos ya leídos de API.Bible se pueden volver a leer sin conexi�
   await page.route('https://fums.api.bible/**', (route) => route.abort('internetdisconnected'));
   await page.goto('/juan/3');
   await expect(texto(page, JN316)).toBeVisible();
-  await expect(texto(page, 'Copyright © 2005 by The Lockman Foundation')).toBeVisible();
+  await expect(visible(page.getByTestId('credito-version'))).toHaveText('© The Lockman Foundation');
   await page.goto('/juan/4');
   await expect(texto(page, 'no está guardado')).toBeVisible();
   // La lectura sin red queda pendiente para FUMS
@@ -127,6 +140,16 @@ test('las versiones con derechos no se ofrecen para descargar', async ({ page })
   await expect(texto(page, 'NBLA, LBLA, NTV: sus editores no permiten descargarlas enteras.')).toBeVisible();
   await expect(texto(page, 'se guardan solos los últimos capítulos que leas, durante 14 días')).toBeVisible();
   await expect(visible(page.getByText('Nueva Biblia de las Américas', { exact: true }))).toHaveCount(0);
+});
+
+test('las versiones libres llevan su crédito en la misma píldora', async ({ page }) => {
+  await page.goto('/juan/3');
+  const pildora = visible(page.getByTestId('credito-version'));
+  await expect(pildora).toHaveText('Dominio público');
+  await pildora.click();
+  await expect(visible(page.getByTestId('aviso-derechos'))).toContainText('Reina-Valera 1909');
+  await visible(page.getByRole('button', { name: 'Cerrar' })).last().click();
+  await expect(visible(page.getByTestId('aviso-derechos'))).toHaveCount(0);
 });
 
 test('sin clave de API.Bible solo aparecen las versiones libres', async ({ page }) => {

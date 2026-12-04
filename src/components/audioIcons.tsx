@@ -89,6 +89,14 @@ export const DramaIcon = (p: Props) => (
   </Line>
 );
 
+/** La escucha completa: ondas del capítulo que siguen en un globo de diálogo (la conversación). */
+export const CompletaIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M2.5 12h1M5.5 9v6M8.5 6.5v11M11.5 9.5v5" />
+    <Path d="M15.5 7.5h4.5a1.5 1.5 0 0 1 1.5 1.5v4.5a1.5 1.5 0 0 1-1.5 1.5h-1V18l-3-3h-.5A1.5 1.5 0 0 1 14 13.5V9a1.5 1.5 0 0 1 1.5-1.5z" />
+  </Line>
+);
+
 /** Dos globos de diálogo: el pódcast de Ana y Tomás. */
 export const TalkIcon = (p: Props) => (
   <Line {...p}>

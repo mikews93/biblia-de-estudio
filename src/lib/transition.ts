@@ -4,7 +4,7 @@ import { animatePageTurn, type PageTurn } from './pageTurn';
 
 export type Direction = 'forward' | 'back' | 'fade' | 'turn-forward' | 'turn-back';
 
-type ViewTransition = { ready: Promise<void>; finished: Promise<void> };
+type ViewTransition = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone?: Promise<void> };
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void>) => ViewTransition;
 };
@@ -12,6 +12,8 @@ type ViewTransitionDocument = Document & {
 const supported = () => {
   const doc = Platform.OS === 'web' ? (globalThis.document as ViewTransitionDocument | undefined) : undefined;
   if (!doc?.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  // Con la pestaña escondida el navegador salta la animación y avisa con un error: se navega sin ella.
+  if (doc.visibilityState === 'hidden') return null;
   return doc as ViewTransitionDocument & { startViewTransition: NonNullable<ViewTransitionDocument['startViewTransition']> };
 };
 
@@ -101,7 +103,13 @@ function begin(doc: ReturnType<typeof supported> & object, update: () => void, d
     for (let i = 0; i < 25 && location.href === from; i++) await tick();
     await tick();
   });
-  transition.finished.finally(() => {
+  // Si el navegador salta o corta la animación (cambió el tamaño de la ventana, se escondió la pestaña), estas promesas
+  // fallan con InvalidStateError aunque la navegación sí ocurrió. Se atrapan para que no lleguen como fallos sin
+  // atender a /cuidar.
+  const nada = () => {};
+  transition.ready.catch(nada);
+  transition.updateCallbackDone?.catch(nada);
+  transition.finished.catch(nada).finally(() => {
     delete doc.documentElement.dataset.nav;
     delete doc.documentElement.dataset.fold;
   });
