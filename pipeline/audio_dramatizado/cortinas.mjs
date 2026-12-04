@@ -10,7 +10,7 @@ import path from 'node:path';
 const KEY = process.env.ELEVENLABS_API_KEY;
 const URL_BASE = process.env.ELEVENLABS_BASE_URL ?? 'https://api.elevenlabs.io';
 const DIR = path.join(process.cwd(), 'public', 'audio', 'cortinas');
-const MODELOS = (process.env.MUSICA_MODELOS ?? 'music_v2,music_v1').split(',');
+const MODELOS = (process.env.MUSICA_MODELOS ?? 'music_v2_5,music_v2').split(',');
 
 // El color de cada tono. Todas instrumentales: suenan junto al narrador y no deben distraer del texto.
 const TONOS = {
