@@ -43,6 +43,7 @@
     "expo-status-bar": "~58.0.3",
     "expo-store-review": "~58.0.3",
     "expo-updates": "~58.0.17",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~58.0.6",
     "mpg123-decoder": "^1.0.3",
     "postgres": "^3.4.9",

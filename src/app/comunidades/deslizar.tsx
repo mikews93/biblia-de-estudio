@@ -15,7 +15,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
-import { Avatar } from '@/components/comunidad/ui';
+import MedioZarza from '@/components/comunidad/MedioZarza';
+import { Avatar, AvatarZarza, SelloOficial } from '@/components/comunidad/ui';
 import Reacciones from '@/components/comunidad/Reacciones';
 import { CloseIcon, CommentIcon, FlameIcon, OpenBookIcon } from '@/components/icons';
 import { type Cerca, getCerca } from '@/lib/cerca';
@@ -33,6 +34,8 @@ const QUE: Record<Publicacion['tipo'], string> = {
   imagen: 'compartió',
   pregunta: 'pregunta',
   reflexion: 'aprendió',
+  video: 'compartió un video',
+  carrusel: 'compartió',
 };
 
 /**
@@ -159,7 +162,7 @@ export default function Deslizar() {
           testID="deslizar-lista"
         >
           {posts!.map((p, i) => (
-            <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} />
+            <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
           ))}
           {posts!.length ? (
             <Final
@@ -237,13 +240,29 @@ export default function Deslizar() {
 }
 
 /** Una publicación a pantalla completa. */
-function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; alto: number; ancho: number; columna: number; cerca: boolean }) {
+function Pantalla({
+  post,
+  alto,
+  ancho,
+  columna,
+  cerca,
+  activo,
+}: {
+  post: Publicacion;
+  alto: number;
+  ancho: number;
+  columna: number;
+  cerca: boolean;
+  /** Es la pantalla a la vista: el video de Zarza arranca sin sonido. */
+  activo: boolean;
+}) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const referencia = postReference(post);
   const capitulo = post.tipo === 'lectura' ? post.datos.capitulos?.at(-1) ?? post.capitulo : post.capitulo;
-  const largo = (post.cita ?? post.texto ?? '').length;
+  const pregunta = post.tipo === 'pregunta';
+  const largo = ((pregunta ? post.texto : post.cita) ?? post.texto ?? '').length;
   const tam = largo > 320 ? 21 : largo > 180 ? 25 : largo > 90 ? 29 : 34;
 
   // El mismo fondo dibujado de «compartir como imagen» detrás de cada pantalla.
@@ -273,6 +292,20 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
         </View>
       ) : null}
       <View style={[styles.pantalla, { width: columna, paddingTop: insets.top + 56, paddingBottom: insets.bottom + 20 }]}>
+        {post.autorOficial ? (
+          <View style={styles.autor} testID="deslizar-zarza">
+            <AvatarZarza size={40} />
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={[{ color: fondo.text, fontWeight: '700', fontSize: 15 }, sombra]}>Zarza</Text>
+                <SelloOficial />
+              </View>
+              <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]} numberOfLines={1}>
+                {post.datos.etiqueta ?? QUE[post.tipo]} · {ago(post.actualizado)}
+              </Text>
+            </View>
+          </View>
+        ) : (
         <Pressable onPress={() => go(`/comunidades/persona/${post.autorId}`)} style={styles.autor} accessibilityRole="link">
           <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={40} filled />
           <View style={{ flex: 1 }}>
@@ -282,9 +315,19 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
             <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]}>{ago(post.actualizado)}</Text>
           </View>
         </Pressable>
+        )}
 
         <View style={styles.centro}>
-          {!cerca ? null : post.tipo === 'lectura' ? (
+          {!cerca ? null : post.tipo === 'video' || post.tipo === 'carrusel' ? (
+            <>
+              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} />
+              {post.texto ? (
+                <Text style={[styles.nota, { color: fondo.text, textAlign: 'center' }, sombra]} numberOfLines={3}>
+                  {post.texto}
+                </Text>
+              ) : null}
+            </>
+          ) : post.tipo === 'lectura' ? (
             <>
               <Text style={[styles.etiqueta, { color: fondo.accent }, sombra]}>LEYÓ HOY</Text>
               <View style={[styles.raya2, { backgroundColor: fondo.accent }]} />
@@ -293,7 +336,7 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
             </>
           ) : (
             <>
-              {post.texto && post.tipo !== 'resaltado' && post.cita ? (
+              {post.texto && post.tipo !== 'resaltado' && post.tipo !== 'pregunta' && post.cita ? (
                 <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]} numberOfLines={4}>
                   {post.texto}
                 </Text>
@@ -301,10 +344,16 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
               <View style={[styles.raya2, { backgroundColor: fondo.accent }]} />
               <Text
                 style={[styles.grande, verso, { color: fondo.text, textAlign: 'center' }, sombra]}
-                numberOfLines={post.cita ? 14 : 12}
+                numberOfLines={post.cita && !pregunta ? 14 : 12}
               >
-                {post.cita ? post.cita : post.texto}
+                {post.cita && !pregunta ? post.cita : post.texto}
               </Text>
+              {/* En una pregunta manda la pregunta; el versículo que la acompaña va debajo, más chico. */}
+              {pregunta && post.cita ? (
+                <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]} numberOfLines={4}>
+                  «{post.cita}»
+                </Text>
+              ) : null}
               {referencia ? (
                 <Text style={[styles.referencia, { color: fondo.accent, textAlign: 'center' }, sombra]}>
                   {referencia}
@@ -327,7 +376,7 @@ function Pantalla({ post, alto, ancho, columna, cerca }: { post: Publicacion; al
           >
             <CommentIcon color={colors.accent} size={18} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>
-              Responder a {post.autor.split(' ')[0]}
+              {post.autorOficial ? 'Responder' : `Responder a ${post.autor.split(' ')[0]}`}
               {post.comentarios ? ` · ${post.comentarios} ${post.comentarios === 1 ? 'respuesta' : 'respuestas'}` : ''}
             </Text>
           </Pressable>

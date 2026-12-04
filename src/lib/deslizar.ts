@@ -16,7 +16,7 @@ export function paraDeslizar(posts: Publicacion[], ahora = Date.now()): Publicac
   const limite = ahora - DIAS_DESLIZAR * 86_400_000;
   return posts
     .filter((p) => !p.mia && Date.parse(p.actualizado) > limite)
-    .filter((p) => (p.tipo === 'lectura' ? Boolean(p.libro && (p.datos.capitulos?.length || p.capitulo)) : Boolean(p.cita || p.texto)))
+    .filter((p) => (p.tipo === 'lectura' ? Boolean(p.libro && (p.datos.capitulos?.length || p.capitulo)) : Boolean(p.cita || p.texto || p.datos.medios?.length)))
     .sort((a, b) => Date.parse(b.actualizado) - Date.parse(a.actualizado))
     .slice(0, MAX_DESLIZAR);
 }

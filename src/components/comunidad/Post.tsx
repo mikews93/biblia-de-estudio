@@ -12,8 +12,9 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { confirm } from './confirm';
+import MedioZarza from './MedioZarza';
 import Reacciones from './Reacciones';
-import { Avatar, Card, text } from './ui';
+import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
 
 type Props = {
   post: Publicacion;
@@ -28,6 +29,8 @@ const KIND: Record<Publicacion['tipo'], string> = {
   imagen: 'compartió una imagen',
   pregunta: 'pregunta a la comunidad',
   reflexion: 'compartió lo que aprendió',
+  video: 'compartió un video',
+  carrusel: 'compartió imágenes',
 };
 
 /** Una publicación del muro de Comunidad, con «me gusta» y comentarios. */
@@ -41,8 +44,18 @@ export default function Post({ post, detail, onRemoved }: Props) {
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const openPost = () => !detail && go(`/comunidades/publicacion/${post.id}`);
 
+  const oficial = !!post.autorOficial;
+
   const more = async () => {
-    if (post.mia) {
+    if (oficial) {
+      const ok = await confirm(
+        '¿Ocultar esta publicación?',
+        'Zarza comparte versículos, preguntas y videos mientras la comunidad crece. Dejarás de ver esta.',
+        'Ocultar',
+      );
+      if (!ok) return;
+      await report(post.id).catch(() => {});
+    } else if (post.mia) {
       if (!(await confirm('¿Borrar esta publicación?', 'Se borra con sus comentarios.', 'Borrar'))) return;
       await deletePost(post.id).catch(() => {});
     } else {
@@ -64,7 +77,24 @@ export default function Post({ post, detail, onRemoved }: Props) {
   const caption = `${reference ?? ''}${post.version ? ` (${post.version})` : ''}`;
 
   return (
-    <Card style={{ gap: 12 }}>
+    <Card style={oficial ? { gap: 12, borderColor: colors.warm, borderWidth: 1 } : { gap: 12 }}>
+      {oficial ? (
+        <View style={styles.head} testID="post-zarza">
+          <AvatarZarza size={38} />
+          <View style={{ flex: 1 }}>
+            <View style={styles.nombre}>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>Zarza</Text>
+              <SelloOficial />
+            </View>
+            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
+              {post.datos.etiqueta ?? KIND[post.tipo]} · {ago(post.actualizado)}
+            </Text>
+          </View>
+          <Pressable onPress={more} hitSlop={10} accessibilityLabel="Ocultar publicación">
+            <Text style={{ color: colors.muted, fontSize: 18 }}>⋯</Text>
+          </Pressable>
+        </View>
+      ) : (
       <View style={styles.head}>
         <Pressable onPress={() => go(`/comunidades/persona/${post.autorId}`)} accessibilityRole="link">
           <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={38} />
@@ -84,6 +114,11 @@ export default function Post({ post, detail, onRemoved }: Props) {
           <Text style={{ color: colors.muted, fontSize: 18 }}>⋯</Text>
         </Pressable>
       </View>
+      )}
+
+      {(post.tipo === 'video' || post.tipo === 'carrusel') && (
+        <MedioZarza post={post} ancho={Math.min(inner, post.datos.forma === 'cuadrado' ? 420 : 300)} />
+      )}
 
       {post.tipo === 'lectura' && (
         <Pressable
@@ -163,6 +198,7 @@ export default function Post({ post, detail, onRemoved }: Props) {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  nombre: { flexDirection: 'row', alignItems: 'center' },
   reading: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
   readingText: { fontFamily: serif, fontSize: 18, fontWeight: '700' },
   question: { fontFamily: serif, fontSize: 19, lineHeight: 27, fontWeight: '600' },
