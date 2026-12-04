@@ -8,7 +8,7 @@ import { usePausa } from '@/components/comunidad/Pausa';
 import { Avatar, Button, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { ago } from '@/lib/comunidad';
 import { Comentario, Publicacion, ReaccionRecibida, comment, deleteComment, getPost, reactionsOf } from '@/lib/social';
-import { useColors } from '@/lib/theme';
+import { useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 /** Una publicación con sus comentarios. */
@@ -22,6 +22,7 @@ export default function PostScreen() {
   const [reacciones, setReacciones] = useState<ReaccionRecibida[]>([]);
   const { busy, error, run } = useAction();
   const { intentar, pausa } = usePausa();
+  const jovenes = useSettings().settings.modo === 'jovenes';
 
   const load = useCallback(() => {
     getPost(id)
@@ -91,6 +92,11 @@ export default function PostScreen() {
       )}
 
       <SectionTitle>{comments.length ? 'Comentarios' : 'Sé el primero en comentar'}</SectionTitle>
+      {jovenes && post.autorOficial ? (
+        <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]} testID="jovenes-solo-amigos">
+          En el Modo Jóvenes solo ves los comentarios de tus amigos, y solo ellos ven los tuyos.
+        </Text>
+      ) : null}
       <View style={{ gap: 14 }}>
         {comments.map((c) => (
           <View key={c.id} style={styles.comment}>
