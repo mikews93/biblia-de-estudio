@@ -292,6 +292,78 @@ describe.skipIf(!DB_URL)('/api/dramatizado', () => {
   });
 });
 
+describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)', () => {
+  it('quien cuida la app añade sonidos sin regrabar ninguna voz, y lo puede deshacer', async () => {
+    process.env.CUIDADORES = 'cuida-remezcla@zarza.test';
+    const call = client(comunidades, '2026-11-08');
+    await sql`delete from usuarios where correo = 'cuida-remezcla@zarza.test'`;
+    const cuida = (await call('registrarse', { nombre: 'Noemí', correo: 'cuida-remezcla@zarza.test', clave: 'una clave larga' })).json.llave as string;
+    const antes = await get();
+    expect(antes.estado).toBe('listo');
+    expect(antes.soloVoces).toBeTruthy();
+    // Nadie más puede.
+    expect((await post({ book: 'oba', chapter: 1, remezclar: true }, llaves[1])).status).toBe(403);
+
+    const llamadas = calls.length;
+    const res = await post({ book: 'oba', chapter: 1, remezclar: true, pista: 'un bebé que llora en el v. 3' }, cuida);
+    expect(await res.json()).toMatchObject({ estado: 'grabando', remezcla: true });
+    for (let i = 0; i < 60 && (await get()).estado === 'grabando'; i++) {
+      await api.avanzar(sql, where, ctx);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const despues = await get();
+    expect(despues.estado).toBe('listo');
+    expect(despues.url).not.toBe(antes.url);
+    expect(despues.remezcla.anadidos.map((a: { sonido: string }) => a.sonido)).toEqual(['a newborn baby crying, brief', 'lib:cabras']);
+    // Ninguna voz se volvió a grabar: solo el llanto (el de la biblioteca ya está en la app).
+    const nuevas = calls.slice(llamadas);
+    expect(nuevas.filter((c) => c.path.startsWith('/v1/text-to-dialogue'))).toEqual([]);
+    expect(nuevas.map((c) => c.body.text)).toEqual(['a newborn baby crying, brief']);
+    // La IA recibió el capítulo como está y la pista de quien cuida.
+    const pedido = aiRequests.filter((r) => JSON.stringify(r.system).includes('Revisas un capítulo')).at(-1)!;
+    expect(pedido.messages[0].content as string).toContain('un bebé que llora en el v. 3');
+    expect(pedido.messages[0].content as string).toContain('3 NARRADOR: Y luego el Espíritu lo llevó al desierto.');
+    // El llanto espera: el v. 4 (en la misma toma que el v. 3) empieza unos 2 s más tarde; lo de antes no se mueve.
+    const t = (x: { tiempos: [number, number][] }, v: number) => x.tiempos.find(([n]) => n === v)![1];
+    expect(t(despues, 3)).toBeCloseTo(t(antes, 3), 1);
+    expect(t(despues, 4) - t(antes, 4)).toBeGreaterThan(1.5);
+    expect(t(despues, 4) - t(antes, 4)).toBeLessThan(2.2);
+    expect(despues.duracion - antes.duracion).toBeGreaterThanOrEqual(1);
+
+    // Deshacer: vuelve el MP3 de antes, sin gastar nada.
+    const llamadas2 = calls.length;
+    expect(await (await post({ book: 'oba', chapter: 1, deshacer: true }, cuida)).json()).toMatchObject({ estado: 'listo', url: antes.url });
+    expect((await get()).remezcla).toBeUndefined();
+    expect(calls.length).toBe(llamadas2);
+    delete process.env.CUIDADORES;
+  });
+
+  it('si los sonidos obligaran a regrabar voces, no sigue y el capítulo queda como estaba', async () => {
+    process.env.CUIDADORES = 'cuida-remezcla@zarza.test';
+    const cuida = (await client(comunidades, '2026-11-08')('entrar', { correo: 'cuida-remezcla@zarza.test', clave: 'una clave larga' })).json.llave as string;
+    const antes = await get();
+    // Como si faltara una toma de voz (por ejemplo, porque cambió el modelo).
+    const [{ piezas }] = await sql<{ piezas: Record<string, string> }[]>`select piezas from drama_grabado where libro = 'oba'`;
+    const voz = Object.keys(piezas).find((k) => piezas[`${k}#t`])!;
+    await sql`update drama_grabado set piezas = piezas - ${voz} where libro = 'oba'`;
+    const llamadas = calls.length;
+    await post({ book: 'oba', chapter: 1, remezclar: true }, cuida);
+    for (let i = 0; i < 60 && (await get()).estado === 'grabando'; i++) {
+      await api.avanzar(sql, where, ctx);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(await get()).toMatchObject({ estado: 'listo', url: antes.url });
+    expect(calls.length).toBe(llamadas);
+    await sql`update drama_grabado set piezas = piezas || ${sql.json({ [voz]: piezas[voz] })} where libro = 'oba'`;
+    delete process.env.CUIDADORES;
+  });
+
+  it('la lista de capítulos dramatizados dice cuáles ya tienen sonidos añadidos', async () => {
+    const { capitulos } = await get('lista=1');
+    expect(capitulos).toContainEqual({ libro: 'oba', capitulo: 1, version: 'rv1909', remezcla: false, nueva: true });
+  });
+});
+
 describe.skipIf(!DB_URL)('voces de la biblioteca de ElevenLabs', () => {
   const plan = {
     personajes: [

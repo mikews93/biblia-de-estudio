@@ -43,7 +43,15 @@ export const TONOS: Tono[] = ['paz', 'esperanza', 'tension', 'duelo', 'gloria'];
 export type Personaje = { id: string; genero: Genero; edad: Edad; nombre: string; voz?: string };
 /** `texto` puede llevar hasta dos indicaciones dentro («Sal de aquí, [short pause] Satanás»). */
 export type Linea = { voz: string; texto: string; tag?: string; registro?: Registro };
-export type Paso = { v: number; lineas: Linea[] } | { efecto: string; dur: number } | { sonido: string; dur: number } | { pausa: number };
+/**
+ * `espera` en un sonido: las voces se detienen mientras suena (como un EFECTO), pero sin partir la toma en dos. Así se
+ * añaden sonidos a un capítulo ya grabado sin volver a grabar ninguna voz (remezcla, ver `conAnadidos`).
+ */
+export type Paso =
+  | { v: number; lineas: Linea[] }
+  | { efecto: string; dur: number }
+  | { sonido: string; dur: number; espera?: boolean }
+  | { pausa: number };
 export type Escena = { titulo: string; ambiente?: string; espacio?: Espacio; ritmo?: Ritmo; direccion?: string; pasos: Paso[] };
 export type Plan = { personajes: Personaje[]; escenas: Escena[]; tono?: Tono };
 
@@ -53,7 +61,7 @@ export const DIOS = 'DIOS';
 
 /** Para que un capítulo no gaste de más en sonidos: ambientes y efectos por capítulo. */
 export const MAX_AMBIENTES = 3;
-export const MAX_EFECTOS = 3;
+export const MAX_EFECTOS = 4;
 export const MAX_SONIDOS = 6;
 export const MAX_PAUSAS = 8;
 /** Indicaciones dentro del texto de una línea, como mucho. */
@@ -334,4 +342,74 @@ export function caracteres(plan: Plan): number {
     }
   }
   return n;
+}
+
+// ---------------------------------------------------------------- añadidos (remezcla sin regrabar voces)
+//
+// A un capítulo ya grabado se le pueden añadir sonidos que faltaron (en Ap 12, los dolores de parto y el llanto del
+// recién nacido) sin volver a grabar ninguna voz: los sonidos nunca parten una toma, así que las piezas de voz siguen
+// siendo las mismas (la misma clave) y solo se graban o se toman de la biblioteca los sonidos nuevos.
+//
+// Formato que escribe la IA (una línea por sonido; «NADA» si no hace falta ninguno):
+//   DESPUES 2 | ESPERA | a woman groaning in the pains of labor, restrained | 4
+//   DESPUES 5 | ESPERA | lib:bebe-llanto | 3
+//   DESPUES 7 | DEBAJO | distant war cries and clashing swords | 5
+// ESPERA: la narración se detiene mientras suena (justo después del versículo). DEBAJO: suena bajo la voz que sigue.
+
+export type Anadido = { despues: number; sonido: string; dur: number; espera: boolean };
+export const MAX_ANADIDOS = 5;
+
+export function leerAnadidos(texto: string, versiculos: number[]): Anadido[] {
+  const hay = new Set(versiculos);
+  const out: Anadido[] = [];
+  for (const raw of texto.split('\n')) {
+    const m = raw
+      .replace(/\*\*/g, '')
+      .trim()
+      .match(/^DESPU[EÉ]S\s+(\d{1,3})\s*\|\s*(ESPERA|DEBAJO)\s*\|([^|]+)(?:\|\s*([\d.,]+))?\s*$/i);
+    if (!m) continue;
+    const despues = Number(m[1]);
+    const prompt = sonido(m[3]);
+    if (!hay.has(despues) || !prompt) continue;
+    const espera = m[2].toUpperCase() === 'ESPERA';
+    out.push({ despues, sonido: prompt, dur: espera ? numero(m[4], 3, 1, 6) : numero(m[4], 4, 1, 8), espera });
+    if (out.length >= MAX_ANADIDOS) break;
+  }
+  return out;
+}
+
+/**
+ * El plan con los sonidos añadidos justo después de su versículo. No toca nada más: mismas escenas, mismas líneas y
+ * mismas tomas, así que las voces ya grabadas sirven tal cual.
+ */
+export function conAnadidos(plan: Plan, anadidos: Anadido[]): Plan {
+  return {
+    ...plan,
+    escenas: plan.escenas.map((e) => ({
+      ...e,
+      pasos: e.pasos.flatMap((p) => {
+        if (!('v' in p)) return [p];
+        const extra = anadidos
+          .filter((a) => a.despues === p.v)
+          .map((a): Paso => ({ sonido: a.sonido, dur: a.dur, ...(a.espera ? { espera: true } : {}) }));
+        return [p, ...extra];
+      }),
+    })),
+  };
+}
+
+/** El plan como lo leería una persona (o la IA): escenas, quién dice cada versículo y los sonidos que ya tiene. */
+export function planComoTexto(plan: Plan): string {
+  const out: string[] = [];
+  for (const e of plan.escenas) {
+    out.push(`ESCENA ${e.titulo}${e.ambiente ? ` | ambiente: ${e.ambiente}` : ''}`);
+    if (e.direccion) out.push(`DIRECCION ${e.direccion}`);
+    for (const p of e.pasos) {
+      if ('v' in p) for (const l of p.lineas) out.push(`${p.v} ${l.voz}${l.registro ? ` ${l.registro}` : ''}${l.tag ? ` ${l.tag}` : ''}: ${l.texto}`);
+      else if ('efecto' in p) out.push(`EFECTO ${p.efecto} | ${p.dur}`);
+      else if ('sonido' in p) out.push(`SONIDO ${p.sonido} | ${p.dur}${p.espera ? ' (espera)' : ''}`);
+      else out.push(`PAUSA ${p.pausa}`);
+    }
+  }
+  return out.join('\n');
 }
