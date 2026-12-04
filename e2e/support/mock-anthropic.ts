@@ -175,6 +175,11 @@ function answer(body: Body): { text: string; cite: boolean; segments?: Segment[]
     }
     return { text: out.join('\n'), cite: false };
   }
+  // La remezcla de un dramatizado ya grabado: un llanto que detiene la narración en medio de una toma, un sonido de la
+  // biblioteca bajo la voz y uno de un versículo que no existe (se ignora).
+  if (system.startsWith('Revisas un capítulo de la Biblia que ya está dramatizado')) {
+    return { text: ['DESPUES 3 | ESPERA | a newborn baby crying, brief | 2', 'DESPUES 1 | DEBAJO | lib:cabras | 2', 'DESPUES 99 | ESPERA | thunder | 2'].join('\n'), cite: false };
+  }
   if (system.startsWith('Traduces al español las fichas')) {
     // Conserva las marcas de referencia del original, como pide la traducción
     const marks = first.match(/⟦[^⟧]+⟧/g) ?? [];
