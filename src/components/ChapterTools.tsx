@@ -38,7 +38,7 @@ export default function ChapterTools({ groups, onStudy, colors }: Props) {
     {
       key: 'escuchar',
       label: 'Escuchar',
-      hint: listen.length > 1 ? 'Escuchar el capítulo: elegir lectura, dramatizado o idioma original' : 'Escuchar la lectura del capítulo',
+      hint: listen.length > 1 ? 'Escuchar el capítulo: dramatizado, escucha completa, lectura o idioma original' : 'Escuchar la lectura del capítulo',
       icon: (c) => <ListenIcon color={c} size={21} />,
       onPress: () => (listen.length > 1 ? setSheet('escuchar') : listen[0]?.onPress()),
     },

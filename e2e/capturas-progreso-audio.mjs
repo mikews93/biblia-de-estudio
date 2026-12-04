@@ -14,7 +14,7 @@ async function abrir({ desktop = false, theme }) {
   const p = await ctx.newPage();
   await p.route('**/audio/index.json', (r) => r.fulfill({ json: { dramatizado: ['mrk-1'], podcast: [] } }));
   await p.goto(`${BASE}/marcos/1`);
-  await p.getByRole('button', { name: /^Escuchar el capítulo: elegir/ }).filter({ visible: true }).click();
+  await p.getByRole('button', { name: /^Escuchar el capítulo:/ }).filter({ visible: true }).click();
   await p.waitForTimeout(500);
   await p.getByRole('button', { name: 'Escuchar el capítulo dramatizado, con voces, efectos y música' }).filter({ visible: true }).click();
   await p.waitForTimeout(2500);

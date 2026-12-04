@@ -44,7 +44,7 @@ export async function peticionesIA(request: APIRequestContext, marca: string) {
 
 /** Abre una hoja de la barra del capítulo: la de escuchar (lectura, dramatizado, original) o la de «Más». */
 export async function abrirHoja(page: Page, hoja: 'escuchar' | 'mas') {
-  const nombre = hoja === 'mas' ? 'Más herramientas del capítulo' : /^Escuchar el capítulo: elegir/;
+  const nombre = hoja === 'mas' ? 'Más herramientas del capítulo' : /^Escuchar el capítulo:/;
   await page.getByRole('button', { name: nombre }).filter({ visible: true }).click();
 }
 

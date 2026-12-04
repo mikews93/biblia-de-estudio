@@ -37,7 +37,7 @@ import {
 } from '@/lib/data';
 import { journeysFor, recorridoHref } from '@/lib/recorridos';
 import { getPlayer, playChapter, playDramatized, playOriginal, recordingId, seekWord, useAudioSelect, useCatalog, useSpoken } from '@/lib/audio';
-import { OriginalIcon } from '@/components/audioIcons';
+import { CompletaIcon, OriginalIcon } from '@/components/audioIcons';
 import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
 import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
@@ -85,9 +85,11 @@ import { chrome, setChromeHidden, useAutoHide } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePantallaEncendida } from '@/lib/pantalla';
 import DramatizarHoja from '@/components/DramatizarHoja';
+import { empezarEscucha } from '@/lib/escuchaCompleta';
+import { useVersionPodcast } from '@/lib/herramientas';
 
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string }>();
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -106,6 +108,7 @@ export default function Reader() {
   const [versions, setVersions] = useState<Version[]>([]);
   const [showVersions, setShowVersions] = useState(false);
   const [dramatizar, setDramatizar] = useState(false);
+  const versionPodcast = useVersionPodcast();
   const [verses, setVerses] = useState<Verse[] | null>(null);
   // Versiones con derechos: aviso del editor y notas al pie que hay que mostrar con el texto
   const [extras, setExtras] = useState<{ copyright: string | null; notes: Record<number, string[]> } | null>(null);
@@ -138,7 +141,8 @@ export default function Reader() {
   const [progress, setProgress] = useState(0);
   const [sharing, setSharing] = useState(false);
   const [praying, setPraying] = useState(false);
-  const [study, setStudy] = useState<{ verse?: number; hasta?: number } | null>(null);
+  // ?estudiar=1: se llega desde la escucha completa y se abre el estudio de todo el capítulo.
+  const [study, setStudy] = useState<{ verse?: number; hasta?: number } | null>(params.estudiar === '1' ? {} : null);
   const [writing, setWriting] = useState(false);
   const [fichas, setFichas] = useState<CapituloRow[]>([]);
   const [placeCount, setPlaceCount] = useState(0);
@@ -425,14 +429,8 @@ export default function Reader() {
   const title = book ? `${book.name} ${chapter}` : '';
   const version = versions.find((v) => v.id === settings.version);
 
+  // El dramatizado va primero (Mike, 2026-12-04); después la escucha completa y la lectura.
   const listenTools: ChapterTool[] = [
-    {
-      key: 'escuchar',
-      label: 'Lectura',
-      hint: 'Escuchar la lectura del capítulo',
-      icon: (c: string) => <ListenIcon color={c} size={20} />,
-      onPress: () => playChapter(bookId, chapter, title),
-    },
     // Las grabaciones hechas a mano suenan en seguida; los demás capítulos se dramatizan a pedido (DramatizarHoja).
     catalog.dramatizado.includes(recordingId(bookId, chapter))
       ? {
@@ -449,6 +447,20 @@ export default function Reader() {
           icon: (c: string) => <DramaIcon color={c} size={20} />,
           onPress: () => setDramatizar(true),
         },
+    {
+      key: 'completa',
+      label: 'Escucha completa',
+      hint: 'El capítulo, luego la conversación de Ana y Tomás, y al final tus preguntas o el estudio',
+      icon: (c: string) => <CompletaIcon color={c} size={20} />,
+      onPress: () => empezarEscucha(bookId, chapter, title, versionPodcast.id),
+    },
+    {
+      key: 'escuchar',
+      label: 'Lectura',
+      hint: 'Escuchar la lectura del capítulo',
+      icon: (c: string) => <ListenIcon color={c} size={20} />,
+      onPress: () => playChapter(bookId, chapter, title),
+    },
     {
       key: 'podcast',
       label: 'Pódcast',

@@ -34,12 +34,20 @@ type Props = {
   /** La intervención que suena ahora (la que quedará en pausa al abrir la hoja). */
   index: number | null;
   colors: Colors;
+  /** Sin el botón: la hoja la abre otro (la tarjeta final de la escucha completa) con abrirPreguntasPodcast(). */
+  sinBoton?: boolean;
 };
+
+const abrirListeners = new Set<() => void>();
+/** Abre la hoja de preguntas del pódcast que está a la vista sin botón (la de la tarjeta final). */
+export function abrirPreguntasPodcast() {
+  abrirListeners.forEach((l) => l());
+}
 
 const SUGERENCIAS = ['Explícamelo más sencillo', '¿Dónde más aparece esto en la Biblia?', '¿Cómo lo aplico hoy?'];
 
 /** La entrada en el reproductor: un botón «Preguntar» en la fila de abajo, que pausa y abre la hoja. */
-export default function PodcastPreguntas({ book, chapter, title, lines, index, colors }: Props) {
+export default function PodcastPreguntas({ book, chapter, title, lines, index, colors, sinBoton }: Props) {
   const [abierta, setAbierta] = useState(false);
   // Lo que sonaba cuando se abrió: no cambia aunque el reproductor avance después.
   const [pausa, setPausa] = useState<{ index: number | null; sonaba: boolean }>({ index: null, sonaba: false });
@@ -53,9 +61,22 @@ export default function PodcastPreguntas({ book, chapter, title, lines, index, c
     setPausa({ index, sonaba });
     setAbierta(true);
   };
+  const abrirRef = useRef(abrir);
+  useEffect(() => {
+    abrirRef.current = abrir;
+  });
+  useEffect(() => {
+    if (!sinBoton) return;
+    const l = () => abrirRef.current();
+    abrirListeners.add(l);
+    return () => {
+      abrirListeners.delete(l);
+    };
+  }, [sinBoton]);
 
   return (
     <>
+      {!sinBoton && (
       <Pressable
         onPress={abrir}
         accessibilityRole="button"
@@ -73,6 +94,7 @@ export default function PodcastPreguntas({ book, chapter, title, lines, index, c
           </View>
         )}
       </Pressable>
+      )}
       {abierta && (
         <Hoja
           title={title}
