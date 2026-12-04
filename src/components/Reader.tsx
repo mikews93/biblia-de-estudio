@@ -2,10 +2,10 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, GestureResponderEvent, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
-import AvisoDerechos, { versionConDerechos } from '@/components/AvisoDerechos';
+import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
 import ChapterEnd from '@/components/ChapterEnd';
 import { compareHref } from '@/components/Comparar';
 import NoteEditor from '@/components/NoteEditor';
@@ -815,9 +815,8 @@ export default function Reader() {
             ),
           )}
 
-        {verses && versionConDerechos(version?.id) && (
-          <AvisoDerechos version={version?.id} colors={colors} deLaApi={extras?.copyright} />
-        )}
+        {/* Como en YouVersion: al terminar el texto, una píldora con el titular que abre el aviso completo. */}
+        {verses && <CreditoCapitulo version={version} colors={colors} deLaApi={extras?.copyright} />}
         {verses && book && (
           <ChapterEnd
             book={book}
@@ -840,27 +839,6 @@ export default function Reader() {
                 {f.text}
               </Text>
             ))}
-          </View>
-        )}
-        {verses && !versionConDerechos(version?.id) && (
-          <View style={styles.creditBox}>
-            <Text style={[styles.credit, { color: colors.muted }]}>
-              {extras?.copyright ?? version?.credit ?? 'Reina-Valera 1909 · dominio público'}
-            </Text>
-            {version?.links?.length ? (
-              <View style={styles.creditLinks}>
-                {version.links.map((l) => (
-                  <Text
-                    key={l.url}
-                    style={[styles.creditLink, { color: colors.accent }]}
-                    onPress={() => Linking.openURL(l.url)}
-                    accessibilityRole="link"
-                  >
-                    {l.label}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
           </View>
         )}
       </ScrollView>
@@ -1068,10 +1046,6 @@ const styles = StyleSheet.create({
   cuentaText: { fontSize: 11.5, fontWeight: '800', lineHeight: 14 },
   consejo: { fontSize: 12.5, lineHeight: 17, marginTop: 8 },
   consejoBoton: { alignSelf: 'flex-start' },
-  creditBox: { marginTop: 24, gap: 8, alignItems: 'center' },
-  credit: { fontSize: 12, textAlign: 'center' },
-  creditLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
-  creditLink: { fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' },
   footnotes: { marginTop: 28, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, gap: 8 },
   footnotesTitle: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   footnote: { fontSize: 14, lineHeight: 21 },
