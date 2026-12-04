@@ -21,12 +21,20 @@ const prompt = [
 
 const key = process.env.ELEVENLABS_API_KEY;
 if (!key) throw new Error('Falta ELEVENLABS_API_KEY');
-const res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192', {
-  method: 'POST',
-  headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
-  body: JSON.stringify({prompt, music_length_ms: SECONDS * 1000, model_id: 'music_v1', force_instrumental: true}),
-});
-if (!res.ok) throw new Error(`Eleven Music ${res.status} ${(await res.text()).slice(0, 300)}`);
+// El modelo de música más nuevo primero; music_v1 se retira el 31 de enero de 2027.
+let res: Response | undefined;
+let error = '';
+for (const model_id of ['music_v2_5', 'music_v2']) {
+  res = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192', {
+    method: 'POST',
+    headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
+    body: JSON.stringify({prompt, music_length_ms: SECONDS * 1000, model_id, force_instrumental: true}),
+  });
+  if (res.ok) break;
+  error = `Eleven Music ${model_id} ${res.status} ${(await res.text()).slice(0, 300)}`;
+  if (![400, 404, 422].includes(res.status)) break;
+}
+if (!res?.ok) throw new Error(error);
 mkdirSync(join(ROOT, 'public/music'), {recursive: true});
 writeFileSync(join(ROOT, 'public/music/zarza-promo.mp3'), Buffer.from(await res.arrayBuffer()));
 console.log('public/music/zarza-promo.mp3 listo');

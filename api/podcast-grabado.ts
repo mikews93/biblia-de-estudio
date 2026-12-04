@@ -78,8 +78,11 @@ const CHARS_POR_S = Number(process.env.PODCAST_CHARS_POR_S ?? 15);
 const MINIMO_ESPERADO = 0.35;
 /** Silencio al final de un tramo sin tiempos que delata que su última intervención no se grabó. */
 const COLA_MUDA_S = 2;
-/** Modelo de la voz sola para regrabar lo que falta. */
-const MODELO_SOLA = process.env.PODCAST_MODELO_SOLA ?? 'eleven_multilingual_v2';
+/**
+ * Modelos de la voz sola para regrabar lo que falta, en orden: el mismo Eleven v4 del diálogo (para que la intervención
+ * regrabada suene igual que el resto) y, si ElevenLabs lo rechaza en text-to-speech, Multilingual v2.
+ */
+const MODELOS_SOLA = [...new Set([process.env.PODCAST_MODELO_SOLA ?? 'eleven_v4', 'eleven_multilingual_v2'])];
 /** Sube cuando cambia cómo se buscan las intervenciones mudas: las grabaciones con una revisión menor se revisan otra vez. */
 const REVISION = 4;
 // Para las pruebas: guarda los MP3 en una carpeta en vez de Vercel Blob.
@@ -450,13 +453,21 @@ export function ultimaPerdida(parte: Parte, lines: { text: string }[], rate = PC
 
 /** Una intervención grabada sola con la voz de text-to-speech, sin los silencios de los bordes. */
 async function sola(line: Line): Promise<Float32Array> {
-  const res = await fetch(`${ELEVEN_URL}/v1/text-to-speech/${line.voice}?output_format=pcm_${PCM_HZ}`, {
-    method: 'POST',
-    headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY ?? '', 'Content-Type': 'application/json' },
-    // Sin language_code: no todos los modelos lo aceptan (si no, la regrabación falla entera) y el idioma sale del texto.
-    body: JSON.stringify({ text: line.text, model_id: MODELO_SOLA, seed: 7 }),
-  });
-  if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  let res: Response | undefined;
+  let error = '';
+  for (const model_id of MODELOS_SOLA) {
+    res = await fetch(`${ELEVEN_URL}/v1/text-to-speech/${line.voice}?output_format=pcm_${PCM_HZ}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY ?? '', 'Content-Type': 'application/json' },
+      // Sin language_code: no todos los modelos lo aceptan (si no, la regrabación falla entera) y el idioma sale del texto.
+      body: JSON.stringify({ text: line.text, model_id, seed: 7 }),
+    });
+    if (res.ok) break;
+    error = `ElevenLabs ${res.status} (${model_id}): ${(await res.text()).slice(0, 300)}`;
+    // Solo se prueba el siguiente modelo si este no sirve para la petición; un 401 o un 429 no se arreglan cambiando de modelo.
+    if (![400, 404, 422].includes(res.status)) break;
+  }
+  if (!res?.ok) throw new Error(error);
   const m = pcmAMuestras(new Uint8Array(await res.arrayBuffer()));
   const tramos = tramosPorSilencio(m, PCM_HZ);
   return tramos.length ? m.subarray(tramos[0].desde, tramos.at(-1)!.hasta) : m;
