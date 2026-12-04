@@ -50,6 +50,9 @@ import {
   JESUS,
   NARRADOR,
   PREFIJO_BIBLIOTECA,
+  conAnadidos,
+  leerAnadidos,
+  planComoTexto,
   revisarGuion,
   sinTags,
 } from '../src/lib/dramaGuion';
@@ -102,6 +105,8 @@ const AMBIENTE_S = 20;
 const AMBIENTE_DB = -24;
 const SONIDO_DB = -17;
 const EFECTO_DB = -10;
+/** Un sonido añadido que detiene la narración (un llanto, un grito): presente, pero un poco por debajo de un golpe. */
+const ESPERA_DB = -12;
 const FONDO_DB = -28;
 const MUSICA_DB = -5;
 /** Cuánto se apartan el fondo y la música cuando alguien habla. */
@@ -428,10 +433,16 @@ function sonidoPieza(prompt: string, dur: number, loop: boolean): PiezaSonido {
   return { tipo: 'sonido', clave: hash(JSON.stringify(['sonido', MODELO_SONIDO, prompt, dur, loop])).slice(0, 24), prompt, dur, loop };
 }
 
+/**
+ * Un sonido dentro de una toma: suena al empezar la entrada `en` (o al final de la toma si `en` es su número de
+ * entradas). Con `espera`, las voces de ahí en adelante se corren mientras suena.
+ */
+export type SonidoEnToma = { pieza: PiezaSonido; en: number; espera?: boolean };
+
 /** Lo que suena en una escena, en orden. */
 export type Bloque =
   /** Una toma de corrido: varias líneas (y versículos) seguidas; `versos` y `roles` dicen de quién es cada entrada. */
-  | { tipo: 'toma'; pieza: PiezaVoz; versos: number[]; roles: string[]; sonidos: { pieza: PiezaSonido; en: number }[] }
+  | { tipo: 'toma'; pieza: PiezaVoz; versos: number[]; roles: string[]; sonidos: SonidoEnToma[] }
   | { tipo: 'dios'; piezas: PiezaVoz[]; registro: Registro; v: number }
   | { tipo: 'efecto'; pieza: PiezaSonido }
   | { tipo: 'pausa'; s: number };
@@ -442,10 +453,10 @@ export type Bloque =
  * efectos y las pausas cortan la toma. Los SONIDO no la cortan: suenan debajo de la entrada que sigue.
  */
 export function bloquesDe(escena: Escena, voces: Record<string, string[]>): Bloque[] {
-  type Abierta = { inputs: Entrada[]; versos: number[]; roles: string[]; sonidos: { pieza: PiezaSonido; en: number }[] };
+  type Abierta = { inputs: Entrada[]; versos: number[]; roles: string[]; sonidos: SonidoEnToma[] };
   const crudos: (Abierta | Exclude<Bloque, { tipo: 'toma' }>)[] = [];
   let cur: Abierta | null = null;
-  let pendientes: PiezaSonido[] = [];
+  let pendientes: { pieza: PiezaSonido; espera?: boolean }[] = [];
   const cerrar = () => {
     if (cur?.inputs.length) crudos.push(cur);
     cur = null;
@@ -456,7 +467,11 @@ export function bloquesDe(escena: Escena, voces: Record<string, string[]>): Bloq
       cerrar();
       crudos.push({ tipo: 'efecto', pieza: sonidoPieza(paso.efecto, paso.dur, false) });
     } else if ('sonido' in paso) {
-      pendientes.push(sonidoPieza(paso.sonido, paso.dur, false));
+      // Un sonido nunca parte la toma (así una remezcla no cambia ninguna voz): si hay una abierta, suena al final de
+      // lo que ya lleva; si no, al empezar la entrada que sigue.
+      const x = { pieza: sonidoPieza(paso.sonido, paso.dur, false), ...(paso.espera ? { espera: true } : {}) };
+      if (paso.espera && cur?.inputs.length) cur.sonidos.push({ ...x, en: cur.inputs.length });
+      else pendientes.push(x);
     } else if ('pausa' in paso) {
       cerrar();
       crudos.push({ tipo: 'pausa', s: paso.pausa });
@@ -474,7 +489,7 @@ export function bloquesDe(escena: Escena, voces: Record<string, string[]>): Bloq
         const distintas = cur ? new Set(cur.inputs.map((x) => x.voice_id)).size : 0;
         if (cur && (largo(cur) + entrada.text.length > TOMA_MAX || cur.inputs.length >= TOMA_ENTRADAS || (otraVoz && distintas >= 9))) cerrar();
         cur ??= { inputs: [], versos: [], roles: [], sonidos: [] };
-        for (const pieza of pendientes) cur.sonidos.push({ pieza, en: cur.inputs.length });
+        for (const x of pendientes) cur.sonidos.push({ ...x, en: cur.inputs.length });
         pendientes = [];
         cur.inputs.push(entrada);
         cur.versos.push(paso.v);
@@ -482,6 +497,9 @@ export function bloquesDe(escena: Escena, voces: Record<string, string[]>): Bloq
       }
     }
   }
+  // Los sonidos que quedan al final de la escena suenan al terminar su última toma (o como efecto, si no hay toma).
+  if (pendientes.length && cur) for (const x of pendientes) cur.sonidos.push({ ...x, en: cur.inputs.length });
+  else for (const x of pendientes) crudos.push({ tipo: 'efecto', pieza: x.pieza });
   cerrar();
   // Lo que se dice justo antes y justo después de cada toma, para que ElevenLabs la una con sus vecinas.
   const dicho = (b: (typeof crudos)[number]) =>
@@ -883,7 +901,8 @@ async function bajar(url: string): Promise<Float32Array> {
 
 // ---------------------------------------------------------------- base de datos
 
-type Fase = 'guion' | 'voces' | 'mezcla';
+/** «anadidos»: la remezcla de un capítulo ya grabado, cuando la IA decide qué sonidos le faltan. */
+type Fase = 'anadidos' | 'guion' | 'voces' | 'mezcla';
 type Row = {
   estado: 'grabando' | 'listo' | 'error';
   fase: Fase;
@@ -894,7 +913,12 @@ type Row = {
   credito: string | null;
   tiempos: [number, number][] | null;
   url_voces: string | null;
+  /** Lo que tenía antes de remezclarse (para deshacer) y los sonidos que se le añadieron. */
+  anterior?: Anterior | null;
+  remezcla?: Remezcla | null;
 };
+type Anterior = { plan: Plan; url: string; url_voces: string | null; tiempos: [number, number][] | null; duracion: number | null; credito: string | null };
+type Remezcla = { pista?: string; anadidos?: import('../src/lib/dramaGuion').Anadido[] };
 
 let sql: ReturnType<typeof postgres> | null = null;
 let ready: Promise<unknown> | null = null;
@@ -929,6 +953,8 @@ async function db() {
       primary key (libro, capitulo)
     )`
     .then(() => sql!`alter table drama_grabado add column if not exists url_voces text`)
+    .then(() => sql!`alter table drama_grabado add column if not exists anterior jsonb`)
+    .then(() => sql!`alter table drama_grabado add column if not exists remezcla jsonb`)
     .then(
       () => sql!`create table if not exists drama_voz (
         personaje text not null,
@@ -981,9 +1007,14 @@ function answer(row: Row | undefined) {
       tiempos: row.tiempos ?? [],
       // Sin «solo voces» es una grabación de antes de la dirección nueva: quien cuida la app puede rehacerla.
       ...(row.url_voces ? { soloVoces: row.url_voces } : { anterior: true }),
+      // Ya se le añadieron sonidos sin regrabar las voces: se puede deshacer.
+      ...(row.remezcla ? { remezcla: { anadidos: row.remezcla.anadidos ?? [], pista: row.remezcla.pista ?? '' } } : {}),
     };
   }
-  if (row?.estado === 'grabando') return { estado: 'grabando', fase: row.fase, hechas: row.hechas, total: row.total };
+  if (row?.estado === 'grabando') {
+    const remezclando = row.fase === 'anadidos' || !!row.remezcla;
+    return { estado: 'grabando', fase: row.fase === 'anadidos' ? 'guion' : row.fase, hechas: row.hechas, total: row.total, ...(remezclando ? { remezcla: true } : {}) };
+  }
   if (row?.estado === 'error') return { estado: 'error' };
   return { estado: 'ninguno' };
 }
@@ -1134,7 +1165,8 @@ Indicaciones de voz (en inglés, entre corchetes):
 
 Ritmo y sonido:
 - PAUSA <segundos> (0,5 a 4) entre versículos, para un silencio que importa: después de una revelación, antes de una respuesta difícil, al cambiar de momento dentro de la escena. Como mucho 8 en el capítulo.
-- Tres capas de sonido: el ambiente de la escena (siempre de fondo); SONIDO <en inglés> | <segundos>: detalles que suenan debajo de la voz siguiente sin pararla (oars in water, a crowd gasping, sandals on stone; hasta 6 en el capítulo, de 1 a 8 segundos); y EFECTO <en inglés> | <segundos>: un golpe dramático para lo que el texto nombra, la narración espera a que suene (a stone rolled away, a storm wind hitting the boat; hasta 3, de 1 a 6 segundos). Con el detalle que da el trasfondo. Nunca un sonido o efecto para Dios (no se oye un cuerpo: Dt 4:12).
+- Tres capas de sonido: el ambiente de la escena (siempre de fondo); SONIDO <en inglés> | <segundos>: detalles que suenan debajo de la voz siguiente sin pararla (oars in water, a crowd gasping, sandals on stone; hasta 6 en el capítulo, de 1 a 8 segundos); y EFECTO <en inglés> | <segundos>: un golpe dramático para lo que el texto nombra, la narración espera a que suene (a stone rolled away, a storm wind hitting the boat; hasta 4, de 1 a 6 segundos). Con el detalle que da el trasfondo. Nunca un sonido o efecto para Dios (no se oye un cuerpo: Dt 4:12).
+- Recorre el capítulo buscando lo que el texto nombra y se oiría, sobre todo los sonidos humanos y de la vida, que son los que más se echan de menos: una mujer con dolores de parto (respiración y gemidos contenidos, como SONIDO bajo la narración) y el llanto del recién nacido (EFECTO, breve) cuando el texto dice que dio a luz; el clamor o el grito de una multitud; gente que llora o se lamenta; un grito de guerra; una trompeta o un cuerno que suena; un trueno, un terremoto, alas o el estruendo de muchas aguas en una visión; cadenas, un rebaño, un gallo. Con respeto y sobrio, nunca exagerado. Lo que ya está en el ambiente no se repite.
 - Trasfondo: junto al capítulo recibes lo que dicen los comentarios, el diccionario, las fichas de personas y lugares, el momento histórico y los objetos y medidas. Úsalo para ambientar: dónde y cuándo ocurre cada escena (hora, clima, campo, ciudad, templo, mar), cómo suena ese lugar, qué edad y oficio tiene cada personaje y con qué ánimo habla. Nunca para añadir palabras al texto ni hechos que el trasfondo no diga; si las fuentes no coinciden, elige lo más sobrio.
 
 Formato (una cosa por línea, sin nada más):
@@ -1204,9 +1236,85 @@ type Contexto = { origen: string; cookie: string | null };
 
 async function fallo(s: Sql, where: Target, err: unknown) {
   console.error('dramatizado:', where.clave, where.chapter, err);
-  await s`update drama_grabado set fallos = fallos + 1, trabajando = null, error = ${String(err).slice(0, 300)},
-      estado = case when fallos + 1 >= ${MAX_FALLOS} then 'error' else estado end, actualizado = now()
-    where libro = ${where.clave} and capitulo = ${where.chapter}`.catch(() => {});
+  // Una remezcla que no sale nunca deja el capítulo en error: vuelve a como estaba (las voces ya costaron).
+  const [row] = await s<{ fallos: number; remezcla: boolean }[]>`update drama_grabado set fallos = fallos + 1, trabajando = null,
+      error = ${String(err).slice(0, 300)},
+      estado = case when fallos + 1 >= ${MAX_FALLOS} and anterior is null then 'error' else estado end, actualizado = now()
+    where libro = ${where.clave} and capitulo = ${where.chapter}
+    returning fallos, anterior is not null as remezcla`.catch(() => []);
+  if (row?.remezcla && (row.fallos >= MAX_FALLOS || err instanceof SinRemezcla)) await restaurar(s, where).catch(() => {});
+}
+
+/** Lo que impide remezclar sin gastar en voces: se vuelve a como estaba en seguida, sin reintentos. */
+class SinRemezcla extends Error {}
+
+/** Deja el capítulo como estaba antes de remezclarlo (las mismas voces, el mismo MP3) y olvida los añadidos. */
+async function restaurar(s: Sql, where: Target) {
+  await s`update drama_grabado set estado = 'listo', fase = 'mezcla', plan = anterior->'plan', url = anterior->>'url',
+      url_voces = anterior->>'url_voces', tiempos = anterior->'tiempos', duracion = (anterior->>'duracion')::real,
+      credito = anterior->>'credito', anterior = null, remezcla = null, trabajando = null, fallos = 0, actualizado = now()
+    where libro = ${where.clave} and capitulo = ${where.chapter} and anterior is not null`;
+}
+
+const SYSTEM_ANADIDOS = `Revisas un capítulo de la Biblia que ya está dramatizado (voces de ElevenLabs con narrador, personajes, ambientes y sonidos) para añadirle solo los sonidos que le faltan. Las voces ya están grabadas y no cambian: solo puedes poner sonidos entre versículos.
+
+Busca lo que el texto nombra o describe y se oiría en la escena, y que el guion todavía no tiene: sobre todo sonidos humanos y de la vida (una mujer con dolores de parto, el llanto de un recién nacido, el clamor de una multitud, gente que llora o se lamenta, un grito de guerra, una trompeta o un cuerno que suena, un trueno o un terremoto en una visión, alas, muchas aguas, cadenas, un rebaño). No pongas nada que el texto no diga, nada que ya suene en el guion, ni música. Nunca un sonido para Dios mismo (no se oye un cuerpo: Dt 4:12). Con respeto y sobrio: un parto se oye en la respiración y los gemidos contenidos de una mujer, nunca exagerado; un llanto de bebé, breve.
+
+Cada sonido va DESPUES de un versículo, de dos maneras:
+- ESPERA: la narración se detiene mientras suena (de 1 a 6 segundos). Para lo que el texto pone en primer plano (el llanto del niño que acaba de nacer, la trompeta que suena).
+- DEBAJO: suena bajo la voz que sigue, sin pararla (de 1 a 8 segundos). Para lo que acompaña (los gemidos mientras se narra el parto, una batalla de fondo).
+
+El sonido se describe en inglés, concreto y corto, o se toma de la biblioteca de sonidos reales con lib:<id> si uno encaja. Como mucho 5 sonidos; si al capítulo no le falta nada, escribe NADA.
+
+Formato (una línea por sonido, sin nada más):
+DESPUES <versículo> | <ESPERA|DEBAJO> | <sonido en inglés o lib:id> | <segundos>
+
+Ejemplo (Apocalipsis 12):
+DESPUES 1 | DEBAJO | a woman breathing hard and moaning softly in labor, restrained, distant | 6
+DESPUES 2 | ESPERA | a woman crying out in the pains of childbirth, restrained, with echo | 3
+DESPUES 5 | ESPERA | lib:bebe-llanto | 3`;
+
+/** La IA mira el capítulo ya grabado y dice qué sonidos le faltan (y dónde). */
+async function escribirAnadidos(where: Target, plan: Plan, pista: string): Promise<string> {
+  const books = await load<Book[]>('books.json', []);
+  const libro = books.find((b) => b.id === where.book)?.name ?? where.book;
+  const lista = await bibliotecaSonidos();
+  const client = new Anthropic({ maxRetries: 1, timeout: 200_000 });
+  const message = await conClaude('Añadidos dramatizado', { fn: 'dramatizado', model: MODELO_IA, input: `${libro} ${where.chapter}` }, () =>
+    client.messages.create({
+      model: MODELO_IA,
+      max_tokens: 2000,
+      output_config: { effort: 'low' },
+      system: SYSTEM_ANADIDOS + textoBiblioteca(lista),
+      messages: [
+        {
+          role: 'user',
+          content:
+            `${libro} ${where.chapter}, como está dramatizado:\n\n${planComoTexto(plan)}` +
+            (pista ? `\n\nQuien cuida la app pide en especial (respétalo si el texto lo permite): ${pista}` : ''),
+        },
+      ],
+    }),
+  );
+  return message.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('\n');
+}
+
+/**
+ * Remezcla: añade al capítulo los sonidos que le faltan sin volver a grabar ninguna voz. Parte siempre del plan
+ * original (así se puede remezclar otra vez o deshacer) y, si los sonidos cambiaran alguna toma de voz, no sigue.
+ */
+async function faseAnadidos(s: Sql, where: Target, anterior: Anterior, voces: Record<string, string[]>, piezas: Record<string, string>, remezcla: Remezcla) {
+  const versos = anterior.plan.escenas.flatMap((e) => e.pasos.flatMap((p) => ('v' in p ? [p.v] : [])));
+  const lista = await bibliotecaSonidos();
+  const anadidos = leerAnadidos(await escribirAnadidos(where, anterior.plan, remezcla.pista ?? ''), versos);
+  if (!anadidos.length) throw new SinRemezcla('La IA no encontró sonidos que añadir');
+  const plan = conBiblioteca(conAnadidos(anterior.plan, anadidos), new Set(lista.map((x) => x.id)));
+  const todas = piezasDe(plan, voces);
+  if (todas.some((p) => p.tipo === 'voz' && !piezas[p.clave])) throw new SinRemezcla('Añadir estos sonidos obligaría a regrabar voces');
+  await s`update drama_grabado set plan = ${s.json(plan)}, remezcla = ${s.json({ ...remezcla, anadidos })}, fase = 'voces',
+      hechas = ${todas.filter((p) => piezas[p.clave] !== undefined).length}, total = ${todas.length}, fallos = 0, trabajando = null,
+      actualizado = now()
+    where libro = ${where.clave} and capitulo = ${where.chapter}`;
 }
 
 async function faseGuion(s: Sql, where: Target, ctx: Contexto, fallos: number) {
@@ -1415,20 +1523,31 @@ export async function mezclar(
         if (!m) continue;
         const guardados = piezas[`${b.pieza.clave}#t`];
         const at: number[] = guardados ? JSON.parse(guardados) : b.roles.map((_, k) => (k * m.length) / RATE / b.roles.length);
+        // Dónde empieza cada entrada dentro de la toma (la entrada n es el final).
+        const inicio = (k: number) => (k >= b.roles.length ? m.length : Math.min(m.length, s(at[k] ?? 0)));
+        // Los sonidos que esperan abren un hueco antes de su entrada: lo que sigue de la toma se corre.
+        const sonidos = await Promise.all(b.sonidos.map(async (x) => ({ x, sm: await audio(x.pieza) })));
+        const hueco = new Map<number, number>();
+        for (const { x, sm } of sonidos) if (x.espera && sm) hueco.set(x.en, (hueco.get(x.en) ?? 0) + Math.max(0, sm.length - s(0.3)));
+        const corrido = (k: number, incluido: boolean) => [...hueco].reduce((n, [en, h]) => n + (en < k || (incluido && en === k) ? h : 0), 0);
         // Cada entrada en su lugar: el narrador cerca y al centro; los personajes, a los lados y con el eco del sitio.
         b.roles.forEach((rol, k) => {
-          const de = Math.min(m.length, s(at[k] ?? 0));
-          const hasta = k + 1 < b.roles.length ? Math.min(m.length, s(at[k + 1] ?? 0)) : m.length;
+          const de = inicio(k);
+          const hasta = inicio(k + 1);
+          const en = t + de + corrido(k, true);
           if (hasta > de) {
-            vozClips.push({ at: t + de, m: m.subarray(de, hasta), pan: rol === NARRADOR || rol === JESUS ? 0 : (lugar.get(rol) ?? 0), ...(rol === NARRADOR ? {} : { sala }) });
+            vozClips.push({ at: en, m: m.subarray(de, hasta), pan: rol === NARRADOR || rol === JESUS ? 0 : (lugar.get(rol) ?? 0), ...(rol === NARRADOR ? {} : { sala }) });
           }
-          marcar(b.versos[k], t + de);
+          marcar(b.versos[k], en);
         });
-        for (const x of b.sonidos) {
-          const sm = await audio(x.pieza);
-          if (sm) clips.push({ at: t + s(at[x.en] ?? 0) - s(0.3), m: aRms(sm), gain: lineal(SONIDO_DB), bus: 'efectos' });
+        for (const { x, sm } of sonidos) {
+          if (!sm) continue;
+          // El que espera suena en su hueco, fuerte como un efecto; el de debajo, suave bajo la voz que sigue.
+          const at0 = t + inicio(x.en) + corrido(x.en, false);
+          if (x.espera) clips.push({ at: Math.max(0, at0 - s(0.1)), m: aRms(sm), gain: lineal(ESPERA_DB), bus: 'efectos' });
+          else clips.push({ at: Math.max(0, at0 + (x.en >= b.roles.length ? 0 : corrido(x.en, true) - corrido(x.en, false)) - s(0.3)), m: aRms(sm), gain: lineal(SONIDO_DB), bus: 'efectos' });
         }
-        t += m.length + s(PAUSA_TOMA[ritmo]);
+        t += m.length + corrido(b.roles.length + 1, false) + s(PAUSA_TOMA[ritmo]);
       }
     }
     if (e.ambiente) {
@@ -1511,14 +1630,19 @@ async function faseMezcla(s: Sql, where: Target, plan: Plan, voces: Record<strin
  * cuando termina esa fase.
  */
 export async function avanzar(s: Sql, where: Target, ctx: Contexto): Promise<void> {
-  const [row] = await s<{ fase: Fase; plan: Plan | null; voces: Record<string, string[]> | null; piezas: Record<string, string>; fallos: number }[]>`
+  const [row] = await s<
+    { fase: Fase; plan: Plan | null; voces: Record<string, string[]> | null; piezas: Record<string, string>; fallos: number; anterior: Anterior | null; remezcla: Remezcla | null }[]
+  >`
     update drama_grabado set trabajando = now()
     where libro = ${where.clave} and capitulo = ${where.chapter} and estado = 'grabando'
       and (trabajando is null or trabajando < now() - make_interval(mins => ${TRABAJO_MIN}))
-    returning fase, plan, voces, piezas, fallos`;
+    returning fase, plan, voces, piezas, fallos, anterior, remezcla`;
   if (!row) return;
   try {
-    if (row.fase === 'guion' || !row.plan || !row.voces) await faseGuion(s, where, ctx, row.fallos);
+    if (row.fase === 'anadidos') {
+      if (!row.anterior || !row.voces) throw new SinRemezcla('Sin grabación que remezclar');
+      await faseAnadidos(s, where, row.anterior, row.voces, row.piezas, row.remezcla ?? {});
+    } else if (row.fase === 'guion' || !row.plan || !row.voces) await faseGuion(s, where, ctx, row.fallos);
     else if (row.fase === 'voces') await faseVoces(s, where, row.plan, row.voces, row.piezas);
     else await faseMezcla(s, where, row.plan, row.voces, row.piezas);
   } catch (err) {
@@ -1548,11 +1672,20 @@ const contexto = (request: Request): Contexto => ({ origen: new URL(request.url)
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  // Los capítulos ya dramatizados (para remezclarlos en bloque desde /cuidar).
+  if (params.get('lista') === '1') {
+    const s = await db().catch(() => null);
+    if (!s) return json({ capitulos: [] });
+    const filas = await s<{ libro: string; capitulo: number; version: string; remezcla: boolean; nueva: boolean }[]>`select libro, capitulo, version,
+        remezcla is not null as remezcla, url_voces is not null as nueva
+      from drama_grabado where estado = 'listo' order by libro, capitulo`;
+    return json({ capitulos: filas.map((f) => ({ libro: f.libro.split(':')[0], capitulo: f.capitulo, version: f.version, remezcla: f.remezcla, nueva: f.nueva })) });
+  }
   const where = place(params.get('book') ?? undefined, params.get('chapter') ?? undefined, params.get('version'));
   if (!where) return json({ error: 'Pedido no válido' }, 400);
   const s = await db().catch(() => null);
   if (!s) return json({ estado: 'ninguno' });
-  const [row] = await s<(Row & { libre: boolean })[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces,
+  const [row] = await s<(Row & { libre: boolean })[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla,
       (trabajando is null or trabajando < now() - make_interval(mins => ${TRABAJO_MIN})) as libre
     from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
   // Una fase sin nadie que la trabaje (la llamada anterior se cortó o terminó): esta la retoma.
@@ -1568,7 +1701,7 @@ export async function POST(request: Request) {
   if (!s) return json({ error: 'Falta conectar la base de datos en el servidor.' }, 503);
   const user = await account(s, request);
   if (!user) return json({ error: 'Necesitas una cuenta', cuenta: true }, 401);
-  let body: { book?: unknown; chapter?: unknown; version?: unknown; rehacer?: unknown };
+  let body: { book?: unknown; chapter?: unknown; version?: unknown; rehacer?: unknown; remezclar?: unknown; pista?: unknown; deshacer?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -1577,10 +1710,33 @@ export async function POST(request: Request) {
   const where = place(body.book, body.chapter, body.version);
   if (!where) return json({ error: 'Pedido no válido' }, 400);
 
-  const [current] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces
+  const [current] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
     from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
   const [{ correo }] = await s<{ correo: string | null }[]>`select (select correo from usuarios where id = ${user}) as correo`;
   const cuida = esCuidador(correo);
+  // Quien cuida la app puede añadir sonidos a un capítulo ya grabado sin regrabar voces, o deshacerlo.
+  if ((body.remezclar === true || body.deshacer === true) && current?.estado === 'listo') {
+    if (!cuida) return json({ error: 'Solo quien cuida la app puede cambiar un capítulo ya grabado.' }, 403);
+    if (body.deshacer === true) {
+      await restaurar(s, where);
+    } else {
+      if (!current.url_voces) return json({ error: 'Este capítulo se grabó antes de la dirección nueva: hay que rehacerlo entero.' }, 409);
+      if (!process.env.ANTHROPIC_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) return json({ error: 'La remezcla no está activada en el servidor.' }, 503);
+      const pista = typeof body.pista === 'string' ? body.pista.replace(/\s+/g, ' ').trim().slice(0, 400) : '';
+      // Se guarda cómo estaba solo la primera vez: remezclar otra vez parte del original, no de la remezcla anterior.
+      const [mine] = await s`update drama_grabado set
+          anterior = coalesce(anterior, jsonb_build_object('plan', plan, 'url', url, 'url_voces', url_voces, 'tiempos', tiempos,
+            'duracion', duracion, 'credito', credito)),
+          remezcla = ${s.json({ pista })}, estado = 'grabando', fase = 'anadidos', hechas = 0, total = 0, fallos = 0, error = null,
+          trabajando = null, actualizado = now()
+        where libro = ${where.clave} and capitulo = ${where.chapter} and estado = 'listo' and plan is not null and voces is not null
+        returning 1`;
+      if (mine) waitUntil(avanzar(s, where, contexto(request)));
+    }
+    const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
+      from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
+    return json(answer(row));
+  }
   // Quien cuida la app puede rehacer un capítulo ya listo (por ejemplo, uno grabado antes de la dirección nueva).
   const rehacer = body.rehacer === true && cuida && current?.estado === 'listo';
   if (current && current.estado !== 'error' && !rehacer) return json(answer(current));
@@ -1614,7 +1770,7 @@ export async function POST(request: Request) {
       where drama_grabado.estado = 'error' or (${rehacer} and drama_grabado.estado = 'listo')
     returning 1`;
   if (!mine) {
-    const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces
+    const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
       from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
     return json(answer(row));
   }

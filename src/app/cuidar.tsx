@@ -5,6 +5,7 @@ import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Appear from '@/components/Appear';
 import CirculosIglesia from '@/components/circulo/CirculosIglesia';
 import { confirm } from '@/components/comunidad/confirm';
+import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
@@ -21,6 +22,7 @@ import {
   PlayIcon,
   QrIcon,
   SparkIcon,
+  WavesIcon,
 } from '@/components/icons';
 import { useAccount } from '@/lib/comunidad';
 import {
@@ -56,8 +58,8 @@ import { MOTIVOS } from '@/lib/senales';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'redes';
-const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'redes'];
+type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'redes' | 'audio';
+const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'redes', 'audio'];
 
 /**
  * «Cuidar Zarza»: lo que revisan quienes cuidan la app (CUIDADORES en Vercel). Los avisos de «Algo suena raro», las
@@ -74,7 +76,7 @@ export default function Cuidar() {
   const [errores, setErrores] = useState<FalloApp[]>([]);
   const [reportes, setReportes] = useState<ReporteApp[]>([]);
   const load = useAction();
-  // Con cinco pestañas, en el teléfono solo caben las palabras.
+  // Con seis pestañas, en el teléfono solo caben las palabras.
   const estrecho = useWindowDimensions().width < 560;
 
   const refresh = () =>
@@ -128,6 +130,7 @@ export default function Cuidar() {
     { value: 'iglesias', label: 'Iglesias', icon: ChurchIcon, n: data.postulaciones.length + data.iglesias.filter((i) => i.pausa).length },
     { value: 'fallos', label: 'Fallos', icon: FlameIcon, n: errores.filter((e) => !e.resuelto).length + reportes.filter((r) => !r.resuelto).length },
     { value: 'redes', label: 'Redes', icon: PlayIcon, n: 0 },
+    { value: 'audio', label: 'Audio', icon: WavesIcon, n: 0 },
   ];
 
   return (
@@ -204,6 +207,8 @@ export default function Cuidar() {
       )}
 
       {tab === 'redes' && <RedesZarza colors={colors} />}
+
+      {tab === 'audio' && <DramatizadosCuidar colors={colors} />}
 
       {tab === 'fallos' && <Fallos errores={errores} reportes={reportes} colors={colors} onDone={refreshFallos} />}
 

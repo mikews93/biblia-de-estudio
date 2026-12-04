@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { caracteres, leerGuion, revisarGuion } from './dramaGuion';
+import { caracteres, conAnadidos, leerAnadidos, leerGuion, MAX_EFECTOS, planComoTexto, revisarGuion } from './dramaGuion';
 
 const VERSOS: [number, string][] = [
   [1, 'Y Jesús les dijo: Vengan en pos de mí.'],
@@ -43,7 +43,7 @@ describe('revisarGuion', () => {
     const efectos = Array.from({ length: 8 }, (_, i) => `EFECTO sonido ${i} | 9`).join('\n');
     const { plan } = revisarGuion(`${efectos}\n1 GENTE: Y Jesús les dijo: Vengan en pos de mí.`, VERSOS);
     const pasos = plan.escenas.flatMap((e) => e.pasos);
-    expect(pasos.filter((p) => 'efecto' in p)).toHaveLength(3);
+    expect(pasos.filter((p) => 'efecto' in p)).toHaveLength(MAX_EFECTOS);
     expect(pasos.find((p) => 'efecto' in p)).toMatchObject({ dur: 6 });
     expect(plan.personajes).toEqual([{ id: 'GENTE', genero: 'hombre', edad: 'adulto', nombre: 'GENTE' }]);
   });
@@ -104,5 +104,33 @@ describe('la voz descrita de cada personaje', () => {
     expect(personajes[1].nombre).toBe('María');
     expect(personajes[1].voz).toBeUndefined();
     expect(personajes[2].voz).not.toMatch(/[<>!]/);
+  });
+});
+
+describe('añadidos a un capítulo ya grabado', () => {
+  it('lee dónde va cada sonido, si detiene la narración y cuánto dura; ignora lo que no entiende', () => {
+    const a = leerAnadidos(
+      [
+        'Aquí van:',
+        'DESPUES 2 | ESPERA | a woman crying out in labor, restrained | 3',
+        '**DESPUÉS 3 | debajo | lib:Bebe-Llanto | 20**',
+        'DESPUES 9 | ESPERA | thunder | 2',
+        'DESPUES 1 | ARRIBA | wind | 2',
+      ].join('\n'),
+      [1, 2, 3],
+    );
+    expect(a).toEqual([
+      { despues: 2, sonido: 'a woman crying out in labor, restrained', dur: 3, espera: true },
+      { despues: 3, sonido: 'lib:bebe-llanto', dur: 8, espera: false },
+    ]);
+    expect(leerAnadidos('NADA', [1, 2, 3])).toEqual([]);
+  });
+
+  it('los pone justo después de su versículo sin tocar nada más del plan', () => {
+    const { plan } = revisarGuion('ESCENA Junto al mar\n1 NARRADOR: Y Jesús les dijo: Vengan en pos de mí.\nPAUSA 1', VERSOS);
+    const con = conAnadidos(plan, [{ despues: 1, sonido: 'a baby crying', dur: 2, espera: true }]);
+    expect(con.escenas[0].pasos.slice(0, 3)).toEqual([plan.escenas[0].pasos[0], { sonido: 'a baby crying', dur: 2, espera: true }, { pausa: 1 }]);
+    expect(con.escenas[0].pasos.filter((p) => 'v' in p)).toEqual(plan.escenas[0].pasos.filter((p) => 'v' in p));
+    expect(planComoTexto(con)).toContain('SONIDO a baby crying | 2 (espera)');
   });
 });
