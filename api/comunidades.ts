@@ -257,6 +257,8 @@ create table if not exists comentarios (
   creado timestamptz not null default now()
 );
 create index if not exists comentarios_publicacion on comentarios (publicacion_id, creado);
+-- Comentario de alguien en el Modo Jóvenes en una publicación de Zarza: solo lo ven sus amigos.
+alter table comentarios add column if not exists solo_amigos boolean not null default false;
 create table if not exists reportes (
   publicacion_id uuid not null references publicaciones on delete cascade,
   usuario_id uuid not null references usuarios on delete cascade,
@@ -743,7 +745,16 @@ const visible = (sql: Sql, me: string) => sql`
 type PostRow = { id: string; libro: string | null; mia: boolean } & Json;
 type Fragment = postgres.PendingQuery<postgres.Row[]>;
 
-async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
+/**
+ * Qué comentarios ve una persona: los suyos y los de sus amigos siempre; los de los demás, salvo los que alguien en el
+ * Modo Jóvenes dejó en una publicación de Zarza (solo para sus amigos). Y quien está en el Modo Jóvenes, en las
+ * publicaciones de Zarza (que son para toda la comunidad), solo ve los de sus amigos.
+ */
+const comentarioVisible = (sql: Sql, me: string, jovenes: boolean) => sql`
+  (c.usuario_id = ${me} or c.usuario_id in (${friendIds(sql, me)})
+    or (not c.solo_amigos and not (${jovenes} and p.usuario_id = ${ZARZA_ID})))`;
+
+async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE, jovenes = false) {
   const rows = await sql<PostRow[]>`
     select p.id, p.tipo, p.audiencia, p.libro, p.capitulo, p.versiculo, p.version, p.cita, p.texto, p.datos,
       p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.oficial as "autorOficial", p.usuario_id = ${me} as mia,
@@ -755,7 +766,7 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
         select json_object_agg(r, n) from (
           select coalesce(g.reaccion, 'megusta') as r, count(*)::int as n from me_gusta g where g.publicacion_id = p.id group by 1) x
       ) end as reacciones,
-      (select count(*)::int from comentarios c where c.publicacion_id = p.id) as comentarios
+      (select count(*)::int from comentarios c where c.publicacion_id = p.id and ${comentarioVisible(sql, me, jovenes)}) as comentarios
     from publicaciones p join usuarios u on u.id = p.usuario_id
     where ${visible(sql, me)} and ${where}
     order by p.actualizado desc limit ${limit}`;
@@ -763,8 +774,8 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
   return rows.map((r) => ({ ...r, libroNombre: all.find((b) => b.id === r.libro)?.name ?? null }));
 }
 
-async function visiblePost(sql: Sql, me: string, id: unknown) {
-  const [post] = await posts(sql, me, sql`p.id = ${uuid(id)}`, 1);
+async function visiblePost(sql: Sql, me: string, id: unknown, jovenes = false) {
+  const [post] = await posts(sql, me, sql`p.id = ${uuid(id)}`, 1, jovenes);
   if (!post) throw new Fail('Esta publicación ya no existe', 404);
   return post;
 }
@@ -1412,17 +1423,18 @@ const actions: Record<string, Handler> = {
     }
     const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
-    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut) };
+    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true) };
   },
 
   async publicacion({ sql, body, request }) {
     const user = await auth(sql, request);
-    const post = await visiblePost(sql, user.id, body.id);
+    const jovenes = body.jovenes === true;
+    const post = await visiblePost(sql, user.id, body.id, jovenes);
     const comentarios = await sql`
       select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio",
         c.usuario_id = ${user.id} as mio
-      from comentarios c join usuarios u on u.id = c.usuario_id
-      where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)}
+      from comentarios c join usuarios u on u.id = c.usuario_id join publicaciones p on p.id = c.publicacion_id
+      where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)} and ${comentarioVisible(sql, user.id, jovenes)}
       order by c.creado limit 200`;
     return { publicacion: post, comentarios };
   },
@@ -1502,8 +1514,11 @@ const actions: Record<string, Handler> = {
     const post = await visiblePost(sql, user.id, body.id);
     const texto = text(body.texto, MAX_COMMENT, 'tu comentario');
     await tooMany(sql, 'comentarios', user.id, COMMENTS_PER_HOUR);
+    // En el Modo Jóvenes, lo que se comenta en una publicación de Zarza (abierta a todos) solo lo ven sus amigos.
+    const soloAmigos = body.jovenes === true && Boolean((post as Json).autorOficial);
     const [row] = await sql<{ id: string }[]>`
-      insert into comentarios (publicacion_id, usuario_id, texto) values (${post.id}, ${user.id}, ${texto}) returning id`;
+      insert into comentarios (publicacion_id, usuario_id, texto, solo_amigos)
+      values (${post.id}, ${user.id}, ${texto}, ${soloAmigos}) returning id`;
     if (!post.mia) {
       await notifyUser(sql, (post as Json).autorId as string, {
         title: `${user.nombre} comentó tu publicación`,
