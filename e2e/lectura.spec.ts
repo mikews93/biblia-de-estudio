@@ -238,7 +238,10 @@ test('cambiar de versión cambia el texto, se recuerda y también se usa en Hoy'
   await expect(texto(page, bes)).toBeVisible();
   await expect(texto(page, rv)).toBeHidden();
   await expect(visible(page.getByRole('button', { name: /Cambiar versión/ }))).toHaveText('BES');
-  await expect(texto(page, 'La Biblia en Español Sencillo · AudioBiblia.org')).toBeVisible();
+  // Su crédito: la píldora del final del capítulo abre el aviso completo
+  await visible(page.getByTestId('credito-version')).click();
+  await expect(visible(page.getByTestId('aviso-derechos'))).toContainText('AudioBiblia.org, Irma Flores');
+  await visible(page.getByRole('button', { name: 'Cerrar' })).last().click();
 
   // Tras recargar sigue en la BES
   await page.reload();
