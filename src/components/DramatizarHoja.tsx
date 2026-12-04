@@ -25,8 +25,10 @@ const PASOS: { fase: FaseDrama; titulo: string; detalle: string }[] = [
 export default function DramatizarHoja({ book, chapter, title, colors, onClose }: Props) {
   const { width } = useWindowDimensions();
   const wide = width >= 700;
-  const version = useVersionPodcast();
-  const drama = useDramaGrabado(book, chapter, version.id);
+  const lector = useVersionPodcast();
+  const drama = useDramaGrabado(book, chapter, lector.id);
+  // Hay un solo dramatizado por capítulo: el de la PDT, o si no existe el que haya.
+  const version = useVersionPodcast(('version' in drama && drama.version) || 'pdt');
   const { ready, usuario, cuidador } = useAccount();
   // Si la cuenta todavía no sabe si cuida la app (la respuesta llega después de abrir), se espera un momento antes de
   // reproducir: si no, a quien cuida le sonaría la grabación vieja sin dejarle rehacerla.
@@ -79,7 +81,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
         {drama.estado === 'ninguno' && (
           <>
             <Text style={[styles.body, { color: colors.text }]}>
-              Este capítulo todavía no está dramatizado. Prepáralo y quedará listo para todos los que leen la {version.sigla}.
+              Este capítulo todavía no está dramatizado. Prepáralo y quedará listo para todos, en la {version.sigla}.
             </Text>
             <View style={styles.features}>
               <Feature colors={colors} icon={<PeopleIcon color={colors.accent} size={17} />} text="Narrador y personajes con su propia voz, la misma en toda la Biblia" />
@@ -125,7 +127,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
 
         {drama.estado === 'listo' && !drama.inicial && (
           <>
-            <Text style={[styles.body, { color: colors.text }]}>¡Listo! Ya quedó para todos los que leen la {version.sigla}.</Text>
+            <Text style={[styles.body, { color: colors.text }]}>¡Listo! Ya quedó para todos, en la {version.sigla}.</Text>
             <Pressable onPress={escuchar} accessibilityRole="button" style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
               <PlayIcon color={colors.surface} size={20} />
               <Text style={[styles.primaryText, { color: colors.surface }]}>Escuchar · {Math.max(1, Math.round(drama.duracion / 60))} min</Text>

@@ -1,5 +1,5 @@
 // Cliente de /api/dramatizado: el capítulo dramatizado a pedido. La primera persona que lo pide lo prepara (unos
-// minutos: guion, voces y mezcla) y desde ahí está listo para todos los que leen esa versión.
+// minutos: guion, voces y mezcla) y desde ahí está listo para todos. Hay uno solo por capítulo (los nuevos en la PDT).
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { aiDenied, aiHeaders } from './comunidad';
@@ -11,7 +11,9 @@ const POLL_MS = 6000;
 /** `anterior`: grabado antes de la dirección nueva (sin «solo voces»); quien cuida la app puede rehacerlo. */
 /** `remezcla`: los sonidos que se le añadieron después sin regrabar las voces (quien cuida los puede deshacer). */
 export type Anadido = { despues: number; sonido: string; dur: number; espera: boolean };
+/** `version`: en qué versión está grabado (hay uno solo por capítulo: el de la PDT, o si no existe el que haya). */
 export type Dramatizado = {
+  version?: string;
   url: string;
   duracion: number;
   credito: string;
@@ -24,7 +26,7 @@ export type FaseDrama = 'guion' | 'voces' | 'mezcla';
 export type EstadoDrama =
   | { estado: 'cargando' }
   | { estado: 'ninguno' }
-  | { estado: 'grabando'; fase: FaseDrama; hechas: number; total: number; remezcla?: boolean }
+  | { estado: 'grabando'; version?: string; fase: FaseDrama; hechas: number; total: number; remezcla?: boolean }
   // «inicial»: ya estaba listo al preguntar por primera vez (no se preparó mientras se miraba).
   | ({ estado: 'listo'; inicial?: boolean } & Dramatizado)
   | { estado: 'error'; error: string };
