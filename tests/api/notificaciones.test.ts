@@ -6,6 +6,7 @@ import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { localNow } from '../../src/lib/avisosTexto';
+import { rachaMessage } from '../../src/lib/rachaTexto';
 import { entregas, handlePush, nuevaSuscripcion } from '../../e2e/support/mock-push';
 import { client, DB_URL, ensureSchema, HAS_DATA, Post, prepareEnv, request, unique } from './helpers';
 
@@ -193,7 +194,11 @@ describe.skipIf(!DB_URL)('/api/notificaciones con Postgres', () => {
       avisos: { lectura: true, tarjetas: false, reto: true, racha: true, comunidad: true },
       despertar: null,
       silencio: null,
+      rachaHabitual: true,
+      rachaFinal: 22 * 60,
     });
+    await call('guardar', { suscripcion: sub, hora: 21 * 60, avisos: { tarjetas: false }, rachaHabitual: false, rachaFinal: null });
+    expect((await call('leer', { endpoint: sub.endpoint })).json).toMatchObject({ rachaHabitual: false, rachaFinal: null });
     await call('guardar', { suscripcion: sub, hora: 21 * 60, despertar: { activo: true, hora: 330, dias: 0b0111110 } });
     expect((await call('leer', { endpoint: sub.endpoint })).json.despertar).toEqual({ hora: 330, dias: 0b0111110 });
     expect((await call('leer', { endpoint: `${base}/__push/no-existe` })).json).toEqual({ existe: false });
@@ -238,35 +243,50 @@ describe.skipIf(!DB_URL)('/api/notificaciones con Postgres', () => {
     expect(deliveredTo(libre.id)).toHaveLength(0);
   });
 
-  it('la noche del último día de la racha devocional avisa una sola vez; sin racha o con el aviso apagado, no', async () => {
-    // Una zona donde ahora son entre las 8 y las 11 de la noche.
+  it('el último día de la racha avisa a su hora y antes de dormir, una vez cada uno; sin racha o con el aviso apagado, no', async () => {
+    // Una zona donde ahora son entre las 8 y las 10 de la noche: sin hora habitual, el primer aviso es a las 8.
     const zona = Array.from({ length: 27 }, (_, i) => i - 12)
       .map((n) => (n === 0 ? 'UTC' : `Etc/GMT${n > 0 ? '+' : '-'}${Math.abs(n)}`))
       .find((z) => {
         const m = localNow(z).minutos;
-        return m >= 20 * 60 && m < 23 * 60;
+        return m >= 20 * 60 && m < 22 * 60 - 2;
       })!;
     const hoy = localNow(zona).fecha;
     const apagado = { lectura: false, tarjetas: false, reto: false };
+    // Una app vieja: solo manda la racha devocional.
     const sub = nuevaSuscripcion(base);
     await call('guardar', { suscripcion: sub, zona, avisos: apagado, estado: { racha: { dias: 6, vence: hoy } } });
     const otro = nuevaSuscripcion(base);
     await call('guardar', { suscripcion: otro, zona, avisos: { ...apagado, racha: false }, estado: { racha: { dias: 6, vence: hoy } } });
     const aSalvo = nuevaSuscripcion(base);
     await call('guardar', { suscripcion: aSalvo, zona, avisos: apagado, estado: { racha: { dias: 6, vence: '2999-01-01' } } });
+    // Una app nueva con la racha de lectura y el último aviso apagado.
+    const lectora = nuevaSuscripcion(base);
+    await call('guardar', {
+      suscripcion: lectora,
+      zona,
+      avisos: apagado,
+      rachaFinal: null,
+      estado: { lectura: { titulo: 'Juan 4', url: '/juan/4' }, rachas: [{ dias: 12, vence: hoy, tipo: 'lectura' }] },
+    });
 
     const r = await enviar();
-    expect(r.json.rachas).toBeGreaterThanOrEqual(1);
-    expect(deliveredTo(sub.id).map((e) => e.aviso)).toEqual([
-      {
-        title: 'Tu racha de 6 días te espera',
-        body: 'Hoy es el último día para no perderla. Diez minutos con la Palabra bastan. Te falta un día para los 7.',
-        url: '/diario?hoy=1',
-        tag: 'racha',
-      },
-    ]);
+    expect(r.json.rachas).toBeGreaterThanOrEqual(2);
+    const esperado = rachaMessage([{ dias: 6, vence: hoy, tipo: 'devocional' }], 'habitual', hoy);
+    expect(deliveredTo(sub.id).map((e) => e.aviso)).toEqual([esperado]);
+    expect(esperado?.url).toBe('/diario?hoy=1');
+    expect(deliveredTo(lectora.id).map((e) => e.aviso?.url)).toEqual(['/juan/4']);
     await enviar();
     expect(deliveredTo(sub.id)).toHaveLength(1);
+    // Llega la hora del último aviso: sale una vez, pero no a quien lo apagó.
+    const ahora = localNow(zona).minutos;
+    await sql`update suscripciones set racha_final = ${ahora - 1} where endpoint = ${sub.endpoint}`;
+    await sql`update suscripciones set racha_final = null where endpoint = ${lectora.endpoint}`;
+    await enviar();
+    expect(deliveredTo(sub.id).map((e) => e.aviso)).toEqual([esperado, rachaMessage([{ dias: 6, vence: hoy, tipo: 'devocional' }], 'final', hoy)]);
+    expect(deliveredTo(lectora.id)).toHaveLength(1);
+    await enviar();
+    expect(deliveredTo(sub.id)).toHaveLength(2);
     expect(deliveredTo(otro.id)).toHaveLength(0);
     expect(deliveredTo(aSalvo.id)).toHaveLength(0);
     // Datos raros de la racha se limpian.

@@ -26,6 +26,7 @@ import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedo
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
+import { ZARZA_SCHEMA, filtroZarza, sembrarZarza, zarzaActions } from './_zarza';
 import { ERRORES_SCHEMA, erroresActions } from './_errores';
 import { iglesiaActions, iglesiaDe } from './_iglesias';
 import { PAREJA_SCHEMA, parejaActions } from './_pareja';
@@ -36,6 +37,7 @@ import { esCuidador } from './_senales';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
+import { DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 
 const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
@@ -255,6 +257,8 @@ create table if not exists comentarios (
   creado timestamptz not null default now()
 );
 create index if not exists comentarios_publicacion on comentarios (publicacion_id, creado);
+-- Comentario de alguien en el Modo Jóvenes en una publicación de Zarza: solo lo ven sus amigos.
+alter table comentarios add column if not exists solo_amigos boolean not null default false;
 create table if not exists reportes (
   publicacion_id uuid not null references publicaciones on delete cascade,
   usuario_id uuid not null references usuarios on delete cascade,
@@ -386,7 +390,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA).catch((err) => {
+  ready ??= sql.unsafe(SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -410,6 +414,11 @@ async function verseText(version: unknown, book: Book, chapter: number, verse: n
   const found = verses.find(([n]) => n === verse);
   if (!found) throw new Fail('Versículo no válido');
   return { version: v.abbr, cita: found[1] };
+}
+
+/** Un versículo de la RV1909 para las publicaciones de Zarza. */
+async function versoZarza(libro: string, capitulo: number, versiculo: number) {
+  return verseText('rv1909', await bookOf(libro), capitulo, versiculo);
 }
 
 async function bookOf(id: unknown) {
@@ -728,6 +737,7 @@ const friendIds = (sql: Sql, me: string) => sql`
 const visible = (sql: Sql, me: string) => sql`
   (p.usuario_id = ${me}
     or p.usuario_id in (${friendIds(sql, me)})
+    or p.usuario_id = ${ZARZA_ID}
     or (p.audiencia = 'todos' and (select count(*) from reportes r where r.publicacion_id = p.id) < ${REPORTS_TO_HIDE}))
   and not exists (select 1 from reportes r where r.publicacion_id = p.id and r.usuario_id = ${me})
   and not ${blocked(sql, me, sql`p.usuario_id`)}`;
@@ -735,10 +745,19 @@ const visible = (sql: Sql, me: string) => sql`
 type PostRow = { id: string; libro: string | null; mia: boolean } & Json;
 type Fragment = postgres.PendingQuery<postgres.Row[]>;
 
-async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
+/**
+ * Qué comentarios ve una persona: los suyos y los de sus amigos siempre; los de los demás, salvo los que alguien en el
+ * Modo Jóvenes dejó en una publicación de Zarza (solo para sus amigos). Y quien está en el Modo Jóvenes, en las
+ * publicaciones de Zarza (que son para toda la comunidad), solo ve los de sus amigos.
+ */
+const comentarioVisible = (sql: Sql, me: string, jovenes: boolean) => sql`
+  (c.usuario_id = ${me} or c.usuario_id in (${friendIds(sql, me)})
+    or (not c.solo_amigos and not (${jovenes} and p.usuario_id = ${ZARZA_ID})))`;
+
+async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE, jovenes = false) {
   const rows = await sql<PostRow[]>`
     select p.id, p.tipo, p.audiencia, p.libro, p.capitulo, p.versiculo, p.version, p.cita, p.texto, p.datos,
-      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", p.usuario_id = ${me} as mia,
+      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.oficial as "autorOficial", p.usuario_id = ${me} as mia,
       (select count(*)::int from me_gusta g where g.publicacion_id = p.id) as "meGusta",
       exists (select 1 from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "yoMeGusta",
       (select coalesce(g.reaccion, 'megusta') from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "miReaccion",
@@ -747,7 +766,7 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
         select json_object_agg(r, n) from (
           select coalesce(g.reaccion, 'megusta') as r, count(*)::int as n from me_gusta g where g.publicacion_id = p.id group by 1) x
       ) end as reacciones,
-      (select count(*)::int from comentarios c where c.publicacion_id = p.id) as comentarios
+      (select count(*)::int from comentarios c where c.publicacion_id = p.id and ${comentarioVisible(sql, me, jovenes)}) as comentarios
     from publicaciones p join usuarios u on u.id = p.usuario_id
     where ${visible(sql, me)} and ${where}
     order by p.actualizado desc limit ${limit}`;
@@ -755,8 +774,8 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
   return rows.map((r) => ({ ...r, libroNombre: all.find((b) => b.id === r.libro)?.name ?? null }));
 }
 
-async function visiblePost(sql: Sql, me: string, id: unknown) {
-  const [post] = await posts(sql, me, sql`p.id = ${uuid(id)}`, 1);
+async function visiblePost(sql: Sql, me: string, id: unknown, jovenes = false) {
+  const [post] = await posts(sql, me, sql`p.id = ${uuid(id)}`, 1, jovenes);
   if (!post) throw new Fail('Esta publicación ya no existe', 404);
   return post;
 }
@@ -1383,24 +1402,39 @@ const actions: Record<string, Handler> = {
 
   async muro({ sql, body, request }) {
     const user = await auth(sql, request);
-    const where: Fragment = body.filtro === 'todos' ? sql`true` : sql`(p.usuario_id = ${user.id} or p.usuario_id in (${friendIds(sql, user.id)}))`;
+    const where: Fragment =
+      body.filtro === 'todos'
+        ? sql`true`
+        : sql`(p.usuario_id = ${user.id} or p.usuario_id = ${ZARZA_ID} or p.usuario_id in (${friendIds(sql, user.id)}))`;
     const before = typeof body.antes === 'string' && !isNaN(Date.parse(body.antes)) ? body.antes : null;
     // «Desde»: el deslizar de hoy pide solo lo reciente, para que tenga un final.
     const since = typeof body.desde === 'string' && !isNaN(Date.parse(body.desde)) ? body.desde : null;
     // Las lecturas viejas («Ana leyó Juan 3») ya no salen en el muro: lo leído vive en «Cerca de ti».
-    const base = sql`${where} and p.tipo <> 'lectura'`;
+    // Mientras hay poca gente, Zarza rellena el muro (api/_zarza.ts) con lo que falte para que se vea vivo.
+    // ZARZA_OFICIAL=0 la apaga (las pruebas de punta a punta la apagan para que el muro empiece vacío).
+    let cuantas = 0;
+    if (process.env.ZARZA_OFICIAL !== '0') {
+      await sembrarZarza(sql, versoZarza).catch((err) => console.error('zarza', err));
+      const [{ reales }] = await sql<{ reales: number }[]>`
+        select count(*)::int as reales from publicaciones p
+        where ${visible(sql, user.id)} and ${where} and p.tipo <> 'lectura' and p.usuario_id <> ${ZARZA_ID}
+          and p.actualizado > now() - ${`${DIAS_ZARZA} days`}::interval`;
+      cuantas = cuantasDeZarza(reales);
+    }
+    const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
-    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut) };
+    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true) };
   },
 
   async publicacion({ sql, body, request }) {
     const user = await auth(sql, request);
-    const post = await visiblePost(sql, user.id, body.id);
+    const jovenes = body.jovenes === true;
+    const post = await visiblePost(sql, user.id, body.id, jovenes);
     const comentarios = await sql`
       select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio",
         c.usuario_id = ${user.id} as mio
-      from comentarios c join usuarios u on u.id = c.usuario_id
-      where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)}
+      from comentarios c join usuarios u on u.id = c.usuario_id join publicaciones p on p.id = c.publicacion_id
+      where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)} and ${comentarioVisible(sql, user.id, jovenes)}
       order by c.creado limit 200`;
     return { publicacion: post, comentarios };
   },
@@ -1480,8 +1514,11 @@ const actions: Record<string, Handler> = {
     const post = await visiblePost(sql, user.id, body.id);
     const texto = text(body.texto, MAX_COMMENT, 'tu comentario');
     await tooMany(sql, 'comentarios', user.id, COMMENTS_PER_HOUR);
+    // En el Modo Jóvenes, lo que se comenta en una publicación de Zarza (abierta a todos) solo lo ven sus amigos.
+    const soloAmigos = body.jovenes === true && Boolean((post as Json).autorOficial);
     const [row] = await sql<{ id: string }[]>`
-      insert into comentarios (publicacion_id, usuario_id, texto) values (${post.id}, ${user.id}, ${texto}) returning id`;
+      insert into comentarios (publicacion_id, usuario_id, texto, solo_amigos)
+      values (${post.id}, ${user.id}, ${texto}, ${soloAmigos}) returning id`;
     if (!post.mia) {
       await notifyUser(sql, (post as Json).autorId as string, {
         title: `${user.nombre} comentó tu publicación`,
@@ -1573,6 +1610,7 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const target = body.codigo ? (await personByCode(sql, body.codigo)).id : uuid(body.usuario);
     if (target === user.id) throw new Fail('Ese es tu propio código');
+    if (target === ZARZA_ID) throw new Fail('Zarza no es una persona: sus publicaciones ya las ven todos.');
     const [exists] = await sql`select 1 from usuarios where id = ${target} and not ${blocked(sql, user.id, target)}`;
     if (!exists) throw new Fail('Esa persona ya no está en la comunidad', 404);
     // Si la otra persona ya te había invitado, pedirle amistad es aceptarla.
@@ -1885,6 +1923,8 @@ Object.assign(actions, parejaActions({ auth, fail: (message, status) => new Fail
 // «Zarza para Iglesias» (api/_iglesias.ts) y «Cuidar Zarza» (api/_cuidar.ts), con la misma cuenta.
 Object.assign(actions, iglesiaActions({ auth, fail: (message, status) => new Fail(message, status) }));
 Object.assign(actions, cuidarActions({ auth, fail: (message, status) => new Fail(message, status), books }));
+// «Publicaciones de Zarza» (api/_zarza.ts): los videos e imágenes de las redes que se suben desde /cuidar.
+Object.assign(actions, zarzaActions({ auth, fail: (message, status) => new Fail(message, status), verso: versoZarza }));
 // «Fallos de la app» (api/_errores.ts): «errorApp» llega sin cuenta; verlos en /cuidar pide ser cuidador.
 Object.assign(
   actions,

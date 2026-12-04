@@ -3,6 +3,7 @@ import { ReactNode, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
 import { LuzDeLaFoto } from '@/components/comunidad/AroDeLuz';
+import { FlameIcon } from '@/components/icons';
 import type { IconProps } from '@/components/iconLine';
 import { initials } from '@/lib/comunidad';
 import { useCrecer } from '@/lib/crecer';
@@ -278,3 +279,30 @@ const styles = StyleSheet.create({
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', alignSelf: 'stretch' },
   barFill: { height: 8, borderRadius: 4 },
 });
+
+/**
+ * La firma de la cuenta oficial de Zarza (src/lib/zarzaOficial.ts): la llama en un círculo ámbar, para que nadie la
+ * confunda con la foto de una persona.
+ */
+export function AvatarZarza({ size = 40 }: { size?: number }) {
+  const colors = useColors();
+  return (
+    <View
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }}
+      accessibilityLabel="Zarza"
+      testID="avatar-zarza"
+    >
+      <FlameIcon color={colors.surface} size={size * 0.52} filled />
+    </View>
+  );
+}
+
+/** «Oficial», la pastilla junto al nombre de Zarza. */
+export function SelloOficial() {
+  const colors = useColors();
+  return (
+    <View style={{ backgroundColor: colors.warmSoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, marginLeft: 6 }}>
+      <Text style={{ color: colors.warm, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 }}>OFICIAL</Text>
+    </View>
+  );
+}

@@ -6,7 +6,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Resplandor from '@/components/Resplandor';
 import Sello from '@/components/Sello';
-import { ChevronRightIcon, FlameIcon, HeartIcon, MoonIcon } from '@/components/icons';
+import { BellIcon, ChevronRightIcon, FlameIcon, HeartIcon, MoonIcon, ShieldIcon } from '@/components/icons';
+import { useRachas } from '@/lib/racha';
 import { resplandorDe } from '@/lib/resplandor';
 import type { Racha } from '@/lib/rachaTexto';
 import { diasLabel, fechaLocal, siguienteHito, sumarDias } from '@/lib/rachaTexto';
@@ -32,6 +33,8 @@ function estadoTexto(r: Racha) {
       return 'Aún no haces el devocional de hoy. Si hoy no puedes, este será tu día libre de la semana.';
     case 'riesgo':
       return 'Hoy es el último día para no perder tu racha. Diez minutos bastan.';
+    case 'pausa':
+      return 'Tus rachas están en pausa: hoy no suma ni se pierde. Descansa, aquí te esperan.';
     default:
       return r.mejor
         ? `Tu racha se reinició, pero lo vivido no se pierde: tu mejor racha fue de ${diasLabel(r.mejor)}. Hoy puede empezar otra.`
@@ -131,6 +134,8 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
         )}
       </View>
 
+      <OtrasRachas colors={colors} />
+
       {proxima && meta && (
         <Pressable
           onPress={() => navigate(() => router.push(`/sellos?sello=${proxima.id}` as never), 'forward')}
@@ -168,6 +173,36 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
           <Text style={{ color: colors.accentSoft, fontSize: 13 }}>10 min</Text>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+/** Las otras dos rachas (lectura y días en Zarza), y el acceso a sus avisos y a la pausa. */
+function OtrasRachas({ colors }: { colors: Colors }) {
+  const r = useRachas();
+  const pausa = Boolean(r.pausa);
+  return (
+    <View style={[styles.otras, { borderColor: colors.border }]} testID="otras-rachas">
+      {(['lectura', 'visita'] as const).map((t) => (
+        <View key={t} style={styles.otra} accessibilityLabel={`${diasLabel(r[t].actual)} ${t === 'lectura' ? 'de racha de lectura' : 'seguidos en Zarza'}`}>
+          <FlameIcon color={r[t].actual ? colors.warm : colors.muted} size={16} filled={r[t].hoyHecho} strokeWidth={1.8} />
+          <View style={{ flexShrink: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, fontVariant: ['tabular-nums'] }}>{diasLabel(r[t].actual)}</Text>
+            <Text style={{ color: colors.muted, fontSize: 11 }} numberOfLines={1}>
+              {t === 'lectura' ? 'de lectura' : 'en Zarza'}
+            </Text>
+          </View>
+        </View>
+      ))}
+      <Pressable
+        onPress={() => navigate(() => router.push('/notificaciones' as never), 'forward')}
+        style={({ pressed }) => [styles.avisosBoton, { backgroundColor: pausa ? colors.warmSoft : colors.accentSoft }, pressed && { opacity: 0.75 }]}
+        accessibilityRole="link"
+        accessibilityLabel={pausa ? 'Rachas en pausa: ver avisos y pausa' : 'Avisos y pausa de las rachas'}
+      >
+        {pausa ? <ShieldIcon color={colors.warm} size={16} /> : <BellIcon color={colors.accent} size={16} />}
+        <Text style={{ color: pausa ? colors.warm : colors.accent, fontWeight: '700', fontSize: 13 }}>{pausa ? 'En pausa' : 'Avisos'}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -254,5 +289,8 @@ const styles = StyleSheet.create({
   insignias: { gap: 4, paddingVertical: 4, paddingRight: 8 },
   insignia: { width: 84, alignItems: 'center' },
   insigniaMeta: { fontSize: 12, fontWeight: '700', marginTop: 4 },
+  otras: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  otra: { flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1, minWidth: 0 },
+  avisosBoton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 11, paddingVertical: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4 },
 });

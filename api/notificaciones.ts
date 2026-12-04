@@ -18,8 +18,8 @@ import postgres from 'postgres';
 
 import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
 import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../src/lib/despertarTexto';
-import { proximoAviso, REVISAR_CADA } from '../src/lib/avisosAgenda';
-import { rachaDue, rachaMessage } from '../src/lib/rachaTexto';
+import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
+import { FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
 
@@ -37,6 +37,9 @@ type Fila = Suscripcion & {
   estado: EstadoAvisos;
   enviado: string | null;
   racha_enviado: string | null;
+  racha_habitual: boolean;
+  racha_final: number | null;
+  racha_final_enviado: string | null;
   despertar: number | null;
   despertar_dias: number;
   despertar_enviado: string | null;
@@ -126,6 +129,11 @@ function despertarOf(v: unknown): { hora: number; dias: number } | null {
   if (d.activo === false || !isMinute(d.hora)) return null;
   return { hora: d.hora, dias: validDias(d.dias) ? d.dias : 127 };
 }
+/** El último aviso de la racha: un minuto entre las 7 y las 11:30 de la noche, null si está apagado. Sin dato (apps viejas), a las 10. */
+function finalOf(v: unknown): number | null {
+  if (v === null) return null;
+  return isMinute(v) && v >= FINAL_MINIMO && v <= FINAL_MAXIMO ? v : HORA_FINAL;
+}
 const str = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 /** Solo rutas de la propia app («/juan/3»): el aviso no debe poder abrir otro sitio. */
 const path = (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]{0,199}$/.test(v) ? v : undefined);
@@ -154,6 +162,13 @@ export function cleanEstado(raw: unknown): EstadoAvisos {
   if (racha && Number.isInteger(racha.dias) && (racha.dias as number) > 0 && (racha.dias as number) < 100_000 && isDate(racha.vence)) {
     out.racha = { dias: racha.dias as number, vence: racha.vence };
   }
+  if (Array.isArray(r.rachas)) {
+    out.rachas = (r.rachas as Json[])
+      .filter((x) => x && TIPOS_RACHA.includes(x.tipo as never) && Number.isInteger(x.dias) && (x.dias as number) > 0 && (x.dias as number) < 100_000 && isDate(x.vence))
+      .slice(0, TIPOS_RACHA.length)
+      .map((x) => ({ dias: x.dias as number, vence: x.vence as string, tipo: x.tipo as (typeof TIPOS_RACHA)[number] }));
+  }
+  if (isMinute(r.habitual)) out.habitual = r.habitual;
   return out;
 }
 
@@ -177,6 +192,8 @@ const actions: Record<string, Action> = {
     const avisos = (body.avisos ?? {}) as Json;
     const flag = (k: string) => avisos[k] !== false;
     const estado = cleanEstado(body.estado);
+    const rachaHabitual = body.rachaHabitual !== false;
+    const rachaFinal = finalOf(body.rachaFinal);
     const usuario = await accountOf(sql, request);
     // Si la hora elegida ya pasó hoy, el primer recordatorio llega mañana (no justo al activarlas).
     const [prev] = await sql<{ hora: number; enviado: string | null; despertar: number | null; despertar_enviado: string | null }[]>`
@@ -194,15 +211,17 @@ const actions: Record<string, Action> = {
           : null;
     await sql`
       insert into suscripciones (endpoint, p256dh, auth, usuario_id, zona, hora, lectura, tarjetas, reto, racha, comunidad, estado, enviado,
-        despertar, despertar_dias, despertar_enviado, silencio_desde, silencio_hasta)
+        despertar, despertar_dias, despertar_enviado, silencio_desde, silencio_hasta, racha_habitual, racha_final)
       values (${endpoint}, ${p256dh}, ${auth}, ${usuario}, ${zona}, ${hora}, ${flag('lectura')}, ${flag('tarjetas')},
         ${flag('reto')}, ${flag('racha')}, ${flag('comunidad')}, ${sql.json(estado as postgres.JSONValue)}, ${enviado},
-        ${despertar?.hora ?? null}, ${despertar?.dias ?? 127}, ${despertarEnviado}, ${silencio?.desde ?? null}, ${silencio?.hasta ?? null})
+        ${despertar?.hora ?? null}, ${despertar?.dias ?? 127}, ${despertarEnviado}, ${silencio?.desde ?? null}, ${silencio?.hasta ?? null},
+        ${rachaHabitual}, ${rachaFinal})
       on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, usuario_id = excluded.usuario_id,
         zona = excluded.zona, hora = excluded.hora, lectura = excluded.lectura, tarjetas = excluded.tarjetas,
         reto = excluded.reto, racha = excluded.racha, comunidad = excluded.comunidad, estado = excluded.estado, enviado = excluded.enviado,
         despertar = excluded.despertar, despertar_dias = excluded.despertar_dias, despertar_enviado = excluded.despertar_enviado,
         silencio_desde = excluded.silencio_desde, silencio_hasta = excluded.silencio_hasta,
+        racha_habitual = excluded.racha_habitual, racha_final = excluded.racha_final,
         pospuesto = case when excluded.despertar is null then null else suscripciones.pospuesto end,
         actualizado = now()`;
     return { cuenta: Boolean(usuario) };
@@ -222,15 +241,20 @@ const actions: Record<string, Action> = {
         despertar_dias: number;
         silencio_desde: number | null;
         silencio_hasta: number | null;
+        racha_habitual: boolean;
+        racha_final: number | null;
       }[]
     >`
-      select hora, lectura, tarjetas, reto, racha, comunidad, despertar, despertar_dias, silencio_desde, silencio_hasta
+      select hora, lectura, tarjetas, reto, racha, comunidad, despertar, despertar_dias, silencio_desde, silencio_hasta,
+        racha_habitual, racha_final
       from suscripciones where endpoint = ${endpointOf(body.endpoint)}`;
     if (!s) return { existe: false };
-    const { hora, despertar, despertar_dias, silencio_desde, silencio_hasta, ...avisos } = s;
+    const { hora, despertar, despertar_dias, silencio_desde, silencio_hasta, racha_habitual, racha_final, ...avisos } = s;
     return {
       existe: true,
       hora,
+      rachaHabitual: racha_habitual,
+      rachaFinal: racha_final,
       avisos,
       despertar: despertar == null ? null : { hora: despertar, dias: despertar_dias },
       silencio: silencio_desde == null || silencio_hasta == null ? null : { desde: silencio_desde, hasta: silencio_hasta },
@@ -293,7 +317,7 @@ const actions: Record<string, Action> = {
     // «enviado» como texto: es una fecha local y no debe moverse con la zona del servidor.
     const subs = await sql<Fila[]>`
       select endpoint, p256dh, auth, zona, hora, lectura, tarjetas, reto, racha, estado, enviado::text as enviado,
-        racha_enviado::text as racha_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
+        racha_enviado::text as racha_enviado, racha_habitual, racha_final, racha_final_enviado::text as racha_final_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
         silencio_desde, silencio_hasta, usuario_id, comunidad
       from suscripciones where lectura or tarjetas or reto or racha or despertar is not null or pospuesto is not null`;
     const now = new Date();
@@ -320,13 +344,20 @@ const actions: Record<string, Action> = {
             if (r === 'caducada') return void (await sql`delete from suscripciones where endpoint = ${s.endpoint}`);
             if (r === 'ok') despertados++;
           }
-          // La noche del último día de la racha devocional, si aún no hizo el devocional.
+          // El último día de una racha, si aún no la cuidó: a su hora de siempre y, el último, antes de dormir.
           const local = localNow(s.zona, now);
-          // El aviso de la racha no suena en el horario de silencio (el recordatorio y el despertador van a la hora elegida).
-          if (s.racha && !enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) && rachaDue(s.estado?.racha, local, s.racha_enviado)) {
-            await sql`update suscripciones set racha_enviado = ${local.fecha} where endpoint = ${s.endpoint}`;
+          // Los avisos de la racha no suenan en el horario de silencio (el recordatorio y el despertador van a la hora elegida).
+          const momento = s.racha && !enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) ? rachaToca(s, local) : null;
+          if (momento) {
+            // El último aviso también cierra el de su hora: nunca llegan los dos juntos.
+            await sql`
+              update suscripciones set racha_enviado = ${local.fecha}
+                ${momento === 'final' ? sql`, racha_final_enviado = ${local.fecha}` : sql``}
+              where endpoint = ${s.endpoint}`;
             s.racha_enviado = local.fecha;
-            const [r] = await sendMany(sql, [s], rachaMessage(s.estado!.racha!.dias));
+            if (momento === 'final') s.racha_final_enviado = local.fecha;
+            const aviso = rachaMessage(rachasDe(s.estado), momento, local.fecha, s.estado?.lectura);
+            const [r] = aviso ? await sendMany(sql, [s], aviso) : [];
             if (r === 'ok') rachas++;
           }
           if (!(s.lectura || s.tarjetas || s.reto)) return;

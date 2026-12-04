@@ -24,6 +24,9 @@ process.env.ANTHROPIC_API_KEY = 'clave-de-prueba';
 process.env.YOUTUBE_OEMBED_URL = `http://127.0.0.1:${AI_PORT}/oembed`;
 process.env.GEMINI_BASE_URL = `http://127.0.0.1:${AI_PORT}`;
 process.env.GEMINI_API_KEY = 'clave-de-prueba';
+// Sin las publicaciones de Zarza (api/_zarza.ts), para que el muro de cada prueba empiece vacío; las capturas
+// de e2e/capturas-zarza-oficial.mjs arrancan el servidor con ZARZA_OFICIAL=1.
+process.env.ZARZA_OFICIAL ??= '0';
 process.env.DATABASE_URL ??= 'postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e';
 process.env.DATA_DIR = path.join(DIST, 'data');
 // Los avisos push van al servicio simulado de este mismo servidor (mock-push.ts).

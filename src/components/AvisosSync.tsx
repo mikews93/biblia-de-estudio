@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
+import { anotarVisita } from '@/lib/actividad';
 import { useAbrirAlarma } from '@/lib/alarma';
 import { buildEstado, cuentaCambio, revisar, sincronizar, useAvisos } from '@/lib/avisos';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
 import { todayKey, usePlans } from '@/lib/planes';
 import { useProgress } from '@/lib/progress';
-import { useRacha } from '@/lib/racha';
-import { rachaParaAvisos } from '@/lib/rachaTexto';
+import { useRachas } from '@/lib/racha';
+import { rachaParaAvisos, TIPOS_RACHA } from '@/lib/rachaTexto';
 import { useCards } from '@/lib/tarjetas';
 import { getLastRead } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -22,15 +23,18 @@ import { useTranquila } from '@/lib/tranquila';
  * nativa, al tocar la alarma del despertador abre /despertar.
  */
 export default function AvisosSync() {
-  const { endpoint } = useAvisos();
+  const { endpoint, rachas: prefs } = useAvisos();
   const plans = usePlans();
   const cards = useCards();
   const progress = useProgress();
-  const r = useRacha();
-  // En «Lectura tranquila» no se avisa de la racha
+  const r = useRachas();
+  // En «Lectura tranquila» no se avisa de las rachas; tampoco de las que la persona apagó.
   const tranquila = useTranquila();
-  const racha = tranquila ? undefined : rachaParaAvisos(r);
-  const rachaJson = JSON.stringify(racha ?? null);
+  const rachas = tranquila
+    ? []
+    : TIPOS_RACHA.filter((t) => prefs.tipos[t]).flatMap((t) => rachaParaAvisos(r[t], t) ?? []);
+  const habitual = prefs.habitual ? r.habitual : null;
+  const rachaJson = JSON.stringify([rachas, habitual]);
   const { llave, ready } = useAccount();
   const [books, setBooks] = useState<Book[]>([]);
   const account = useRef<string | null | undefined>(undefined);
@@ -44,7 +48,7 @@ export default function AvisosSync() {
     if (!endpoint || !books.length) return;
     let alive = true;
     getLastRead().then((last) => {
-      if (alive) sincronizar(buildEstado({ plans, cards, days: progress.days, books, last, today: todayKey(), racha }));
+      if (alive) sincronizar(buildEstado({ plans, cards, days: progress.days, books, last, today: todayKey(), rachas, habitual }));
     });
     return () => {
       alive = false;
@@ -57,6 +61,13 @@ export default function AvisosSync() {
     if (account.current !== undefined && account.current !== llave) cuentaCambio();
     account.current = llave;
   }, [ready, llave]);
+
+  // Abrir Zarza (o volver a ella) cuenta para la racha de días en Zarza.
+  useEffect(() => {
+    anotarVisita().catch(() => {});
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && anotarVisita().catch(() => {}));
+    return () => sub.remove();
+  }, []);
 
   // Al abrir la app, si reinstalarla o borrar sus datos rompió la suscripción, se rehace.
   useEffect(() => {

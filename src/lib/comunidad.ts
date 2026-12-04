@@ -10,6 +10,7 @@ import { requireConnection } from './conexion';
 import { pedirPermisoIa } from './permisoIa';
 import { chapterHref as routeToChapter, verseHref } from './routes';
 import { origenCompartir } from './sitio';
+import { getSettings } from './theme';
 
 // En web la función vive en el mismo dominio; en el teléfono, en la web publicada.
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
@@ -202,7 +203,8 @@ export async function api<T = Record<string, unknown>>(accion: string, body: Rec
         'Content-Type': 'application/json',
         ...(account.llave ? { Authorization: `Bearer ${account.llave}` } : {}),
       },
-      body: JSON.stringify({ accion, hoy: today(), ...body }),
+      // «jovenes»: en el Modo Jóvenes el servidor esconde los comentarios de desconocidos en las publicaciones de Zarza.
+      body: JSON.stringify({ accion, hoy: today(), ...(getSettings().modo === 'jovenes' ? { jovenes: true } : {}), ...body }),
     });
   } catch {
     throw new ApiError('No hay conexión. Las comunidades necesitan internet.', 0);

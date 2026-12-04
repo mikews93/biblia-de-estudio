@@ -36,13 +36,15 @@ function voz(amplitud: number, seg: number, pausa = seg / 5, hz = 220): Float32A
 /** Ana muy baja y Tomás fuerte, como las entrega ElevenLabs. */
 const amplitud = (voice: string) => (voice === ANA ? 0.08 : 0.4);
 
-const calls: { inputs: { text: string; voice_id: string }[]; model_id: string; language_code?: string }[] = [];
+const calls: { inputs: { text: string; voice_id: string }[]; model_id: string; language_code?: string; sola?: boolean }[] = [];
 const paths: string[] = [];
 let failNext = false;
 /** Como pasó en producción: ElevenLabs entrega muda la última intervención de cada tramo de varias. */
 let mudaUltima = false;
 /** La voz sola falla (como si ElevenLabs rechazara el pedido). */
 let ttsFalla = false;
+// Text-to-speech rechaza Eleven v4 (por si ElevenLabs deja de aceptarlo ahí): se usa Multilingual v2.
+let ttsSinV4 = false;
 /** Créditos que le quedan a la cuenta de ElevenLabs este mes. */
 let creditosQuedan = 100_000;
 const eleven = createServer((req, res) => {
@@ -63,12 +65,16 @@ const eleven = createServer((req, res) => {
     paths.push(req.url ?? '');
     // La voz sola (text-to-speech): PCM sin más, con un poco de silencio en los bordes.
     const tts = req.url?.match(/^\/v1\/text-to-speech\/([^?]+)/);
+    if (tts && ttsSinV4 && body.model_id === 'eleven_v4') {
+      res.writeHead(400).end('{"detail":{"status":"invalid_model"}}');
+      return;
+    }
     if (tts && ttsFalla) {
       res.writeHead(400).end('{"detail":{"status":"invalid_request"}}');
       return;
     }
     if (tts) {
-      calls.push({ inputs: [{ text: body.text, voice_id: tts[1] }], model_id: body.model_id, language_code: body.language_code });
+      calls.push({ inputs: [{ text: body.text, voice_id: tts[1] }], model_id: body.model_id, language_code: body.language_code, sola: true });
       const m = Float32Array.from([...voz(0, 0.1, 0), ...voz(amplitud(tts[1]), 0.6, 0.1)]);
       const pcm = muestrasA16(m);
       res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength));
@@ -219,9 +225,10 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
     // con la voz sola: es la que ElevenLabs entregaba muda como última del diálogo.
     const nuevas = calls.slice(antes);
     expect(nuevas.length).toBe(3);
-    const dialogos = nuevas.filter((c) => c.model_id === 'eleven_v4');
+    const dialogos = nuevas.filter((c) => !c.sola && c.model_id === 'eleven_v4');
     expect(dialogos.map((c) => c.inputs.length).sort()).toEqual([1, 8]);
-    expect(nuevas.find((c) => c.model_id === 'eleven_multilingual_v2')!.inputs[0].text).toBe('Respuesta 9.');
+    // La voz sola usa el mismo Eleven v4 que el diálogo.
+    expect(nuevas.find((c) => c.sola)!).toMatchObject({ model_id: 'eleven_v4', inputs: [{ text: 'Respuesta 9.' }] });
     expect(listo.diagnostico).toEqual([expect.stringMatching(/^final, voz sola: bien/)]);
     nuevas.splice(0, nuevas.length, ...dialogos.sort((a, b) => b.inputs.length - a.inputs.length));
     expect(nuevas[0].inputs[1].text).toBe('Respuesta 1.');
@@ -281,9 +288,9 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
       // Dos tramos (8 y 1): la última del de 8 llega muda y se graba otra vez sola; la final va siempre sola.
       const nuevas = calls.slice(antes);
       expect(nuevas.map((c) => c.inputs.length)).toEqual(expect.arrayContaining([8, 1, 1, 1]));
-      const solas = nuevas.filter((c) => c.model_id === 'eleven_multilingual_v2');
+      const solas = nuevas.filter((c) => c.sola);
       expect(solas.map((c) => c.inputs[0].text).sort()).toEqual(['Respuesta 7.', 'Respuesta 9.']);
-      expect(solas.every((c) => c.model_id === 'eleven_multilingual_v2')).toBe(true);
+      expect(solas.every((c) => c.model_id === 'eleven_v4')).toBe(true);
       // Sin language_code: no todos los modelos lo aceptan, y si lo rechazan no se regraba nada (1 Reyes 21).
       expect(solas.every((c) => c.language_code === undefined)).toBe(true);
       expect(paths.filter((p) => p.startsWith('/v1/text-to-speech/')).length).toBeGreaterThanOrEqual(2);
@@ -294,6 +301,25 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
       expect(listo.tiempos.length).toBe(10);
     } finally {
       mudaUltima = false;
+      await sql`delete from podcast_grabado where libro = 'jud' and capitulo = 2`;
+      await sql`delete from herramientas_ia where herramienta = 'podcast' and libro = 'jud' and capitulo = 2`;
+    }
+  });
+
+  it('si text-to-speech no acepta Eleven v4, la voz sola se graba con Multilingual v2', async () => {
+    await sql`delete from podcast_grabado where libro = 'jud' and capitulo = 2`;
+    await sql`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes)
+      values ('podcast', 'jud', 2, ${SCRIPT}, '[]') on conflict do nothing`;
+    ttsSinV4 = true;
+    const antes = calls.length;
+    try {
+      const listo = await (await post({ book: 'jud', chapter: 2 }, llaves[0])).json();
+      expect(listo.estado).toBe('listo');
+      const solas = calls.slice(antes).filter((c) => c.sola);
+      expect(solas).toEqual([expect.objectContaining({ model_id: 'eleven_multilingual_v2', inputs: [expect.objectContaining({ text: 'Respuesta 9.' })] })]);
+      expect(listo.diagnostico).toEqual([expect.stringMatching(/^final, voz sola: bien/)]);
+    } finally {
+      ttsSinV4 = false;
       await sql`delete from podcast_grabado where libro = 'jud' and capitulo = 2`;
       await sql`delete from herramientas_ia where herramienta = 'podcast' and libro = 'jud' and capitulo = 2`;
     }
