@@ -4,8 +4,9 @@ import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
+import { ProtegerRacha, RachasAvisos } from '@/components/RachasAvisos';
 import { Button, ErrorText, SectionTitle, useAction } from '@/components/comunidad/ui';
-import { CandleIcon, CardsIcon, ChevronRightIcon, CommentIcon, FlameIcon, type IconProps, MoonIcon, OpenBookIcon, PlusSquareIcon, ShareIcon, SunIcon } from '@/components/icons';
+import { CandleIcon, CardsIcon, ChevronRightIcon, CommentIcon, type IconProps, MoonIcon, OpenBookIcon, PlusSquareIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Soporte, Tipo, activar, buildEstado, cambiar, desactivar, permiso, probar, soporte, useAvisos } from '@/lib/avisos';
 import { dailyMessage, horaLabel } from '@/lib/avisosTexto';
 import { diasLabel } from '@/lib/despertarTexto';
@@ -16,6 +17,7 @@ import { useProgress } from '@/lib/progress';
 import { useCards } from '@/lib/tarjetas';
 import { Colors, getLastRead, isDark, sans, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { useTranquila } from '@/lib/tranquila';
 
 const PRESETS = [
   { hora: 6 * 60, label: 'Al despertar' },
@@ -29,7 +31,6 @@ const TIPOS: { tipo: Tipo; icon: (p: IconProps) => ReactNode; title: string; det
   { tipo: 'lectura', icon: OpenBookIcon, title: 'Lectura del día', detail: 'Lo que toca en tu plan o donde te quedaste. Si ya leíste, no te escribimos.' },
   { tipo: 'tarjetas', icon: CardsIcon, title: 'Tarjetas para repasar', detail: 'Cuántas tarjetas te esperan ese día para no olvidar lo estudiado.' },
   { tipo: 'reto', icon: CandleIcon, title: 'Desafío de temporada', detail: 'El día y la lectura de Adviento, Cuaresma o Año Nuevo, si te uniste.' },
-  { tipo: 'racha', icon: FlameIcon, title: 'Racha devocional', detail: 'La noche del último día de tu racha, a las 8, si aún no hiciste el devocional.' },
   { tipo: 'comunidad', icon: CommentIcon, title: 'Comunidad', detail: 'Comentarios, me gusta, invitaciones de amistad y quién se une a tus grupos. Llegan al momento.' },
 ];
 
@@ -49,6 +50,8 @@ export default function NotificationsScreen() {
   const turnOn = useAction();
   const test = useAction();
   const change = useAction();
+  const [errorRacha, setErrorRacha] = useState<string | null>(null);
+  const tranquila = useTranquila();
   const on = Boolean(avisos.endpoint);
 
   useEffect(() => {
@@ -75,8 +78,8 @@ export default function NotificationsScreen() {
           <Bell colors={colors} active={on} />
           <Text style={[styles.title, { color: colors.text }]}>Un recordatorio amable</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
-            Cada día, a la hora que elijas, te recordamos tu lectura. Y si tienes cuenta, te avisamos cuando alguien te
-            comenta, le gusta lo que compartes o te invita.
+            Cada día, a la hora que elijas, te recordamos tu lectura, y te ayudamos a que no se apague tu racha. Y si
+            tienes cuenta, te avisamos cuando alguien te comenta, le gusta lo que compartes o te invita.
           </Text>
         </View>
       </Appear>
@@ -175,6 +178,16 @@ export default function NotificationsScreen() {
         <ErrorText>{change.error}</ErrorText>
       </Appear>
 
+      {!tranquila && (
+        <Appear delay={144}>
+          <SectionTitle>Que no se apague tu racha</SectionTitle>
+          <RachasAvisos colors={colors} onError={setErrorRacha} />
+          <ErrorText>{errorRacha}</ErrorText>
+          <View style={{ height: 12 }} />
+          <ProtegerRacha colors={colors} />
+        </Appear>
+      )}
+
       <Appear delay={148}>
         <SectionTitle>Horario de silencio</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 4 }]}>
@@ -186,8 +199,8 @@ export default function NotificationsScreen() {
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>No molestar</Text>
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
                 {avisos.silencio.activo
-                  ? `De ${horaCorta(avisos.silencio.desde)} a ${horaCorta(avisos.silencio.hasta)} no llegan avisos de la comunidad ni el de la racha.`
-                  : 'Elige unas horas sin avisos de la comunidad ni de la racha. El recordatorio y el despertador siguen a su hora.'}
+                  ? `De ${horaCorta(avisos.silencio.desde)} a ${horaCorta(avisos.silencio.hasta)} no llegan avisos de la comunidad ni los de la racha.`
+                  : 'Elige unas horas sin avisos de la comunidad ni de las rachas. El recordatorio y el despertador siguen a su hora.'}
               </Text>
             </View>
             <Switch

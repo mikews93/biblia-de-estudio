@@ -57,7 +57,10 @@ alter table suscripciones add column if not exists pospuesto timestamptz;
 alter table suscripciones add column if not exists racha boolean not null default true;
 alter table suscripciones add column if not exists racha_enviado date;
 alter table suscripciones add column if not exists silencio_desde int;
-alter table suscripciones add column if not exists silencio_hasta int;`;
+alter table suscripciones add column if not exists silencio_hasta int;
+alter table suscripciones add column if not exists racha_habitual boolean not null default true;
+alter table suscripciones add column if not exists racha_final int default 1320;
+alter table suscripciones add column if not exists racha_final_enviado date;`;
 
 const EXPO_TOKEN = /^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,200}\]$/;
 

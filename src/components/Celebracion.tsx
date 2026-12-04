@@ -48,7 +48,7 @@ function Fiesta() {
 
   useHuellasGuardadas();
   const racha = useRacha();
-  useAvisoRacha(racha);
+  useAvisoRacha();
   const { usuario } = useAccount();
   useEffect(() => {
     if (usuario) reportarRacha(racha.actual, racha.vence);
