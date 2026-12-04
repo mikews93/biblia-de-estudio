@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { EstadoAvisos, HORA_POR_DEFECTO, Silencio, SILENCIO_POR_DEFECTO } from './avisosTexto';
-import type { EstadoRacha } from './rachaTexto';
+import { HORA_FINAL, type EstadoRacha, type TipoRacha } from './rachaTexto';
 import { DESPERTADOR_POR_DEFECTO, Despertador } from './despertarTexto';
 import { sessionKey } from './comunidad';
 import { Book } from './data';
@@ -39,8 +39,25 @@ export type Ajustes = {
   despertar: Despertador;
   /** Horas en que no llegan los avisos de la comunidad ni el de la racha (src/lib/avisosTexto.ts). */
   silencio: Silencio;
+  /** Los avisos para no perder las rachas (src/lib/rachaTexto.ts); el interruptor general es avisos.racha. */
+  rachas: AjustesRacha;
   /** La persona cerró la invitación de la pantalla Hoy. */
   invitacionVista?: boolean;
+};
+
+export type AjustesRacha = {
+  /** Qué rachas avisan. */
+  tipos: Record<TipoRacha, boolean>;
+  /** El aviso a la hora en que suele abrir la Biblia. */
+  habitual: boolean;
+  /** El último aviso, antes de dormir. */
+  final: { activo: boolean; hora: number };
+};
+
+export const RACHAS_POR_DEFECTO: AjustesRacha = {
+  tipos: { devocional: true, lectura: true, visita: true },
+  habitual: true,
+  final: { activo: true, hora: HORA_FINAL },
 };
 
 const DEFAULTS: Ajustes = {
@@ -49,6 +66,7 @@ const DEFAULTS: Ajustes = {
   avisos: { lectura: true, tarjetas: true, reto: true, racha: true, comunidad: true },
   despertar: DESPERTADOR_POR_DEFECTO,
   silencio: SILENCIO_POR_DEFECTO,
+  rachas: RACHAS_POR_DEFECTO,
 };
 
 let state: Ajustes = DEFAULTS;
@@ -67,6 +85,7 @@ function load() {
           avisos: { ...DEFAULTS.avisos, ...saved.avisos },
           despertar: { ...DEFAULTS.despertar, ...saved.despertar },
           silencio: { ...DEFAULTS.silencio, ...saved.silencio },
+          rachas: unirRachas(DEFAULTS.rachas, saved.rachas),
         };
       }
     })
@@ -76,6 +95,12 @@ function load() {
       listeners.forEach((l) => l());
     });
   return loaded;
+}
+
+type CambioRacha = { tipos?: Partial<Record<TipoRacha, boolean>>; habitual?: boolean; final?: Partial<AjustesRacha['final']> };
+
+function unirRachas(a: AjustesRacha, b?: CambioRacha): AjustesRacha {
+  return { tipos: { ...a.tipos, ...b?.tipos }, habitual: b?.habitual ?? a.habitual, final: { ...a.final, ...b?.final } };
 }
 
 function set(patch: Partial<Ajustes>) {
@@ -174,6 +199,8 @@ async function save(sub: Suscripcion, next: Ajustes) {
     // En la app nativa el despertador suena desde el teléfono: el servidor no debe mandarlo otra vez.
     despertar: Platform.OS === 'web' ? next.despertar : { ...next.despertar, activo: false },
     silencio: next.silencio,
+    rachaHabitual: next.rachas.habitual,
+    rachaFinal: next.rachas.final.activo ? next.rachas.final.hora : null,
     estado: lastEstado,
   });
 }
@@ -237,6 +264,8 @@ export async function revisar() {
       avisos?: Record<Tipo, boolean>;
       despertar?: { hora: number; dias: number } | null;
       silencio?: { desde: number; hasta: number } | null;
+      rachaHabitual?: boolean;
+      rachaFinal?: number | null;
     }>('leer', { endpoint: sub.endpoint });
     if (r.existe) {
       set({
@@ -245,6 +274,10 @@ export async function revisar() {
         avisos: { ...state.avisos, ...r.avisos },
         despertar: r.despertar ? { ...state.despertar, ...r.despertar, activo: true } : state.despertar,
         silencio: r.silencio ? { ...r.silencio, activo: true } : state.silencio,
+        rachas: unirRachas(state.rachas, {
+          habitual: r.rachaHabitual,
+          final: r.rachaFinal === undefined ? undefined : r.rachaFinal === null ? { activo: false } : { activo: true, hora: r.rachaFinal },
+        }),
       });
     }
     return;
@@ -293,6 +326,7 @@ export async function cambiar(patch: {
   avisos?: Partial<Record<Tipo, boolean>>;
   despertar?: Partial<Despertador>;
   silencio?: Partial<Silencio>;
+  rachas?: CambioRacha;
 }) {
   await load();
   const prev = state;
@@ -302,13 +336,14 @@ export async function cambiar(patch: {
     avisos: { ...state.avisos, ...patch.avisos },
     despertar: { ...state.despertar, ...patch.despertar },
     silencio: { ...state.silencio, ...patch.silencio },
+    rachas: unirRachas(state.rachas, patch.rachas),
   };
   set(next);
   if (!next.endpoint) return;
   try {
     await resave(next);
   } catch (e) {
-    set({ hora: prev.hora, avisos: prev.avisos, despertar: prev.despertar, silencio: prev.silencio });
+    set({ hora: prev.hora, avisos: prev.avisos, despertar: prev.despertar, silencio: prev.silencio, rachas: prev.rachas });
     throw e;
   }
 }
@@ -410,15 +445,22 @@ export function buildEstado(input: {
   books: Book[];
   last: { book: string; chapter: number } | null;
   today: string;
-  racha?: EstadoRacha;
+  rachas?: EstadoRacha[];
+  habitual?: number | null;
 }): EstadoAvisos {
-  const { plans, cards, days, books, last, today, racha } = input;
+  const { plans, cards, days, books, last, today, rachas, habitual } = input;
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
   const estado: EstadoAvisos = {};
 
   const read = days.filter((d) => d <= today).sort().at(-1);
   if (read) estado.leido = read;
-  if (racha) estado.racha = racha;
+  if (rachas?.length) {
+    estado.rachas = rachas;
+    // Las versiones anteriores del servidor solo conocen la devocional.
+    const devocional = rachas.find((r) => r.tipo === 'devocional');
+    if (devocional) estado.racha = { dias: devocional.dias, vence: devocional.vence };
+  }
+  if (habitual != null) estado.habitual = habitual;
 
   const active = plans.filter((p) => !p.finished);
   for (const p of active) {

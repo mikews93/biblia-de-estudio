@@ -24,8 +24,12 @@ export type EstadoAvisos = {
   tarjetas?: string[];
   /** El desafío de temporada en curso, con sus días aún sin leer. */
   reto?: { titulo: string; icono?: string; url: string; dias: DiaReto[] };
-  /** La racha devocional (src/lib/rachaTexto.ts): cuántos días lleva y el último día para no perderla. */
+  /** La racha devocional (src/lib/rachaTexto.ts): cuántos días lleva y el último día para no perderla. Solo la mandan las apps viejas. */
   racha?: EstadoRacha;
+  /** Las rachas con aviso (devocional, lectura, días en Zarza): cuántos días lleva cada una y su último día. */
+  rachas?: EstadoRacha[];
+  /** A qué hora (minutos del día) suele abrir la Biblia la persona, para el aviso de la racha. */
+  habitual?: number;
 };
 
 export type Preferencias = { lectura: boolean; tarjetas: boolean; reto: boolean };

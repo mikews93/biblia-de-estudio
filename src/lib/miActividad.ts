@@ -65,6 +65,8 @@ export function construirActividad(f: Fuentes): Dia[] {
 
   for (const [k, e] of Object.entries(f.registro)) {
     const [fecha, , ref] = k.split('|');
+    // Abrir la app y pausar las rachas no son actividad que contar en el diario.
+    if (e.tipo === 'visita' || e.tipo === 'pausa') continue;
     if (e.tipo === 'capitulo') {
       const dia = capitulos.get(fecha) ?? { t: 0, refs: [] };
       dia.t = Math.max(dia.t, e.t);

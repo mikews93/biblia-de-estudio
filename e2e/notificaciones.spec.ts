@@ -152,8 +152,32 @@ test('el horario de silencio se elige y se recuerda', async ({ page }) => {
   const antes = await desde.textContent();
   await page.getByRole('button', { name: 'Empezar media hora después' }).click();
   await expect(desde).not.toHaveText(antes!);
-  await expect(page.getByText(/no llegan avisos de la comunidad ni el de la racha/)).toBeVisible();
+  await expect(page.getByText(/no llegan avisos de la comunidad ni los de la racha/)).toBeVisible();
   const elegido = await desde.textContent();
   await page.reload();
   await expect(page.getByTestId('silencio-desde')).toHaveText(elegido!);
+});
+
+test('los avisos de la racha se ajustan, y las rachas se pausan y se reanudan', async ({ page }) => {
+  await page.goto('/notificaciones');
+  const avisos = page.getByTestId('avisos-racha');
+  await expect(avisos.getByText('A tu hora de siempre')).toBeVisible();
+  // El último aviso: media hora después y se recuerda.
+  await expect(page.getByTestId('hora-ultimo-aviso')).toHaveText('10:00');
+  await page.getByRole('button', { name: 'Media hora después' }).click();
+  await expect(page.getByTestId('hora-ultimo-aviso')).toHaveText('10:30');
+  // Apagar una de las rachas.
+  await page.getByTestId('racha-visita').click();
+  await expect(page.getByTestId('racha-visita')).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await expect(page.getByTestId('hora-ultimo-aviso')).toHaveText('10:30');
+  await expect(page.getByTestId('racha-visita')).toHaveAttribute('aria-checked', 'false');
+  // Pausar y reanudar.
+  await page.getByRole('button', { name: 'Pausar 1 semana' }).click();
+  await expect(page.getByText('Tus rachas están en pausa')).toBeVisible();
+  await page.getByRole('button', { name: 'Reanudar desde hoy' }).click();
+  await expect(page.getByText('Pausar mis rachas')).toBeVisible();
+  // Con todo apagado, la sección se reduce al interruptor.
+  await page.getByRole('switch', { name: 'Avisos de racha' }).click();
+  await expect(avisos.getByText('A tu hora de siempre')).toBeHidden();
 });

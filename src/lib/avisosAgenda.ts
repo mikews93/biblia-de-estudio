@@ -6,7 +6,7 @@
 
 import { enSilencio, isDue, localNow } from './avisosTexto';
 import { despertarDue } from './despertarTexto';
-import { EstadoRacha, rachaDue } from './rachaTexto';
+import { EstadoRacha, rachaDue, rachasDe } from './rachaTexto';
 
 /** Cada cuánto se vuelve a mirar la base aunque la agenda diga que no toca nada (cambios hechos en otra instancia). */
 export const REVISAR_CADA = 3 * 60;
@@ -18,9 +18,12 @@ export type FilaAgenda = {
   tarjetas: boolean;
   reto: boolean;
   racha: boolean;
-  estado: { racha?: EstadoRacha } | null;
+  estado: { racha?: EstadoRacha; rachas?: EstadoRacha[]; habitual?: number } | null;
   enviado: string | null;
   racha_enviado: string | null;
+  racha_habitual: boolean;
+  racha_final: number | null;
+  racha_final_enviado: string | null;
   despertar: number | null;
   despertar_dias: number;
   despertar_enviado: string | null;
@@ -34,9 +37,19 @@ export function algoToca(s: FilaAgenda, now: Date) {
   if (despertarDue(s, now).due) return true;
   if (s.racha) {
     const local = localNow(s.zona, now);
-    if (!enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) && rachaDue(s.estado?.racha, local, s.racha_enviado)) return true;
+    if (!enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) && rachaToca(s, local)) return true;
   }
   return (s.lectura || s.tarjetas || s.reto) && isDue(s, now).due;
+}
+
+/** El aviso de la racha que le toca a esta suscripción ahora (el de su hora o el último), o null. */
+export function rachaToca(s: FilaAgenda, local: { fecha: string; minutos: number }) {
+  return rachaDue(
+    rachasDe(s.estado),
+    local,
+    { habitual: s.racha_enviado, final: s.racha_final_enviado },
+    { habitual: s.racha_habitual, final: s.racha_final, hora: s.estado?.habitual },
+  );
 }
 
 /**

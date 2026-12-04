@@ -18,6 +18,7 @@ import {
   InterlinearIcon,
   ListenIcon,
   LockIcon,
+  MoonIcon,
   OpenBookIcon,
   PencilIcon,
   PrayIcon,
@@ -54,6 +55,9 @@ const ICONO: Record<TipoItem, (p: IconProps) => ReactNode> = {
   oracion: PrayIcon,
   respondida: CheckIcon,
   sello: (p) => <StarIcon {...p} filled />,
+  // No salen en el diario (src/lib/miActividad.ts).
+  visita: OpenBookIcon,
+  pausa: MoonIcon,
 };
 
 /** Días que se ven al principio; «Ver días anteriores» suma otros tantos. */
