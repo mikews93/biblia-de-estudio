@@ -408,18 +408,6 @@
     "duracion": 15.8
   },
   {
-    "id": "grito-guerra",
-    "tipo": "sonido",
-    "descripcion": "an army shouting a battle cry",
-    "titulo": "soldier shouts \"germans!\" deep",
-    "autor": "JD_Brick_Productions",
-    "licencia": "CC0",
-    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-    "enlace": "https://freesound.org/people/JD_Brick_Productions/sounds/620471/",
-    "freesound": 620471,
-    "duracion": 2.8
-  },
-  {
     "id": "alas",
     "tipo": "sonido",
     "descripcion": "large wings beating",

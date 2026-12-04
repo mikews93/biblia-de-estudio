@@ -55,7 +55,6 @@ const LISTA = [
   { id: 'bebe-llanto', tipo: 'sonido', consultas: ['newborn baby crying', 'baby crying', 'infant cry'], palabras: ['baby', 'infant', 'newborn'], voces: true, descripcion: 'a newborn baby crying', dur: [2, 20] },
   { id: 'lamento', tipo: 'sonido', consultas: ['people weeping mourning', 'women wailing grief', 'crying grief'], palabras: ['weep', 'wail', 'mourn', 'grief', 'crying', 'sob'], voces: true, descripcion: 'people weeping and wailing in grief', dur: [3, 25] },
   { id: 'multitud-clamor', tipo: 'sonido', consultas: ['crowd shouting', 'angry mob shouting', 'crowd roar'], palabras: ['crowd', 'mob'], voces: true, descripcion: 'a crowd crying out together, a great shout', dur: [2, 20] },
-  { id: 'grito-guerra', tipo: 'sonido', consultas: ['battle cry army', 'war cry', 'army charge shout'], palabras: ['battle', 'war', 'army', 'warrior'], voces: true, descripcion: 'an army shouting a battle cry', dur: [2, 20] },
   { id: 'alas', tipo: 'sonido', consultas: ['large wings flapping', 'wings flapping', 'bird wings flutter'], palabras: ['wing', 'wings', 'flap', 'flutter'], descripcion: 'large wings beating', dur: [1, 12] },
   { id: 'muchas-aguas', tipo: 'sonido', consultas: ['waterfall roar', 'large waterfall', 'powerful waterfall'], palabras: ['waterfall', 'falls', 'cascade'], descripcion: 'the roar of many waters, a great waterfall', dur: [4, 40] },
 ];
