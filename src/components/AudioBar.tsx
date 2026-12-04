@@ -210,7 +210,8 @@ function Bar() {
       disabled={!v}
       hitSlop={6}
       accessibilityRole="button"
-      accessibilityLabel={v ? `${audio.kind === 'podcast' ? 'Pódcast del capítulo' : 'Capítulo'} ${next ? 'siguiente' : 'anterior'}: ${v.label}` : undefined}
+      // Sin repetir «Capítulo siguiente», que ya nombra la flecha del lector.
+      accessibilityLabel={v ? (audio.kind === 'podcast' ? `Pódcast del capítulo ${next ? 'siguiente' : 'anterior'}: ${v.label}` : `Escuchar ${v.label}, ${next ? 'el siguiente' : 'el anterior'}`) : undefined}
       style={({ pressed }) => [styles.small, pressed && styles.pressed]}
     >
       {next ? <NextChapterIcon color={v ? colors.text : colors.border} size={22} /> : <PrevChapterIcon color={v ? colors.text : colors.border} size={22} />}
