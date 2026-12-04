@@ -25,9 +25,9 @@ const SALIDAS = [
   { out: 'public/maskable512.png', size: 512, capas: [[FONDO, 1], [LLAMA, 0.85]] },
   { out: 'public/apple-touch-icon.png', size: 180, capas: [[FONDO, 1], [LLAMA, 1]] },
   // Ícono de la barra de estado (insignia de la web y notificaciones de la app): Android solo usa la transparencia
-  // y lo dibuja a 24 dp, así que va la llama maciza (assets/icono/notificacion.svg) llenando el cuadro.
-  { out: 'public/badge96.png', size: 96, capas: [[NOTIFICACION, 1]], mono: true },
-  { out: 'assets/notificacion.png', size: 96, capas: [[NOTIFICACION, 1]], mono: true },
+  // y lo dibuja a 24 dp, así que va la llama con rayas más gruesas (assets/icono/notificacion.svg) llenando el cuadro.
+  { out: 'public/badge96.png', size: 96, capas: [[NOTIFICACION, 1.48]], mono: true },
+  { out: 'assets/notificacion.png', size: 96, capas: [[NOTIFICACION, 1.48]], mono: true },
 ];
 
 const browser = await chromium.launch();
