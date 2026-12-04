@@ -37,6 +37,9 @@ export function ignorar(mensaje: string, pila: string) {
   if (/^Script error\.?$/i.test(mensaje)) return true;
   if (/ResizeObserver loop/i.test(mensaje)) return true;
   if (/AbortError|The user aborted a request|cancelled|canceled/i.test(mensaje)) return true;
+  // Una animación entre pantallas (src/lib/transition.ts) que el navegador saltó porque la pestaña se escondió o cambió
+  // el tamaño de la ventana: la navegación ocurre igual, solo sin animación.
+  if (/InvalidStateError/.test(mensaje) && /transition/i.test(mensaje)) return true;
   return /chrome-extension:|moz-extension:|safari-extension:/.test(pila);
 }
 
@@ -50,6 +53,28 @@ export function esCodigoViejo(error: unknown) {
   return /AsyncRequireError|Loading module \S+ failed|did not finish registering its modules|ChunkLoadError|Failed to fetch dynamically imported module/i.test(
     texto,
   );
+}
+
+/** La dirección del trozo de código que no se pudo traer, si el mensaje la trae. */
+export function urlDelCodigo(error: unknown) {
+  const e = error as { message?: unknown } | null;
+  const texto = e && typeof e === 'object' ? String(e.message ?? '') : String(error ?? '');
+  return texto.match(/https?:\/\/\S+?\.js\b/)?.[0] ?? null;
+}
+
+/**
+ * Tras recargar, si un trozo de código sigue sin llegar, se mira si existe en el servidor. Si no existe (404), la
+ * página quedó con una publicación anterior; si no responde, falla la red. Ninguno de los dos es un fallo de Zarza.
+ * Solo si el archivo está ahí y aun así no cargó vale la pena avisar.
+ */
+async function codigoExiste(url: string | null) {
+  if (!url) return true;
+  try {
+    const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 const RECARGA = 'zarza-recarga-version';
@@ -132,6 +157,7 @@ export async function reportarError(error: unknown, origen: Origen, fatal = fals
       if (origen !== 'pantalla') return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       if (!recargadoHacePoco()) return;
+      if (!(await codigoExiste(urlDelCodigo(error)))) return;
     }
     const aviso = armarAviso(error, origen, fatal);
     if (!aviso) return;

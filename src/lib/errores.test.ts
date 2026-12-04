@@ -5,7 +5,7 @@ vi.mock('expo-application', () => ({ nativeApplicationVersion: null, nativeBuild
 vi.mock('expo-constants', () => ({ default: { expoConfig: { version: '1.0.0', extra: { compilacion: { commit: 'a1b2c3d4e5f6' } } } } }));
 
 import { firmaDe, limpiar, rutaLimpia } from '../../api/_errores';
-import { armarAviso, esCodigoViejo, ignorar, seguirRuta } from './errores';
+import { armarAviso, esCodigoViejo, ignorar, seguirRuta, urlDelCodigo } from './errores';
 
 describe('avisos de fallos', () => {
   it('arma el aviso con la pantalla y la versión', () => {
@@ -20,6 +20,19 @@ describe('avisos de fallos', () => {
     expect(ignorar('boom', 'at x (chrome-extension://abc/a.js:1:2)')).toBe(true);
     expect(ignorar('boom', 'at x (https://zarzabiblia.com/_expo/a.js:1:2)')).toBe(false);
     expect(armarAviso('', 'global')).toBeNull();
+  });
+
+  it('no avisa de las animaciones entre pantallas que el navegador saltó', () => {
+    expect(ignorar('InvalidStateError: Transition was aborted because of invalid state. Viewport size changed', '')).toBe(true);
+    expect(ignorar('InvalidStateError: View transition was skipped because document visibility state is hidden.', '')).toBe(true);
+    expect(ignorar('InvalidStateError: Transition was aborted because of invalid state. Document hidden', '')).toBe(true);
+    expect(ignorar('InvalidStateError: The object is in an invalid state.', '')).toBe(false);
+  });
+
+  it('saca la dirección del trozo de código que no llegó', () => {
+    const e = Object.assign(new Error('Loading module https://zarzabiblia.com/_expo/static/js/web/[chapter]-acbb93.js failed.\n(error: x)'), { name: 'AsyncRequireError' });
+    expect(urlDelCodigo(e)).toBe('https://zarzabiblia.com/_expo/static/js/web/[chapter]-acbb93.js');
+    expect(urlDelCodigo(new Error('otra cosa'))).toBeNull();
   });
 
   it('el servidor borra lo que diría quién es la persona', () => {
