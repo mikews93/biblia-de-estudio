@@ -370,5 +370,77 @@
     "enlace": "https://freesound.org/people/ZIP.Creates/sounds/726317/",
     "freesound": 726317,
     "duracion": 7.8
+  },
+  {
+    "id": "bebe-llanto",
+    "tipo": "sonido",
+    "descripcion": "a newborn baby crying",
+    "titulo": "Infant.ogg",
+    "autor": "egomassive",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "enlace": "https://freesound.org/people/egomassive/sounds/536806/",
+    "freesound": 536806,
+    "duracion": 2.1
+  },
+  {
+    "id": "lamento",
+    "tipo": "sonido",
+    "descripcion": "people weeping and wailing in grief",
+    "titulo": "Sad cry 2",
+    "autor": "jorickhoofd",
+    "licencia": "CC BY",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "enlace": "https://freesound.org/people/jorickhoofd/sounds/180307/",
+    "freesound": 180307,
+    "duracion": 5.6
+  },
+  {
+    "id": "multitud-clamor",
+    "tipo": "sonido",
+    "descripcion": "a crowd crying out together, a great shout",
+    "titulo": "R15-70-Males Shouting.wav",
+    "autor": "craigsmith",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "enlace": "https://freesound.org/people/craigsmith/sounds/480802/",
+    "freesound": 480802,
+    "duracion": 15.8
+  },
+  {
+    "id": "grito-guerra",
+    "tipo": "sonido",
+    "descripcion": "an army shouting a battle cry",
+    "titulo": "soldier shouts \"germans!\" deep",
+    "autor": "JD_Brick_Productions",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "enlace": "https://freesound.org/people/JD_Brick_Productions/sounds/620471/",
+    "freesound": 620471,
+    "duracion": 2.8
+  },
+  {
+    "id": "alas",
+    "tipo": "sonido",
+    "descripcion": "large wings beating",
+    "titulo": "Large bird wing flutter.wav",
+    "autor": "anebulafont",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "enlace": "https://freesound.org/people/anebulafont/sounds/651753/",
+    "freesound": 651753,
+    "duracion": 4.5
+  },
+  {
+    "id": "muchas-aguas",
+    "tipo": "sonido",
+    "descripcion": "the roar of many waters, a great waterfall",
+    "titulo": "At the Top of a Large Waterfall",
+    "autor": "ProductionNow",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "enlace": "https://freesound.org/people/ProductionNow/sounds/352902/",
+    "freesound": 352902,
+    "duracion": 21.5
   }
 ]
