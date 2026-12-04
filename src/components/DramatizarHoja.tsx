@@ -27,7 +27,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
   const wide = width >= 700;
   const lector = useVersionPodcast();
   const drama = useDramaGrabado(book, chapter, lector.id);
-  // Hay un solo dramatizado por capítulo: el de la versión de quien lee si ya existe, si no el de la PDT.
+  // Hay un solo dramatizado por capítulo: el de la PDT, o si no existe el que haya.
   const version = useVersionPodcast(('version' in drama && drama.version) || 'pdt');
   const { ready, usuario, cuidador } = useAccount();
   // Si la cuenta todavía no sabe si cuida la app (la respuesta llega después de abrir), se espera un momento antes de

@@ -368,7 +368,7 @@ describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)',
 });
 
 describe.skipIf(!DB_URL)('un solo dramatizado por capítulo', () => {
-  it('quien lee la RV1909, la PDT o una versión con derechos escucha el mismo; si su versión tiene el suyo, ese', async () => {
+  it('quien lee la RV1909, la PDT o una versión con derechos escucha el de la PDT; sin PDT, el que haya', async () => {
     const pdt = await get();
     expect(pdt).toMatchObject({ estado: 'listo', version: 'pdt' });
     expect(await get('book=oba&chapter=1&version=pdt')).toMatchObject({ url: pdt.url, version: 'pdt' });
@@ -377,11 +377,14 @@ describe.skipIf(!DB_URL)('un solo dramatizado por capítulo', () => {
     const antes = calls.length;
     expect(await (await post({ book: 'oba', chapter: 1 }, llaves[1])).json()).toMatchObject({ estado: 'listo', version: 'pdt' });
     expect(calls.length).toBe(antes);
-    // Uno grabado antes en la versión de quien lee (como los revisados a mano) sigue siendo el suyo.
+    // Aunque también haya uno en la RV1909, se escucha el de la PDT.
     await sql`insert into drama_grabado (libro, capitulo, version, estado, url, duracion, credito, tiempos)
       values ('oba', 1, 'rv1909', 'listo', 'file:///rv.mp3', 10, '', '[]'::jsonb)`;
-    expect(await get()).toMatchObject({ url: 'file:///rv.mp3', version: 'rv1909' });
-    expect(await get('book=oba&chapter=1&version=nbla')).toMatchObject({ url: pdt.url });
+    expect(await get()).toMatchObject({ url: pdt.url, version: 'pdt' });
+    // Sin el de la PDT, el que haya (aquí el de la RV1909), también para quien lee la NBLA.
+    await sql`update drama_grabado set estado = 'error' where libro = 'oba:pdt'`;
+    expect(await get('book=oba&chapter=1&version=nbla')).toMatchObject({ url: 'file:///rv.mp3', version: 'rv1909' });
+    await sql`update drama_grabado set estado = 'listo' where libro = 'oba:pdt'`;
     await sql`delete from drama_grabado where libro = 'oba'`;
   });
 });

@@ -11,7 +11,7 @@ const POLL_MS = 6000;
 /** `anterior`: grabado antes de la dirección nueva (sin «solo voces»); quien cuida la app puede rehacerlo. */
 /** `remezcla`: los sonidos que se le añadieron después sin regrabar las voces (quien cuida los puede deshacer). */
 export type Anadido = { despues: number; sonido: string; dur: number; espera: boolean };
-/** `version`: en qué versión está grabado (hay uno solo por capítulo: el de quien lee si existe, si no el de la PDT). */
+/** `version`: en qué versión está grabado (hay uno solo por capítulo: el de la PDT, o si no existe el que haya). */
 export type Dramatizado = {
   version?: string;
   url: string;

@@ -999,14 +999,14 @@ function place(book: unknown, chapter: unknown, pedida: unknown): Target | null 
 
 /**
  * Un solo dramatizado por capítulo (Mike, 2026-12-04): cuesta miles de créditos, así que no se graba otra vez en cada
- * versión. Se escucha el de la versión de quien lee si ya existe, si no el de la PDT, si no cualquiera ya grabado o en
+ * versión. Se escucha el de la PDT si ya existe, si no el de la versión de quien lee, si no cualquiera ya grabado o en
  * curso; los nuevos se graban en la PDT. Quien cuida la app, al remezclar o deshacer, nombra la versión exacta.
  */
 async function unoPorCapitulo(s: Sql, where: Target): Promise<Target> {
   const filas = await s<{ version: string }[]>`select version from drama_grabado
     where (libro = ${where.book} or libro like ${where.book + ':%'}) and capitulo = ${where.chapter} and estado in ('listo', 'grabando')`;
   const hay = filas.map((f) => f.version);
-  const version = [where.version, PODCAST_LIBRE].find((v) => hay.includes(v)) ?? hay[0] ?? PODCAST_LIBRE;
+  const version = [PODCAST_LIBRE, where.version].find((v) => hay.includes(v)) ?? hay[0] ?? PODCAST_LIBRE;
   return version === where.version ? where : { ...where, version, clave: conVersion(where.book, version) };
 }
 
