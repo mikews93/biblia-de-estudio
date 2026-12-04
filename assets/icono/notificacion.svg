@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="167 150 690 690">
+<!-- La llama de Zarza para la barra de estado: Android la pinta de un solo color y a 24 dp, así que va maciza
+     (sin las rayas de las hojas), con su lengua de fuego por dentro, ocupando todo el cuadro. -->
+<path fill="#fff" fill-rule="evenodd" d="M512 806 C 364 796 280 708 280 584 C 280 462 372 392 428 252 C 464 330 490 392 502 446 C 534 354 574 268 604 150 C 650 334 744 428 744 584 C 744 708 660 796 512 806 Z M512 764 C 448 756 404 712 404 652 C 404 596 446 560 478 500 C 494 548 516 570 538 524 C 576 574 620 604 620 656 C 620 716 574 758 512 764 Z"/>
+<path d="M200 812 C 330 778 440 786 512 838 C 584 786 694 778 824 812" stroke="#fff" stroke-width="44" stroke-linecap="round" fill="none"/>
+</svg>

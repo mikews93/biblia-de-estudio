@@ -70,7 +70,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/android-icon-monochrome.png",
+          "icon": "./assets/notificacion.png",
           "color": "#E2A868",
           "sounds": [
             "./assets/sonidos/amanecer.wav"
