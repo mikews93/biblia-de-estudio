@@ -50,8 +50,8 @@ const LISTA = [
   { id: 'espadas', tipo: 'sonido', consultas: ['sword clash', 'sword unsheath', 'sword'], palabras: ['sword', 'blade'], descripcion: 'swords drawn and clashing', dur: [1, 10] },
   { id: 'cuerno-shofar', tipo: 'sonido', consultas: ['shofar', 'ram horn', 'horn blow'], palabras: ['shofar', 'horn'], descripcion: "a ram's horn (shofar) blown", dur: [2, 15] },
   { id: 'viento-fuerte', tipo: 'sonido', consultas: ['wind gust', 'strong wind', 'howling wind'], palabras: ['wind', 'gust'], descripcion: 'a strong gust of wind', dur: [2, 15] },
-  // Sonidos humanos y de visiones (Mike, 2026-12-04: en Ap 12 faltaban los dolores de parto y el llanto del niño).
-  { id: 'parto', tipo: 'sonido', consultas: ['woman labor pain breathing', 'childbirth labor', 'woman giving birth'], palabras: ['labor', 'labour', 'birth', 'childbirth', 'contraction'], voces: true, descripcion: 'a woman breathing hard and moaning in the pains of labor', dur: [2, 25] },
+  // Sonidos humanos y de visiones (Mike, 2026-12-04: en Ap 12 faltaban los dolores de parto y el llanto del niño). Los dolores de parto no se
+  // encontraron con licencia libre (ni con «childbirth» ni «labor»): los compone ElevenLabs.
   { id: 'bebe-llanto', tipo: 'sonido', consultas: ['newborn baby crying', 'baby crying', 'infant cry'], palabras: ['baby', 'infant', 'newborn'], voces: true, descripcion: 'a newborn baby crying', dur: [2, 20] },
   { id: 'lamento', tipo: 'sonido', consultas: ['people weeping mourning', 'women wailing grief', 'crying grief'], palabras: ['weep', 'wail', 'mourn', 'grief', 'crying', 'sob'], voces: true, descripcion: 'people weeping and wailing in grief', dur: [3, 25] },
   { id: 'multitud-clamor', tipo: 'sonido', consultas: ['crowd shouting', 'angry mob shouting', 'crowd roar'], palabras: ['crowd', 'mob'], voces: true, descripcion: 'a crowd crying out together, a great shout', dur: [2, 20] },
