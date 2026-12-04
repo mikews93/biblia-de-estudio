@@ -289,6 +289,32 @@ export function alTerminar(fn: (e: Escucha) => void) {
   return () => alTerminarListeners.delete(fn);
 }
 
+type AlAcabar = (e: Escucha) => boolean | void;
+const alAcabarListeners = new Set<AlAcabar>();
+
+/**
+ * Cuando llega de verdad al final (no al 90 % de «alTerminar»). Si alguno devuelve true, se encarga de lo que sigue y
+ * la lectura no pasa sola al capítulo siguiente (la escucha completa, src/lib/escuchaCompleta.ts, sigue con el pódcast).
+ */
+export function alAcabar(fn: AlAcabar) {
+  alAcabarListeners.add(fn);
+  return () => alAcabarListeners.delete(fn);
+}
+
+function avisarAcabo(): boolean {
+  if (!state.book) return false;
+  const e = { kind: state.kind, book: state.book, chapter: state.chapter, title: state.title };
+  let tomado = false;
+  alAcabarListeners.forEach((fn) => {
+    try {
+      if (fn(e)) tomado = true;
+    } catch {
+      // un aviso que falla no para el audio
+    }
+  });
+  return tomado;
+}
+
 /** Escuchar casi todo cuenta como escuchado: quien pasa al siguiente en la pregunta final no lo pierde. */
 const CASI_TODO = 0.9;
 /** Si ya se avisó que el capítulo que suena se escuchó (una vez por cada vez que empieza). */
@@ -343,7 +369,8 @@ function onStatus(status: AudioStatus) {
     return;
   }
   avisarTermino();
-  if (state.kind === 'lectura') playNextChapter();
+  const tomado = avisarAcabo();
+  if (state.kind === 'lectura' && !tomado) playNextChapter();
 }
 
 function playTrack(index: number, at: number) {
@@ -651,6 +678,7 @@ async function speakFrom(index: number) {
   if (index >= speech.lines.length) {
     set({ speech: { ...speech, index: 0, playing: false } });
     avisarTermino();
+    avisarAcabo();
     return;
   }
   set({ speech: { ...speech, index, playing: true } });

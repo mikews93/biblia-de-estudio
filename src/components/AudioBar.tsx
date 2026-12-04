@@ -15,6 +15,7 @@ import {
   getPlayer,
   playChapter,
   playDramatized,
+  playDramatizedRemote,
   playOriginal,
   recordingId,
   seekBy,
@@ -37,8 +38,13 @@ import { fixedInTransition, navigate } from '@/lib/transition';
 import { SPEAKERS } from '@/lib/podcast';
 import { useExtrasPodcast } from '@/lib/podcastExtras';
 import { Vecino, irAlVecino, useVecinos } from '@/lib/podcastVecinos';
+import { type Dramatizado, consultarDrama } from '@/lib/dramaGrabado';
+import { capituloVecino, empezarEscucha, escucharCapitulo, terminarEscucha, useEscuchaCompleta } from '@/lib/escuchaCompleta';
+import { chapterHref } from '@/lib/routes';
+import { useVersionPodcast } from '@/lib/herramientas';
+import { FinalEscucha, PasosEscucha, PuenteConversacion } from './EscuchaCompletaBar';
 import PodcastAjustes from './PodcastAjustes';
-import PodcastPreguntas from './PodcastPreguntas';
+import PodcastPreguntas, { abrirPreguntasPodcast } from './PodcastPreguntas';
 
 import {
   BackIcon,
@@ -100,14 +106,36 @@ function Bar() {
     else getPlaces(audio.book, audio.chapter).then((p) => setMappable(p.length > 0), () => {});
   }, [audio.book, audio.chapter]);
   const onMap = path.startsWith('/recorrido/');
-  // En el pódcast de un capítulo se pasa al de al lado desde aquí, en cualquier pantalla.
-  const vecinos = useVecinos(audio.kind === 'podcast' ? audio.book : null, audio.chapter);
+  // La escucha completa del capítulo que suena (capítulo → conversación → preguntas).
+  const escuchaTodo = useEscuchaCompleta();
+  const escucha = escuchaTodo && escuchaTodo.book === audio.book && escuchaTodo.chapter === audio.chapter ? escuchaTodo : null;
+  const versionPodcast = useVersionPodcast().id;
+  const cerrar = () => {
+    terminarEscucha();
+    closeAudio();
+  };
+
+  // Se pasa al capítulo de al lado desde aquí, en cualquier pantalla: en el pódcast, a su pódcast; en lo demás, a lo
+  // mismo que suena (el dramatizado, si el siguiente no lo tiene, cae en la lectura).
+  const vecinos = useVecinos(audio.book, audio.chapter);
   const capitulos = !!(vecinos.anterior || vecinos.siguiente);
   const extras = useExtrasPodcast(audio.kind === 'podcast' ? audio.book : null, audio.chapter);
-  const pasar = (v?: Vecino) => {
-    if (!v) return;
-    closeAudio();
-    irAlVecino(v, path.startsWith('/podcast/'));
+  const pasar = (v: Vecino | undefined, step: 1 | -1) => {
+    if (!v || !audio.book) return;
+    if (audio.kind === 'podcast') {
+      closeAudio();
+      irAlVecino(v, path.startsWith('/podcast/'));
+      return;
+    }
+    const desde = { book: audio.book, chapter: audio.chapter };
+    const kind = audio.kind;
+    capituloVecino(desde.book, desde.chapter, step).then((sig) => {
+      if (!sig) return;
+      // Si se está leyendo el capítulo que suena, la pantalla lo acompaña.
+      if (path === chapterHref(desde.book, desde.chapter)) router.replace(chapterHref(sig.book, sig.chapter) as never);
+      if (escucha) empezarEscucha(sig.book, sig.chapter, sig.title, versionPodcast);
+      else escucharCapitulo(sig.book, sig.chapter, sig.title, { version: versionPodcast, prefiere: kind === 'lectura' || kind === 'original' ? kind : 'dramatizado' });
+    });
   };
 
   const speech = audio.speech;
@@ -125,16 +153,41 @@ function Bar() {
   const id = audio.book ? recordingId(audio.book, audio.chapter) : '';
   // Un dramatizado hecho a pedido no está en el catálogo: mientras suena, su modo sigue a la vista.
   const handMade = catalog.dramatizado.includes(id);
-  const hasDrama = handMade || audio.kind === 'dramatizado';
+  // Un dramatizado hecho a pedido tampoco está en el catálogo: se pregunta si ya existe para ofrecerlo primero.
+  const [hallado, setHallado] = useState<{ id: string; drama: Dramatizado } | null>(null);
+  const buscaDrama = !!audio.book && audio.kind !== 'podcast' && !handMade;
+  useEffect(() => {
+    if (!buscaDrama || !audio.book) return;
+    const controller = new AbortController();
+    const clave = `${id}:${versionPodcast}`;
+    consultarDrama(audio.book, audio.chapter, versionPodcast, controller.signal)
+      .then((d) => d.estado === 'listo' && setHallado({ id: clave, drama: d }))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [buscaDrama, audio.book, audio.chapter, id, versionPodcast]);
+  const aPedido = buscaDrama && hallado?.id === `${id}:${versionPodcast}` ? hallado.drama : null;
+  const hasDrama = handMade || !!aPedido || audio.kind === 'dramatizado';
   const hasOriginal = catalog.original.includes(id);
   const ready = !!speech || (!!file && !audio.loading);
   const Icon = KIND_ICON[audio.kind];
   const letter = file?.language === 'hebreo' ? 'א' : 'α';
   const step = speech ? 1 : audio.kind === 'original' ? 5 : 10;
   const rates = audio.kind === 'original' ? ORIGINAL_RATES : RATES;
+  // El dramatizado va primero (Mike, 2026-12-04).
   const modes = [
+    ...(hasDrama
+      ? [
+          [
+            'dramatizado',
+            'Dramatizado',
+            () =>
+              handMade
+                ? playDramatized(audio.book!, audio.chapter, audio.title)
+                : aPedido && playDramatizedRemote(audio.book!, audio.chapter, audio.title, aPedido),
+          ] as const,
+        ]
+      : []),
     ['lectura', 'Lectura', () => playChapter(audio.book!, audio.chapter, audio.title)] as const,
-    ...(hasDrama ? [['dramatizado', 'Dramatizado', () => handMade && playDramatized(audio.book!, audio.chapter, audio.title)] as const] : []),
     ...(hasOriginal
       ? [['original', isHebrew(audio.book) ? 'Hebreo' : 'Griego', () => playOriginal(audio.book!, audio.chapter, audio.title)] as const]
       : []),
@@ -153,11 +206,11 @@ function Bar() {
   );
   const chapterButton = (v: Vecino | undefined, next: boolean) => (
     <Pressable
-      onPress={() => pasar(v)}
+      onPress={() => pasar(v, next ? 1 : -1)}
       disabled={!v}
       hitSlop={6}
       accessibilityRole="button"
-      accessibilityLabel={v ? `Pódcast del capítulo ${next ? 'siguiente' : 'anterior'}: ${v.label}` : undefined}
+      accessibilityLabel={v ? `${audio.kind === 'podcast' ? 'Pódcast del capítulo' : 'Capítulo'} ${next ? 'siguiente' : 'anterior'}: ${v.label}` : undefined}
       style={({ pressed }) => [styles.small, pressed && styles.pressed]}
     >
       {next ? <NextChapterIcon color={v ? colors.text : colors.border} size={22} /> : <PrevChapterIcon color={v ? colors.text : colors.border} size={22} />}
@@ -190,7 +243,7 @@ function Bar() {
           </Pressable>
         )}
         <Pressable
-          onPress={closeAudio}
+          onPress={cerrar}
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Cerrar el reproductor"
@@ -200,7 +253,9 @@ function Bar() {
         </Pressable>
       </View>
 
-      {modes.length > 1 && audio.kind !== 'podcast' && (
+      {escucha && <PasosEscucha escucha={escucha} colors={colors} />}
+
+      {modes.length > 1 && audio.kind !== 'podcast' && escucha?.paso !== 'puente' && (
         <View style={[styles.switch, { backgroundColor: colors.background, borderColor: colors.border }]}>
           {modes.map(([kind, label, play]) => {
             const on = audio.kind === kind;
@@ -242,7 +297,29 @@ function Bar() {
 
       {audio.avisoSonido && !audio.error && <AvisoLlamada aviso={audio.avisoSonido} colors={colors} />}
 
-      {audio.error ? (
+      {escucha?.paso === 'puente' ? (
+        <PuenteConversacion key={`${escucha.book}-${escucha.chapter}`} escucha={escucha} colors={colors} desdePodcast={path.startsWith('/podcast/')} />
+      ) : escucha?.paso === 'final' && audio.kind === 'podcast' ? (
+        <>
+          <FinalEscucha
+            escucha={escucha}
+            colors={colors}
+            version={versionPodcast}
+            onPreguntar={podcastLines.length ? abrirPreguntasPodcast : undefined}
+          />
+          {podcastLines.length > 0 && (
+            <PodcastPreguntas
+              book={escucha.book}
+              chapter={escucha.chapter}
+              title={audio.title}
+              lines={podcastLines}
+              index={podcastLines.length - 1}
+              colors={colors}
+              sinBoton
+            />
+          )}
+        </>
+      ) : audio.error ? (
         <Text style={[styles.message, { color: colors.muted }]}>{audio.error}</Text>
       ) : !ready ? (
         <ActivityIndicator color={colors.accent} style={{ marginVertical: 14 }} />
