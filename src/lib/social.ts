@@ -6,7 +6,9 @@ import type { DatosImagen } from './compartir';
 import { api, type TipoGrupo } from './comunidad';
 import { origenCompartir } from './sitio';
 
-export type TipoPublicacion = 'lectura' | 'resaltado' | 'imagen' | 'pregunta' | 'reflexion';
+/** «video» y «carrusel» solo los publica Zarza (api/_zarza.ts), con lo que sube a sus redes. */
+export type TipoPublicacion = 'lectura' | 'resaltado' | 'imagen' | 'pregunta' | 'reflexion' | 'video' | 'carrusel';
+export type FormaMedio = 'historia' | 'vertical' | 'cuadrado';
 export type Audiencia = 'amigos' | 'todos';
 export type Relacion = 'yo' | 'amigos' | 'enviada' | 'recibida' | 'bloqueada' | null;
 
@@ -21,12 +23,23 @@ export type Publicacion = {
   version: string | null;
   cita: string | null;
   texto: string | null;
-  datos: { capitulos?: number[]; color?: HighlightColor } & DatosImagen;
+  datos: {
+    capitulos?: number[];
+    color?: HighlightColor;
+    /** Solo en las de Zarza: «Versículo del día», «Adviento · 1.er domingo», «Video de Zarza»… */
+    etiqueta?: string;
+    /** Video o imágenes (en orden) de un video, historia o carrusel de Zarza. */
+    medios?: string[];
+    /** Proporción de esos medios: historia 9:16, vertical 4:5 o cuadrado. */
+    forma?: FormaMedio;
+  } & DatosImagen;
   creado: string;
   actualizado: string;
   autorId: string;
   autor: string;
   autorFoto: string | null;
+  /** La cuenta oficial de Zarza (src/lib/zarzaOficial.ts): se muestra con su insignia, nunca como una persona. */
+  autorOficial?: boolean;
   /** Racha devocional viva del autor: su foto brilla (components/comunidad/ui.tsx). */
   autorRacha?: number;
   autorServicio?: number;

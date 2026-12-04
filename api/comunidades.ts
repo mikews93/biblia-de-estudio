@@ -26,6 +26,7 @@ import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedo
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
+import { ZARZA_SCHEMA, filtroZarza, sembrarZarza, zarzaActions } from './_zarza';
 import { ERRORES_SCHEMA, erroresActions } from './_errores';
 import { iglesiaActions, iglesiaDe } from './_iglesias';
 import { PAREJA_SCHEMA, parejaActions } from './_pareja';
@@ -36,6 +37,7 @@ import { esCuidador } from './_senales';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
+import { DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 
 const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
@@ -386,7 +388,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA).catch((err) => {
+  ready ??= sql.unsafe(SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -410,6 +412,11 @@ async function verseText(version: unknown, book: Book, chapter: number, verse: n
   const found = verses.find(([n]) => n === verse);
   if (!found) throw new Fail('Versículo no válido');
   return { version: v.abbr, cita: found[1] };
+}
+
+/** Un versículo de la RV1909 para las publicaciones de Zarza. */
+async function versoZarza(libro: string, capitulo: number, versiculo: number) {
+  return verseText('rv1909', await bookOf(libro), capitulo, versiculo);
 }
 
 async function bookOf(id: unknown) {
@@ -728,6 +735,7 @@ const friendIds = (sql: Sql, me: string) => sql`
 const visible = (sql: Sql, me: string) => sql`
   (p.usuario_id = ${me}
     or p.usuario_id in (${friendIds(sql, me)})
+    or p.usuario_id = ${ZARZA_ID}
     or (p.audiencia = 'todos' and (select count(*) from reportes r where r.publicacion_id = p.id) < ${REPORTS_TO_HIDE}))
   and not exists (select 1 from reportes r where r.publicacion_id = p.id and r.usuario_id = ${me})
   and not ${blocked(sql, me, sql`p.usuario_id`)}`;
@@ -738,7 +746,7 @@ type Fragment = postgres.PendingQuery<postgres.Row[]>;
 async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE) {
   const rows = await sql<PostRow[]>`
     select p.id, p.tipo, p.audiencia, p.libro, p.capitulo, p.versiculo, p.version, p.cita, p.texto, p.datos,
-      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", p.usuario_id = ${me} as mia,
+      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.oficial as "autorOficial", p.usuario_id = ${me} as mia,
       (select count(*)::int from me_gusta g where g.publicacion_id = p.id) as "meGusta",
       exists (select 1 from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "yoMeGusta",
       (select coalesce(g.reaccion, 'megusta') from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "miReaccion",
@@ -1383,12 +1391,26 @@ const actions: Record<string, Handler> = {
 
   async muro({ sql, body, request }) {
     const user = await auth(sql, request);
-    const where: Fragment = body.filtro === 'todos' ? sql`true` : sql`(p.usuario_id = ${user.id} or p.usuario_id in (${friendIds(sql, user.id)}))`;
+    const where: Fragment =
+      body.filtro === 'todos'
+        ? sql`true`
+        : sql`(p.usuario_id = ${user.id} or p.usuario_id = ${ZARZA_ID} or p.usuario_id in (${friendIds(sql, user.id)}))`;
     const before = typeof body.antes === 'string' && !isNaN(Date.parse(body.antes)) ? body.antes : null;
     // «Desde»: el deslizar de hoy pide solo lo reciente, para que tenga un final.
     const since = typeof body.desde === 'string' && !isNaN(Date.parse(body.desde)) ? body.desde : null;
     // Las lecturas viejas («Ana leyó Juan 3») ya no salen en el muro: lo leído vive en «Cerca de ti».
-    const base = sql`${where} and p.tipo <> 'lectura'`;
+    // Mientras hay poca gente, Zarza rellena el muro (api/_zarza.ts) con lo que falte para que se vea vivo.
+    // ZARZA_OFICIAL=0 la apaga (las pruebas de punta a punta la apagan para que el muro empiece vacío).
+    let cuantas = 0;
+    if (process.env.ZARZA_OFICIAL !== '0') {
+      await sembrarZarza(sql, versoZarza).catch((err) => console.error('zarza', err));
+      const [{ reales }] = await sql<{ reales: number }[]>`
+        select count(*)::int as reales from publicaciones p
+        where ${visible(sql, user.id)} and ${where} and p.tipo <> 'lectura' and p.usuario_id <> ${ZARZA_ID}
+          and p.actualizado > now() - ${`${DIAS_ZARZA} days`}::interval`;
+      cuantas = cuantasDeZarza(reales);
+    }
+    const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
     return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut) };
   },
@@ -1573,6 +1595,7 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const target = body.codigo ? (await personByCode(sql, body.codigo)).id : uuid(body.usuario);
     if (target === user.id) throw new Fail('Ese es tu propio código');
+    if (target === ZARZA_ID) throw new Fail('Zarza no es una persona: sus publicaciones ya las ven todos.');
     const [exists] = await sql`select 1 from usuarios where id = ${target} and not ${blocked(sql, user.id, target)}`;
     if (!exists) throw new Fail('Esa persona ya no está en la comunidad', 404);
     // Si la otra persona ya te había invitado, pedirle amistad es aceptarla.
@@ -1885,6 +1908,8 @@ Object.assign(actions, parejaActions({ auth, fail: (message, status) => new Fail
 // «Zarza para Iglesias» (api/_iglesias.ts) y «Cuidar Zarza» (api/_cuidar.ts), con la misma cuenta.
 Object.assign(actions, iglesiaActions({ auth, fail: (message, status) => new Fail(message, status) }));
 Object.assign(actions, cuidarActions({ auth, fail: (message, status) => new Fail(message, status), books }));
+// «Publicaciones de Zarza» (api/_zarza.ts): los videos e imágenes de las redes que se suben desde /cuidar.
+Object.assign(actions, zarzaActions({ auth, fail: (message, status) => new Fail(message, status), verso: versoZarza }));
 // «Fallos de la app» (api/_errores.ts): «errorApp» llega sin cuenta; verlos en /cuidar pide ser cuidador.
 Object.assign(
   actions,

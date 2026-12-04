@@ -1,10 +1,11 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
 import CirculosIglesia from '@/components/circulo/CirculosIglesia';
 import { confirm } from '@/components/comunidad/confirm';
+import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
 import {
@@ -17,6 +18,7 @@ import {
   HeartIcon,
   type IconProps,
   PeopleIcon,
+  PlayIcon,
   QrIcon,
   SparkIcon,
 } from '@/components/icons';
@@ -54,8 +56,8 @@ import { MOTIVOS } from '@/lib/senales';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos';
-const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos'];
+type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'redes';
+const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'redes'];
 
 /**
  * «Cuidar Zarza»: lo que revisan quienes cuidan la app (CUIDADORES en Vercel). Los avisos de «Algo suena raro», las
@@ -72,6 +74,8 @@ export default function Cuidar() {
   const [errores, setErrores] = useState<FalloApp[]>([]);
   const [reportes, setReportes] = useState<ReporteApp[]>([]);
   const load = useAction();
+  // Con cinco pestañas, en el teléfono solo caben las palabras.
+  const estrecho = useWindowDimensions().width < 560;
 
   const refresh = () =>
     load.run(async () => {
@@ -123,6 +127,7 @@ export default function Cuidar() {
     // Lo que espera a alguien: postulaciones nuevas e iglesias que se pausaron solas.
     { value: 'iglesias', label: 'Iglesias', icon: ChurchIcon, n: data.postulaciones.length + data.iglesias.filter((i) => i.pausa).length },
     { value: 'fallos', label: 'Fallos', icon: FlameIcon, n: errores.filter((e) => !e.resuelto).length + reportes.filter((r) => !r.resuelto).length },
+    { value: 'redes', label: 'Redes', icon: PlayIcon, n: 0 },
   ];
 
   return (
@@ -150,8 +155,10 @@ export default function Cuidar() {
               aria-selected={on}
               style={({ pressed }) => [styles.tab, on && { backgroundColor: colors.accent }, pressed && !on && { opacity: 0.6 }]}
             >
-              <t.icon color={on ? colors.surface : colors.text} size={15} />
-              <Text style={{ color: on ? colors.surface : colors.text, fontWeight: '700', fontSize: 14 }}>{t.label}</Text>
+              {!estrecho && <t.icon color={on ? colors.surface : colors.text} size={15} />}
+              <Text style={{ color: on ? colors.surface : colors.text, fontWeight: '700', fontSize: estrecho ? 13 : 14 }} numberOfLines={1}>
+                {t.label}
+              </Text>
               {t.n > 0 && (
                 <View style={[styles.badge, { backgroundColor: on ? colors.surface : colors.accentSoft }]}>
                   <Text style={{ color: colors.accent, fontSize: 11.5, fontWeight: '800' }}>{t.n}</Text>
@@ -195,6 +202,8 @@ export default function Cuidar() {
           )}
         </>
       )}
+
+      {tab === 'redes' && <RedesZarza colors={colors} />}
 
       {tab === 'fallos' && <Fallos errores={errores} reportes={reportes} colors={colors} onDone={refreshFallos} />}
 
