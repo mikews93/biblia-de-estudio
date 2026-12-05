@@ -1,5 +1,5 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FlameIcon } from '@/components/icons';
@@ -21,15 +21,12 @@ export default function MedioZarza({
   ancho,
   alto,
   activo = false,
-  historia,
 }: {
   post: Publicacion;
   ancho: number;
   /** Alto máximo (en «Deslizar», lo que queda de pantalla): el medio se achica para caber. */
   alto?: number;
   activo?: boolean;
-  /** En «Deslizar», como historia: el video no se repite, avisa cuánto lleva y cuándo acaba, y se detiene en pausa. */
-  historia?: Historia;
 }) {
   const medios = post.datos.medios ?? [];
   const forma = post.datos.forma ?? (post.tipo === 'video' ? 'historia' : 'vertical');
@@ -42,16 +39,14 @@ export default function MedioZarza({
   if (!medios.length) return null;
   // En la portada del video, la primera frase de su texto (el de las redes es largo).
   const portada = (post.texto ?? '').split(/(?<=[.?!…])\s/)[0].slice(0, 140);
-  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} historia={historia} /> : <Carrusel urls={medios} w={w} h={h} />;
+  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} /> : <Carrusel urls={medios} w={w} h={h} />;
 }
 
-export type Historia = { pausado: boolean; onAvance: (fraccion: number) => void; onFin: () => void };
-
-function Video({ url, w, h, activo, portada, historia }: { url: string; w: number; h: number; activo: boolean; portada: string; historia?: Historia }) {
+function Video({ url, w, h, activo, portada }: { url: string; w: number; h: number; activo: boolean; portada: string }) {
   const colors = useColors();
   // El video pesa: no se carga nada hasta que se toca (o, en «Deslizar», hasta que su pantalla está a la vista).
   const [tocado, setTocado] = useState(false);
-  if (tocado || activo) return <Reproductor url={url} w={w} h={h} conSonido={tocado} historia={activo ? historia : undefined} />;
+  if (tocado || activo) return <Reproductor url={url} w={w} h={h} conSonido={tocado} />;
   return (
     <Pressable
       onPress={() => setTocado(true)}
@@ -80,38 +75,15 @@ function Video({ url, w, h, activo, portada, historia }: { url: string; w: numbe
   );
 }
 
-function Reproductor({ url, w, h, conSonido, historia }: { url: string; w: number; h: number; conSonido: boolean; historia?: Historia }) {
+function Reproductor({ url, w, h, conSonido }: { url: string; w: number; h: number; conSonido: boolean }) {
   const player = useVideoPlayer(url, (p) => {
-    // Como historia no se repite: al acabar, pasa a la siguiente.
-    p.loop = !historia;
+    p.loop = true;
     // En «Deslizar» arranca solo y sin sonido; tocado, con sonido.
     p.muted = !conSonido;
   });
   useEffect(() => {
     player.play();
     return () => player.pause();
-  }, [player]);
-  const ultima = useRef(historia);
-  useEffect(() => {
-    ultima.current = historia;
-  });
-  const pausado = !!historia?.pausado;
-  useEffect(() => {
-    if (!ultima.current) return;
-    if (pausado) player.pause();
-    else player.play();
-  }, [player, pausado]);
-  useEffect(() => {
-    if (!ultima.current) return;
-    const fin = player.addListener('playToEnd', () => ultima.current?.onFin());
-    const reloj = setInterval(() => {
-      const d = player.duration;
-      if (d > 0) ultima.current?.onAvance(Math.min(1, player.currentTime / d));
-    }, 200);
-    return () => {
-      fin.remove();
-      clearInterval(reloj);
-    };
   }, [player]);
   return (
     <View style={[styles.marco, { width: w, height: h, backgroundColor: '#000' }]} testID="zarza-video-sonando">

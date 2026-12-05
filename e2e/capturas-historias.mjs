@@ -1,6 +1,8 @@
-// Capturas de «Deslizar lo de hoy» como historias (no es una prueba): tocar para pasar, mantener para pausar,
-// la guía de la primera vez, lo ya visto y el versículo de Zarza en la versión elegida.
-// node e2e/capturas-historias.mjs <carpeta>, con ZARZA_OFICIAL=1 npx tsx e2e/support/server.ts corriendo.
+// Capturas de «Deslizar lo de hoy» como TikTok (no es una prueba): sin barras, la pantalla que asoma la siguiente
+// la primera vez, el «Ya estás al día» que invita a seguir y «más de Zarza» después (versículos en la versión
+// elegida, carruseles de las redes), y «Al día» al volver.
+// node e2e/capturas-historias.mjs <carpeta>, con el servidor de pruebas corriendo (npx tsx e2e/support/server.ts)
+// y, para que haya carruseles, filas en zarza_medios.
 import { chromium, devices } from '@playwright/test';
 
 const BASE = 'http://localhost:8081';
@@ -32,7 +34,6 @@ await api('publicar', { tipo: 'pregunta', texto: '¿Cómo saben ustedes cuándo 
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-const contador = (p) => p.getByText(/^\d+\/\d+$|^✓$/).first().innerText();
 
 async function recorrido(prefix, { theme, desktop, video } = {}) {
   const scheme = { colorScheme: theme === 'oscuro' ? 'dark' : 'light', locale: 'es-CO' };
@@ -44,12 +45,11 @@ async function recorrido(prefix, { theme, desktop, video } = {}) {
   const p = await ctx.newPage();
   await p.addInitScript((c) => {
     localStorage.setItem('cuenta', c);
-    // Lee en la PDT: el versículo de Zarza tiene que salir en la PDT, no en la RV1909.
-    const a = JSON.parse(localStorage.getItem('ajustes') ?? '{}');
-    localStorage.setItem('ajustes', JSON.stringify({ ...a, version: 'pdt' }));
+    // Lee en la PDT: los versículos de Zarza tienen que salir en la PDT, no en la RV1909.
+    localStorage.setItem('ajustes', JSON.stringify({ version: 'pdt' }));
   }, JSON.stringify(mike));
   const shot = async (name) => {
-    await wait(400);
+    await wait(350);
     await p.screenshot({ path: `${OUT}/${prefix}-${name}.png` });
   };
   await p.goto(`${BASE}/comunidades`);
@@ -57,41 +57,28 @@ async function recorrido(prefix, { theme, desktop, video } = {}) {
   await shot('1-comunidad-nuevas');
   await p.getByTestId('entrada-deslizar').click();
   await p.getByTestId('deslizar-pantalla').first().waitFor();
-  await p.getByTestId('deslizar-guia').waitFor();
-  await wait(1700);
-  await shot('2-guia-primera-vez');
-  const { width, height } = p.viewportSize();
-  const tocar = (x) => p.mouse.click(x, height * 0.42);
-  await tocar(width * 0.8);
-  await wait(700);
-  console.log(prefix, 'tras tocar a la derecha:', await contador(p));
-  await wait(2500);
-  await shot('3-tocar-derecha-raya-llenandose');
-  await p.mouse.move(width * 0.6, height * 0.42);
-  await p.mouse.down();
-  await wait(900);
-  await shot('4-mantener-pausa');
-  await wait(1500);
-  await p.mouse.up();
-  await tocar(width * 0.12);
-  await wait(700);
-  console.log(prefix, 'tras tocar a la izquierda:', await contador(p));
-  // Sola: espera a que pase la pantalla sin tocar nada.
-  const antes = await contador(p);
-  await wait(13000);
-  console.log(prefix, 'sin tocar nada, de', antes, 'a', await contador(p));
-  // Hasta el final, y de vuelta a Comunidad: ya no hay nuevas.
-  for (let i = 0; i < 12; i++) {
-    if ((await contador(p)) === '✓') break;
-    await tocar(width * 0.8);
-    await wait(500);
+  await shot('2-sin-barras');
+  // El asomo llega a los 1,8 s: se fotografía cuando la siguiente pantalla se ve abajo.
+  await p.getByTestId('deslizar-guia').getByText(/Desliza/).waitFor();
+  await wait(100);
+  await p.screenshot({ path: `${OUT}/${prefix}-3-asoma-la-siguiente.png` });
+  await wait(4000);
+  const bajar = async (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      await p.keyboard.press('ArrowDown');
+      await wait(900);
+    }
+  };
+  await bajar(2);
+  await shot('4-al-dia-sigue-zarza');
+  for (let i = 5; i <= 9; i++) {
+    await bajar();
+    await wait(600);
+    await shot(`${i}-mas-de-zarza`);
   }
-  await shot('5-final');
-  console.log(prefix, 'vistas:', await p.evaluate(() => JSON.parse(localStorage.getItem('deslizar-vistas') ?? '[]').length));
-  await p.getByText('Volver a Comunidad').click();
-  await wait(2500);
-  console.log(prefix, 'entrada al volver:', (await p.getByTestId('entrada-deslizar').innerText()).replace(/\n/g, ' '));
-  await shot('6-comunidad-al-dia');
+  await p.goto(`${BASE}/comunidades`);
+  await p.getByTestId('entrada-deslizar').getByText('Al día').waitFor({ timeout: 15000 });
+  await shot('10-comunidad-al-dia');
   await ctx.close();
 }
 

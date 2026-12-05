@@ -1,12 +1,8 @@
-import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Animated,
-  AppState,
-  Easing,
-  type GestureResponderEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Platform,
@@ -31,11 +27,11 @@ import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, aspectoDe, claveVista, duracionDe, ordenParaVer, paraDeslizar, pasoDelToque } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, claveVista, ordenParaVer, paraDeslizar } from '@/lib/deslizar';
+import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
 import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
 import GuiaDeslizar from '@/components/comunidad/GuiaDeslizar';
 import { useCitaZarza } from '@/lib/citaZarza';
-import type { Historia } from '@/components/comunidad/MedioZarza';
 
 const QUE: Record<Publicacion['tipo'], string> = {
   lectura: 'leyó',
@@ -63,6 +59,9 @@ export default function Deslizar() {
   const filtro: Audiencia = !jovenes && params.filtro === 'todos' ? 'todos' : 'amigos';
 
   const [posts, setPosts] = useState<Publicacion[] | null>(null);
+  // «Más de Zarza» para cuando se acaba lo de los amigos (src/lib/descubrir.ts), ya mezclado.
+  const [mas, setMas] = useState<Publicacion[]>([]);
+  const gustos = useRef<Gustos>({});
   const [error, setError] = useState<string | null>(null);
   const [actual, setActual] = useState(0);
   // Para terminar con un gesto hacia alguien: orar por un pedido o conversar sobre un capítulo leído juntos.
@@ -72,16 +71,25 @@ export default function Deslizar() {
   useEffect(() => {
     if (!usuario) return;
     const desde = new Date(Date.now() - DIAS_DESLIZAR * 86_400_000).toISOString();
-    wall(filtro, undefined, desde)
+    Promise.all([
+      wall(filtro, undefined, desde).catch((e) => (setError(e instanceof Error ? e.message : String(e)), [] as Publicacion[])),
+      descubrir().catch(() => [] as Publicacion[]),
+      vistas(),
+      leerGustos(),
+    ]).then(([muro, extra, v, g]) => {
+      gustos.current = g;
       // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
-      .then(async (p) => setPosts(ordenParaVer(paraDeslizar(p), await vistas())))
-      .catch((e) => (setError(e instanceof Error ? e.message : String(e)), setPosts([])));
+      setPosts(ordenParaVer(paraDeslizar(muro), v));
+      setMas(mezclar(sinRepetir(extra, muro), g, v));
+    });
     getCerca().then(setCerca).catch(() => {});
   }, [usuario?.id, filtro]);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/comunidades' as never));
-  const total = (posts?.length ?? 0) + 1; // + la pantalla final
+  // Lo de los amigos, un «Ya estás al día» que invita a seguir, y lo de Zarza; al final, la pantalla de cierre.
+  const items: (Publicacion | 'puente')[] = posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : [];
+  const total = items.length + 1; // + la pantalla final
   const irA = useCallback(
     (i: number) => {
       const n = Math.max(0, Math.min(total - 1, i));
@@ -91,97 +99,67 @@ export default function Deslizar() {
     [alto, total],
   );
 
-  // Como las historias de Instagram: cada pantalla pasa sola cuando se acaba su tiempo (la raya de arriba se va
-  // llenando), tocar a la derecha sigue, a la izquierda vuelve y mantener el dedo pausa. Se detiene al salir de la
-  // pantalla, con la app en segundo plano o con el lector de pantalla encendido (ahí se pasa deslizando).
-  const [avance] = useState(() => new Animated.Value(0));
-  const [sostenido, setSostenido] = useState(false);
-  // Sube al volver a empezar la misma pantalla (tocar a la izquierda en la primera): la raya arranca de cero.
-  const [vuelta, setVuelta] = useState(0);
-  // En qué pantalla salió la guía de la primera vez (se va sola al pasar de pantalla).
-  const [guiaEn, setGuiaEn] = useState<number | null>(null);
-  const guia = guiaEn !== null && guiaEn === actual;
-  const enfocada = useIsFocused();
-  const [activa, setActiva] = useState(AppState.currentState !== 'background');
+  // Como en TikTok: se pasa deslizando hacia arriba. Mientras la persona no lo haya hecho nunca, la pantalla
+  // «asoma» la siguiente cada pocos segundos (sube un poco y vuelve) con un aviso suave abajo; en cuanto desliza una
+  // vez, no vuelve a salir. Con lector de pantalla no se mueve nada solo.
+  const [aprendio, setAprendio] = useState(true);
+  const [asomando, setAsomando] = useState(false);
   const [lector, setLector] = useState(false);
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (e) => setActiva(e === 'active'));
+    guiaAprendida().then(setAprendio);
     // En la web, react-native-web siempre responde que hay lector de pantalla: allí se mira solo en las apps.
-    if (Platform.OS === 'web') return () => sub.remove();
+    if (Platform.OS === 'web') return;
     AccessibilityInfo.isScreenReaderEnabled().then(setLector).catch(() => {});
-    const sub2 = AccessibilityInfo.addEventListener('screenReaderChanged', setLector);
-    return () => {
-      sub.remove();
-      sub2.remove();
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setLector);
+    return () => sub.remove();
+  }, []);
+  const enPantalla = items[actual];
+  const postActual = enPantalla && enPantalla !== 'puente' ? enPantalla : null;
+  const invitar = !aprendio && !lector && !!postActual;
+  useEffect(() => {
+    if (!invitar) return;
+    let vez = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const asomar = () => {
+      if (vez++ >= 4) return;
+      setAsomando(true);
+      // En la web el «scroll-snap» devolvería la pantalla al instante: se suelta mientras asoma.
+      const nodo =
+        Platform.OS === 'web' ? (lista.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.() : null;
+      if (nodo) nodo.style.scrollSnapType = 'none';
+      lista.current?.scrollTo({ y: actual * alto + Math.min(150, alto * 0.18), animated: true });
+      timers.push(setTimeout(() => lista.current?.scrollTo({ y: actual * alto, animated: true }), 520));
+      if (nodo) timers.push(setTimeout(() => (nodo.style.scrollSnapType = ''), 1100));
+      timers.push(setTimeout(asomar, 4500));
     };
-  }, []);
-  const postActual = posts && actual < posts.length ? posts[actual] : null;
-  const esVideo = postActual?.tipo === 'video' && !!postActual.datos.medios?.length;
-  const pausado = sostenido || !enfocada || !activa || guia;
-  const corre = !!postActual && !pausado && !lector;
-
-  // Lo que llega a la vista queda como visto: al volver a Comunidad ya no cuenta como nuevo.
-  useEffect(() => {
-    if (postActual) marcarVista(claveVista(postActual));
-  }, [postActual]);
-
-  // La primera vez, una guía como la de TikTok: aparece al segundo y medio y la pantalla «asoma» hacia arriba para
-  // que se note que hay más. Se va con el primer paso; cuando la persona pasa sola una vez, no vuelve.
-  const aprendio = useRef(true);
-  useEffect(() => {
-    guiaAprendida().then((v) => (aprendio.current = v));
-  }, []);
-  useEffect(() => {
-    if (!posts?.length || lector) return;
-    const t = setTimeout(() => {
-      if (aprendio.current) return;
-      setGuiaEn(actual);
-      lista.current?.scrollTo({ y: actual * alto + Math.min(120, alto * 0.14), animated: true });
-      setTimeout(() => lista.current?.scrollTo({ y: actual * alto, animated: true }), 420);
-    }, 1500);
-    return () => clearTimeout(t);
-  }, [posts, lector]); // eslint-disable-line react-hooks/exhaustive-deps
+    timers.push(setTimeout(asomar, 1800));
+    return () => timers.forEach(clearTimeout);
+  }, [invitar, actual, alto]);
   const aprender = () => {
-    setGuiaEn(null);
-    if (!aprendio.current) {
-      aprendio.current = true;
+    setAsomando(false);
+    if (!aprendio) {
+      setAprendio(true);
       aprenderGuia();
     }
   };
-  // Cada pantalla nueva empieza con la raya vacía.
+
+  // Lo que llega a la vista queda como visto: al volver a Comunidad ya no cuenta como nuevo. Y cuánto se miró enseña
+  // qué clase de cosas gustan más (solo en este dispositivo).
   useEffect(() => {
-    avance.stopAnimation();
-    avance.setValue(0);
-  }, [actual, posts, avance, vuelta]);
-  useEffect(() => {
-    if (!postActual || esVideo || !corre) return;
-    const total = duracionDe(postActual);
-    let desde = 0;
-    avance.stopAnimation((v) => (desde = v));
-    const anim = Animated.timing(avance, {
-      toValue: 1,
-      duration: Math.max(0, total * (1 - desde)),
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    anim.start(({ finished }) => finished && irA(actual + 1));
-    return () => anim.stop();
-  }, [postActual, esVideo, corre, actual, irA, avance, vuelta]);
-  const historia: Historia = {
-    pausado: pausado,
-    onAvance: (f) => avance.setValue(f),
-    onFin: () => !lector && irA(actual + 1),
-  };
+    if (!postActual) return;
+    marcarVista(claveVista(postActual));
+    const desde = Date.now();
+    return () => {
+      gustos.current = aprenderDe(gustos.current, claseDe(postActual), Date.now() - desde);
+      guardarGustos(gustos.current);
+    };
+  }, [postActual]);
 
   // En el computador: flechas (y espacio) para pasar, Escape para salir.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
-      const paso = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)
-        ? 1
-        : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)
-          ? -1
-          : 0;
+      const paso = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
       if (paso) {
         e.preventDefault();
         aprender();
@@ -190,11 +168,14 @@ export default function Deslizar() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actual, irA]);
+  }, [actual, irA]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.y / alto);
-    if (i !== actual) setActual(i);
+    if (i === actual) return;
+    setActual(i);
+    // Pasó de pantalla (el asomo nunca llega a la mitad): ya sabe deslizar.
+    aprender();
   };
 
   const seguirLeyendo = async () => {
@@ -218,8 +199,6 @@ export default function Deslizar() {
       : null;
 
   const columna = Math.min(ancho, 560);
-  // Sobre los fondos dibujados, la barra de arriba va en blanco; en la pantalla final, con los colores de la app.
-  const sobreArte = !!posts && actual < posts.length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
@@ -259,27 +238,43 @@ export default function Deslizar() {
           scrollEventThrottle={64}
           testID="deslizar-lista"
         >
-          {posts!.map((p, i) => (
-            <Pantalla
-              key={p.id}
-              post={p}
-              alto={alto}
-              ancho={ancho}
-              columna={columna}
-              cerca={Math.abs(i - actual) <= 2}
-              activo={i === actual}
-              historia={i === actual ? historia : undefined}
-              onToque={(paso) => (aprender(), paso < 0 && i === 0 ? setVuelta((v) => v + 1) : irA(i + paso))}
-              onSostener={setSostenido}
-            />
-          ))}
-          {posts!.length ? (
+          {items.map((p, i) =>
+            p === 'puente' ? (
+              <Final
+                key="puente"
+                titulo="Ya estás al día"
+                texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
+                botones={[
+                  ...(gesto ? [gesto] : []),
+                  { label: 'Seguir deslizando', onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
+                  { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+                ]}
+                alto={alto}
+                flecha
+              />
+            ) : (
+              <Pantalla
+                key={p.id}
+                post={p}
+                alto={alto}
+                ancho={ancho}
+                columna={columna}
+                cerca={Math.abs(i - actual) <= 2}
+                activo={i === actual}
+              />
+            ),
+          )}
+          {items.length ? (
             <Final
-              titulo="Ya estás al día"
-              texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`}
+              titulo={mas.length ? 'Ya viste todo por hoy' : 'Ya estás al día'}
+              texto={
+                mas.length
+                  ? 'Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.'
+                  : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
+              }
               botones={[
-                ...(gesto ? [gesto] : []),
-                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto },
+                ...(gesto && !mas.length ? [gesto] : []),
+                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
                 { label: 'Volver a Comunidad', onPress: salir, quiet: true },
               ]}
               alto={alto}
@@ -301,19 +296,9 @@ export default function Deslizar() {
         </ScrollView>
       )}
 
-      <GuiaDeslizar visible={guia} />
+      <GuiaDeslizar visible={invitar && asomando} abajo={insets.bottom + 150} />
 
-      {/* Mantener el dedo: la pantalla se queda quieta, con una señal suave en el centro. */}
-      {sostenido && sobreArte ? (
-        <View style={[StyleSheet.absoluteFill, styles.pausa]} testID="deslizar-pausa" pointerEvents="none">
-          <View style={styles.pausaCirculo}>
-            <View style={styles.pausaBarra} />
-            <View style={styles.pausaBarra} />
-          </View>
-        </View>
-      ) : null}
-
-      {/* Arriba: salir y cuánto falta. Se ve el final desde el principio: no es un pozo sin fondo. */}
+      {/* Arriba, solo salir: sin barras ni contador, como en TikTok. El final («Ya estás al día») sigue ahí. */}
       <View
         style={[styles.arriba, { top: insets.top + 8, left: Math.max(16, (ancho - columna) / 2 + 8), right: Math.max(16, (ancho - columna) / 2 + 8) }]}
         pointerEvents="box-none"
@@ -327,46 +312,6 @@ export default function Deslizar() {
         >
           <CloseIcon color={colors.text} size={18} />
         </Pressable>
-        {posts && posts.length > 0 ? (
-          <View style={styles.progreso} accessibilityLabel={`${Math.min(actual + 1, posts.length)} de ${posts.length}`}>
-            {posts.length <= 24 ? (
-              posts.map((p, i) => (
-                <View
-                  key={p.id}
-                  testID={i === actual ? 'deslizar-raya-actual' : undefined}
-                  style={[styles.raya, { backgroundColor: i < actual ? colors.warm : sobreArte ? 'rgba(128,128,128,0.45)' : colors.border }]}
-                >
-                  {i === actual ? (
-                    <Animated.View
-                      style={{
-                        height: '100%',
-                        backgroundColor: colors.warm,
-                        width: avance.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
-                      }}
-                    />
-                  ) : null}
-                </View>
-              ))
-            ) : (
-              <View style={[styles.raya, { backgroundColor: colors.border, flex: 1 }]}>
-                <View style={{ height: 3, borderRadius: 2, backgroundColor: colors.warm, width: `${(Math.min(actual + 1, posts.length) / posts.length) * 100}%` }} />
-              </View>
-            )}
-          </View>
-        ) : (
-          <View style={{ flex: 1 }} />
-        )}
-        {posts && posts.length > 0 && (
-          <Text
-            style={[
-              { color: sobreArte ? '#FFFFFF' : colors.muted, fontSize: 12, fontWeight: '700', minWidth: 38, textAlign: 'right' },
-              sobreArte && { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
-            ]}
-          >
-            {actual >= posts.length ? '✓' : `${actual + 1}/${posts.length}`}
-          </Text>
-        )}
-
       </View>
     </View>
   );
@@ -380,9 +325,6 @@ function Pantalla({
   columna,
   cerca,
   activo,
-  historia,
-  onToque,
-  onSostener,
 }: {
   post: Publicacion;
   alto: number;
@@ -391,12 +333,6 @@ function Pantalla({
   cerca: boolean;
   /** Es la pantalla a la vista: el video de Zarza arranca sin sonido. */
   activo: boolean;
-  /** Solo en la pantalla a la vista: pausa y avance del video de Zarza. */
-  historia?: Historia;
-  /** Un toque en la pantalla (fuera de los botones): -1 vuelve, 1 sigue. */
-  onToque: (paso: 1 | -1) => void;
-  /** Mantener el dedo pausa; soltarlo sigue. */
-  onSostener: (sostenido: boolean) => void;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -430,16 +366,7 @@ function Pantalla({
   };
 
   return (
-    <Pressable
-      // Toda la pantalla es la zona del toque; los botones de adentro (Responder, Amén…) responden primero.
-      onPress={(e: GestureResponderEvent) => onToque(pasoDelToque(e.nativeEvent.pageX, ancho))}
-      onLongPress={() => onSostener(true)}
-      delayLongPress={220}
-      onPressOut={() => onSostener(false)}
-      accessible={false}
-      style={[{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }, Platform.OS === 'web' && ({ cursor: 'default', userSelect: 'none' } as object)]}
-      testID="deslizar-pantalla"
-    >
+    <View style={{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }} testID="deslizar-pantalla">
       {xml ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <SvgXml xml={xml} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
@@ -455,7 +382,8 @@ function Pantalla({
                 <SelloOficial />
               </View>
               <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]} numberOfLines={1}>
-                {post.datos.etiqueta ?? QUE[post.tipo]} · {ago(post.actualizado)}
+                {post.datos.etiqueta ?? QUE[post.tipo]}
+                {post.datos.descubrir ? '' : ` · ${ago(post.actualizado)}`}
               </Text>
             </View>
           </View>
@@ -474,7 +402,7 @@ function Pantalla({
         <View style={styles.centro}>
           {!cerca ? null : post.tipo === 'video' || post.tipo === 'carrusel' ? (
             <>
-              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} historia={historia} />
+              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} />
               {post.texto ? (
                 <Text style={[styles.nota, { color: fondo.text, textAlign: 'center' }, sombra]} numberOfLines={3}>
                   {post.texto}
@@ -548,6 +476,8 @@ function Pantalla({
           </Pressable>
         ) : null}
 
+        {/* Lo de «más de Zarza» no es del muro: sin reacciones ni comentarios. */}
+        {post.datos.descubrir ? null : (
         <Reacciones
           post={post}
           grande
@@ -563,18 +493,33 @@ function Pantalla({
             </Pressable>
           }
         />
+        )}
       </View>
-    </Pressable>
+    </View>
   );
 }
 
 type Boton = { label: string; onPress: () => void; quiet?: boolean };
 
 /** La pantalla del final: el feed se acaba y te devuelve a tu propia lectura. */
-function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string; botones: Boton[]; alto: number }) {
+function Final({
+  titulo,
+  texto,
+  botones,
+  alto,
+  flecha = false,
+}: {
+  titulo: string;
+  texto: string;
+  botones: Boton[];
+  alto: number;
+  /** Entre lo de los amigos y lo de Zarza: una flecha abajo que invita a seguir deslizando. */
+  flecha?: boolean;
+}) {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.final, { height: alto }]} testID="deslizar-final">
+    <View style={[styles.final, { height: alto }]} testID={flecha ? 'deslizar-puente' : 'deslizar-final'}>
       <View style={[styles.sello, { backgroundColor: colors.warmSoft }]}>
         <FlameIcon color={colors.warm} size={30} filled />
       </View>
@@ -598,6 +543,12 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
           </Pressable>
         ))}
       </View>
+      {flecha ? (
+        <View style={[styles.masAbajo, { bottom: insets.bottom + 22 }]} pointerEvents="none">
+          <View style={[styles.flechita, { borderColor: colors.muted }]} />
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700' }}>Más de Zarza</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -605,20 +556,6 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
 const styles = StyleSheet.create({
   arriba: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   cerrar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
-  progreso: { flex: 1, flexDirection: 'row', gap: 3, alignItems: 'center' },
-  raya: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
-  pausa: { alignItems: 'center', justifyContent: 'center' },
-  pausaCirculo: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    flexDirection: 'row',
-    gap: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pausaBarra: { width: 7, height: 24, borderRadius: 3, backgroundColor: '#FFFFFF' },
   pantalla: { flex: 1, paddingHorizontal: 24, gap: 18 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   centro: { flex: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 6 },
@@ -651,5 +588,7 @@ const styles = StyleSheet.create({
   comentar: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12 },
   final: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 12 },
   sello: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  masAbajo: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
+  flechita: { width: 12, height: 12, borderLeftWidth: 2.5, borderTopWidth: 2.5, transform: [{ rotate: '45deg' }] },
   boton: { borderRadius: 14, borderWidth: 1, paddingVertical: 14, alignItems: 'center' },
 });
