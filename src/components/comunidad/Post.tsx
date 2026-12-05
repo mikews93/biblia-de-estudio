@@ -13,6 +13,7 @@ import { navigate } from '@/lib/transition';
 
 import { confirm } from './confirm';
 import MedioZarza from './MedioZarza';
+import { useCitaZarza } from '@/lib/citaZarza';
 import Reacciones from './Reacciones';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
 
@@ -34,7 +35,9 @@ const KIND: Record<Publicacion['tipo'], string> = {
 };
 
 /** Una publicación del muro de Comunidad, con «me gusta» y comentarios. */
-export default function Post({ post, detail, onRemoved }: Props) {
+export default function Post({ post: original, detail, onRemoved }: Props) {
+  // Las de Zarza traen el versículo en la RV1909: se muestra en la versión que lee cada quien.
+  const post = { ...original, ...useCitaZarza(original) };
   const colors = useColors();
   const { width: screen } = useWindowDimensions();
   const [hidden, setHidden] = useState(false);

@@ -11,7 +11,8 @@ import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comun
 import { useRacha } from '@/lib/racha';
 import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
 import { type Cerca, getCerca } from '@/lib/cerca';
-import { paraDeslizar } from '@/lib/deslizar';
+import { cuantasSinVer, paraDeslizar } from '@/lib/deslizar';
+import { useVistas } from '@/lib/deslizarVistas';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
@@ -84,7 +85,9 @@ export default function Comunidad() {
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   // Cuántas cosas nuevas hay para deslizar (de lo ya cargado: no pide nada más al servidor).
-  const nuevas = useMemo(() => (posts ? paraDeslizar(posts).length : 0), [posts]);
+  // Solo las que no se han visto: al terminar de deslizar queda «Al día» (como el anillo gris de las historias).
+  const vistas = useVistas();
+  const nuevas = useMemo(() => (posts && vistas ? cuantasSinVer(paraDeslizar(posts), vistas) : 0), [posts, vistas]);
 
   return (
     <ScrollView
@@ -134,7 +137,7 @@ export default function Comunidad() {
                   key={n}
                   style={[
                     styles.hoja,
-                    { backgroundColor: colors.surface, borderColor: colors.warm, opacity: 1 - n * 0.35, transform: [{ translateY: -n * 4 }, { scale: 1 - n * 0.1 }] },
+                    { backgroundColor: colors.surface, borderColor: nuevas ? colors.warm : colors.border, opacity: 1 - n * 0.35, transform: [{ translateY: -n * 4 }, { scale: 1 - n * 0.1 }] },
                   ]}
                 />
               ))}
@@ -142,8 +145,8 @@ export default function Comunidad() {
             <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15, flex: 1 }} numberOfLines={1}>
               Deslizar lo de hoy
             </Text>
-            {posts !== null && (
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{nuevas ? `${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}` : 'Al día'}</Text>
+            {posts !== null && vistas !== null && (
+              <Text style={{ color: nuevas ? colors.warm : colors.muted, fontWeight: '700', fontSize: 13 }}>{nuevas ? `${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}` : 'Al día'}</Text>
             )}
             <ChevronRightIcon color={colors.warm} size={18} />
           </Pressable>

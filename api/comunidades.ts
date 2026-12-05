@@ -37,7 +37,7 @@ import { esCuidador } from './_senales';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
-import { DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
+import { BANCO, DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 
 const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
@@ -1424,6 +1424,63 @@ const actions: Record<string, Handler> = {
     const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
     return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true) };
+  },
+
+  /**
+   * «Más de Zarza» para seguir deslizando cuando se acaba lo de los amigos (src/lib/descubrir.ts): los videos y
+   * carruseles de las redes guardados desde /cuidar y los versículos y reflexiones del banco de Zarza. No son
+   * publicaciones del muro (no llevan reacciones ni comentarios); el cliente las mezcla y aprende qué gusta más.
+   */
+  async descubrir({ sql, request }) {
+    await auth(sql, request);
+    const medios = await sql<{ id: string; tipo: string; urls: string[]; texto: string | null; formato: string; creado: string }[]>`
+      select id, tipo, urls, texto, formato, creado from zarza_medios order by creado desc limit 80`.catch(() => []);
+    const all = await books();
+    const vacia = {
+      audiencia: 'todos', libro: null, libroNombre: null, capitulo: null, versiculo: null, version: null, cita: null,
+      autorId: ZARZA_ID, autor: 'Zarza', autorFoto: null, autorOficial: true, autorRacha: 0, autorServicio: 0, mia: false,
+      meGusta: 0, yoMeGusta: false, miReaccion: null, reacciones: null, comentarios: 0,
+    };
+    const items: Json[] = medios.map((m) => {
+      const creado = new Date(m.creado).toISOString();
+      return {
+        ...vacia,
+        id: `medio:${m.id}`,
+        tipo: m.tipo === 'video' ? 'video' : 'carrusel',
+        texto: m.texto,
+        datos: {
+          etiqueta: m.tipo === 'video' ? 'Video de Zarza' : m.tipo === 'historia' ? 'Historia de Zarza' : 'Carrusel de Zarza',
+          medios: m.urls,
+          forma: m.formato,
+          descubrir: true,
+        },
+        creado,
+        actualizado: creado,
+      };
+    });
+    // El banco no cambia: una fecha fija para que «visto» (id@actualizado) dure.
+    const fijo = '2026-01-01T00:00:00.000Z';
+    for (const [i, s] of BANCO.entries()) {
+      if (s.tipo === 'pregunta' || !s.ref) continue;
+      const v = await versoZarza(...s.ref).catch(() => null);
+      if (!v) continue;
+      items.push({
+        ...vacia,
+        id: `semilla:${i}`,
+        tipo: s.tipo,
+        libro: s.ref[0],
+        libroNombre: all.find((b) => b.id === s.ref![0])?.name ?? null,
+        capitulo: s.ref[1],
+        versiculo: s.ref[2],
+        version: v.version,
+        cita: v.cita,
+        texto: s.texto ?? null,
+        datos: { etiqueta: s.tipo === 'reflexion' ? 'Para pensar hoy' : 'Versículo para ti', descubrir: true },
+        creado: fijo,
+        actualizado: fijo,
+      });
+    }
+    return { publicaciones: items };
   },
 
   async publicacion({ sql, body, request }) {

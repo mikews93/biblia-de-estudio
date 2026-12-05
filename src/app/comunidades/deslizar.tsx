@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -26,7 +27,11 @@ import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, aspectoDe, paraDeslizar } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, claveVista, ordenParaVer, paraDeslizar } from '@/lib/deslizar';
+import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
+import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
+import GuiaDeslizar from '@/components/comunidad/GuiaDeslizar';
+import { useCitaZarza } from '@/lib/citaZarza';
 
 const QUE: Record<Publicacion['tipo'], string> = {
   lectura: 'leyó',
@@ -54,6 +59,9 @@ export default function Deslizar() {
   const filtro: Audiencia = !jovenes && params.filtro === 'todos' ? 'todos' : 'amigos';
 
   const [posts, setPosts] = useState<Publicacion[] | null>(null);
+  // «Más de Zarza» para cuando se acaba lo de los amigos (src/lib/descubrir.ts), ya mezclado.
+  const [mas, setMas] = useState<Publicacion[]>([]);
+  const gustos = useRef<Gustos>({});
   const [error, setError] = useState<string | null>(null);
   const [actual, setActual] = useState(0);
   // Para terminar con un gesto hacia alguien: orar por un pedido o conversar sobre un capítulo leído juntos.
@@ -63,41 +71,121 @@ export default function Deslizar() {
   useEffect(() => {
     if (!usuario) return;
     const desde = new Date(Date.now() - DIAS_DESLIZAR * 86_400_000).toISOString();
-    wall(filtro, undefined, desde)
-      .then((p) => setPosts(paraDeslizar(p)))
-      .catch((e) => (setError(e instanceof Error ? e.message : String(e)), setPosts([])));
+    Promise.all([
+      wall(filtro, undefined, desde).catch((e) => (setError(e instanceof Error ? e.message : String(e)), [] as Publicacion[])),
+      descubrir().catch(() => [] as Publicacion[]),
+      vistas(),
+      leerGustos(),
+    ]).then(([muro, extra, v, g]) => {
+      gustos.current = g;
+      // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
+      setPosts(ordenParaVer(paraDeslizar(muro), v));
+      setMas(mezclar(sinRepetir(extra, muro), g, v));
+    });
     getCerca().then(setCerca).catch(() => {});
   }, [usuario?.id, filtro]);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/comunidades' as never));
-  const total = (posts?.length ?? 0) + 1; // + la pantalla final
+  // Lo de los amigos, un «Ya estás al día» que invita a seguir, y lo de Zarza; al final, la pantalla de cierre.
+  const items: (Publicacion | 'puente')[] = posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : [];
+  const total = items.length + 1; // + la pantalla final
+  // Adónde va el scroll animado: mientras llega, el onScroll no cambia `actual` (si no, dos pasos seguidos con el
+  // teclado volvían a contar desde la pantalla de antes).
+  const destino = useRef<{ n: number; hasta: number } | null>(null);
   const irA = useCallback(
     (i: number) => {
       const n = Math.max(0, Math.min(total - 1, i));
+      destino.current = { n, hasta: Date.now() + 900 };
       lista.current?.scrollTo({ y: n * alto, animated: true });
       setActual(n);
     },
     [alto, total],
   );
 
-  // En el computador: flechas ↑ ↓ (y espacio) para pasar, Escape para salir.
+  // Como en TikTok: se pasa deslizando hacia arriba. Mientras la persona no lo haya hecho nunca, la pantalla
+  // «asoma» la siguiente cada pocos segundos (sube un poco y vuelve) con un aviso suave abajo; en cuanto desliza una
+  // vez, no vuelve a salir. Con lector de pantalla no se mueve nada solo.
+  const [aprendio, setAprendio] = useState(true);
+  const [asomando, setAsomando] = useState(false);
+  const [lector, setLector] = useState(false);
+  useEffect(() => {
+    guiaAprendida().then(setAprendio);
+    // En la web, react-native-web siempre responde que hay lector de pantalla: allí se mira solo en las apps.
+    if (Platform.OS === 'web') return;
+    AccessibilityInfo.isScreenReaderEnabled().then(setLector).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setLector);
+    return () => sub.remove();
+  }, []);
+  const enPantalla = items[actual];
+  const postActual = enPantalla && enPantalla !== 'puente' ? enPantalla : null;
+  const invitar = !aprendio && !lector && !!postActual;
+  useEffect(() => {
+    if (!invitar) return;
+    let vez = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const asomar = () => {
+      if (vez++ >= 4) return;
+      setAsomando(true);
+      // En la web el «scroll-snap» devolvería la pantalla al instante: se suelta mientras asoma.
+      const nodo =
+        Platform.OS === 'web' ? (lista.current as unknown as { getScrollableNode?: () => HTMLElement } | null)?.getScrollableNode?.() : null;
+      if (nodo) nodo.style.scrollSnapType = 'none';
+      lista.current?.scrollTo({ y: actual * alto + Math.min(150, alto * 0.18), animated: true });
+      timers.push(setTimeout(() => lista.current?.scrollTo({ y: actual * alto, animated: true }), 520));
+      if (nodo) timers.push(setTimeout(() => (nodo.style.scrollSnapType = ''), 1100));
+      timers.push(setTimeout(asomar, 4500));
+    };
+    timers.push(setTimeout(asomar, 1800));
+    return () => timers.forEach(clearTimeout);
+  }, [invitar, actual, alto]);
+  const aprender = () => {
+    setAsomando(false);
+    if (!aprendio) {
+      setAprendio(true);
+      aprenderGuia();
+    }
+  };
+
+  // Lo que llega a la vista queda como visto: al volver a Comunidad ya no cuenta como nuevo. Y cuánto se miró enseña
+  // qué clase de cosas gustan más (solo en este dispositivo).
+  useEffect(() => {
+    if (!postActual) return;
+    marcarVista(claveVista(postActual));
+    const desde = Date.now();
+    return () => {
+      gustos.current = aprenderDe(gustos.current, claseDe(postActual), Date.now() - desde);
+      guardarGustos(gustos.current);
+    };
+  }, [postActual]);
+
+  // En el computador: flechas (y espacio) para pasar, Escape para salir.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
       const paso = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
       if (paso) {
         e.preventDefault();
-        irA(actual + paso);
+        aprender();
+        const desde = destino.current && Date.now() < destino.current.hasta ? destino.current.n : actual;
+        irA(desde + paso);
       } else if (e.key === 'Escape') salir();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actual, irA]);
+  }, [actual, irA]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.y / alto);
-    if (i !== actual) setActual(i);
+    const d = destino.current;
+    if (d) {
+      if (i === d.n || Date.now() > d.hasta) destino.current = null;
+      else return;
+    }
+    if (i === actual) return;
+    setActual(i);
+    // Pasó de pantalla (el asomo nunca llega a la mitad): ya sabe deslizar.
+    aprender();
   };
 
   const seguirLeyendo = async () => {
@@ -121,8 +209,6 @@ export default function Deslizar() {
       : null;
 
   const columna = Math.min(ancho, 560);
-  // Sobre los fondos dibujados, la barra de arriba va en blanco; en la pantalla final, con los colores de la app.
-  const sobreArte = !!posts && actual < posts.length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
@@ -158,19 +244,47 @@ export default function Deslizar() {
           decelerationRate="fast"
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
+          onScrollBeginDrag={aprender}
           scrollEventThrottle={64}
           testID="deslizar-lista"
         >
-          {posts!.map((p, i) => (
-            <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
-          ))}
-          {posts!.length ? (
+          {items.map((p, i) =>
+            p === 'puente' ? (
+              <Final
+                key="puente"
+                titulo="Ya estás al día"
+                texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
+                botones={[
+                  ...(gesto ? [gesto] : []),
+                  { label: 'Seguir deslizando', onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
+                  { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+                ]}
+                alto={alto}
+                flecha
+              />
+            ) : (
+              <Pantalla
+                key={p.id}
+                post={p}
+                alto={alto}
+                ancho={ancho}
+                columna={columna}
+                cerca={Math.abs(i - actual) <= 2}
+                activo={i === actual}
+              />
+            ),
+          )}
+          {items.length ? (
             <Final
-              titulo="Ya estás al día"
-              texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`}
+              titulo={mas.length ? 'Ya viste todo por hoy' : 'Ya estás al día'}
+              texto={
+                mas.length
+                  ? 'Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.'
+                  : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
+              }
               botones={[
-                ...(gesto ? [gesto] : []),
-                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto },
+                ...(gesto && !mas.length ? [gesto] : []),
+                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
                 { label: 'Volver a Comunidad', onPress: salir, quiet: true },
               ]}
               alto={alto}
@@ -192,7 +306,9 @@ export default function Deslizar() {
         </ScrollView>
       )}
 
-      {/* Arriba: salir y cuánto falta. Se ve el final desde el principio: no es un pozo sin fondo. */}
+      <GuiaDeslizar visible={invitar && asomando} abajo={insets.bottom + 150} />
+
+      {/* Arriba, solo salir: sin barras ni contador, como en TikTok. El final («Ya estás al día») sigue ahí. */}
       <View
         style={[styles.arriba, { top: insets.top + 8, left: Math.max(16, (ancho - columna) / 2 + 8), right: Math.max(16, (ancho - columna) / 2 + 8) }]}
         pointerEvents="box-none"
@@ -206,34 +322,6 @@ export default function Deslizar() {
         >
           <CloseIcon color={colors.text} size={18} />
         </Pressable>
-        {posts && posts.length > 0 ? (
-          <View style={styles.progreso} accessibilityLabel={`${Math.min(actual + 1, posts.length)} de ${posts.length}`}>
-            {posts.length <= 24 ? (
-              posts.map((p, i) => (
-                <View
-                  key={p.id}
-                  style={[styles.raya, { backgroundColor: i <= actual ? colors.warm : sobreArte ? 'rgba(128,128,128,0.45)' : colors.border }]}
-                />
-              ))
-            ) : (
-              <View style={[styles.raya, { backgroundColor: colors.border, flex: 1 }]}>
-                <View style={{ height: 3, borderRadius: 2, backgroundColor: colors.warm, width: `${(Math.min(actual + 1, posts.length) / posts.length) * 100}%` }} />
-              </View>
-            )}
-          </View>
-        ) : (
-          <View style={{ flex: 1 }} />
-        )}
-        {posts && posts.length > 0 && (
-          <Text
-            style={[
-              { color: sobreArte ? '#FFFFFF' : colors.muted, fontSize: 12, fontWeight: '700', minWidth: 38, textAlign: 'right' },
-              sobreArte && { textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
-            ]}
-          >
-            {actual >= posts.length ? '✓' : `${actual + 1}/${posts.length}`}
-          </Text>
-        )}
       </View>
     </View>
   );
@@ -241,7 +329,7 @@ export default function Deslizar() {
 
 /** Una publicación a pantalla completa. */
 function Pantalla({
-  post,
+  post: original,
   alto,
   ancho,
   columna,
@@ -259,6 +347,9 @@ function Pantalla({
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
+  // Las de Zarza traen el versículo en la RV1909: aquí va en la versión que lee cada quien.
+  const { cita, version } = useCitaZarza(original);
+  const post = { ...original, cita, version };
   const referencia = postReference(post);
   const capitulo = post.tipo === 'lectura' ? post.datos.capitulos?.at(-1) ?? post.capitulo : post.capitulo;
   const pregunta = post.tipo === 'pregunta';
@@ -266,14 +357,14 @@ function Pantalla({
   const tam = largo > 320 ? 21 : largo > 180 ? 25 : largo > 90 ? 29 : 34;
 
   // El mismo fondo dibujado de «compartir como imagen» detrás de cada pantalla.
-  const look = aspectoDe(post);
+  const look = aspectoDe(original);
   const { fondo, letra } = look;
   const letras = useLetras(!!letra.family);
   const xml = useMemo(() => {
     if (!cerca) return null;
     const svg = fondo.svg?.(Math.round(ancho), Math.round(alto));
-    return svg ? idsUnicos(svg, `d${post.id.replace(/[^a-zA-Z0-9]/g, '')}`) : null;
-  }, [cerca, fondo, ancho, alto, post.id]);
+    return svg ? idsUnicos(svg, `d${original.id.replace(/[^a-zA-Z0-9]/g, '')}`) : null;
+  }, [cerca, fondo, ancho, alto, original.id]);
   const sombra = fondo.sombra
     ? { textShadowColor: fondo.sombra, textShadowRadius: 14, textShadowOffset: { width: 0, height: 1 } }
     : null;
@@ -301,7 +392,8 @@ function Pantalla({
                 <SelloOficial />
               </View>
               <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]} numberOfLines={1}>
-                {post.datos.etiqueta ?? QUE[post.tipo]} · {ago(post.actualizado)}
+                {post.datos.etiqueta ?? QUE[post.tipo]}
+                {post.datos.descubrir ? '' : ` · ${ago(post.actualizado)}`}
               </Text>
             </View>
           </View>
@@ -394,6 +486,8 @@ function Pantalla({
           </Pressable>
         ) : null}
 
+        {/* Lo de «más de Zarza» no es del muro: sin reacciones ni comentarios. */}
+        {post.datos.descubrir ? null : (
         <Reacciones
           post={post}
           grande
@@ -409,6 +503,7 @@ function Pantalla({
             </Pressable>
           }
         />
+        )}
       </View>
     </View>
   );
@@ -417,10 +512,24 @@ function Pantalla({
 type Boton = { label: string; onPress: () => void; quiet?: boolean };
 
 /** La pantalla del final: el feed se acaba y te devuelve a tu propia lectura. */
-function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string; botones: Boton[]; alto: number }) {
+function Final({
+  titulo,
+  texto,
+  botones,
+  alto,
+  flecha = false,
+}: {
+  titulo: string;
+  texto: string;
+  botones: Boton[];
+  alto: number;
+  /** Entre lo de los amigos y lo de Zarza: una flecha abajo que invita a seguir deslizando. */
+  flecha?: boolean;
+}) {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.final, { height: alto }]} testID="deslizar-final">
+    <View style={[styles.final, { height: alto }]} testID={flecha ? 'deslizar-puente' : 'deslizar-final'}>
       <View style={[styles.sello, { backgroundColor: colors.warmSoft }]}>
         <FlameIcon color={colors.warm} size={30} filled />
       </View>
@@ -444,6 +553,12 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
           </Pressable>
         ))}
       </View>
+      {flecha ? (
+        <View style={[styles.masAbajo, { bottom: insets.bottom + 22 }]} pointerEvents="none">
+          <View style={[styles.flechita, { borderColor: colors.muted }]} />
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700' }}>Más de Zarza</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -451,8 +566,6 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
 const styles = StyleSheet.create({
   arriba: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   cerrar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
-  progreso: { flex: 1, flexDirection: 'row', gap: 3, alignItems: 'center' },
-  raya: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
   pantalla: { flex: 1, paddingHorizontal: 24, gap: 18 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   centro: { flex: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 6 },
@@ -485,5 +598,7 @@ const styles = StyleSheet.create({
   comentar: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12 },
   final: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 12 },
   sello: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  masAbajo: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
+  flechita: { width: 12, height: 12, borderLeftWidth: 2.5, borderTopWidth: 2.5, transform: [{ rotate: '45deg' }] },
   boton: { borderRadius: 14, borderWidth: 1, paddingVertical: 14, alignItems: 'center' },
 });

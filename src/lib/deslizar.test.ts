@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, paraDeslizar } from './deslizar';
+import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, claveVista, cuantasSinVer, ordenParaVer, paraDeslizar } from './deslizar';
 import type { Publicacion } from './social';
 
 const ahora = Date.parse('2026-12-02T20:00:00Z');
@@ -66,5 +66,18 @@ describe('aspectoDe', () => {
     const p = post({ id: 'abc-123' });
     expect(aspectoDe(p).fondo.grupo).toBe('ilustracion');
     expect(aspectoDe(p).fondo.name).toBe(aspectoDe({ ...p }).fondo.name);
+  });
+});
+
+describe('lo ya visto', () => {
+  const p = (id: string, actualizado = '2026-12-05T10:00:00Z') => ({ id, actualizado }) as Publicacion;
+  it('pone primero lo que falta y cuenta solo eso', () => {
+    const posts = [p('a'), p('b'), p('c')];
+    const vistas = new Set([claveVista(p('a'))]);
+    expect(ordenParaVer(posts, vistas).map((x) => x.id)).toEqual(['b', 'c', 'a']);
+    expect(cuantasSinVer(posts, vistas)).toBe(2);
+  });
+  it('vuelve a ser nueva si se actualizó', () => {
+    expect(cuantasSinVer([p('a', '2026-12-05T11:00:00Z')], new Set([claveVista(p('a'))]))).toBe(1);
   });
 });

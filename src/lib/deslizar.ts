@@ -34,3 +34,16 @@ export function aspectoDe(p: Publicacion): ImageLook {
   for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return { fondo: ILUSTRADOS[h % ILUSTRADOS.length], letra: LETRAS[0] };
 }
+
+/**
+ * Lo ya visto, como el anillo gris de las historias: una publicación cuenta como vista con la versión que se vio
+ * (si alguien la edita o vuelve a leer, `actualizado` cambia y vuelve a ser nueva).
+ */
+export const claveVista = (p: Publicacion) => `${p.id}@${p.actualizado}`;
+
+/** Primero lo que falta por ver (del más nuevo al más viejo), después lo ya visto, para repasarlo si se quiere. */
+export function ordenParaVer(posts: Publicacion[], vistas: ReadonlySet<string>): Publicacion[] {
+  return [...posts.filter((p) => !vistas.has(claveVista(p))), ...posts.filter((p) => vistas.has(claveVista(p)))];
+}
+
+export const cuantasSinVer = (posts: Publicacion[], vistas: ReadonlySet<string>) => posts.filter((p) => !vistas.has(claveVista(p))).length;
