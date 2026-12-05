@@ -15,6 +15,8 @@ import { Book, Verse, getBooks, getChapter } from '@/lib/data';
 import { dinamica, pasosDe } from '@/lib/dinamicas';
 import { citasDeParte } from '@/lib/guion';
 import { codigoLegible, interactuarEvento, leerCita, moverEvento, useMisEventos } from '@/lib/eventos';
+import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
+import { sinCitaRepetida } from '@/lib/originales';
 import { preguntasDeParte, trozosConCitas } from '@/lib/presentador';
 import { anunciosDe, enPasaje, ideaCentral, pasajeLabel, tituloDe, useTaller } from '@/lib/taller';
 import { sans, serif, useColors, useSettings } from '@/lib/theme';
@@ -96,6 +98,11 @@ export default function PresentarScreen() {
       .catch(() => setVersosCita({ cita: verCita, verses: [] }));
   }, [verCita, books, settings.version]);
 
+  // Las palabras del griego y el hebreo de las notas («*dianoigon*»): se tocan para ver su ficha.
+  const [ficha, setFicha] = useState<Hallazgo | null>(null);
+  const parteActual = m && index >= 0 ? m.secciones[index] : undefined;
+  const originales = useOriginales(parteActual ? `${parteActual.texto}\n${parteActual.claves ?? ''}` : '', { lugares: m?.pasaje ? [m.pasaje] : [] });
+
   if (!m) return <Stack.Screen options={{ headerShown: false }} />;
 
   const sections = m.secciones;
@@ -121,15 +128,13 @@ export default function PresentarScreen() {
   };
   /** Las notas con sus citas tocables: se abren ahí mismo, en la versión en que lees. */
   const conCitas = (texto: string) =>
-    trozosConCitas(texto, books, m.pasaje).map((t, i, todos) =>
-      todos.length === 1 && !t.cita ? (
-        t.texto
-      ) : t.cita ? (
+    trozosConCitas(sinCitaRepetida(texto), books, m.pasaje).map((t, i) =>
+      t.cita ? (
         <Text key={i} onPress={() => abrirCita(t.cita!)} role="button" style={{ color: colors.accent, fontWeight: '700', textDecorationLine: 'underline' }}>
           {t.texto}
         </Text>
       ) : (
-        <Text key={i}>{t.texto}</Text>
+        <Text key={i}>{conOriginales(t.texto, originales, colors, setFicha, `${i}`)}</Text>
       ),
     );
   const preguntar = (q: string) => {
@@ -384,6 +389,7 @@ export default function PresentarScreen() {
           </Pressable>
         </Modal>
       )}
+      <FichaOriginal hallazgo={ficha} onClose={() => setFicha(null)} />
     </View>
   );
 }

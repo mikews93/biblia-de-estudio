@@ -19,6 +19,7 @@ import {
   TopicIcon,
 } from '@/components/icons';
 import Appear from '@/components/Appear';
+import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import { citaLabel, parseCita } from '@/lib/cita';
 import { getBooks, getChapter, getChapterExtras, parseRef } from '@/lib/data';
 import { licensedById } from '@/lib/licenciadas';
@@ -76,6 +77,9 @@ type Cites = {
   onCite?: (source: Source) => void;
   /** Con él, los versículos ⟪…⟫ se pueden tocar para leerlos en su capítulo. */
   onOpenRef?: (ref: string) => void;
+  /** Las palabras del griego y el hebreo encontradas en el interlineal: se tocan para ver su ficha. */
+  originales?: Map<string, Hallazgo>;
+  onOriginal?: (h: Hallazgo) => void;
 };
 
 // Un versículo que la IA no copia (versión con derechos, ver versionSystem en api/_investigar.ts): ⟪Juan 3:16⟫.
@@ -114,7 +118,10 @@ export function Markdown({
   /** La IA sigue escribiendo: un cursor al final de lo que lleva. */
   escribiendo?: boolean;
 } & Cites) {
-  const cites = { sources, onCite, onOpenRef };
+  const [ficha, setFicha] = useState<Hallazgo | null>(null);
+  // Las palabras del original se buscan cuando la respuesta ya llegó entera.
+  const originales = useOriginales(text, { refs: sources?.map((s) => s.ref) }, !escribiendo);
+  const cites = { sources, onCite, onOpenRef, originales, onOriginal: setFicha };
   // Mientras llega la respuesta, una marca a medias no se enseña.
   const blocks = text.replace(/⟪[^⟫\n]*$/, '').split(/\n{2,}/);
   // Dónde va el cursor: al final de la última línea con algo escrito, si es un párrafo o un punto de una lista.
@@ -156,11 +163,13 @@ export function Markdown({
           <Cursor colors={colors} />
         </Text>
       )}
+      <FichaOriginal hallazgo={ficha} onClose={() => setFicha(null)} />
     </View>
   );
 }
 
-function inline(text: string, colors: Colors, { sources, onCite }: Cites = {}): ReactNode[] {
+function inline(text: string, colors: Colors, { sources, onCite, originales, onOriginal }: Cites = {}): ReactNode[] {
+  const conPalabras = !!originales?.size && !!onOriginal;
   return text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|⟦\d+⟧|⟪[^⟪⟫\n]{3,60}⟫)/).map((part, i) => {
     // Un versículo dentro de una frase: su texto entre comillas
     if (part.startsWith('⟪') && part.endsWith('⟫')) return <InlineVerse key={i} cita={part.slice(1, -1)} />;
@@ -171,7 +180,8 @@ function inline(text: string, colors: Colors, { sources, onCite }: Cites = {}): 
         </Text>
       );
     }
-    // *cursiva*: las palabras del original transliteradas («*jésed*»)
+    // *cursiva*: las palabras del original transliteradas («*jésed*»); si están en el interlineal, se tocan.
+    if (part.length > 2 && part.startsWith('*') && part.endsWith('*') && conPalabras) return <Text key={i}>{conOriginales(part, originales!, colors, onOriginal!, `${i}`)}</Text>;
     if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) {
       return (
         <Text key={i} style={{ fontStyle: 'italic' }}>
@@ -206,6 +216,8 @@ function inline(text: string, colors: Colors, { sources, onCite }: Cites = {}): 
         </Text>
       );
     }
+    // Griego o hebreo escrito con sus letras («λόγος»)
+    if (conPalabras && part) return <Text key={i}>{conOriginales(part, originales!, colors, onOriginal!, `${i}`)}</Text>;
     return part;
   });
 }
