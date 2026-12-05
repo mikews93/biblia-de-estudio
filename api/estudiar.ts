@@ -44,6 +44,7 @@ import {
   load,
   pasoDe,
   versionSystem,
+  CON_MARCAS,
 } from './_investigar';
 import { corregirRespuesta, sinIngles } from './_corregir';
 import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
@@ -76,7 +77,8 @@ const COMMENT_WORDS = { verse: 700, chapter: 1200 };
 const STUDY_VERSION = 'c2';
 // Con una versión con derechos los estudios usan marcas ⟪Juan 3:16⟫ en vez de citar la RV1909 (ver versionSystem):
 // los guardados antes citaban la RV1909, así que se preparan de nuevo.
-const MARCAS = 'm1';
+// m2: la numeración de la RV1909 se pasa a la de la versión y se quitan las palabras de la RV1909 entre comillas.
+const MARCAS = 'm2';
 const MAX_QUESTION = 600;
 /** Lo que sonaba en el pódcast cuando se pausó para preguntar (una intervención del guion). */
 const MAX_MOMENTO = 900;
@@ -2224,7 +2226,7 @@ function streamAnswer(
           if (final.stop_reason === 'end_turn' && texto.trim()) {
             // Las citas que no cuadran con la Biblia se corrigen antes de guardar; la persona recibe el texto nuevo.
             const leer = lector ?? biblia;
-            const corregido = leer ? await corregirRespuesta(request, texto, fuentes, leer) : await sinIngles(texto);
+            const corregido = leer ? await corregirRespuesta(request, texto, fuentes, leer, system.includes(CON_MARCAS)) : await sinIngles(texto);
             if (corregido !== texto) {
               texto = corregido;
               send({ type: 'correccion', text: texto });
