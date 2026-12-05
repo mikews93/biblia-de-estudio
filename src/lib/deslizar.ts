@@ -34,3 +34,30 @@ export function aspectoDe(p: Publicacion): ImageLook {
   for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return { fondo: ILUSTRADOS[h % ILUSTRADOS.length], letra: LETRAS[0] };
 }
+
+/**
+ * Cuánto se queda una pantalla antes de pasar sola, como las historias de Instagram: lo bastante para leerla con
+ * calma (unas 15 letras por segundo) y nunca menos de 6 s ni más de 15 s. Un carrusel deja 4 s por imagen. El video
+ * no usa esto: pasa cuando termina.
+ */
+export function duracionDe(p: Publicacion): number {
+  if (p.tipo === 'carrusel') return Math.min(20_000, Math.max(6_000, (p.datos.medios?.length ?? 1) * 4_000));
+  const letras = (p.texto ?? '').length + (p.cita ?? '').length;
+  return Math.round(Math.min(15_000, Math.max(6_000, 3_000 + letras * 65)));
+}
+
+/** Tocar a la izquierda (el primer tercio) vuelve; en el resto, sigue. */
+export const pasoDelToque = (x: number, ancho: number): 1 | -1 => (x < ancho / 3 ? -1 : 1);
+
+/**
+ * Lo ya visto, como el anillo gris de las historias: una publicación cuenta como vista con la versión que se vio
+ * (si alguien la edita o vuelve a leer, `actualizado` cambia y vuelve a ser nueva).
+ */
+export const claveVista = (p: Publicacion) => `${p.id}@${p.actualizado}`;
+
+/** Primero lo que falta por ver (del más nuevo al más viejo), después lo ya visto, para repasarlo si se quiere. */
+export function ordenParaVer(posts: Publicacion[], vistas: ReadonlySet<string>): Publicacion[] {
+  return [...posts.filter((p) => !vistas.has(claveVista(p))), ...posts.filter((p) => vistas.has(claveVista(p)))];
+}
+
+export const cuantasSinVer = (posts: Publicacion[], vistas: ReadonlySet<string>) => posts.filter((p) => !vistas.has(claveVista(p))).length;

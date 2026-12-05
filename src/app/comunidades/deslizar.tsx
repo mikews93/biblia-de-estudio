@@ -1,7 +1,12 @@
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Animated,
+  AppState,
+  Easing,
+  type GestureResponderEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Platform,
@@ -26,7 +31,11 @@ import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, aspectoDe, paraDeslizar } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, claveVista, duracionDe, ordenParaVer, paraDeslizar, pasoDelToque } from '@/lib/deslizar';
+import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
+import GuiaDeslizar from '@/components/comunidad/GuiaDeslizar';
+import { useCitaZarza } from '@/lib/citaZarza';
+import type { Historia } from '@/components/comunidad/MedioZarza';
 
 const QUE: Record<Publicacion['tipo'], string> = {
   lectura: 'leyó',
@@ -64,7 +73,8 @@ export default function Deslizar() {
     if (!usuario) return;
     const desde = new Date(Date.now() - DIAS_DESLIZAR * 86_400_000).toISOString();
     wall(filtro, undefined, desde)
-      .then((p) => setPosts(paraDeslizar(p)))
+      // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
+      .then(async (p) => setPosts(ordenParaVer(paraDeslizar(p), await vistas())))
       .catch((e) => (setError(e instanceof Error ? e.message : String(e)), setPosts([])));
     getCerca().then(setCerca).catch(() => {});
   }, [usuario?.id, filtro]);
@@ -81,13 +91,100 @@ export default function Deslizar() {
     [alto, total],
   );
 
-  // En el computador: flechas ↑ ↓ (y espacio) para pasar, Escape para salir.
+  // Como las historias de Instagram: cada pantalla pasa sola cuando se acaba su tiempo (la raya de arriba se va
+  // llenando), tocar a la derecha sigue, a la izquierda vuelve y mantener el dedo pausa. Se detiene al salir de la
+  // pantalla, con la app en segundo plano o con el lector de pantalla encendido (ahí se pasa deslizando).
+  const [avance] = useState(() => new Animated.Value(0));
+  const [sostenido, setSostenido] = useState(false);
+  // Sube al volver a empezar la misma pantalla (tocar a la izquierda en la primera): la raya arranca de cero.
+  const [vuelta, setVuelta] = useState(0);
+  // En qué pantalla salió la guía de la primera vez (se va sola al pasar de pantalla).
+  const [guiaEn, setGuiaEn] = useState<number | null>(null);
+  const guia = guiaEn !== null && guiaEn === actual;
+  const enfocada = useIsFocused();
+  const [activa, setActiva] = useState(AppState.currentState !== 'background');
+  const [lector, setLector] = useState(false);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (e) => setActiva(e === 'active'));
+    // En la web, react-native-web siempre responde que hay lector de pantalla: allí se mira solo en las apps.
+    if (Platform.OS === 'web') return () => sub.remove();
+    AccessibilityInfo.isScreenReaderEnabled().then(setLector).catch(() => {});
+    const sub2 = AccessibilityInfo.addEventListener('screenReaderChanged', setLector);
+    return () => {
+      sub.remove();
+      sub2.remove();
+    };
+  }, []);
+  const postActual = posts && actual < posts.length ? posts[actual] : null;
+  const esVideo = postActual?.tipo === 'video' && !!postActual.datos.medios?.length;
+  const pausado = sostenido || !enfocada || !activa || guia;
+  const corre = !!postActual && !pausado && !lector;
+
+  // Lo que llega a la vista queda como visto: al volver a Comunidad ya no cuenta como nuevo.
+  useEffect(() => {
+    if (postActual) marcarVista(claveVista(postActual));
+  }, [postActual]);
+
+  // La primera vez, una guía como la de TikTok: aparece al segundo y medio y la pantalla «asoma» hacia arriba para
+  // que se note que hay más. Se va con el primer paso; cuando la persona pasa sola una vez, no vuelve.
+  const aprendio = useRef(true);
+  useEffect(() => {
+    guiaAprendida().then((v) => (aprendio.current = v));
+  }, []);
+  useEffect(() => {
+    if (!posts?.length || lector) return;
+    const t = setTimeout(() => {
+      if (aprendio.current) return;
+      setGuiaEn(actual);
+      lista.current?.scrollTo({ y: actual * alto + Math.min(120, alto * 0.14), animated: true });
+      setTimeout(() => lista.current?.scrollTo({ y: actual * alto, animated: true }), 420);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [posts, lector]); // eslint-disable-line react-hooks/exhaustive-deps
+  const aprender = () => {
+    setGuiaEn(null);
+    if (!aprendio.current) {
+      aprendio.current = true;
+      aprenderGuia();
+    }
+  };
+  // Cada pantalla nueva empieza con la raya vacía.
+  useEffect(() => {
+    avance.stopAnimation();
+    avance.setValue(0);
+  }, [actual, posts, avance, vuelta]);
+  useEffect(() => {
+    if (!postActual || esVideo || !corre) return;
+    const total = duracionDe(postActual);
+    let desde = 0;
+    avance.stopAnimation((v) => (desde = v));
+    const anim = Animated.timing(avance, {
+      toValue: 1,
+      duration: Math.max(0, total * (1 - desde)),
+      easing: Easing.linear,
+      useNativeDriver: false,
+    });
+    anim.start(({ finished }) => finished && irA(actual + 1));
+    return () => anim.stop();
+  }, [postActual, esVideo, corre, actual, irA, avance, vuelta]);
+  const historia: Historia = {
+    pausado: pausado,
+    onAvance: (f) => avance.setValue(f),
+    onFin: () => !lector && irA(actual + 1),
+  };
+
+  // En el computador: flechas (y espacio) para pasar, Escape para salir.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
-      const paso = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+      const paso = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)
+        ? 1
+        : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)
+          ? -1
+          : 0;
       if (paso) {
         e.preventDefault();
+        aprender();
         irA(actual + paso);
       } else if (e.key === 'Escape') salir();
     };
@@ -158,11 +255,23 @@ export default function Deslizar() {
           decelerationRate="fast"
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
+          onScrollBeginDrag={aprender}
           scrollEventThrottle={64}
           testID="deslizar-lista"
         >
           {posts!.map((p, i) => (
-            <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
+            <Pantalla
+              key={p.id}
+              post={p}
+              alto={alto}
+              ancho={ancho}
+              columna={columna}
+              cerca={Math.abs(i - actual) <= 2}
+              activo={i === actual}
+              historia={i === actual ? historia : undefined}
+              onToque={(paso) => (aprender(), paso < 0 && i === 0 ? setVuelta((v) => v + 1) : irA(i + paso))}
+              onSostener={setSostenido}
+            />
           ))}
           {posts!.length ? (
             <Final
@@ -192,6 +301,18 @@ export default function Deslizar() {
         </ScrollView>
       )}
 
+      <GuiaDeslizar visible={guia} />
+
+      {/* Mantener el dedo: la pantalla se queda quieta, con una señal suave en el centro. */}
+      {sostenido && sobreArte ? (
+        <View style={[StyleSheet.absoluteFill, styles.pausa]} testID="deslizar-pausa" pointerEvents="none">
+          <View style={styles.pausaCirculo}>
+            <View style={styles.pausaBarra} />
+            <View style={styles.pausaBarra} />
+          </View>
+        </View>
+      ) : null}
+
       {/* Arriba: salir y cuánto falta. Se ve el final desde el principio: no es un pozo sin fondo. */}
       <View
         style={[styles.arriba, { top: insets.top + 8, left: Math.max(16, (ancho - columna) / 2 + 8), right: Math.max(16, (ancho - columna) / 2 + 8) }]}
@@ -212,8 +333,19 @@ export default function Deslizar() {
               posts.map((p, i) => (
                 <View
                   key={p.id}
-                  style={[styles.raya, { backgroundColor: i <= actual ? colors.warm : sobreArte ? 'rgba(128,128,128,0.45)' : colors.border }]}
-                />
+                  testID={i === actual ? 'deslizar-raya-actual' : undefined}
+                  style={[styles.raya, { backgroundColor: i < actual ? colors.warm : sobreArte ? 'rgba(128,128,128,0.45)' : colors.border }]}
+                >
+                  {i === actual ? (
+                    <Animated.View
+                      style={{
+                        height: '100%',
+                        backgroundColor: colors.warm,
+                        width: avance.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+                      }}
+                    />
+                  ) : null}
+                </View>
               ))
             ) : (
               <View style={[styles.raya, { backgroundColor: colors.border, flex: 1 }]}>
@@ -234,6 +366,7 @@ export default function Deslizar() {
             {actual >= posts.length ? '✓' : `${actual + 1}/${posts.length}`}
           </Text>
         )}
+
       </View>
     </View>
   );
@@ -241,12 +374,15 @@ export default function Deslizar() {
 
 /** Una publicación a pantalla completa. */
 function Pantalla({
-  post,
+  post: original,
   alto,
   ancho,
   columna,
   cerca,
   activo,
+  historia,
+  onToque,
+  onSostener,
 }: {
   post: Publicacion;
   alto: number;
@@ -255,10 +391,19 @@ function Pantalla({
   cerca: boolean;
   /** Es la pantalla a la vista: el video de Zarza arranca sin sonido. */
   activo: boolean;
+  /** Solo en la pantalla a la vista: pausa y avance del video de Zarza. */
+  historia?: Historia;
+  /** Un toque en la pantalla (fuera de los botones): -1 vuelve, 1 sigue. */
+  onToque: (paso: 1 | -1) => void;
+  /** Mantener el dedo pausa; soltarlo sigue. */
+  onSostener: (sostenido: boolean) => void;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
+  // Las de Zarza traen el versículo en la RV1909: aquí va en la versión que lee cada quien.
+  const { cita, version } = useCitaZarza(original);
+  const post = { ...original, cita, version };
   const referencia = postReference(post);
   const capitulo = post.tipo === 'lectura' ? post.datos.capitulos?.at(-1) ?? post.capitulo : post.capitulo;
   const pregunta = post.tipo === 'pregunta';
@@ -266,14 +411,14 @@ function Pantalla({
   const tam = largo > 320 ? 21 : largo > 180 ? 25 : largo > 90 ? 29 : 34;
 
   // El mismo fondo dibujado de «compartir como imagen» detrás de cada pantalla.
-  const look = aspectoDe(post);
+  const look = aspectoDe(original);
   const { fondo, letra } = look;
   const letras = useLetras(!!letra.family);
   const xml = useMemo(() => {
     if (!cerca) return null;
     const svg = fondo.svg?.(Math.round(ancho), Math.round(alto));
-    return svg ? idsUnicos(svg, `d${post.id.replace(/[^a-zA-Z0-9]/g, '')}`) : null;
-  }, [cerca, fondo, ancho, alto, post.id]);
+    return svg ? idsUnicos(svg, `d${original.id.replace(/[^a-zA-Z0-9]/g, '')}`) : null;
+  }, [cerca, fondo, ancho, alto, original.id]);
   const sombra = fondo.sombra
     ? { textShadowColor: fondo.sombra, textShadowRadius: 14, textShadowOffset: { width: 0, height: 1 } }
     : null;
@@ -285,7 +430,16 @@ function Pantalla({
   };
 
   return (
-    <View style={{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }} testID="deslizar-pantalla">
+    <Pressable
+      // Toda la pantalla es la zona del toque; los botones de adentro (Responder, Amén…) responden primero.
+      onPress={(e: GestureResponderEvent) => onToque(pasoDelToque(e.nativeEvent.pageX, ancho))}
+      onLongPress={() => onSostener(true)}
+      delayLongPress={220}
+      onPressOut={() => onSostener(false)}
+      accessible={false}
+      style={[{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }, Platform.OS === 'web' && ({ cursor: 'default', userSelect: 'none' } as object)]}
+      testID="deslizar-pantalla"
+    >
       {xml ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <SvgXml xml={xml} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
@@ -320,7 +474,7 @@ function Pantalla({
         <View style={styles.centro}>
           {!cerca ? null : post.tipo === 'video' || post.tipo === 'carrusel' ? (
             <>
-              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} />
+              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} historia={historia} />
               {post.texto ? (
                 <Text style={[styles.nota, { color: fondo.text, textAlign: 'center' }, sombra]} numberOfLines={3}>
                   {post.texto}
@@ -410,7 +564,7 @@ function Pantalla({
           }
         />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -453,6 +607,18 @@ const styles = StyleSheet.create({
   cerrar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
   progreso: { flex: 1, flexDirection: 'row', gap: 3, alignItems: 'center' },
   raya: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
+  pausa: { alignItems: 'center', justifyContent: 'center' },
+  pausaCirculo: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    flexDirection: 'row',
+    gap: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pausaBarra: { width: 7, height: 24, borderRadius: 3, backgroundColor: '#FFFFFF' },
   pantalla: { flex: 1, paddingHorizontal: 24, gap: 18 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   centro: { flex: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 6 },
