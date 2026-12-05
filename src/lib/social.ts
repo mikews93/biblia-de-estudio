@@ -32,7 +32,9 @@ export type Publicacion = {
     medios?: string[];
     /** Proporción de esos medios: historia 9:16, vertical 4:5 o cuadrado. */
     forma?: FormaMedio;
-    /** «Más de Zarza» (src/lib/descubrir.ts): no es del muro, así que no lleva reacciones ni comentarios. */
+    /** El id del video o carrusel de /cuidar → Redes (zarza_medios): da el enlace zarzabiblia.com/video/<id>. */
+    medio?: string;
+    /** «Más de Zarza» (src/lib/descubrir.ts): no es del muro. Los versículos del banco («semilla:») no llevan reacciones. */
     descubrir?: boolean;
   } & DatosImagen;
   creado: string;
@@ -134,6 +136,9 @@ export const reactionsOf = (id: string) => api<{ reacciones: ReaccionRecibida[] 
 export const comment = (id: string, texto: string) => api<{ id: string }>('comentar', { id, texto });
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });
+/** Un video de Zarza por su enlace público (/video/<id>); con cuenta, también su publicación para reaccionar y comentar. */
+export type VideoZarza = { medio: { id: string; tipo: string; urls: string[]; texto: string | null; forma: FormaMedio }; publicacion: Publicacion | null };
+export const videoZarza = (id: string) => api<VideoZarza>('videoZarza', { id });
 
 export const network = () => api<Red>('amigos');
 export const personByCode = (codigo: string) =>

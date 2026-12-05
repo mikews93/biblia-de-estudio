@@ -133,7 +133,27 @@ async function publicarMedio(sql: Sql, f: string, cuando: string) {
 export function filtroZarza(sql: Sql, cuantas: number) {
   return sql`(p.usuario_id <> ${ZARZA_ID} or p.id in (
     select z.id from publicaciones z where z.usuario_id = ${ZARZA_ID} and z.creado > now() - ${`${DIAS_ZARZA} days`}::interval
+      and coalesce(z.clave, '') not like 'medio:%'
     order by z.creado desc limit ${cuantas}))`;
+}
+
+/**
+ * Cada video o carrusel de /cuidar → Redes tiene una publicación propia de Zarza (clave «medio:<id>») que guarda sus
+ * reacciones y comentarios cuando sale en «Más de Zarza» o en zarzabiblia.com/video/<id>. No sale en el muro
+ * (filtroZarza la deja fuera); se borra con el medio (cuidarQuitarMedio busca datos->>'medio').
+ */
+export async function asegurarPublicacionesMedios(sql: Sql) {
+  await sql`insert into usuarios (id, nombre, oficial) values (${ZARZA_ID}, ${ZARZA_NOMBRE}, true) on conflict (id) do nothing`;
+  await sql`
+    insert into publicaciones (usuario_id, tipo, audiencia, texto, datos, clave, creado, actualizado)
+    select ${ZARZA_ID}, case when m.tipo = 'video' then 'video' else 'carrusel' end, 'todos', m.texto,
+      jsonb_build_object(
+        'etiqueta', case m.tipo when 'video' then 'Video de Zarza' when 'historia' then 'Historia de Zarza' else 'Carrusel de Zarza' end,
+        'medios', m.urls, 'forma', m.formato, 'medio', m.id::text, 'descubrir', true),
+      'medio:' || m.id::text, m.creado, m.creado
+    from zarza_medios m
+    where not exists (select 1 from publicaciones p where p.usuario_id = ${ZARZA_ID} and p.clave = 'medio:' || m.id::text)
+    on conflict (usuario_id, clave) do nothing`;
 }
 
 async function guardar(nombre: string, bytes: Uint8Array, tipo: string) {
