@@ -26,7 +26,7 @@ import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedo
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
-import { ZARZA_SCHEMA, filtroZarza, sembrarZarza, zarzaActions } from './_zarza';
+import { ZARZA_SCHEMA, asegurarPublicacionesMedios, filtroZarza, sembrarZarza, zarzaActions } from './_zarza';
 import { ERRORES_SCHEMA, erroresActions } from './_errores';
 import { iglesiaActions, iglesiaDe } from './_iglesias';
 import { PAREJA_SCHEMA, parejaActions } from './_pareja';
@@ -1428,36 +1428,26 @@ const actions: Record<string, Handler> = {
 
   /**
    * «Más de Zarza» para seguir deslizando cuando se acaba lo de los amigos (src/lib/descubrir.ts): los videos y
-   * carruseles de las redes guardados desde /cuidar y los versículos y reflexiones del banco de Zarza. No son
-   * publicaciones del muro (no llevan reacciones ni comentarios); el cliente las mezcla y aprende qué gusta más.
+   * carruseles de las redes guardados desde /cuidar (con reacciones y comentarios, como en las redes) y los versículos y
+   * reflexiones del banco de Zarza (sin ellos). Nada de esto sale en el muro; el cliente lo mezcla y aprende qué gusta.
    */
-  async descubrir({ sql, request }) {
-    await auth(sql, request);
-    const medios = await sql<{ id: string; tipo: string; urls: string[]; texto: string | null; formato: string; creado: string }[]>`
-      select id, tipo, urls, texto, formato, creado from zarza_medios order by creado desc limit 80`.catch(() => []);
+  async descubrir({ sql, body, request }) {
+    const user = await auth(sql, request);
+    // Los videos y carruseles son publicaciones de Zarza fuera del muro: llevan reacciones y comentarios.
+    await asegurarPublicacionesMedios(sql).catch((err) => console.error('medios', err));
+    const items: Json[] = await posts(
+      sql,
+      user.id,
+      sql`p.usuario_id = ${ZARZA_ID} and p.clave like 'medio:%'`,
+      80,
+      body.jovenes === true,
+    ).catch(() => []);
     const all = await books();
     const vacia = {
       audiencia: 'todos', libro: null, libroNombre: null, capitulo: null, versiculo: null, version: null, cita: null,
       autorId: ZARZA_ID, autor: 'Zarza', autorFoto: null, autorOficial: true, autorRacha: 0, autorServicio: 0, mia: false,
       meGusta: 0, yoMeGusta: false, miReaccion: null, reacciones: null, comentarios: 0,
     };
-    const items: Json[] = medios.map((m) => {
-      const creado = new Date(m.creado).toISOString();
-      return {
-        ...vacia,
-        id: `medio:${m.id}`,
-        tipo: m.tipo === 'video' ? 'video' : 'carrusel',
-        texto: m.texto,
-        datos: {
-          etiqueta: m.tipo === 'video' ? 'Video de Zarza' : m.tipo === 'historia' ? 'Historia de Zarza' : 'Carrusel de Zarza',
-          medios: m.urls,
-          forma: m.formato,
-          descubrir: true,
-        },
-        creado,
-        actualizado: creado,
-      };
-    });
     // El banco no cambia: una fecha fija para que «visto» (id@actualizado) dure.
     const fijo = '2026-01-01T00:00:00.000Z';
     for (const [i, s] of BANCO.entries()) {
@@ -1481,6 +1471,24 @@ const actions: Record<string, Handler> = {
       });
     }
     return { publicaciones: items };
+  },
+
+  /**
+   * Un video (o carrusel) de Zarza para zarzabiblia.com/video/<id>, el enlace que se comparte en WhatsApp y las redes.
+   * Se ve sin cuenta; con cuenta llega también su publicación, para reaccionar y comentar.
+   */
+  async videoZarza({ sql, body, request }) {
+    const id = uuid(body.id);
+    const [m] = await sql<{ id: string; tipo: string; urls: string[]; texto: string | null; formato: string }[]>`
+      select id, tipo, urls, texto, formato from zarza_medios where id = ${id}`;
+    if (!m) throw new Fail('Este video ya no está disponible', 404);
+    let publicacion: Json | null = null;
+    const user = await auth(sql, request).catch(() => null);
+    if (user) {
+      await asegurarPublicacionesMedios(sql).catch(() => {});
+      [publicacion] = await posts(sql, user.id, sql`p.usuario_id = ${ZARZA_ID} and p.clave = ${`medio:${m.id}`}`, 1, body.jovenes === true);
+    }
+    return { medio: { id: m.id, tipo: m.tipo, urls: m.urls, texto: m.texto, forma: m.formato }, publicacion: publicacion ?? null };
   },
 
   async publicacion({ sql, body, request }) {
