@@ -90,9 +90,13 @@ export default function Deslizar() {
   // Lo de los amigos, un «Ya estás al día» que invita a seguir, y lo de Zarza; al final, la pantalla de cierre.
   const items: (Publicacion | 'puente')[] = posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : [];
   const total = items.length + 1; // + la pantalla final
+  // Adónde va el scroll animado: mientras llega, el onScroll no cambia `actual` (si no, dos pasos seguidos con el
+  // teclado volvían a contar desde la pantalla de antes).
+  const destino = useRef<{ n: number; hasta: number } | null>(null);
   const irA = useCallback(
     (i: number) => {
       const n = Math.max(0, Math.min(total - 1, i));
+      destino.current = { n, hasta: Date.now() + 900 };
       lista.current?.scrollTo({ y: n * alto, animated: true });
       setActual(n);
     },
@@ -163,7 +167,8 @@ export default function Deslizar() {
       if (paso) {
         e.preventDefault();
         aprender();
-        irA(actual + paso);
+        const desde = destino.current && Date.now() < destino.current.hasta ? destino.current.n : actual;
+        irA(desde + paso);
       } else if (e.key === 'Escape') salir();
     };
     window.addEventListener('keydown', onKey);
@@ -172,6 +177,11 @@ export default function Deslizar() {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.y / alto);
+    const d = destino.current;
+    if (d) {
+      if (i === d.n || Date.now() > d.hasta) destino.current = null;
+      else return;
+    }
     if (i === actual) return;
     setActual(i);
     // Pasó de pantalla (el asomo nunca llega a la mitad): ya sabe deslizar.
