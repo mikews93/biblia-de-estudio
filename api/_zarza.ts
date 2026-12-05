@@ -48,6 +48,12 @@ const STORE_URL = process.env.FOTOS_URL ?? '/fotos';
 
 /** De dónde se aceptan enlaces para copiar: el almacén de Rvela (y, en pruebas, lo que diga la variable). */
 const ORIGENES = (process.env.ZARZA_MEDIOS_ORIGENES ?? 'storage.googleapis.com').split(',').map((s) => s.trim());
+/** Los videos de Rvela ya comprimidos (720p, unos 3 MB) se dejan un rato en una rama de este repositorio para copiarlos. */
+const REPO_PROPIO = 'https://raw.githubusercontent.com/mikews93/biblia-de-estudio/';
+
+export function origenPermitido(enlace: string) {
+  return ORIGENES.includes(new URL(enlace).host) || enlace.startsWith(REPO_PROPIO);
+}
 const MAX_VIDEO = 60_000_000;
 const MAX_IMAGEN = 8_000_000;
 const MAX_TEXTO = 600;
@@ -176,7 +182,7 @@ export function zarzaActions({ auth, fail }: Helpers): Record<string, (ctx: Ctx)
       if (tipo === 'video' && enlaces.length > 1) throw fail('Un video a la vez.');
       if (enlaces.length > 10) throw fail('Como máximo 10 imágenes.');
       for (const e of enlaces) {
-        if (!ORIGENES.includes(new URL(e).host)) throw fail('Ese enlace no viene de Rvela.');
+        if (!origenPermitido(e)) throw fail('Ese enlace no viene de Rvela.');
       }
       const texto = typeof body.texto === 'string' && body.texto.trim() ? body.texto.trim().slice(0, MAX_TEXTO) : null;
       const formato = body.formato === 'cuadrado' || body.formato === 'vertical' ? body.formato : tipo === 'carrusel' ? 'vertical' : 'historia';
