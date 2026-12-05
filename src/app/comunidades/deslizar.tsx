@@ -1,4 +1,4 @@
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -31,6 +31,8 @@ import { DIAS_DESLIZAR, aspectoDe, claveVista, ordenParaVer, paraDeslizar } from
 import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
 import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
 import GuiaDeslizar from '@/components/comunidad/GuiaDeslizar';
+import VideoPantalla, { marcoVideo } from '@/components/comunidad/VideoPantalla';
+import { usePrimerPlano } from '@/lib/sonidoVideos';
 import { useCitaZarza } from '@/lib/citaZarza';
 
 const QUE: Record<Publicacion['tipo'], string> = {
@@ -67,6 +69,9 @@ export default function Deslizar() {
   // Para terminar con un gesto hacia alguien: orar por un pedido o conversar sobre un capítulo leído juntos.
   const [cerca, setCerca] = useState<Cerca | null>(null);
   const lista = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Los videos suenan solo con esta pantalla al frente: no detrás de un capítulo abierto ni con la app en segundo plano.
+  const enfocada = useIsFocused();
+  const primerPlano = usePrimerPlano();
 
   useEffect(() => {
     if (!usuario) return;
@@ -209,6 +214,10 @@ export default function Deslizar() {
       : null;
 
   const columna = Math.min(ancho, 560);
+  // Sobre un video, el botón de cerrar va oscuro y translúcido, dentro de su marco.
+  const enVideo = postActual?.tipo === 'video' && !!postActual.datos.medios?.length;
+  const marco = marcoVideo(ancho, alto);
+  const margen = enVideo ? (marco.marco ? (ancho - marco.w) / 2 - 36 + 14 : 14) : Math.max(16, (ancho - columna) / 2 + 8);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
@@ -262,6 +271,15 @@ export default function Deslizar() {
                 alto={alto}
                 flecha
               />
+            ) : p.tipo === 'video' && p.datos.medios?.length ? (
+              <VideoPantalla
+                key={p.id}
+                post={p}
+                ancho={ancho}
+                alto={alto}
+                activo={i === actual && enfocada && primerPlano}
+                cargar={Math.abs(i - actual) <= 1}
+              />
             ) : (
               <Pantalla
                 key={p.id}
@@ -310,7 +328,7 @@ export default function Deslizar() {
 
       {/* Arriba, solo salir: sin barras ni contador, como en TikTok. El final («Ya estás al día») sigue ahí. */}
       <View
-        style={[styles.arriba, { top: insets.top + 8, left: Math.max(16, (ancho - columna) / 2 + 8), right: Math.max(16, (ancho - columna) / 2 + 8) }]}
+        style={[styles.arriba, { top: enVideo ? (marco.marco ? 16 + 14 : insets.top + 10) : insets.top + 8, left: margen, right: margen }]}
         pointerEvents="box-none"
       >
         <Pressable
@@ -318,9 +336,12 @@ export default function Deslizar() {
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Cerrar"
-          style={[styles.cerrar, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[
+            styles.cerrar,
+            enVideo ? styles.cerrarVideo : { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
         >
-          <CloseIcon color={colors.text} size={18} />
+          <CloseIcon color={enVideo ? '#FFFFFF' : colors.text} size={18} />
         </Pressable>
       </View>
     </View>
@@ -341,7 +362,7 @@ function Pantalla({
   ancho: number;
   columna: number;
   cerca: boolean;
-  /** Es la pantalla a la vista: el video de Zarza arranca sin sonido. */
+  /** Es la pantalla a la vista (los videos van aparte, en VideoPantalla). */
   activo: boolean;
 }) {
   const colors = useColors();
@@ -486,8 +507,8 @@ function Pantalla({
           </Pressable>
         ) : null}
 
-        {/* Lo de «más de Zarza» no es del muro: sin reacciones ni comentarios. */}
-        {post.datos.descubrir ? null : (
+        {/* Los versículos del banco de Zarza no son publicaciones: sin reacciones ni comentarios. */}
+        {post.id.startsWith('semilla:') || post.id.startsWith('medio:') ? null : (
         <Reacciones
           post={post}
           grande
@@ -566,6 +587,7 @@ function Final({
 const styles = StyleSheet.create({
   arriba: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   cerrar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  cerrarVideo: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.35)', borderColor: 'transparent' },
   pantalla: { flex: 1, paddingHorizontal: 24, gap: 18 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   centro: { flex: 1, justifyContent: 'center', gap: 16, paddingHorizontal: 6 },

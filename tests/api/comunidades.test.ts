@@ -700,3 +700,50 @@ describe.skipIf(!DB_URL)('/api/comunidades: amigos de Facebook que ya usan Zarza
     }
   });
 });
+
+describe.skipIf(!DB_URL)('/api/comunidades: videos de Zarza con reacciones y comentarios', () => {
+  it('cada video de /cuidar es una publicación fuera del muro, con enlace público y comentarios', async () => {
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
+    const texto = `Video de prueba ${unique('v').nombre}`;
+    const [m] = await sql<{ id: string }[]>`
+      insert into zarza_medios (tipo, urls, texto, formato) values ('video', ${sql.json(['/fotos-prueba/v.mp4'])}, ${texto}, 'historia') returning id`;
+    try {
+      const ana = await persona('Ana Videos');
+      const mas = await call<{ publicaciones: { id: string; tipo: string; texto: string; comentarios: number; datos: { medio?: string } }[] }>(
+        'descubrir', {}, ana.llave);
+      expect(mas.status).toBe(200);
+      const v = mas.json.publicaciones.find((p) => p.datos.medio === m.id)!;
+      expect(v).toBeTruthy();
+      expect(v.id).not.toMatch(/^medio:/);
+      expect(v.tipo).toBe('video');
+
+      // Se reacciona y se comenta como cualquier publicación.
+      expect((await call('meGusta', { id: v.id, si: true }, ana.llave)).status).toBe(200);
+      expect((await call('comentar', { id: v.id, texto: '¡Qué bueno!' }, ana.llave)).status).toBe(200);
+      const otra = await call<{ publicaciones: { id: string; miReaccion: string | null; comentarios: number }[] }>('descubrir', {}, ana.llave);
+      const v2 = otra.json.publicaciones.find((p) => p.id === v.id)!;
+      expect(v2.miReaccion).toBe('megusta');
+      expect(v2.comentarios).toBe(1);
+      // Una sola publicación por video, aunque se pida muchas veces.
+      const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from publicaciones where clave = ${`medio:${m.id}`}`;
+      expect(n).toBe(1);
+
+      // No sale en el muro.
+      const muro = await call<{ publicaciones: { id: string }[] }>('muro', { filtro: 'todos' }, ana.llave);
+      expect(muro.json.publicaciones.some((p) => p.id === v.id)).toBe(false);
+
+      // El enlace público: sin cuenta, solo el video; con cuenta, también su publicación.
+      const libre = await call<{ medio: { urls: string[]; texto: string }; publicacion: unknown }>('videoZarza', { id: m.id });
+      expect(libre.status).toBe(200);
+      expect(libre.json.medio.texto).toBe(texto);
+      expect(libre.json.publicacion).toBeNull();
+      const conCuenta = await call<{ publicacion: { id: string } }>('videoZarza', { id: m.id }, ana.llave);
+      expect(conCuenta.json.publicacion.id).toBe(v.id);
+      expect((await call('videoZarza', { id: '00000000-0000-0000-0000-000000000000' })).status).toBe(404);
+    } finally {
+      await sql`delete from publicaciones where datos->>'medio' = ${m.id}`;
+      await sql`delete from zarza_medios where id = ${m.id}`;
+      await sql.end();
+    }
+  });
+});

@@ -22,6 +22,7 @@ import Appear from '@/components/Appear';
 import { citaLabel, parseCita } from '@/lib/cita';
 import { getBooks, getChapter, getChapterExtras, parseRef } from '@/lib/data';
 import { licensedById } from '@/lib/licenciadas';
+import { enNumeracion } from '@/lib/versificacion';
 import { Source } from '@/lib/estudio';
 import { Colors, serif, useSettings } from '@/lib/theme';
 
@@ -232,24 +233,26 @@ function useQuoted(cita: string): Quoted | null | 'none' {
       const books = await getBooks();
       const c = parseCita(cita, books);
       if (!c || c.problem) return 'none' as const;
-      const first = c.verse ?? 1;
-      const last = Math.min(c.verseEnd ?? c.verse ?? 3, first + 2);
-      const ref = `${c.book}.${c.chapter}.${first}` + (last > first ? `-${c.book}.${c.chapter}.${last}` : '');
+      const rvFirst = c.verse ?? 1;
+      const rvLast = Math.min(c.verseEnd ?? c.verse ?? 3, rvFirst + 2);
       const licensed = licensedById(version);
       let shown = version;
-      const vs = await getChapter(c.book, c.chapter, version).catch(() => {
+      // La IA numera como la RV1909; en las demás versiones algunos capítulos van corridos (Job 40:10 → 40:15).
+      const vs = await getChapter(c.book, enNumeracion(version, c.book, c.chapter, rvFirst, rvLast).chapter, version).catch(() => {
         if (!licensed) throw new Error('sin texto');
         shown = 'rv1909';
         return getChapter(c.book, c.chapter);
       });
+      const { chapter, first, last } = enNumeracion(shown, c.book, c.chapter, rvFirst, rvLast);
+      const ref = `${c.book}.${chapter}.${first}` + (last > first ? `-${c.book}.${chapter}.${last}` : '');
       const verses = vs.filter(([n]) => n >= first && n <= last).map(([n, t]): [number, string] => [n, t]);
       if (!verses.length) return 'none' as const;
-      const extras = licensed && shown === version ? await getChapterExtras(c.book, c.chapter, version).catch(() => null) : null;
+      const extras = licensed && shown === version ? await getChapterExtras(c.book, chapter, version).catch(() => null) : null;
       return {
         ref,
-        label: citaLabel({ ...c, verse: first, verseEnd: last > first ? last : undefined }, books),
+        label: citaLabel({ ...c, chapter, verse: first, verseEnd: last > first ? last : undefined }, books),
         verses,
-        more: (c.verseEnd ?? c.verse ?? 0) > last || c.verse === undefined,
+        more: (c.verseEnd ?? c.verse ?? 0) > rvLast || c.verse === undefined,
         version: shown,
         copyright: extras?.copyright,
       };
@@ -362,15 +365,19 @@ export function SourcePeek({
     if (!ref) return;
     let alive = true;
     const { start, end } = parseRef(ref);
-    const last = end.chapter === start.chapter ? end.verse : start.verse + 2;
-    const pick = (vs: [number, string, string?][]) => vs.filter(([n]) => n >= start.verse && n <= Math.min(last, start.verse + 2)).map(([n, t]): [number, string] => [n, t]);
-    getChapter(start.book, start.chapter, version)
+    const last = Math.min(end.chapter === start.chapter ? end.verse : start.verse + 2, start.verse + 2);
+    // Las fuentes vienen con la numeración de la RV1909; en las demás versiones algunos capítulos van corridos.
+    const en = enNumeracion(version, start.book, start.chapter, start.verse, last);
+    const pick = (vs: [number, string, string?][], a: number, b: number) => vs.filter(([n]) => n >= a && n <= b).map(([n, t]): [number, string] => [n, t]);
+    getChapter(start.book, en.chapter, version)
       .then(async (vs) => {
-        const extras = licensed ? await getChapterExtras(start.book, start.chapter, version).catch(() => null) : null;
-        if (alive) setText({ ref, verses: pick(vs), copyright: extras?.copyright, licensed: !!licensed });
+        const extras = licensed ? await getChapterExtras(start.book, en.chapter, version).catch(() => null) : null;
+        if (alive) setText({ ref, verses: pick(vs, en.first, en.last), copyright: extras?.copyright, licensed: !!licensed });
       })
       // Sin la versión con derechos (sin conexión), la RV1909
-      .catch(() => (licensed ? getChapter(start.book, start.chapter).then((vs) => alive && setText({ ref, verses: pick(vs) })) : Promise.reject()))
+      .catch(() =>
+        licensed ? getChapter(start.book, start.chapter).then((vs) => alive && setText({ ref, verses: pick(vs, start.verse, last) })) : Promise.reject(),
+      )
       .catch(() => alive && setText({ ref, verses: [] }));
     return () => {
       alive = false;

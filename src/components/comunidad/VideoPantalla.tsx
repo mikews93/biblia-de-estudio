@@ -1,0 +1,485 @@
+import { useEvent } from 'expo';
+import { router } from 'expo-router';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+
+import { CommentIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon } from '@/components/icons';
+import { Line, type IconProps } from '@/components/iconLine';
+import { useAccount } from '@/lib/comunidad';
+import { origenCompartir } from '@/lib/sitio';
+import { type Publicacion, like } from '@/lib/social';
+import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
+import { useColors } from '@/lib/theme';
+import { navigate } from '@/lib/transition';
+
+import ComentariosHoja from './ComentariosHoja';
+import CompartirHoja from './CompartirHoja';
+import { AvatarZarza, SelloOficial } from './ui';
+
+/** Desde este ancho (computador, tableta acostada) el video va en un marco 9:16 al centro, con los botones al lado. */
+export const ANCHO_MARCO = 720;
+
+/** El tamaño del marco del video en una pantalla: toda la pantalla en el teléfono, un 9:16 centrado en el computador. */
+export function marcoVideo(ancho: number, alto: number) {
+  if (ancho < ANCHO_MARCO) return { w: ancho, h: alto, marco: false };
+  const h = alto - 32;
+  return { w: Math.min(560, Math.round((h * 9) / 16)), h, marco: true };
+}
+
+/** El id del video de /cuidar → Redes, para su enlace zarzabiblia.com/video/<id>. */
+export const medioDe = (p: Publicacion) => p.datos.medio ?? (p.id.startsWith('medio:') ? p.id.slice(6) : null);
+
+/**
+ * Un video de Zarza a pantalla completa, como en TikTok o Reels: arranca solo y con sonido al llegar a él, se pausa al
+ * salir (o al dejar la app), tocar pausa, dos toques es «Me gusta», y al lado van Me gusta, Amén, comentarios y
+ * compartir. Si el navegador no deja sonar sin un toque previo (un enlace recién abierto), arranca en silencio con
+ * un aviso para activar el sonido.
+ */
+export default function VideoPantalla({
+  post,
+  ancho,
+  alto,
+  activo,
+  cargar,
+  abajo,
+}: {
+  post: Publicacion;
+  ancho: number;
+  alto: number;
+  /** Su pantalla está a la vista (y la app al frente): suena. */
+  activo: boolean;
+  /** Está cerca: se va cargando para que arranque al instante. */
+  cargar: boolean;
+  /** Algo más bajo el texto (en la página pública, la invitación a Zarza). */
+  abajo?: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const { usuario } = useAccount();
+  const url = post.datos.medios?.[0];
+  const { w, h, marco } = marcoVideo(ancho, alto);
+  const medio = medioDe(post);
+  // Los de servidores viejos («medio:…») no son publicaciones: sin reacciones ni comentarios.
+  const conversa = !post.id.startsWith('medio:') && !post.id.startsWith('semilla:');
+
+  const [mia, setMia] = useState<'megusta' | 'amen' | null>(
+    post.miReaccion === 'amen' ? 'amen' : post.miReaccion ? 'megusta' : null,
+  );
+  const [comentarios, setComentarios] = useState(post.comentarios);
+  const [hoja, setHoja] = useState<'comentarios' | 'compartir' | null>(null);
+  const [abierto, setAbierto] = useState(false);
+  const [corazon] = useState(() => new Animated.Value(0));
+
+  const entrar = () => navigate(() => router.push('/entrar' as never), 'forward');
+  const reaccionar = (r: 'megusta' | 'amen', soloPoner = false) => {
+    if (!usuario) return entrar();
+    if (soloPoner && mia) return;
+    const antes = mia;
+    const nueva = mia === r ? null : r;
+    setMia(nueva);
+    like(post.id, nueva !== null, nueva === 'amen' ? 'amen' : undefined).catch(() => setMia(antes));
+  };
+  const dobleToque = () => {
+    if (conversa) reaccionar('megusta', true);
+    corazon.setValue(0);
+    Animated.sequence([
+      Animated.spring(corazon, { toValue: 1, useNativeDriver: Platform.OS !== 'web', friction: 4 }),
+      Animated.timing(corazon, { toValue: 2, duration: 380, delay: 260, useNativeDriver: Platform.OS !== 'web' }),
+    ]).start();
+  };
+
+  const texto = post.texto ?? '';
+  const frase = texto.split(/(?<=[.?!…»])\s/)[0].slice(0, 120) || 'Un video de Zarza';
+  const enlace = medio ? `${origenCompartir()}/video/${medio}` : (url ?? '');
+  const arriba = marco ? 14 : insets.top + 10;
+
+  const riel = (
+    <View style={[styles.riel, marco ? styles.rielFuera : { right: 10, bottom: insets.bottom + 108 }]} testID="video-riel">
+      {conversa ? (
+        <>
+          <BotonRiel
+            label="Me gusta"
+            on={mia === 'megusta'}
+            fuera={marco}
+            onPress={() => reaccionar('megusta')}
+            testID="video-megusta"
+            icono={(c) => <HeartIcon color={c} size={28} filled={mia === 'megusta'} />}
+          />
+          <BotonRiel
+            label="Amén"
+            on={mia === 'amen'}
+            fuera={marco}
+            onPress={() => reaccionar('amen')}
+            testID="video-amen"
+            icono={(c) => <FlameIcon color={c} size={28} filled={mia === 'amen'} />}
+          />
+          <BotonRiel
+            label={comentarios ? String(comentarios) : 'Comentar'}
+            fuera={marco}
+            onPress={() => setHoja('comentarios')}
+            testID="video-comentar"
+            icono={(c) => <CommentIcon color={c} size={28} />}
+          />
+        </>
+      ) : null}
+      {url ? (
+        <BotonRiel label="Compartir" fuera={marco} onPress={() => setHoja('compartir')} testID="video-compartir" icono={(c) => <ShareIcon color={c} size={27} />} />
+      ) : null}
+    </View>
+  );
+
+  return (
+    <View style={[styles.pantalla, { width: ancho, height: alto }, marco ? null : { backgroundColor: '#000' }]} testID="video-pantalla">
+      <View style={[styles.marco, { width: w, height: h }, marco && styles.marcoRedondo]}>
+        {url && cargar ? (
+          <Reproductor
+            url={url}
+            activo={activo && !hoja}
+            cubrir={(post.datos.forma ?? 'historia') === 'historia'}
+            onDobleToque={dobleToque}
+            arriba={arriba}
+          />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.centro]}>
+            <FlameIcon color="rgba(255,255,255,0.12)" size={Math.min(w, h) * 0.5} filled />
+          </View>
+        )}
+
+        {/* El corazón que salta con dos toques. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            styles.centro,
+            {
+              opacity: corazon.interpolate({ inputRange: [0, 0.2, 1, 2], outputRange: [0, 1, 1, 0] }),
+              transform: [{ scale: corazon.interpolate({ inputRange: [0, 1, 2], outputRange: [0.4, 1, 1.25] }) }],
+            },
+          ]}
+        >
+          <HeartIcon color="#FFFFFF" size={110} filled />
+        </Animated.View>
+
+        {/* Abajo: quién lo publica y su texto, sobre una sombra para que se lea en cualquier video. */}
+        <Sombra abajo alto={Math.min(320, h * 0.45)} />
+        <View style={[styles.pie, { paddingBottom: (marco ? 18 : insets.bottom + 22), paddingRight: marco ? 18 : 84 }]} pointerEvents="box-none">
+          <View style={styles.autor}>
+            <AvatarZarza size={36} />
+            <Text style={styles.nombre}>Zarza</Text>
+            <SelloOficial />
+          </View>
+          {texto ? (
+            <Pressable onPress={() => setAbierto((a) => !a)} accessibilityRole="button" accessibilityLabel={abierto ? 'Ver menos' : 'Ver todo el texto'}>
+              <Text style={styles.texto} numberOfLines={abierto ? 12 : 2}>
+                {texto}
+              </Text>
+              {!abierto && texto.length > 90 ? <Text style={styles.mas}>más</Text> : null}
+            </Pressable>
+          ) : null}
+          {abajo}
+        </View>
+
+        {marco ? null : riel}
+      </View>
+      {marco ? riel : null}
+
+      {conversa ? (
+        <ComentariosHoja visible={hoja === 'comentarios'} onClose={() => setHoja(null)} postId={post.id} onCuantos={setComentarios} />
+      ) : null}
+      {url ? (
+        <CompartirHoja
+          visible={hoja === 'compartir'}
+          onClose={() => setHoja(null)}
+          video={url}
+          enlace={enlace}
+          texto={frase}
+          nombre={`zarza-${medio ?? 'video'}`}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * El reproductor: se crea cuando el video está cerca (para que arranque al instante) y suena solo cuando está a la
+ * vista. Tocar pausa o sigue; dos toques es «Me gusta».
+ */
+function Reproductor({
+  url,
+  activo,
+  cubrir,
+  onDobleToque,
+  arriba,
+}: {
+  url: string;
+  activo: boolean;
+  cubrir: boolean;
+  onDobleToque: () => void;
+  arriba: number;
+}) {
+  const [sonido, ponerSonido] = useSonidoVideos();
+  // El navegador no dejó sonar: sigue en silencio hasta un toque.
+  const [frenado, setFrenado] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const player = useVideoPlayer(url, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.timeUpdateEventInterval = 0.25;
+  });
+  const { status } = useEvent(player, 'statusChange', { status: player.status });
+  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
+  const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
+
+  // Llega a la vista: suena desde donde quedó; se va: se pausa y vuelve al principio, como en las redes.
+  useEffect(() => {
+    if (!activo) {
+      player.pause();
+      player.currentTime = 0;
+      setPausado(false);
+      return;
+    }
+    if (pausado) return player.pause();
+    const mudo = !sonido || frenado || !puedeSonarSolo();
+    if (sonido && !frenado && mudo) setFrenado(true);
+    player.muted = mudo;
+    player.play();
+  }, [activo, pausado]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    player.muted = !sonido || frenado;
+  }, [sonido, frenado, player]);
+
+  // En la web, si el navegador frenó el video con sonido (ya cargado y no avanza), sigue en silencio.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !activo || pausado || player.muted) return;
+    let vueltas = 0;
+    const t = setInterval(() => {
+      if (++vueltas > 16) return clearInterval(t);
+      if (player.status === 'readyToPlay' && !player.playing) {
+        clearInterval(t);
+        setFrenado(true);
+        player.muted = true;
+        player.play();
+      }
+    }, 500);
+    return () => clearInterval(t);
+  }, [activo, pausado, sonido, frenado, player]);
+
+  const activarSonido = () => {
+    setFrenado(false);
+    ponerSonido(true);
+    // Dentro del toque, para que el navegador lo permita.
+    player.muted = false;
+    if (!pausado) player.play();
+  };
+  const alternarSonido = () => (frenado || !sonido ? activarSonido() : ponerSonido(false));
+
+  // Un toque pausa (o activa el sonido si estaba frenado); dos toques seguidos, «Me gusta».
+  const ultimo = useRef(0);
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tocar = () => {
+    const ahora = Date.now();
+    if (ahora - ultimo.current < 280) {
+      if (espera.current) clearTimeout(espera.current);
+      espera.current = null;
+      ultimo.current = 0;
+      onDobleToque();
+      return;
+    }
+    ultimo.current = ahora;
+    if (frenado) return activarSonido();
+    espera.current = setTimeout(() => {
+      espera.current = null;
+      setPausado((p) => !p);
+    }, 260);
+  };
+  useEffect(() => () => void (espera.current && clearTimeout(espera.current)), []);
+
+  // En el computador: M silencia, K pausa.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !activo || typeof window === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
+      if (e.key === 'm' || e.key === 'M') alternarSonido();
+      else if (e.key === 'k' || e.key === 'K') setPausado((p) => !p);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const duracion = player.duration || 0;
+  const avance = duracion ? Math.min(1, currentTime / duracion) : 0;
+  const cargando = activo && !pausado && (status === 'loading' || (status === 'idle' && !isPlaying));
+
+  return (
+    <>
+      <VideoView
+        player={player}
+        // Con medidas explícitas: sin ellas, en la web el <video> se queda en su tamaño natural (720 × 1280) y se ve recortado.
+        style={styles.video}
+        contentFit={cubrir ? 'cover' : 'contain'}
+        nativeControls={false}
+        playsInline
+        allowsPictureInPicture={false}
+      />
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={tocar}
+        accessibilityRole="button"
+        accessibilityLabel={pausado ? 'Reproducir' : 'Pausar'}
+        testID="video-tocar"
+      />
+      <Sombra alto={140} />
+      {pausado ? (
+        <View style={[StyleSheet.absoluteFill, styles.centro]} pointerEvents="none" testID="video-pausado">
+          <View style={styles.grande}>
+            <PlayIcon color="#FFFFFF" size={40} />
+          </View>
+        </View>
+      ) : cargando ? (
+        <View style={[StyleSheet.absoluteFill, styles.centro]} pointerEvents="none">
+          <ActivityIndicator color="#FFFFFF" size="large" />
+        </View>
+      ) : null}
+
+      {/* Arriba a la derecha, el sonido; si el navegador lo frenó, una pastilla que invita a activarlo. */}
+      <Pressable
+        onPress={alternarSonido}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={sonido && !frenado ? 'Silenciar' : 'Activar el sonido'}
+        testID="video-sonido"
+        style={[styles.sonido, { top: arriba }]}
+      >
+        {sonido && !frenado ? <BocinaIcon color="#FFFFFF" size={20} /> : <BocinaMudaIcon color="#FFFFFF" size={20} />}
+      </Pressable>
+      {frenado && activo ? (
+        <View style={[styles.filaFrenado, { top: arriba + 52 }]} pointerEvents="box-none">
+          <Pressable onPress={activarSonido} accessibilityRole="button" style={styles.frenado} testID="video-activar-sonido">
+            <BocinaMudaIcon color="#111111" size={17} />
+            <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>Toca para activar el sonido</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <View style={styles.barra} pointerEvents="none">
+        <View style={[styles.avance, { width: `${avance * 100}%` }]} />
+      </View>
+    </>
+  );
+}
+
+function BotonRiel({
+  label,
+  icono,
+  onPress,
+  on = false,
+  fuera,
+  testID,
+}: {
+  label: string;
+  icono: (color: string) => ReactNode;
+  onPress: () => void;
+  on?: boolean;
+  /** Fuera del video (computador): sobre el fondo de la app en vez de sobre la imagen. */
+  fuera: boolean;
+  testID?: string;
+}) {
+  const colors = useColors();
+  const color = on ? '#F0A040' : fuera ? colors.text : '#FFFFFF';
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      aria-selected={on}
+      testID={testID}
+      style={({ pressed }) => [styles.boton, pressed && { transform: [{ scale: 0.9 }] }]}
+    >
+      <View style={[styles.circulo, fuera ? { backgroundColor: on ? colors.warmSoft : colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border } : null]}>
+        {icono(on && fuera ? colors.warm : color)}
+      </View>
+      <Text style={[styles.etiqueta, fuera ? { color: colors.muted } : sombra]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Una sombra degradada arriba (o abajo) del video para que se lean el texto y los botones. */
+function Sombra({ alto, abajo = false }: { alto: number; abajo?: boolean }) {
+  const id = abajo ? 'sombraAbajo' : 'sombraArriba';
+  return (
+    <View pointerEvents="none" style={[styles.sombra, abajo ? { bottom: 0 } : { top: 0 }, { height: alto }]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1={abajo ? '0' : '1'} x2="0" y2={abajo ? '1' : '0'}>
+            <Stop offset="0" stopColor="#000" stopOpacity={0} />
+            <Stop offset="1" stopColor="#000" stopOpacity={abajo ? 0.72 : 0.45} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
+const BocinaIcon = (p: IconProps) => (
+  <Line {...p}>
+    <Path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" />
+    <Path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11" />
+  </Line>
+);
+const BocinaMudaIcon = (p: IconProps) => (
+  <Line {...p}>
+    <Path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z" />
+    <Path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
+  </Line>
+);
+
+const sombra = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } };
+
+const styles = StyleSheet.create({
+  video: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  pantalla: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  marco: { overflow: 'hidden', backgroundColor: '#000' },
+  marcoRedondo: { borderRadius: 18 },
+  centro: { alignItems: 'center', justifyContent: 'center' },
+  sombra: { position: 'absolute', left: 0, right: 0 },
+  pie: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingLeft: 16, gap: 8 },
+  autor: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nombre: { color: '#FFFFFF', fontWeight: '800', fontSize: 15.5, ...sombra },
+  texto: { color: '#FFFFFF', fontSize: 14.5, lineHeight: 20, ...sombra },
+  mas: { color: 'rgba(255,255,255,0.8)', fontWeight: '800', fontSize: 13.5, marginTop: 1 },
+  riel: { position: 'absolute', alignItems: 'center', gap: 16 },
+  rielFuera: { position: 'relative', marginLeft: 16, alignSelf: 'flex-end', marginBottom: 40 },
+  boton: { alignItems: 'center', gap: 4, minWidth: 56 },
+  circulo: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.22)' },
+  etiqueta: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  grande: { width: 84, height: 84, borderRadius: 42, backgroundColor: 'rgba(0,0,0,0.38)', alignItems: 'center', justifyContent: 'center', paddingLeft: 5 },
+  sonido: {
+    position: 'absolute',
+    right: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filaFrenado: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  frenado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  barra: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: 'rgba(255,255,255,0.22)' },
+  avance: { height: 3, backgroundColor: '#FFFFFF' },
+});
+

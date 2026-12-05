@@ -62,6 +62,9 @@ export async function lectura(version: unknown): Promise<Lectura | null> {
   return null;
 }
 
+/** Frase del sistema que dice que la respuesta usa marcas ⟪⟫ en vez de citar (api/_corregir.ts la busca). */
+export const CON_MARCAS = 'La app pone en su lugar ese versículo en la';
+
 /**
  * Instrucciones sobre la versión: se añaden al sistema cuando no es la RV1909. Con «marcas» (el estudio y las
  * preguntas, que se leen con src/components/StudyText.tsx) y una versión con derechos, la IA no copia versículos:
@@ -77,7 +80,7 @@ Versión: la persona lee la Biblia en la versión «${name}» (${abbr}), que tie
 
 ⟪Juan 3:16⟫
 
-o un tramo del mismo capítulo de hasta tres versículos, como ⟪Romanos 8:28-30⟫. La app pone en su lugar ese versículo en la ${abbr}. Úsala solo donde la cita ayude, como mucho cuatro veces por respuesta, y sigue escribiendo tus frases alrededor sin repetir lo que dice. Para hablar de una palabra concreta, explica la del texto original (transliterada en *cursiva*) en vez de citar la traducción. Al tocar una cita ⟦n⟧, la app también le muestra ese versículo en su ${abbr}.`;
+o un tramo del mismo capítulo de hasta tres versículos, como ⟪Romanos 8:28-30⟫. ${CON_MARCAS} ${abbr}. Úsala solo donde la cita ayude, como mucho cuatro veces por respuesta, y sigue escribiendo tus frases alrededor sin repetir lo que dice. No pongas entre comillas palabras de un versículo, ni de la RV1909 ni de memoria, y no uses sus giros («Jehová», «vosotros», «elegisteis»): di la idea con tus palabras y deja que la marca muestre el texto. Pon cada marca con los números de la RV1909 que te llegan: la app los pasa a la numeración de la ${abbr}. Para hablar de una palabra concreta, explica la del texto original (transliterada en *cursiva*) en vez de citar la traducción. Al tocar una cita ⟦n⟧, la app también le muestra ese versículo en su ${abbr}.`;
   }
   if (l.licensed) {
     const { abbr, name } = l.licensed;
