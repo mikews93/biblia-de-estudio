@@ -32,6 +32,8 @@ export type Publicacion = {
     medios?: string[];
     /** Proporción de esos medios: historia 9:16, vertical 4:5 o cuadrado. */
     forma?: FormaMedio;
+    /** «Más de Zarza» (src/lib/descubrir.ts): no es del muro, así que no lleva reacciones ni comentarios. */
+    descubrir?: boolean;
   } & DatosImagen;
   creado: string;
   actualizado: string;

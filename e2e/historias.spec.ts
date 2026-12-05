@@ -1,0 +1,54 @@
+import { type APIRequestContext } from '@playwright/test';
+
+import { conSesion, cuentaNueva, expect, test } from './support/fixtures';
+
+// «Deslizar lo de hoy» como TikTok: sin barras ni contador; mientras no se ha deslizado nunca, la pantalla asoma la
+// siguiente con un aviso, lo ya visto deja de contar como nuevo y al acabar lo de los amigos sigue lo de Zarza.
+
+const api = async (request: APIRequestContext, accion: string, body: object, llave?: string) => {
+  const res = await request.post('/api/comunidades', {
+    data: { accion, ...body },
+    headers: llave ? { Authorization: `Bearer ${llave}` } : {},
+  });
+  expect(res.ok()).toBeTruthy();
+  return res.json();
+};
+
+test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar queda «Al día»', async ({ page, request }) => {
+  const yo = await cuentaNueva(request, 'Lectora Deslizar');
+  for (const [n, pub] of [
+    ['Amigo Uno', { tipo: 'resaltado', libro: 'psa', capitulo: 46, versiculo: 10, datos: { color: 'azul' } }],
+    ['Amiga Dos', { tipo: 'pregunta', texto: '¿Qué salmo te acompaña esta semana?' }],
+  ] as const) {
+    const o = await cuentaNueva(request, n);
+    await api(request, 'pedirAmistad', { usuario: o.usuario.id }, yo.llave);
+    await api(request, 'responderAmistad', { usuario: yo.usuario.id, aceptar: true }, o.llave);
+    await api(request, 'publicar', pub, o.llave);
+  }
+  await conSesion(page, yo);
+  await page.goto('/comunidades');
+  const entrada = page.getByTestId('entrada-deslizar');
+  await expect(entrada.getByText('2 nuevas')).toBeVisible({ timeout: 15_000 });
+  await entrada.click();
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();
+  // Sin barras ni «1/2».
+  await expect(page.getByText(/^\d+\/\d+$/)).toHaveCount(0);
+  // La primera vez asoma la siguiente con el aviso.
+  await expect(page.getByTestId('deslizar-guia').getByText('Desliza hacia arriba para ver más')).toBeVisible();
+
+  // Pasar (flecha abajo en el computador, igual que deslizar) quita el aviso para siempre.
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  // Se acaba lo de los amigos, pero no el deslizar: sigue con lo de Zarza.
+  await expect(page.getByTestId('deslizar-puente').getByText('Ya estás al día')).toBeInViewport();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('deslizar-zarza').first()).toBeInViewport();
+  await page.keyboard.press('ArrowUp');
+  await page.getByTestId('deslizar-puente').getByText('Volver a Comunidad').click();
+  await expect(entrada.getByText('Al día')).toBeVisible();
+
+  await entrada.click();
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(page.getByTestId('deslizar-guia')).toHaveCSS('opacity', '0');
+});
