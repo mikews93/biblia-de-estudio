@@ -48,11 +48,11 @@ const STORE_URL = process.env.FOTOS_URL ?? '/fotos';
 
 /** De dónde se aceptan enlaces para copiar: el almacén de Rvela (y, en pruebas, lo que diga la variable). */
 const ORIGENES = (process.env.ZARZA_MEDIOS_ORIGENES ?? 'storage.googleapis.com').split(',').map((s) => s.trim());
-/** Los videos de Rvela ya comprimidos (720p, unos 3 MB) se suben como adjuntos de una release de este repositorio. */
-const RELEASES_PROPIAS = 'https://github.com/mikews93/biblia-de-estudio/releases/download/';
+/** Los videos de Rvela ya comprimidos (720p, unos 3 MB) se dejan un rato en una rama de este repositorio para copiarlos. */
+const REPO_PROPIO = 'https://raw.githubusercontent.com/mikews93/biblia-de-estudio/';
 
 export function origenPermitido(enlace: string) {
-  return ORIGENES.includes(new URL(enlace).host) || enlace.startsWith(RELEASES_PROPIAS);
+  return ORIGENES.includes(new URL(enlace).host) || enlace.startsWith(REPO_PROPIO);
 }
 const MAX_VIDEO = 60_000_000;
 const MAX_IMAGEN = 8_000_000;
