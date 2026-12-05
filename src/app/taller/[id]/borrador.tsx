@@ -11,6 +11,7 @@ import { CheckIcon, CloseIcon, DocumentIcon, type IconProps, ListenIcon, LiveIco
 import { NeedsConnection } from '@/components/SinConexion';
 import { Markdown, SourcePeek } from '@/components/StudyText';
 import ComoPresentar from '@/components/taller/ComoPresentar';
+import { DinamicaDeParte } from '@/components/taller/Dinamicas';
 import {
   type Cambio,
   antesDe,
@@ -313,10 +314,10 @@ export default function BorradorScreen() {
                   )}
                 </Pressable>
               )}
-              {!!s.dinamica && (
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 10 }}>
-                  Dinámica · <Text style={{ color: colors.text, fontWeight: '700' }}>{dinamica(s.dinamica)?.nombre ?? s.dinamica}</Text>
-                </Text>
+              {!!dinamica(s.dinamica) && (
+                <View style={{ marginTop: 12 }}>
+                  <DinamicaDeParte m={m} s={s} />
+                </View>
               )}
               {!!s.claves?.trim() && (
                 <View style={[styles.claves, { borderColor: colors.border }]}>

@@ -266,6 +266,23 @@ export const DINAMICAS: Dinamica[] = [
     fuente: POPULAR,
   },
   {
+    id: 'esta-en-la-biblia',
+    nombre: '¿Está en la Biblia?',
+    momento: 'texto',
+    apertura: 'baja',
+    minutos: 10,
+    grupo: 'Cualquier tamaño',
+    objetivo: 'Poner a prueba lo aprendido como los de Berea: frases que todos hemos oído, examinadas con la Escritura.',
+    pasos: [
+      'Escuchen una frase que se oye mucho en la iglesia o en la calle («Dios ayuda a quien se ayuda», «Dios no te da más de lo que puedes soportar»…).',
+      'Cada uno decide en silencio: ¿está en la Biblia, se parece a algo que dice o no está? Levanten la mano o voten en el teléfono.',
+      'Busquen juntos el versículo que la confirma o la corrige y léanlo en voz alta.',
+      'Repitan con dos o tres frases más y terminen diciendo qué frase van a dejar de repetir y cuál versículo se llevan.',
+    ],
+    encaja: 'Mensajes sobre examinar la Palabra (Hechos 17:11, 1 Juan 4:1, 1 Tesalonicenses 5:21) o al cerrar un tema doctrinal.',
+    fuente: POPULAR,
+  },
+  {
     id: 'lectura-meditada',
     nombre: 'Lectura meditada en oración',
     momento: 'texto',

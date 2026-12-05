@@ -21,7 +21,7 @@ import {
 import BuscarPasaje from '@/components/taller/BuscarPasaje';
 import DocumentoVista from '@/components/taller/DocumentoVista';
 import PublicarEvento from '@/components/evento/Publicar';
-import { DinamicaCard, DinamicaPicker } from '@/components/taller/Dinamicas';
+import { DinamicaDeParte } from '@/components/taller/Dinamicas';
 import TallerIA, { Modo, Paso } from '@/components/taller/TallerIA';
 import { api, useAccount } from '@/lib/comunidad';
 import { Book, Verse, getBooks, getChapter } from '@/lib/data';
@@ -374,7 +374,6 @@ function Apoyo({ apoyo, books }: { apoyo: NonNullable<Seccion['apoyo']>; books: 
 
 function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensaje[]; books: Book[] }) {
   const colors = useColors();
-  const [picking, setPicking] = useState<Seccion | null>(null);
   const opciones = PLANTILLAS.filter((p) => p.tipo === m.tipo);
   const total = duracion(m);
   const encuentro = m.tipo === 'encuentro';
@@ -406,7 +405,6 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
       ) : null}
 
       {m.secciones.map((s, i) => {
-        const d = dinamica(s.dinamica);
         return (
           <Card key={s.id}>
             <View style={styles.secHead}>
@@ -443,11 +441,7 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
             )}
             {encuentro && (
               <>
-                {d ? (
-                  <DinamicaCard d={d} compact action={{ label: 'Cambiar dinámica', onPress: () => setPicking(s) }} />
-                ) : (
-                  <Button label="+ Añadir dinámica" kind="quiet" onPress={() => setPicking(s)} style={{ alignSelf: 'flex-start' }} />
-                )}
+                <DinamicaDeParte m={m} s={s} momento={MOMENTO_DE[s.titulo]} />
                 <View style={{ height: 10 }} />
                 <Field
                   label="Para el grupo"
@@ -478,6 +472,8 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
                   placeholder={'Lo concreto que no quieres olvidar\nUna historia, un dato, una pregunta…'}
                   style={{ minHeight: 70 }}
                 />
+                <View style={{ height: 10 }} />
+                <DinamicaDeParte m={m} s={s} momento={/conclus|aplica|para hoy/i.test(s.titulo) ? 'aplicar' : undefined} />
               </>
             )}
             <View style={styles.secFoot}>
@@ -509,17 +505,6 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
           ? `Duración planeada: ${total} min de ${m.minutos} disponibles.`
           : `Lo escrito se lee en unos ${total} min (a unas 130 palabras por minuto) de ${m.minutos} disponibles.`}
       </Text>
-      {picking && (
-        <DinamicaPicker
-          initial={MOMENTO_DE[picking.titulo]}
-          onPick={(d) => {
-            actualizarSeccion(m.id, picking.id, { dinamica: d.id, minutos: Math.max(picking.minutos, d.minutos) });
-            setPicking(null);
-          }}
-          onClear={picking.dinamica ? () => (actualizarSeccion(m.id, picking.id, { dinamica: undefined }), setPicking(null)) : undefined}
-          onClose={() => setPicking(null)}
-        />
-      )}
     </View>
   );
 }
