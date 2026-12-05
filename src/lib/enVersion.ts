@@ -8,6 +8,7 @@ import type { VerseToShare } from './compartir';
 import { Verse, getChapter, getVersions } from './data';
 import { licensedById } from './licenciadas';
 import { textoDe } from './seleccion';
+import { desdeRV1909 } from './versificacion';
 import { useSettings } from './theme';
 
 let abreviaturas: Promise<Record<string, string>> | null = null;
@@ -29,9 +30,17 @@ export async function enVersion<T extends VerseToShare>(versos: T[], version: st
   return Promise.all(
     versos.map(async (v) => {
       if (v.version === sigla) return v;
-      const capitulo = await getChapter(v.book, v.chapter, version).catch(() => []);
-      const texto = v.verses && v.verses.length > 1 ? textoDe(capitulo, v.verses) : capitulo.find(([n]) => n === v.verse)?.[1];
-      return texto ? { ...v, text: texto, version: sigla } : v;
+      // Las listas numeran como la RV1909; en las demás versiones algunos capítulos van corridos (Jonás 2:1 → 1:17).
+      const lugar = desdeRV1909(v.book, v.chapter, v.verse);
+      const verses = v.verses?.map((n) => desdeRV1909(v.book, v.chapter, n)).filter((l) => l.chapter === lugar.chapter).map((l) => l.verse);
+      const capitulo = await getChapter(v.book, lugar.chapter, version).catch(() => []);
+      const texto = verses && verses.length > 1 ? textoDe(capitulo, verses) : capitulo.find(([n]) => n === lugar.verse)?.[1];
+      if (!texto) return v;
+      const movido = lugar.chapter !== v.chapter || lugar.verse !== v.verse;
+      if (!movido) return { ...v, text: texto, version: sigla };
+      const fin = verses && verses.length > 1 ? `-${verses[verses.length - 1]}` : '';
+      const reference = v.reference.replace(/\d+:\d+(?:[-–]\d+)?$/, `${lugar.chapter}:${lugar.verse}${fin}`);
+      return { ...v, chapter: lugar.chapter, verse: lugar.verse, verses, reference, text: texto, version: sigla };
     }),
   );
 }
