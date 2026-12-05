@@ -16,9 +16,11 @@ import {
   LiveIcon,
   PeopleIcon,
 } from '@/components/icons';
+import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import type { Book } from '@/lib/data';
 import { dinamica, pasosDe } from '@/lib/dinamicas';
 import { avance, citasDeParte, minutosPlaneados, segundosDesde } from '@/lib/guion';
+import { sinCitaRepetida } from '@/lib/originales';
 import { preguntasDeParte, trozosConCitas } from '@/lib/presentador';
 import { type Mensaje, ideaCentral, pasajeLabel } from '@/lib/taller';
 import { serif, useColors } from '@/lib/theme';
@@ -254,6 +256,9 @@ export function NotasPresentador({
   const s = parte >= 0 ? m.secciones[parte] : undefined;
   const pasaje = m.pasaje ? pasajeLabel(m.pasaje, books) : null;
   const Chevron = abiertas ? ChevronUpIcon : ChevronDownIcon;
+  // Las palabras del griego y el hebreo de tus notas («*dianoigon*»): se tocan para ver su ficha.
+  const [ficha, setFicha] = useState<Hallazgo | null>(null);
+  const originales = useOriginales(s ? `${s.texto}\n${s.claves ?? ''}` : '', { lugares: m.pasaje ? [m.pasaje] : [] });
 
   // Antes de empezar: el título, la idea central y el pasaje del mensaje.
   if (parte < 0 || !s) {
@@ -308,10 +313,8 @@ export function NotasPresentador({
   /** Un texto con sus citas tocables: la que está en pantalla se marca. */
   const conCitas = (texto: string, estilo: object) => (
     <Text style={estilo}>
-      {trozosConCitas(texto, books, m.pasaje).map((t, i, todos) =>
-        todos.length === 1 && !t.cita ? (
-          t.texto
-        ) : t.cita ? (
+      {trozosConCitas(sinCitaRepetida(texto), books, m.pasaje).map((t, i, todos) =>
+        t.cita ? (
           <Text
             key={i}
             onPress={() => onMostrar(t.cita!)}
@@ -329,7 +332,7 @@ export function NotasPresentador({
             {t.texto}
           </Text>
         ) : (
-          <Text key={i}>{t.texto}</Text>
+          <Text key={i}>{conOriginales(t.texto, originales, colors, setFicha, `${i}`)}</Text>
         ),
       )}
     </Text>
@@ -586,6 +589,7 @@ export function NotasPresentador({
           )}
         </View>
       )}
+      <FichaOriginal hallazgo={ficha} onClose={() => setFicha(null)} />
     </View>
   );
 }
