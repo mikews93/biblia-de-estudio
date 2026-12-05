@@ -48,11 +48,31 @@ export const rangoTexto = (r: Rango) => (r.hasta > r.desde ? `versículos ${r.de
 export const soloRango = (r: Rango) => `solo ${r.hasta > r.desde ? 'los' : 'el'} ${rangoTexto(r)}`;
 
 /**
+ * ¿La dinámica de esta parte sale sola en las pantallas de todos al llegar a ella? Solo si quien prepara la eligió.
+ * Las que sugirió la IA se quedan en las notas de quien presenta hasta que las muestre. Los mensajes de antes (sin
+ * dinamicaElegida) siguen como siempre: en un encuentro sale sola; en un sermón nunca se pudo elegir, así que no.
+ */
+export function dinamicaAlLlegar(m: Pick<Mensaje, 'tipo'>, s: Pick<Seccion, 'dinamica' | 'dinamicaElegida'> | undefined) {
+  if (!s || !dinamica(s.dinamica)) return false;
+  return s.dinamicaElegida ?? m.tipo === 'encuentro';
+}
+
+/**
+ * ¿La dinámica la puso la IA y nadie la eligió? Las del borrador llegan marcadas; en un sermón o reflexión de antes
+ * tampoco pudo elegirla nadie (el Taller solo dejaba elegir dinámicas en los encuentros).
+ */
+export function dinamicaSugerida(m: Pick<Mensaje, 'tipo'>, s: Pick<Seccion, 'dinamica' | 'dinamicaElegida'> | undefined) {
+  if (!s || !dinamica(s.dinamica)) return false;
+  return s.dinamicaElegida === false || (s.dinamicaElegida === undefined && m.tipo !== 'encuentro');
+}
+
+/**
  * Lo que hace quien guía al llegar a una parte (−1 es la portada): la marca como la de ahora, pasa al pasaje de su
  * primera cita (o al del mensaje) con solo esos versículos y pone en todas las pantallas lo que escribió para el
- * grupo y su dinámica. Si la parte no tiene nada para el grupo, quita la tarjeta anterior.
+ * grupo y su dinámica (solo la elegida, dinamicaAlLlegar; con conDinamica, la pone aunque no lo sea: quien presenta
+ * tocó «Mostrar»). Si la parte no tiene nada para el grupo, quita la tarjeta anterior.
  */
-export function moverAParte(m: Mensaje, parte: number, books: Book[]) {
+export function moverAParte(m: Mensaje, parte: number, books: Book[], conDinamica?: boolean) {
   const anuncios = anunciosDe(m);
   // Después de la última parte, los anuncios: una tarjeta con la lista, en el pasaje en que se terminó.
   if (anuncios.length && parte === Math.min(m.secciones.length, 29)) {
@@ -61,14 +81,14 @@ export function moverAParte(m: Mensaje, parte: number, books: Book[]) {
   const s = parte >= 0 ? m.secciones[parte] : undefined;
   const cita = s ? citasDeParte(s, books, m.pasaje).map((c) => leerCita(c, books)).find(Boolean) : undefined;
   const pasaje = cita ? { book: cita.book, chapter: cita.chapter, from: cita.from, to: cita.to } : m.pasaje;
-  const d = dinamica(s?.dinamica);
+  const d = (conDinamica ?? dinamicaAlLlegar(m, s)) ? dinamica(s?.dinamica) : undefined;
   const texto = s?.paraGrupo?.trim();
   return {
     parte,
     ...(pasaje && { libro: pasaje.book, capitulo: pasaje.chapter, rango: rangoDe(pasaje) }),
     tarjeta:
       s && (texto || d)
-        ? { tipo: 'parte' as const, titulo: s.titulo.trim() || 'Sin título', texto: texto?.slice(0, 1500), pasos: pasosDe(s), minutos: s.minutos || null }
+        ? { tipo: 'parte' as const, titulo: s.titulo.trim() || 'Sin título', texto: texto?.slice(0, 1500), pasos: d ? pasosDe(s) : undefined, minutos: s.minutos || null }
         : null,
   };
 }

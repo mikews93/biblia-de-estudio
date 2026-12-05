@@ -584,6 +584,7 @@ Reglas:
       : 'Los minutos de las partes suman más o menos el tiempo total; cada parte, de un largo que se pueda decir en sus minutos (unas 120 palabras por minuto).'
   }
 - Como mucho una dinámica por parte, y solo donde ayude.
+- Lo que escribí entre corchetes en lo que llevo ([Aquí, la dinámica…]) son indicaciones mías: cúmplelas al pie de la letra y déjalas en su sitio. Si una pide una dinámica, en esa parte va la del catálogo que haga eso (o la más cercana) con sus pasos escritos para lo que pido, y no otra.
 - Cada vez que leas o cites un versículo, escribe la cita completa con el libro (Lucas 15:20), nunca solo «v. 20»: así la app lo muestra en las pantallas de todos al llegar a esa parte.
 - Si en una parte le haces una pregunta a la gente, escríbela entre «¿» y «?»: la app la ofrece para mandarla a los teléfonos.
 - No escribas anuncios: los pongo yo.`;

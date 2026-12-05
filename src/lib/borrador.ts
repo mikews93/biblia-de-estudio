@@ -110,6 +110,8 @@ export async function crearDesdeBorrador(o: {
       texto: conCitas(parte.texto, o.sources),
       minutos: parte.minutos || base?.minutos || 5,
       dinamica: parte.dinamica,
+      // Una sugerencia de la IA: no sale sola al presentar hasta que la persona la elija.
+      ...(parte.dinamica && { dinamicaElegida: false }),
       ...(parte.dinamica && parte.pasos?.length && { dinamicaPasos: parte.pasos.slice(0, 8) }),
       claves: parte.claves.map((c) => conCitas(c, o.sources)).join('\n') || undefined,
     };

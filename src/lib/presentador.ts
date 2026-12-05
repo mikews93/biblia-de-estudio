@@ -89,3 +89,12 @@ export function preguntasDeParte(s: Pick<Seccion, 'texto' | 'claves' | 'paraGrup
   }
   return out.slice(0, 8);
 }
+
+/**
+ * Un párrafo de notas entre corchetes («[Aquí, la dinámica…]») es una indicación para quien presenta, no algo que se
+ * dice: devuelve su texto sin los corchetes, o null si es un párrafo normal.
+ */
+export function notaPropia(parrafo: string): string | null {
+  const m = parrafo.trim().match(/^\[([^[\]]+)\]$/);
+  return m ? m[1].trim() : null;
+}
