@@ -36,9 +36,17 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
 
   return (
     <Modal transparent animationType="fade" visible={focused} onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar">
-        <Pressable style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
+      {/* El fondo va aparte y no envuelve la ficha: un Pressable alrededor del ScrollView le roba el gesto
+          en Android y la ficha no se desplazaba. */}
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <View style={styles.center} pointerEvents="box-none">
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.inner}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
           <Text style={[styles.ref, { color: colors.muted }]}>{reference}</Text>
           <Text style={[styles.greek, { color: colors.greek, writingDirection: HEBREW.test(greek) ? 'rtl' : 'ltr' }]}>{greek}</Text>
           <Text style={[styles.translit, { color: colors.muted }]}>{translit}</Text>
@@ -69,8 +77,8 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
           <PalabraButton strong={strong} />
           {study && <WhyButton onPress={() => setWhy(true)} />}
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
       {why && study && (
         <StudyPanel
           book={study.book}
@@ -214,9 +222,12 @@ function Row({ label, colors, children }: { label: string; colors: ReturnType<ty
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.3)' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   card: { width: '100%', maxWidth: 380, maxHeight: '88%', borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  scroll: { flexGrow: 0 },
+  // flexShrink: en React Native vale 0 por defecto, y sin él el ScrollView crecía a todo su contenido y la
+  // tarjeta (con overflow hidden) lo cortaba sin dejarlo desplazar.
+  scroll: { flexGrow: 0, flexShrink: 1 },
   inner: { padding: 22, alignItems: 'center' },
   ref: { fontSize: 12, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' },
   greek: { fontFamily: serif, fontSize: 40, marginTop: 8 },
