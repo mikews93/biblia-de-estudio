@@ -6,8 +6,8 @@ import { IconText } from '@/components/comunidad/ui';
 import { ChevronRightIcon, ConcordanceIcon, SparkIcon, WordJourneyIcon } from '@/components/icons';
 import LexicoUBS from '@/components/LexicoUBS';
 import StudyPanel from '@/components/StudyPanel';
-import { concordanceHref, normalizeStrong } from '@/lib/concordancia';
-import { Book, Word, getConcordance } from '@/lib/data';
+import { type Summary, concordanceHref, normalizeStrong, summarize } from '@/lib/concordancia';
+import { Book, Word, getBooks, getConcordance } from '@/lib/data';
 import { describeMorph } from '@/lib/morph';
 import { palabraDeStrong, palabraHref } from '@/lib/palabras';
 import { huellaPalabra } from '@/lib/sellos';
@@ -52,6 +52,7 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
           <Row label="Significado" colors={colors}>
             <Text style={{ color: colors.text }}>{meaning}</Text>
           </Row>
+          <UsosPalabra strong={strong} />
           <Row label="Gramática" colors={colors}>
             <Text style={{ color: colors.text }}>{describeMorph(morph)}</Text>
           </Row>
@@ -80,6 +81,48 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
         />
       )}
     </Modal>
+  );
+}
+
+/**
+ * Cómo se usa la palabra en toda la Biblia: cuántas veces sale y las maneras en que más se traduce, de la
+ * concordancia (las glosas españolas de STEPBible, agrupadas).
+ */
+export function UsosPalabra({ strong }: { strong: string }) {
+  const colors = useColors();
+  const key = normalizeStrong(strong);
+  const [resumen, setResumen] = useState<{ key: string; s: Summary } | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    let vivo = true;
+    Promise.all([getConcordance(key), getBooks()])
+      .then(([c, books]) => vivo && c && c.uses.length > 0 && setResumen({ key, s: summarize(c.uses, books) }))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [key]);
+  const s = resumen?.key === key ? resumen.s : null;
+  if (!s) return null;
+  const libros = s.books.length;
+  return (
+    <Row label="Cómo se usa" colors={colors}>
+      <Text style={{ color: colors.text }}>
+        {`Sale ${s.total.toLocaleString('es')} ${s.total === 1 ? 'vez' : 'veces'}`}
+        {libros > 1 ? ` en ${libros} libros` : ''}
+        {s.ot && s.nt ? ` (${s.ot} en el AT, ${s.nt} en el NT)` : ''}. Se traduce:
+      </Text>
+      <View style={styles.usos}>
+        {s.glosses.slice(0, 6).map((g) => (
+          <View key={g.key} style={[styles.uso, { backgroundColor: colors.accentSoft }]}>
+            <Text style={{ color: colors.text, fontSize: 13.5 }}>
+              {g.key}
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{` ${g.count}`}</Text>
+            </Text>
+          </View>
+        ))}
+      </View>
+    </Row>
   );
 }
 
@@ -182,6 +225,8 @@ const styles = StyleSheet.create({
   rule: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch', marginVertical: 16 },
   row: { alignSelf: 'stretch', marginBottom: 12 },
   label: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 2 },
+  usos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
+  uso: { borderRadius: 10, paddingHorizontal: 9, paddingVertical: 4 },
   codes: { fontSize: 12, alignSelf: 'stretch' },
   concordance: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
   palabra: { marginTop: 8, borderWidth: 1 },

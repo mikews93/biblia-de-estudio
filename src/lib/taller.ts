@@ -33,6 +33,12 @@ export type Seccion = {
    * pasaje y la pregunta concretos. Sin ellos se usan los pasos del catálogo.
    */
   dinamicaPasos?: string[];
+  /**
+   * ¿Quien prepara eligió esta dinámica? Solo entonces sale sola en las pantallas de todos al llegar a la parte.
+   * La que sugiere la IA del borrador llega en false: se ve en las notas y se muestra solo si quien presenta la toca.
+   * Sin el campo (mensajes de antes) vale lo de siempre: en un encuentro sale sola, en un sermón o reflexión no.
+   */
+  dinamicaElegida?: boolean;
   /** Un pasaje que apoya esta parte, sugerido por la maqueta de un tema (src/lib/tallerTema.ts). */
   apoyo?: { cita: string; porque: string };
   /** Puntos concretos para hablar, uno por línea: lo que orienta a quien predica en esta parte. */
