@@ -208,8 +208,13 @@ export async function crearDesdeMaqueta(o: {
 /** Las marcas ⟦n⟧ como referencias entre paréntesis, para guardar el texto sin depender de la respuesta. */
 export function conCitas(s: string, sources: { n: number; label: string }[]) {
   return s
-    .replace(/(?:\s*⟦\d+⟧)+/g, (run) => {
-      const labels = [...new Set([...run.matchAll(/⟦(\d+)⟧/g)].map(([, n]) => sources.find((x) => x.n === Number(n))?.label).filter(Boolean))];
+    .replace(/(?:\s*⟦\d+⟧)+/g, (run, at: number, todo: string) => {
+      // Si la cita ya está escrita al lado («?» ⟦4⟧ Lucas 24:32»), no se repite entre paréntesis.
+      const antes = todo.slice(Math.max(0, at - 70), at).trimEnd();
+      const despues = todo.slice(at + run.length).trimStart();
+      const labels = [...new Set([...run.matchAll(/⟦(\d+)⟧/g)].map(([, n]) => sources.find((x) => x.n === Number(n))?.label).filter(Boolean))].filter(
+        (l) => !despues.startsWith(l!) && !antes.replace(/[).,;:]+$/, '').endsWith(l!),
+      );
       return labels.length ? ` (${labels.join('; ')})` : '';
     })
     .replace(/\*\*/g, '')

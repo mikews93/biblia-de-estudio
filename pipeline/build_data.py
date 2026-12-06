@@ -391,6 +391,34 @@ def lexicon_text(raw):
     return text
 
 
+def canon(s):
+    """La clave de una transliteración; la misma que canon() de src/lib/originales.ts (no cambiar una sin la otra)."""
+    s = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", s.lower()))
+    s = re.sub("[^a-z]", "", s)
+    for a, b in (("ch", "j"), ("kh", "j"), ("ph", "f"), ("sh", "s"), ("tz", "ts"), ("qu", "k"), ("c", "k"),
+                 ("gg", "ng"), ("gk", "nk"), ("y", "u"), ("w", "v"), ("v", "b"), ("h", "")):
+        s = s.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def build_originales(out):
+    """Índice de respaldo para tocar una palabra griega o hebrea escrita en un texto («*jésed*», «*járis*») cuando no
+    está en los versículos que el texto cita: clave de la transliteración → los Strong más frecuentes con esa forma.
+    Partido por la primera letra (originales/<letra>.json) para que el teléfono pida solo un trozo."""
+    counts = defaultdict(lambda: defaultdict(int))
+    for f in (out / "interlinear").glob("*/*.json"):
+        for words in json.loads(f.read_text(encoding="utf-8")).values():
+            for w in words:
+                k = canon(w[1])
+                if len(k) >= 3:
+                    counts[k][w[6]] += 1
+    shards = defaultdict(dict)
+    for k, by in counts.items():
+        shards[k[0]][k] = [s for s, _ in sorted(by.items(), key=lambda x: -x[1])[:2]]
+    for letter, data in shards.items():
+        write(out, f"originales/{letter}.json", data)
+
+
 def build_palabras(out):
     """palabras/<id>.json con la entrada del léxico de cada número de Strong, que lee la IA del relato, y
     palabras/index.json con cuántas veces aparece cada palabra (total, AT, NT) para las tarjetas de la app."""
@@ -618,6 +646,7 @@ def main():
     build_arcos(out, chapters)
     build_interlinear(out)
     build_hebrew(out)
+    build_originales(out)
     build_palabras(out)
     build_versions(out)
     place_pictures = build_places(out, text)
