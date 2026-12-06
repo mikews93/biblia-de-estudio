@@ -25,6 +25,7 @@ import { dinamica } from '../src/lib/dinamicas';
 import { CATEGORIAS, GIROS, LETRAS, MAX_CITA, MAX_OPCION, MAX_PREGUNTAS, MAX_TEXTO_PREGUNTA, type PreguntaRepaso, equipoDe, girarRuleta, puntajeRuleta } from '../src/lib/repaso';
 import { celulaGET, celulaPOST, isCelulaAction } from './_celula';
 import { notifyUser } from './_push';
+import { migrar } from './_esquema';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -148,7 +149,7 @@ let ready: Promise<unknown> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });

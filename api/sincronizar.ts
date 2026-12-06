@@ -11,6 +11,7 @@
 
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
+import { migrar } from './_esquema';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -55,7 +56,7 @@ class Fail extends Error {
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });

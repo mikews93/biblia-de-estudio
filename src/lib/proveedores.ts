@@ -62,8 +62,28 @@ let attempt = 0;
 // El estado del viaje que esta pantalla ya está esperando, para no esperarlo dos veces al volver a la app.
 let waiting: string | null = null;
 
-const guardar = (estado: string | null) =>
-  (estado ? AsyncStorage.setItem(PENDING, estado) : AsyncStorage.removeItem(PENDING)).catch(() => {});
+// Se guarda «modo:estado» (el estado es base64url, sin «:»); los viajes guardados antes eran solo el estado.
+const guardar = (estado: string | null, modo: Modo = 'entrar') =>
+  (estado ? AsyncStorage.setItem(PENDING, `${modo}:${estado}`) : AsyncStorage.removeItem(PENDING)).catch(() => {});
+
+async function leerPendiente(): Promise<{ estado: string; modo: Modo } | null> {
+  const v = await AsyncStorage.getItem(PENDING).catch(() => null);
+  if (!v) return null;
+  const i = v.indexOf(':');
+  if (i < 0) return { estado: v, modo: 'entrar' };
+  return { estado: v.slice(i + 1), modo: v.slice(0, i) === 'conectar' ? 'conectar' : 'entrar' };
+}
+
+/**
+ * Si hay un viaje a medias que nadie está esperando, la pantalla que debe retomarlo (/entrar o /cuenta). Pasa cuando
+ * Android cerró la app mientras la persona estaba en Google: al volver con bibliadeestudio://vuelta la app arranca de
+ * cero en esa ruta y, sin esto, la entrada se perdía.
+ */
+export async function pantallaViajePendiente(): Promise<'/entrar' | '/cuenta' | null> {
+  const p = await leerPendiente();
+  if (!p || waiting === p.estado) return null;
+  return p.modo === 'conectar' ? '/cuenta' : '/entrar';
+}
 
 async function waitFor(estado: string, closed: () => boolean): Promise<Result | null> {
   const mine = ++attempt;
@@ -104,7 +124,7 @@ async function apply(r: Result | null) {
 export async function entrarCon(proveedor: Proveedor, modo: Modo): Promise<boolean> {
   if (NATIVO) {
     const { url, estado } = await api<{ url: string; estado: string }>('proveedorInicio', { proveedor, modo, nativo: true });
-    await guardar(estado);
+    await guardar(estado, modo);
     let closed = false;
     const result = waitFor(estado, () => closed);
     WebBrowser.openAuthSessionAsync(url, 'bibliadeestudio://vuelta')
@@ -120,7 +140,7 @@ export async function entrarCon(proveedor: Proveedor, modo: Modo): Promise<boole
   const popup = window.open('', 'entrar', 'popup,width=520,height=680');
   try {
     const { url, estado } = await api<{ url: string; estado: string }>('proveedorInicio', { proveedor, modo });
-    await guardar(estado);
+    await guardar(estado, modo);
     if (!popup || popup.closed) {
       session.set(SAME_TAB, '1');
       location.assign(url);
@@ -139,7 +159,7 @@ export async function entrarCon(proveedor: Proveedor, modo: Modo): Promise<boole
  * (web), o cuando el teléfono pausó o recargó la app mientras la persona estaba en el proveedor.
  */
 export async function retomarViaje() {
-  const estado = await AsyncStorage.getItem(PENDING).catch(() => null);
+  const estado = (await leerPendiente())?.estado;
   if (!estado || waiting === estado) return false;
   session.set(SAME_TAB, null);
   return apply(await waitFor(estado, () => true));
