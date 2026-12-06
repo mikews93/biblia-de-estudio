@@ -39,6 +39,7 @@ import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src
 import { planById } from '../src/lib/planesCatalogo';
 import { BANCO, DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
+import { migrar } from './_esquema';
 
 const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
@@ -390,7 +391,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });

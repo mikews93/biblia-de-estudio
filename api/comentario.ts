@@ -58,6 +58,7 @@ import { waitUntil } from './_seguir';
 import { ACTIVAS, Fuente } from '../src/lib/comentarioFuentes';
 import { type Explicacion, palabraPorId } from '../src/lib/diccionario';
 import { SIN_BUFFER } from './_porPartes';
+import { migrar } from './_esquema';
 
 const MODEL = process.env.COMENTARIO_MODEL ?? 'claude-sonnet-5-5';
 const REVIEW_MODEL = process.env.COMENTARIO_REVISOR ?? 'claude-opus-5-5';
@@ -286,7 +287,7 @@ let booksCache: Promise<Book[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });

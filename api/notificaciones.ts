@@ -22,6 +22,7 @@ import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
 import { FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
+import { migrar } from './_esquema';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -74,7 +75,7 @@ let ready: Promise<unknown> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(PUSH_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, PUSH_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });

@@ -10,6 +10,7 @@
 
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
+import { migrar } from './_esquema';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 // La sal separa los seudónimos de los ids de la base: sin ella, quien vea la tabla podría recalcularlos.
@@ -52,7 +53,7 @@ export async function guardarPregunta(request: Request, libro: string, capitulo:
   if (!limpio || !key || !DB_URL) return;
   try {
     sql ??= postgres(DB_URL, { max: 1, idle_timeout: 20, onnotice: () => {} });
-    ready ??= sql.unsafe(PREGUNTAS_SCHEMA).catch((err) => {
+    ready ??= migrar(sql, PREGUNTAS_SCHEMA).catch((err) => {
       ready = null;
       throw err;
     });

@@ -41,6 +41,7 @@ import {
   puntajeRuleta,
 } from '../src/lib/repaso';
 import { notifyUser } from './_push';
+import { migrar } from './_esquema';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -211,7 +212,7 @@ let booksCache: Promise<Book[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= sql.unsafe(SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
