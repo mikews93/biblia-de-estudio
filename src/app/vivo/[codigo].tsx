@@ -404,8 +404,15 @@ export default function SalaEnVivo() {
           onMostrar={mostrarCita}
           onPregunta={(q, cadaUno) => put(cadaUno ? { tipo: 'ronda', titulo: q, anonima: false } : { tipo: 'pregunta', titulo: q.slice(0, 120) })}
           onDinamica={() => {
-            const t = moverAParte(guionMensaje, guion.parte, books).tarjeta;
+            // La toca quien presenta: sale aunque nadie la hubiera elegido antes.
+            const t = moverAParte(guionMensaje, guion.parte, books, true).tarjeta;
             if (t) put(t);
+          }}
+          onDinamicaCambiada={(sec) => {
+            // Si la dinámica de esta parte está en las pantallas, se cambia ahí también (o se quita, dejando lo del grupo).
+            if (tarjeta?.tipo !== 'parte' || !tarjeta.pasos?.length || tarjeta.titulo !== (sec.titulo.trim() || 'Sin título')) return;
+            const conCambio = { ...guionMensaje, secciones: guionMensaje.secciones.map((x) => (x.id === sec.id ? sec : x)) };
+            act('moverSala', { tarjeta: moverAParte(conCambio, guion.parte, books, !!sec.dinamica).tarjeta });
           }}
           estudio={book && capitulo ? { libro: book.id, capitulo, nombre: `${book.name} ${capitulo}`, version: settings.version } : undefined}
           onPut={put}
