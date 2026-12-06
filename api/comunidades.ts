@@ -22,7 +22,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
 
-import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedoresListos } from './_entrar';
+import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
@@ -2203,10 +2203,21 @@ async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | nul
     if (nombre) await sql`update cuentas_externas set nombre = ${nombre} where proveedor = ${ext.proveedor} and cuenta_id = ${ext.id}`;
     return { resultado: 'listo', usuario: owner.usuario_id };
   }
-  // Nunca se une a una cuenta existente solo por el correo: quien la tenga debe entrar y conectar el proveedor él mismo.
   if (ext.correo) {
-    const [taken] = await sql`select 1 from usuarios where correo = ${ext.correo}`;
-    if (taken) return { resultado: 'correo', usuario: null };
+    const [taken] = await sql<{ id: string; foto: string | null; con: boolean }[]>`
+      select u.id, u.foto, exists (select 1 from cuentas_externas c where c.usuario_id = u.id and c.proveedor = ${ext.proveedor}) as con
+      from usuarios u where u.correo = ${ext.correo}`;
+    if (taken) {
+      // Con Google o Apple y el correo comprobado por ellos, se entra en la cuenta que ya tiene ese correo y el
+      // proveedor queda conectado (puedeUnirPorCorreo). Si esa cuenta ya tiene otro Google, o con Facebook, no se une:
+      // quien la tenga debe entrar como siempre y conectar el proveedor desde su perfil.
+      if (!puedeUnirPorCorreo(ext) || taken.con) return { resultado: 'correo', usuario: null };
+      await sql`
+        insert into cuentas_externas (proveedor, cuenta_id, usuario_id, nombre) values (${ext.proveedor}, ${ext.id}, ${taken.id}, ${nombre})
+        on conflict (proveedor, cuenta_id) do nothing`;
+      if (!taken.foto) await copyPhoto(taken.id);
+      return { resultado: 'listo', usuario: taken.id };
+    }
   }
   const id = await sql.begin(async (tx) => {
     const [created] = await tx<{ id: string }[]>`

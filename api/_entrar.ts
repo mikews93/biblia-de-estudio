@@ -69,7 +69,18 @@ export type Externo = {
   foto: string | null;
   /** Facebook: los ids de sus amigos que también usan Zarza (si dio el permiso user_friends). */
   amigos?: string[];
+  /** El proveedor dice que comprobó que el correo es de esta persona (email_verified de Google y Apple). */
+  verificado?: boolean;
 };
+
+/**
+ * Si quien vuelve del proveedor puede entrar en la cuenta de Zarza que ya tiene su mismo correo. Solo con Google y
+ * Apple y solo si ellos comprobaron el correo: entrar con ellos ya prueba que la persona es dueña de ese correo.
+ * Facebook no se une así (su correo no siempre está comprobado). Antes nunca se unía y quien ya tenía cuenta con
+ * correo y contraseña no podía entrar con Google (pasó con el grupo de Mike, 2026-12-05).
+ */
+export const puedeUnirPorCorreo = (ext: Pick<Externo, 'proveedor' | 'correo' | 'verificado'>) =>
+  Boolean(ext.correo && ext.verificado && (ext.proveedor === 'google' || ext.proveedor === 'apple'));
 
 /** Los amigos de Facebook que también entraron a Zarza con Facebook (ids de esta app). Nunca lanza. */
 async function amigosFacebook(token: string): Promise<string[] | undefined> {
@@ -182,7 +193,7 @@ export async function authJs(request: Request, alVolver: (externo: Externo) => P
     },
     logger: { error: (e) => console.error('auth', e.name, e.message), warn: () => {}, debug: () => {} },
     callbacks: {
-      async signIn({ user, account }) {
+      async signIn({ user, account, profile }) {
         if (!account || !esProveedor(account.provider)) return false;
         let foto = user.image ?? null;
         // Google da la foto a 96 px: se pide más grande para el perfil.
@@ -196,6 +207,8 @@ export async function authJs(request: Request, alVolver: (externo: Externo) => P
           correo: user.email?.trim().toLowerCase() || null,
           foto,
           amigos: account.provider === 'facebook' ? await amigosFacebook(String(account.access_token ?? '')) : undefined,
+          // Google manda email_verified como booleano; Apple a veces como texto «true».
+          verificado: account.provider !== 'facebook' && String(profile?.email_verified) === 'true',
         });
       },
     },
