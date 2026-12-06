@@ -65,6 +65,7 @@ import { PREPARADAS } from '../src/lib/preguntasPreparadas';
 import { ordenarVueltas, recortarVueltas } from '../src/lib/turnos';
 import type { Video } from '../src/lib/videos';
 import { datosVideo, geminiActivo, transcribirConGemini, validVideos, videosParaIA } from './_videos';
+import { migrar } from './_esquema';
 
 // Lo que se guarda para todos (el primer estudio de un pasaje, las herramientas) se paga una vez: va con el mejor modelo.
 // Lo de cada persona (preguntas de seguimiento, Taller, semana) se paga cada vez: va con uno más barato.
@@ -914,7 +915,7 @@ let senalesLista: Promise<unknown> | null = null;
 async function dbSenales() {
   const s = await db();
   if (!s) return null;
-  senalesLista ??= s.unsafe(SENALES_SCHEMA).catch((err) => {
+  senalesLista ??= migrar(s, SENALES_SCHEMA).catch((err) => {
     senalesLista = null;
     throw err;
   });
