@@ -18,11 +18,12 @@ import {
 } from '@/components/icons';
 import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import type { Book } from '@/lib/data';
+import { DinamicaPicker, elegirDinamica, quitarDinamica } from '@/components/taller/Dinamicas';
 import { dinamica, pasosDe } from '@/lib/dinamicas';
-import { avance, citasDeParte, minutosPlaneados, segundosDesde } from '@/lib/guion';
+import { avance, citasDeParte, dinamicaAlLlegar, dinamicaSugerida, minutosPlaneados, segundosDesde } from '@/lib/guion';
 import { sinCitaRepetida } from '@/lib/originales';
-import { preguntasDeParte, trozosConCitas } from '@/lib/presentador';
-import { type Mensaje, ideaCentral, pasajeLabel } from '@/lib/taller';
+import { notaPropia, preguntasDeParte, trozosConCitas } from '@/lib/presentador';
+import { type Mensaje, type Seccion, ideaCentral, pasajeLabel } from '@/lib/taller';
 import { serif, useColors } from '@/lib/theme';
 import { type Guion, clock } from '@/lib/vivo';
 
@@ -227,6 +228,7 @@ export function NotasPresentador({
   onMostrar,
   onPregunta,
   onDinamica,
+  onDinamicaCambiada,
   estudio,
   onPut,
 }: {
@@ -241,6 +243,8 @@ export function NotasPresentador({
   onMostrar: (cita: string) => void;
   onPregunta: (pregunta: string, cadaUno: boolean) => void;
   onDinamica: () => void;
+  /** Quien presenta cambió o quitó la dinámica de la parte (ya guardado en el mensaje): la sección como queda. */
+  onDinamicaCambiada?: (s: Seccion) => void;
   /** El capítulo que se ve ahora: su estudio Profundo se abre aquí para mandar secciones a todos. */
   estudio?: {
     libro: string;
@@ -253,6 +257,7 @@ export function NotasPresentador({
   const colors = useColors();
   const [abiertas, setAbiertas] = useState(true);
   const [conEstudio, setConEstudio] = useState(false);
+  const [eligiendo, setEligiendo] = useState(false);
   const s = parte >= 0 ? m.secciones[parte] : undefined;
   const pasaje = m.pasaje ? pasajeLabel(m.pasaje, books) : null;
   const Chevron = abiertas ? ChevronUpIcon : ChevronDownIcon;
@@ -304,6 +309,7 @@ export function NotasPresentador({
   const preguntas = preguntasDeParte(s);
   const d = dinamica(s.dinamica);
   const pasos = pasosDe(s);
+  const sale = dinamicaAlLlegar(m, s);
   const claves = (s.claves ?? '')
     .split('\n')
     .map((c) => c.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
@@ -313,7 +319,7 @@ export function NotasPresentador({
   /** Un texto con sus citas tocables: la que está en pantalla se marca. */
   const conCitas = (texto: string, estilo: object) => (
     <Text style={estilo}>
-      {trozosConCitas(sinCitaRepetida(texto), books, m.pasaje).map((t, i, todos) =>
+      {trozosConCitas(sinCitaRepetida(texto), books, m.pasaje).map((t, i) =>
         t.cita ? (
           <Text
             key={i}
@@ -356,16 +362,39 @@ export function NotasPresentador({
                 s.texto
                   .trim()
                   .split(/\n{2,}/)
-                  .map((par, i) => (
-                    <View key={i} style={{ marginTop: i ? size * 0.6 : 10 }}>
-                      {conCitas(par.trim(), {
-                        color: colors.text,
-                        fontFamily: serif,
-                        fontSize: size,
-                        lineHeight: size * 1.5,
-                      })}
-                    </View>
-                  ))}
+                  .map((par, i) => {
+                    const nota = notaPropia(par);
+                    if (nota) {
+                      // Una indicación suya entre corchetes: se ve distinta para no leerla en voz alta.
+                      const deDinamica = /din[aá]mica/i.test(nota) && !!d;
+                      return (
+                        <View key={i} style={[styles.notaPropia, { marginTop: i ? size * 0.6 : 10, borderColor: colors.warm, backgroundColor: colors.warmSoft }]}>
+                          <Text style={[vivoText.kicker, { color: colors.warm }]}>NOTA PARA TI</Text>
+                          <Text style={{ color: colors.text, fontSize: size * 0.85, lineHeight: size * 1.3, fontStyle: 'italic' }}>{nota}</Text>
+                          {deDinamica && (
+                            <Pressable
+                              onPress={onDinamica}
+                              accessibilityRole="button"
+                              style={({ pressed }) => [styles.accion, { backgroundColor: colors.warm, alignSelf: 'flex-start', marginTop: 4 }, pressed && { opacity: 0.85 }]}
+                            >
+                              <EyeIcon color="#FFFFFF" size={15} />
+                              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Mostrar «{d!.nombre}» ahora</Text>
+                            </Pressable>
+                          )}
+                        </View>
+                      );
+                    }
+                    return (
+                      <View key={i} style={{ marginTop: i ? size * 0.6 : 10 }}>
+                        {conCitas(par.trim(), {
+                          color: colors.text,
+                          fontFamily: serif,
+                          fontSize: size,
+                          lineHeight: size * 1.5,
+                        })}
+                      </View>
+                    );
+                  })}
               {claves.length > 0 && (
                 <View style={[styles.claves, { borderColor: colors.border }]}>
                   {claves.map((c, i) => (
@@ -499,7 +528,14 @@ export function NotasPresentador({
 
       {d && pasos && (
         <View style={[styles.bloque, styles.dinamica, { backgroundColor: colors.accentSoft }]}>
-          <Text style={[vivoText.kicker, { color: colors.warm }]}>DINÁMICA · {d.minutos} MIN</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]}>DINÁMICA · {d.minutos} MIN</Text>
+            <View style={[styles.estadoDinamica, { borderColor: colors.warm, backgroundColor: sale ? colors.warm : 'transparent' }]}>
+              <Text style={{ color: sale ? '#FFFFFF' : colors.warm, fontSize: 11.5, fontWeight: '800' }}>
+                {sale ? 'Salió al llegar' : dinamicaSugerida(m, s) ? 'Sugerida · no la ven' : 'No la ven todavía'}
+              </Text>
+            </View>
+          </View>
           <Text
             style={{
               color: colors.text,
@@ -558,9 +594,59 @@ export function NotasPresentador({
             ]}
           >
             <EyeIcon color="#FFFFFF" size={15} />
-            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Mostrar la dinámica a todos</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{sale ? 'Mostrarla otra vez' : 'Mostrar la dinámica a todos'}</Text>
           </Pressable>
+          <View style={[styles.acciones, { marginTop: 2 }]}>
+            <Pressable
+              onPress={() => setEligiendo(true)}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
+            >
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>Cambiar dinámica</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                quitarDinamica(m, s);
+                onDinamicaCambiada?.({ ...s, dinamica: undefined, dinamicaPasos: undefined, dinamicaElegida: undefined });
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Quitar la dinámica ${d.nombre}`}
+              style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+            >
+              <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>Quitar</Text>
+            </Pressable>
+          </View>
         </View>
+      )}
+
+      {!d && (
+        <Pressable
+          onPress={() => setEligiendo(true)}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.accion, styles.anadir, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+        >
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>+ Añadir una dinámica a esta parte</Text>
+        </Pressable>
+      )}
+
+      {eligiendo && (
+        <DinamicaPicker
+          onPick={(n) => {
+            elegirDinamica(m, s, n);
+            setEligiendo(false);
+            onDinamicaCambiada?.({ ...s, dinamica: n.id, dinamicaElegida: true, dinamicaPasos: n.id === s.dinamica ? s.dinamicaPasos : undefined });
+          }}
+          onClear={
+            d
+              ? () => {
+                  quitarDinamica(m, s);
+                  setEligiendo(false);
+                  onDinamicaCambiada?.({ ...s, dinamica: undefined, dinamicaPasos: undefined, dinamicaElegida: undefined });
+                }
+              : undefined
+          }
+          onClose={() => setEligiendo(false)}
+        />
       )}
 
       {estudio && (
@@ -711,6 +797,9 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   dinamica: { borderRadius: 16, padding: 16, gap: 6 },
+  estadoDinamica: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  anadir: { borderWidth: 1, borderStyle: 'dashed', alignSelf: 'flex-start', marginTop: 18 },
+  notaPropia: { borderLeftWidth: 3, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, gap: 4 },
   estudio: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, gap: 0 },
   numero: {
     width: 24,

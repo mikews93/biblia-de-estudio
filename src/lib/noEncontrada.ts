@@ -23,7 +23,7 @@ export const PANTALLAS = [
   'diario', 'diccionario', 'entrar', 'eventos', 'exportar', 'fuentes', 'genealogia', 'gracias', 'grupos', 'herejias', 'historia', 'hombres', 'iglesia',
   'instalar', 'invitar', 'jovenes', 'libros', 'mi-ano', 'mis-temas', 'modo', 'ninos', 'notas', 'notificaciones',
   'objeto', 'ocasiones', 'palabras', 'pareja', 'planes', 'preguntar', 'privacidad', 'promesas', 'recibidos', 'recorridos',
-  'registro', 'recuperar', 'repaso', 'sellos', 'semana', 'sermones', 'sostener', 'taller', 'terminos', 'todo', 'vivo', 'vuelta',
+  'registro', 'recuperar', 'repaso', 'sellos', 'semana', 'sermones', 'sostener', 'taller', 'terminos', 'todo', 'video', 'vivo', 'vuelta',
 ] as const;
 
 const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

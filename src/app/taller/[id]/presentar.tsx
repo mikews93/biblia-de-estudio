@@ -12,12 +12,13 @@ import { CreditoVersion, Tramos, useVersion } from '@/components/vivo/Guion';
 import { useAmbienteEnPantalla } from '@/lib/ambiente';
 import { useAccount } from '@/lib/comunidad';
 import { Book, Verse, getBooks, getChapter } from '@/lib/data';
+import { DinamicaPicker, elegirDinamica, quitarDinamica } from '@/components/taller/Dinamicas';
 import { dinamica, pasosDe } from '@/lib/dinamicas';
 import { citasDeParte } from '@/lib/guion';
 import { codigoLegible, interactuarEvento, leerCita, moverEvento, useMisEventos } from '@/lib/eventos';
 import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import { sinCitaRepetida } from '@/lib/originales';
-import { preguntasDeParte, trozosConCitas } from '@/lib/presentador';
+import { notaPropia, preguntasDeParte, trozosConCitas } from '@/lib/presentador';
 import { anunciosDe, enPasaje, ideaCentral, pasajeLabel, tituloDe, useTaller } from '@/lib/taller';
 import { sans, serif, useColors, useSettings } from '@/lib/theme';
 import { usePantallaEncendida } from '@/lib/pantalla';
@@ -51,6 +52,7 @@ export default function PresentarScreen() {
   const { abbr } = useVersion(shown);
   // La dinámica que se mandó a los teléfonos de la congregación, por parte.
   const [mandada, setMandada] = useState<string | null>(null);
+  const [eligiendo, setEligiendo] = useState(false);
   // Pads debajo de la voz mientras se presenta; se apagan al salir de presentar.
   useAmbienteEnPantalla();
   // Si el mensaje se publicó como evento, al avanzar aquí avanza también en los teléfonos de la congregación.
@@ -240,24 +242,59 @@ export default function PresentarScreen() {
                       <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Mandarla a los teléfonos</Text>
                     </Pressable>
                   ))}
+                <View style={styles.cambiarFila}>
+                  <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" hitSlop={6}>
+                    <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>Cambiar dinámica</Text>
+                  </Pressable>
+                  <Pressable onPress={() => quitarDinamica(m, s)} accessibilityRole="button" accessibilityLabel={`Quitar la dinámica ${d.nombre}`} hitSlop={6}>
+                    <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>Quitar</Text>
+                  </Pressable>
+                </View>
               </View>
+            )}
+            {!d && (
+              <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" style={[styles.anadir, { borderColor: colors.border }]}>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>+ Añadir una dinámica</Text>
+              </Pressable>
+            )}
+            {eligiendo && (
+              <DinamicaPicker
+                onPick={(n) => (elegirDinamica(m, s, n), setEligiendo(false))}
+                onClear={d ? () => (quitarDinamica(m, s), setEligiendo(false)) : undefined}
+                onClose={() => setEligiendo(false)}
+              />
             )}
             {!!s.paraGrupo?.trim() && (
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: size, lineHeight: size * 1.45, marginTop: 16 }}>{s.paraGrupo.trim()}</Text>
             )}
-            {!!s.texto.trim() && (
-              <Text
-                style={{
-                  color: s.paraGrupo?.trim() ? colors.muted : colors.text,
-                  fontFamily: serif,
-                  fontSize: s.paraGrupo?.trim() ? size * 0.8 : size,
-                  lineHeight: (s.paraGrupo?.trim() ? size * 0.8 : size) * 1.5,
-                  marginTop: 16,
-                }}
-              >
-                {conCitas(s.texto.trim())}
-              </Text>
-            )}
+            {!!s.texto.trim() &&
+              s.texto
+                .trim()
+                .split(/\n{2,}/)
+                .map((par, i) => {
+                  const nota = notaPropia(par);
+                  const letra = s.paraGrupo?.trim() ? size * 0.8 : size;
+                  return nota ? (
+                    // Una indicación suya entre corchetes: distinta, para no leerla en voz alta.
+                    <View key={i} style={[styles.nota, { borderColor: colors.warm, backgroundColor: colors.warmSoft, marginTop: i ? letra * 0.75 : 16 }]}>
+                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>NOTA PARA TI</Text>
+                      <Text style={{ color: colors.text, fontStyle: 'italic', fontSize: letra * 0.85, lineHeight: letra * 1.3, marginTop: 2 }}>{nota}</Text>
+                    </View>
+                  ) : (
+                    <Text
+                      key={i}
+                      style={{
+                        color: s.paraGrupo?.trim() ? colors.muted : colors.text,
+                        fontFamily: serif,
+                        fontSize: letra,
+                        lineHeight: letra * 1.5,
+                        marginTop: i ? letra * 0.75 : 16,
+                      }}
+                    >
+                      {conCitas(par.trim())}
+                    </Text>
+                  );
+                })}
             {!!s.claves?.trim() && (
               <View style={[styles.claves, { borderColor: colors.border }]}>
                 {s.claves
@@ -401,6 +438,9 @@ const styles = StyleSheet.create({
   timer: { alignItems: 'center' },
   eventRow: { alignItems: 'center', paddingBottom: 4 },
   tramos: { paddingHorizontal: 20, paddingBottom: 8, maxWidth: 820, width: '100%', alignSelf: 'center' },
+  cambiarFila: { flexDirection: 'row', gap: 18, marginTop: 12 },
+  anadir: { alignSelf: 'flex-start', borderWidth: 1, borderStyle: 'dashed', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginTop: 14 },
+  nota: { borderLeftWidth: 3, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
   mandar: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginTop: 12 },
   eventChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 5 },
   body: { padding: 24, paddingBottom: 40, maxWidth: 820, width: '100%', alignSelf: 'center' },

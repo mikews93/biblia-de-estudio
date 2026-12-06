@@ -62,7 +62,7 @@ export default function TabBar() {
   // La mañana del despertador ocupa toda la pantalla.
   if (path === '/despertar') return null;
   // Deslizar lo de hoy en Comunidad: una cosa por pantalla, de borde a borde.
-  if (path === '/comunidades/deslizar') return null;
+  if (path === '/comunidades/deslizar' || path.startsWith('/video/')) return null;
 
   const go = async (key: Tab['key']) => {
     if (key === active && key !== 'leer' && (key !== 'hoy' || path === '/')) return;
