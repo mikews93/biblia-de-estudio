@@ -389,7 +389,19 @@ export default function Search() {
 
       {!listening && cita && !libros.length && (
         <Appear>
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {/* Toda la tarjeta abre la cita: con un versículo largo el botón queda bajo el teclado del teléfono. */}
+          <Pressable
+            onPress={() => open(cita)}
+            disabled={blocked}
+            style={({ pressed }) => [
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: pressed ? colors.accent : colors.border },
+              pressed && styles.cardPressed,
+            ]}
+            accessibilityRole={blocked ? undefined : 'link'}
+            accessibilityLabel={blocked ? undefined : `Abrir ${citaLabel(cita, books)}`}
+            testID="cita-tarjeta"
+          >
             <View style={styles.cardHead}>
               <Text style={[styles.kicker, { color: colors.accent }]}>Cita</Text>
               {preview && 'verses' in preview && (
@@ -442,7 +454,7 @@ export default function Search() {
                 </Text>
               </Pressable>
             )}
-          </View>
+          </Pressable>
           {query.trim().length >= 3 && (
             <Pressable onPress={() => runIdea(query)} style={styles.altSearch} accessibilityRole="button">
               <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>
@@ -1078,6 +1090,7 @@ const styles = StyleSheet.create({
   mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 20 },
+  cardPressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
   pill: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 3 },

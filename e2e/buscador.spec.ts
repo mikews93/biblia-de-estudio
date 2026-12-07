@@ -232,3 +232,12 @@ test('parte del nombre de un libro lo sugiere con sus capítulos, sin tildes ni 
   await visible(page.getByRole('button', { name: 'Ver los 150' })).click();
   await expect(visible(page.getByRole('link', { name: 'Salmos 150', exact: true }))).toBeVisible();
 });
+
+test('tocar la tarjeta de la cita la abre, sin buscar el botón bajo el teclado', async ({ page, request }) => {
+  const sal23 = await versiculo(request, 'psa', 23, 1);
+  await abrirBuscador(page);
+  await campo(page).fill('salmo 23 1');
+  await expect(texto(page, sal23)).toBeVisible();
+  await texto(page, sal23).click();
+  await expect(page).toHaveURL(/\/salmos\/23\/1$/);
+});
