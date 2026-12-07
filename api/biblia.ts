@@ -7,6 +7,8 @@
 
 import { LICENSED, chapterHtml, chapterVerses, licensedById, type ApiNode, type Licensed } from '../src/lib/licenciadas';
 import { isCommons } from '../src/lib/wikimedia';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 
 const API = 'https://rest.api.bible/v1';
 const KEY = process.env.API_BIBLE_KEY;
