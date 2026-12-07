@@ -341,3 +341,51 @@ export function citaLabel(cita: Cita, books: { id: string; name: string }[]): st
   if (cita.verse === undefined) return `${name} ${cita.chapter}`;
   return `${name} ${cita.chapter}:${cita.verse}${cita.verseEnd ? `-${cita.verseEnd}` : ''}`;
 }
+
+/** Un libro sugerido mientras se escribe parte de su nombre. `exacto`: lo escrito ya es su nombre o una abreviatura. */
+export type LibroSugerido<B extends CitaBook = CitaBook> = { book: B; exacto: boolean };
+
+/**
+ * Libros que empiezan como lo escrito, para elegir sin terminar el nombre: «apoc» → Apocalipsis, «1 co» → 1 Corintios,
+ * «gn» → Génesis, «juan» → Juan, 1 Juan, 2 Juan, 3 Juan. Sin importar tildes ni mayúsculas. Si hay capítulo o versículo
+ * («apoc 3») ya es una cita y no se sugiere nada.
+ */
+export function sugerirLibros<B extends CitaBook>(input: string, books: B[], max = 6): LibroSugerido<B>[] {
+  let text = norm(input).replace(/[«»"“”¿?¡!;:.,]/g, ' ').replace(/[º°]/g, 'o').replace(/ª/g, 'a').trim();
+  text = text.replace(ORDINAL, (_, digit: string | undefined, word: string | undefined) => `${digit ?? ORDINAL_WORDS[word!]} `);
+  text = text.replace(/^([1-3])([a-z])/, '$1 $2');
+  let words = text.split(/\s+/).filter(Boolean);
+  let num = '';
+  if (/^[1-3]$/.test(words[0] ?? '')) {
+    num = words[0];
+    words = words.slice(1);
+  }
+  if (words.some((w) => !/^[a-z]+$/.test(w))) return [];
+  const sinRelleno = words.filter((w) => !FILLER.has(w));
+  // «a», «el», «de»: palabras sueltas que no dicen qué libro es
+  if (!sinRelleno.length && !num) return [];
+  const key = (sinRelleno.length ? sinRelleno : words).join(' ');
+  if ((key.length < 2 && !num) || words.length > 4) return [];
+
+  const ranked: { book: B; score: number; order: number }[] = [];
+  books.forEach((book, order) => {
+    const n = /^\d/.test(book.id) ? book.id[0] : '';
+    if (num && n !== num) return;
+    const name = norm(book.name).replace(/^\d\s*/, '');
+    const abbr = norm(book.abbr).replace(/^\d\s*/, '');
+    const otros = [abbr, ...(ALIASES[book.id] ?? [])].filter((a) => a.length > (num ? 0 : 1) || a === key);
+    const palabras = name.split(' ').filter((w) => w.length > 3);
+    let score = Infinity;
+    if (name === key) score = 0;
+    else if (otros.includes(key)) score = 1;
+    else if (name.startsWith(key) || name.replace(/ /g, '').startsWith(key.replace(/ /g, ''))) score = 2;
+    else if (otros.some((a) => a.startsWith(key))) score = 3;
+    else if (key.length >= 3 && palabras.some((w) => w.startsWith(key))) score = 4;
+    else if (key.length >= 5 && Math.abs(name.length - key.length) <= 1 && distance(name, key) <= 1) score = 5;
+    // «apocali» o «genisis 2»: el comienzo con una letra cambiada
+    else if (key.length >= 5 && distance(name.slice(0, key.length), key) <= 1) score = 6;
+    if (score < Infinity) ranked.push({ book, score, order });
+  });
+  ranked.sort((a, b) => a.score - b.score || a.order - b.order);
+  return ranked.slice(0, max).map(({ book, score }) => ({ book, exacto: score <= 1 }));
+}
