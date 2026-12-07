@@ -28,7 +28,7 @@ import {
 } from '@/lib/buscar';
 import { NEEDS_ACCOUNT, useAccount } from '@/lib/comunidad';
 import { NEEDS_CONNECTION, useOnline } from '@/lib/conexion';
-import { Cita, citaLabel, parseCita } from '@/lib/cita';
+import { Cita, type LibroSugerido, citaLabel, parseCita, sugerirLibros } from '@/lib/cita';
 import { Book, Version, getBooks, getChapter, getVersions, parseRef } from '@/lib/data';
 import { Icono } from '@/components/FichaChips';
 import { IndiceRow, buscarFichas, fichaHref, getIndice } from '@/lib/fichas';
@@ -101,6 +101,10 @@ export default function Search() {
     if (quiereFichas && !indice) getIndice().then(setIndice, () => {});
   }, [quiereFichas, indice]);
   const fichas = useMemo(() => (quiereFichas && indice ? buscarFichas(indice, settled, 5) : []), [quiereFichas, indice, settled]);
+  // Parte del nombre de un libro («apoc», «1 co», «gn»): los libros que empiezan así, para no tener que escribirlo entero.
+  // Solo sin capítulo: «apoc 3» ya es una cita. Con la pausa, como la cita, para no mover la pantalla mientras el teclado
+  // del teléfono compone la palabra.
+  const libros = useMemo(() => (books.length && settled.trim() ? sugerirLibros(settled, books) : []), [settled, books]);
 
   useEffect(() => {
     warmSearch();
@@ -379,7 +383,11 @@ export default function Search() {
 
       {listening && <Listening colors={colors} heard={heard} onStop={talk} />}
 
-      {!listening && cita && (
+      {!listening && libros.length > 0 && (
+        <LibrosSugeridos key={libros[0].book.id} libros={libros} colors={colors} onOpen={(book, chapter) => open({ book, chapter })} />
+      )}
+
+      {!listening && cita && !libros.length && (
         <Appear>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHead}>
@@ -678,6 +686,116 @@ export default function Search() {
 
 /** Cuántos resultados rápidos se ven antes de «Ver más». */
 const QUICK_SHOWN = 8;
+// Capítulos que se ven al principio en el libro sugerido; el resto con «Ver los N». Hasta CAPS_ALL se ven todos.
+const CAPS_SHOWN = 18;
+const CAPS_ALL = 30;
+
+/** Libros que empiezan como lo escrito. El primero muestra sus capítulos para ir directo a uno. */
+function LibrosSugeridos({
+  libros,
+  colors,
+  onOpen,
+}: {
+  libros: LibroSugerido<Book>[];
+  colors: Colors;
+  onOpen: (book: string, chapter: number) => void;
+}) {
+  const [first, ...rest] = libros;
+  const [todos, setTodos] = useState(false);
+  const todosYa = todos || first.book.chapters <= CAPS_ALL;
+  const total = first.book.chapters;
+  const caps = Array.from({ length: todosYa ? total : Math.min(total, CAPS_SHOWN) }, (_, i) => i + 1);
+  const testamento = (b: Book) => (b.testament === 'AT' ? 'Antiguo Testamento' : 'Nuevo Testamento');
+  const capitulos = (b: Book) => (b.chapters === 1 ? '1 capítulo' : `${b.chapters} capítulos`);
+
+  return (
+    <View style={{ gap: 10 }}>
+      <Text style={[styles.section, { color: colors.muted, marginBottom: 0 }]}>{libros.length === 1 ? 'Libro' : 'Libros'}</Text>
+      <View
+        style={[styles.card, styles.libroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        testID="libro-sugerido"
+      >
+        <Pressable
+          onPress={() => onOpen(first.book.id, 1)}
+          style={({ pressed }) => [styles.libroHead, pressed && styles.pressed]}
+          accessibilityRole="link"
+          accessibilityLabel={`Leer ${first.book.name} 1`}
+        >
+          <View style={[styles.libroAbbr, { backgroundColor: colors.accentSoft }]}>
+            <Text style={{ color: colors.accent, fontWeight: '800', fontSize: 15 }}>{first.book.abbr}</Text>
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[styles.libroName, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
+              {first.book.name}
+            </Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>
+              {testamento(first.book)} · {capitulos(first.book)}
+            </Text>
+          </View>
+          <ChevronRightIcon color={colors.muted} size={18} />
+        </Pressable>
+        {total > 1 && (
+          <View style={styles.caps}>
+            {caps.map((n) => (
+              <Pressable
+                key={n}
+                onPress={() => onOpen(first.book.id, n)}
+                style={({ pressed }) => [
+                  styles.cap,
+                  { borderColor: colors.border, backgroundColor: colors.background },
+                  pressed && { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+                ]}
+                accessibilityRole="link"
+                accessibilityLabel={`${first.book.name} ${n}`}
+              >
+                <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{n}</Text>
+              </Pressable>
+            ))}
+            {!todosYa && (
+              <Pressable
+                onPress={() => setTodos(true)}
+                style={({ pressed }) => [styles.cap, styles.capMas, { borderColor: colors.accent }, pressed && styles.pressed]}
+                accessibilityRole="button"
+              >
+                <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>Ver los {total}</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
+      </View>
+      {rest.length > 0 && (
+        <View style={[styles.fichas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {rest.map(({ book }, i) => (
+            <Pressable
+              key={book.id}
+              onPress={() => onOpen(book.id, 1)}
+              style={({ pressed }) => [
+                styles.fichaRow,
+                i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+                pressed && styles.pressed,
+              ]}
+              accessibilityRole="link"
+              accessibilityLabel={`Leer ${book.name} 1`}
+            >
+              <View style={[styles.libroAbbr, styles.libroAbbrSmall, { borderColor: colors.border }]}>
+                <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{book.abbr}</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }} numberOfLines={1}>
+                  {book.name}
+                </Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>
+                  {testamento(book)} · {capitulos(book)}
+                </Text>
+              </View>
+              <ChevronRightIcon color={colors.muted} size={16} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
 
 /** De dónde salieron los resultados, en una etiqueta junto al título. */
 function ModeBadge({ mode, colors, abbr }: { mode: QuickMode | 'ia' | null; colors: Colors; abbr: string }) {
@@ -943,6 +1061,14 @@ function Searching({ colors, asked, ai }: { colors: Colors; asked: string; ai: b
 const styles = StyleSheet.create({
   fichas: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, overflow: 'hidden' },
   fichaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  libroCard: { padding: 16, gap: 14 },
+  libroHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  libroAbbr: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  libroAbbrSmall: { width: 36, height: 36, borderRadius: 11, borderWidth: StyleSheet.hairlineWidth },
+  libroName: { fontSize: 24, lineHeight: 30 },
+  caps: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  cap: { minWidth: 44, height: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  capMas: { borderWidth: 1, paddingHorizontal: 14 },
   content: { padding: 20, paddingTop: 8, paddingBottom: 64, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' },
   overline: { fontSize: 14 },
   title: { fontSize: 32, lineHeight: 38, marginTop: 2 },

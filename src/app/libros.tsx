@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CheckIcon } from '@/components/comunidad/icons';
-import { parseCita } from '@/lib/cita';
+import { parseCita, sugerirLibros } from '@/lib/cita';
 import { Book, getBooks, original } from '@/lib/data';
 import { textPack, useDownloads } from '@/lib/descargas';
 import { useColors, useSettings } from '@/lib/theme';
@@ -18,7 +18,9 @@ export default function BookPicker() {
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const matches = (b: Book) => !query || norm(b.name).includes(norm(query));
+  // Parte del nombre o una abreviatura: «apoc», «gn», «1co», «primera de juan»
+  const sugeridos = useMemo(() => new Set(sugerirLibros(query, books, 66).map((s) => s.book.id)), [query, books]);
+  const matches = (b: Book) => !query || norm(b.name).includes(norm(query)) || sugeridos.has(b.id);
   // «1 re 2:5» o «jn 3 16»: se abre directo. Con versión («… nbla») va al buscador, que dice si está en la app.
   const cita = /\d/.test(query) && books.length ? parseCita(query, books) : null;
 

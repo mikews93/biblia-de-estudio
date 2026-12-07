@@ -205,3 +205,30 @@ test('con cuenta, la IA afina sola una búsqueda floja con pasajes comprobados y
   await page.goBack();
   await expect(texto(page, `2 pasajes para «${consulta}»`)).toBeVisible();
 });
+
+test('parte del nombre de un libro lo sugiere con sus capítulos, sin tildes ni mayúsculas', async ({ page }) => {
+  await abrirBuscador(page);
+
+  // «apoc»: Apocalipsis con sus capítulos; tocar uno lo abre
+  await campo(page).fill('apoc');
+  const sugerido = visible(page.getByTestId('libro-sugerido'));
+  await expect(sugerido.getByText('Apocalipsis')).toBeVisible();
+  await expect(sugerido.getByText('Nuevo Testamento · 22 capítulos')).toBeVisible();
+  await visible(page.getByRole('link', { name: 'Apocalipsis 3', exact: true })).click();
+  await expect(page).toHaveURL(/\/apocalipsis\/3$/);
+
+  // «1 co»: primera a Corintios; «JUAN»: Juan y las tres cartas
+  await page.goto('/buscar');
+  await campo(page).fill('1 co');
+  await expect(visible(page.getByTestId('libro-sugerido')).getByText('1 Corintios')).toBeVisible();
+  await campo(page).fill('JUAN');
+  for (const libro of ['1 Juan', '2 Juan', '3 Juan']) {
+    await expect(visible(page.getByRole('link', { name: `Leer ${libro} 1` }))).toBeVisible();
+  }
+
+  // «Salmos»: los 150 capítulos aparecen al pedirlos
+  await campo(page).fill('salm');
+  await expect(visible(page.getByRole('link', { name: 'Salmos 150', exact: true }))).toHaveCount(0);
+  await visible(page.getByRole('button', { name: 'Ver los 150' })).click();
+  await expect(visible(page.getByRole('link', { name: 'Salmos 150', exact: true }))).toBeVisible();
+});
