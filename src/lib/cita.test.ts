@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOOKS } from '../../tests/fixtures/books';
-import { citaLabel, parseCita } from './cita';
+import { citaLabel, parseCita, sugerirLibros } from './cita';
 
 const cita = (texto: string, disponibles: string[] = ['rv1909']) => parseCita(texto, BOOKS, disponibles);
 
@@ -138,5 +138,54 @@ describe('citaLabel', () => {
     expect(citaLabel({ book: 'jhn', chapter: 3, verse: 16 }, BOOKS)).toBe('Juan 3:16');
     expect(citaLabel({ book: 'jhn', chapter: 3, verse: 16, verseEnd: 18 }, BOOKS)).toBe('Juan 3:16-18');
     expect(citaLabel({ book: 'xyz', chapter: 1 }, BOOKS)).toBe('xyz 1');
+  });
+});
+
+describe('sugerirLibros: libros por parte del nombre', () => {
+  const ids = (texto: string) => sugerirLibros(texto, BOOKS).map((s) => s.book.id);
+
+  it('sugiere por el comienzo del nombre, sin tildes ni mayúsculas', () => {
+    expect(ids('apoc')).toEqual(['rev']);
+    expect(ids('APOCAL')).toEqual(['rev']);
+    expect(ids('genes')[0]).toBe('gen');
+    expect(ids('exo')[0]).toBe('exo');
+    expect(ids('éxo')[0]).toBe('exo');
+    expect(ids('deuter')).toEqual(['deu']);
+    expect(ids('filip')).toEqual(['php']);
+  });
+
+  it('entiende las abreviaturas comunes', () => {
+    expect(ids('ap')[0]).toBe('rev');
+    expect(ids('gn')[0]).toBe('gen');
+    expect(ids('mt')[0]).toBe('mat');
+    expect(ids('stg')[0]).toBe('jas');
+    expect(ids('hch')[0]).toBe('act');
+  });
+
+  it('con número, solo los libros con ese número', () => {
+    expect(ids('1 co')).toEqual(['1co']);
+    expect(ids('1co')).toEqual(['1co']);
+    expect(ids('2 tim')).toEqual(['2ti']);
+    expect(ids('primera de juan')).toEqual(['1jn']);
+    expect(ids('1')).toEqual(expect.arrayContaining(['1sa', '1ki']));
+  });
+
+  it('sin número, todos los libros que comparten nombre', () => {
+    expect(ids('corin')).toEqual(['1co', '2co']);
+    expect(ids('juan')).toEqual(['jhn', '1jn', '2jn', '3jn']);
+    expect(sugerirLibros('juan', BOOKS)[0].exacto).toBe(true);
+  });
+
+  it('encuentra palabras de dentro del nombre y errores de una letra', () => {
+    expect(ids('cantares')).toContain('sng');
+    expect(ids('apocalisis')).toEqual(['rev']);
+  });
+
+  it('no sugiere nada con una cita, una letra suelta o palabras que no son libros', () => {
+    expect(ids('apoc 3')).toEqual([]);
+    expect(ids('a')).toEqual([]);
+    expect(ids('de')).toEqual([]);
+    expect(ids('la gracia de dios')).toEqual([]);
+    expect(ids('amor')).toEqual([]);
   });
 });

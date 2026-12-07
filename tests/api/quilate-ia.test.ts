@@ -164,7 +164,8 @@ describe('conClaude: una llamada a Claude como traza', () => {
 
   it('lo pedido y lo respondido se recortan: una traza nunca carga un capítulo entero', async () => {
     const desde = recibidos.length;
-    const largo = 'a'.repeat(ia.MAX_TEXTO_TRAZA * 3);
+    // Texto de verdad, con espacios: una tira larga de solo letras parecería un archivo pegado en base64 y la librería la cambiaría por una marca.
+    const largo = 'En el principio era el Verbo. '.repeat(ia.MAX_TEXTO_TRAZA);
     await ia.conClaude('Guion dramatizado', { fn: 'dramatizado', model: 'm', input: largo }, async () =>
       mensaje([{ type: 'text', text: largo }]),
     );

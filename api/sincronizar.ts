@@ -12,6 +12,8 @@
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 import { migrar } from './_esquema';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
