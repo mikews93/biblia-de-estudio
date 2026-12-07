@@ -9,6 +9,8 @@
 
 import { librivoxChapter } from './_librivox';
 import { montoyaChapter } from './_montoya';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 
 const API = 'https://4.dbt.io/api';
 const MONTOYA = { id: 'rv1909-montoya', name: 'Reina-Valera 1909 (Samuel Montoya)' };

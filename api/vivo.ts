@@ -26,6 +26,8 @@ import { CATEGORIAS, GIROS, LETRAS, MAX_CITA, MAX_OPCION, MAX_PREGUNTAS, MAX_TEX
 import { celulaGET, celulaPOST, isCelulaAction } from './_celula';
 import { notifyUser } from './_push';
 import { migrar } from './_esquema';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

@@ -23,6 +23,8 @@ import { FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_R
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
 import { migrar } from './_esquema';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

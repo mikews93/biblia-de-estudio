@@ -28,6 +28,8 @@
 // guion de antes deja de servirse y se puede grabar el nuevo.
 
 import { put } from '@vercel/blob';
+// Sus avisos y errores también quedan en los registros de Quilate (30 días).
+import './_quilate';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
