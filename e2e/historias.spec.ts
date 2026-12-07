@@ -52,3 +52,26 @@ test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar qued
   await page.waitForTimeout(2500);
   await expect(page.getByTestId('deslizar-guia')).toHaveCSS('opacity', '0');
 });
+
+test('con muchas pantallas solo se dibujan las cercanas, y la rueda del ratón pasa de una a otra', async ({ page, request }, info) => {
+  const yo = await cuentaNueva(request, 'Lectora Fluida');
+  const o = await cuentaNueva(request, 'Amigo Fluido');
+  await api(request, 'pedirAmistad', { usuario: o.usuario.id }, yo.llave);
+  await api(request, 'responderAmistad', { usuario: yo.usuario.id, aceptar: true }, o.llave);
+  await api(request, 'publicar', { tipo: 'resaltado', libro: 'jhn', capitulo: 3, versiculo: 16, datos: { color: 'azul' } }, o.llave);
+  await page.addInitScript(() => localStorage.setItem('deslizar-guia', '1'));
+  await conSesion(page, yo);
+  await page.goto('/comunidades/deslizar');
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible({ timeout: 15_000 });
+  // Lo de Zarza trae decenas de versículos y reflexiones: no se montan todos a la vez (antes eran más de cien).
+  await expect(page.getByTestId('deslizar-puente')).toHaveCount(1);
+  expect(await page.getByTestId('deslizar-pantalla').count()).toBeLessThanOrEqual(3);
+
+  if (info.project.name !== 'escritorio') return;
+  const lista = page.getByTestId('deslizar-lista');
+  const alto = await lista.evaluate((l) => l.clientHeight);
+  await page.mouse.move(640, 430);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 160);
+  await expect.poll(() => lista.evaluate((l) => l.scrollTop)).toBe(alto);
+  await expect(page.getByTestId('deslizar-puente')).toBeInViewport();
+});

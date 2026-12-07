@@ -1,7 +1,7 @@
 import { useEvent } from 'expo';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, memo, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -38,7 +38,7 @@ export const medioDe = (p: Publicacion) => p.datos.medio ?? (p.id.startsWith('me
  * compartir. Si el navegador no deja sonar sin un toque previo (un enlace recién abierto), arranca en silencio con
  * un aviso para activar el sonido.
  */
-export default function VideoPantalla({
+export default memo(function VideoPantalla({
   post,
   ancho,
   alto,
@@ -200,7 +200,7 @@ export default function VideoPantalla({
       ) : null}
     </View>
   );
-}
+});
 
 /**
  * El reproductor: se crea cuando el video está cerca (para que arranque al instante) y suena solo cuando está a la
@@ -230,7 +230,6 @@ function Reproductor({
   });
   const { status } = useEvent(player, 'statusChange', { status: player.status });
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
-  const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
 
   // Llega a la vista: suena desde donde quedó; se va: se pausa y vuelve al principio, como en las redes.
   useEffect(() => {
@@ -309,8 +308,6 @@ function Reproductor({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const duracion = player.duration || 0;
-  const avance = duracion ? Math.min(1, currentTime / duracion) : 0;
   const cargando = activo && !pausado && (status === 'loading' || (status === 'idle' && !isPlaying));
 
   return (
@@ -364,10 +361,23 @@ function Reproductor({
         </View>
       ) : null}
 
-      <View style={styles.barra} pointerEvents="none">
-        <View style={[styles.avance, { width: `${avance * 100}%` }]} />
-      </View>
+      <Avance player={player} />
     </>
+  );
+}
+
+/**
+ * La rayita de avance, aparte: el tiempo del video llega cuatro veces por segundo y, si lo escuchara el reproductor,
+ * cada vez se volvía a dibujar todo (sombras, botones, el video) mientras se desliza.
+ */
+function Avance({ player }: { player: ReturnType<typeof useVideoPlayer> }) {
+  const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
+  const duracion = player.duration || 0;
+  const avance = duracion ? Math.min(1, currentTime / duracion) : 0;
+  return (
+    <View style={styles.barra} pointerEvents="none">
+      <View style={[styles.avance, { width: `${avance * 100}%` }]} />
+    </View>
   );
 }
 
@@ -409,7 +419,7 @@ function BotonRiel({
 }
 
 /** Una sombra degradada arriba (o abajo) del video para que se lean el texto y los botones. */
-function Sombra({ alto, abajo = false }: { alto: number; abajo?: boolean }) {
+const Sombra = memo(function Sombra({ alto, abajo = false }: { alto: number; abajo?: boolean }) {
   const id = abajo ? 'sombraAbajo' : 'sombraArriba';
   return (
     <View pointerEvents="none" style={[styles.sombra, abajo ? { bottom: 0 } : { top: 0 }, { height: alto }]}>
@@ -424,7 +434,7 @@ function Sombra({ alto, abajo = false }: { alto: number; abajo?: boolean }) {
       </Svg>
     </View>
   );
-}
+});
 
 const BocinaIcon = (p: IconProps) => (
   <Line {...p}>

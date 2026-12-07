@@ -1,5 +1,5 @@
 import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -66,6 +66,10 @@ export default function Deslizar() {
   const gustos = useRef<Gustos>({});
   const [error, setError] = useState<string | null>(null);
   const [actual, setActual] = useState(0);
+  const actualRef = useRef(0);
+  useEffect(() => {
+    actualRef.current = actual;
+  }, [actual]);
   // Para terminar con un gesto hacia alguien: orar por un pedido o conversar sobre un capítulo leído juntos.
   const [cerca, setCerca] = useState<Cerca | null>(null);
   const lista = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -93,8 +97,13 @@ export default function Deslizar() {
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/comunidades' as never));
   // Lo de los amigos, un «Ya estás al día» que invita a seguir, y lo de Zarza; al final, la pantalla de cierre.
-  const items: (Publicacion | 'puente')[] = posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : [];
-  const total = items.length + 1; // + la pantalla final
+  const items = useMemo<(Publicacion | 'puente')[]>(
+    () => (posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : []),
+    [posts, mas],
+  );
+  // Con lo de Zarza son más de cien pantallas: solo se dibujan las cercanas a la vista (ver `CERCA`).
+  const datos = useMemo<Item[]>(() => [...items, 'final'], [items]);
+  const total = datos.length; // con la pantalla final
   // Adónde va el scroll animado: mientras llega, el onScroll no cambia `actual` (si no, dos pasos seguidos con el
   // teclado volvían a contar desde la pantalla de antes).
   const destino = useRef<{ n: number; hasta: number } | null>(null);
@@ -180,18 +189,33 @@ export default function Deslizar() {
     return () => window.removeEventListener('keydown', onKey);
   }, [actual, irA]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.y / alto);
+  // Qué pantalla está a la vista se decide cuando el deslizamiento se asienta, no a mitad del gesto: cambiar `actual`
+  // vuelve a dibujar las pantallas cercanas y arranca o pausa videos, y hacerlo mientras el dedo arrastra trababa la
+  // animación en Android.
+  const asentar = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fijar = (y: number) => {
+    const i = Math.round(y / alto);
     const d = destino.current;
     if (d) {
       if (i === d.n || Date.now() > d.hasta) destino.current = null;
       else return;
     }
-    if (i === actual) return;
+    if (i === actualRef.current) return;
     setActual(i);
     // Pasó de pantalla (el asomo nunca llega a la mitad): ya sabe deslizar.
     aprender();
   };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    if (asentar.current) clearTimeout(asentar.current);
+    asentar.current = setTimeout(() => fijar(y), 110);
+  };
+  const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (asentar.current) clearTimeout(asentar.current);
+    asentar.current = null;
+    fijar(e.nativeEvent.contentOffset.y);
+  };
+  useEffect(() => () => void (asentar.current && clearTimeout(asentar.current)), []);
 
   const seguirLeyendo = async () => {
     const last = await getLastRead();
@@ -218,6 +242,69 @@ export default function Deslizar() {
   const enVideo = postActual?.tipo === 'video' && !!postActual.datos.medios?.length;
   const marco = marcoVideo(ancho, alto);
   const margen = enVideo ? (marco.marco ? (ancho - marco.w) / 2 - 36 + 14 : 14) : Math.max(16, (ancho - columna) / 2 + 8);
+
+  const pantalla = (p: Item, i: number) =>
+    // Lejos de la vista, solo un hueco del mismo alto y color: así la lista no cambia de tamaño (en la web el
+    // «scroll-snap» se reacomodaba con cada cambio y la rueda del ratón no pasaba) y no se dibujan cien pantallas.
+    Math.abs(i - actual) > CERCA ? (
+      <Hueco key={typeof p === 'string' ? p : p.id} alto={alto} color={typeof p === 'string' ? 'transparent' : colorDe(p)} />
+    ) : p === 'puente' ? (
+      <Final
+        key="puente"
+        titulo="Ya estás al día"
+        texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
+        botones={[
+          ...(gesto ? [gesto] : []),
+          { label: 'Seguir deslizando', onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
+          { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+        ]}
+        alto={alto}
+        flecha
+      />
+    ) : p === 'final' ? (
+      items.length ? (
+        <Final
+          key="final"
+          titulo={mas.length ? 'Ya viste todo por hoy' : 'Ya estás al día'}
+          texto={
+            mas.length
+              ? 'Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.'
+              : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
+          }
+          botones={[
+            ...(gesto && !mas.length ? [gesto] : []),
+            { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
+            { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+          ]}
+          alto={alto}
+        />
+      ) : (
+        <Final
+          key="final"
+          titulo={error ? 'No se pudo cargar' : 'Nada nuevo por ahora'}
+          texto={
+            error ??
+            `Tus amigos no han compartido nada en los últimos ${DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.`
+          }
+          botones={[
+            { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo },
+            { label: 'Agregar amigos', onPress: () => go('/comunidades/amigos'), quiet: true },
+          ]}
+          alto={alto}
+        />
+      )
+    ) : p.tipo === 'video' && p.datos.medios?.length ? (
+      <VideoPantalla
+        key={p.id}
+        post={p}
+        ancho={ancho}
+        alto={alto}
+        activo={i === actual && enfocada && primerPlano}
+        cargar={Math.abs(i - actual) <= 1}
+      />
+    ) : (
+      <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
@@ -251,76 +338,15 @@ export default function Deslizar() {
           ref={lista}
           pagingEnabled
           decelerationRate="fast"
+          disableIntervalMomentum
           showsVerticalScrollIndicator={false}
           onScroll={onScroll}
+          onMomentumScrollEnd={onMomentumScrollEnd}
           onScrollBeginDrag={aprender}
-          scrollEventThrottle={64}
+          scrollEventThrottle={32}
           testID="deslizar-lista"
         >
-          {items.map((p, i) =>
-            p === 'puente' ? (
-              <Final
-                key="puente"
-                titulo="Ya estás al día"
-                texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
-                botones={[
-                  ...(gesto ? [gesto] : []),
-                  { label: 'Seguir deslizando', onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
-                  { label: 'Volver a Comunidad', onPress: salir, quiet: true },
-                ]}
-                alto={alto}
-                flecha
-              />
-            ) : p.tipo === 'video' && p.datos.medios?.length ? (
-              <VideoPantalla
-                key={p.id}
-                post={p}
-                ancho={ancho}
-                alto={alto}
-                activo={i === actual && enfocada && primerPlano}
-                cargar={Math.abs(i - actual) <= 1}
-              />
-            ) : (
-              <Pantalla
-                key={p.id}
-                post={p}
-                alto={alto}
-                ancho={ancho}
-                columna={columna}
-                cerca={Math.abs(i - actual) <= 2}
-                activo={i === actual}
-              />
-            ),
-          )}
-          {items.length ? (
-            <Final
-              titulo={mas.length ? 'Ya viste todo por hoy' : 'Ya estás al día'}
-              texto={
-                mas.length
-                  ? 'Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.'
-                  : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
-              }
-              botones={[
-                ...(gesto && !mas.length ? [gesto] : []),
-                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
-                { label: 'Volver a Comunidad', onPress: salir, quiet: true },
-              ]}
-              alto={alto}
-            />
-          ) : (
-            <Final
-              titulo={error ? 'No se pudo cargar' : 'Nada nuevo por ahora'}
-              texto={
-                error ??
-                `Tus amigos no han compartido nada en los últimos ${DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.`
-              }
-              botones={[
-                { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo },
-                { label: 'Agregar amigos', onPress: () => go('/comunidades/amigos'), quiet: true },
-              ]}
-              alto={alto}
-            />
-          )}
+          {datos.map(pantalla)}
         </ScrollView>
       )}
 
@@ -348,8 +374,8 @@ export default function Deslizar() {
   );
 }
 
-/** Una publicación a pantalla completa. */
-function Pantalla({
+/** Una publicación a pantalla completa. Memorizada: al pasar de pantalla solo se vuelven a dibujar las que cambian. */
+const Pantalla = memo(function Pantalla({
   post: original,
   alto,
   ancho,
@@ -528,7 +554,19 @@ function Pantalla({
       </View>
     </View>
   );
-}
+});
+
+type Item = Publicacion | 'puente' | 'final';
+
+/** Cuántas pantallas a cada lado de la que se ve se dibujan de verdad (las demás son huecos). */
+const CERCA = 2;
+
+/** El color de fondo de una pantalla, para su hueco mientras está lejos. */
+const colorDe = (p: Publicacion) => (p.tipo === 'video' && p.datos.medios?.length ? '#000' : aspectoDe(p).fondo.background);
+
+const Hueco = memo(function Hueco({ alto, color }: { alto: number; color: string }) {
+  return <View style={{ height: alto, backgroundColor: color }} />;
+});
 
 type Boton = { label: string; onPress: () => void; quiet?: boolean };
 
