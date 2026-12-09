@@ -214,7 +214,9 @@ export async function webhookStripe(sql: Sql, request: Request): Promise<Respons
       where exists (select 1 from usuarios where id = ${usuario})
       on conflict (referencia) do update set hasta = greatest(sembradores.hasta, excluded.hasta), actualizado = now()`;
   } else if (evento.type === 'invoice.paid') {
-    const sub = typeof o.subscription === 'string' ? o.subscription : null;
+    // Desde la API 2025-03-31.basil la suscripción va en parent.subscription_details (el webhook usa 2026-02-25.clover).
+    const padre = (o.parent as { subscription_details?: { subscription?: unknown } } | undefined)?.subscription_details?.subscription;
+    const sub = typeof padre === 'string' ? padre : typeof o.subscription === 'string' ? o.subscription : null;
     const lineas = (o.lines as { data?: { period?: { end?: number } }[] } | undefined)?.data ?? [];
     const fin = Math.max(0, ...lineas.map((l) => l.period?.end ?? 0));
     if (sub && fin) {
