@@ -93,16 +93,23 @@ jobs:
           rm -rf .eas && { [ -d "$RUNNER_TEMP/prod/eas-preview" ] && cp -r "$RUNNER_TEMP/prod/eas-preview" .eas || true; }
           echo "Huella del AAB de Play: $HUELLA"
           # app-tiendas.yml corre en el mismo push: el AAB puede estar en cola o compilando (1-2 h). Se espera.
-          fin=$(( $(date +%s) + 200*60 ))
+          # Las dos acciones arrancan a la vez y app-tiendas tarda unos minutos en pedir el AAB: si aún no aparece,
+          # se espera hasta 25 minutos antes de dar por hecho que esta huella no va a Play.
+          inicio=$(date +%s)
+          fin=$(( inicio + 200*60 ))
           while :; do
             eas build:list --platform android --build-profile production --runtime-version "$HUELLA" \
               --limit 1 --json --non-interactive > "$RUNNER_TEMP/aab.json" || echo '[]' > "$RUNNER_TEMP/aab.json"
-            estado=$(jq -r '.[0].status // "NINGUNO"' "$RUNNER_TEMP/aab.json")
+            estado=$(jq -r '(.[0].status // "NINGUNO") | ascii_upcase' "$RUNNER_TEMP/aab.json")
             echo "AAB de Play con huella $HUELLA: $estado"
             case "$estado" in
               FINISHED) break ;;
               NEW|IN_QUEUE|IN_PROGRESS|PENDING_CANCEL) ;;
-              *) echo "No hay AAB de Play con esta huella: se usa el APK de EAS."; exit 0 ;;
+              NINGUNO)
+                if [ "$(date +%s)" -gt $(( inicio + 25*60 )) ]; then
+                  echo "No hay AAB de Play con esta huella: se usa el APK de EAS."; exit 0
+                fi ;;
+              *) echo "El AAB de Play terminó en $estado: se usa el APK de EAS."; exit 0 ;;
             esac
             [ "$(date +%s)" -gt "$fin" ] && { echo "::warning::El AAB de Play no terminó a tiempo: se usa el APK de EAS."; exit 0; }
             sleep 120
