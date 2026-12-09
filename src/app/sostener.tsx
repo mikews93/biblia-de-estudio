@@ -2,6 +2,7 @@ import { Redirect, Stack, router } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import SembrarPlay from '@/components/SembrarPlay';
 import { text } from '@/components/comunidad/ui';
 import { ChurchIcon, ExternalIcon, FlagIcon, HeartIcon, InviteIcon, LampIcon, ListenIcon, PrayIcon, SparkIcon, type IconProps } from '@/components/icons';
 import {
@@ -10,7 +11,9 @@ import {
   ENLACE_GITHUB,
   ENLACE_IGLESIAS,
   FONDO,
+  HAY_APORTE_IGLESIAS,
   HAY_SOSTENER,
+  PAGO_PLAY,
   STRIPE_MENSUAL,
   STRIPE_UNA_VEZ,
   cubierta,
@@ -43,11 +46,13 @@ const SIN_DINERO: { icon: (p: IconProps) => React.ReactNode; titulo: string; det
   { icon: ChurchIcon, titulo: 'Cuéntale a tu pastor', detalle: 'Si a tu iglesia le sirve, puede ser anfitriona.', ruta: '/iglesia/postular' },
 ];
 
-const FORMAS: Forma[] = [
+const TODAS: Forma[] = [
   {
     icon: HeartIcon,
     titulo: 'Círculo de sembradores',
-    detalle: 'Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.',
+    detalle: PAGO_PLAY
+      ? 'Un aporte pequeño de 1, 3 o 5 dólares, cada mes o una vez, mantiene encendida la lámpara de otros.'
+      : 'Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.',
     puntos: ['No desbloquea nada: la app es gratis para todos, siempre.', 'Ves en qué se gasta cada dólar, factura por factura.'],
     boton: 'Sembrar',
     enlace: null,
@@ -81,7 +86,10 @@ const FORMAS: Forma[] = [
   },
 ];
 
-/** Sostén Zarza: cuánto cuesta el mes, cuánto cubrió la comunidad y las formas de ayudar. Solo en la web. */
+/** En Android solo el Círculo, pagado con Google Play: iglesias y padrinos se arreglan fuera de la app. */
+const FORMAS = HAY_APORTE_IGLESIAS ? TODAS : TODAS.slice(0, 1);
+
+/** Sostén Zarza: cuánto cuesta el mes, cuánto cubrió la comunidad y las formas de ayudar. En la web y en Android. */
 export default function Sostener() {
   const colors = useColors();
   if (!HAY_SOSTENER) return <Redirect href="/" />;
@@ -168,10 +176,16 @@ export default function Sostener() {
                     Este mes no hace falta. Si quieres sembrar para los meses que vienen, aquí está.
                   </Text>
                 )}
-                <Mensual colors={colors} />
-                {f.pagos.map((p) => (
-                  <BotonPago key={p.boton} pago={p} colors={colors} />
-                ))}
+                {PAGO_PLAY ? (
+                  <SembrarPlay colors={colors} />
+                ) : (
+                  <>
+                    <Mensual colors={colors} />
+                    {f.pagos.map((p) => (
+                      <BotonPago key={p.boton} pago={p} colors={colors} />
+                    ))}
+                  </>
+                )}
               </View>
             ) : (
               <Pressable

@@ -41,6 +41,7 @@
     "plugins": [
       "expo-router",
       "expo-sharing",
+      "expo-iap",
       [
         "expo-image-picker",
         {

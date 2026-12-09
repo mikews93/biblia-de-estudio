@@ -45,17 +45,43 @@ export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/logi
 export const CORREO_SOSTENER = 'zarza@migueblanco.com';
 
 /** Hay al menos una forma de aportar abierta. */
-export const HAY_APORTES = !!(STRIPE_MENSUAL.length || STRIPE_UNA_VEZ || ENLACE_GITHUB);
+export const HAY_APORTES = Platform.OS === 'android' || !!(STRIPE_MENSUAL.length || STRIPE_UNA_VEZ || ENLACE_GITHUB);
 
 /** Dónde escribe una iglesia que quiere ser anfitriona o apadrinar un libro. */
 export const ENLACE_IGLESIAS: string | null = null;
 
 /**
- * Solo en la web: en iPhone, Apple no deja enlazar a donaciones fuera de la app salvo a organizaciones sin fines de
- * lucro aprobadas, y en Android Google pide su sistema de pagos. Hasta que Zarza sea una organización, la página no
- * aparece en las apps de las tiendas.
+ * En Android se siembra con la facturación de Google Play (src/lib/sembrarPlay.native.ts): Google pide su propio sistema
+ * de pagos para todo aporte dentro de la app y se queda con su comisión (Mike la aceptó el 2026-12-09). Allí no se
+ * enlaza a Stripe ni a GitHub. En iPhone, Apple no deja enlazar a donaciones fuera de la app salvo a organizaciones sin
+ * fines de lucro aprobadas: hasta tener la cuenta de Apple, la página no aparece en iOS.
  */
-export const HAY_SOSTENER = Platform.OS === 'web';
+export const PAGO_PLAY = Platform.OS === 'android';
+export const HAY_SOSTENER = Platform.OS === 'web' || PAGO_PLAY;
+
+/**
+ * Iglesias anfitrionas y padrinos de un libro se arreglan fuera de la app (transferencia, Stripe): en Android eso
+ * contaría como pagar fuera de Google Play, así que esas tarjetas solo salen en la web.
+ */
+export const HAY_APORTE_IGLESIAS = Platform.OS === 'web';
+
+/** Productos de Google Play Console (app com.migueblanco.zarza). Una vez: productos integrados consumibles. */
+export const PLAY_UNA_VEZ: { monto: number; sku: string }[] = [
+  { monto: 1, sku: 'sembrar_1' },
+  { monto: 3, sku: 'sembrar_3' },
+  { monto: 5, sku: 'sembrar_5' },
+];
+/** Cada mes: suscripciones con un plan base «mensual» que se renueva cada mes. */
+export const PLAY_MENSUAL: { monto: number; sku: string }[] = [
+  { monto: 1, sku: 'sembrar_mes_1' },
+  { monto: 3, sku: 'sembrar_mes_3' },
+  { monto: 5, sku: 'sembrar_mes_5' },
+];
+export const PAQUETE_ANDROID = 'com.migueblanco.zarza';
+
+/** Dónde se cambia o cancela un aporte mensual hecho con Google Play. */
+export const enlacePlaySuscripciones = (sku?: string) =>
+  `https://play.google.com/store/account/subscriptions?package=${PAQUETE_ANDROID}${sku ? `&sku=${sku}` : ''}`;
 
 /** Qué parte del gasto del mes está cubierta, de 0 a 1. */
 export const cubierta = (f: Fondo) => (f.gasto > 0 ? Math.min(1, f.cubierto / f.gasto) : 1);
