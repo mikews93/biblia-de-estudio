@@ -316,6 +316,13 @@ export async function revisar(s: NonNullable<typeof sql>, where: Target, url: st
 }
 
 /** Cuántos pódcasts grabó la cuenta (y toda la app) en las últimas 24 horas, y su correo (para saber si cuida Zarza). */
+/** Cuántos capítulos ya tienen su pódcast grabado con voces naturales (en cualquier versión), para decir cuánto va. */
+async function hechos(s: NonNullable<typeof sql>): Promise<number | null> {
+  const [fila] = await s<{ n: number }[]>`select count(distinct (split_part(libro, ':', 1), capitulo))::int as n
+    from podcast_grabado where estado = 'listo' and capitulo > 0`.catch(() => [] as { n: number }[]);
+  return fila?.n ?? null;
+}
+
 async function usados(s: NonNullable<typeof sql>, user: string) {
   const [row] = await s<{ mias: number; todas: number; correo: string | null }[]>`select
       count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas,
@@ -717,10 +724,10 @@ export async function POST(request: Request) {
     return json({ error: `Hoy ya grabaste tus ${porCuenta} pódcasts con voces naturales. Mañana hay más.`, limite: 'cuenta' }, 429);
   }
   if (!cuida && todas >= PER_DAY) {
-    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app' }, 429);
+    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app', sostener: true, hechos: await hechos(s) }, 429);
   }
   if (!cuida && !(await alcanzan(lines))) {
-    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos' }, 429);
+    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true, hechos: await hechos(s) }, 429);
   }
 
   // Solo una grabación por capítulo: si otra persona empezó justo ahora, esta espera la suya.
