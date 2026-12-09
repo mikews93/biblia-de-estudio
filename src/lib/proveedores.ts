@@ -12,6 +12,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { appleNativoDisponible, pedirCredencialApple } from './appleNativo';
 import { api, startSession, updateUser, Usuario } from './comunidad';
 
 export type Proveedor = 'google' | 'apple' | 'facebook';
@@ -23,18 +24,22 @@ const PENDING = 'entrar-viaje';
 const SAME_TAB = 'entrar-misma-pestana';
 const NATIVO = Platform.OS !== 'web';
 
-let available: Promise<Record<Proveedor, boolean>> | null = null;
+type Listos = Record<Proveedor, boolean> & { appleNativo?: boolean };
+let available: Promise<Listos> | null = null;
+// En el iPhone, Apple se usa con su hoja nativa (appleNativo.ios.ts), no con el navegador.
+const APPLE_NATIVO = Platform.OS === 'ios';
 
 /**
  * Los proveedores que se pueden usar aquí, en el orden en que se muestran. En iPhone, Apple pide ofrecer «Iniciar
  * sesión con Apple» junto a cualquier otro inicio con terceros (regla 4.8): sin Apple, allí se entra solo con correo.
  */
 export async function proveedoresDisponibles(): Promise<Proveedor[]> {
-  available ??= api<Record<Proveedor, boolean>>('proveedores').catch(() => {
+  available ??= api<Listos>('proveedores').catch(() => {
     available = null;
     return { google: false, apple: false, facebook: false };
   });
-  const listos = await available;
+  const listos = { ...(await available) };
+  if (APPLE_NATIVO) listos.apple = Boolean(listos.appleNativo) && (await appleNativoDisponible());
   if (Platform.OS === 'ios' && !listos.apple) return [];
   const orden: Proveedor[] = Platform.OS === 'ios' ? ['apple', 'google', 'facebook'] : ['google', 'apple', 'facebook'];
   return orden.filter((p) => listos[p]);
@@ -122,6 +127,12 @@ async function apply(r: Result | null) {
  * «conectar»). Resuelve true al terminar, false si la persona cerró la ventana; los fallos llegan como error.
  */
 export async function entrarCon(proveedor: Proveedor, modo: Modo): Promise<boolean> {
+  if (APPLE_NATIVO && proveedor === 'apple') {
+    const n = await api<{ nonce: string; hash: string; hasta: number; firma: string }>('appleNonce');
+    const c = await pedirCredencialApple(n.hash);
+    if (!c) return false;
+    return apply(await api<Result>('entrarAppleNativo', { token: c.token, nombre: c.nombre, codigo: c.codigo, modo, nonce: n.nonce, hasta: n.hasta, firma: n.firma }));
+  }
   if (NATIVO) {
     const { url, estado } = await api<{ url: string; estado: string }>('proveedorInicio', { proveedor, modo, nativo: true });
     await guardar(estado, modo);

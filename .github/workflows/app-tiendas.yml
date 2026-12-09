@@ -77,23 +77,34 @@ jobs:
           else
             echo "::warning::No llegó GOOGLE_SERVICES_JSON de expo.dev."
           fi
-      # En main: si ya hay un AAB de producción con esta misma huella nativa, la tienda ya tiene lo nativo y lo demás
-      # llega con EAS Update. Así no se gasta el cupo de compilaciones en cada publicación.
-      - name: Ver si cambió algo nativo
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      # En main: si ya hay una compilación de producción con esta misma huella nativa, la tienda ya tiene lo nativo y lo
+      # demás llega con EAS Update. Así no se gasta el cupo de compilaciones en cada publicación. Se mira cada
+      # plataforma por separado (Android y, cuando TIENDAS_PLATAFORMA es «all», también iOS).
+      - name: Ver qué plataformas necesitan compilar
         run: |
-          huella=$(npx expo-updates runtimeversion:resolve --platform android | jq -r '.runtimeVersion')
-          echo "Huella nativa: $huella"
-          eas build:list --platform android --build-profile production --status finished \
-            --runtime-version "$huella" --limit 1 --json --non-interactive > "$RUNNER_TEMP/build.json"
-          if [ "$(jq 'length' "$RUNNER_TEMP/build.json")" != "0" ]; then
-            echo "Ya hay un AAB con la huella $huella: no hace falta compilar; lo nuevo llega con EAS Update." | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "SIN_CAMBIO_NATIVO=true" >> "$GITHUB_ENV"
+          pedidas="${{ inputs.plataforma || vars.TIENDAS_PLATAFORMA || 'android' }}"
+          [ "$pedidas" = "all" ] && pedidas="android ios"
+          if [ "${{ github.ref }}" != "refs/heads/main" ] || [ "${{ github.event_name }}" != "push" ]; then
+            echo "PLATAFORMAS=$pedidas" >> "$GITHUB_ENV"; exit 0
           fi
+          compilar=""
+          for p in $pedidas; do
+            huella=$(npx expo-updates runtimeversion:resolve --platform "$p" | jq -r '.runtimeVersion')
+            eas build:list --platform "$p" --build-profile production --status finished \
+              --runtime-version "$huella" --limit 1 --json --non-interactive > "$RUNNER_TEMP/build-$p.json"
+            if [ "$(jq 'length' "$RUNNER_TEMP/build-$p.json")" != "0" ]; then
+              echo "$p: ya hay una compilación con la huella $huella; lo nuevo llega con EAS Update." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$p: huella nueva $huella, se compila." | tee -a "$GITHUB_STEP_SUMMARY"
+              compilar="$compilar $p"
+            fi
+          done
+          echo "PLATAFORMAS=$(echo $compilar)" >> "$GITHUB_ENV"
       - name: Compilar
-        if: env.SIN_CAMBIO_NATIVO != 'true'
-        run: >
-          eas build --non-interactive --no-wait
-          --platform ${{ inputs.plataforma || vars.TIENDAS_PLATAFORMA || 'android' }}
-          --profile ${{ inputs.perfil || 'production' }}
-          ${{ (github.event_name == 'push' && vars.TIENDAS_SUBIR == 'true' || inputs.subir && inputs.perfil == 'production') && '--auto-submit' || '' }}
+        if: env.PLATAFORMAS != ''
+        run: |
+          for p in $PLATAFORMAS; do
+            eas build --non-interactive --no-wait --platform "$p" \
+              --profile ${{ inputs.perfil || 'production' }} \
+              ${{ (github.event_name == 'push' && vars.TIENDAS_SUBIR == 'true' || inputs.subir && inputs.perfil == 'production') && '--auto-submit' || '' }}
+          done

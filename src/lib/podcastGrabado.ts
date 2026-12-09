@@ -25,7 +25,7 @@ export type EstadoGrabacion =
    * «motivo»: no es un fallo sino que hoy no toca (la cuenta o la app llegaron a su límite, ElevenLabs descansa este mes)
    * o no hay cuenta. Entonces suena con la voz del teléfono y se dice por qué en una línea, sin «Reintentar».
    */
-  | { estado: 'error'; error: string; motivo?: 'limite' | 'sinCuenta' };
+  | { estado: 'error'; error: string; motivo?: 'limite' | 'sinCuenta'; sostener?: boolean; hechos?: number | null };
 
 type Answer = { estado: 'ninguno' } | { estado: 'grabando' } | ({ estado: 'listo' } & Grabacion);
 
@@ -59,13 +59,20 @@ async function request({ book, chapter, palabra, version }: Target): Promise<Ans
   });
   if (res.status === 401) aiDenied();
   const body = await res.json().catch(() => null);
-  if (res.status === 429 && body?.limite) throw new Limite(body.error ?? 'Por hoy no quedan pódcasts con voces naturales.');
+  if (res.status === 429 && body?.limite) throw new Limite(body.error ?? 'Por hoy no quedan pódcasts con voces naturales.', body.sostener === true, typeof body.hechos === 'number' ? body.hechos : null);
   if (!res.ok) throw new Error(body?.error ?? `No se pudo grabar el pódcast (${res.status})`);
   return body;
 }
 
-/** El servidor no graba más por hoy (o este mes): no es un fallo. */
-class Limite extends Error {}
+/**
+ * El servidor no graba más por hoy (o este mes): no es un fallo. «sostener»: se acabó lo de toda la app (no el tope de
+ * la persona), así que se dice en una línea que las voces las sostienen los aportes (components/SembrarVoces.tsx).
+ */
+class Limite extends Error {
+  constructor(message: string, readonly sostener = false, readonly hechos: number | null = null) {
+    super(message);
+  }
+}
 
 /** Cuántos pódcasts nuevos con voces naturales puede grabar hoy esta cuenta (null sin cuenta o sin respuesta). */
 export function useCuotaVoces(activo: boolean): { quedan: number; limite: number; cuida: boolean } | null {
@@ -173,7 +180,7 @@ export function usePodcastGrabado(book: string, chapter: number, palabra?: strin
       if (!alive.current) return;
       // Un «no» del servidor (el límite del día, sin cuenta…) se enseña. Si solo se cortó la conexión (fetch lanza
       // TypeError: la app pasó a segundo plano o cambió la red), el servidor sigue grabando: se queda en «grabando» y la consulta de cada pocos segundos la recoge.
-      if (e instanceof Limite) setState({ estado: 'error', error: e.message, motivo: 'limite' });
+      if (e instanceof Limite) setState({ estado: 'error', error: e.message, motivo: 'limite', sostener: e.sostener, hechos: e.hechos });
       else if (e instanceof Error && e.message === NEEDS_ACCOUNT) setState({ estado: 'error', error: e.message, motivo: 'sinCuenta' });
       else if (!(e instanceof TypeError)) setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo grabar.' });
     }

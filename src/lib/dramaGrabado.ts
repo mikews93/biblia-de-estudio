@@ -29,7 +29,7 @@ export type EstadoDrama =
   | { estado: 'grabando'; version?: string; fase: FaseDrama; hechas: number; total: number; remezcla?: boolean }
   // «inicial»: ya estaba listo al preguntar por primera vez (no se preparó mientras se miraba).
   | ({ estado: 'listo'; inicial?: boolean } & Dramatizado)
-  | { estado: 'error'; error: string };
+  | { estado: 'error'; error: string; sostener?: boolean; hechos?: number | null };
 
 type Answer = Exclude<EstadoDrama, { estado: 'cargando' }>;
 
@@ -52,7 +52,7 @@ async function pedir(book: string, chapter: number, version?: string, rehacer = 
   });
   if (res.status === 401) aiDenied();
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.error ?? `No se pudo dramatizar el capítulo (${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(body?.error ?? `No se pudo dramatizar el capítulo (${res.status})`), { sostener: body?.sostener === true, hechos: typeof body?.hechos === 'number' ? body.hechos : null });
   return body;
 }
 
@@ -91,7 +91,10 @@ export function useDramaGrabado(book: string, chapter: number, version?: string)
       const a = await pedir(book, chapter, version, rehacer);
       if (alive.current) setState(a);
     } catch (e) {
-      if (alive.current) setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo dramatizar.' });
+      if (alive.current) {
+        const { sostener, hechos } = (e ?? {}) as { sostener?: boolean; hechos?: number | null };
+        setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo dramatizar.', sostener: sostener === true, hechos });
+      }
     }
   }, [book, chapter, version]);
 
@@ -100,13 +103,36 @@ export function useDramaGrabado(book: string, chapter: number, version?: string)
 
 // ---------------------------------------------------------------- remezcla (solo quien cuida la app)
 
-export type CapituloDramatizado = { libro: string; capitulo: number; version: string; remezcla: boolean; nueva: boolean };
+/** `revisado`: la IA no le encontró nada que añadir (o se deshizo a mano); `enCola`: espera en la remezcla en bloque. */
+export type CapituloDramatizado = {
+  libro: string;
+  capitulo: number;
+  version: string;
+  remezcla: boolean;
+  nueva: boolean;
+  revisado?: boolean;
+  enCola?: boolean;
+};
+export type ListaDramatizados = { capitulos: CapituloDramatizado[]; cola: number; ahora?: { libro: string; capitulo: number; version: string } };
 
-/** Los capítulos ya dramatizados, y cuáles ya tienen sonidos añadidos. */
-export async function listarDramatizados(): Promise<CapituloDramatizado[]> {
+/** Los capítulos ya dramatizados, cuáles ya tienen sonidos añadidos y cómo va la remezcla en bloque. */
+export async function listarDramatizados(): Promise<ListaDramatizados> {
   const res = await fetch(`${API}/api/dramatizado?lista=1`);
   if (!res.ok) throw new Error(`No se pudo leer la lista (${res.status})`);
-  return (await res.json()).capitulos ?? [];
+  const body = await res.json();
+  return { capitulos: body.capitulos ?? [], cola: body.cola ?? 0, ...(body.ahora ? { ahora: body.ahora } : {}) };
+}
+
+/** La remezcla en bloque la hace el servidor, uno a la vez, aunque se cierre la app. */
+export async function remezclarEnBloque(como: 'empezar' | 'parar'): Promise<number> {
+  const res = await fetch(`${API}/api/dramatizado`, {
+    method: 'POST',
+    headers: await aiHeaders(),
+    body: JSON.stringify(como === 'empezar' ? { remezclarTodos: true } : { pararCola: true }),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? `No se pudo ${como === 'empezar' ? 'empezar' : 'parar'} la remezcla (${res.status})`);
+  return body.cola ?? 0;
 }
 
 /** Añade a un capítulo grabado los sonidos que le faltan (sin regrabar voces), o deshace lo añadido. */

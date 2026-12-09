@@ -22,7 +22,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
 
-import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
+import { nonceAppleValido, nuevoNonceApple, revocarApple, tokenDeCodigoApple, verificarTokenApple } from './_appleNativo';
+import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
@@ -34,6 +35,7 @@ import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { esCuidador } from './_senales';
+import { cuentaPlay, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
@@ -189,6 +191,9 @@ create table if not exists cuentas_externas (
   primary key (proveedor, cuenta_id),
   unique (usuario_id, proveedor)
 );
+-- Apple: refresh token y el cliente (bundle id o Services ID) que lo pidió, para revocarlo al borrar la cuenta.
+alter table cuentas_externas add column if not exists token text;
+alter table cuentas_externas add column if not exists token_cliente text;
 insert into cuentas_externas (proveedor, cuenta_id, usuario_id, nombre)
   select 'facebook', facebook_id, id, facebook_nombre from usuarios where facebook_id is not null on conflict do nothing;
 update usuarios set facebook_id = null, facebook_nombre = null where facebook_id is not null;
@@ -391,7 +396,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -902,6 +907,7 @@ const actions: Record<string, Handler> = {
       [user.id],
     );
     const anfitriona = await iglesiaDe(sql, user.id);
+    const sembrador = await sembradorHasta(sql, user.id);
     return {
       usuario: user,
       grupos: await Promise.all(
@@ -910,6 +916,10 @@ const actions: Record<string, Handler> = {
       // La iglesia anfitriona (api/_iglesias.ts) y si la persona cuida Zarza (/cuidar).
       iglesia: anfitriona?.activa ? { nombre: anfitriona.nombre, codigo: anfitriona.codigo, lampara: anfitriona.lampara } : null,
       cuidador: esCuidador(user.correo),
+      // Hasta cuándo vale su aporte (api/_sembrar.ts): mientras, tiene el doble de IA y voces.
+      sembrador: sembrador ? { hasta: sembrador.toISOString() } : null,
+      // Lo que la app de Android pone en cada compra de Google Play para unirla a esta cuenta.
+      cuentaPlay: cuentaPlay(user.id),
     };
   },
 
@@ -952,7 +962,9 @@ const actions: Record<string, Handler> = {
 
   /** Con qué proveedores se puede entrar (los que tienen sus claves en el servidor). */
   async proveedores() {
-    return proveedoresListos();
+    // appleNativo: el iPhone puede entrar con la hoja nativa de Apple (entrarAppleNativo), aunque falten las claves
+    // del viaje web de Apple.
+    return { ...proveedoresListos(), appleNativo: Boolean(process.env.AUTH_SECRET) };
   },
 
   /**
@@ -991,6 +1003,52 @@ const actions: Record<string, Handler> = {
     return trip.modo === 'entrar' ? { usuario, llave: await newSession(sql, usuario.id) } : { usuario };
   },
 
+  /** El nonce para «Iniciar sesión con Apple» nativo en el iPhone (api/_appleNativo.ts). */
+  async appleNonce() {
+    if (!process.env.AUTH_SECRET) throw new Fail('Esa forma de entrar todavía no está disponible.', 503);
+    return nuevoNonceApple(process.env.AUTH_SECRET);
+  },
+
+  /**
+   * «Iniciar sesión con Apple» nativo en el iPhone: la app manda el identityToken de Apple (y el nonce firmado que le
+   * dio appleNonce). Entra, crea la cuenta o la conecta, igual que el viaje web de proveedorInicio.
+   */
+  async entrarAppleNativo({ sql, body, request }) {
+    const secreto = process.env.AUTH_SECRET;
+    if (!secreto) throw new Fail('Esa forma de entrar todavía no está disponible.', 503);
+    if (typeof body.token !== 'string' || body.token.length > 8000) throw new Fail('Apple no respondió. Inténtalo de nuevo.');
+    if (!nonceAppleValido(secreto, body.nonce, body.hasta, body.firma)) throw new Fail('Pasó demasiado tiempo. Vuelve a intentarlo.', 410);
+    let claims;
+    try {
+      claims = await verificarTokenApple(body.token, body.nonce as string);
+    } catch (err) {
+      console.error('entrar: token de Apple', err instanceof Error ? err.message : err);
+      throw new Fail('Apple no respondió. Inténtalo de nuevo.', 401);
+    }
+    const modo = body.modo === 'conectar' ? 'conectar' : 'entrar';
+    const user = modo === 'conectar' ? await auth(sql, request) : null;
+    // Apple da el nombre solo la primera vez, y en la app (no en el token).
+    const nombre = typeof body.nombre === 'string' ? body.nombre.trim().slice(0, 40) : '';
+    const codigo = typeof body.codigo === 'string' && body.codigo.length < 2000 ? body.codigo : null;
+    const refresh = codigo && hayLlaveApple() ? await tokenDeCodigoApple(codigo, claims.aud, appleSecret(claims.aud)) : null;
+    const ext: Externo = {
+      proveedor: 'apple',
+      id: claims.sub,
+      nombre: nombre.includes('@') ? '' : nombre,
+      correo: claims.email?.trim().toLowerCase() || null,
+      foto: null,
+      verificado: String(claims.email_verified) === 'true',
+      tokenApple: refresh ? { token: refresh, cliente: claims.aud } : undefined,
+    };
+    const done = await vincular(sql, { modo, usuario_id: user?.id ?? null }, ext);
+    await guardarTokenApple(sql, ext);
+    const error = mensajeViaje('apple', done.resultado);
+    if (error) throw new Fail(error, 409);
+    const usuario = await profile(sql, done.usuario!);
+    if (!usuario) throw new Fail('Esa cuenta ya no existe', 404);
+    return modo === 'entrar' ? { usuario, llave: await newSession(sql, usuario.id) } : { usuario };
+  },
+
   async desconectarProveedor({ sql, body, request }) {
     const user = await auth(sql, request);
     const proveedor = body.proveedor;
@@ -1009,6 +1067,12 @@ const actions: Record<string, Handler> = {
     const groups = await sql<{ grupo_id: string }[]>`select grupo_id from miembros where usuario_id = ${user.id}`;
     for (const { grupo_id } of groups) await leave(sql, grupo_id, user.id);
     await sql`update suscripciones set usuario_id = null where usuario_id = ${user.id}`;
+    // Apple pide revocar el acceso de la app a la cuenta de Apple de quien borra su cuenta (regla 5.1.1(v)).
+    if (hayLlaveApple()) {
+      const tokens = await sql<{ token: string; token_cliente: string }[]>`
+        select token, token_cliente from cuentas_externas where usuario_id = ${user.id} and proveedor = 'apple' and token is not null`;
+      for (const t of tokens) await revocarApple(t.token, t.token_cliente, appleSecret(t.token_cliente));
+    }
     await sql`delete from usuarios where id = ${user.id}`;
     return {};
   },
@@ -2007,6 +2071,8 @@ Object.assign(
   actions,
   recuperarActions({ email, password, hashPassword, newSession, profile, fail: (message, status) => new Fail(message, status) }),
 );
+// «Sembrar en Zarza» (api/_sembrar.ts): las compras de Google Play se unen a la cuenta.
+Object.assign(actions, sembrarActions({ auth, fail: (message, status) => new Fail(message, status) }));
 // «Círculo de solteros» (api/_circulo.ts): sus acciones empiezan por «circulo» (y las de /cuidar, por «cuidar»).
 Object.assign(actions, circuloActions({ auth, fail: (message, status) => new Fail(message, status) }));
 
@@ -2123,6 +2189,15 @@ async function leave(sql: Sql, groupId: string, userId: string) {
 }
 
 export async function POST(request: Request) {
+  // Los avisos de Stripe (aportes en la web, api/_sembrar.ts) llegan aquí con ?stripe=1 y el cuerpo firmado tal cual.
+  if (new URL(request.url).searchParams.has('stripe')) {
+    try {
+      return await webhookStripe(await db(), request);
+    } catch (err) {
+      console.error('stripe', err);
+      return Response.json({ error: 'No se pudo guardar el aviso' }, { status: 500 });
+    }
+  }
   let body: Json;
   try {
     body = (await request.json()) as Json;
@@ -2179,6 +2254,14 @@ async function guardarAmigosExternos(sql: Sql, userId: string, proveedor: Provee
       await tx`insert into amigos_externos ${tx(unicos.map((cuenta_id) => ({ usuario_id: userId, proveedor, cuenta_id })))} on conflict do nothing`;
     }
   });
+}
+
+/** Guarda el refresh token de Apple de esa cuenta de Apple, si llegó uno. */
+async function guardarTokenApple(sql: Sql, ext: Externo) {
+  if (ext.proveedor !== 'apple' || !ext.tokenApple) return;
+  await sql`
+    update cuentas_externas set token = ${ext.tokenApple.token}, token_cliente = ${ext.tokenApple.cliente}
+    where proveedor = 'apple' and cuenta_id = ${ext.id}`;
 }
 
 async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
@@ -2312,6 +2395,7 @@ export async function authRoute(request: Request) {
     let done: { resultado: string; usuario: string | null };
     try {
       done = await vincular(sql, trip, ext);
+      await guardarTokenApple(sql, ext);
       if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
     } catch (err) {
       console.error('entrar', err);

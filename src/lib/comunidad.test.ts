@@ -133,6 +133,16 @@ describe('askStudy (cliente de /api/estudiar)', () => {
     expect(sent.messages).toEqual([{ role: 'assistant', text: 'x' }]); // sin las fuentes
   });
 
+  it('el tope diario de la IA llega como mensaje marcado para invitar a sembrar', async () => {
+    await AsyncStorage.setItem('cuenta', JSON.stringify({ llave: 'k', usuario }));
+    const tope = 'Por hoy ya preparaste 10 estudios nuevos con IA.';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: tope, tope: 'cuenta', sembrar: true }, { status: 429 })));
+    const { askStudy, esTope } = await import('./estudio');
+    await expect(askStudy({ book: 'jhn', chapter: 3, messages: [] }, () => {})).rejects.toThrow(tope);
+    expect(esTope(tope)).toBe(true);
+    expect(esTope('Hay muchas consultas')).toBe(false);
+  });
+
   it('un evento de error termina en excepción con su mensaje', async () => {
     await AsyncStorage.setItem('cuenta', JSON.stringify({ llave: 'k', usuario }));
     vi.stubGlobal('fetch', ndjson(['{"type":"text","text":"a"}\n{"type":"error","message":"Hay muchas consultas"}\n']));

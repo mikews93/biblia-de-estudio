@@ -153,6 +153,10 @@ type Account = {
   iglesia?: IglesiaAnfitriona | null;
   /** Si la persona cuida Zarza (/cuidar): lo decide el servidor con CUIDADORES. */
   cuidador?: boolean;
+  /** Hasta cuándo vale su aporte (api/_sembrar.ts), o null si no siembra. */
+  sembrador?: { hasta: string } | null;
+  /** El id ofuscado que va en las compras de Google Play para unirlas a la cuenta. */
+  cuentaPlay?: string | null;
 };
 let account: Account = { llave: null, usuario: null, grupos: null };
 let loaded: Promise<void> | null = null;
@@ -213,7 +217,7 @@ export async function api<T = Record<string, unknown>>(accion: string, body: Rec
   if (!res.ok) {
     // La sesión ya no vale (se cerró o se borró la cuenta): se olvida en este dispositivo.
     if (res.status === 401 && account.llave) {
-      set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false });
+      set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false, sembrador: null, cuentaPlay: null });
       save();
     }
     throw new ApiError(json.error ?? `Algo falló (${res.status})`, res.status);
@@ -228,7 +232,7 @@ export function updateUser(usuario: Usuario) {
 }
 
 export async function startSession(r: { usuario: Usuario; llave: string }) {
-  set({ llave: r.llave, usuario: r.usuario, grupos: null, iglesia: null, cuidador: false });
+  set({ llave: r.llave, usuario: r.usuario, grupos: null, iglesia: null, cuidador: false, sembrador: null, cuentaPlay: null });
   save();
   await refreshGroups();
 }
@@ -245,13 +249,13 @@ export const resetPassword = async (enlace: string, clave: string) =>
 
 export async function signOut() {
   await api('salirCuenta').catch(() => {});
-  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false });
+  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false, sembrador: null, cuentaPlay: null });
   save();
 }
 
 export async function deleteAccount() {
   await api('borrarCuenta');
-  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false });
+  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false, sembrador: null, cuentaPlay: null });
   save();
 }
 
@@ -270,9 +274,25 @@ export async function rename(nombre: string) {
 export async function refreshGroups() {
   await load();
   if (!account.llave) return;
-  const r = await api<{ usuario: Usuario; grupos: ResumenGrupo[]; iglesia?: IglesiaAnfitriona | null; cuidador?: boolean }>('yo');
-  set({ usuario: r.usuario, grupos: r.grupos, iglesia: r.iglesia ?? null, cuidador: !!r.cuidador });
+  const r = await api<{
+    usuario: Usuario;
+    grupos: ResumenGrupo[];
+    iglesia?: IglesiaAnfitriona | null;
+    cuidador?: boolean;
+    sembrador?: { hasta: string } | null;
+    cuentaPlay?: string;
+  }>('yo');
+  set({
+    usuario: r.usuario,
+    grupos: r.grupos,
+    iglesia: r.iglesia ?? null,
+    cuidador: !!r.cuidador,
+    sembrador: r.sembrador ?? null,
+    cuentaPlay: r.cuentaPlay ?? null,
+  });
   save();
+  // El sello del Círculo de sembradores (import tardío: sellos ya depende de este módulo).
+  if (r.sembrador) void import('./sellos').then((m) => m.huella('sembrar', 'aporte')).catch(() => {});
 }
 
 /** Sale de un grupo (darse de baja) y pone al día la lista de grupos. */
@@ -314,7 +334,7 @@ export async function sessionKey() {
 
 /** Respuesta 401 de una función con IA: la sesión ya no vale y se olvida en este dispositivo. */
 export function aiDenied(): never {
-  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false });
+  set({ llave: null, usuario: null, grupos: null, iglesia: null, cuidador: false, sembrador: null, cuentaPlay: null });
   save();
   throw new Error(NEEDS_ACCOUNT);
 }

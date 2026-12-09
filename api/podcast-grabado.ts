@@ -41,6 +41,7 @@ import { conVersion, versionPodcast } from '../src/lib/podcastVersion';
 import { lineStarts } from '../src/lib/podcastTiempos';
 import { codificarMp3, decodificarMp3 } from './_mp3';
 import { esCuidador } from './_senales';
+import { topeCon } from './_sembrar';
 import { waitUntil } from './_seguir';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -206,7 +207,9 @@ export async function GET(request: Request) {
     if (!s || !user) return json({ quedan: 0, limite: PER_ACCOUNT, cuida: false });
     const { mias, todas, correo } = await usados(s, user);
     const cuida = esCuidador(correo);
-    return json({ quedan: cuida ? PER_ACCOUNT : Math.max(0, Math.min(PER_ACCOUNT - mias, PER_DAY - todas)), limite: PER_ACCOUNT, cuida });
+    // Quien siembra (api/_sembrar.ts) graba más pódcasts al día.
+    const limite = await topeCon(s, user, PER_ACCOUNT, 'podcast');
+    return json({ quedan: cuida ? limite : Math.max(0, Math.min(limite - mias, PER_DAY - todas)), limite, cuida });
   }
   if (params.get('grabadas') !== null) {
     const s = await db().catch(() => null);
@@ -313,6 +316,13 @@ export async function revisar(s: NonNullable<typeof sql>, where: Target, url: st
 }
 
 /** Cuántos pódcasts grabó la cuenta (y toda la app) en las últimas 24 horas, y su correo (para saber si cuida Zarza). */
+/** Cuántos capítulos ya tienen su pódcast grabado con voces naturales (en cualquier versión), para decir cuánto va. */
+async function hechos(s: NonNullable<typeof sql>): Promise<number | null> {
+  const [fila] = await s<{ n: number }[]>`select count(distinct (split_part(libro, ':', 1), capitulo))::int as n
+    from podcast_grabado where estado = 'listo' and capitulo > 0`.catch(() => [] as { n: number }[]);
+  return fila?.n ?? null;
+}
+
 async function usados(s: NonNullable<typeof sql>, user: string) {
   const [row] = await s<{ mias: number; todas: number; correo: string | null }[]>`select
       count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas,
@@ -709,14 +719,15 @@ export async function POST(request: Request) {
   const { mias, todas, correo } = await usados(s, user);
   // Quienes cuidan Zarza (CUIDADORES en Vercel) pagan las voces: sin tope, para poder volver a grabar lo que haga falta.
   const cuida = esCuidador(correo);
-  if (!cuida && mias >= PER_ACCOUNT) {
-    return json({ error: `Hoy ya grabaste tus ${PER_ACCOUNT} pódcasts con voces naturales. Mañana hay más.`, limite: 'cuenta' }, 429);
+  const porCuenta = mias >= PER_ACCOUNT ? await topeCon(s, user, PER_ACCOUNT, 'podcast') : PER_ACCOUNT;
+  if (!cuida && mias >= porCuenta) {
+    return json({ error: `Hoy ya grabaste tus ${porCuenta} pódcasts con voces naturales. Mañana hay más.`, limite: 'cuenta' }, 429);
   }
   if (!cuida && todas >= PER_DAY) {
-    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app' }, 429);
+    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app', sostener: true, hechos: await hechos(s) }, 429);
   }
   if (!cuida && !(await alcanzan(lines))) {
-    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos' }, 429);
+    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true, hechos: await hechos(s) }, 429);
   }
 
   // Solo una grabación por capítulo: si otra persona empezó justo ahora, esta espera la suya.

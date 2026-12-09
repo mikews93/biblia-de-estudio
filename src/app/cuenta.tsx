@@ -16,7 +16,7 @@ import { useRacha } from '@/lib/racha';
 import { MAX_APODO, MAX_BIO, MAX_PLACE, pickPhoto, removePhoto, saveProfile } from '@/lib/perfil';
 import { desconectar, entrarCon, NOMBRE, Proveedor, proveedoresDisponibles, useViajePendiente } from '@/lib/proveedores';
 import { useServicio } from '@/lib/servicioUso';
-import { HAY_SOSTENER } from '@/lib/sostener';
+import { HAY_APORTE_IGLESIAS, HAY_SOSTENER } from '@/lib/sostener';
 import { ETAPAS, type Etapa } from '@/lib/circulo';
 import { cambiarEtapa } from '@/lib/circuloApi';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
@@ -441,7 +441,7 @@ export default function AccountScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Sostén Zarza</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Mantén la app gratis para otros, tú o tu iglesia</Text>
+              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{HAY_APORTE_IGLESIAS ? 'Mantén la app gratis para otros, tú o tu iglesia' : 'Mantén la app gratis para otros'}</Text>
             </View>
             <ChevronRightIcon color={colors.muted} size={20} />
           </Pressable>

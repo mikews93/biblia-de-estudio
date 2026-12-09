@@ -393,6 +393,20 @@ export function SelloIcono({ dibujo, color }: { dibujo: Dibujo; color: string })
           <Circle cx={5} cy={19.5} r={0.8} fill={color} />
         </>
       );
+    case 'gavilla': // volverá con regocijo trayendo sus gavillas: tres espigas atadas
+      return (
+        <>
+          <Path d="M12 20.5V9" />
+          <Path d="M12 13.5L8.2 20.5" />
+          <Path d="M12 13.5l3.8 7" />
+          <Path d="M9.6 14.6h4.8" />
+          <Path d="M11 14.6l-.6-2.8" />
+          <Path d="M13 14.6l.6-2.8" />
+          <Path d="M12 9c-1.3-1-1.3-3.4 0-5.5 1.3 2.1 1.3 4.5 0 5.5z" />
+          <Path d="M10.4 11.8c-1.5-.4-2.4-2.4-1.9-4.6 1.7 1.1 2.4 3 1.9 4.6z" />
+          <Path d="M13.6 11.8c1.5-.4 2.4-2.4 1.9-4.6-1.7 1.1-2.4 3-1.9 4.6z" />
+        </>
+      );
     default:
       return <Rect x={6} y={6} width={12} height={12} rx={3} />;
   }

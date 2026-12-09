@@ -7,12 +7,12 @@ import { text } from '@/components/comunidad/ui';
 import { HeartIcon, LampIcon } from '@/components/icons';
 import { lanzarConfeti } from '@/lib/confeti';
 import { marcarAporta } from '@/lib/sembrar';
-import { CORREO_SOSTENER, ENLACE_CANCELAR } from '@/lib/sostener';
+import { CORREO_SOSTENER, ENLACE_CANCELAR, PAGO_PLAY, enlacePlaySuscripciones } from '@/lib/sostener';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 /**
- * Gracias: a donde vuelve Stripe después de un aporte (zarzabiblia.com/gracias). Solo agradece, sin pedir más:
+ * Gracias: a donde vuelve Stripe después de un aporte (zarzabiblia.com/gracias), o la app de Android tras sembrar con Google Play. Solo agradece, sin pedir más:
  * desde aquí, a esta persona no se le vuelve a invitar a sembrar en este dispositivo.
  */
 export default function Gracias() {
@@ -21,7 +21,8 @@ export default function Gracias() {
     marcarAporta();
     lanzarConfeti('fuegos');
   }, []);
-  const cancelar = () => Linking.openURL(ENLACE_CANCELAR ?? `mailto:${CORREO_SOSTENER}?subject=${encodeURIComponent('Cambiar mi aporte a Zarza')}`);
+  const cancelar = () =>
+    Linking.openURL(PAGO_PLAY ? enlacePlaySuscripciones() : ENLACE_CANCELAR ?? `mailto:${CORREO_SOSTENER}?subject=${encodeURIComponent('Cambiar mi aporte a Zarza')}`);
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
@@ -55,7 +56,7 @@ export default function Gracias() {
       <Appear delay={80}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {[
-            'Stripe te manda el recibo a tu correo.',
+            PAGO_PLAY ? 'Google Play te manda el recibo a tu correo.' : 'Stripe te manda el recibo a tu correo.',
             'En Sostén Zarza contamos en qué se usa lo que llega.',
             'No te volveremos a invitar a aportar. Ya eres parte.',
           ].map((p) => (
@@ -86,7 +87,7 @@ export default function Gracias() {
           <Pressable onPress={cancelar} accessibilityRole="link" style={styles.cancel}>
             <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
               ¿Quieres cambiar o cancelar tu aporte mensual? Puedes hacerlo cuando quieras, sin explicar nada.{' '}
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>{ENLACE_CANCELAR ? 'Abrir mi aporte' : 'Escríbenos'}</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700' }}>{PAGO_PLAY || ENLACE_CANCELAR ? 'Abrir mi aporte' : 'Escríbenos'}</Text>
             </Text>
           </Pressable>
         </View>

@@ -44,18 +44,62 @@ export const ENLACE_GITHUB: string | null = null;
 export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/login/3cI00i0Cv4vi7cwfp4d7q00';
 export const CORREO_SOSTENER = 'zarza@migueblanco.com';
 
+/**
+ * Lo que tiene quien siembra mientras su aporte vale (los topes de api/_sembrar.ts, TOPES; si se cambian allí, aquí
+ * también). Quien no siembra: 15 preguntas, 10 estudios, 3 pódcasts y 1 dramatizado al día.
+ */
+export const BENEFICIO = { preguntas: 30, estudios: 30, podcast: 6, dramatizado: 2 };
+export const TEXTO_BENEFICIO =
+  `Mientras siembras tienes el doble de IA: ${BENEFICIO.estudios} estudios nuevos y ${BENEFICIO.preguntas} preguntas al día. ` +
+  `Con el aporte de 3 o de 5 también grabas ${BENEFICIO.podcast} pódcasts y ${BENEFICIO.dramatizado} dramatizados nuevos al día.`;
+
+/** Un enlace de pago de Stripe con la cuenta de quien siembra, para que Stripe la avise (api/_sembrar.ts). */
+export function conCuenta(enlace: string, usuarioId: string | null | undefined) {
+  if (!usuarioId || !/^https:\/\/(buy|donate)\.stripe\.com\//.test(enlace)) return enlace;
+  return `${enlace}${enlace.includes('?') ? '&' : '?'}client_reference_id=${encodeURIComponent(usuarioId)}`;
+}
+
 /** Hay al menos una forma de aportar abierta. */
-export const HAY_APORTES = !!(STRIPE_MENSUAL.length || STRIPE_UNA_VEZ || ENLACE_GITHUB);
+export const HAY_APORTES = Platform.OS === 'android' || !!(STRIPE_MENSUAL.length || STRIPE_UNA_VEZ || ENLACE_GITHUB);
 
 /** Dónde escribe una iglesia que quiere ser anfitriona o apadrinar un libro. */
 export const ENLACE_IGLESIAS: string | null = null;
 
 /**
- * Solo en la web: en iPhone, Apple no deja enlazar a donaciones fuera de la app salvo a organizaciones sin fines de
- * lucro aprobadas, y en Android Google pide su sistema de pagos. Hasta que Zarza sea una organización, la página no
- * aparece en las apps de las tiendas.
+ * En Android se siembra con la facturación de Google Play (src/lib/sembrarPlay.native.ts): Google pide su propio sistema
+ * de pagos para todo aporte dentro de la app y se queda con su comisión (Mike la aceptó el 2026-12-09). Allí no se
+ * enlaza a Stripe ni a GitHub. En iPhone, Apple no deja enlazar a donaciones fuera de la app salvo a organizaciones sin
+ * fines de lucro aprobadas: hasta tener la cuenta de Apple, la página no aparece en iOS.
  */
-export const HAY_SOSTENER = Platform.OS === 'web';
+export const PAGO_PLAY = Platform.OS === 'android';
+export const HAY_SOSTENER = Platform.OS === 'web' || PAGO_PLAY;
+
+/**
+ * Iglesias anfitrionas y padrinos de un libro se arreglan fuera de la app (transferencia, Stripe): en Android eso
+ * contaría como pagar fuera de Google Play, así que esas tarjetas solo salen en la web.
+ */
+export const HAY_APORTE_IGLESIAS = Platform.OS === 'web';
+
+/**
+ * Productos de Google Play Console (app com.migueblanco.zarza). Una vez: productos integrados consumibles. `monto` es el
+ * aporte que llega; en Play cuestan 1,19, 3,59 y 5,99 USD para cubrir el 15 % de Google (Mike, 2026-12-09).
+ */
+export const PLAY_UNA_VEZ: { monto: number; sku: string }[] = [
+  { monto: 1, sku: 'sembrar_1' },
+  { monto: 3, sku: 'sembrar_3' },
+  { monto: 5, sku: 'sembrar_5' },
+];
+/** Cada mes: suscripciones con un plan base «mensual» que se renueva cada mes. */
+export const PLAY_MENSUAL: { monto: number; sku: string }[] = [
+  { monto: 1, sku: 'sembrar_mes_1' },
+  { monto: 3, sku: 'sembrar_mes_3' },
+  { monto: 5, sku: 'sembrar_mes_5' },
+];
+export const PAQUETE_ANDROID = 'com.migueblanco.zarza';
+
+/** Dónde se cambia o cancela un aporte mensual hecho con Google Play. */
+export const enlacePlaySuscripciones = (sku?: string) =>
+  `https://play.google.com/store/account/subscriptions?package=${PAQUETE_ANDROID}${sku ? `&sku=${sku}` : ''}`;
 
 /** Qué parte del gasto del mes está cubierta, de 0 a 1. */
 export const cubierta = (f: Fondo) => (f.gasto > 0 ? Math.min(1, f.cubierto / f.gasto) : 1);

@@ -8,6 +8,7 @@ import Appear from '@/components/Appear';
 import { DramaIcon, PlayIcon } from '@/components/audioIcons';
 import Welcome from '@/components/comunidad/Welcome';
 import { CheckIcon, MusicIcon, PeopleIcon, WavesIcon } from '@/components/icons';
+import SembrarVoces from '@/components/SembrarVoces';
 import { playDramatizedRemote } from '@/lib/audio';
 import { NEEDS_ACCOUNT, useAccount } from '@/lib/comunidad';
 import { type FaseDrama, useDramaGrabado } from '@/lib/dramaGrabado';
@@ -166,6 +167,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
           ) : (
             <>
               <Text style={[styles.body, { color: colors.text }]}>{drama.error}</Text>
+              {drama.sostener && <SembrarVoces que="capítulos" hechos={drama.hechos} colors={colors} />}
               <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && styles.pressed]}>
                 <Text style={[styles.secondaryText, { color: colors.text }]}>Entendido</Text>
               </Pressable>

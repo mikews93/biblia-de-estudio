@@ -70,6 +70,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
         grupos: [],
         iglesia: null,
         cuidador: false,
+        sembrador: null,
+        cuentaPlay: expect.stringMatching(/^[0-9a-f]{64}$/),
       });
     });
 

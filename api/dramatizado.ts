@@ -63,6 +63,7 @@ import { type Book as LibroCompleto, Biblia, commentaryBlocks, fichasDe, load, R
 import { codificarMp3, codificarMp3Estereo, decodificarMp3, decodificarMp3Estereo } from './_mp3';
 import { mudas, reemplazar } from './podcast-grabado';
 import { esCuidador } from './_senales';
+import { topeCon } from './_sembrar';
 import { conClaude } from './_quilate';
 import { waitUntil } from './_seguir';
 
@@ -955,6 +956,9 @@ async function db() {
     .then(() => sql!`alter table drama_grabado add column if not exists url_voces text`)
     .then(() => sql!`alter table drama_grabado add column if not exists anterior jsonb`)
     .then(() => sql!`alter table drama_grabado add column if not exists remezcla jsonb`)
+    // La remezcla en bloque la lleva el servidor: «en_cola» espera su turno; «revisado», la IA no le encontró nada.
+    .then(() => sql!`alter table drama_grabado add column if not exists en_cola boolean not null default false`)
+    .then(() => sql!`alter table drama_grabado add column if not exists revisado timestamptz`)
     .then(
       () => sql!`create table if not exists drama_voz (
         personaje text not null,
@@ -1256,11 +1260,17 @@ async function fallo(s: Sql, where: Target, err: unknown) {
       estado = case when fallos + 1 >= ${MAX_FALLOS} and anterior is null then 'error' else estado end, actualizado = now()
     where libro = ${where.clave} and capitulo = ${where.chapter}
     returning fallos, anterior is not null as remezcla`.catch(() => []);
-  if (row?.remezcla && (row.fallos >= MAX_FALLOS || err instanceof SinRemezcla)) await restaurar(s, where).catch(() => {});
+  if (row?.remezcla && (row.fallos >= MAX_FALLOS || err instanceof SinRemezcla)) {
+    await restaurar(s, where).catch(() => {});
+    // Que la IA no le encuentre nada también es una respuesta: queda revisado y sale de «Sonidos que faltan».
+    if (err instanceof SinNada) await s`update drama_grabado set revisado = now() where libro = ${where.clave} and capitulo = ${where.chapter}`.catch(() => {});
+  }
 }
 
 /** Lo que impide remezclar sin gastar en voces: se vuelve a como estaba en seguida, sin reintentos. */
 class SinRemezcla extends Error {}
+/** La IA revisó el capítulo y no le falta ningún sonido. */
+class SinNada extends SinRemezcla {}
 
 /** Deja el capítulo como estaba antes de remezclarlo (las mismas voces, el mismo MP3) y olvida los añadidos. */
 async function restaurar(s: Sql, where: Target) {
@@ -1321,7 +1331,7 @@ async function faseAnadidos(s: Sql, where: Target, anterior: Anterior, voces: Re
   const versos = anterior.plan.escenas.flatMap((e) => e.pasos.flatMap((p) => ('v' in p ? [p.v] : [])));
   const lista = await bibliotecaSonidos();
   const anadidos = leerAnadidos(await escribirAnadidos(where, anterior.plan, remezcla.pista ?? ''), versos);
-  if (!anadidos.length) throw new SinRemezcla('La IA no encontró sonidos que añadir');
+  if (!anadidos.length) throw new SinNada('La IA no encontró sonidos que añadir');
   const plan = conBiblioteca(conAnadidos(anterior.plan, anadidos), new Set(lista.map((x) => x.id)));
   const todas = piezasDe(plan, voces);
   if (todas.some((p) => p.tipo === 'voz' && !piezas[p.clave])) throw new SinRemezcla('Añadir estos sonidos obligaría a regrabar voces');
@@ -1664,6 +1674,49 @@ export async function avanzar(s: Sql, where: Target, ctx: Contexto): Promise<voi
   }
   const [after] = await s<{ estado: string }[]>`select estado from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
   if (after?.estado === 'grabando') await seguir(where, ctx);
+  // Terminó (o volvió como estaba): si hay una remezcla en bloque, sigue con el siguiente capítulo de la cola.
+  else if (row.fase === 'anadidos') await seguirCola(ctx);
+}
+
+/** Pide en otra llamada que empiece el siguiente capítulo de la cola (esta ya gastó su tiempo). */
+async function seguirCola(ctx: Contexto) {
+  if (process.env.DRAMA_SIN_SEGUIR) return;
+  const url = new URL('/api/dramatizado?cola=1', ctx.origen);
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  await fetch(url, {
+    headers: { ...(ctx.cookie ? { cookie: ctx.cookie } : {}), ...(bypass ? { 'x-vercel-protection-bypass': bypass } : {}) },
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => {});
+}
+
+/** Empieza a añadir sonidos a un capítulo listo. Guarda cómo estaba solo la primera vez, para poder deshacer. */
+async function empezarRemezcla(s: Sql, where: Target, pista: string): Promise<boolean> {
+  const [mine] = await s`update drama_grabado set
+      anterior = coalesce(anterior, jsonb_build_object('plan', plan, 'url', url, 'url_voces', url_voces, 'tiempos', tiempos,
+        'duracion', duracion, 'credito', credito)),
+      remezcla = ${s.json({ pista })}, estado = 'grabando', fase = 'anadidos', hechas = 0, total = 0, fallos = 0, error = null,
+      trabajando = null, en_cola = false, actualizado = now()
+    where libro = ${where.clave} and capitulo = ${where.chapter} and estado = 'listo' and plan is not null and voces is not null
+    returning 1`;
+  return !!mine;
+}
+
+/**
+ * La remezcla en bloque, uno a la vez y sin depender de que alguien tenga la pantalla abierta: si no hay ninguna en
+ * curso, empieza el siguiente capítulo de la cola. Cada uno, al terminar, pide el siguiente.
+ */
+export async function avanzarCola(s: Sql, ctx: Contexto): Promise<void> {
+  const [enCurso] = await s`select 1 from drama_grabado where estado = 'grabando' and fase = 'anadidos' limit 1`;
+  if (enCurso) return;
+  for (let i = 0; i < 5; i++) {
+    const [sig] = await s<{ libro: string; capitulo: number; version: string }[]>`update drama_grabado set en_cola = false
+      where (libro, capitulo) = (select libro, capitulo from drama_grabado where en_cola order by libro, capitulo limit 1)
+      returning libro, capitulo, version`;
+    if (!sig) return;
+    const where: Target = { book: sig.libro.split(':')[0], chapter: sig.capitulo, version: sig.version, clave: sig.libro };
+    // Uno que ya no se puede remezclar (lo deshicieron o ya tiene sonidos) se salta.
+    if (await empezarRemezcla(s, where, '')) return avanzar(s, where, ctx);
+  }
 }
 
 /** Pide la siguiente fase en otra llamada a la función (la de ahora ya gastó su tiempo). */
@@ -1682,6 +1735,13 @@ async function seguir(where: Target, ctx: Contexto) {
 
 const contexto = (request: Request): Contexto => ({ origen: new URL(request.url).origin, cookie: request.headers.get('cookie') });
 
+/** Cuántos capítulos de la Biblia ya están dramatizados (en cualquier versión), para decir cuánto va (SembrarVoces). */
+async function hechos(s: NonNullable<Awaited<ReturnType<typeof db>>>): Promise<number | null> {
+  const [fila] = await s<{ n: number }[]>`select count(distinct (split_part(libro, ':', 1), capitulo))::int as n
+    from drama_grabado where estado = 'listo'`.catch(() => [] as { n: number }[]);
+  return fila?.n ?? null;
+}
+
 // ---------------------------------------------------------------- la función
 
 export async function GET(request: Request) {
@@ -1690,10 +1750,28 @@ export async function GET(request: Request) {
   if (params.get('lista') === '1') {
     const s = await db().catch(() => null);
     if (!s) return json({ capitulos: [] });
-    const filas = await s<{ libro: string; capitulo: number; version: string; remezcla: boolean; nueva: boolean }[]>`select libro, capitulo, version,
-        remezcla is not null as remezcla, url_voces is not null as nueva
-      from drama_grabado where estado = 'listo' order by libro, capitulo`;
-    return json({ capitulos: filas.map((f) => ({ libro: f.libro.split(':')[0], capitulo: f.capitulo, version: f.version, remezcla: f.remezcla, nueva: f.nueva })) });
+    const filas = await s<
+      { libro: string; capitulo: number; version: string; remezcla: boolean; nueva: boolean; revisado: boolean; en_cola: boolean; ahora: boolean }[]
+    >`select libro, capitulo, version, remezcla is not null as remezcla, url_voces is not null as nueva, revisado is not null as revisado,
+        en_cola, (estado = 'grabando' and fase = 'anadidos') as ahora
+      from drama_grabado where estado = 'listo' or (estado = 'grabando' and fase = 'anadidos') order by libro, capitulo`;
+    const cola = filas.filter((f) => f.en_cola).length;
+    const ahora = filas.find((f) => f.ahora);
+    // Si la cadena se cortó (una llamada que no llegó), mirar la lista la retoma.
+    if (cola && !ahora && process.env.ANTHROPIC_API_KEY) waitUntil(avanzarCola(s, contexto(request)));
+    return json({
+      capitulos: filas
+        .filter((f) => !f.ahora)
+        .map((f) => ({ libro: f.libro.split(':')[0], capitulo: f.capitulo, version: f.version, remezcla: f.remezcla, nueva: f.nueva, revisado: f.revisado, enCola: f.en_cola })),
+      cola,
+      ...(ahora ? { ahora: { libro: ahora.libro.split(':')[0], capitulo: ahora.capitulo, version: ahora.version } } : {}),
+    });
+  }
+  // El siguiente capítulo de la remezcla en bloque (lo pide el anterior al terminar).
+  if (params.get('cola') === '1') {
+    const s = await db().catch(() => null);
+    if (s && process.env.ANTHROPIC_API_KEY) waitUntil(avanzarCola(s, contexto(request)));
+    return json({ ok: true });
   }
   const pedido = place(params.get('book') ?? undefined, params.get('chapter') ?? undefined, params.get('version'));
   if (!pedido) return json({ error: 'Pedido no válido' }, 400);
@@ -1716,11 +1794,26 @@ export async function POST(request: Request) {
   if (!s) return json({ error: 'Falta conectar la base de datos en el servidor.' }, 503);
   const user = await account(s, request);
   if (!user) return json({ error: 'Necesitas una cuenta', cuenta: true }, 401);
-  let body: { book?: unknown; chapter?: unknown; version?: unknown; rehacer?: unknown; remezclar?: unknown; pista?: unknown; deshacer?: unknown };
+  let body: { book?: unknown; chapter?: unknown; version?: unknown; rehacer?: unknown; remezclar?: unknown; pista?: unknown; deshacer?: unknown; remezclarTodos?: unknown; pararCola?: unknown };
   try {
     body = await request.json();
   } catch {
     return json({ error: 'Pedido no válido' }, 400);
+  }
+  // Remezcla en bloque: el servidor pone en cola todos los que no tienen sonidos añadidos ni están revisados.
+  if (body.remezclarTodos === true || body.pararCola === true) {
+    const [{ correo: quien }] = await s<{ correo: string | null }[]>`select (select correo from usuarios where id = ${user}) as correo`;
+    if (!esCuidador(quien)) return json({ error: 'Solo quien cuida la app puede remezclar en bloque.' }, 403);
+    if (body.pararCola === true) {
+      await s`update drama_grabado set en_cola = false where en_cola`;
+      return json({ cola: 0 });
+    }
+    if (!process.env.ANTHROPIC_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) return json({ error: 'La remezcla no está activada en el servidor.' }, 503);
+    const filas = await s`update drama_grabado set en_cola = true
+      where estado = 'listo' and url_voces is not null and remezcla is null and revisado is null and plan is not null and voces is not null
+      returning 1`;
+    waitUntil(avanzarCola(s, contexto(request)));
+    return json({ cola: filas.length });
   }
   const pedido = place(body.book, body.chapter, body.version);
   if (!pedido) return json({ error: 'Pedido no válido' }, 400);
@@ -1736,19 +1829,14 @@ export async function POST(request: Request) {
     if (!cuida) return json({ error: 'Solo quien cuida la app puede cambiar un capítulo ya grabado.' }, 403);
     if (body.deshacer === true) {
       await restaurar(s, where);
+      // Quien lo deshizo lo quiere así: la remezcla en bloque no se lo vuelve a poner.
+      await s`update drama_grabado set revisado = now() where libro = ${where.clave} and capitulo = ${where.chapter}`;
     } else {
       if (!current.url_voces) return json({ error: 'Este capítulo se grabó antes de la dirección nueva: hay que rehacerlo entero.' }, 409);
       if (!process.env.ANTHROPIC_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) return json({ error: 'La remezcla no está activada en el servidor.' }, 503);
       const pista = typeof body.pista === 'string' ? body.pista.replace(/\s+/g, ' ').trim().slice(0, 400) : '';
-      // Se guarda cómo estaba solo la primera vez: remezclar otra vez parte del original, no de la remezcla anterior.
-      const [mine] = await s`update drama_grabado set
-          anterior = coalesce(anterior, jsonb_build_object('plan', plan, 'url', url, 'url_voces', url_voces, 'tiempos', tiempos,
-            'duracion', duracion, 'credito', credito)),
-          remezcla = ${s.json({ pista })}, estado = 'grabando', fase = 'anadidos', hechas = 0, total = 0, fallos = 0, error = null,
-          trabajando = null, actualizado = now()
-        where libro = ${where.clave} and capitulo = ${where.chapter} and estado = 'listo' and plan is not null and voces is not null
-        returning 1`;
-      if (mine) waitUntil(avanzar(s, where, contexto(request)));
+      // Remezclar otra vez parte del original, no de la remezcla anterior.
+      if (await empezarRemezcla(s, where, pista)) waitUntil(avanzar(s, where, contexto(request)));
     }
     const [row] = await s<Row[]>`select estado, fase, hechas, total, url, duracion, credito, tiempos, url_voces, remezcla
       from drama_grabado where libro = ${where.clave} and capitulo = ${where.chapter}`;
@@ -1764,10 +1852,14 @@ export async function POST(request: Request) {
   const [{ mias, todas }] = await s<{ mias: number; todas: number }[]>`select
       count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas
     from drama_grabado where creado > now() - interval '1 day'`;
-  if (!cuida && mias >= PER_ACCOUNT) {
-    return json({ error: PER_ACCOUNT === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${PER_ACCOUNT} capítulos al día. Vuelve mañana.` }, 429);
+  // Quien siembra (api/_sembrar.ts) dramatiza más capítulos al día.
+  const porCuenta = mias >= PER_ACCOUNT ? await topeCon(s, user, PER_ACCOUNT, 'dramatizado') : PER_ACCOUNT;
+  if (!cuida && mias >= porCuenta) {
+    return json({ error: porCuenta === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${porCuenta} capítulos al día. Vuelve mañana.` }, 429);
   }
-  if (!cuida && todas >= PER_DAY) return json({ error: 'Por hoy ya se dramatizaron todos los capítulos que permite la app. Vuelve mañana.' }, 429);
+  if (!cuida && todas >= PER_DAY) {
+    return json({ error: 'Por hoy ya se dramatizaron todos los capítulos que permite la app. Vuelve mañana.', sostener: true, hechos: await hechos(s) }, 429);
+  }
 
   // Antes de gastar: que en ElevenLabs quede lo que pide el capítulo y el margen para el pódcast.
   const versos = await versiculos(where, new URL(request.url).origin, request.headers.get('cookie')).catch(() => null);
@@ -1776,7 +1868,7 @@ export async function POST(request: Request) {
   // El texto, sus indicaciones y lo que se vuelve a grabar de vez en cuando (una entrada muda).
   const necesita = Math.round(versos.reduce((n, [, t]) => n + t.length, 0) * 1.4) + CREDITOS_SONIDOS;
   if (quedan !== null && quedan < necesita + RESERVA) {
-    return json({ error: 'Por ahora no quedan voces para dramatizar más capítulos. Vuelve en unos días.' }, 429);
+    return json({ error: 'Por ahora no quedan voces para dramatizar más capítulos. Vuelve en unos días.', sostener: true, hechos: await hechos(s) }, 429);
   }
 
   const [mine] = await s`insert into drama_grabado (libro, capitulo, version, estado, fase, pedido_por, trabajando)

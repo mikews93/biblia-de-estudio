@@ -11,7 +11,7 @@ import TarjetaIglesia from '@/components/iglesia/TarjetaIglesia';
 import { shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
 import { IglesiaEncargada, IglesiaPublica, enlaceIglesia, miEncargo, miIglesia, nuevoCodigoIglesia, salirIglesia } from '@/lib/iglesias';
-import { HAY_SOSTENER } from '@/lib/sostener';
+import { HAY_APORTE_IGLESIAS } from '@/lib/sostener';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -139,7 +139,7 @@ export default function MiIglesia() {
               <Text style={{ color: colors.accent, fontWeight: '700' }}>Postular</Text>
             </Pressable>
           </Appear>
-          {HAY_SOSTENER && (
+          {HAY_APORTE_IGLESIAS && (
             <Appear delay={100}>
               <Pressable onPress={() => navigate(() => router.push('/sostener'), 'forward')} accessibilityRole="link" style={styles.more}>
                 <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>

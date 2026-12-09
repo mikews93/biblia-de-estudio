@@ -51,6 +51,28 @@
       "excludeFiles": "dist/**"
     }
   },
+  "images": {
+    "sizes": [
+      360,
+      540,
+      720,
+      1080
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "^[a-z0-9-]+\\.public\\.blob\\.vercel-storage\\.com$",
+        "pathname": "^/zarza/.*$"
+      }
+    ]
+  },
   "redirects": [
     {
       "source": "/zarza.apk",

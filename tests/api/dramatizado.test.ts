@@ -361,9 +361,52 @@ describe.skipIf(!DB_URL)('añadir sonidos a un capítulo ya grabado (remezcla)',
     delete process.env.CUIDADORES;
   });
 
-  it('la lista de capítulos dramatizados dice cuáles ya tienen sonidos añadidos', async () => {
+  it('la lista de capítulos dramatizados dice cuáles ya tienen sonidos añadidos y cuáles se revisaron', async () => {
+    // Se deshizo a mano en la primera prueba: queda revisado y la remezcla en bloque no lo vuelve a tocar.
     const { capitulos } = await get('lista=1');
-    expect(capitulos).toContainEqual({ libro: 'oba', capitulo: 1, version: 'pdt', remezcla: false, nueva: true });
+    expect(capitulos).toContainEqual({ libro: 'oba', capitulo: 1, version: 'pdt', remezcla: false, nueva: true, revisado: true, enCola: false });
+  });
+
+  it('el servidor remezcla en bloque, uno a la vez, sin que nadie tenga la pantalla abierta', async () => {
+    process.env.CUIDADORES = 'cuida-remezcla@zarza.test';
+    const cuida = (await client(comunidades, '2026-11-08')('entrar', { correo: 'cuida-remezcla@zarza.test', clave: 'una clave larga' })).json.llave as string;
+    const enBloque = (body: object, llave: string) => post(body, llave).then(async (r) => ({ status: r.status, json: await r.json() }));
+    expect((await enBloque({ remezclarTodos: true }, llaves[1])).status).toBe(403);
+    // Los revisados no entran en la cola.
+    expect((await enBloque({ remezclarTodos: true }, cuida)).json).toEqual({ cola: 0 });
+
+    await sql`update drama_grabado set revisado = null where libro = 'oba:pdt'`;
+    expect((await enBloque({ remezclarTodos: true }, cuida)).json).toEqual({ cola: 1 });
+    // El servidor lo empezó solo (después de responder); aquí se avanzan las fases a mano, como en las otras pruebas.
+    const remezclado = async () => {
+      const g = await get();
+      return g.estado === 'listo' && !!g.remezcla;
+    };
+    for (let i = 0; i < 80 && !(await remezclado()); i++) {
+      await api.avanzar(sql, where, ctx);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect((await get()).remezcla.anadidos.length).toBeGreaterThan(0);
+    const lista = await get('lista=1');
+    expect(lista.cola).toBe(0);
+    expect(lista.capitulos).toContainEqual(expect.objectContaining({ libro: 'oba', remezcla: true, enCola: false }));
+    await post({ book: 'oba', chapter: 1, version: 'pdt', deshacer: true }, cuida);
+    delete process.env.CUIDADORES;
+  });
+
+  it('si la IA no le encuentra nada, queda como estaba y marcado como revisado', async () => {
+    process.env.CUIDADORES = 'cuida-remezcla@zarza.test';
+    const cuida = (await client(comunidades, '2026-11-08')('entrar', { correo: 'cuida-remezcla@zarza.test', clave: 'una clave larga' })).json.llave as string;
+    await sql`update drama_grabado set revisado = null where libro = 'oba:pdt'`;
+    const antes = await get();
+    await post({ book: 'oba', chapter: 1, version: 'pdt', remezclar: true, pista: 'sin nada que añadir' }, cuida);
+    for (let i = 0; i < 60 && (await get()).estado === 'grabando'; i++) {
+      await api.avanzar(sql, where, ctx);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(await get()).toMatchObject({ estado: 'listo', url: antes.url });
+    expect((await get('lista=1')).capitulos).toContainEqual(expect.objectContaining({ libro: 'oba', remezcla: false, revisado: true }));
+    delete process.env.CUIDADORES;
   });
 });
 

@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
+import { FORMATO_CORRECCIONES } from './_correcciones';
 import { PREDICADORES } from '../src/lib/sermonesAutores';
 
 const PUBLIC_DIR = process.env.SERMONES_DIR ?? path.join(process.cwd(), 'dist', 'sermones');
@@ -119,7 +120,7 @@ Compara la traducción con el original en inglés y corrígela:
 - Los títulos «## …» y las citas «> …» en su sitio.
 - Español natural y correcto (ortografía, concordancia, falsos amigos).
 
-Responde solo con la traducción corregida completa, sin comentarios. Si no hace falta ningún cambio, responde exactamente SIN CAMBIOS.`;
+${FORMATO_CORRECCIONES}`;
 
 export const TITULOS = `Traduces al español títulos de sermones clásicos de grandes predicadores evangélicos para una app bíblica gratuita.
 
