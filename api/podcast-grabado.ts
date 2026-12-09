@@ -713,10 +713,10 @@ export async function POST(request: Request) {
     return json({ error: `Hoy ya grabaste tus ${PER_ACCOUNT} pódcasts con voces naturales. Mañana hay más.`, limite: 'cuenta' }, 429);
   }
   if (!cuida && todas >= PER_DAY) {
-    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app' }, 429);
+    return json({ error: 'Por hoy ya se grabaron todos los pódcasts con voces naturales que permite la app. Mañana hay más.', limite: 'app', sostener: true }, 429);
   }
   if (!cuida && !(await alcanzan(lines))) {
-    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos' }, 429);
+    return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true }, 429);
   }
 
   // Solo una grabación por capítulo: si otra persona empezó justo ahora, esta espera la suya.

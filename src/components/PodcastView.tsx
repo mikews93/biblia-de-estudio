@@ -17,6 +17,7 @@ import { Sources } from '@/components/StudyPanel';
 import PreparandoPodcast, { FasePodcast } from '@/components/PreparandoPodcast';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
+import SembrarVoces from '@/components/SembrarVoces';
 import { parseRef } from '@/lib/data';
 import { VersionPodcast, useHerramienta } from '@/lib/herramientas';
 import {
@@ -402,6 +403,7 @@ function Empezar({
               <Text style={[styles.motivoEnlace, { color: colors.accent }]}>Intentar otra vez</Text>
             </Pressable>
           )}
+          {grabado.motivo === 'limite' && grabado.sostener && <SembrarVoces que="pódcasts" colors={colors} />}
         </View>
       )}
     </View>

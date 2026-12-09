@@ -87,12 +87,34 @@ test('si hoy ya no quedan pódcasts con voces naturales, suena con el teléfono 
   await expect(v(page.getByText('Con la voz del teléfono'))).toBeVisible();
   // No es un fallo: no se ofrece «Intentar otra vez»
   await expect(page.getByText('Intentar otra vez')).toHaveCount(0);
+  // El tope de cada persona no es por dinero: no se invita a sembrar
+  await expect(page.getByTestId('sembrar-voces')).toHaveCount(0);
   await captura(page, '3-limite');
 
   await v(page.getByRole('button', { name: 'Escuchar', exact: true })).click();
   await expect(v(page.getByText('Pódcast · habla Ana'))).toBeVisible();
   // Ni «Grabar» ni «Reintentar» en la barra: hoy no toca
   await expect(page.getByRole('button', { name: 'Grabar este pódcast con voces naturales' })).toHaveCount(0);
+});
+
+test('si se acabaron las voces de toda la app, una línea dice quién las sostiene, una vez al día', async ({ page, request }) => {
+  const cap = capitulo(12);
+  await simular(page, {
+    post: (route) => route.fulfill({ status: 429, json: { error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true } }),
+  });
+  await conSesion(page, await cuentaNueva(request, 'Oyente'));
+  await page.goto(`/podcast/marcos/${cap}`);
+  await expect(v(page.getByText('Las voces naturales descansan hasta el próximo mes.'))).toBeVisible();
+  await expect(v(page.getByText(/sostienen los aportes de quienes usan Zarza/))).toBeVisible();
+  await captura(page, '4-sembrar');
+  await v(page.getByRole('link', { name: 'Sembrar en Zarza' })).click();
+  await expect(page).toHaveURL(/\/sostener$/);
+
+  // El mismo día ya no se repite
+  await page.goto(`/podcast/marcos/${cap}`);
+  await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('sembrar-voces')).toHaveCount(0);
 });
 
 for (const tema of ['claro', 'oscuro'] as const) {
