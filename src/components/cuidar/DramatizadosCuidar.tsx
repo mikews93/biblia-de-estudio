@@ -10,7 +10,7 @@ import { Button, Chips, ErrorText, Field, useAction } from '@/components/comunid
 import { ChevronDownIcon, ChevronUpIcon, PlayIcon, RefreshIcon, WavesIcon } from '@/components/icons';
 import { playDramatizedRemote } from '@/lib/audio';
 import { Book, getBooks } from '@/lib/data';
-import { type CapituloDramatizado, type EstadoDrama, consultarDrama, listarDramatizados, remezclar } from '@/lib/dramaGrabado';
+import { type CapituloDramatizado, type EstadoDrama, type ListaDramatizados, consultarDrama, listarDramatizados, remezclar, remezclarEnBloque } from '@/lib/dramaGrabado';
 import { Colors, isDark, serif } from '@/lib/theme';
 
 type Filtro = 'faltan' | 'con' | 'todos';
@@ -30,41 +30,46 @@ async function remezclarYEsperar(c: CapituloDramatizado, pista: string, parar: (
 }
 
 export default function DramatizadosCuidar({ colors }: { colors: Colors }) {
-  const [lista, setLista] = useState<CapituloDramatizado[] | null>(null);
+  const [datos, setDatos] = useState<ListaDramatizados | null>(null);
+  const lista = datos?.capitulos ?? null;
   const [books, setBooks] = useState<Map<string, Book>>(new Map());
   const [filtro, setFiltro] = useState<Filtro>('faltan');
   const [abierto, setAbierto] = useState<string | null>(null);
-  const [lote, setLote] = useState<{ hechos: number; total: number; actual: string; sinCambio: number } | null>(null);
-  const parar = useRef(false);
+  // Cuántos había al empezar la remezcla en bloque, para la barra (el servidor solo sabe cuántos quedan).
+  const [inicio, setInicio] = useState(0);
   const carga = useAction();
   const bloque = useAction();
 
-  const refrescar = () => carga.run(async () => setLista(await listarDramatizados()));
+  const refrescar = () => carga.run(async () => setDatos(await listarDramatizados()));
   useEffect(() => {
     refrescar();
     getBooks().then((b) => setBooks(new Map(b.map((x) => [x.id, x]))));
-    return () => {
-      parar.current = true;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Mientras el servidor remezcla en bloque, la lista se mira cada pocos segundos.
+  const enMarcha = !!datos && (datos.cola > 0 || !!datos.ahora);
+  useEffect(() => {
+    if (!enMarcha) return;
+    const t = setInterval(() => listarDramatizados().then(setDatos).catch(() => {}), ESPERA_MS * 2);
+    return () => clearInterval(t);
+  }, [enMarcha]);
 
-  const nombre = (c: CapituloDramatizado) => `${books.get(c.libro)?.name ?? c.libro} ${c.capitulo}`;
-  const faltan = (lista ?? []).filter((c) => c.nueva && !c.remezcla);
-  const visibles = (lista ?? []).filter((c) => (filtro === 'todos' ? true : filtro === 'con' ? c.remezcla : !c.remezcla));
+  const nombre = (c: { libro: string; capitulo: number }) => `${books.get(c.libro)?.name ?? c.libro} ${c.capitulo}`;
+  // Faltan: sin sonidos añadidos y sin revisar (a los revisados la IA no les encontró nada, o se deshicieron a mano).
+  const sinRevisar = (c: CapituloDramatizado) => !c.remezcla && !c.revisado;
+  const faltan = (lista ?? []).filter((c) => c.nueva && sinRevisar(c));
+  const visibles = (lista ?? []).filter((c) => (filtro === 'todos' ? true : filtro === 'con' ? c.remezcla : sinRevisar(c)));
+  const quedan = (datos?.cola ?? 0) + (datos?.ahora ? 1 : 0);
+  const total = Math.max(inicio, quedan);
 
   const todos = () =>
     bloque.run(async () => {
-      parar.current = false;
-      const pendientes = [...faltan];
-      let sinCambio = 0;
-      for (const [i, c] of pendientes.entries()) {
-        if (parar.current) break;
-        setLote({ hechos: i, total: pendientes.length, actual: nombre(c), sinCambio });
-        const a = await remezclarYEsperar(c, '', () => parar.current).catch(() => null);
-        if (!(a?.estado === 'listo' && a.remezcla)) sinCambio++;
-      }
-      setLote(null);
+      setInicio(await remezclarEnBloque('empezar'));
+      await refrescar();
+    });
+  const parar = () =>
+    bloque.run(async () => {
+      await remezclarEnBloque('parar');
       await refrescar();
     });
 
@@ -85,16 +90,19 @@ export default function DramatizadosCuidar({ colors }: { colors: Colors }) {
         </View>
         {lista === null ? (
           <ActivityIndicator color={colors.accent} style={{ marginVertical: 8 }} />
-        ) : lote ? (
+        ) : enMarcha ? (
           <View style={{ gap: 8 }}>
             <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>
-              {lote.actual} · {lote.hechos + 1} de {lote.total}
+              {datos?.ahora ? `${nombre(datos.ahora)} · ` : ''}
+              {quedan === 1 ? 'queda 1' : `quedan ${quedan}`}
             </Text>
             <View style={[styles.barra, { backgroundColor: colors.accentSoft }]}>
-              <View style={[styles.relleno, { backgroundColor: colors.warm, width: `${Math.max(4, Math.round(((lote.hechos + 0.5) / lote.total) * 100))}%` }]} />
+              <View style={[styles.relleno, { backgroundColor: colors.warm, width: `${Math.max(4, Math.round(((total - quedan + 0.5) / Math.max(1, total)) * 100))}%` }]} />
             </View>
-            <Text style={{ color: colors.muted, fontSize: 12.5 }}>Va uno a la vez; cada capítulo tarda uno o dos minutos. Puedes dejar esta pantalla abierta.</Text>
-            <Button label="Parar después de este" kind="outline" onPress={() => (parar.current = true)} />
+            <Text style={{ color: colors.muted, fontSize: 12.5 }}>
+              Lo hace el servidor, uno a la vez; cada capítulo tarda uno o dos minutos. Puedes cerrar la app: sigue solo.
+            </Text>
+            <Button label="Parar después de este" kind="outline" onPress={parar} busy={bloque.busy} />
           </View>
         ) : (
           <Button
@@ -111,7 +119,7 @@ export default function DramatizadosCuidar({ colors }: { colors: Colors }) {
       {lista && lista.length > 0 && (
         <Chips
           options={[
-            { value: 'faltan', label: `Sin añadidos · ${lista.filter((c) => !c.remezcla).length}` },
+            { value: 'faltan', label: `Sin añadidos · ${lista.filter(sinRevisar).length}` },
             { value: 'con', label: `Con añadidos · ${lista.filter((c) => c.remezcla).length}` },
             { value: 'todos', label: 'Todos' },
           ]}
@@ -130,7 +138,7 @@ export default function DramatizadosCuidar({ colors }: { colors: Colors }) {
             colors={colors}
             abierto={abierto === clave(c)}
             onToggle={() => setAbierto(abierto === clave(c) ? null : clave(c))}
-            ocupado={!!lote}
+            ocupado={enMarcha}
             onCambio={refrescar}
           />
         ))}
