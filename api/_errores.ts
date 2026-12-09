@@ -11,7 +11,7 @@
 // El guion bajo hace que Vercel no la publique como función: sus acciones van por /api/comunidades («errorApp» sin
 // cuenta, y las de /cuidar con la cuenta de quien cuida).
 
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
 import { notifyUser } from './_push';
@@ -131,6 +131,10 @@ export function erroresActions({
           version = coalesce(excluded.version, errores_app.version)
         returning (xmax = 0) as nuevo`;
 
+      // También a los registros de Quilate (console.warn va allá, api/_quilate.ts): ahí se leen 30 días sin entrar a
+      // /cuidar, con la fecha y la pila completa.
+      registrarFallo({ plataforma, origen, mensaje, pila, ruta, version, fatal, firma, nuevo: !!fila?.nuevo });
+
       if (fila?.nuevo) {
         const [{ total }] = await sql<{ total: number }[]>`select count(*)::int as total from errores_app`;
         if (total > MAX_FILAS) {
@@ -179,6 +183,39 @@ export function erroresActions({
       return { ok: true };
     },
 
+    /** «Pasar a Quilate» en /cuidar: manda los fallos abiertos a los registros de Quilate, para revisarlos desde ahí. */
+    async cuidarErroresQuilate({ sql, request }) {
+      await cuidador(sql, request);
+      const filas = await sql<FilaFallo[]>`
+        select firma, plataforma, origen, mensaje, pila, ruta, version, fatal, veces, primera::text, ultima::text
+        from errores_app where not resuelto order by ultima desc limit 100`;
+      for (const f of filas) registrarFallo({ ...f, abierto: true });
+      return { enviados: filas.length };
+    },
+
+    /**
+     * Lo llama la acción «Fallos resueltos» (.github/workflows/fallos-resueltos.yml) cuando la publicación de main ya
+     * está en el aire: marca como resueltos los fallos que los commits nombran con «Resuelve-fallo: <firma>». Pide la
+     * llave FALLOS_TOKEN (Vercel y GitHub). Si el fallo vuelve en una versión nueva, errorApp lo abre otra vez.
+     */
+    async fallosResueltosPublicados({ sql, body, request }) {
+      const esperada = process.env.FALLOS_TOKEN ?? '';
+      const llegada = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      const a = Buffer.from(llegada);
+      const b = Buffer.from(esperada);
+      if (esperada.length < 24 || a.length !== b.length || !timingSafeEqual(a, b)) throw fail('No autorizado', 401);
+      const firmas = (Array.isArray(body.firmas) ? body.firmas : [])
+        .filter((f): f is string => typeof f === 'string' && /^[0-9a-f]{8,32}$/.test(f))
+        .slice(0, 50);
+      if (!firmas.length) return { resueltos: [] };
+      const filas = await sql<{ firma: string; mensaje: string }[]>`
+        update errores_app set resuelto = true
+        where not resuelto and left(firma, 8) in ${sql(firmas.map((f) => f.slice(0, 8)))}
+        returning firma, mensaje`;
+      for (const f of filas) console.warn(`fallo-app · RESUELTO al publicar · firma ${f.firma.slice(0, 8)}\n${f.mensaje}`);
+      return { resueltos: filas.map((f) => f.firma.slice(0, 8)) };
+    },
+
     async cuidarReporteResuelto({ sql, body, request }) {
       await cuidador(sql, request);
       if (typeof body.id !== 'string' || !/^\d+$/.test(body.id)) throw fail('Reporte no válido');
@@ -193,6 +230,38 @@ export function erroresActions({
       return { ok: true };
     },
   };
+}
+
+type FilaFallo = {
+  firma: string;
+  plataforma: string;
+  origen: string;
+  mensaje: string;
+  pila: string | null;
+  ruta: string | null;
+  version: string | null;
+  fatal: boolean;
+  veces?: number;
+  primera?: string;
+  ultima?: string;
+};
+
+/** Un renglón en Quilate por cada fallo de la app: «fallo-app android /juan/3 1.0.4 · mensaje» y la pila debajo. */
+function registrarFallo(f: FilaFallo & { nuevo?: boolean; abierto?: boolean }) {
+  const cabeza = [
+    'fallo-app',
+    f.nuevo ? 'NUEVO' : f.abierto ? 'ABIERTO' : '',
+    f.plataforma,
+    f.origen,
+    f.fatal ? 'cerró la app' : '',
+    f.ruta ?? '',
+    f.version ?? '',
+    f.veces ? `×${f.veces}` : '',
+    f.primera ? `primera ${f.primera}` : '',
+    f.ultima ? `última ${f.ultima}` : '',
+    `firma ${f.firma.slice(0, 8)}`,
+  ].filter(Boolean);
+  console.warn(`${cabeza.join(' · ')}\n${f.mensaje}${f.pila ? `\n${f.pila}` : ''}`);
 }
 
 const NOMBRE = { web: 'la web', android: 'Android', ios: 'iPhone' } as Record<string, string>;
