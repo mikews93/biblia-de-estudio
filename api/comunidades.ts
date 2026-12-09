@@ -22,7 +22,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
 
-import { authJs, esProveedor, Externo, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
+import { nonceAppleValido, nuevoNonceApple, revocarApple, tokenDeCodigoApple, verificarTokenApple } from './_appleNativo';
+import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
@@ -189,6 +190,9 @@ create table if not exists cuentas_externas (
   primary key (proveedor, cuenta_id),
   unique (usuario_id, proveedor)
 );
+-- Apple: refresh token y el cliente (bundle id o Services ID) que lo pidió, para revocarlo al borrar la cuenta.
+alter table cuentas_externas add column if not exists token text;
+alter table cuentas_externas add column if not exists token_cliente text;
 insert into cuentas_externas (proveedor, cuenta_id, usuario_id, nombre)
   select 'facebook', facebook_id, id, facebook_nombre from usuarios where facebook_id is not null on conflict do nothing;
 update usuarios set facebook_id = null, facebook_nombre = null where facebook_id is not null;
@@ -952,7 +956,9 @@ const actions: Record<string, Handler> = {
 
   /** Con qué proveedores se puede entrar (los que tienen sus claves en el servidor). */
   async proveedores() {
-    return proveedoresListos();
+    // appleNativo: el iPhone puede entrar con la hoja nativa de Apple (entrarAppleNativo), aunque falten las claves
+    // del viaje web de Apple.
+    return { ...proveedoresListos(), appleNativo: Boolean(process.env.AUTH_SECRET) };
   },
 
   /**
@@ -991,6 +997,52 @@ const actions: Record<string, Handler> = {
     return trip.modo === 'entrar' ? { usuario, llave: await newSession(sql, usuario.id) } : { usuario };
   },
 
+  /** El nonce para «Iniciar sesión con Apple» nativo en el iPhone (api/_appleNativo.ts). */
+  async appleNonce() {
+    if (!process.env.AUTH_SECRET) throw new Fail('Esa forma de entrar todavía no está disponible.', 503);
+    return nuevoNonceApple(process.env.AUTH_SECRET);
+  },
+
+  /**
+   * «Iniciar sesión con Apple» nativo en el iPhone: la app manda el identityToken de Apple (y el nonce firmado que le
+   * dio appleNonce). Entra, crea la cuenta o la conecta, igual que el viaje web de proveedorInicio.
+   */
+  async entrarAppleNativo({ sql, body, request }) {
+    const secreto = process.env.AUTH_SECRET;
+    if (!secreto) throw new Fail('Esa forma de entrar todavía no está disponible.', 503);
+    if (typeof body.token !== 'string' || body.token.length > 8000) throw new Fail('Apple no respondió. Inténtalo de nuevo.');
+    if (!nonceAppleValido(secreto, body.nonce, body.hasta, body.firma)) throw new Fail('Pasó demasiado tiempo. Vuelve a intentarlo.', 410);
+    let claims;
+    try {
+      claims = await verificarTokenApple(body.token, body.nonce as string);
+    } catch (err) {
+      console.error('entrar: token de Apple', err instanceof Error ? err.message : err);
+      throw new Fail('Apple no respondió. Inténtalo de nuevo.', 401);
+    }
+    const modo = body.modo === 'conectar' ? 'conectar' : 'entrar';
+    const user = modo === 'conectar' ? await auth(sql, request) : null;
+    // Apple da el nombre solo la primera vez, y en la app (no en el token).
+    const nombre = typeof body.nombre === 'string' ? body.nombre.trim().slice(0, 40) : '';
+    const codigo = typeof body.codigo === 'string' && body.codigo.length < 2000 ? body.codigo : null;
+    const refresh = codigo && hayLlaveApple() ? await tokenDeCodigoApple(codigo, claims.aud, appleSecret(claims.aud)) : null;
+    const ext: Externo = {
+      proveedor: 'apple',
+      id: claims.sub,
+      nombre: nombre.includes('@') ? '' : nombre,
+      correo: claims.email?.trim().toLowerCase() || null,
+      foto: null,
+      verificado: String(claims.email_verified) === 'true',
+      tokenApple: refresh ? { token: refresh, cliente: claims.aud } : undefined,
+    };
+    const done = await vincular(sql, { modo, usuario_id: user?.id ?? null }, ext);
+    await guardarTokenApple(sql, ext);
+    const error = mensajeViaje('apple', done.resultado);
+    if (error) throw new Fail(error, 409);
+    const usuario = await profile(sql, done.usuario!);
+    if (!usuario) throw new Fail('Esa cuenta ya no existe', 404);
+    return modo === 'entrar' ? { usuario, llave: await newSession(sql, usuario.id) } : { usuario };
+  },
+
   async desconectarProveedor({ sql, body, request }) {
     const user = await auth(sql, request);
     const proveedor = body.proveedor;
@@ -1009,6 +1061,12 @@ const actions: Record<string, Handler> = {
     const groups = await sql<{ grupo_id: string }[]>`select grupo_id from miembros where usuario_id = ${user.id}`;
     for (const { grupo_id } of groups) await leave(sql, grupo_id, user.id);
     await sql`update suscripciones set usuario_id = null where usuario_id = ${user.id}`;
+    // Apple pide revocar el acceso de la app a la cuenta de Apple de quien borra su cuenta (regla 5.1.1(v)).
+    if (hayLlaveApple()) {
+      const tokens = await sql<{ token: string; token_cliente: string }[]>`
+        select token, token_cliente from cuentas_externas where usuario_id = ${user.id} and proveedor = 'apple' and token is not null`;
+      for (const t of tokens) await revocarApple(t.token, t.token_cliente, appleSecret(t.token_cliente));
+    }
     await sql`delete from usuarios where id = ${user.id}`;
     return {};
   },
@@ -2181,6 +2239,14 @@ async function guardarAmigosExternos(sql: Sql, userId: string, proveedor: Provee
   });
 }
 
+/** Guarda el refresh token de Apple de esa cuenta de Apple, si llegó uno. */
+async function guardarTokenApple(sql: Sql, ext: Externo) {
+  if (ext.proveedor !== 'apple' || !ext.tokenApple) return;
+  await sql`
+    update cuentas_externas set token = ${ext.tokenApple.token}, token_cliente = ${ext.tokenApple.cliente}
+    where proveedor = 'apple' and cuenta_id = ${ext.id}`;
+}
+
 async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
   const copyPhoto = async (userId: string) => {
     const pic = ext.foto ? await downloadPhoto(ext.foto) : null;
@@ -2312,6 +2378,7 @@ export async function authRoute(request: Request) {
     let done: { resultado: string; usuario: string | null };
     try {
       done = await vincular(sql, trip, ext);
+      await guardarTokenApple(sql, ext);
       if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
     } catch (err) {
       console.error('entrar', err);

@@ -51,11 +51,17 @@ export function proveedoresListos(): Record<Proveedor, boolean> {
   };
 }
 
-/** El «client secret» de Apple: un JWT ES256 firmado con la llave .p8, válido una hora. */
-function appleSecret() {
+/** Si hay llave de Apple para hablar con su API (cambiar el código por un token y revocarlo al borrar la cuenta). */
+export const hayLlaveApple = () => Boolean(APPLE_TEAM && APPLE_KEY_ID && APPLE_KEY);
+
+/**
+ * El «client secret» de Apple: un JWT ES256 firmado con la llave .p8, válido una hora. `clientId` es el Services ID
+ * en la web y el bundle id de la app en el iPhone.
+ */
+export function appleSecret(clientId = APPLE_ID) {
   const b64 = (v: object | Buffer) => (Buffer.isBuffer(v) ? v : Buffer.from(JSON.stringify(v))).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
-  const data = `${b64({ alg: 'ES256', kid: APPLE_KEY_ID })}.${b64({ iss: APPLE_TEAM, iat: now, exp: now + 3600, aud: 'https://appleid.apple.com', sub: APPLE_ID })}`;
+  const data = `${b64({ alg: 'ES256', kid: APPLE_KEY_ID })}.${b64({ iss: APPLE_TEAM, iat: now, exp: now + 3600, aud: 'https://appleid.apple.com', sub: clientId })}`;
   const firma = sign('sha256', Buffer.from(data), { key: createPrivateKey(APPLE_KEY!), dsaEncoding: 'ieee-p1363' });
   return `${data}.${b64(firma)}`;
 }
@@ -71,6 +77,8 @@ export type Externo = {
   amigos?: string[];
   /** El proveedor dice que comprobó que el correo es de esta persona (email_verified de Google y Apple). */
   verificado?: boolean;
+  /** Apple: el refresh token, para revocarlo cuando la persona borre su cuenta (regla 5.1.1(v) de la App Store). */
+  tokenApple?: { token: string; cliente: string };
 };
 
 /**
@@ -209,6 +217,7 @@ export async function authJs(request: Request, alVolver: (externo: Externo) => P
           amigos: account.provider === 'facebook' ? await amigosFacebook(String(account.access_token ?? '')) : undefined,
           // Google manda email_verified como booleano; Apple a veces como texto «true».
           verificado: account.provider !== 'facebook' && String(profile?.email_verified) === 'true',
+          tokenApple: account.provider === 'apple' && account.refresh_token ? { token: String(account.refresh_token), cliente: APPLE_ID! } : undefined,
         });
       },
     },

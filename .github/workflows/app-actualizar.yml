@@ -48,7 +48,7 @@ jobs:
           else
             echo "::warning::No llegó GOOGLE_SERVICES_JSON de expo.dev; la actualización no coincidirá con los APK que lo traen."
           fi
-      # Solo Android por ahora: iOS se suma cuando exista la app en el App Store.
+      # Android siempre; iOS cuando la variable del repo TIENDAS_PLATAFORMA es «all» (ya existe la app en el App Store).
       - name: Publicar actualización
         env:
           EXPO_PUBLIC_API_URL: https://zarzabiblia.com
@@ -56,5 +56,5 @@ jobs:
           eas update --non-interactive
           --channel production
           --environment production
-          --platform android
+          --platform ${{ vars.TIENDAS_PLATAFORMA == 'all' && 'all' || 'android' }}
           --message "$(git log -1 --pretty=%s | cut -c1-200)"
