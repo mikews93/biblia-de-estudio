@@ -95,12 +95,15 @@ test('un carrusel de Zarza solo carga la imagen a la vista y sus vecinas', async
     });
     await page.goto('/comunidades/deslizar');
     const pantalla = page.getByTestId('deslizar-pantalla').filter({ hasText: texto });
-    // Mientras se acerca (aún no está a la vista), del carrusel solo se carga la portada.
+    // Mientras se acerca (aún no está a la vista), del carrusel solo se carga la portada. Si ya es la primera
+    // pantalla (sin nada de amigos antes), no hay «acercarse».
     for (let i = 0; i < 15 && !(await pantalla.count()); i++) {
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(400);
     }
-    await expect(pantalla.getByTestId('zarza-carrusel-imagen')).toHaveCount(1);
+    await expect(pantalla).toHaveCount(1);
+    const y = (await pantalla.boundingBox())?.y ?? 0;
+    if (Math.abs(y) > 10) await expect(pantalla.getByTestId('zarza-carrusel-imagen')).toHaveCount(1);
     for (let i = 0; i < 6; i++) {
       const box = await pantalla.boundingBox();
       if (box && Math.abs(box.y) < 10) break;
