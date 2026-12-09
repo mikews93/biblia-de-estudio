@@ -54,6 +54,7 @@ import {
 import { entrada, etiqueta, tema } from './_diccionario';
 import { leerSeccion } from './_teologia';
 import { conClaude } from './_quilate';
+import { aplicarCorrecciones, FORMATO_CORRECCIONES, leerCorrecciones } from './_correcciones';
 import { waitUntil } from './_seguir';
 import { ACTIVAS, Fuente } from '../src/lib/comentarioFuentes';
 import { type Explicacion, palabraPorId } from '../src/lib/diccionario';
@@ -175,7 +176,7 @@ Compara la traducción con el original en inglés y corrígela:
 - Las marcas ⟦…⟧ idénticas al original; la numeración, las negritas y las cursivas en su sitio.
 - Español natural y correcto (ortografía, concordancia, falsos amigos).
 
-Responde solo con la traducción corregida completa, sin comentarios. Si no hace falta ningún cambio, responde exactamente SIN CAMBIOS.`;
+${FORMATO_CORRECCIONES}`;
 
 const TRANSLATE_FICHA = `Traduces al español las fichas de personas y lugares de la Biblia de STEPBible (Tyndale House) para una app bíblica gratuita.
 
@@ -433,7 +434,13 @@ async function review(sql: Sql, k: Key, original: string, draft: string, ctx: st
     );
     const out = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('').trim();
     if (res.stop_reason !== 'end_turn' || !out) return;
-    const texto = out === 'SIN CAMBIOS' ? draft : out;
+    // Solo los fragmentos que cambian (api/_correcciones.ts), no la traducción entera otra vez.
+    const correcciones = leerCorrecciones(out);
+    if (!correcciones) {
+      console.error('comentario: revisión sin el formato de correcciones', out.slice(0, 200));
+      return;
+    }
+    const { texto } = aplicarCorrecciones(draft, correcciones);
     // Si la revisión pierde referencias o recorta el texto, se queda la primera traducción.
     if (marks(texto) !== marks(original) || texto.length < draft.length * 0.8) return;
     await sql`update comentarios_es set texto = ${texto}, estado = 'revisado', revisado = now()
