@@ -291,6 +291,8 @@ export async function refreshGroups() {
     cuentaPlay: r.cuentaPlay ?? null,
   });
   save();
+  // El sello del Círculo de sembradores (import tardío: sellos ya depende de este módulo).
+  if (r.sembrador) void import('./sellos').then((m) => m.huella('sembrar', 'aporte')).catch(() => {});
 }
 
 /** Sale de un grupo (darse de baja) y pone al día la lista de grupos. */

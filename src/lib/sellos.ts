@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 import { markStudyDay } from './progress';
+import { HAY_SOSTENER } from './sostener';
 import { cambio, registrar } from './sincronia';
 
 // «Mis sellos»: la gamificación de la app. Celebra la profundidad y la compañía, nunca la velocidad: no hay
@@ -47,7 +48,8 @@ export type Tipo =
   // El servicio (src/lib/servicio.ts): lo que se prepara y se da a otros
   | 'profundo' // un estudio profundo de un pasaje («2026-10-25|jhn.3.16»), uno por pasaje y día
   | 'escrito' // un mensaje del Taller dado por terminado (va a «Mis sermones»)
-  | 'guiar'; // una vez guiando a otros: un evento publicado, una lectura en vivo creada o una ocasión predicada
+  | 'guiar' // una vez guiando a otros: un evento publicado, una lectura en vivo creada o una ocasión predicada
+  | 'sembrar'; // un aporte a Zarza vigente en la cuenta (src/lib/comunidad.ts, refreshGroups)
 
 const DE_ESTUDIO: Tipo[] = ['palabra', 'historia', 'original', 'lugar', 'persona', 'viaje', 'promesa', 'diferencia'];
 
@@ -113,7 +115,9 @@ export type Dibujo =
   // El servicio
   | 'toalla'
   | 'cayado'
-  | 'estrella';
+  | 'estrella'
+  // El Círculo de sembradores (/sostener)
+  | 'gavilla';
 
 export type Sello = {
   id: string;
@@ -718,7 +722,23 @@ const CATALOGO: Sello[] = [
   },
 ];
 
-let catalogo = [...CATALOGO];
+// El sello del Círculo de sembradores: se gana con el primer aporte y se queda aunque el aporte termine.
+// Solo donde se puede sembrar (no en iPhone por ahora).
+const SELLO_SEMBRADOR: Sello = {
+  id: 'circulo-sembradores',
+  familia: 'servicio',
+  titulo: 'Círculo de sembradores',
+  como: 'Siembra en Zarza, una vez o cada mes.',
+  logro: 'Sembraste para que la lámpara siga encendida para otros.',
+  tipo: 'sembrar',
+  meta: 1,
+  dibujo: 'gavilla',
+  versiculo: v('2 Corintios 9:7', '2co', 9, 7, 'Cada uno dé como propuso en su corazón: no con tristeza, ó por necesidad; porque Dios ama el dador alegre.'),
+  ir: { label: 'Ir a Sembrar en Zarza', href: '/sostener' },
+  publico: 'todos',
+};
+
+let catalogo = [...CATALOGO, ...(HAY_SOSTENER ? [SELLO_SEMBRADOR] : [])];
 let familias = [...FAMILIAS_BASE];
 const catalogoListeners = new Set<() => void>();
 
