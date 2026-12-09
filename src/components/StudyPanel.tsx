@@ -35,7 +35,7 @@ import { slide, useAutoHide } from '@/lib/chrome';
 import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { NEEDS_CONNECTION } from '@/lib/conexion';
 import { useConversations } from '@/lib/conversaciones';
-import { Enfoque, Source, askStudy } from '@/lib/estudio';
+import { Enfoque, Source, askStudy, esTope } from '@/lib/estudio';
 import { estudioPrevio, prepararDesdeEstudio } from '@/lib/estudioASermon';
 import { conversationKey, forgetConversation, saveConversation, savedConversation } from '@/lib/misPreguntas';
 import { forgetKept, studyKeep } from '@/lib/recordado';
@@ -43,6 +43,7 @@ import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { usar } from '@/lib/usoFunciones';
 import { BOOK_SLUGS, chapterHref, verseHref } from '@/lib/routes';
 import { navigate } from '@/lib/transition';
+import SembrarTope from '@/components/SembrarTope';
 import StudyBackground from '@/components/StudyBackground';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
 import { useTecladoPanel } from '@/lib/teclado';
@@ -301,12 +302,16 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
               ) : error && (
                 <View style={styles.waiting}>
                   <Text style={{ color: colors.text, textAlign: 'center' }}>{error}</Text>
-                  <Pressable
-                    onPress={retry}
-                    style={[styles.retry, { borderColor: colors.accent }]}
-                  >
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
-                  </Pressable>
+                  {esTope(error) ? (
+                    <SembrarTope error={error} colors={colors} />
+                  ) : (
+                    <Pressable
+                      onPress={retry}
+                      style={[styles.retry, { borderColor: colors.accent }]}
+                    >
+                      <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+                    </Pressable>
+                  )}
                 </View>
               );
   const waiting = busy && !turns[turns.length - 1]?.text;

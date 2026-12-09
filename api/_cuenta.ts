@@ -82,11 +82,73 @@ export async function gastarLampara(request: Request): Promise<Response | null> 
       left join iglesias_anfitrionas i on i.id = m.iglesia_id and i.activa`;
     if (esCuidador(row?.correo)) return null;
     const tope = Math.max(LAMPARA, row?.tope ?? 0);
-    if (row && row.n > tope) return Response.json({ error: lamparaVacia(tope, row.iglesia), lampara: true }, { status: 429 });
+    if (row && row.n > tope) return Response.json({ error: lamparaVacia(tope, row.iglesia), lampara: true, sembrar: true }, { status: 429 });
     return null;
   } catch (err) {
     // Si la cuenta de la lámpara falla, la pregunta sigue: es una ayuda para cuidar el gasto, no un requisito.
     console.error('lámpara', err);
+    return null;
+  }
+}
+
+// Los estudios nuevos que se guardan para todos (el primer estudio, devocional o pódcast de un pasaje, la historia de
+// una palabra, una pregunta preparada) no gastan la lámpara, pero son lo más caro de la IA (0,20 a 1 USD cada uno).
+// Cada cuenta puede preparar PREPARAR_DIA al día y toda la app PREPARAR_APP_DIA; lo ya preparado se sigue leyendo
+// gratis. Las iglesias anfitrionas suben el tope de la cuenta a su lámpara; quienes cuidan Zarza no tienen tope.
+const PREPARAR = Number(process.env.PREPARAR_DIA ?? 10);
+const PREPARAR_APP = Number(process.env.PREPARAR_APP_DIA ?? 150);
+const preparadosCuenta = (n: number) =>
+  `Por hoy ya preparaste ${n} estudios nuevos con IA. Cada uno le cuesta a Zarza unos centavos, por eso hay un tope al día. ` +
+  'Mañana se vuelve a llenar; mientras, todo lo que ya está preparado sigue abierto.';
+const PREPARADOS_APP =
+  'Hoy ya se prepararon todos los estudios nuevos que Zarza puede pagar en un día. Mañana hay más; mientras, todo lo que ya está preparado sigue abierto.';
+let preparadosListo: Promise<unknown> | null = null;
+
+/** Suma un estudio nuevo compartido a la cuenta; devuelve un 429 amable si llegó al tope (suyo o de la app), o null. */
+export async function gastarPreparado(request: Request): Promise<Response | null> {
+  const key = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+  if (!key || !DB_URL || !(PREPARAR > 0)) return null;
+  sql ??= postgres(DB_URL, { max: 2, idle_timeout: 20, onnotice: () => {} });
+  try {
+    preparadosListo ??= sql
+      .unsafe(
+        `create table if not exists preparados_ia (
+          usuario_id uuid not null references usuarios on delete cascade,
+          dia date not null,
+          n int not null default 0,
+          primary key (usuario_id, dia)
+        );` + IGLESIAS_SCHEMA,
+      )
+      .catch((err) => {
+        preparadosListo = null;
+        throw err;
+      });
+    await preparadosListo;
+    const hash = createHash('sha256').update(key).digest('hex');
+    const [row] = await sql<{ n: number; total: number; tope: number | null; correo: string | null }[]>`
+      with yo as (select usuario_id from sesiones where llave_hash = ${hash}),
+      suma as (
+        insert into preparados_ia (usuario_id, dia, n) select usuario_id, current_date, 1 from yo
+        on conflict (usuario_id, dia) do update set n = preparados_ia.n + 1
+        returning usuario_id, n
+      )
+      select s.n, (select coalesce(sum(n), 0)::int from preparados_ia where dia = current_date) as total,
+        i.lampara as tope, u.correo from suma s
+      join usuarios u on u.id = s.usuario_id
+      left join iglesia_miembros m on m.usuario_id = s.usuario_id
+      left join iglesias_anfitrionas i on i.id = m.iglesia_id and i.activa`;
+    if (!row || esCuidador(row.correo)) return null;
+    // El total que se lee no incluye aún esta suma (misma instantánea), así que se le suma la de ahora.
+    const total = row.total + 1;
+    const tope = Math.max(PREPARAR, row.tope ?? 0);
+    const lleno = row.n > tope ? preparadosCuenta(tope) : PREPARAR_APP > 0 && total > PREPARAR_APP ? PREPARADOS_APP : null;
+    if (!lleno) return null;
+    // Lo que no se llegó a preparar no cuenta.
+    await sql`update preparados_ia set n = n - 1 where dia = current_date and usuario_id = (select usuario_id from sesiones where llave_hash = ${hash})`;
+    return Response.json({ error: lleno, tope: row.n > tope ? 'cuenta' : 'app', sembrar: true }, { status: 429 });
+  } catch (err) {
+    // Como la lámpara: si la cuenta falla, el estudio sigue.
+    console.error('preparados', err);
     return null;
   }
 }

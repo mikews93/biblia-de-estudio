@@ -7,12 +7,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import AskBar from '@/components/AskBar';
+import SembrarTope from '@/components/SembrarTope';
 import Welcome from '@/components/comunidad/Welcome';
 import Investigacion from '@/components/Investigacion';
 import { NivelToggle, Preparadas, openRef, preguntarHref } from '@/components/Preguntar';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
 import { NEEDS_ACCOUNT } from '@/lib/comunidad';
-import type { Source } from '@/lib/estudio';
+import { esTope, type Source } from '@/lib/estudio';
 import { MAX_PREGUNTA, type Nivel, conversacion, separar, useConversacion } from '@/lib/preguntar';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -114,9 +115,13 @@ export default function Preguntar() {
         ) : estado?.error ? (
           <Appear style={[styles.errorCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{estado.error}</Text>
-            <Pressable onPress={() => c?.preguntar()} style={[styles.retry, { backgroundColor: colors.accentSoft }]} accessibilityRole="button">
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar otra vez</Text>
-            </Pressable>
+            {esTope(estado.error) ? (
+              <SembrarTope error={estado.error} colors={colors} />
+            ) : (
+              <Pressable onPress={() => c?.preguntar()} style={[styles.retry, { backgroundColor: colors.accentSoft }]} accessibilityRole="button">
+                <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar otra vez</Text>
+              </Pressable>
+            )}
           </Appear>
         ) : null}
 

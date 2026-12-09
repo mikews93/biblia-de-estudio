@@ -28,7 +28,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import postgres from 'postgres';
 
-import { gastarLampara, needsAccount, usuarioDe } from './_cuenta';
+import { gastarLampara, gastarPreparado, needsAccount, usuarioDe } from './_cuenta';
 import {
   Biblia,
   Block,
@@ -1482,6 +1482,11 @@ async function palabraPost(request: Request, body: Body) {
   const sMarca = await db().catch(() => null);
   if (!body.nueva && sMarca && !(await tomar(sMarca, marca))) return esperarOtra(sMarca, marca, () => savedTool(tool, palabra.id, 0));
   if (body.nueva) await tomar(sMarca, marca);
+  const vacia = await gastarPreparado(request);
+  if (vacia) {
+    await soltar(sMarca, marca);
+    return vacia;
+  }
 
   const books = await load<Book[]>('books.json');
   const lector = new Biblia(request, version, books);
@@ -1611,10 +1616,8 @@ async function preguntaPost(request: Request, body: Body) {
   }
   const denied = await needsAccount(request);
   if (denied) return denied;
-  if (!clave) {
-    const vacia = await gastarLampara(request);
-    if (vacia) return vacia;
-  }
+  const vacia = clave ? await gastarPreparado(request) : await gastarLampara(request);
+  if (vacia) return vacia;
   const books = await load<Book[]>('books.json');
   const biblia = new Biblia(request, version, books);
   const messages: Anthropic.Beta.BetaMessageParam[] = [
@@ -1791,11 +1794,13 @@ export async function POST(request: Request) {
   if (marca && body.nueva) await tomar(sMarca, marca);
   const soltarMarca = marca ? () => soltar(sMarca, marca) : undefined;
 
-  // Lo que no se guarda para todos gasta la lámpara diaria de la cuenta.
+  // Lo que no se guarda para todos gasta la lámpara diaria de la cuenta; lo nuevo que se guarda para todos, su tope
+  // de estudios preparados (api/_cuenta.ts).
   const compartido = Boolean(guardada || clave);
-  if (!compartido) {
-    const vacia = await gastarLampara(request);
-    if (vacia) return vacia;
+  const vacia = compartido ? await gastarPreparado(request) : await gastarLampara(request);
+  if (vacia) {
+    await soltarMarca?.();
+    return vacia;
   }
   // Una pregunta sobre el pasaje (no del Taller ni de la semana, nunca del Modo Jóvenes) que la persona deja compartir.
   if (body.compartir === true && turns.length > 0 && !taller && !semana && !jovenes && body.publico === undefined) {
