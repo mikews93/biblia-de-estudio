@@ -206,7 +206,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('perfil', () => {
 
 describe.skipIf(!DB_URL || !HAS_DATA)('Entrar con Facebook (Auth.js)', () => {
   it('dice qué proveedores tienen sus claves', async () => {
-    expect((await call('proveedores')).json).toEqual({ google: false, apple: false, facebook: true });
+    expect((await call('proveedores')).json).toEqual({ google: false, apple: false, facebook: true, appleNativo: true });
     expect((await call('proveedorInicio', { proveedor: 'google', modo: 'entrar' })).status).toBe(503);
   });
 

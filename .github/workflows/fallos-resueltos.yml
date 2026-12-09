@@ -1,0 +1,65 @@
+# Fallos resueltos: cuando una publicación de main ya está en el aire, marca como resueltos en /cuidar → Fallos los
+# fallos que sus commits nombran con una línea «Resuelve-fallo: <código>» (el código de 8 letras que sale en la tarjeta
+# del fallo y en Quilate). Si el fallo vuelve en la versión nueva, la app lo abre otra vez sola.
+#
+# Necesita el secreto FALLOS_TOKEN, el mismo valor que la variable FALLOS_TOKEN de Vercel (Production).
+name: Fallos resueltos
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      firmas:
+        description: 'Códigos de fallo separados por espacios (para marcar a mano)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 200
+
+      - name: Códigos que nombran los commits
+        id: firmas
+        env:
+          ANTES: ${{ github.event.before }}
+          A_MANO: ${{ github.event.inputs.firmas }}
+        run: |
+          if [ -n "$A_MANO" ]; then
+            firmas="$A_MANO"
+          else
+            git cat-file -e "$ANTES^{commit}" 2>/dev/null || ANTES="HEAD~1"
+            firmas=$(git log --format=%B "$ANTES..HEAD" | grep -ioE 'resuelve-fallo:[[:space:]]*[0-9a-f]{8}([[:space:],]+[0-9a-f]{8})*' | grep -oE '[0-9a-f]{8}' | sort -u | tr '\n' ' ')
+          fi
+          echo "firmas=$firmas" >> "$GITHUB_OUTPUT"
+          echo "Códigos: ${firmas:-ninguno}"
+
+      - name: Esperar a que la publicación esté en el aire
+        if: steps.firmas.outputs.firmas != '' && github.event_name == 'push'
+        run: |
+          for i in $(seq 1 50); do
+            commit=$(curl -fsS "https://zarzabiblia.com/version.json?t=$(date +%s)" | jq -r .commit || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then echo "En el aire: $commit"; exit 0; fi
+            sleep 30
+          done
+          echo "La publicación de $GITHUB_SHA no salió en 25 min (¿Vercel la saltó?). No se marca nada."
+          exit 1
+
+      - name: Marcar como resueltos
+        if: steps.firmas.outputs.firmas != ''
+        env:
+          FALLOS_TOKEN: ${{ secrets.FALLOS_TOKEN }}
+          FIRMAS: ${{ steps.firmas.outputs.firmas }}
+        run: |
+          if [ -z "$FALLOS_TOKEN" ]; then echo "Falta el secreto FALLOS_TOKEN"; exit 1; fi
+          body=$(jq -nc --arg f "$FIRMAS" '{accion: "fallosResueltosPublicados", firmas: ($f | split(" ") | map(select(length > 0)))}')
+          curl -fsS -X POST https://zarzabiblia.com/api/comunidades \
+            -H "Authorization: Bearer $FALLOS_TOKEN" -H 'Content-Type: application/json' -d "$body"
+          echo

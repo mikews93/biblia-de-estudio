@@ -108,6 +108,13 @@ async function palabraHeaders(): Promise<Record<string, string>> {
   return { 'Content-Type': 'application/json', ...(llave && { Authorization: `Bearer ${llave}` }) };
 }
 
+/**
+ * Los mensajes de tope diario de la IA (la lámpara o los estudios nuevos, api/_cuenta.ts). Donde se muestran, la web
+ * invita con calma a sembrar en Zarza (/sostener); en la app nativa no, por las reglas de pago de las tiendas.
+ */
+export const TOPES = new Set<string>();
+export const esTope = (error: string | null | undefined) => !!error && TOPES.has(error);
+
 export const CORTADA = 'La respuesta se cortó antes de llegar. Inténtalo de nuevo.';
 // Al volver a la app, cada cuánto se pregunta por la respuesta que siguió en el servidor, y hasta cuándo (la función
 // puede durar 5 minutos).
@@ -265,7 +272,9 @@ export async function askStudy(
   if (res.status === 401) aiDenied();
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? `No se pudo generar el estudio (${res.status})`);
+    const mensaje: string = body?.error ?? `No se pudo generar el estudio (${res.status})`;
+    if (body?.sembrar) TOPES.add(mensaje);
+    throw new Error(mensaje);
   }
 
   let text = '';

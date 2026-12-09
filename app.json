@@ -18,7 +18,8 @@
       "bundleIdentifier": "com.migueblanco.zarza",
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -42,6 +43,7 @@
       "expo-router",
       "expo-sharing",
       "expo-iap",
+      "expo-apple-authentication",
       [
         "expo-image-picker",
         {

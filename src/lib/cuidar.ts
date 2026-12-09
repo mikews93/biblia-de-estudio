@@ -102,6 +102,7 @@ export type ReporteApp = {
 };
 export const fallos = () => api<{ errores: FalloApp[]; reportes?: ReporteApp[] }>('cuidarErrores');
 export const marcarReporte = (id: string, resuelto: boolean) => api('cuidarReporteResuelto', { id, resuelto });
+export const fallosAQuilate = () => api<{ enviados: number }>('cuidarErroresQuilate');
 export const marcarFallo = (firma: string, resuelto: boolean) => api('cuidarErrorResuelto', { firma, resuelto });
 
 /** Cuánta gente usa Zarza (api/_cuidar.ts cuidarUso): solo totales, sin contar a quienes cuidan. null = aún no hay
