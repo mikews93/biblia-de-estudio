@@ -1,8 +1,9 @@
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Image, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FlameIcon } from '@/components/icons';
+import { imagenLigera } from '@/lib/imagenLigera';
 import type { FormaMedio, Publicacion } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
 
@@ -21,12 +22,15 @@ export default function MedioZarza({
   ancho,
   alto,
   activo = false,
+  enEspera = false,
 }: {
   post: Publicacion;
   ancho: number;
   /** Alto máximo (en «Deslizar», lo que queda de pantalla): el medio se achica para caber. */
   alto?: number;
   activo?: boolean;
+  /** En «Deslizar», una pantalla vecina que aún no está a la vista: del carrusel solo se carga la portada. */
+  enEspera?: boolean;
 }) {
   const medios = post.datos.medios ?? [];
   const forma = post.datos.forma ?? (post.tipo === 'video' ? 'historia' : 'vertical');
@@ -39,7 +43,7 @@ export default function MedioZarza({
   if (!medios.length) return null;
   // En la portada del video, la primera frase de su texto (el de las redes es largo).
   const portada = (post.texto ?? '').split(/(?<=[.?!…])\s/)[0].slice(0, 140);
-  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} /> : <Carrusel urls={medios} w={w} h={h} />;
+  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} /> : <Carrusel urls={medios} w={w} h={h} enEspera={enEspera} />;
 }
 
 function Video({ url, w, h, activo, portada }: { url: string; w: number; h: number; activo: boolean; portada: string }) {
@@ -92,10 +96,29 @@ function Reproductor({ url, w, h, conSonido }: { url: string; w: number; h: numb
   );
 }
 
-function Carrusel({ urls, w, h }: { urls: string[]; w: number; h: number }) {
+/** Cuántas imágenes a cada lado de la que está a la vista se dejan montadas (las demás son un hueco del mismo tamaño). */
+const VECINAS = 1;
+
+/**
+ * Un carrusel de Rvela trae hasta 10 imágenes de 1080×1350. Antes se montaban y decodificaban todas a la vez, y en
+ * «Deslizar» también las de los carruseles de las pantallas vecinas: el teléfono se trababa al llegar a uno. Ahora:
+ * - Solo se montan la imagen a la vista y su vecina de cada lado; el resto es un hueco del mismo tamaño.
+ * - En una pantalla que aún no está a la vista (`enEspera`), solo la portada.
+ * - Cada imagen se pide achicada al ancho en pantalla (src/lib/imagenLigera.ts) y, si eso falla, la original.
+ * - Los puntos cambian solo al pasar de imagen, no en cada evento del scroll.
+ */
+const Carrusel = memo(function Carrusel({ urls, w, h, enEspera }: { urls: string[]; w: number; h: number; enEspera: boolean }) {
   const colors = useColors();
   const [actual, setActual] = useState(0);
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setActual(Math.round(e.nativeEvent.contentOffset.x / w));
+  const actualRef = useRef(0);
+  const ir = (x: number) => {
+    const i = Math.max(0, Math.min(urls.length - 1, Math.round(x / w)));
+    if (i === actualRef.current) return;
+    actualRef.current = i;
+    setActual(i);
+  };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => ir(e.nativeEvent.contentOffset.x);
+  const montada = (i: number) => (enEspera ? i === actual : Math.abs(i - actual) <= VECINAS);
   return (
     <View style={{ width: w, gap: 8, alignSelf: 'center' }} testID="zarza-carrusel">
       <ScrollView
@@ -103,29 +126,57 @@ function Carrusel({ urls, w, h }: { urls: string[]; w: number; h: number }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
-        scrollEventThrottle={32}
+        onMomentumScrollEnd={onScroll}
+        scrollEventThrottle={64}
         style={[styles.marco, { width: w, height: h, backgroundColor: colors.accentSoft }]}
       >
-        {urls.map((u, i) => (
-          <Image
-            key={u}
-            source={{ uri: u }}
-            style={{ width: w, height: h }}
-            resizeMode="cover"
-            accessibilityLabel={urls.length > 1 ? `Imagen ${i + 1} de ${urls.length}` : 'Imagen de Zarza'}
-          />
-        ))}
+        {urls.map((u, i) =>
+          montada(i) ? (
+            <Imagen
+              key={u}
+              url={u}
+              w={w}
+              h={h}
+              etiqueta={urls.length > 1 ? `Imagen ${i + 1} de ${urls.length}` : 'Imagen de Zarza'}
+            />
+          ) : (
+            <View key={u} style={{ width: w, height: h }} testID="zarza-carrusel-hueco" />
+          ),
+        )}
       </ScrollView>
-      {urls.length > 1 && (
-        <View style={styles.puntos}>
-          {urls.map((u, i) => (
-            <View key={u} style={[styles.punto, { backgroundColor: i === actual ? colors.warm : colors.border }]} />
-          ))}
-        </View>
-      )}
+      {urls.length > 1 && <Puntos total={urls.length} actual={actual} />}
     </View>
   );
-}
+});
+
+const Imagen = memo(function Imagen({ url, w, h, etiqueta }: { url: string; w: number; h: number; etiqueta: string }) {
+  const ligera = imagenLigera(url, w);
+  // Si la optimización de imágenes no responde, la original (más pesada, pero se ve).
+  const [fallo, setFallo] = useState(false);
+  return (
+    <Image
+      source={{ uri: fallo ? url : ligera }}
+      style={{ width: w, height: h }}
+      resizeMode="cover"
+      // Android: decodifica al tamaño en pantalla y no a 1080×1350.
+      resizeMethod="resize"
+      onError={() => ligera !== url && setFallo(true)}
+      accessibilityLabel={etiqueta}
+      testID="zarza-carrusel-imagen"
+    />
+  );
+});
+
+const Puntos = memo(function Puntos({ total, actual }: { total: number; actual: number }) {
+  const colors = useColors();
+  return (
+    <View style={styles.puntos}>
+      {Array.from({ length: total }, (_, i) => (
+        <View key={i} style={[styles.punto, { backgroundColor: i === actual ? colors.warm : colors.border }]} />
+      ))}
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   marco: { borderRadius: 16, overflow: 'hidden', alignSelf: 'center' },

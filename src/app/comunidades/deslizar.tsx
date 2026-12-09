@@ -1,5 +1,5 @@
 import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -201,7 +201,9 @@ export default function Deslizar() {
       else return;
     }
     if (i === actualRef.current) return;
-    setActual(i);
+    // Como transición: montar las pantallas que se acercan (fondos, carruseles, videos) se hace a pedazos y no
+    // congela el siguiente deslizamiento.
+    startTransition(() => setActual(i));
     // Pasó de pantalla (el asomo nunca llega a la mitad): ya sabe deslizar.
     aprender();
   };
@@ -459,7 +461,7 @@ const Pantalla = memo(function Pantalla({
         <View style={styles.centro}>
           {!cerca ? null : post.tipo === 'video' || post.tipo === 'carrusel' ? (
             <>
-              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} />
+              <MedioZarza post={post} ancho={columna - 48} alto={alto - 330} activo={activo} enEspera={!activo} />
               {post.texto ? (
                 <Text style={[styles.nota, { color: fondo.text, textAlign: 'center' }, sombra]} numberOfLines={3}>
                   {post.texto}
