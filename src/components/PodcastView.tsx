@@ -403,7 +403,7 @@ function Empezar({
               <Text style={[styles.motivoEnlace, { color: colors.accent }]}>Intentar otra vez</Text>
             </Pressable>
           )}
-          {grabado.motivo === 'limite' && grabado.sostener && <SembrarVoces que="pódcasts" colors={colors} />}
+          {grabado.motivo === 'limite' && grabado.sostener && <SembrarVoces que="pódcasts" hechos={grabado.hechos} colors={colors} />}
         </View>
       )}
     </View>

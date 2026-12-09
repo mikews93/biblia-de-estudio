@@ -29,7 +29,7 @@ export type EstadoDrama =
   | { estado: 'grabando'; version?: string; fase: FaseDrama; hechas: number; total: number; remezcla?: boolean }
   // «inicial»: ya estaba listo al preguntar por primera vez (no se preparó mientras se miraba).
   | ({ estado: 'listo'; inicial?: boolean } & Dramatizado)
-  | { estado: 'error'; error: string; sostener?: boolean };
+  | { estado: 'error'; error: string; sostener?: boolean; hechos?: number | null };
 
 type Answer = Exclude<EstadoDrama, { estado: 'cargando' }>;
 
@@ -52,7 +52,7 @@ async function pedir(book: string, chapter: number, version?: string, rehacer = 
   });
   if (res.status === 401) aiDenied();
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(body?.error ?? `No se pudo dramatizar el capítulo (${res.status})`), { sostener: body?.sostener === true });
+  if (!res.ok) throw Object.assign(new Error(body?.error ?? `No se pudo dramatizar el capítulo (${res.status})`), { sostener: body?.sostener === true, hechos: typeof body?.hechos === 'number' ? body.hechos : null });
   return body;
 }
 
@@ -92,8 +92,8 @@ export function useDramaGrabado(book: string, chapter: number, version?: string)
       if (alive.current) setState(a);
     } catch (e) {
       if (alive.current) {
-        const sostener = (e as { sostener?: boolean } | null)?.sostener === true;
-        setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo dramatizar.', sostener });
+        const { sostener, hechos } = (e ?? {}) as { sostener?: boolean; hechos?: number | null };
+        setState({ estado: 'error', error: e instanceof Error ? e.message : 'No se pudo dramatizar.', sostener: sostener === true, hechos });
       }
     }
   }, [book, chapter, version]);

@@ -100,12 +100,13 @@ test('si hoy ya no quedan pódcasts con voces naturales, suena con el teléfono 
 test('si se acabaron las voces de toda la app, una línea dice quién las sostiene, una vez al día', async ({ page, request }) => {
   const cap = capitulo(12);
   await simular(page, {
-    post: (route) => route.fulfill({ status: 429, json: { error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true } }),
+    post: (route) => route.fulfill({ status: 429, json: { error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true, hechos: 37 } }),
   });
   await conSesion(page, await cuentaNueva(request, 'Oyente'));
   await page.goto(`/podcast/marcos/${cap}`);
   await expect(v(page.getByText('Las voces naturales descansan hasta el próximo mes.'))).toBeVisible();
-  await expect(v(page.getByText(/sostienen los aportes de quienes usan Zarza/))).toBeVisible();
+  await expect(v(page.getByText('Grabamos los pódcasts poco a poco'))).toBeVisible();
+  await expect(v(page.getByText(/Van 37 de 1189 capítulos/))).toBeVisible();
   await captura(page, '4-sembrar');
   await v(page.getByRole('link', { name: 'Sembrar en Zarza' })).click();
   await expect(page).toHaveURL(/\/sostener$/);

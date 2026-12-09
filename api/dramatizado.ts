@@ -1734,6 +1734,13 @@ async function seguir(where: Target, ctx: Contexto) {
 
 const contexto = (request: Request): Contexto => ({ origen: new URL(request.url).origin, cookie: request.headers.get('cookie') });
 
+/** Cuántos capítulos de la Biblia ya están dramatizados (en cualquier versión), para decir cuánto va (SembrarVoces). */
+async function hechos(s: NonNullable<Awaited<ReturnType<typeof db>>>): Promise<number | null> {
+  const [fila] = await s<{ n: number }[]>`select count(distinct (split_part(libro, ':', 1), capitulo))::int as n
+    from drama_grabado where estado = 'listo'`.catch(() => [] as { n: number }[]);
+  return fila?.n ?? null;
+}
+
 // ---------------------------------------------------------------- la función
 
 export async function GET(request: Request) {
@@ -1847,7 +1854,9 @@ export async function POST(request: Request) {
   if (!cuida && mias >= PER_ACCOUNT) {
     return json({ error: PER_ACCOUNT === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${PER_ACCOUNT} capítulos al día. Vuelve mañana.` }, 429);
   }
-  if (!cuida && todas >= PER_DAY) return json({ error: 'Por hoy ya se dramatizaron todos los capítulos que permite la app. Vuelve mañana.', sostener: true }, 429);
+  if (!cuida && todas >= PER_DAY) {
+    return json({ error: 'Por hoy ya se dramatizaron todos los capítulos que permite la app. Vuelve mañana.', sostener: true, hechos: await hechos(s) }, 429);
+  }
 
   // Antes de gastar: que en ElevenLabs quede lo que pide el capítulo y el margen para el pódcast.
   const versos = await versiculos(where, new URL(request.url).origin, request.headers.get('cookie')).catch(() => null);
@@ -1856,7 +1865,7 @@ export async function POST(request: Request) {
   // El texto, sus indicaciones y lo que se vuelve a grabar de vez en cuando (una entrada muda).
   const necesita = Math.round(versos.reduce((n, [, t]) => n + t.length, 0) * 1.4) + CREDITOS_SONIDOS;
   if (quedan !== null && quedan < necesita + RESERVA) {
-    return json({ error: 'Por ahora no quedan voces para dramatizar más capítulos. Vuelve en unos días.', sostener: true }, 429);
+    return json({ error: 'Por ahora no quedan voces para dramatizar más capítulos. Vuelve en unos días.', sostener: true, hechos: await hechos(s) }, 429);
   }
 
   const [mine] = await s`insert into drama_grabado (libro, capitulo, version, estado, fase, pedido_por, trabajando)

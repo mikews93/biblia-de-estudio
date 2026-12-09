@@ -167,7 +167,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
           ) : (
             <>
               <Text style={[styles.body, { color: colors.text }]}>{drama.error}</Text>
-              {drama.sostener && <SembrarVoces que="capítulos" colors={colors} />}
+              {drama.sostener && <SembrarVoces que="capítulos" hechos={drama.hechos} colors={colors} />}
               <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && styles.pressed]}>
                 <Text style={[styles.secondaryText, { color: colors.text }]}>Entendido</Text>
               </Pressable>
