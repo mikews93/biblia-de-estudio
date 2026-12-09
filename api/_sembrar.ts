@@ -27,12 +27,14 @@ export const DIAS_UNA_VEZ = Number(process.env.SEMBRADOR_DIAS_UNA_VEZ ?? 30);
 const GRACIA_DIAS = 3;
 
 /** Lo que tiene un sembrador cada día frente a quien no siembra. */
-// Las voces (pódcast, dramatizado) no suben por defecto: cuestan más de lo que deja un aporte pequeño (Mike, 2026-12-09).
+// Las voces (pódcast, dramatizado) cuestan más de lo que deja un aporte de 1 USD: solo suben desde VOCES_DESDE USD
+// (Mike, 2026-12-09). La IA sube para todo aporte.
+export const VOCES_DESDE = Number(process.env.SEMBRADOR_VOCES_DESDE ?? 3);
 export const TOPES = {
   preguntas: Number(process.env.LAMPARA_SEMBRADOR ?? 30),
   estudios: Number(process.env.PREPARAR_SEMBRADOR ?? 30),
-  podcast: Number(process.env.PODCAST_LIMITE_SEMBRADOR ?? 0),
-  dramatizado: Number(process.env.DRAMA_LIMITE_SEMBRADOR ?? 0),
+  podcast: Number(process.env.PODCAST_LIMITE_SEMBRADOR ?? 6),
+  dramatizado: Number(process.env.DRAMA_LIMITE_SEMBRADOR ?? 2),
 };
 
 const PAQUETE = 'com.migueblanco.zarza';
@@ -52,6 +54,7 @@ create table if not exists sembradores (
   actualizado timestamptz not null default now()
 );
 create index if not exists sembradores_usuario on sembradores (usuario_id, hasta);
+alter table sembradores add column if not exists monto numeric not null default 0;
 `;
 
 let listo: Promise<unknown> | null = null;
@@ -75,9 +78,28 @@ export async function sembradorHasta(sql: Sql, usuarioId: string): Promise<Date 
   }
 }
 
-/** El tope del día para esta cuenta: el de todos, o el de sembrador si su aporte está vigente. */
+/** El aporte vigente más alto de esta cuenta, en USD (0 si no siembra). */
+export async function sembradorMonto(sql: Sql, usuarioId: string): Promise<number> {
+  try {
+    await asegurar(sql);
+    const [row] = await sql<{ monto: string | null }[]>`
+      select max(monto) as monto from sembradores where usuario_id = ${usuarioId} and hasta > now()`;
+    return Number(row?.monto ?? 0);
+  } catch (err) {
+    console.error('sembradores', err);
+    return 0;
+  }
+}
+
+/** Monto en USD de un producto de Play: sembrar_3, sembrar_mes_5… */
+export const montoPlay = (producto: string) => Number(/_(\d+)$/.exec(producto)?.[1] ?? 0);
+
+/** El tope del día para esta cuenta: el de todos, o el de sembrador si su aporte está vigente (voces: desde VOCES_DESDE). */
 export async function topeCon(sql: Sql, usuarioId: string | null | undefined, base: number, cual: keyof typeof TOPES) {
   if (!usuarioId) return base;
+  if (cual === 'podcast' || cual === 'dramatizado') {
+    return (await sembradorMonto(sql, usuarioId)) >= VOCES_DESDE ? Math.max(base, TOPES[cual]) : base;
+  }
   return (await sembradorHasta(sql, usuarioId)) ? Math.max(base, TOPES[cual]) : base;
 }
 
@@ -183,10 +205,12 @@ export async function webhookStripe(sql: Sql, request: Request): Promise<Respons
     const mensual = o.mode === 'subscription' && typeof o.subscription === 'string';
     const referencia = mensual ? (o.subscription as string) : String(o.id);
     const dias = mensual ? 31 + GRACIA_DIAS : DIAS_UNA_VEZ;
+    // Los enlaces de Zarza cobran en USD; otra moneda cuenta solo para la IA.
+    const monto = o.currency === 'usd' && typeof o.amount_total === 'number' ? o.amount_total / 100 : 0;
     await sql`
-      insert into sembradores (referencia, usuario_id, fuente, producto, mensual, hasta)
+      insert into sembradores (referencia, usuario_id, fuente, producto, mensual, hasta, monto)
       select ${referencia}, ${usuario}, 'stripe', ${mensual ? 'mensual' : 'una_vez'}, ${mensual},
-        now() + make_interval(days => ${dias})
+        now() + make_interval(days => ${dias}), ${monto}
       where exists (select 1 from usuarios where id = ${usuario})
       on conflict (referencia) do update set hasta = greatest(sembradores.hasta, excluded.hasta), actualizado = now()`;
   } else if (evento.type === 'invoice.paid') {
@@ -240,8 +264,8 @@ export function sembrarActions({
       // El token de Play es largo: se guarda su hash como referencia.
       const referencia = `play:${createHash('sha256').update(token).digest('hex')}`;
       const [fila] = await sql<{ usuario_id: string; hasta: Date }[]>`
-        insert into sembradores (referencia, usuario_id, fuente, producto, mensual, hasta, verificado)
-        values (${referencia}, ${yo.id}, 'play', ${producto}, ${mensual}, ${hasta}, ${verificado})
+        insert into sembradores (referencia, usuario_id, fuente, producto, mensual, hasta, verificado, monto)
+        values (${referencia}, ${yo.id}, 'play', ${producto}, ${mensual}, ${hasta}, ${verificado}, ${montoPlay(producto)})
         on conflict (referencia) do update set
           hasta = case when sembradores.mensual then excluded.hasta else sembradores.hasta end,
           verificado = sembradores.verificado or excluded.verificado, actualizado = now()

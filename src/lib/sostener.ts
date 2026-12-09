@@ -48,9 +48,10 @@ export const CORREO_SOSTENER = 'zarza@migueblanco.com';
  * Lo que tiene quien siembra mientras su aporte vale (los topes de api/_sembrar.ts, TOPES; si se cambian allí, aquí
  * también). Quien no siembra: 15 preguntas, 10 estudios, 3 pódcasts y 1 dramatizado al día.
  */
-export const BENEFICIO = { preguntas: 30, estudios: 30 };
+export const BENEFICIO = { preguntas: 30, estudios: 30, podcast: 6, dramatizado: 2 };
 export const TEXTO_BENEFICIO =
-  `Mientras siembras tienes el doble de IA: ${BENEFICIO.estudios} estudios nuevos y ${BENEFICIO.preguntas} preguntas al día.`;
+  `Mientras siembras tienes el doble de IA: ${BENEFICIO.estudios} estudios nuevos y ${BENEFICIO.preguntas} preguntas al día. ` +
+  `Con el aporte de 3 o de 5 también grabas ${BENEFICIO.podcast} pódcasts y ${BENEFICIO.dramatizado} dramatizados nuevos al día.`;
 
 /** Un enlace de pago de Stripe con la cuenta de quien siembra, para que Stripe la avise (api/_sembrar.ts). */
 export function conCuenta(enlace: string, usuarioId: string | null | undefined) {
