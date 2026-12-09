@@ -34,6 +34,9 @@ export type Post = (request: Request) => Promise<Response>;
 export async function prepareEnv({ ai = false } = {}) {
   process.env.DATA_DIR = DATA_DIR;
   process.env.ANTHROPIC_API_KEY = 'clave-de-prueba';
+  // Las pruebas preparan muchos estudios con la misma cuenta y la misma base: el tope diario solo se prueba a propósito.
+  process.env.PREPARAR_DIA ??= '100000';
+  process.env.PREPARAR_APP_DIA ??= '1000000';
   // Sin IA simulada, un puerto cerrado: si algo llamara a la IA, fallaría en vez de salir a internet.
   process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:9';
   process.env.YOUTUBE_OEMBED_URL = 'http://127.0.0.1:9/oembed';
