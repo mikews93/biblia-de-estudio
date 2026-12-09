@@ -43,6 +43,7 @@ import {
   descartar,
   detallePasaje,
   fallos,
+  fallosAQuilate,
   marcarFallo,
   marcarRevisado,
   nuevaIglesia,
@@ -76,7 +77,7 @@ export default function Cuidar() {
   const [errores, setErrores] = useState<FalloApp[]>([]);
   const [reportes, setReportes] = useState<ReporteApp[]>([]);
   const load = useAction();
-  // Con seis pestañas, en el teléfono solo caben las palabras.
+  // Con seis pestañas, en el teléfono van en dos filas de tres y solo con las palabras.
   const estrecho = useWindowDimensions().width < 560;
 
   const refresh = () =>
@@ -147,7 +148,10 @@ export default function Cuidar() {
         <UsoZarza colors={colors} />
       </Appear>
 
-      <View style={[styles.tabs, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="tablist">
+      <View
+        style={[styles.tabs, estrecho && styles.tabsEstrecho, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        accessibilityRole="tablist"
+      >
         {tabs.map((t) => {
           const on = t.value === tab;
           return (
@@ -156,7 +160,7 @@ export default function Cuidar() {
               onPress={() => setTab(t.value)}
               accessibilityRole="tab"
               aria-selected={on}
-              style={({ pressed }) => [styles.tab, on && { backgroundColor: colors.accent }, pressed && !on && { opacity: 0.6 }]}
+              style={({ pressed }) => [styles.tab, estrecho && styles.tabEstrecho, on && { backgroundColor: colors.accent }, pressed && !on && { opacity: 0.6 }]}
             >
               {!estrecho && <t.icon color={on ? colors.surface : colors.text} size={15} />}
               <Text style={{ color: on ? colors.surface : colors.text, fontWeight: '700', fontSize: estrecho ? 13 : 14 }} numberOfLines={1}>
@@ -564,8 +568,19 @@ const PLATAFORMA = { web: 'Web', android: 'Android', ios: 'iPhone' } as const;
 const ORIGEN = { pantalla: 'Una pantalla', global: 'Fuera de las pantallas', promesa: 'Una tarea de fondo' } as const;
 
 /** «hace 5 min», «hace 3 h», «hace 2 días». */
+/**
+ * Postgres manda «2026-12-09 04:30:27.57+00» (timestamptz::text). Chrome lo entiende, pero Hermes (Android) no y daba
+ * «hace NaN días»: se pasa a ISO antes de leerlo.
+ */
+function fechaDe(iso: string) {
+  const normal = iso.trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00');
+  return new Date(normal);
+}
+
 function hace(iso: string) {
-  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  const t = fechaDe(iso).getTime();
+  if (Number.isNaN(t)) return '';
+  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
   if (min < 1) return 'ahora';
   if (min < 60) return `hace ${min} min`;
   const h = Math.round(min / 60);
@@ -574,11 +589,30 @@ function hace(iso: string) {
   return `hace ${d} ${d === 1 ? 'día' : 'días'}`;
 }
 
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** Fecha y hora locales de quien mira: «9 dic, 11:42 p. m.». Sin Intl, para que salga igual en Android y en la web. */
+function cuando(iso: string) {
+  const f = fechaDe(iso);
+  if (Number.isNaN(f.getTime())) return '';
+  const h = f.getHours();
+  const hora = `${h % 12 || 12}:${String(f.getMinutes()).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  const año = f.getFullYear() === new Date().getFullYear() ? '' : ` ${f.getFullYear()}`;
+  return `${f.getDate()} ${MESES[f.getMonth()]}${año}, ${hora}`;
+}
+
 /** Los fallos que mandó la app (src/lib/errores.ts), los más recientes primero; los resueltos van al final. */
 function Fallos({ errores, reportes, colors, onDone }: { errores: FalloApp[]; reportes: ReporteApp[]; colors: Colors; onDone: () => void }) {
   const abiertos = errores.filter((e) => !e.resuelto);
   const resueltos = errores.filter((e) => e.resuelto);
   const porLeer = reportes.filter((r) => !r.resuelto);
+  const quilate = useAction();
+  const [enviados, setEnviados] = useState<number | null>(null);
+  const pasar = () =>
+    quilate.run(async () => {
+      const r = await fallosAQuilate();
+      setEnviados(r.enviados);
+    });
   return (
     <>
       {reportes.length > 0 && (
@@ -604,6 +638,17 @@ function Fallos({ errores, reportes, colors, onDone }: { errores: FalloApp[]; re
         ))
       ) : (
         <Empty colors={colors} icon={CheckIcon} title="Sin fallos abiertos" body="Cuando algo se rompa en la app de alguien, aparecerá aquí con la pantalla y la versión." />
+      )}
+      {abiertos.length > 0 && (
+        <View style={[styles.actions, { justifyContent: 'flex-start' }]}>
+          <Button label="Pasar los abiertos a Quilate" kind="quiet" onPress={pasar} busy={quilate.busy} />
+          {enviados !== null && (
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {enviados === 1 ? 'Se mandó 1 fallo.' : `Se mandaron ${enviados} fallos.`} Los fallos nuevos llegan solos.
+            </Text>
+          )}
+          <ErrorText>{quilate.error}</ErrorText>
+        </View>
       )}
       {resueltos.length > 0 && (
         <>
@@ -654,8 +699,15 @@ function Fallo({ fallo, colors, onDone }: { fallo: FalloApp; colors: Colors; onD
           </View>
         )}
         <View style={[styles.chip, { borderColor: colors.border }]}>
-          <Text style={{ color: colors.muted, fontSize: 12.5 }}>{fallo.veces > 1 ? `Desde ${hace(fallo.primera)} · última ${hace(fallo.ultima)}` : hace(fallo.ultima)}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12.5 }}>
+            {`${fallo.veces > 1 ? 'Última: ' : ''}${cuando(fallo.ultima)} · ${hace(fallo.ultima)}`}
+          </Text>
         </View>
+        {fallo.veces > 1 && (
+          <View style={[styles.chip, { borderColor: colors.border }]}>
+            <Text style={{ color: colors.muted, fontSize: 12.5 }}>{`Primera: ${cuando(fallo.primera)}`}</Text>
+          </View>
+        )}
       </View>
       {open && !!fallo.pila && (
         <View style={[styles.pila, { backgroundColor: colors.background, borderColor: colors.border }]}>
@@ -680,7 +732,7 @@ function Reporte({ reporte, colors, onDone }: { reporte: ReporteApp; colors: Col
       testID="reporte"
       style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, opacity: reporte.resuelto ? 0.7 : 1 }, shadow(colors)]}
     >
-      <Text style={[styles.kicker, { color: colors.accent }]}>{`${PLATAFORMA[reporte.plataforma]} · ${hace(reporte.creado)}`.toUpperCase()}</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>{`${PLATAFORMA[reporte.plataforma]} · ${cuando(reporte.creado)}`.toUpperCase()}</Text>
       <Text selectable style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
         {reporte.texto}
       </Text>
@@ -729,6 +781,8 @@ const styles = StyleSheet.create({
   title: { fontFamily: serif, fontSize: 30, fontWeight: '700' },
   tabs: { flexDirection: 'row', borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, padding: 3, gap: 3, marginVertical: 8 },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 19, paddingVertical: 9 },
+  tabsEstrecho: { flexWrap: 'wrap', borderRadius: 20 },
+  tabEstrecho: { flex: 0, flexBasis: '32%', flexGrow: 1, paddingHorizontal: 8, borderRadius: 16 },
   badge: { borderRadius: 9, minWidth: 18, paddingHorizontal: 5, alignItems: 'center' },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
