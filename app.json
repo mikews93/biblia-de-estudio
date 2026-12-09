@@ -42,6 +42,7 @@
     "plugins": [
       "expo-router",
       "expo-sharing",
+      "expo-iap",
       "expo-apple-authentication",
       [
         "expo-image-picker",

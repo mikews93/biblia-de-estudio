@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 
 import { IGLESIAS_SCHEMA } from './_iglesias';
+import { sembradorHasta, TOPES } from './_sembrar';
 import { esCuidador } from './_senales';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -69,20 +70,24 @@ export async function gastarLampara(request: Request): Promise<Response | null> 
       });
     await lamparaLista;
     const hash = createHash('sha256').update(key).digest('hex');
-    const [row] = await sql<{ n: number; tope: number | null; iglesia: string | null; correo: string | null }[]>`
+    const [row] = await sql<{ usuario_id: string; n: number; tope: number | null; iglesia: string | null; correo: string | null }[]>`
       with yo as (select usuario_id from sesiones where llave_hash = ${hash}),
       suma as (
         insert into lampara (usuario_id, dia, n) select usuario_id, current_date, 1 from yo
         on conflict (usuario_id, dia) do update set n = lampara.n + 1
         returning usuario_id, n
       )
-      select s.n, i.lampara as tope, i.nombre as iglesia, u.correo from suma s
+      select s.usuario_id, s.n, i.lampara as tope, i.nombre as iglesia, u.correo from suma s
       join usuarios u on u.id = s.usuario_id
       left join iglesia_miembros m on m.usuario_id = s.usuario_id
       left join iglesias_anfitrionas i on i.id = m.iglesia_id and i.activa`;
-    if (esCuidador(row?.correo)) return null;
-    const tope = Math.max(LAMPARA, row?.tope ?? 0);
-    if (row && row.n > tope) return Response.json({ error: lamparaVacia(tope, row.iglesia), lampara: true, sembrar: true }, { status: 429 });
+    if (!row || esCuidador(row.correo)) return null;
+    let tope = Math.max(LAMPARA, row.tope ?? 0);
+    if (row.n <= tope) return null;
+    // Quien siembra (api/_sembrar.ts) tiene más preguntas: solo se mira al pasar el tope de todos.
+    const sembrador = !!(await sembradorHasta(sql, row.usuario_id));
+    if (sembrador) tope = Math.max(tope, TOPES.preguntas);
+    if (row.n > tope) return Response.json({ error: lamparaVacia(tope, row.iglesia), lampara: true, sembrar: !sembrador }, { status: 429 });
     return null;
   } catch (err) {
     // Si la cuenta de la lámpara falla, la pregunta sigue: es una ayuda para cuidar el gasto, no un requisito.
@@ -125,14 +130,14 @@ export async function gastarPreparado(request: Request): Promise<Response | null
       });
     await preparadosListo;
     const hash = createHash('sha256').update(key).digest('hex');
-    const [row] = await sql<{ n: number; total: number; tope: number | null; correo: string | null }[]>`
+    const [row] = await sql<{ usuario_id: string; n: number; total: number; tope: number | null; correo: string | null }[]>`
       with yo as (select usuario_id from sesiones where llave_hash = ${hash}),
       suma as (
         insert into preparados_ia (usuario_id, dia, n) select usuario_id, current_date, 1 from yo
         on conflict (usuario_id, dia) do update set n = preparados_ia.n + 1
         returning usuario_id, n
       )
-      select s.n, (select coalesce(sum(n), 0)::int from preparados_ia where dia = current_date) as total,
+      select s.usuario_id, s.n, (select coalesce(sum(n), 0)::int from preparados_ia where dia = current_date) as total,
         i.lampara as tope, u.correo from suma s
       join usuarios u on u.id = s.usuario_id
       left join iglesia_miembros m on m.usuario_id = s.usuario_id
@@ -140,12 +145,15 @@ export async function gastarPreparado(request: Request): Promise<Response | null
     if (!row || esCuidador(row.correo)) return null;
     // El total que se lee no incluye aún esta suma (misma instantánea), así que se le suma la de ahora.
     const total = row.total + 1;
-    const tope = Math.max(PREPARAR, row.tope ?? 0);
+    let tope = Math.max(PREPARAR, row.tope ?? 0);
+    // Quien siembra (api/_sembrar.ts) prepara más estudios al día: solo se mira al pasar el tope de todos.
+    const sembrador = row.n > tope && !!(await sembradorHasta(sql, row.usuario_id));
+    if (sembrador) tope = Math.max(tope, TOPES.estudios);
     const lleno = row.n > tope ? preparadosCuenta(tope) : PREPARAR_APP > 0 && total > PREPARAR_APP ? PREPARADOS_APP : null;
     if (!lleno) return null;
     // Lo que no se llegó a preparar no cuenta.
     await sql`update preparados_ia set n = n - 1 where dia = current_date and usuario_id = (select usuario_id from sesiones where llave_hash = ${hash})`;
-    return Response.json({ error: lleno, tope: row.n > tope ? 'cuenta' : 'app', sembrar: true }, { status: 429 });
+    return Response.json({ error: lleno, tope: row.n > tope ? 'cuenta' : 'app', sembrar: !sembrador }, { status: 429 });
   } catch (err) {
     // Como la lámpara: si la cuenta falla, el estudio sigue.
     console.error('preparados', err);

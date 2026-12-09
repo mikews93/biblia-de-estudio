@@ -35,6 +35,7 @@ import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { esCuidador } from './_senales';
+import { cuentaPlay, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
@@ -395,7 +396,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -906,6 +907,7 @@ const actions: Record<string, Handler> = {
       [user.id],
     );
     const anfitriona = await iglesiaDe(sql, user.id);
+    const sembrador = await sembradorHasta(sql, user.id);
     return {
       usuario: user,
       grupos: await Promise.all(
@@ -914,6 +916,10 @@ const actions: Record<string, Handler> = {
       // La iglesia anfitriona (api/_iglesias.ts) y si la persona cuida Zarza (/cuidar).
       iglesia: anfitriona?.activa ? { nombre: anfitriona.nombre, codigo: anfitriona.codigo, lampara: anfitriona.lampara } : null,
       cuidador: esCuidador(user.correo),
+      // Hasta cuándo vale su aporte (api/_sembrar.ts): mientras, tiene el doble de IA y voces.
+      sembrador: sembrador ? { hasta: sembrador.toISOString() } : null,
+      // Lo que la app de Android pone en cada compra de Google Play para unirla a esta cuenta.
+      cuentaPlay: cuentaPlay(user.id),
     };
   },
 
@@ -2065,6 +2071,8 @@ Object.assign(
   actions,
   recuperarActions({ email, password, hashPassword, newSession, profile, fail: (message, status) => new Fail(message, status) }),
 );
+// «Sembrar en Zarza» (api/_sembrar.ts): las compras de Google Play se unen a la cuenta.
+Object.assign(actions, sembrarActions({ auth, fail: (message, status) => new Fail(message, status) }));
 // «Círculo de solteros» (api/_circulo.ts): sus acciones empiezan por «circulo» (y las de /cuidar, por «cuidar»).
 Object.assign(actions, circuloActions({ auth, fail: (message, status) => new Fail(message, status) }));
 
@@ -2181,6 +2189,15 @@ async function leave(sql: Sql, groupId: string, userId: string) {
 }
 
 export async function POST(request: Request) {
+  // Los avisos de Stripe (aportes en la web, api/_sembrar.ts) llegan aquí con ?stripe=1 y el cuerpo firmado tal cual.
+  if (new URL(request.url).searchParams.has('stripe')) {
+    try {
+      return await webhookStripe(await db(), request);
+    } catch (err) {
+      console.error('stripe', err);
+      return Response.json({ error: 'No se pudo guardar el aviso' }, { status: 500 });
+    }
+  }
   let body: Json;
   try {
     body = (await request.json()) as Json;
