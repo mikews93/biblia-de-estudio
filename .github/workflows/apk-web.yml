@@ -10,6 +10,13 @@
 # Cuando solo cambia JS, la huella es la misma y el APK publicado sigue sirviendo: lo nuevo le llega con EAS Update.
 # A mano (Actions → «APK para la web» → Run workflow) hace lo mismo; «compilar» fuerza una compilación nueva.
 # Con una etiqueta v* compila siempre. Usa el secreto EXPO_TOKEN, el mismo de app-tiendas.yml.
+#
+# APK firmado por Google (si existe el secreto GOOGLE_PLAY_PUBLICADOR, la clave JSON de la cuenta de servicio
+# eas-play-publisher): cuando la huella cambió y app-tiendas.yml compila un AAB para Play, espera a que Play lo
+# reciba y publica el «APK universal» que Google genera y firma con la llave de la app en Play. Así el APK de la web
+# y la app de Play tienen la misma firma: Play puede actualizarlo, aportar con Google Play funciona y no hace falta
+# desinstalar para pasar de uno a otro. Si no hay secreto o no hay AAB para Play con esa huella, sigue como antes
+# (APK preview de EAS, firmado con otra llave).
 name: APK para la web
 
 on:
@@ -42,11 +49,14 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       GH_TOKEN: ${{ github.token }}
       # Compila sí o sí con una etiqueta v* o con «compilar»; si no, solo cuando no hay APK con la misma huella.
       FORZAR: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.compilar == true }}
+      # Con la clave de la cuenta de servicio de Play se publica el APK que firma Google (ver arriba).
+      CON_PLAY: ${{ secrets.GOOGLE_PLAY_PUBLICADOR != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,8 +82,75 @@ jobs:
           huella=$(npx expo-updates runtimeversion:resolve --platform android | jq -r '.runtimeVersion')
           echo "Huella nativa: $huella"
           echo "HUELLA=$huella" >> "$GITHUB_ENV"
+      # ── APK firmado por Google ──────────────────────────────────────────────────────────────────────────────
+      - name: Buscar el AAB de Play con la misma huella
+        if: env.FORZAR != 'true' && env.CON_PLAY == 'true'
+        run: |
+          # El AAB de Play se compila con el entorno production de EAS: su huella se calcula con ese google-services.
+          mkdir -p "$RUNNER_TEMP/prod" && cp -r .eas "$RUNNER_TEMP/prod/eas-preview" 2>/dev/null || true
+          eas env:pull --environment production --non-interactive --path "$RUNNER_TEMP/eas-prod.env"
+          HUELLA=$(ZARZA_GOOGLE_SERVICES="$PWD/.eas/.env/GOOGLE_SERVICES_JSON" npx expo-updates runtimeversion:resolve --platform android | jq -r '.runtimeVersion')
+          rm -rf .eas && { [ -d "$RUNNER_TEMP/prod/eas-preview" ] && cp -r "$RUNNER_TEMP/prod/eas-preview" .eas || true; }
+          echo "Huella del AAB de Play: $HUELLA"
+          # app-tiendas.yml corre en el mismo push: el AAB puede estar en cola o compilando (1-2 h). Se espera.
+          fin=$(( $(date +%s) + 200*60 ))
+          while :; do
+            eas build:list --platform android --build-profile production --runtime-version "$HUELLA" \
+              --limit 1 --json --non-interactive > "$RUNNER_TEMP/aab.json" || echo '[]' > "$RUNNER_TEMP/aab.json"
+            estado=$(jq -r '.[0].status // "NINGUNO"' "$RUNNER_TEMP/aab.json")
+            echo "AAB de Play con huella $HUELLA: $estado"
+            case "$estado" in
+              FINISHED) break ;;
+              NEW|IN_QUEUE|IN_PROGRESS|PENDING_CANCEL) ;;
+              *) echo "No hay AAB de Play con esta huella: se usa el APK de EAS."; exit 0 ;;
+            esac
+            [ "$(date +%s)" -gt "$fin" ] && { echo "::warning::El AAB de Play no terminó a tiempo: se usa el APK de EAS."; exit 0; }
+            sleep 120
+          done
+          codigo=$(jq -r '.[0].appBuildVersion // empty' "$RUNNER_TEMP/aab.json")
+          [ -z "$codigo" ] && { echo "::warning::El AAB no trae versionCode: se usa el APK de EAS."; exit 0; }
+          echo "VERSION_CODE=$codigo" >> "$GITHUB_ENV"
+          echo "AAB_ID=$(jq -r '.[0].id' "$RUNNER_TEMP/aab.json")" >> "$GITHUB_ENV"
+          echo "COMMIT=$(jq -r '.[0].gitCommitHash // empty' "$RUNNER_TEMP/aab.json")" >> "$GITHUB_ENV"
+          echo "VERSION=$(jq -r '.[0].appVersion // "1.0.0"' "$RUNNER_TEMP/aab.json")" >> "$GITHUB_ENV"
+      - name: Entrar a la API de Google Play
+        id: google
+        if: env.VERSION_CODE != ''
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GOOGLE_PLAY_PUBLICADOR }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Bajar el APK universal firmado por Google
+        if: env.VERSION_CODE != ''
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          PAQUETE: com.migueblanco.zarza
+        run: |
+          if gh release view apk --json body -q .body 2>/dev/null | grep -q "Google Play: versionCode $VERSION_CODE\b"; then
+            echo "La release ya tiene el APK de Play $VERSION_CODE; no hay nada que publicar." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "SIN_CAMBIOS=true" >> "$GITHUB_ENV"; echo "DE_PLAY=true" >> "$GITHUB_ENV"; exit 0
+          fi
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PAQUETE/generatedApks/$VERSION_CODE"
+          # EAS manda el AAB a Play al terminar (submit); Play tarda unos minutos en generar los APK.
+          fin=$(( $(date +%s) + 60*60 ))
+          while :; do
+            id=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$api" | jq -r '[.generatedApks[]?.generatedUniversalApk.downloadId // empty][0] // empty' || true)
+            [ -n "$id" ] && break
+            [ "$(date +%s)" -gt "$fin" ] && { echo "::warning::Play no generó el APK universal de $VERSION_CODE a tiempo: se usa el APK de EAS."; exit 0; }
+            echo "Play aún no tiene el APK universal de $VERSION_CODE; espero."
+            sleep 60
+          done
+          curl -fsSL -H "Authorization: Bearer $TOKEN" "$api/downloads/$id:download?alt=media" -o zarza.apk
+          ls -l zarza.apk
+          {
+            echo "DE_PLAY=true"
+            echo "BUILD=$VERSION_CODE"
+            echo "BUILD_ID=$AAB_ID"
+          } >> "$GITHUB_ENV"
+      # ── APK de EAS (sin secreto, o sin AAB de Play para esta huella) ──────────────────────────────────────
       - name: Buscar un APK con la misma huella
-        if: env.FORZAR != 'true'
+        if: env.FORZAR != 'true' && env.DE_PLAY != 'true'
         run: |
           eas build:list --platform android --build-profile preview --distribution internal --status finished \
             --runtime-version "$HUELLA" --limit 1 --json --non-interactive > "$RUNNER_TEMP/build.json"
@@ -82,9 +159,10 @@ jobs:
             echo "COMPILAR=true" >> "$GITHUB_ENV"
           fi
       - name: Compilar el APK
-        if: env.FORZAR == 'true' || env.COMPILAR == 'true'
+        if: (env.FORZAR == 'true' || env.COMPILAR == 'true') && env.DE_PLAY != 'true'
         run: eas build --platform android --profile preview --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
       - name: Bajar el APK
+        if: env.DE_PLAY != 'true'
         run: |
           b="$RUNNER_TEMP/build.json"
           id=$(jq -r '.[0].id // empty' "$b")
@@ -110,9 +188,14 @@ jobs:
         if: env.SIN_CAMBIOS != 'true'
         run: |
           titulo="Zarza $VERSION${BUILD:+ ($BUILD)} para Android"
+          if [ "$DE_PLAY" = "true" ]; then
+            origen="Firmado por Google Play: versionCode $BUILD (AAB de EAS $BUILD_ID)"
+          else
+            origen="Compilación EAS: $BUILD_ID"
+          fi
           notas="APK de Zarza para instalar en Android sin pasar por Google Play. Se descarga desde https://zarzabiblia.com/instalar.
 
-          Compilación EAS: $BUILD_ID · huella nativa: $HUELLA${COMMIT:+ · commit $COMMIT}"
+          $origen · huella nativa: $HUELLA${COMMIT:+ · commit $COMMIT}"
           if ! gh release view apk >/dev/null 2>&1; then
             gh release create apk --title "$titulo" --notes "$notas" --latest=false --target "$GITHUB_SHA"
           fi
