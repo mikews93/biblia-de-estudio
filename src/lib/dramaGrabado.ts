@@ -100,13 +100,36 @@ export function useDramaGrabado(book: string, chapter: number, version?: string)
 
 // ---------------------------------------------------------------- remezcla (solo quien cuida la app)
 
-export type CapituloDramatizado = { libro: string; capitulo: number; version: string; remezcla: boolean; nueva: boolean };
+/** `revisado`: la IA no le encontró nada que añadir (o se deshizo a mano); `enCola`: espera en la remezcla en bloque. */
+export type CapituloDramatizado = {
+  libro: string;
+  capitulo: number;
+  version: string;
+  remezcla: boolean;
+  nueva: boolean;
+  revisado?: boolean;
+  enCola?: boolean;
+};
+export type ListaDramatizados = { capitulos: CapituloDramatizado[]; cola: number; ahora?: { libro: string; capitulo: number; version: string } };
 
-/** Los capítulos ya dramatizados, y cuáles ya tienen sonidos añadidos. */
-export async function listarDramatizados(): Promise<CapituloDramatizado[]> {
+/** Los capítulos ya dramatizados, cuáles ya tienen sonidos añadidos y cómo va la remezcla en bloque. */
+export async function listarDramatizados(): Promise<ListaDramatizados> {
   const res = await fetch(`${API}/api/dramatizado?lista=1`);
   if (!res.ok) throw new Error(`No se pudo leer la lista (${res.status})`);
-  return (await res.json()).capitulos ?? [];
+  const body = await res.json();
+  return { capitulos: body.capitulos ?? [], cola: body.cola ?? 0, ...(body.ahora ? { ahora: body.ahora } : {}) };
+}
+
+/** La remezcla en bloque la hace el servidor, uno a la vez, aunque se cierre la app. */
+export async function remezclarEnBloque(como: 'empezar' | 'parar'): Promise<number> {
+  const res = await fetch(`${API}/api/dramatizado`, {
+    method: 'POST',
+    headers: await aiHeaders(),
+    body: JSON.stringify(como === 'empezar' ? { remezclarTodos: true } : { pararCola: true }),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error ?? `No se pudo ${como === 'empezar' ? 'empezar' : 'parar'} la remezcla (${res.status})`);
+  return body.cola ?? 0;
 }
 
 /** Añade a un capítulo grabado los sonidos que le faltan (sin regrabar voces), o deshace lo añadido. */
