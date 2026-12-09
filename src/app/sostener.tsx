@@ -51,7 +51,7 @@ const TODAS: Forma[] = [
     icon: HeartIcon,
     titulo: 'Círculo de sembradores',
     detalle: PAGO_PLAY
-      ? 'Un aporte pequeño de 1, 3 o 5 dólares, cada mes o una vez, mantiene encendida la lámpara de otros.'
+      ? 'Un aporte pequeño, cada mes o una vez, mantiene encendida la lámpara de otros.'
       : 'Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.',
     puntos: ['No desbloquea nada: la app es gratis para todos, siempre.', 'Ves en qué se gasta cada dólar, factura por factura.'],
     boton: 'Sembrar',

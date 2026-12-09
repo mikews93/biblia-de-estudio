@@ -127,8 +127,8 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
 
       <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
         {frecuencia === 'mes'
-          ? 'Con Google Play · cancelas cuando quieras, sin explicar nada. '
-          : 'Con Google Play · puedes volver a sembrar cuando quieras. '}
+          ? 'El precio incluye la comisión de Google Play. Cancelas cuando quieras, sin explicar nada. '
+          : 'El precio incluye la comisión de Google Play. Puedes volver a sembrar cuando quieras.'}
         {frecuencia === 'mes' && (
           <Text onPress={play.gestionar} accessibilityRole="link" style={{ color: colors.accent, fontWeight: '600' }}>
             {play.activo ? 'Cambiar o cancelar' : 'Mis suscripciones'}

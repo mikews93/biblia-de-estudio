@@ -65,7 +65,10 @@ export const HAY_SOSTENER = Platform.OS === 'web' || PAGO_PLAY;
  */
 export const HAY_APORTE_IGLESIAS = Platform.OS === 'web';
 
-/** Productos de Google Play Console (app com.migueblanco.zarza). Una vez: productos integrados consumibles. */
+/**
+ * Productos de Google Play Console (app com.migueblanco.zarza). Una vez: productos integrados consumibles. `monto` es el
+ * aporte que llega; en Play cuestan 1,19, 3,59 y 5,99 USD para cubrir el 15 % de Google (Mike, 2026-12-09).
+ */
 export const PLAY_UNA_VEZ: { monto: number; sku: string }[] = [
   { monto: 1, sku: 'sembrar_1' },
   { monto: 3, sku: 'sembrar_3' },
