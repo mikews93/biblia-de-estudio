@@ -63,6 +63,7 @@ import { type Book as LibroCompleto, Biblia, commentaryBlocks, fichasDe, load, R
 import { codificarMp3, codificarMp3Estereo, decodificarMp3, decodificarMp3Estereo } from './_mp3';
 import { mudas, reemplazar } from './podcast-grabado';
 import { esCuidador } from './_senales';
+import { topeCon } from './_sembrar';
 import { conClaude } from './_quilate';
 import { waitUntil } from './_seguir';
 
@@ -1844,8 +1845,10 @@ export async function POST(request: Request) {
   const [{ mias, todas }] = await s<{ mias: number; todas: number }[]>`select
       count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas
     from drama_grabado where creado > now() - interval '1 day'`;
-  if (!cuida && mias >= PER_ACCOUNT) {
-    return json({ error: PER_ACCOUNT === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${PER_ACCOUNT} capítulos al día. Vuelve mañana.` }, 429);
+  // Quien siembra (api/_sembrar.ts) dramatiza más capítulos al día.
+  const porCuenta = mias >= PER_ACCOUNT ? await topeCon(s, user, PER_ACCOUNT, 'dramatizado') : PER_ACCOUNT;
+  if (!cuida && mias >= porCuenta) {
+    return json({ error: porCuenta === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${porCuenta} capítulos al día. Vuelve mañana.` }, 429);
   }
   if (!cuida && todas >= PER_DAY) return json({ error: 'Por hoy ya se dramatizaron todos los capítulos que permite la app. Vuelve mañana.' }, 429);
 

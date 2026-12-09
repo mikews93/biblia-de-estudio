@@ -16,9 +16,12 @@ import {
   PAGO_PLAY,
   STRIPE_MENSUAL,
   STRIPE_UNA_VEZ,
+  TEXTO_BENEFICIO,
+  conCuenta,
   cubierta,
   mesCubierto,
 } from '@/lib/sostener';
+import { useAccount } from '@/lib/comunidad';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
 type Forma = {
@@ -53,7 +56,11 @@ const TODAS: Forma[] = [
     detalle: PAGO_PLAY
       ? 'Un aporte pequeño, cada mes o una vez, mantiene encendida la lámpara de otros.'
       : 'Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.',
-    puntos: ['No desbloquea nada: la app es gratis para todos, siempre.', 'Ves en qué se gasta cada dólar, factura por factura.'],
+    puntos: [
+      TEXTO_BENEFICIO,
+      'La Biblia, los estudios ya preparados y todo lo demás siguen gratis para todos.',
+      'Ves en qué se gasta cada dólar, factura por factura.',
+    ],
     boton: 'Sembrar',
     enlace: null,
     pagos: [
@@ -92,6 +99,7 @@ const FORMAS = HAY_APORTE_IGLESIAS ? TODAS : TODAS.slice(0, 1);
 /** Sostén Zarza: cuánto cuesta el mes, cuánto cubrió la comunidad y las formas de ayudar. En la web y en Android. */
 export default function Sostener() {
   const colors = useColors();
+  const cuenta = useAccount();
   if (!HAY_SOSTENER) return <Redirect href="/" />;
   const parte = FONDO ? cubierta(FONDO) : null;
   const cubierto = mesCubierto();
@@ -176,13 +184,14 @@ export default function Sostener() {
                     Este mes no hace falta. Si quieres sembrar para los meses que vienen, aquí está.
                   </Text>
                 )}
+                <EstadoSembrador colors={colors} hasta={cuenta.sembrador?.hasta} conSesion={!!cuenta.llave} listo={cuenta.ready} />
                 {PAGO_PLAY ? (
                   <SembrarPlay colors={colors} />
                 ) : (
                   <>
-                    <Mensual colors={colors} />
+                    <Mensual colors={colors} usuario={cuenta.usuario?.id} />
                     {f.pagos.map((p) => (
-                      <BotonPago key={p.boton} pago={p} colors={colors} />
+                      <BotonPago key={p.boton} pago={{ ...p, enlace: p.enlace && conCuenta(p.enlace, cuenta.usuario?.id) }} colors={colors} />
                     ))}
                   </>
                 )}
@@ -267,8 +276,44 @@ export default function Sostener() {
   );
 }
 
+/**
+ * Si su aporte vale, hasta cuándo tiene el doble; sin sesión, que entre antes de sembrar para que el beneficio quede en
+ * su cuenta (el aporte sin cuenta igual se agradece).
+ */
+function EstadoSembrador({ colors, hasta, conSesion, listo }: { colors: Colors; hasta?: string; conSesion: boolean; listo: boolean }) {
+  if (!listo) return null;
+  if (hasta) {
+    const fecha = new Date(hasta).toLocaleDateString('es', { day: 'numeric', month: 'long' });
+    return (
+      <View style={[styles.estado, { backgroundColor: colors.accentSoft }]} testID="estado-sembrador">
+        <HeartIcon color={colors.accent} size={18} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Eres sembrador</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 2, lineHeight: 18 }]}>
+            Tienes el doble de IA y voces hasta el {fecha}. Si es mensual, se renueva solo.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  if (conSesion) return null;
+  return (
+    <Pressable
+      onPress={() => router.push('/cuenta' as never)}
+      accessibilityRole="link"
+      style={({ pressed }) => [styles.estado, { borderColor: colors.border, borderWidth: 1 }, pressed && { opacity: 0.75 }]}
+      testID="entrar-para-sembrar"
+    >
+      <Text style={[text.small, { color: colors.muted, flex: 1, lineHeight: 18 }]}>
+        Entra con tu cuenta antes de sembrar para que el doble quede en ella.{' '}
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>Entrar</Text>
+      </Text>
+    </Pressable>
+  );
+}
+
 /** Sembrar cada mes: un botón por monto, con el del medio sugerido. */
-function Mensual({ colors }: { colors: Colors }) {
+function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
   if (!STRIPE_MENSUAL.length) return null;
   const sugerido = STRIPE_MENSUAL[Math.floor(STRIPE_MENSUAL.length / 2)].monto;
   return (
@@ -280,7 +325,7 @@ function Mensual({ colors }: { colors: Colors }) {
           return (
             <Pressable
               key={monto}
-              onPress={() => Linking.openURL(enlace)}
+              onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
               accessibilityRole="link"
               accessibilityLabel={`Sembrar ${monto} dólares cada mes`}
               style={({ pressed }) => [
@@ -374,6 +419,7 @@ const styles = StyleSheet.create({
   partidas: { alignSelf: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, marginTop: 4, gap: 4 },
   partida: { flexDirection: 'row', gap: 10 },
   cubierto: { alignSelf: 'stretch', borderRadius: 16, padding: 14, gap: 4, marginTop: 6 },
+  estado: { flexDirection: 'row', gap: 12, alignItems: 'center', borderRadius: 16, padding: 14 },
   sinDinero: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   note: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 14 },
 });

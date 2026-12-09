@@ -37,17 +37,17 @@ const PARTES: Parte[] = [
     titulo: 'Gratis y sin anuncios',
     puntos: [
       'Zarza no cobra por leer, estudiar ni usar la comunidad, y no muestra publicidad.',
-      'Las donaciones de «Sostén Zarza» son voluntarias: ayudan a que la app siga gratis para otros y no compran funciones ni privilegios.',
+      'Los aportes de «Sostén Zarza» son voluntarios y ayudan a que la app siga gratis para otros. Mientras tu aporte esté vigente (un mes desde un aporte de una vez, o mientras se renueve el mensual), tu cuenta tiene topes diarios más altos de IA y voces. La lectura y todo lo demás no cambian.',
       'Algunas funciones tienen un límite diario para que alcancen para todos, como las preguntas a la IA o las grabaciones de pódcast. Podemos añadir, cambiar o retirar funciones cuando haga falta.',
     ],
   },
   {
     icon: LampIcon,
-    titulo: 'Donaciones, cancelación y devoluciones',
+    titulo: 'Aportes, cancelación y devoluciones',
     puntos: [
-      'Las donaciones se cobran con Stripe a nombre de MB Technology Solutions LLC; en tu extracto aparecen con el prefijo MBTECH.',
+      'En la web, los aportes se cobran con Stripe a nombre de MB Technology Solutions LLC; en tu extracto aparecen con el prefijo MBTECH. En la app de Android se pagan con Google Play, que aplica sus propias condiciones de pago, cancelación y devolución.',
       'El aporte mensual lo cancelas cuando quieras desde «Sostén Zarza» o escribiendo a zarza@migueblanco.com. Deja de cobrarse al terminar el mes ya pagado, sin devolver la parte proporcional.',
-      'Si te arrepientes de una donación, pídenos la devolución dentro de los 14 días siguientes al cobro. Los cobros duplicados o hechos por un error nuestro se devuelven siempre.',
+      'Si te arrepientes de un aporte hecho en la web, pídenos la devolución dentro de los 14 días siguientes al cobro. Los cobros duplicados o hechos por un error nuestro se devuelven siempre.',
       'Para pedirla, escribe a zarza@migueblanco.com. Respondemos en máximo 5 días hábiles y el dinero vuelve al mismo medio de pago; según tu banco, puede tardar de 5 a 10 días hábiles en verse. Esto no limita los derechos que te dé la ley de protección al consumidor.',
     ],
   },

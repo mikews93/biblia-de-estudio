@@ -44,6 +44,21 @@ export const ENLACE_GITHUB: string | null = null;
 export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/login/3cI00i0Cv4vi7cwfp4d7q00';
 export const CORREO_SOSTENER = 'zarza@migueblanco.com';
 
+/**
+ * Lo que tiene quien siembra mientras su aporte vale (los topes de api/_sembrar.ts, TOPES; si se cambian allí, aquí
+ * también). Quien no siembra: 15 preguntas, 10 estudios, 3 pódcasts y 1 dramatizado al día.
+ */
+export const BENEFICIO = { preguntas: 30, estudios: 30, podcast: 6, dramatizado: 2 };
+export const TEXTO_BENEFICIO =
+  `Mientras siembras tienes el doble: ${BENEFICIO.estudios} estudios y ${BENEFICIO.preguntas} preguntas con IA al día, ` +
+  `${BENEFICIO.podcast} pódcasts con voces naturales y ${BENEFICIO.dramatizado} dramatizados.`;
+
+/** Un enlace de pago de Stripe con la cuenta de quien siembra, para que Stripe la avise (api/_sembrar.ts). */
+export function conCuenta(enlace: string, usuarioId: string | null | undefined) {
+  if (!usuarioId || !/^https:\/\/(buy|donate)\.stripe\.com\//.test(enlace)) return enlace;
+  return `${enlace}${enlace.includes('?') ? '&' : '?'}client_reference_id=${encodeURIComponent(usuarioId)}`;
+}
+
 /** Hay al menos una forma de aportar abierta. */
 export const HAY_APORTES = Platform.OS === 'android' || !!(STRIPE_MENSUAL.length || STRIPE_UNA_VEZ || ENLACE_GITHUB);
 

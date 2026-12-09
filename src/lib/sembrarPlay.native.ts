@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
+import { api, refreshGroups, useAccount } from './comunidad';
 import { PAQUETE_ANDROID, PLAY_MENSUAL, PLAY_UNA_VEZ, enlacePlaySuscripciones } from './sostener';
 import type { Frecuencia, SembrarPlay } from './sembrarPlay';
 
@@ -8,9 +9,10 @@ export type { Frecuencia, SembrarPlay } from './sembrarPlay';
 export { partes } from './sembrarPlay';
 
 // Sembrar en Zarza con la facturación de Google Play (expo-iap). Aportes de 1, 3 y 5 dólares una vez (productos
-// consumibles, se pueden repetir) o cada mes (suscripciones con el plan base «mensual»). No desbloquea nada: solo
-// se agradece. Las compras se cierran aquí mismo (finishTransaction): Google devuelve el dinero si no se confirman
-// en 3 días, y como el aporte no da nada a cambio no hace falta verificarlo en el servidor.
+// consumibles, se pueden repetir) o cada mes (suscripciones con el plan base «mensual»). Las compras se cierran aquí
+// mismo (finishTransaction): Google devuelve el dinero si no se confirman en 3 días. Con cuenta abierta, cada compra
+// lleva el id ofuscado de la cuenta y se manda al servidor («sembrarPlay», api/_sembrar.ts), que la comprueba con
+// Google Play y da el doble de IA y voces mientras valga.
 
 type Iap = typeof import('expo-iap');
 
@@ -51,8 +53,11 @@ export function useSembrarPlay(alSembrar?: () => void): SembrarPlay {
   });
   const ofertas = useRef<Record<string, string[]>>({});
   const gracias = useRef(alSembrar);
+  const cuenta = useAccount();
+  const conCuenta = useRef({ llave: cuenta.llave, cuentaPlay: cuenta.cuentaPlay });
   useEffect(() => {
     gracias.current = alSembrar;
+    conCuenta.current = { llave: cuenta.llave, cuentaPlay: cuenta.cuentaPlay };
   });
 
   useEffect(() => {
@@ -69,6 +74,17 @@ export function useSembrarPlay(alSembrar?: () => void): SembrarPlay {
       return true;
     };
 
+    /** Une la compra a la cuenta en el servidor (si hay cuenta abierta) y trae el beneficio nuevo. */
+    const unir = async (purchase: import('expo-iap').Purchase) => {
+      if (!conCuenta.current.llave || purchase.purchaseState !== 'purchased' || !purchase.purchaseToken) return;
+      try {
+        await api('sembrarPlay', { producto: purchase.productId, token: purchase.purchaseToken });
+        await refreshGroups();
+      } catch {
+        // Sin conexión o la compra es de otra cuenta: el aporte sigue valiendo; se vuelve a intentar al abrir.
+      }
+    };
+
     const activo = (compras: import('expo-iap').Purchase[]) => {
       const sub = compras.find((c) => MENSUAL.has(c.productId) && c.purchaseState === 'purchased');
       const p = sub && PLAY_MENSUAL.find((m) => m.sku === sub.productId);
@@ -82,6 +98,7 @@ export function useSembrarPlay(alSembrar?: () => void): SembrarPlay {
         return;
       }
       try {
+        await unir(purchase);
         const nuevo = await cerrar(purchase);
         const m = PLAY_MENSUAL.find((x) => x.sku === purchase.productId);
         set({ ocupado: null, pendiente: false, error: null, ...(m ? { activo: { monto: m.monto, sku: m.sku } } : {}) });
@@ -115,7 +132,9 @@ export function useSembrarPlay(alSembrar?: () => void): SembrarPlay {
         const compras = await iap.getAvailablePurchases().catch(() => [] as import('expo-iap').Purchase[]);
         let cerroAlguna = false;
         for (const c of compras ?? []) {
-          if (UNA_VEZ.has(c.productId) || MENSUAL.has(c.productId)) cerroAlguna = (await cerrar(c).catch(() => false)) || cerroAlguna;
+          if (!UNA_VEZ.has(c.productId) && !MENSUAL.has(c.productId)) continue;
+          await unir(c);
+          cerroAlguna = (await cerrar(c).catch(() => false)) || cerroAlguna;
         }
         set({ listo: true, sinTienda: Object.keys(precios).length === 0, precios, activo: activo(compras ?? []) });
         if (cerroAlguna) gracias.current?.();
@@ -145,11 +164,15 @@ export function useSembrarPlay(alSembrar?: () => void): SembrarPlay {
             request: {
               google: {
                 skus: [sku],
+                obfuscatedAccountId: conCuenta.current.cuentaPlay ?? null,
                 ...(ofertas.current[sku]?.length ? { subscriptionOffers: ofertas.current[sku].map((offerToken) => ({ sku, offerToken })) } : {}),
               },
             },
           })
-        : iap.requestPurchase({ type: 'in-app', request: { google: { skus: [sku] } } });
+        : iap.requestPurchase({
+            type: 'in-app',
+            request: { google: { skus: [sku], obfuscatedAccountId: conCuenta.current.cuentaPlay ?? null } },
+          });
     Promise.resolve(pedido).catch((e) => {
       const cancelado = (e as { code?: string })?.code === iap.ErrorCode.UserCancelled;
       setEstado((s) => ({ ...s, ocupado: null, error: cancelado ? null : mensaje(e) }));

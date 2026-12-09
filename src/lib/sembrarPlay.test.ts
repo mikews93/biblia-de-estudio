@@ -13,3 +13,12 @@ describe('partes del precio de Google Play', () => {
     expect(partes(undefined, 5)).toEqual({ moneda: 'USD', cifra: '5' });
   });
 });
+
+describe('enlaces de Stripe con la cuenta', () => {
+  it('añade client_reference_id solo a Stripe y con sesión', async () => {
+    const { conCuenta } = await import('./sostener');
+    expect(conCuenta('https://buy.stripe.com/abc', 'u1')).toBe('https://buy.stripe.com/abc?client_reference_id=u1');
+    expect(conCuenta('https://buy.stripe.com/abc', null)).toBe('https://buy.stripe.com/abc');
+    expect(conCuenta('https://github.com/sponsors/x', 'u1')).toBe('https://github.com/sponsors/x');
+  });
+});

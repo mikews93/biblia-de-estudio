@@ -18,7 +18,7 @@ export default function SembrarTope({ error, colors }: { error: string | null | 
       <View style={styles.row}>
         <LampIcon color={colors.accent} size={18} />
         <Text style={[styles.text, { color: colors.muted }]}>
-          Zarza no tiene anuncios ni cobra. La sostienen personas que la usan; si quieres que alcance para más, puedes ser parte.
+          Zarza no tiene anuncios. La sostienen personas que la usan, y quien siembra tiene el doble de estudios y preguntas cada día.
         </Text>
       </View>
       <Pressable
