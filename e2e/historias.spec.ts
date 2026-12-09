@@ -1,9 +1,12 @@
 import { type APIRequestContext } from '@playwright/test';
+import postgres from 'postgres';
 
 import { conSesion, cuentaNueva, expect, test } from './support/fixtures';
 
 // «Deslizar lo de hoy» como TikTok: sin barras ni contador; mientras no se ha deslizado nunca, la pantalla asoma la
 // siguiente con un aviso, lo ya visto deja de contar como nuevo y al acabar lo de los amigos sigue lo de Zarza.
+
+const DB = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e';
 
 const api = async (request: APIRequestContext, accion: string, body: object, llave?: string) => {
   const res = await request.post('/api/comunidades', {
@@ -74,4 +77,43 @@ test('con muchas pantallas solo se dibujan las cercanas, y la rueda del ratón p
   for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 160);
   await expect.poll(() => lista.evaluate((l) => l.scrollTop)).toBe(alto);
   await expect(page.getByTestId('deslizar-puente')).toBeInViewport();
+});
+
+test('un carrusel de Zarza solo carga la imagen a la vista y sus vecinas', async ({ page, request }) => {
+  // Antes se montaban las diez imágenes de cada carrusel (y las de los carruseles vecinos) y Deslizar se trababa.
+  const sql = postgres(DB, { max: 1, onnotice: () => {} });
+  const texto = `Carrusel de prueba ${Math.random().toString(36).slice(2, 7)}`;
+  const imagenes = ['/logo512.png', '/maskable512.png', '/logo192.png', '/apple-touch-icon.png', '/badge96.png', '/logo512.png?6'];
+  const [m] = await sql<{ id: string }[]>`
+    insert into zarza_medios (tipo, urls, texto, formato) values ('carrusel', ${sql.json(imagenes)}, ${texto}, 'vertical') returning id`;
+  try {
+    const yo = await cuentaNueva(request, 'Lectora Carrusel');
+    await conSesion(page, yo);
+    await page.addInitScript(() => {
+      localStorage.setItem('deslizar-guia', '1');
+      localStorage.setItem('deslizar-gustos', JSON.stringify({ carrusel: 4 }));
+    });
+    await page.goto('/comunidades/deslizar');
+    const pantalla = page.getByTestId('deslizar-pantalla').filter({ hasText: texto });
+    // Mientras se acerca (aún no está a la vista), del carrusel solo se carga la portada.
+    for (let i = 0; i < 15 && !(await pantalla.count()); i++) {
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(400);
+    }
+    await expect(pantalla.getByTestId('zarza-carrusel-imagen')).toHaveCount(1);
+    for (let i = 0; i < 6; i++) {
+      const box = await pantalla.boundingBox();
+      if (box && Math.abs(box.y) < 10) break;
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(500);
+    }
+    await expect(pantalla).toBeInViewport();
+    // A la vista: la primera y su vecina; las demás son huecos del mismo tamaño.
+    await expect(pantalla.getByTestId('zarza-carrusel-imagen')).toHaveCount(2);
+    await expect(pantalla.getByTestId('zarza-carrusel-hueco')).toHaveCount(imagenes.length - 2);
+  } finally {
+    await sql`delete from publicaciones where datos->>'medio' = ${m.id}`;
+    await sql`delete from zarza_medios where id = ${m.id}`;
+    await sql.end();
+  }
 });
