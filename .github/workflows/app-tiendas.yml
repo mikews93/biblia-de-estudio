@@ -100,6 +100,19 @@ jobs:
             fi
           done
           echo "PLATAFORMAS=$(echo $compilar)" >> "$GITHUB_ENV"
+      # El nombre de versión que muestra Play (versionName) es «version» de app.json y no sube solo: EAS sube el
+      # versionCode después de leer la configuración. Aquí se pregunta a EAS el último y se pone 1.0.<siguiente>, el
+      # mismo número que la app ya enseña en Acerca (src/lib/version.ts). EAS sube también los cambios sin commit, y
+      # la huella no cuenta la versión (ExpoConfigVersions en fingerprint.config.js), así que las OTA siguen llegando.
+      - name: Nombre de versión igual al número de compilación
+        if: env.PLATAFORMAS != '' && (inputs.perfil || 'production') == 'production'
+        run: |
+          ultimo=$(eas build:version:get --platform android --profile production --json | jq -r '.versionCode // empty')
+          if [ -z "$ultimo" ]; then echo "::warning::EAS no dio el versionCode; queda la versión de app.json."; exit 0; fi
+          base=$(jq -r '.expo.version' app.json)
+          version="${base%.*}.$(( ultimo + 1 ))"
+          jq --arg v "$version" '.expo.version = $v' app.json > "$RUNNER_TEMP/app.json" && mv "$RUNNER_TEMP/app.json" app.json
+          echo "Versión para las tiendas: $version (versionCode $(( ultimo + 1 )))" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compilar
         if: env.PLATAFORMAS != ''
         run: |
