@@ -698,6 +698,11 @@ function Fallo({ fallo, colors, onDone }: { fallo: FalloApp; colors: Colors; onD
             <Text style={{ color: colors.text, fontSize: 12.5 }}>{fallo.version}</Text>
           </View>
         )}
+        <View style={[styles.chip, { borderColor: colors.border }]} accessibilityLabel={`Código del fallo ${fallo.firma.slice(0, 8)}`}>
+          <Text selectable style={[styles.mono, { color: colors.muted, fontSize: 12 }]}>
+            #{fallo.firma.slice(0, 8)}
+          </Text>
+        </View>
         <View style={[styles.chip, { borderColor: colors.border }]}>
           <Text style={{ color: colors.muted, fontSize: 12.5 }}>
             {`${fallo.veces > 1 ? 'Última: ' : ''}${cuando(fallo.ultima)} · ${hace(fallo.ultima)}`}

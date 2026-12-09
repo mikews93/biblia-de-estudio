@@ -11,7 +11,7 @@
 // El guion bajo hace que Vercel no la publique como función: sus acciones van por /api/comunidades («errorApp» sin
 // cuenta, y las de /cuidar con la cuenta de quien cuida).
 
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
 import { notifyUser } from './_push';
@@ -191,6 +191,29 @@ export function erroresActions({
         from errores_app where not resuelto order by ultima desc limit 100`;
       for (const f of filas) registrarFallo({ ...f, abierto: true });
       return { enviados: filas.length };
+    },
+
+    /**
+     * Lo llama la acción «Fallos resueltos» (.github/workflows/fallos-resueltos.yml) cuando la publicación de main ya
+     * está en el aire: marca como resueltos los fallos que los commits nombran con «Resuelve-fallo: <firma>». Pide la
+     * llave FALLOS_TOKEN (Vercel y GitHub). Si el fallo vuelve en una versión nueva, errorApp lo abre otra vez.
+     */
+    async fallosResueltosPublicados({ sql, body, request }) {
+      const esperada = process.env.FALLOS_TOKEN ?? '';
+      const llegada = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      const a = Buffer.from(llegada);
+      const b = Buffer.from(esperada);
+      if (esperada.length < 24 || a.length !== b.length || !timingSafeEqual(a, b)) throw fail('No autorizado', 401);
+      const firmas = (Array.isArray(body.firmas) ? body.firmas : [])
+        .filter((f): f is string => typeof f === 'string' && /^[0-9a-f]{8,32}$/.test(f))
+        .slice(0, 50);
+      if (!firmas.length) return { resueltos: [] };
+      const filas = await sql<{ firma: string; mensaje: string }[]>`
+        update errores_app set resuelto = true
+        where not resuelto and left(firma, 8) in ${sql(firmas.map((f) => f.slice(0, 8)))}
+        returning firma, mensaje`;
+      for (const f of filas) console.warn(`fallo-app · RESUELTO al publicar · firma ${f.firma.slice(0, 8)}\n${f.mensaje}`);
+      return { resueltos: filas.map((f) => f.firma.slice(0, 8)) };
     },
 
     async cuidarReporteResuelto({ sql, body, request }) {
