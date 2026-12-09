@@ -27,11 +27,12 @@ export const DIAS_UNA_VEZ = Number(process.env.SEMBRADOR_DIAS_UNA_VEZ ?? 30);
 const GRACIA_DIAS = 3;
 
 /** Lo que tiene un sembrador cada día frente a quien no siembra. */
+// Las voces (pódcast, dramatizado) no suben por defecto: cuestan más de lo que deja un aporte pequeño (Mike, 2026-12-09).
 export const TOPES = {
   preguntas: Number(process.env.LAMPARA_SEMBRADOR ?? 30),
   estudios: Number(process.env.PREPARAR_SEMBRADOR ?? 30),
-  podcast: Number(process.env.PODCAST_LIMITE_SEMBRADOR ?? 6),
-  dramatizado: Number(process.env.DRAMA_LIMITE_SEMBRADOR ?? 2),
+  podcast: Number(process.env.PODCAST_LIMITE_SEMBRADOR ?? 0),
+  dramatizado: Number(process.env.DRAMA_LIMITE_SEMBRADOR ?? 0),
 };
 
 const PAQUETE = 'com.migueblanco.zarza';
