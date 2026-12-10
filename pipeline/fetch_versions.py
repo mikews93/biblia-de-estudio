@@ -3,14 +3,18 @@ para que la compilación no dependa de miles de descargas).
 
 Uso: python3 pipeline/fetch_versions.py [bes pdt blm rvg rv1865]  (sin argumentos, todas)
 
-Fuente: wldeh/bible-api (textos de eBible.org con la numeración de cada versión).
-- bes: La Biblia en Español Sencillo, AudioBiblia.org / Irma Flores. Dominio público.
-- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0.
+Fuente: wldeh/bible-api (textos de eBible.org con la numeración de cada versión). Solo trae el primer párrafo de cada
+versículo: lo que falta se completa con el corpus de BibleNLP (mismo texto, un versículo por línea).
+- bes: La Biblia en Español Sencillo, AudioBiblia.org / Irma Flores. Dominio público. (El USFM actual de eBible.org
+  es ya otra traducción, por eso no se usa.)
 
 Fuente: archivos USFM de eBible.org (ebible.org no se puede abrir desde todos los entornos; la acción de GitHub
 «Versiones de la Biblia» corre este script y sube el resultado).
 - blm: Santa Biblia libre para el mundo. Dominio público.
 - rvg: Reina Valera Gómez, © 2004, 2010 Dr. Humberto Gómez Caballero. eBible.org la publica como redistribuible.
+- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0. Antes venía de wldeh/bible-api,
+  pero allí cada versículo traía solo su primer párrafo: se perdían las líneas de poesía y las citas que siguen a
+  «dijo:» (Mt 22:21, 22:37…), unos 5.000 versículos cortados. El USFM trae el versículo entero y sin notas al pie.
 
 Fuente: scrollmapper/bible_databases (módulos de CrossWire, ya con la numeración de la RV).
 - rv1865: Reina-Valera 1865 con arreglos ortográficos. Dominio público.
@@ -33,14 +37,14 @@ from books import BOOKS
 
 ROOT = Path(__file__).resolve().parent
 API = "https://raw.githubusercontent.com/wldeh/bible-api/main/bibles/{src}/books/{book}/chapters/{ch}.json"
-VERSIONS = {"bes": "es-bes", "pdt": "es-pddpt"}
-# La PDT trae las notas al pie dentro del versículo («Verbo,1.1 También traduce Palabra.»). El corpus de
-# BibleNLP tiene el mismo texto sin notas: se usa para esos versículos.
+VERSIONS = {"bes": "es-bes"}
+# Corpus de BibleNLP (mismo texto de eBible.org, un versículo por línea) para comprobar que ningún versículo quedó
+# cortado. Usa la numeración hebrea, así que solo se comparan los versículos que empiezan igual.
 EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main/"
-NOTES_FROM_CORPUS = {"pdt": "corpus/spa-spapddpt.txt"}
+CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt", "bes": "corpus/spa-spabes.txt"}
 ALT_NAMES = {"nam": ["nahum"]}  # nombres de carpeta que en alguna versión no siguen la regla general
 USFM = "https://ebible.org/Scriptures/{id}_usfm.zip"
-USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg"}
+USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt"}
 SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{name}.json"
 SCROLLMAPPER_VERSIONS = {"rv1865": "SpaRV1865"}
 # Códigos USFM de los 66 libros, en el orden de BOOKS
@@ -178,26 +182,66 @@ def compare(vid, bible):
 
 def save(vid, bible):
     path = ROOT / "versions" / f"{vid}.json.gz"
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        json.dump(bible, f, ensure_ascii=False, separators=(",", ":"))
+    # mtime=0: el mismo texto da el mismo archivo, así la acción no sube cambios vacíos
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz:
+        gz.write(json.dumps(bible, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
     total = sum(len(v) for b in bible.values() for v in b.values())
     print(f"{vid}: {total} versículos en {sum(len(b) for b in bible.values())} capítulos → {path}")
 
 
-def remove_notes(bible, plain):
-    """Sustituye los versículos con nota («…1.1 Nota.») por el texto del corpus si empiezan igual."""
+def omitted_notes(bible):
+    """La PDT deja vacíos entre [[ ]] los versículos que faltan en los manuscritos más antiguos (Mt 17:21, Mr 16:9-20,
+    Jn 7:53–8:11…) y lo explica en una nota al pie. Se quita el «[[» suelto y el versículo vacío lleva esa nota."""
+    for chapters in bible.values():
+        for verses in chapters.values():
+            for v in verses:
+                if v[1] == "]]":
+                    many = len(v) > 2 or (v[0] == 53 and len(verses) == v[0])
+                    v[1] = ("[Estos versículos no se hallan" if many else "[Este versículo no se halla") + \
+                        " en los manuscritos más antiguos y confiables.]"
+                else:
+                    v[1] = re.sub(r"\s*\[\[$", "", v[1])
+    return bible
+
+
+def pairs(bible, plain):
+    """(etiqueta, versículo, texto del corpus) de cada versículo que el corpus también tiene."""
     codes = list(dict.fromkeys(r.split(" ")[0] for r in plain if r))[:66]
-    fixed = 0
     for (bid, *_), code in zip(BOOKS, codes):
         for ch, verses in bible.get(bid, {}).items():
             for v in verses:
-                if not re.search(rf"(?<![\d:]){ch}\.{v[0]}(?!\d)", v[1]):
-                    continue
-                clean = plain.get(f"{code} {ch}:{v[0]}", "")
-                if clean and clean[:10] == v[1][:10]:
-                    v[1] = " ".join(clean.split())
-                    fixed += 1
+                other = " ".join(plain.get(f"{code} {ch}:{v[0]}", "").split())
+                if other:
+                    yield f"{bid} {ch}:{v[0]}", v, other
+
+
+def is_cut(text, other):
+    return len(other) > len(text) + 3 and other.startswith(text)
+
+
+def fill_cut(bible, plain):
+    """wldeh/bible-api guarda solo el primer párrafo de cada versículo: se completa con el corpus, que es el mismo
+    texto. Así se usa con la BES, cuyo USFM actual en eBible.org es ya otra traducción."""
+    fixed = 0
+    for _, v, other in pairs(bible, plain):
+        if is_cut(v[1], other):
+            v[1] = other
+            fixed += 1
     return fixed
+
+
+def check_cut(vid, bible, plain):
+    """Cuenta los versículos que el corpus trae más largos que los nuestros (empiezan igual pero siguen)."""
+    found = list(pairs(bible, plain))
+    same = sum(v[1] == other for _, v, other in found)
+    if same < 0.9 * len(found):
+        # Si el corpus es otro texto la comparación no sirve
+        raise SystemExit(f"{vid}: el corpus de BibleNLP no es el mismo texto ({same} de {len(found)} versículos iguales)")
+    cut = [ref for ref, v, other in found if is_cut(v[1], other)]
+    print(f"{vid}: {len(cut)} versículos más cortos que en el corpus de BibleNLP" + "".join(f"\n  {c}" for c in cut[:20]))
+    if cut:
+        print(f"::error::{vid}: {len(cut)} versículos cortados: " + "; ".join(cut[:12]))
+    return cut
 
 
 def main(only):
@@ -211,7 +255,11 @@ def main(only):
                 # «::error::» queda como anotación visible en la acción de GitHub
                 print(f"::error::{vid}: no se pudo descargar {USFM.format(id=ebible_id)}: {e!r}")
                 raise
+            if vid == "pdt":
+                omitted_notes(bible)
             compare(vid, bible)
+            if vid in CHECK_CORPUS and check_cut(vid, bible, corpus(CHECK_CORPUS[vid])):
+                raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")
             save(vid, bible)
     for vid, name in SCROLLMAPPER_VERSIONS.items():
         if not only or vid in only:
@@ -228,8 +276,11 @@ def main(only):
         for bid, ch, verses in results:
             if verses:
                 bible.setdefault(bid, {})[str(ch)] = verses
-        if vid in NOTES_FROM_CORPUS:
-            print(f"{vid}: {remove_notes(bible, corpus(NOTES_FROM_CORPUS[vid]))} versículos sin notas al pie")
+        if vid in CHECK_CORPUS:
+            plain = corpus(CHECK_CORPUS[vid])
+            print(f"{vid}: {fill_cut(bible, plain)} versículos completados con el corpus de BibleNLP")
+            if check_cut(vid, bible, plain):
+                raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")
         save(vid, bible)
 
 

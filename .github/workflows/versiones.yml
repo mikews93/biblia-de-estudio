@@ -1,6 +1,6 @@
 name: Versiones de la Biblia
 
-# Descarga de eBible.org las versiones en USFM (blm, rvg) con pipeline/fetch_versions.py y sube los archivos
+# Descarga de eBible.org las versiones en USFM (blm, rvg, pdt) con pipeline/fetch_versions.py y sube los archivos
 # pipeline/versions/*.json.gz a la misma rama. Se usa porque eBible.org no se puede abrir desde todos los entornos
 # de desarrollo. Se lanza al cambiar el script o a mano desde la pestaña Actions.
 
@@ -13,7 +13,7 @@ on:
     inputs:
       versiones:
         description: Versiones a descargar (separadas por espacios)
-        default: blm rvg
+        default: blm rvg pdt
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
           mkdir -p pipeline/.cache
           python3 -c "import sys; sys.path.insert(0, 'pipeline'); import build_data; build_data.fetch('rv1909.json')"
       - name: Descargar
-        run: python3 pipeline/fetch_versions.py ${{ github.event.inputs.versiones || 'blm rvg' }}
+        run: python3 pipeline/fetch_versions.py ${{ github.event.inputs.versiones || 'blm rvg pdt' }}
       - name: Subir los archivos si cambiaron
         run: |
           git config user.name "github-actions[bot]"
