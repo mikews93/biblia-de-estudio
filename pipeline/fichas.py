@@ -3,8 +3,9 @@ y sus versículos clave.
 
 Fuente: STEPBible TIPNR (Translators Individualised Proper Names with all References, Tyndale House, CC BY 4.0),
 commit fijado. TIPNR distingue a cada persona o lugar en cada versículo (los tres Zacarías, las dos Belén), da la
-familia y un artículo breve en inglés. Ese artículo no se muestra en inglés: /api/comentario lo traduce la primera vez
-que alguien abre la ficha y lo guarda para todos (ver api/comentario.ts).
+familia y un artículo breve en inglés. Ese artículo no se muestra en inglés: va traducido de antemano en «es»
+(pipeline/traducciones_fichas.py) o, si falta, /api/comentario lo traduce la primera vez que alguien abre la ficha y lo
+guarda para todos (ver api/comentario.ts).
 
 Se juntan con lo que ya tiene la app:
 - Los lugares, con OpenBible.info Bible Geocoding Data (coordenadas, alternativas y foto libre), por el nombre de
@@ -31,6 +32,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import genealogias
+import traducciones_fichas
 from books import BOOKS
 from build_data import (CACHE, PLACE_NAMES, PROPER, ROOT, STEP_TO_ID, XREF_TO_ID, fetch as fetch_data,
                         phonetic, photo_for, place_photos, write)
@@ -444,6 +446,10 @@ def main():
             "menciones": len(refs), "claves": claves,
             "en": en,
         }
+        # Traducción hecha de antemano (pipeline/traducciones/fichas): la app la muestra sin llamar a la IA
+        es = traducciones_fichas.traduccion(fic["id"], en)
+        if es:
+            ficha["es"] = es
         # Quiénes o qué aparecen en los mismos versículos
         near = Counter(k for r in refs for k in by_verse[r] if k != key)
         # Nombres en español de la persona y de quienes la rodean, para que la traducción del artículo los use

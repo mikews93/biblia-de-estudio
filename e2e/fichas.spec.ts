@@ -11,8 +11,8 @@ const texto = (page: Page, t: string | RegExp) => visible(page.getByText(t)).fir
 test('la ficha de Abraham junta descripción, familia, época y versículos', async ({ page }) => {
   await page.goto('/ficha/h0085-abraham');
   await expect(texto(page, 'Quién fue')).toBeVisible();
-  // La descripción se traduce la primera vez (IA simulada) y conserva las citas, que se pueden tocar
-  await expect(texto(page, /Descripción simulada de la ficha/)).toBeVisible();
+  // La descripción viene traducida de antemano (pipeline/traducciones/fichas), sin llamar a la IA
+  await expect(texto(page, /Abraham, llamado inicialmente Abram, fue una figura central/)).toBeVisible();
   await expect(texto(page, 'Cuándo vivió')).toBeVisible();
   await expect(texto(page, 'Ver en la línea de tiempo')).toBeVisible();
   await expect(texto(page, 'Versículos clave')).toBeVisible();

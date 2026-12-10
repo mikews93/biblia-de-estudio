@@ -658,7 +658,15 @@ def main():
     ]
     write(out, "books.json", books)
     build_downloads(out, books)
+    copy_guiones(out)
     print(f"Listo: {out}")
+
+
+def copy_guiones(out):
+    """Los guiones del pódcast escritos de antemano (pipeline/guiones_podcast.ts): la app los sirve sin la IA."""
+    src = ROOT / "guiones"
+    if src.is_dir():
+        shutil.copytree(src, out / "guiones", dirs_exist_ok=True)
 
 
 def build_downloads(out, books):
