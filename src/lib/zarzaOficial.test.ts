@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BANCO, CADA_MEDIO, DIAS_ZARZA, OBJETIVO_SEMANA, cuantasDeZarza, domingosAdviento, esDiaDeMedio, especialDe, fechasASembrar, pascua, semillaDelDia } from './zarzaOficial';
+import { AVISO_SEMBRAR, BANCO, CADA_MEDIO, avisoSembrarHoy, DIAS_ZARZA, OBJETIVO_SEMANA, cuantasDeZarza, domingosAdviento, esDiaDeMedio, especialDe, fechasASembrar, pascua, semillaDelDia } from './zarzaOficial';
 
 const LIBROS = new Set(
   'gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jon mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(' '),
@@ -51,5 +51,22 @@ describe('publicaciones de Zarza', () => {
       if (s.tipo !== 'resaltado') expect(s.texto?.length).toBeGreaterThan(20);
       else expect(s.ref).toBeTruthy();
     }
+  });
+});
+
+describe('aviso para sembrar', () => {
+  it('está apagado hasta que se ponga una fecha', () => {
+    expect(AVISO_SEMBRAR.desde).toBeNull();
+    expect(avisoSembrarHoy('2026-12-10')).toBeNull();
+  });
+  it('sale los días que dura, con una clave fija', () => {
+    const a = { desde: '2026-12-15', dias: 3 };
+    expect(avisoSembrarHoy('2026-12-14', a)).toBeNull();
+    expect(avisoSembrarHoy('2026-12-15', a)).toBe('aviso:sembrar:2026-12-15');
+    expect(avisoSembrarHoy('2026-12-17', a)).toBe('aviso:sembrar:2026-12-15');
+    expect(avisoSembrarHoy('2026-12-18', a)).toBeNull();
+  });
+  it('habla sin culpa ni prisa', () => {
+    expect(AVISO_SEMBRAR.texto).not.toMatch(/urgente|solo el|última|donar/i);
   });
 });

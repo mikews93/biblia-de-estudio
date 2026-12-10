@@ -14,7 +14,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type postgres from 'postgres';
 
-import { DIAS_ZARZA, ZARZA_ID, ZARZA_NOMBRE, esDiaDeMedio, fechasASembrar, semillaDelDia } from '../src/lib/zarzaOficial';
+import { AVISO_SEMBRAR, DIAS_ZARZA, ZARZA_ID, ZARZA_NOMBRE, esDiaDeMedio, fechasASembrar, semillaDelDia } from '../src/lib/zarzaOficial';
 import { esCuidador } from './_senales';
 
 type Sql = ReturnType<typeof postgres>;
@@ -133,8 +133,24 @@ async function publicarMedio(sql: Sql, f: string, cuando: string) {
 export function filtroZarza(sql: Sql, cuantas: number) {
   return sql`(p.usuario_id <> ${ZARZA_ID} or p.id in (
     select z.id from publicaciones z where z.usuario_id = ${ZARZA_ID} and z.creado > now() - ${`${DIAS_ZARZA} days`}::interval
-      and coalesce(z.clave, '') not like 'medio:%'
+      and coalesce(z.clave, '') not like 'medio:%' and coalesce(z.clave, '') not like 'aviso:%'
     order by z.creado desc limit ${cuantas}))`;
+}
+
+/**
+ * El aviso fijado que invita a sembrar (AVISO_SEMBRAR en src/lib/zarzaOficial.ts), creado la primera vez que alguien
+ * abre el muro con el aviso vigente. Fuera del relleno del día (filtroZarza lo deja fuera): el muro lo pone arriba.
+ */
+export async function asegurarAvisoSembrar(sql: Sql, clave: string) {
+  await sql`insert into usuarios (id, nombre, oficial) values (${ZARZA_ID}, ${ZARZA_NOMBRE}, true) on conflict (id) do nothing`;
+  const desde = `${clave.slice('aviso:sembrar:'.length)}T11:00:00Z`;
+  const cuando = new Date(Math.min(Date.parse(desde), Date.now())).toISOString();
+  await sql`
+    insert into publicaciones (usuario_id, tipo, audiencia, texto, datos, clave, creado, actualizado)
+    values (${ZARZA_ID}, 'reflexion', 'todos', ${AVISO_SEMBRAR.texto},
+      ${sql.json({ etiqueta: AVISO_SEMBRAR.etiqueta, fijado: true, enlace: '/sostener', enlaceTexto: 'Sembrar en Zarza' })},
+      ${clave}, ${cuando}, ${cuando})
+    on conflict (usuario_id, clave) do nothing`;
 }
 
 /**

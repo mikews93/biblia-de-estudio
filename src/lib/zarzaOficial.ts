@@ -366,3 +366,25 @@ export function cuantasDeZarza(reales: number): number {
 /** Cada cuántos días un video, historia o carrusel de las redes ocupa el lugar de la publicación del día. */
 export const CADA_MEDIO = 3;
 export const esDiaDeMedio = (f: string) => Math.floor(ms(f) / DIA) % CADA_MEDIO === 0 && !especialDe(f);
+
+/**
+ * Aviso fijado de Zarza que cuenta lo que cuesta la app e invita a sembrar (hilo «Invitar a donar en redes y en la
+ * app», 2026-12-10). Sale arriba del muro `DIAS_AVISO` días desde `desde`, una sola vez por persona: «Ahora no» lo
+ * oculta como cualquier publicación de Zarza. Nunca en el Modo Jóvenes ni a quien ya siembra, y no en iPhone (allí no
+ * hay cómo sembrar). Con `desde` en null está apagado: Mike lo enciende cuando sembrar desde Android funcione, aquí o con la variable
+ * ZARZA_AVISO_SEMBRAR=AAAA-MM-DD en Vercel (la lee api/comunidades.ts).
+ */
+export const AVISO_SEMBRAR = {
+  desde: null as string | null,
+  dias: 3,
+  etiqueta: 'Zarza te cuenta',
+  texto:
+    'Esta semana llegaron muchas personas nuevas a Zarza. ¡Bienvenidos! 🌱 Queremos contarles cómo se sostiene: no tiene anuncios ni vende datos, y la IA, las voces y los servidores los paga hoy una sola persona. Si Zarza te ha servido, puedes sembrar desde 1 USD. Si no, una reseña o compartirla con alguien también la sostiene. Gracias por estar aquí.',
+};
+
+/** La clave del aviso vigente hoy («aviso:sembrar:AAAA-MM-DD»), o null si no toca. */
+export function avisoSembrarHoy(hoy: string, aviso: { desde: string | null; dias: number } = AVISO_SEMBRAR): string | null {
+  if (!aviso.desde) return null;
+  const dif = (ms(hoy) - ms(aviso.desde)) / DIA;
+  return dif >= 0 && dif < aviso.dias ? `aviso:sembrar:${aviso.desde}` : null;
+}
