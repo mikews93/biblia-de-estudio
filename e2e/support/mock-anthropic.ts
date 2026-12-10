@@ -769,6 +769,8 @@ function sendSegments(res: ServerResponse, send: (event: Record<string, unknown>
 
 // Las reglas de la API real que ya rompieron la app en producción: un tool_result con search_result solo lleva search_result.
 function rechazo(body: Body): string | null {
+  // Como Sonnet/Opus 5.5: no aceptan forzar una herramienta.
+  if (body.tool_choice && ['tool', 'any'].includes(body.tool_choice.type)) return `tool_choice.type: '${body.tool_choice.type}' is not supported by this model`;
   for (const [m, msg] of body.messages.entries()) {
     if (typeof msg.content === 'string') continue;
     for (const [c, b] of msg.content.entries()) {
@@ -826,7 +828,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: invalido } }));
   }
   if (body.stream) return sse(res, body);
-  if (body.tool_choice?.name === 'explicar') {
+  // Explicar palabra (api/comentario.ts): Sonnet/Opus 5.5 no aceptan tool_choice forzado, así que se reconoce por la herramienta.
+  if (body.tools?.some((t) => t.name === 'explicar')) {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify(message([{ type: 'tool_use', id: 'toolu_explicar', name: 'explicar', input: explicar(body) }])));
   }
