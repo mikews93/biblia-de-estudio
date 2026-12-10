@@ -788,7 +788,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
 
   it('quien siembra usa Opus, en lo guardado y en sus preguntas', async () => {
     const sembradora = (await client(comunidades, '2026-10-18')('registrarse', { nombre: 'Sembradora' })).json.llave as string;
-    const sql = postgres(DB_URL, { max: 1, onnotice: () => {} });
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
     try {
       const { createHash } = await import('node:crypto');
       const [{ usuario_id }] = await sql<{ usuario_id: string }[]>`
