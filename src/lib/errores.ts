@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
+import { esAjeno } from './fallosAjenos';
 import { compilacion, etiqueta } from './version';
 
 /**
@@ -40,7 +41,8 @@ export function ignorar(mensaje: string, pila: string) {
   // Una animación entre pantallas (src/lib/transition.ts) que el navegador saltó porque la pestaña se escondió o cambió
   // el tamaño de la ventana: la navegación ocurre igual, solo sin animación.
   if (/InvalidStateError/.test(mensaje) && /transition/i.test(mensaje)) return true;
-  return /chrome-extension:|moz-extension:|safari-extension:/.test(pila);
+  // Billeteras cripto (window.ethereum), extensiones, navegadores dentro de otras apps: src/lib/fallosAjenos.ts.
+  return esAjeno({ plataforma: Platform.OS, mensaje, pila });
 }
 
 /**
@@ -196,7 +198,18 @@ export function instalarAvisosDeErrores() {
 
   if (Platform.OS === 'web') {
     if (typeof window === 'undefined') return;
-    window.addEventListener('error', (e) => reportarError(e.error ?? e.message, 'global'));
+    window.addEventListener('error', (e) => {
+      // Sin e.error (o con un Error sin pila) el navegador al menos dice de qué archivo vino: si no es de Zarza, no se
+      // avisa (src/lib/fallosAjenos.ts). Sin archivo ni error, es código de otro sitio que el navegador no deja ver.
+      const archivo = e.filename ? `at ${e.filename}:${e.lineno}:${e.colno}` : '';
+      if (!e.error && !archivo) return;
+      if (e.error instanceof Error && !e.error.stack && archivo) {
+        try {
+          e.error.stack = `${e.error.name}: ${e.error.message}\n    ${archivo}`;
+        } catch {}
+      }
+      reportarError(e.error ?? Object.assign(new Error(String(e.message ?? '')), { stack: `Error: ${e.message}\n    ${archivo}` }), 'global');
+    });
     window.addEventListener('unhandledrejection', (e) => reportarError(e.reason, 'promesa'));
     return;
   }
