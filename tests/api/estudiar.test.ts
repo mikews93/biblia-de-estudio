@@ -682,22 +682,22 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     await sql.end();
   }, 20_000);
 
-  // 3 Juan: el último capítulo en la cola de guiones escritos de antemano (pipeline/guiones_podcast.ts).
+  // Hageo: un capítulo que no usan otras pruebas y que va tarde en la cola de guiones escritos de antemano (pipeline/guiones_podcast.ts).
   it('el pódcast se escribe en la versión libre que se lee, y con una con derechos en la PDT', async () => {
     const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
-    await sql`delete from herramientas_ia where libro = '3jn' and capitulo = 1 and herramienta like 'podcast%'`.catch(() => {});
-    const base = { book: '3jn', chapter: 1, herramienta: 'podcast' };
+    await sql`delete from herramientas_ia where libro = 'hag' and capitulo = 1 and herramienta like 'podcast%'`.catch(() => {});
+    const base = { book: 'hag', chapter: 1, herramienta: 'podcast' };
     const before = aiRequests.length;
 
     await events(await ask({ ...base, version: 'bes' }));
     expect(aiRequests.length).toBe(before + 1);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('3 Juan 1 · La Biblia en Español Sencillo');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · La Biblia en Español Sencillo');
     expect(JSON.stringify(aiRequests.at(-1)!.system)).toContain('«La Biblia en Español Sencillo» (BES)');
 
     // Cada versión tiene su guion: la RV1909 no reutiliza el de la BES, y la BES ya no llama a la IA
     await events(await ask(base));
     expect(aiRequests.length).toBe(before + 2);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('3 Juan 1 · Reina-Valera 1909');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · Reina-Valera 1909');
     // Con las mismas fuentes que el estudio profundo, y una investigación corta antes del guion
     const pod = aiRequests.at(-1)!;
     const titulos = pod.messages[0].content.filter((b: { type: string }) => b.type === 'document').map((d: { title: string }) => d.title);
@@ -711,12 +711,12 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     // La NBLA no se pasa a la IA ni se convierte en audio: su pódcast es el de la PDT, que comparten las dos
     await events(await ask({ ...base, version: 'nbla' }));
     expect(aiRequests.length).toBe(before + 3);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('3 Juan 1 · Palabra de Dios para ti');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · Palabra de Dios para ti');
     expect(JSON.stringify(aiRequests.at(-1)!).toLowerCase()).not.toContain('nueva biblia de las américas');
     await events(await ask({ ...base, version: 'pdt' }));
     expect(aiRequests.length).toBe(before + 3);
     const guardadas = await sql<{ herramienta: string }[]>`select herramienta from herramientas_ia
-      where libro = '3jn' and capitulo = 1 order by herramienta`;
+      where libro = 'hag' and capitulo = 1 order by herramienta`;
     expect(guardadas.map((r) => r.herramienta)).toEqual(['podcast', 'podcast:bes', 'podcast:pdt']);
     expect(await bad({ ...base, version: 'inventada' })).toBe('Versión no válida');
     await sql.end();
