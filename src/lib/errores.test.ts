@@ -10,7 +10,9 @@ import { armarAviso, esCodigoViejo, ignorar, seguirRuta, urlDelCodigo } from './
 describe('avisos de fallos', () => {
   it('arma el aviso con la pantalla y la versión', () => {
     seguirRuta('/juan/3');
-    const a = armarAviso(new TypeError('x is undefined'), 'pantalla');
+    const e = new TypeError('x is undefined');
+    e.stack = 'TypeError: x is undefined\n    at f (https://zarzabiblia.com/_expo/static/js/web/entry-9de7.js:1:2)';
+    const a = armarAviso(e, 'pantalla');
     expect(a).toMatchObject({ plataforma: 'web', origen: 'pantalla', mensaje: 'TypeError: x is undefined', ruta: '/juan/3', version: '1.0.0 · a1b2c3d', fatal: false });
   });
 
@@ -20,6 +22,8 @@ describe('avisos de fallos', () => {
     expect(ignorar('boom', 'at x (chrome-extension://abc/a.js:1:2)')).toBe(true);
     expect(ignorar('boom', 'at x (https://zarzabiblia.com/_expo/a.js:1:2)')).toBe(false);
     expect(armarAviso('', 'global')).toBeNull();
+    // El aviso que llegó a Mike: una billetera cripto del navegador de la persona.
+    expect(armarAviso(new TypeError("undefined is not an object (evaluating 'window.ethereum.selectedAddress')"), 'global')).toBeNull();
   });
 
   it('no avisa de las animaciones entre pantallas que el navegador saltó', () => {
