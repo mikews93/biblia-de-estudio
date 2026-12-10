@@ -468,11 +468,23 @@ VERSIONS = [
 ]
 
 
+# Erratas evidentes del texto publicado: (versión, libro, capítulo, versículo) → (texto equivocado, corrección).
+# Solo errores claros, no cambios de traducción (la PDT es CC BY 4.0, que permite adaptarla).
+ERRATAS = {
+    ("pdt", "2sa", "13", 1): ("tenía una hija muy hermosa", "tenía una hermana muy hermosa"),  # Tamar era su hermana (13:4, 13:20)
+}
+
+
 def build_versions(out):
     """Versiones modernas guardadas por pipeline/fetch_versions.py."""
     for v in VERSIONS[1:]:
         with gzip.open(ROOT / "versions" / f"{v['id']}.json.gz", "rt", encoding="utf-8") as f:
             bible = json.load(f)
+        for (vid, bid, ch, n), (mal, bien) in ERRATAS.items():
+            if vid == v["id"]:
+                for verso in bible[bid][ch]:
+                    if verso[0] == n:
+                        verso[1] = verso[1].replace(mal, bien)
         for bid, chapters in bible.items():
             for ch, verses in chapters.items():
                 write(out, f"text/{v['id']}/{bid}/{ch}.json", verses)
