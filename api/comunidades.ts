@@ -42,6 +42,7 @@ import { planById } from '../src/lib/planesCatalogo';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
+import { contarUso, dentroDeApp } from './_uso';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -851,6 +852,13 @@ const GROUP_TYPES = ['iglesia', 'celula', 'familia', 'amigos'];
 type Handler = (ctx: { sql: Sql; body: Json; request: Request }) => Promise<Json>;
 
 const actions: Record<string, Handler> = {
+  /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién: api/_uso.ts. */
+  async usoApp({ sql, body }) {
+    const plataforma = body.plataforma === 'ios' ? 'ios' : 'android';
+    await contarUso(sql, `app:${plataforma}:abierta`);
+    return { ok: true };
+  },
+
   async registrarse({ sql, body }) {
     const nombre = text(body.nombre, MAX_NAME, 'tu nombre');
     // El correo y la contraseña son opcionales: sin ellos la cuenta vive solo en este dispositivo.
@@ -2362,6 +2370,7 @@ export async function authRoute(request: Request) {
     if (!trip || !proveedoresListos()[trip.proveedor]) {
       return paginaVuelta(false, 'Este enlace ya se usó', 'Vuelve a la app y toca otra vez el botón para entrar.', volver(trip?.modo), trip?.nativo);
     }
+    if (dentroDeApp(request.headers.get('user-agent'))) await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:dentro-de-app`);
     const res = await authJs(
       new Request(`${origin}/api/auth/signin/${trip.proveedor}`, {
         method: 'POST',
@@ -2378,13 +2387,18 @@ export async function authRoute(request: Request) {
 
   if (ruta === 'listo') {
     const trip = await tripOf();
-    if (!trip) return paginaVuelta(false, 'No se pudo entrar', 'Empieza otra vez desde la app, en este mismo dispositivo.', '/entrar');
+    if (!trip) {
+      // La vuelta llegó sin la galleta del viaje: otro navegador, o una que se perdió por el camino.
+      await contarUso(sql, 'entrar:sin-viaje');
+      return paginaVuelta(false, 'No se pudo entrar', 'Empieza otra vez desde la app, en este mismo dispositivo.', '/entrar');
+    }
     let resultado = trip.resultado;
     if (resultado === 'pendiente') {
       // El proveedor volvió con un error (la persona canceló) o Auth.js no pudo terminar.
       const error = url.searchParams.get('error');
       resultado = !error || error === 'OAuthCallbackError' || error === 'AccessDenied' ? 'cancelado' : 'error';
       await sql`update viajes_cuenta set resultado = ${resultado} where estado_hash = ${trip.estado_hash} and resultado = 'pendiente'`;
+      await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:${resultado}`);
     }
     // En la app nativa se vuelve con una redirección del servidor: el navegador del teléfono (Chrome Custom Tabs)
     // no deja que una página abra la app por su cuenta sin un toque, y la persona se quedaba en la página final.
@@ -2410,6 +2424,7 @@ export async function authRoute(request: Request) {
       done = { resultado: 'error', usuario: trip.usuario_id };
     }
     await sql`update viajes_cuenta set resultado = ${done.resultado}, usuario_id = ${done.usuario} where estado_hash = ${trip.estado_hash}`;
+    await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:${done.resultado}`);
     return `${origin}/api/auth/listo`;
   });
 }

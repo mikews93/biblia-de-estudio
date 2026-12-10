@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 
+import { migrar } from './_esquema';
 import { IGLESIAS_SCHEMA } from './_iglesias';
 import { MODELO_BASE, modeloDe, topeCon } from './_sembrar';
 import { esCuidador } from './_senales';
@@ -66,9 +67,10 @@ export async function gastarLampara(request: Request): Promise<Response | null> 
   const key = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!key || !sql || !(LAMPARA > 0)) return null;
   try {
-    lamparaLista ??= sql
-      .unsafe(
-        `create table if not exists lampara (
+    // migrar (api/_esquema.ts): una sola vez y con candado, sin chocar con otras instancias (deadlock).
+    lamparaLista ??= migrar(
+      sql,
+      `create table if not exists lampara (
           usuario_id uuid not null references usuarios on delete cascade,
           dia date not null,
           n int not null default 0,
@@ -127,9 +129,10 @@ export async function gastarPreparado(request: Request): Promise<Response | null
   if (!key || !DB_URL || !(PREPARAR > 0)) return null;
   sql ??= postgres(DB_URL, { max: 2, idle_timeout: 20, onnotice: () => {} });
   try {
-    preparadosListo ??= sql
-      .unsafe(
-        `create table if not exists preparados_ia (
+    // migrar (api/_esquema.ts): una sola vez y con candado, sin chocar con otras instancias (deadlock).
+    preparadosListo ??= migrar(
+      sql,
+      `create table if not exists preparados_ia (
           usuario_id uuid not null references usuarios on delete cascade,
           dia date not null,
           n int not null default 0,

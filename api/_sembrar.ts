@@ -16,6 +16,7 @@
 import { createHash, createHmac, createSign, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
+import { migrar } from './_esquema';
 import { esCuidador } from './_senales';
 
 type Sql = ReturnType<typeof postgres>;
@@ -62,7 +63,7 @@ alter table sembradores add column if not exists monto numeric not null default 
 
 let listo: Promise<unknown> | null = null;
 const asegurar = (sql: Sql) =>
-  (listo ??= sql.unsafe(SEMBRAR_SCHEMA).catch((err) => {
+  (listo ??= migrar(sql, SEMBRAR_SCHEMA).catch((err) => {
     listo = null;
     throw err;
   }));
