@@ -235,7 +235,8 @@ Reglas:
 
 const DICCIONARIO_TOOL: Anthropic.Tool = {
   name: 'explicar',
-  description: 'La explicación de la palabra para la tarjeta del buscador.',
+  description: 'La explicación de la palabra para la tarjeta del buscador. Responde siempre llamando a esta herramienta, sin texto aparte.',
+  strict: true,
   input_schema: {
     type: 'object',
     properties: {
@@ -251,10 +252,12 @@ const DICCIONARIO_TOOL: Anthropic.Tool = {
             refs: { type: 'array', items: { type: 'string' }, description: 'De una a tres citas de la lista, con su código.' },
           },
           required: ['tema', 'refs'],
+          additionalProperties: false,
         },
       },
     },
     required: ['breve', 'mas', 'pasajes'],
+    additionalProperties: false,
   },
 };
 const DICCIONARIO_DIA = Number(process.env.DICCIONARIO_DIA ?? 150);
@@ -982,7 +985,9 @@ async function diccionario(request: Request, id: unknown) {
       max_tokens: 2000,
       system: DICCIONARIO,
       tools: [DICCIONARIO_TOOL],
-      tool_choice: { type: 'tool', name: 'explicar' },
+      // Opus 5.5 y Sonnet 5.5 rechazan tool_choice «tool»/«any» (400): se pide la herramienta en la descripción y strict
+      // garantiza que la entrada cumpla el esquema.
+      tool_choice: { type: 'auto', disable_parallel_tool_use: true },
       messages: [{ role: 'user', content: `Palabra: ${palabra.nombre}\n\n${partes.join('\n\n')}`.slice(0, 24000) }],
     }),
   );
