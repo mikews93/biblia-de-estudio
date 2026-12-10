@@ -26,11 +26,13 @@ jobs:
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GOOGLE_PLAY_PUBLICADOR }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Token de la API de Google Play
+        run: |
+          pip install -q google-auth requests
+          token=$(python3 -c "import google.auth, google.auth.transport.requests as r; c,_=google.auth.default(scopes=['https://www.googleapis.com/auth/androidpublisher']); c.refresh(r.Request()); print(c.token)")
+          echo "::add-mask::$token"
+          echo "TOKEN=$token" >> "$GITHUB_ENV"
       - name: Crear y activar los productos
-        env:
-          TOKEN: ${{ steps.google.outputs.access_token }}
         run: |
           set -euo pipefail
           llamar() { # método ruta [cuerpo]
