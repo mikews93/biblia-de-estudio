@@ -15,6 +15,8 @@ export type FichaDatos = {
   otros?: string[];
   menciones?: number;
   en?: string;
+  /** Descripción traducida de antemano, si la hay. */
+  es?: string;
   epoca?: string | null;
   rol?: string | null;
   tribu?: string | null;

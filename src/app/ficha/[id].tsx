@@ -268,9 +268,10 @@ function DescripcionCuerpo({
   onRef: (ref: string) => void;
   onRetry: () => void;
 }) {
-  const [desc, setDesc] = useState<Desc>({ state: 'cargando' });
+  const [desc, setDesc] = useState<Desc>(ficha.es ? { state: 'listo', texto: ficha.es } : { state: 'cargando' });
 
   useEffect(() => {
+    if (ficha.es) return;
     let live = true;
     const controller = new AbortController();
     getDescripcion(ficha.id)
@@ -285,7 +286,7 @@ function DescripcionCuerpo({
       live = false;
       controller.abort();
     };
-  }, [ficha.id]);
+  }, [ficha.id, ficha.es]);
 
   const lugar = ficha.tipo === 'l';
   return (
