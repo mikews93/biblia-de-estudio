@@ -196,11 +196,10 @@ test('una referencia cruzada de Juan 3:16 lleva al pasaje y se puede volver', as
   await expect(visible(page.getByRole('button', { name: 'Elegir libro y capítulo' }))).toHaveText('Juan 3');
 });
 
-test('el comentario del versículo se traduce con IA y enlaza a Enduring Word', async ({ page, context }) => {
+test('el comentario del versículo: Tyndale se traduce con IA, Matthew Henry y JFB vienen traducidos de antemano', async ({ page, context }) => {
   // Enduring Word es un sitio externo: se responde aquí para no depender de la red
   await context.route('https://enduringword.com/**', (route) => route.fulfill({ body: '<h1>Enduring Word</h1>', contentType: 'text/html' }));
-  // Judas: de lo último en la cola de comentarios traducidos de antemano (pipeline/traducciones_comentarios.py)
-  await page.goto('/judas/1/24');
+  await page.goto('/juan/3/16');
   await visible(page.getByRole('button', { name: 'Comentario' })).click();
 
   // Primero las notas de Tyndale: la sección que comenta el versículo, traducida (la IA simulada)
@@ -211,22 +210,24 @@ test('el comentario del versículo se traduce con IA y enlaza a Enduring Word', 
   await expect(page.getByRole('tab', { name: 'Keil y Delitzsch' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Spurgeon' })).toHaveCount(0);
 
-  // Matthew Henry: otra fuente, también traducida
+  // Matthew Henry y JFB: traducidos de antemano (pipeline/traducciones/comentarios), sin llamar a la IA
   await visible(page.getByRole('tab', { name: 'Matthew Henry' })).click();
   await expect(texto(page, 'Comentario de toda la Biblia, Matthew Henry (1706-1721).')).toBeVisible({ timeout: 30_000 });
-  await expect(texto(page, 'Traducción simulada')).toBeVisible();
+  await expect(texto(page, /Tenemos aquí la médula misma y la quintaesencia de todo el evangelio/)).toBeVisible();
+  await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
 
   // JFB
   await visible(page.getByRole('tab', { name: 'JFB' })).click();
   await expect(texto(page, 'Comentario crítico y explicativo de toda la Biblia, Robert Jamieson')).toBeVisible({
     timeout: 30_000,
   });
-  await expect(texto(page, 'Traducción simulada')).toBeVisible();
+  await expect(texto(page, /Aquí tenemos ahora las «cosas celestiales», como antes las «terrenales»/)).toBeVisible();
+  await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
 
   // Enduring Word se abre en su sitio, en el capítulo
   const popup = page.waitForEvent('popup');
-  await visible(page.getByText('Leer Judas 1 en Enduring Word ↗')).click();
-  await expect(await popup).toHaveURL('https://enduringword.com/bible-commentary/es/jude-1/');
+  await visible(page.getByText('Leer Juan 3 en Enduring Word ↗')).click();
+  await expect(await popup).toHaveURL('https://enduringword.com/bible-commentary/es/john-3/');
 });
 
 test('cambiar de versión cambia el texto, se recuerda y también se usa en Hoy', async ({ page, request }) => {
