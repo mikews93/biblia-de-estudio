@@ -21,7 +21,7 @@ create table if not exists uso_diario (
 
 /** Las claves aceptadas. Todo lo demás se ignora, así nadie llena la tabla con lo que quiera. */
 const CLAVES = [
-  /^entrar:(google|facebook|apple):(web|app):(creada|listo|conectado|cancelado|error|correo|ocupada)$/,
+  /^entrar:(google|facebook|apple):(web|app):(creada|listo|conectado|cancelado|error|correo|ocupada|rescate)$/,
   /^entrar:(google|facebook|apple):(web|app):dentro-de-app$/,
   /^entrar:sin-viaje$/,
   /^app:(android|ios):abierta$/,

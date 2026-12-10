@@ -132,7 +132,8 @@ type AuthCore = Awaited<ReturnType<typeof authCore>>;
 
 function providers(listos: Record<Proveedor, boolean>, { Google, Apple, Facebook }: AuthCore) {
   const list: AuthConfig['providers'] = [];
-  if (listos.google) list.push(Google({ clientId: GOOGLE_ID, clientSecret: GOOGLE_SECRET }));
+  // Con state además de PKCE: la vuelta trae con qué reconocer el viaje aunque llegue sin galletas (rescate en Android).
+  if (listos.google) list.push(Google({ clientId: GOOGLE_ID, clientSecret: GOOGLE_SECRET, checks: ['pkce', 'state'] }));
   if (listos.apple) {
     try {
       list.push(Apple({ clientId: APPLE_ID, clientSecret: appleSecret() }));
@@ -146,6 +147,7 @@ function providers(listos: Record<Proveedor, boolean>, { Google, Apple, Facebook
       Facebook({
         clientId: FB_ID,
         clientSecret: FB_SECRET,
+        checks: ['pkce', 'state'],
         authorization: { url: FB_DIALOG, params: { scope: FB_AMIGOS ? 'public_profile email user_friends' : 'public_profile email' } },
         token: `${FB_GRAPH}/oauth/access_token`,
         userinfo: {

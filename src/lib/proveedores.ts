@@ -20,6 +20,8 @@ export const NOMBRE: Record<Proveedor, string> = { google: 'Google', apple: 'App
 type Modo = 'entrar' | 'conectar';
 
 const PENDING = 'entrar-viaje';
+// El código con que el servidor deja terminar una vuelta que llegó a otro navegador del teléfono (rescate, api/comunidades.ts).
+const CODIGO = 'entrar-codigo';
 // La página de vuelta (api/_entrar.ts) lee esta marca para regresar a la app en la misma pestaña.
 const SAME_TAB = 'entrar-misma-pestana';
 const NATIVO = Platform.OS !== 'web';
@@ -69,7 +71,19 @@ let waiting: string | null = null;
 
 // Se guarda «modo:estado» (el estado es base64url, sin «:»); los viajes guardados antes eran solo el estado.
 const guardar = (estado: string | null, modo: Modo = 'entrar') =>
-  (estado ? AsyncStorage.setItem(PENDING, `${modo}:${estado}`) : AsyncStorage.removeItem(PENDING)).catch(() => {});
+  (estado ? AsyncStorage.setItem(PENDING, `${modo}:${estado}`) : AsyncStorage.multiRemove([PENDING, CODIGO])).catch(() => {});
+
+/** Guarda el código que trae bibliadeestudio://vuelta?codigo=…, si lo trae. */
+export async function recibirVuelta(codigo: unknown) {
+  if (typeof codigo === 'string' && /^[\w-]{20,64}$/.test(codigo)) await AsyncStorage.setItem(CODIGO, codigo).catch(() => {});
+}
+const codigoDeUrl = (url: string) => {
+  try {
+    return new URL(url).searchParams.get('codigo');
+  } catch {
+    return null;
+  }
+};
 
 async function leerPendiente(): Promise<{ estado: string; modo: Modo } | null> {
   const v = await AsyncStorage.getItem(PENDING).catch(() => null);
@@ -100,7 +114,8 @@ async function waitFor(estado: string, closed: () => boolean): Promise<Result | 
   const deadline = Date.now() + 10 * 60_000;
   try {
     while (Date.now() < deadline && mine === attempt) {
-      const r = await api<Result & { pendiente?: boolean }>('proveedorResultado', { estado });
+      const codigo = NATIVO ? await AsyncStorage.getItem(CODIGO).catch(() => null) : null;
+      const r = await api<Result & { pendiente?: boolean }>('proveedorResultado', codigo ? { estado, codigo } : { estado });
       if (!r.pendiente) return r;
       if (AppState.currentState !== 'active') closedAt = null;
       else if (closed()) closedAt ??= Date.now();
@@ -139,6 +154,7 @@ export async function entrarCon(proveedor: Proveedor, modo: Modo): Promise<boole
     let closed = false;
     const result = waitFor(estado, () => closed);
     WebBrowser.openAuthSessionAsync(url, 'bibliadeestudio://vuelta')
+      .then((r) => (r.type === 'success' ? recibirVuelta(codigoDeUrl(r.url)) : undefined))
       .catch(() => {})
       .finally(() => (closed = true));
     const r = await result;
