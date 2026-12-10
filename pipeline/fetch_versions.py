@@ -5,12 +5,14 @@ Uso: python3 pipeline/fetch_versions.py [bes pdt blm rvg rv1865]  (sin argumento
 
 Fuente: wldeh/bible-api (textos de eBible.org con la numeración de cada versión).
 - bes: La Biblia en Español Sencillo, AudioBiblia.org / Irma Flores. Dominio público.
-- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0.
 
 Fuente: archivos USFM de eBible.org (ebible.org no se puede abrir desde todos los entornos; la acción de GitHub
 «Versiones de la Biblia» corre este script y sube el resultado).
 - blm: Santa Biblia libre para el mundo. Dominio público.
 - rvg: Reina Valera Gómez, © 2004, 2010 Dr. Humberto Gómez Caballero. eBible.org la publica como redistribuible.
+- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0. Antes venía de wldeh/bible-api,
+  pero allí cada versículo traía solo su primer párrafo: se perdían las líneas de poesía y las citas que siguen a
+  «dijo:» (Mt 22:21, 22:37…), unos 5.000 versículos cortados. El USFM trae el versículo entero y sin notas al pie.
 
 Fuente: scrollmapper/bible_databases (módulos de CrossWire, ya con la numeración de la RV).
 - rv1865: Reina-Valera 1865 con arreglos ortográficos. Dominio público.
@@ -33,14 +35,14 @@ from books import BOOKS
 
 ROOT = Path(__file__).resolve().parent
 API = "https://raw.githubusercontent.com/wldeh/bible-api/main/bibles/{src}/books/{book}/chapters/{ch}.json"
-VERSIONS = {"bes": "es-bes", "pdt": "es-pddpt"}
-# La PDT trae las notas al pie dentro del versículo («Verbo,1.1 También traduce Palabra.»). El corpus de
-# BibleNLP tiene el mismo texto sin notas: se usa para esos versículos.
+VERSIONS = {"bes": "es-bes"}
+# Corpus de BibleNLP (mismo texto de eBible.org, un versículo por línea) para comprobar que ningún versículo quedó
+# cortado. Usa la numeración hebrea, así que solo se comparan los versículos que empiezan igual.
 EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main/"
-NOTES_FROM_CORPUS = {"pdt": "corpus/spa-spapddpt.txt"}
+CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt"}
 ALT_NAMES = {"nam": ["nahum"]}  # nombres de carpeta que en alguna versión no siguen la regla general
 USFM = "https://ebible.org/Scriptures/{id}_usfm.zip"
-USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg"}
+USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt"}
 SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{name}.json"
 SCROLLMAPPER_VERSIONS = {"rv1865": "SpaRV1865"}
 # Códigos USFM de los 66 libros, en el orden de BOOKS
@@ -184,20 +186,20 @@ def save(vid, bible):
     print(f"{vid}: {total} versículos en {sum(len(b) for b in bible.values())} capítulos → {path}")
 
 
-def remove_notes(bible, plain):
-    """Sustituye los versículos con nota («…1.1 Nota.») por el texto del corpus si empiezan igual."""
+def check_cut(vid, bible, plain):
+    """Cuenta los versículos que el corpus trae más largos que los nuestros (empiezan igual pero siguen)."""
     codes = list(dict.fromkeys(r.split(" ")[0] for r in plain if r))[:66]
-    fixed = 0
+    cut = []
     for (bid, *_), code in zip(BOOKS, codes):
         for ch, verses in bible.get(bid, {}).items():
             for v in verses:
-                if not re.search(rf"(?<![\d:]){ch}\.{v[0]}(?!\d)", v[1]):
-                    continue
-                clean = plain.get(f"{code} {ch}:{v[0]}", "")
-                if clean and clean[:10] == v[1][:10]:
-                    v[1] = " ".join(clean.split())
-                    fixed += 1
-    return fixed
+                other = " ".join(plain.get(f"{code} {ch}:{v[0]}", "").split())
+                if len(other) > len(v[1]) + 3 and other.startswith(v[1]):
+                    cut.append(f"{bid} {ch}:{v[0]}")
+    print(f"{vid}: {len(cut)} versículos más cortos que en el corpus de BibleNLP" + "".join(f"\n  {c}" for c in cut[:20]))
+    if cut:
+        print(f"::error::{vid}: {len(cut)} versículos cortados: " + "; ".join(cut[:12]))
+    return cut
 
 
 def main(only):
@@ -212,6 +214,8 @@ def main(only):
                 print(f"::error::{vid}: no se pudo descargar {USFM.format(id=ebible_id)}: {e!r}")
                 raise
             compare(vid, bible)
+            if vid in CHECK_CORPUS and check_cut(vid, bible, corpus(CHECK_CORPUS[vid])):
+                raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")
             save(vid, bible)
     for vid, name in SCROLLMAPPER_VERSIONS.items():
         if not only or vid in only:
@@ -228,8 +232,6 @@ def main(only):
         for bid, ch, verses in results:
             if verses:
                 bible.setdefault(bid, {})[str(ch)] = verses
-        if vid in NOTES_FROM_CORPUS:
-            print(f"{vid}: {remove_notes(bible, corpus(NOTES_FROM_CORPUS[vid]))} versículos sin notas al pie")
         save(vid, bible)
 
 
