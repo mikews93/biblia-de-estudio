@@ -36,6 +36,11 @@ export type Publicacion = {
     medio?: string;
     /** «Más de Zarza» (src/lib/descubrir.ts): no es del muro. Los versículos del banco («semilla:») no llevan reacciones. */
     descubrir?: boolean;
+    /** El aviso de Zarza que va arriba del muro unos días (AVISO_SEMBRAR en src/lib/zarzaOficial.ts). */
+    fijado?: boolean;
+    /** Un botón del aviso: a dónde lleva y qué dice («Sembrar en Zarza» → /sostener). */
+    enlace?: string;
+    enlaceTexto?: string;
   } & DatosImagen;
   creado: string;
   actualizado: string;
