@@ -213,7 +213,7 @@ test('el comentario del versículo: Tyndale se traduce con IA, Matthew Henry y J
   // Matthew Henry y JFB: traducidos de antemano (pipeline/traducciones/comentarios), sin llamar a la IA
   await visible(page.getByRole('tab', { name: 'Matthew Henry' })).click();
   await expect(texto(page, 'Comentario de toda la Biblia, Matthew Henry (1706-1721).')).toBeVisible({ timeout: 30_000 });
-  await expect(texto(page, /Tenemos aquí la médula misma y la quintaesencia de todo el evangelio/)).toBeVisible();
+  await expect(texto(page, 'Tenemos aquí la médula misma y la quintaesencia de todo el evangelio')).toBeVisible();
   await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
 
   // JFB
@@ -221,7 +221,7 @@ test('el comentario del versículo: Tyndale se traduce con IA, Matthew Henry y J
   await expect(texto(page, 'Comentario crítico y explicativo de toda la Biblia, Robert Jamieson')).toBeVisible({
     timeout: 30_000,
   });
-  await expect(texto(page, /Aquí tenemos ahora las «cosas celestiales», como antes las «terrenales»/)).toBeVisible();
+  await expect(texto(page, 'Aquí tenemos ahora las «cosas celestiales», como antes las «terrenales»')).toBeVisible();
   await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
 
   // Enduring Word se abre en su sitio, en el capítulo
