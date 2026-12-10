@@ -274,4 +274,20 @@ describe.skipIf(!DB_URL || !HAS_DATA)('Señales y Cuidar Zarza', () => {
     // Solo totales: ningún nombre ni correo en la respuesta.
     expect(JSON.stringify(r.json)).not.toMatch(/Lectora|@/);
   });
+
+  it('cuenta sin saber de quién: app abierta y claves que no están en la lista', async () => {
+    const correo = `${unique('cuida-eventos').correo}`;
+    process.env.CUIDADORES = `${process.env.CUIDADORES ?? ''},${correo}`;
+    const cuida = await cuenta('Quien cuida eventos', { correo, clave: 'una clave larga' });
+    const ahora = client(comunidades, new Date().toISOString().slice(0, 10));
+    const antes = (await ahora('cuidarUso', {}, cuida)).json.eventos ?? [];
+    const de = (lista: { clave: string; n: number }[], clave: string) => lista.find((e) => e.clave === clave)?.n ?? 0;
+    expect((await ahora('usoApp', { plataforma: 'android' })).status).toBe(200);
+    expect((await ahora('usoApp', { plataforma: 'android' })).status).toBe(200);
+    // Una plataforma desconocida cuenta como Android; nadie puede inventar claves.
+    await ahora('usoApp', { plataforma: '<script>' });
+    const despues = (await ahora('cuidarUso', {}, cuida)).json.eventos;
+    expect(de(despues, 'app:android:abierta')).toBe(de(antes, 'app:android:abierta') + 3);
+    expect(despues.every((e: { clave: string }) => /^(app|entrar):/.test(e.clave))).toBe(true);
+  });
 });

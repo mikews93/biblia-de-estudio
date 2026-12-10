@@ -42,6 +42,7 @@ import { planById } from '../src/lib/planesCatalogo';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
+import { contarUso, dentroDeApp } from './_uso';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -217,6 +218,12 @@ create table if not exists viajes_cuenta (
   resultado text not null default 'pendiente',
   creado timestamptz not null default now()
 );
+-- Rescate en la app nativa (2026-12-10): si la vuelta del proveedor llega sin las galletas del viaje (otro navegador
+-- del teléfono), se reconoce por el state de OAuth y solo se termina con el código que la vuelta entrega a la app.
+alter table viajes_cuenta add column if not exists oauth_hash text unique;
+alter table viajes_cuenta add column if not exists galletas text;
+alter table viajes_cuenta add column if not exists codigo_hash text;
+alter table viajes_cuenta add column if not exists externo jsonb;
 create table if not exists amistades (
   de uuid not null references usuarios on delete cascade,
   para uuid not null references usuarios on delete cascade,
@@ -851,6 +858,13 @@ const GROUP_TYPES = ['iglesia', 'celula', 'familia', 'amigos'];
 type Handler = (ctx: { sql: Sql; body: Json; request: Request }) => Promise<Json>;
 
 const actions: Record<string, Handler> = {
+  /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién: api/_uso.ts. */
+  async usoApp({ sql, body }) {
+    const plataforma = body.plataforma === 'ios' ? 'ios' : 'android';
+    await contarUso(sql, `app:${plataforma}:abierta`);
+    return { ok: true };
+  },
+
   async registrarse({ sql, body }) {
     const nombre = text(body.nombre, MAX_NAME, 'tu nombre');
     // El correo y la contraseña son opcionales: sin ellos la cuenta vive solo en este dispositivo.
@@ -989,11 +1003,24 @@ const actions: Record<string, Handler> = {
   async proveedorResultado({ sql, body }) {
     const estado = typeof body.estado === 'string' ? body.estado : '';
     if (!estado) throw new Fail('Vuelve a intentarlo desde este dispositivo.', 403);
-    const [trip] = await sql<{ proveedor: Proveedor; modo: string; usuario_id: string | null; resultado: string }[]>`
-      select proveedor, modo, usuario_id, resultado from viajes_cuenta
+    const [trip] = await sql<
+      { proveedor: Proveedor; modo: string; usuario_id: string | null; resultado: string; codigo_hash: string | null; externo: Externo | null }[]
+    >`
+      select proveedor, modo, usuario_id, resultado, codigo_hash, externo from viajes_cuenta
       where estado_hash = ${hash(estado)} and creado > now() - make_interval(mins => ${VIAJE_MINUTOS})`;
     if (!trip) throw new Fail('Pasó demasiado tiempo. Vuelve a intentarlo.', 410);
     if (trip.resultado === 'pendiente') return { pendiente: true };
+    if (trip.resultado === 'confirmar') {
+      // Vuelta rescatada (authRoute): solo termina con el código que el proveedor devolvió a la app de este teléfono.
+      const codigo = typeof body.codigo === 'string' ? body.codigo : '';
+      if (!codigo) return { pendiente: true };
+      if (!trip.codigo_hash || !trip.externo || !iguales(hash(codigo), trip.codigo_hash)) throw new Fail('Vuelve a intentarlo desde este dispositivo.', 403);
+      const [mio] = await sql`update viajes_cuenta set resultado = 'confirmando' where estado_hash = ${hash(estado)} and resultado = 'confirmar' returning 1`;
+      if (!mio) return { pendiente: true };
+      const done = await terminarViaje(sql, trip, trip.externo);
+      trip.resultado = done.resultado;
+      trip.usuario_id = done.usuario;
+    }
     await sql`delete from viajes_cuenta where estado_hash = ${hash(estado)}`;
     const error = mensajeViaje(trip.proveedor, trip.resultado);
     if (error) throw new Fail(error, 409);
@@ -2272,6 +2299,53 @@ async function guardarTokenApple(sql: Sql, ext: Externo) {
     where proveedor = 'apple' and cuenta_id = ${ext.id}`;
 }
 
+/** Entra, crea o conecta la cuenta con quien volvió del proveedor, y guarda lo que el proveedor dio de más. */
+async function terminarViaje(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
+  try {
+    const done = await vincular(sql, trip, ext);
+    await guardarTokenApple(sql, ext);
+    if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
+    return done;
+  } catch (err) {
+    console.error('entrar', err);
+    return { resultado: 'error', usuario: trip.usuario_id };
+  }
+}
+
+/** Solo la familia del navegador (nunca el texto completo): Chrome, Samsung, app de Instagram… */
+function navegadorDe(ua: string | null) {
+  if (!ua) return 'desconocido';
+  const pares: [RegExp, string][] = [
+    [/Instagram/i, 'Instagram'],
+    [/FBAN|FBAV|FB_IAB/i, 'Facebook'],
+    [/SamsungBrowser/i, 'Samsung Internet'],
+    [/EdgA?\//i, 'Edge'],
+    [/OPR\/|Opera/i, 'Opera'],
+    [/Firefox|FxiOS/i, 'Firefox'],
+    [/; wv\)/i, 'WebView de Android'],
+    [/CriOS|Chrome\//i, 'Chrome'],
+    [/Safari/i, 'Safari'],
+  ];
+  const nombre = pares.find(([r]) => r.test(ua))?.[1] ?? 'otro';
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : 'escritorio';
+  return `${nombre} (${so})`;
+}
+
+/** Qué galletas del viaje trae la petición, solo por nombre. */
+const galletasPresentes = (cookie: string | null) =>
+  ['viaje', 'pkce', 'state', 'nonce'].filter((n) => (n === 'viaje' ? cookie?.includes(`${VIAJE_COOKIE}=`) : cookie?.includes(`zarza-auth.${n}=`))).join('+') || 'ninguna';
+
+const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** Las galletas del viaje de Auth.js («zarza-auth.*») que pone una respuesta, como «nombre=valor; …». */
+function galletasDe(headers: Headers) {
+  return headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .filter((c) => /^zarza-auth\.(pkce|state|nonce)=/.test(c) && !/=\s*$/.test(c))
+    .join('; ');
+}
+
 async function vincular(sql: Sql, trip: { modo: string; usuario_id: string | null }, ext: Externo) {
   const copyPhoto = async (userId: string) => {
     const pic = ext.foto ? await downloadPhoto(ext.foto) : null;
@@ -2362,6 +2436,7 @@ export async function authRoute(request: Request) {
     if (!trip || !proveedoresListos()[trip.proveedor]) {
       return paginaVuelta(false, 'Este enlace ya se usó', 'Vuelve a la app y toca otra vez el botón para entrar.', volver(trip?.modo), trip?.nativo);
     }
+    if (dentroDeApp(request.headers.get('user-agent'))) await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:dentro-de-app`);
     const res = await authJs(
       new Request(`${origin}/api/auth/signin/${trip.proveedor}`, {
         method: 'POST',
@@ -2371,6 +2446,12 @@ export async function authRoute(request: Request) {
       async () => `${origin}/api/auth/listo`,
     );
     const headers = new Headers(res.headers);
+    // En la app nativa se guarda, junto al viaje, cómo reconocer la vuelta aunque llegue a otro navegador del teléfono.
+    const state = trip.nativo ? new URL(res.headers.get('location') ?? '', origin).searchParams.get('state') : null;
+    const galletas = galletasDe(res.headers);
+    if (state && galletas) {
+      await sql`update viajes_cuenta set oauth_hash = ${hash(state)}, galletas = ${galletas} where navegador_hash = ${hash(nuevo)}`;
+    }
     headers.append('Set-Cookie', `${VIAJE_COOKIE}=${nuevo}; Path=/api/auth; Max-Age=${VIAJE_MINUTOS * 60}; HttpOnly; Secure; SameSite=None`);
     headers.set('Cache-Control', 'no-store');
     return new Response(res.body, { status: res.status, headers });
@@ -2378,13 +2459,23 @@ export async function authRoute(request: Request) {
 
   if (ruta === 'listo') {
     const trip = await tripOf();
-    if (!trip) return paginaVuelta(false, 'No se pudo entrar', 'Empieza otra vez desde la app, en este mismo dispositivo.', '/entrar');
+    const codigo = url.searchParams.get('codigo');
+    if (!trip && codigo && /^[\w-]{20,64}$/.test(codigo)) {
+      // Vuelta rescatada: la app de este teléfono recibe el código y con él recoge la sesión (proveedorResultado).
+      return new Response(null, { status: 302, headers: { Location: `bibliadeestudio://vuelta?codigo=${codigo}`, 'Cache-Control': 'no-store' } });
+    }
+    if (!trip) {
+      // La vuelta llegó sin la galleta del viaje: otro navegador, o una que se perdió por el camino.
+      await contarUso(sql, 'entrar:sin-viaje');
+      return paginaVuelta(false, 'No se pudo entrar', 'Empieza otra vez desde la app, en este mismo dispositivo.', '/entrar');
+    }
     let resultado = trip.resultado;
     if (resultado === 'pendiente') {
       // El proveedor volvió con un error (la persona canceló) o Auth.js no pudo terminar.
       const error = url.searchParams.get('error');
       resultado = !error || error === 'OAuthCallbackError' || error === 'AccessDenied' ? 'cancelado' : 'error';
       await sql`update viajes_cuenta set resultado = ${resultado} where estado_hash = ${trip.estado_hash} and resultado = 'pendiente'`;
+      await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:${resultado}`);
     }
     // En la app nativa se vuelve con una redirección del servidor: el navegador del teléfono (Chrome Custom Tabs)
     // no deja que una página abra la app por su cuenta sin un toque, y la persona se quedaba en la página final.
@@ -2397,19 +2488,51 @@ export async function authRoute(request: Request) {
   if (!ruta.startsWith('callback/')) return new Response('No encontrado', { status: 404 });
   url.pathname = `/api/auth/${ruta}`;
   const body = request.method === 'POST' ? await request.text() : undefined;
-  return authJs(new Request(url, { method: request.method, headers: request.headers, body }), async (ext) => {
+  const headers = new Headers(request.headers);
+
+  // Rescate: en Android la vuelta del proveedor a veces llega a otro navegador del teléfono, sin las galletas del viaje
+  // (pasó con el grupo de Mike desde la app de Play, 2026-12-09). Si es un viaje de la app nativa, se reconoce por el
+  // state de OAuth y se le ponen sus galletas, pero no se entra ni se conecta nada aquí: queda «confirmar» y solo lo
+  // termina quien tenga el código que esta vuelta entrega a la app por bibliadeestudio://vuelta. Así, un enlace de
+  // Google ajeno abierto en otro teléfono no le da a nadie la cuenta de quien lo abrió.
+  const oauthState = request.method === 'GET' ? url.searchParams.get('state') : null;
+  const rescate =
+    !navegador && oauthState
+      ? (
+          await sql<{ estado_hash: string; proveedor: Proveedor; modo: string; usuario_id: string | null; galletas: string }[]>`
+            update viajes_cuenta v set galletas = null from (select estado_hash, galletas from viajes_cuenta where oauth_hash = ${hash(oauthState)}) antes
+            where v.estado_hash = antes.estado_hash and v.nativo and v.resultado = 'pendiente' and v.galletas is not null
+              and v.creado > now() - make_interval(mins => ${VIAJE_MINUTOS})
+            returning v.estado_hash, v.proveedor, v.modo, v.usuario_id, antes.galletas`
+        )[0]
+      : undefined;
+  // Para Quilate (list_logs): en qué navegador llega la vuelta y con qué galletas del viaje, sin nada de la persona.
+  if (!navegador || !/zarza-auth\.pkce=/.test(request.headers.get('cookie') ?? '')) {
+    console.warn(
+      `entrar: vuelta sin galletas · ${ruta} · navegador ${navegadorDe(request.headers.get('user-agent'))} · viaje ${navegador ? 'sí' : 'no'} · ` +
+        `galletas ${galletasPresentes(request.headers.get('cookie'))} · state ${oauthState ? 'sí' : 'no'} · rescate ${rescate ? 'sí' : 'no'}`,
+    );
+  }
+  if (rescate) {
+    const antes = headers.get('cookie');
+    headers.set('cookie', antes ? `${antes}; ${rescate.galletas}` : rescate.galletas);
+    await contarUso(sql, `entrar:${rescate.proveedor}:app:rescate`);
+  }
+
+  return authJs(new Request(url, { method: request.method, headers, body }), async (ext) => {
+    if (rescate) {
+      if (rescate.proveedor !== ext.proveedor) return `${origin}/api/auth/listo?error=Viaje`;
+      const codigo = randomBytes(24).toString('base64url');
+      await sql`
+        update viajes_cuenta set resultado = 'confirmar', codigo_hash = ${hash(codigo)}, externo = ${sql.json(ext as never)}
+        where estado_hash = ${rescate.estado_hash} and resultado = 'pendiente'`;
+      return `${origin}/api/auth/listo?codigo=${codigo}`;
+    }
     const trip = await tripOf();
     if (!trip || trip.resultado !== 'pendiente' || trip.proveedor !== ext.proveedor) return `${origin}/api/auth/listo?error=Viaje`;
-    let done: { resultado: string; usuario: string | null };
-    try {
-      done = await vincular(sql, trip, ext);
-      await guardarTokenApple(sql, ext);
-      if (done.usuario && ext.amigos) await guardarAmigosExternos(sql, done.usuario, ext.proveedor, ext.amigos);
-    } catch (err) {
-      console.error('entrar', err);
-      done = { resultado: 'error', usuario: trip.usuario_id };
-    }
+    const done = await terminarViaje(sql, trip, ext);
     await sql`update viajes_cuenta set resultado = ${done.resultado}, usuario_id = ${done.usuario} where estado_hash = ${trip.estado_hash}`;
+    await contarUso(sql, `entrar:${trip.proveedor}:${trip.nativo ? 'app' : 'web'}:${done.resultado}`);
     return `${origin}/api/auth/listo`;
   });
 }

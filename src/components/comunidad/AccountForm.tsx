@@ -4,6 +4,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import Appear from '@/components/Appear';
 import { CheckIcon } from '@/components/icons';
+import { navegadorDentro } from '@/lib/apk';
+import { evento } from '@/lib/medir';
 import { signIn, signUp, useAccount } from '@/lib/comunidad';
 import { entrarCon, NOMBRE, Proveedor, proveedoresDisponibles, useViajePendiente } from '@/lib/proveedores';
 import { verseHref } from '@/lib/routes';
@@ -69,9 +71,12 @@ export default function AccountForm({ mode }: { mode: Mode }) {
 
   const withProvider = (p: Proveedor) => {
     setViaje(p);
+    evento('Entrar', { proveedor: p, dentro: dentro ?? 'no' });
     ext.run(async () => (await entrarCon(p, 'entrar')) && leave()).finally(() => setViaje((v) => (v === p ? null : v)));
   };
   const nombres = proveedores.map((p) => NOMBRE[p]);
+  // Instagram, Facebook o TikTok abren la página en su propio navegador, donde Google no deja entrar.
+  const dentro = Platform.OS === 'web' ? navegadorDentro() : null;
 
   const submit = () => {
     if (!complete || busy) return;
@@ -119,6 +124,11 @@ export default function AccountForm({ mode }: { mode: Mode }) {
             <View style={{ gap: 16 }}>
               {proveedores.length > 0 && (
                 <>
+                  {dentro && proveedores.includes('google') ? (
+                    <ErrorNote colors={colors}>
+                      {`Estás dentro de ${dentro}, y Google no deja entrar desde aquí. Toca ••• arriba y elige «Abrir en el navegador» (Safari o Chrome), o entra con tu correo.`}
+                    </ErrorNote>
+                  ) : null}
                   <ProviderButtons proveedores={proveedores} busy={ext.busy ? viaje : null} onPress={withProvider} />
                   {ext.error ? <ErrorNote colors={colors}>{ext.error}</ErrorNote> : null}
                   <View style={styles.or}>
