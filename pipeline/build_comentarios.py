@@ -34,6 +34,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from books import BOOKS
+import traducciones_comentarios
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
@@ -268,6 +269,8 @@ def write_chapter(out, name, book, ch, sections):
     for s in sections:
         if "paras" in s:
             s["partes"] = split_parts(s.pop("paras"))
+    # Traducciones hechas de antemano (pipeline/traducciones_comentarios.py): «es» por parte, o null
+    traducciones_comentarios.es_de_capitulo(name, book, ch, sections)
     path = out / name / book / f"{ch}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(sections, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

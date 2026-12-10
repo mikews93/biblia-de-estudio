@@ -371,6 +371,12 @@ async function getHandler(request: Request) {
         where fuente = ${fuente.id} and libro = ${libro.id} and capitulo = ${capitulo} and desde = ${seccion.desde}
           and texto is not null
         order by parte`;
+      // Lo traducido de antemano (pipeline/traducciones_comentarios.py) completa lo que no está en la base.
+      const pre = seccion.es ?? [];
+      for (const [parte, texto] of pre.entries()) {
+        if (texto && !traducidas.some((t) => t.parte === parte)) traducidas.push({ parte, texto, estado: 'revisado' });
+      }
+      traducidas.sort((a, b) => a.parte - b.parte);
     }
   }
   return Response.json(
@@ -455,6 +461,14 @@ async function translate(request: Request, body: Record<string, unknown>) {
   const sermon = body.sermon !== undefined ? await sermonKey(request, body) : null;
   const k = sermon?.k ?? (await key(request, body));
   if (k.fuente.idioma === 'es') throw new Fail('Este comentario ya está en español');
+  // Traducida de antemano: se envía sin llamar a la IA.
+  const pre = k.seccion.es?.[k.parte];
+  if (pre) {
+    const lines = [{ type: 'text', text: pre }, { type: 'done', estado: 'revisado' }];
+    return new Response(lines.map((l) => JSON.stringify(l) + '\n').join(''), {
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
+    });
+  }
   const sql = await db();
   const claimed = await claim(sql, k);
   if (claimed === false) return Response.json({ enCurso: true }, { status: 409 });
