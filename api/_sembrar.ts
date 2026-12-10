@@ -1,6 +1,6 @@
 // Sembradores: quien aporta a Zarza (Google Play en Android, Stripe en la web) recibe más de lo que cuesta dinero
 // mientras su aporte esté vigente (Mike, 2026-12-09). Un aporte mensual vale mientras se renueve; uno de una vez,
-// DIAS_UNA_VEZ días. Los topes dobles están abajo (TOPES) y se usan en api/_cuenta.ts, api/podcast-grabado.ts y
+// DIAS_UNA_VEZ días. Los topes por nivel están abajo (NIVELES) y se usan en api/_cuenta.ts, api/podcast-grabado.ts y
 // api/dramatizado.ts. El tope de toda la app no cambia: lo pagan los mismos aportes.
 //
 // - Google Play: la app manda el token de la compra («sembrarPlay») y aquí se comprueba con la API de Google Play
@@ -16,6 +16,8 @@
 import { createHash, createHmac, createSign, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
+import { esCuidador } from './_senales';
+
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
 type Ctx = { sql: Sql; body: Json; request: Request };
@@ -26,16 +28,17 @@ export const DIAS_UNA_VEZ = Number(process.env.SEMBRADOR_DIAS_UNA_VEZ ?? 30);
 /** Días de gracia tras el fin del periodo de un aporte mensual (los cobros a veces llegan tarde). */
 const GRACIA_DIAS = 3;
 
-/** Lo que tiene un sembrador cada día frente a quien no siembra. */
-// Las voces (pódcast, dramatizado) cuestan más de lo que deja un aporte de 1 USD: solo suben desde VOCES_DESDE USD
-// (Mike, 2026-12-09). La IA sube para todo aporte.
-export const VOCES_DESDE = Number(process.env.SEMBRADOR_VOCES_DESDE ?? 3);
-export const TOPES = {
-  preguntas: Number(process.env.LAMPARA_SEMBRADOR ?? 30),
-  estudios: Number(process.env.PREPARAR_SEMBRADOR ?? 30),
-  podcast: Number(process.env.PODCAST_LIMITE_SEMBRADOR ?? 6),
-  dramatizado: Number(process.env.DRAMA_LIMITE_SEMBRADOR ?? 2),
-};
+/**
+ * Lo que tiene un sembrador cada día según su aporte vigente más alto (Mike, 2026-12-10: el tope crece con el aporte).
+ * Quien no siembra: 15 preguntas, 10 estudios, 3 pódcasts y 1 dramatizado. Un aporte vigente sin monto anotado cuenta
+ * como el de 1 USD. src/lib/sostener.ts (NIVELES) lo repite para la página de sembrar: si se cambia aquí, allí también.
+ */
+export const NIVELES = [
+  { desde: 5, preguntas: 40, estudios: 20, podcast: 8, dramatizado: 3 },
+  { desde: 3, preguntas: 30, estudios: 15, podcast: 5, dramatizado: 2 },
+  { desde: 0, preguntas: 20, estudios: 12, podcast: 3, dramatizado: 1 },
+] as const;
+export type Tope = 'preguntas' | 'estudios' | 'podcast' | 'dramatizado';
 
 const PAQUETE = 'com.migueblanco.zarza';
 const UNA_VEZ = new Set(['sembrar_1', 'sembrar_3', 'sembrar_5']);
@@ -94,13 +97,30 @@ export async function sembradorMonto(sql: Sql, usuarioId: string): Promise<numbe
 /** Monto en USD de un producto de Play: sembrar_3, sembrar_mes_5… */
 export const montoPlay = (producto: string) => Number(/_(\d+)$/.exec(producto)?.[1] ?? 0);
 
-/** El tope del día para esta cuenta: el de todos, o el de sembrador si su aporte está vigente (voces: desde VOCES_DESDE). */
-export async function topeCon(sql: Sql, usuarioId: string | null | undefined, base: number, cual: keyof typeof TOPES) {
-  if (!usuarioId) return base;
-  if (cual === 'podcast' || cual === 'dramatizado') {
-    return (await sembradorMonto(sql, usuarioId)) >= VOCES_DESDE ? Math.max(base, TOPES[cual]) : base;
+/** El tope del día para esta cuenta: el de todos, o el de su nivel de sembrador si su aporte está vigente. */
+export async function topeCon(sql: Sql, usuarioId: string | null | undefined, base: number, cual: Tope) {
+  if (!usuarioId || !(await sembradorHasta(sql, usuarioId))) return base;
+  const monto = await sembradorMonto(sql, usuarioId);
+  const nivel = NIVELES.find((n) => monto >= n.desde) ?? NIVELES[NIVELES.length - 1];
+  return Math.max(base, nivel[cual]);
+}
+
+// El modelo de la IA según quién la pide (Mike, 2026-12-10): Opus para quien siembra y para quienes cuidan Zarza
+// (CUIDADORES); Sonnet, a mitad de precio, para el resto y para quien no tiene cuenta. Lo que se guarda para todos
+// queda con el modelo de quien lo pidió primero.
+export const MODELO_ALTO = process.env.MODELO_ALTO ?? 'claude-opus-5-5';
+export const MODELO_BASE = process.env.MODELO_BASE ?? 'claude-sonnet-5-5';
+
+/** El modelo de IA para esta cuenta: MODELO_ALTO si siembra o cuida Zarza, si no MODELO_BASE. */
+export async function modeloDe(sql: Sql, usuarioId: string | null | undefined): Promise<string> {
+  if (!usuarioId) return MODELO_BASE;
+  try {
+    const [u] = await sql<{ correo: string | null }[]>`select correo from usuarios where id = ${usuarioId}`;
+    if (esCuidador(u?.correo)) return MODELO_ALTO;
+  } catch (err) {
+    console.error('modelo', err);
   }
-  return (await sembradorHasta(sql, usuarioId)) ? Math.max(base, TOPES[cual]) : base;
+  return (await sembradorHasta(sql, usuarioId)) ? MODELO_ALTO : MODELO_BASE;
 }
 
 /** El id que va en la compra de Google Play (obfuscatedAccountId): no deja ver el de la cuenta. */

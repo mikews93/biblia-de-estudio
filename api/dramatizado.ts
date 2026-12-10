@@ -63,7 +63,7 @@ import { type Book as LibroCompleto, Biblia, commentaryBlocks, fichasDe, load, R
 import { codificarMp3, codificarMp3Estereo, decodificarMp3, decodificarMp3Estereo } from './_mp3';
 import { mudas, reemplazar } from './podcast-grabado';
 import { esCuidador } from './_senales';
-import { topeCon } from './_sembrar';
+import { MODELO_ALTO, modeloDe, topeCon } from './_sembrar';
 import { conClaude } from './_quilate';
 import { waitUntil } from './_seguir';
 
@@ -73,7 +73,6 @@ const MODELO_VOZ = process.env.DRAMA_MODELO_VOZ ?? 'eleven_v4';
 const MODELO_SONIDO = process.env.DRAMA_MODELO_SONIDO ?? 'eleven_text_to_sound_v3';
 /** El modelo de sonidos de antes (se retira el 2027-03-01): si el nuevo no responde, se usa este. */
 const MODELO_SONIDO_RESERVA = 'eleven_text_to_sound_v2';
-const MODELO_IA = process.env.DRAMA_MODELO ?? 'claude-opus-5-5';
 const PER_ACCOUNT = Number(process.env.DRAMA_LIMITE_CUENTA ?? 1);
 const PER_DAY = Number(process.env.DRAMA_LIMITE_DIA ?? 3);
 /** Créditos de ElevenLabs que se dejan siempre libres (para el pódcast y las grabaciones a mano). */
@@ -1213,7 +1212,7 @@ PAUSA 1.5
 
 Escribe todos los versículos del capítulo, en orden.`;
 
-async function escribirGuion(where: Target, versos: [number, string][], fondoTexto: string): Promise<string> {
+async function escribirGuion(where: Target, versos: [number, string][], fondoTexto: string, MODELO_IA: string): Promise<string> {
   const [books, versions] = await Promise.all([load<Book[]>('books.json', []), load<Version[]>('versions.json', [])]);
   const libro = books.find((b) => b.id === where.book)?.name ?? where.book;
   const version = versions.find((v) => v.id === where.version) ?? { abbr: where.version.toUpperCase(), name: where.version };
@@ -1300,6 +1299,8 @@ DESPUES 5 | ESPERA | lib:bebe-llanto | 3`;
 
 /** La IA mira el capítulo ya grabado y dice qué sonidos le faltan (y dónde). */
 async function escribirAnadidos(where: Target, plan: Plan, pista: string): Promise<string> {
+  // Los añadidos los pide quien cuida Zarza (/cuidar → Audio).
+  const MODELO_IA = MODELO_ALTO;
   const books = await load<Book[]>('books.json', []);
   const libro = books.find((b) => b.id === where.book)?.name ?? where.book;
   const lista = await bibliotecaSonidos();
@@ -1341,11 +1342,11 @@ async function faseAnadidos(s: Sql, where: Target, anterior: Anterior, voces: Re
     where libro = ${where.clave} and capitulo = ${where.chapter}`;
 }
 
-async function faseGuion(s: Sql, where: Target, ctx: Contexto, fallos: number) {
+async function faseGuion(s: Sql, where: Target, ctx: Contexto, fallos: number, pedidoPor: string | null) {
   const versos = await versiculos(where, ctx.origen, ctx.cookie);
   if (!versos.length) throw new Error('Capítulo sin texto');
   // Si la IA falló dos veces, el capítulo se graba igual, leído entero por el narrador con su fondo.
-  const guion = fallos >= MAX_FALLOS - 1 ? '' : await escribirGuion(where, versos, await trasfondo(where, ctx).catch(() => ''));
+  const guion = fallos >= MAX_FALLOS - 1 ? '' : await escribirGuion(where, versos, await trasfondo(where, ctx).catch(() => ''), await modeloDe(s, pedidoPor));
   const revisado = revisarGuion(guion, versos);
   const corregidos = revisado.corregidos;
   const plan = conBiblioteca(revisado.plan, new Set((await bibliotecaSonidos()).map((x) => x.id)));
@@ -1655,18 +1656,18 @@ async function faseMezcla(s: Sql, where: Target, plan: Plan, voces: Record<strin
  */
 export async function avanzar(s: Sql, where: Target, ctx: Contexto): Promise<void> {
   const [row] = await s<
-    { fase: Fase; plan: Plan | null; voces: Record<string, string[]> | null; piezas: Record<string, string>; fallos: number; anterior: Anterior | null; remezcla: Remezcla | null }[]
+    { fase: Fase; plan: Plan | null; voces: Record<string, string[]> | null; piezas: Record<string, string>; fallos: number; anterior: Anterior | null; remezcla: Remezcla | null; pedido_por: string | null }[]
   >`
     update drama_grabado set trabajando = now()
     where libro = ${where.clave} and capitulo = ${where.chapter} and estado = 'grabando'
       and (trabajando is null or trabajando < now() - make_interval(mins => ${TRABAJO_MIN}))
-    returning fase, plan, voces, piezas, fallos, anterior, remezcla`;
+    returning fase, plan, voces, piezas, fallos, anterior, remezcla, pedido_por`;
   if (!row) return;
   try {
     if (row.fase === 'anadidos') {
       if (!row.anterior || !row.voces) throw new SinRemezcla('Sin grabación que remezclar');
       await faseAnadidos(s, where, row.anterior, row.voces, row.piezas, row.remezcla ?? {});
-    } else if (row.fase === 'guion' || !row.plan || !row.voces) await faseGuion(s, where, ctx, row.fallos);
+    } else if (row.fase === 'guion' || !row.plan || !row.voces) await faseGuion(s, where, ctx, row.fallos, row.pedido_por);
     else if (row.fase === 'voces') await faseVoces(s, where, row.plan, row.voces, row.piezas);
     else await faseMezcla(s, where, row.plan, row.voces, row.piezas);
   } catch (err) {

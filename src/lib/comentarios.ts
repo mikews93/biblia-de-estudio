@@ -2,6 +2,7 @@
 
 import { aRitmo } from './aRitmo';
 import type { Explicacion } from './diccionario';
+import { sessionKey } from './comunidad';
 import { fetchPorPartes } from './porPartes';
 
 export { ACTIVAS, FUENTES, comenta } from './comentarioFuentes';
@@ -17,6 +18,15 @@ export type Seccion = { desde: number; hasta: number; partes: number; traducidas
 export type Comentario = { secciones: { desde: number; hasta: number; partes: number }[]; seccion: Seccion | null };
 
 type Event = { type: 'text'; text: string } | { type: 'done'; estado: Estado } | { type: 'error'; message: string };
+
+/**
+ * Cabeceras para lo que la IA traduce o explica la primera vez: la llave va si hay sesión, porque sin cuenta hay un
+ * tope de cosas nuevas al día (api/comentario.ts). Lo ya traducido se lee igual con o sin cuenta.
+ */
+export async function conLlave(): Promise<Record<string, string>> {
+  const llave = await sessionKey().catch(() => null);
+  return { 'Content-Type': 'application/json', ...(llave ? { Authorization: `Bearer ${llave}` } : {}) };
+}
 
 async function fail(res: Response, fallback: string): Promise<never> {
   const body = await res.json().catch(() => null);
@@ -56,7 +66,7 @@ export async function traducir(
   for (let attempt = 0; ; attempt++) {
     const res = await fetchPorPartes(`${API}/api/comentario`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await conLlave(),
       body: JSON.stringify(body),
       signal,
     });
@@ -119,7 +129,7 @@ export async function reportarError(
 export async function getContexto(book: string, chapter: number, verse: number): Promise<string | null> {
   const res = await fetch(`${API}/api/comentario`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await conLlave(),
     body: JSON.stringify({ contexto: { libro: book, capitulo: chapter, versiculo: verse } }),
   });
   const body = await res.json().catch(() => null);
@@ -133,15 +143,13 @@ const explicaciones = new Map<string, Promise<Explicacion | null>>();
 export function getExplicacion(id: string): Promise<Explicacion | null> {
   let p = explicaciones.get(id);
   if (!p) {
-    p = fetch(`${API}/api/comentario`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ diccionario: id }),
-    }).then(async (res) => {
-      const body = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(body?.error ?? 'No se pudo abrir el diccionario');
-      return (body?.explicacion as Explicacion | null) ?? null;
-    });
+    p = conLlave()
+      .then((headers) => fetch(`${API}/api/comentario`, { method: 'POST', headers, body: JSON.stringify({ diccionario: id }) }))
+      .then(async (res) => {
+        const body = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(body?.error ?? 'No se pudo abrir el diccionario');
+        return (body?.explicacion as Explicacion | null) ?? null;
+      });
     // Si falla, se puede volver a intentar.
     p.catch(() => explicaciones.delete(id));
     explicaciones.set(id, p);
