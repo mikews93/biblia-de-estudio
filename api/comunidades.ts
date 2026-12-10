@@ -27,7 +27,7 @@ import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, pagin
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
-import { ZARZA_SCHEMA, asegurarPublicacionesMedios, filtroZarza, sembrarZarza, zarzaActions } from './_zarza';
+import { ZARZA_SCHEMA, asegurarAvisoSembrar, asegurarPublicacionesMedios, filtroZarza, hoyBogota, sembrarZarza, zarzaActions } from './_zarza';
 import { ERRORES_SCHEMA, erroresActions } from './_errores';
 import { iglesiaActions, iglesiaDe } from './_iglesias';
 import { PAREJA_SCHEMA, parejaActions } from './_pareja';
@@ -35,15 +35,14 @@ import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { esCuidador } from './_senales';
-import { cuentaPlay, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
+import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
-import { BANCO, DIAS_ZARZA, ZARZA_ID, cuantasDeZarza } from '../src/lib/zarzaOficial';
+import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
 
-const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 const MAX_NAME = 40;
@@ -702,12 +701,12 @@ async function passageText(book: Book, chapter: number) {
 
 let anthropic: Anthropic | null = null;
 
-async function suggestQuestions(book: Book, chapter: number) {
+async function suggestQuestions(book: Book, chapter: number, modelo: string) {
   const ia = (anthropic ??= new Anthropic());
   const passage = await passageText(book, chapter);
-  const response = await conClaude('Preguntas para la reunión', { fn: 'comunidades', model: MODEL, input: `${book.name} ${chapter}` }, () =>
+  const response = await conClaude('Preguntas para la reunión', { fn: 'comunidades', model: modelo, input: `${book.name} ${chapter}` }, () =>
     ia.messages.create({
-      model: MODEL,
+      model: modelo,
       max_tokens: 4000,
       system: QUESTIONS_SYSTEM,
       output_config: { effort: 'low' },
@@ -1457,7 +1456,7 @@ const actions: Record<string, Handler> = {
       insert into uso_ia (grupo_id, dia, n) values (${id}, ${day(body.hoy)}, 1)
       on conflict (grupo_id, dia) do update set n = uso_ia.n + 1 returning n`;
     if (n > AI_PER_DAY) throw new Fail('El grupo ya pidió muchas preguntas hoy. Vuelve a intentarlo mañana.', 429);
-    const texto = await suggestQuestions(book, chapter);
+    const texto = await suggestQuestions(book, chapter, await modeloDe(sql, user.id));
     await sql`
       insert into preguntas (grupo_id, libro, capitulo, texto) values (${id}, ${book.id}, ${chapter}, ${texto})
       on conflict (grupo_id, libro, capitulo) do update set texto = excluded.texto, creado = now()`;
@@ -1488,7 +1487,16 @@ const actions: Record<string, Handler> = {
     }
     const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
-    return { publicaciones: await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true) };
+    const lista = await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true);
+    // El aviso que invita a sembrar va fijado arriba de la primera página del muro (no en Deslizar ni en el Modo
+    // Jóvenes, ni a quien ya siembra). «Ahora no» lo oculta como cualquier publicación de Zarza.
+    const clave = process.env.ZARZA_OFICIAL !== '0' && !before && !since && body.jovenes !== true ? avisoSembrarHoy(hoyBogota(), { ...AVISO_SEMBRAR, desde: process.env.ZARZA_AVISO_SEMBRAR || AVISO_SEMBRAR.desde }) : null;
+    if (clave && !(await sembradorHasta(sql, user.id))) {
+      await asegurarAvisoSembrar(sql, clave).catch((err) => console.error('aviso', err));
+      const [aviso] = await posts(sql, user.id, sql`p.usuario_id = ${ZARZA_ID} and p.clave = ${clave}`, 1).catch(() => []);
+      if (aviso) return { publicaciones: [aviso, ...lista] };
+    }
+    return { publicaciones: lista };
   },
 
   /**

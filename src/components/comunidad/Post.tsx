@@ -8,6 +8,7 @@ import { lookDeDatos } from '@/lib/compartir';
 import { ago, chapterHref } from '@/lib/comunidad';
 import { HIGHLIGHT_COLORS } from '@/lib/highlights';
 import { Publicacion, chaptersLabel, deletePost, postReference, report } from '@/lib/social';
+import { HAY_SOSTENER } from '@/lib/sostener';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -74,7 +75,17 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
     onRemoved?.();
   };
 
+  const fijado = oficial && !!post.datos.fijado;
+  // «Ahora no»: lo oculta para esta persona sin preguntar nada (igual que ocultar una de Zarza).
+  const ahoraNo = async () => {
+    setHidden(true);
+    onRemoved?.();
+    await report(post.id).catch(() => {});
+  };
+
   if (hidden) return null;
+  // Donde no hay cómo sembrar (iPhone) el aviso no sale.
+  if (fijado && post.datos.enlace === '/sostener' && !HAY_SOSTENER) return null;
 
   const verseLink = () => post.libro && post.capitulo && go(chapterHref(post.libro, post.capitulo, post.versiculo ?? undefined));
   const caption = `${reference ?? ''}${post.version ? ` (${post.version})` : ''}`;
@@ -90,7 +101,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
               <SelloOficial />
             </View>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
-              {post.datos.etiqueta ?? KIND[post.tipo]} · {ago(post.actualizado)}
+              {post.datos.etiqueta ?? KIND[post.tipo]} · {fijado ? 'Fijado' : ago(post.actualizado)}
             </Text>
           </View>
           <Pressable onPress={more} hitSlop={10} accessibilityLabel="Ocultar publicación">
@@ -146,6 +157,27 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
             {post.texto}
           </Text>
         </Pressable>
+      ) : null}
+
+      {fijado && post.datos.enlace ? (
+        <View style={styles.botones}>
+          <Pressable
+            onPress={() => go(post.datos.enlace!)}
+            style={[styles.boton, { backgroundColor: colors.accent }]}
+            accessibilityRole="link"
+            testID="aviso-sembrar"
+          >
+            <Text style={[styles.botonTexto, { color: colors.background }]}>{post.datos.enlaceTexto ?? 'Abrir'}</Text>
+          </Pressable>
+          <Pressable
+            onPress={ahoraNo}
+            style={[styles.boton, { borderColor: colors.border, borderWidth: 1 }]}
+            accessibilityRole="button"
+            testID="aviso-ahora-no"
+          >
+            <Text style={[styles.botonTexto, { color: colors.text }]}>Ahora no</Text>
+          </Pressable>
+        </View>
       ) : null}
 
       {post.tipo === 'imagen' && post.cita && (
@@ -209,4 +241,7 @@ const styles = StyleSheet.create({
   quoteText: { fontFamily: serif, fontSize: 16, lineHeight: 24 },
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
   footItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  botones: { flexDirection: 'row', gap: 10 },
+  boton: { flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  botonTexto: { fontSize: 15, fontWeight: '700' },
 });

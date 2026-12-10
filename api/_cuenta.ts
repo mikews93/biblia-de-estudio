@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 
 import { IGLESIAS_SCHEMA } from './_iglesias';
-import { sembradorHasta, TOPES } from './_sembrar';
+import { MODELO_BASE, modeloDe, topeCon } from './_sembrar';
 import { esCuidador } from './_senales';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -38,6 +38,17 @@ export async function usuarioDe(request: Request): Promise<string | null> {
   const hash = createHash('sha256').update(key).digest('hex');
   const [row] = await sql<{ usuario_id: string }[]>`select usuario_id from sesiones where llave_hash = ${hash}`;
   return row?.usuario_id ?? null;
+}
+
+/** El modelo de IA para quien hace la petición (api/_sembrar.ts → modeloDe). */
+export async function modeloPara(request: Request): Promise<string> {
+  try {
+    const usuario = await usuarioDe(request);
+    return usuario && sql ? await modeloDe(sql, usuario) : MODELO_BASE;
+  } catch (err) {
+    console.error('modelo', err);
+    return MODELO_BASE;
+  }
 }
 
 // La lámpara diaria: cuántas preguntas propias a la IA (seguimientos, Taller, semana) puede hacer cada cuenta al día.
@@ -85,8 +96,9 @@ export async function gastarLampara(request: Request): Promise<Response | null> 
     let tope = Math.max(LAMPARA, row.tope ?? 0);
     if (row.n <= tope) return null;
     // Quien siembra (api/_sembrar.ts) tiene más preguntas: solo se mira al pasar el tope de todos.
-    const sembrador = !!(await sembradorHasta(sql, row.usuario_id));
-    if (sembrador) tope = Math.max(tope, TOPES.preguntas);
+    const conSembrar = await topeCon(sql, row.usuario_id, tope, 'preguntas');
+    const sembrador = conSembrar > tope;
+    tope = conSembrar;
     if (row.n > tope) return Response.json({ error: lamparaVacia(tope, row.iglesia), lampara: true, sembrar: !sembrador }, { status: 429 });
     return null;
   } catch (err) {
@@ -147,8 +159,9 @@ export async function gastarPreparado(request: Request): Promise<Response | null
     const total = row.total + 1;
     let tope = Math.max(PREPARAR, row.tope ?? 0);
     // Quien siembra (api/_sembrar.ts) prepara más estudios al día: solo se mira al pasar el tope de todos.
-    const sembrador = row.n > tope && !!(await sembradorHasta(sql, row.usuario_id));
-    if (sembrador) tope = Math.max(tope, TOPES.estudios);
+    const conSembrar = row.n > tope ? await topeCon(sql, row.usuario_id, tope, 'estudios') : tope;
+    const sembrador = conSembrar > tope;
+    tope = conSembrar;
     const lleno = row.n > tope ? preparadosCuenta(tope) : PREPARAR_APP > 0 && total > PREPARAR_APP ? PREPARADOS_APP : null;
     if (!lleno) return null;
     // Lo que no se llegó a preparar no cuenta.

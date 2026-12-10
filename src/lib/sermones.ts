@@ -3,7 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
-import { type Estado, traducir } from './comentarios';
+import { conLlave, type Estado, traducir } from './comentarios';
 import { cambio, registrar } from './sincronia';
 
 export { ORDEN_PREDICADORES, PREDICADORES } from './sermonesAutores';
@@ -169,7 +169,7 @@ export type Resumen = { resumen: string; bosquejo: { punto: string; detalle: str
 export async function getResumen(id: string): Promise<Resumen> {
   const res = await fetch(`${API}/api/comentario`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: await conLlave(),
     body: JSON.stringify({ resumen: id }),
   }).catch(() => {
     throw new Error('Sin conexión. El resumen necesita internet.');

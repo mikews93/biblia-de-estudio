@@ -14,6 +14,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
+import { esAjeno } from '../src/lib/fallosAjenos';
 import { notifyUser } from './_push';
 import { cuidadores } from './_senales';
 
@@ -113,6 +114,9 @@ export function erroresActions({
       const mensaje = corto(body.mensaje, MAX_MENSAJE);
       if (!plataforma || !mensaje) throw fail('Aviso no válido');
       const pila = corto(body.pila, MAX_PILA);
+      // Código que no es de Zarza (billeteras cripto, extensiones, navegadores dentro de otras apps): ni se guarda ni
+      // avisa. La app ya no los manda, pero las versiones viejas (PWA abiertas, APK sin actualizar) sí.
+      if (esAjeno({ plataforma, mensaje, pila })) return { ok: true, ajeno: true };
       const ruta = rutaLimpia(corto(body.ruta, MAX_RUTA * 2));
       const version = corto(body.version, MAX_VERSION);
       const fatal = body.fatal === true;
