@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, router, Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
@@ -7,7 +7,8 @@ import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
 import { CheckIcon, CopyIcon, type IconProps, PhoneDownloadIcon, PlusSquareIcon, QrIcon, ShareIcon, ShieldIcon, TiendaIcon } from '@/components/icons';
 import Qr from '@/components/Qr';
-import { type Apk, dispositivo, ENLACE_APK, megas, OFRECER_APK, PAGINA_INSTALAR, ultimoApk } from '@/lib/apk';
+import { type Apk, dispositivo, ENLACE_APK, megas, navegadorDentro, OFRECER_APK, PAGINA_INSTALAR, ultimoApk } from '@/lib/apk';
+import { evento } from '@/lib/medir';
 import { abrirFichaPlay } from '@/lib/resena';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
@@ -48,6 +49,7 @@ export default function Instalar() {
   const [buscando, setBuscando] = useState(true);
   const [copiado, setCopiado] = useState(false);
   const donde = useMemo(() => dispositivo(), []);
+  const dentro = useMemo(() => navegadorDentro(), []);
   const ancho = width >= 760;
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function Instalar() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Zarza en tu Android' }} />
+      <Stack.Screen options={{ title: iphone ? 'Zarza en tu iPhone' : 'Zarza en tu Android' }} />
 
       <Appear>
         <View
@@ -83,11 +85,28 @@ export default function Instalar() {
         >
           <View style={[styles.heroTexto, computador && ancho && { alignItems: 'flex-start' }]}>
             <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-            <Text style={[styles.titulo, { color: colors.text }, computador && ancho && { textAlign: 'left' }]}>Zarza en tu Android</Text>
+            <Text style={[styles.titulo, { color: colors.text }, computador && ancho && { textAlign: 'left' }]}>{iphone ? 'Zarza en tu iPhone' : 'Zarza en tu Android'}</Text>
             <Text style={[text.body, styles.lema, { color: colors.muted }, computador && ancho && { textAlign: 'left' }]}>
-              Instala la app en tu teléfono, gratis, sin anuncios y siempre al día. Está en Google Play, o aquí mismo como APK directo.
+              {iphone
+                ? 'Gratis, sin anuncios y siempre al día. La app del App Store viene pronto; mientras, Zarza funciona igual desde Safari y puedes dejarla en tu pantalla de inicio.'
+                : 'Instala la app en tu teléfono, gratis, sin anuncios y siempre al día. Está en Google Play, o aquí mismo como APK directo.'}
             </Text>
             {!iphone && <Descargar colors={colors} apk={apk} buscando={buscando} secundario={computador} />}
+            {iphone && (
+              <View style={styles.descargar}>
+                <Pressable
+                  onPress={() => {
+                    evento('Instalar', { destino: 'iphone-web', dentro: dentro ?? 'no' });
+                    router.replace('/');
+                  }}
+                  accessibilityRole="link"
+                  testID="usar-iphone"
+                  style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
+                >
+                  <Text style={[styles.botonTexto, { color: colors.background }]}>Empezar a leer</Text>
+                </Pressable>
+              </View>
+            )}
           </View>
           {computador && (
             <View style={[styles.qrCaja, { borderColor: colors.border }, ancho ? null : { alignSelf: 'stretch' }]} testID="qr-instalar">
@@ -109,7 +128,10 @@ export default function Instalar() {
       {!iphone && (
         <Appear delay={30}>
           <Pressable
-            onPress={abrirFichaPlay}
+            onPress={() => {
+              evento('Instalar', { destino: 'play' });
+              abrirFichaPlay();
+            }}
             accessibilityRole="link"
             testID="instalar-play"
             style={({ pressed }) => [styles.card, styles.play, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors), pressed && { opacity: 0.85 }]}
@@ -131,20 +153,29 @@ export default function Instalar() {
       {iphone && (
         <Appear delay={40}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="iphone">
-            <CardHead colors={colors} Icon={PlusSquareIcon} titulo="¿Tienes iPhone?" />
+            <CardHead colors={colors} Icon={PlusSquareIcon} titulo="Tenla como app" />
             <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>
-              Este archivo es solo para Android y la app de iPhone todavía no está en el App Store. Mientras tanto, puedes tener Zarza como
-              app desde Safari:
+              {dentro
+                ? `Estás dentro de ${dentro}, que no deja agregarla a inicio ni entrar con Google. Ábrela primero en Safari:`
+                : 'Desde Safari queda en tu pantalla de inicio con su ícono, como cualquier app:'}
             </Text>
-            <View style={{ gap: 10, marginTop: 12 }}>
+            <View style={{ gap: 10, marginTop: 12 }} testID={dentro ? 'pasos-dentro' : undefined}>
+              {dentro && (
+                <Paso
+                  colors={colors}
+                  n={1}
+                  titulo="Ábrela en Safari"
+                  detalle={`Toca ••• arriba a la derecha y elige «Abrir en el navegador externo» (o «Abrir en Safari»).`}
+                />
+              )}
               <Paso
                 colors={colors}
-                n={1}
+                n={dentro ? 2 : 1}
                 titulo="Toca Compartir"
                 detalle="El cuadrado con la flecha hacia arriba, abajo en Safari."
                 Icon={ShareIcon}
               />
-              <Paso colors={colors} n={2} titulo="Elige «Agregar a inicio»" detalle="Zarza queda con su ícono, como cualquier app." />
+              <Paso colors={colors} n={dentro ? 3 : 2} titulo="Elige «Agregar a inicio»" detalle="Zarza queda con su ícono, como cualquier app." />
             </View>
           </View>
         </Appear>
@@ -225,6 +256,7 @@ function Descargar({
   const bajar = () => {
     if (!hay) return;
     setTocado(true);
+    evento('Instalar', { destino: 'apk' });
     window.location.assign(apk?.url ?? ENLACE_APK);
   };
   const lleno = hay && !secundario;

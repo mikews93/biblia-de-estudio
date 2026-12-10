@@ -18,6 +18,7 @@ import { notifyUser } from './_push';
 import { conClaude } from './_quilate';
 import { PREGUNTAS_SCHEMA } from './_preguntas';
 import { cuidadores, esCuidador, SENALES_SCHEMA } from './_senales';
+import { usoReciente } from './_uso';
 
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
@@ -246,7 +247,13 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
         const [r] = await sql<{ n: number }[]>`select count(*)::int as n from iglesia_miembros where usuario_id in (${gente})`;
         return r.n;
       });
-      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, invitadas, avisos, enIglesias };
+      // Lo que se cuenta sin saber de quién (api/_uso.ts): cómo terminó entrar con Google o Facebook, y teléfonos
+      // que abrieron la app.
+      const eventos = await usoReciente(sql, 7).catch((err) => {
+        console.error('uso', err);
+        return null;
+      });
+      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, invitadas, avisos, enIglesias, eventos };
     },
 
     async cuidarPasaje({ sql, body, request }) {

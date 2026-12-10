@@ -3,7 +3,7 @@ import '@/lib/polyfills';
 import { Stack, router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 
 import AudioBar from '@/components/AudioBar';
 import AvisoActualizacion from '@/components/AvisoActualizacion';
@@ -20,6 +20,7 @@ import TabBar from '@/components/TabBar';
 import { init as initDownloads } from '@/lib/descargas';
 import { instalarAvisosDeErrores, seguirRuta } from '@/lib/errores';
 import { instalarEscuchado } from '@/lib/escuchado';
+import { avisarAppAbierta } from '@/lib/medir';
 import { fixedInTransition } from '@/lib/transition';
 import { usarRuta } from '@/lib/usoFunciones';
 import { ESPACIO_NINOS, SettingsProvider, isDark, useColors, useSettings } from '@/lib/theme';
@@ -86,6 +87,13 @@ function AppStack() {
 
   useEffect(() => {
     if (Platform.OS === 'web') hidePortadaWhenReady();
+  }, []);
+
+  // La app nativa avisa una vez al día que se abrió, sin decir quién (src/lib/medir.ts).
+  useEffect(() => {
+    avisarAppAbierta();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && avisarAppAbierta());
+    return () => sub.remove();
   }, []);
 
   // Lee qué hay descargado y, en la web, mantiene al día la copia de la app para abrirla sin conexión.

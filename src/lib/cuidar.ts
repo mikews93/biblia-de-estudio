@@ -117,5 +117,34 @@ export type Uso = {
   invitadas: number | null;
   avisos: { total: number; sinCuenta: number } | null;
   enIglesias: number | null;
+  /** Lo contado sin saber de quién en los últimos 7 días (api/_uso.ts): clave, total y cuántas hoy. */
+  eventos?: { clave: string; n: number; hoy: number }[] | null;
 };
 export const uso = () => api<Uso>('cuidarUso');
+
+const NOMBRES: Record<string, string> = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
+
+/**
+ * Las claves de api/_uso.ts en filas para /cuidar: teléfonos con la app abierta, y cómo terminó entrar con cada
+ * proveedor (bien, cancelado o con fallo).
+ */
+export function resumenEventos(eventos: { clave: string; n: number; hoy: number }[]) {
+  const filas: { label: string; valor: number; nota?: string }[] = [];
+  const suma = (re: RegExp) => eventos.filter((e) => re.test(e.clave)).reduce((t, e) => t + e.n, 0);
+  for (const p of ['android', 'ios']) {
+    const e = eventos.find((x) => x.clave === `app:${p}:abierta`);
+    if (e) filas.push({ label: `App de ${p === 'ios' ? 'iPhone' : 'Android'} abierta (aparatos por día, 7 días)`, valor: e.n, nota: `${e.hoy} hoy` });
+  }
+  for (const p of ['google', 'facebook', 'apple']) {
+    const bien = suma(new RegExp(`^entrar:${p}:\\w+:(creada|listo|conectado)$`));
+    const fallo = suma(new RegExp(`^entrar:${p}:\\w+:(error|correo|ocupada)$`));
+    const cancelado = suma(new RegExp(`^entrar:${p}:\\w+:cancelado$`));
+    const dentro = suma(new RegExp(`^entrar:${p}:\\w+:dentro-de-app$`));
+    if (!bien && !fallo && !cancelado && !dentro) continue;
+    const notas = [fallo && `${fallo} con fallo`, cancelado && `${cancelado} cancelados`, dentro && `${dentro} desde Instagram/Facebook`].filter(Boolean);
+    filas.push({ label: `Entraron con ${NOMBRES[p]} (7 días)`, valor: bien, nota: notas.join(' · ') || undefined });
+  }
+  const perdidos = suma(/^entrar:sin-viaje$/);
+  if (perdidos) filas.push({ label: 'Vueltas de Google/Facebook que se perdieron', valor: perdidos, nota: 'otro navegador o sin galletas' });
+  return filas;
+}

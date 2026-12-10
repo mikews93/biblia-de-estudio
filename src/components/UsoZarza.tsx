@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ExternalIcon } from '@/components/icons';
-import { type Uso, uso } from '@/lib/cuidar';
+import { resumenEventos, type Uso, uso } from '@/lib/cuidar';
 import { Colors, isDark, serif } from '@/lib/theme';
 
 /** Donde se ven las instalaciones de Google Play (no hay API sin la cuenta de servicio) y las visitas web. */
@@ -59,6 +59,7 @@ export default function UsoZarza({ colors }: { colors: Colors }) {
     data.invitadas !== null && { label: 'Llegaron con un enlace de amigo', valor: data.invitadas },
     data.enIglesias !== null && { label: 'En iglesias anfitrionas', valor: data.enIglesias },
     data.avisos && { label: 'Aparatos con avisos', valor: data.avisos.total, nota: data.avisos.sinCuenta ? `${data.avisos.sinCuenta} sin cuenta` : undefined },
+    ...(data.eventos ? resumenEventos(data.eventos) : []),
   ].filter(Boolean) as { label: string; valor: number; nota?: string }[];
 
   return (

@@ -292,6 +292,43 @@ describe.skipIf(!DB_URL || !HAS_DATA)('Entrar con Facebook (Auth.js)', () => {
     expect((await resultado(estado)).json.usuario).toMatchObject({ nombre: 'Tabita de Jope' });
   });
 
+  it('en la app nativa, si la vuelta llega a otro navegador del teléfono, solo termina con el código que llega a la app', async () => {
+    const code = fbPersona('Lidia de Filipos');
+    const { url, estado } = await inicio('entrar', undefined, true);
+    const dialog = await aFacebook(new Navegador(), url);
+    // Facebook devuelve a la persona en otro navegador, sin las galletas del viaje.
+    const otro = new Navegador();
+    const res = await otro.get(`${dialog.searchParams.get('redirect_uri')}?${new URLSearchParams({ state: dialog.searchParams.get('state')!, code })}`);
+    expect(res.status).toBe(302);
+    const fin = await otro.get(res.headers.get('location')!);
+    expect(fin.status).toBe(302);
+    const vuelta = new URL(fin.headers.get('location')!);
+    expect(vuelta.protocol + vuelta.host).toBe('bibliadeestudio:vuelta');
+    const codigo = vuelta.searchParams.get('codigo')!;
+    expect(codigo).toMatch(/^[\w-]{20,}$/);
+
+    // Sin el código no se entra ni se crea nada; con uno equivocado tampoco.
+    expect((await resultado(estado)).json).toEqual({ pendiente: true });
+    expect((await call('proveedorResultado', { estado, codigo: 'x'.repeat(32) })).status).toBe(403);
+    const r = await call<Record<string, any>>('proveedorResultado', { estado, codigo });
+    expect(r.json.usuario).toMatchObject({ nombre: 'Lidia de Filipos', cuentas: [{ proveedor: 'facebook' }] });
+    expect((await call('yo', {}, r.json.llave)).json.usuario.id).toBe(r.json.usuario.id);
+
+    // La misma vuelta no se rescata dos veces.
+    const again = await new Navegador().get(`${dialog.searchParams.get('redirect_uri')}?${new URLSearchParams({ state: dialog.searchParams.get('state')!, code })}`);
+    expect(await (await new Navegador().get(again.headers.get('location')!)).text()).toContain('No se pudo entrar');
+  });
+
+  it('en la web, la vuelta en otro navegador no se rescata', async () => {
+    const code = fbPersona('Demas');
+    const { url, estado } = await inicio('entrar');
+    const dialog = await aFacebook(new Navegador(), url);
+    const otro = new Navegador();
+    const res = await otro.get(`${dialog.searchParams.get('redirect_uri')}?${new URLSearchParams({ state: dialog.searchParams.get('state')!, code })}`);
+    expect(await (await otro.get(res.headers.get('location')!)).text()).toContain('No se pudo entrar');
+    expect((await resultado(estado)).json).toEqual({ pendiente: true });
+  });
+
   it('conectar desde el perfil; la misma cuenta de Facebook no se conecta a dos cuentas', async () => {
     const ana = await persona('Ana', true);
     const code = fbPersona('Ana en Facebook', { foto: true });

@@ -44,6 +44,18 @@ export function dispositivo(ua = typeof navigator !== 'undefined' ? navigator.us
   return 'computador';
 }
 
+/**
+ * La app desde cuyo navegador integrado se abrió la página (Instagram, Facebook, TikTok…), o null. Allí no se puede
+ * «Agregar a inicio» ni entrar con Google: hay que abrirla primero en Safari o Chrome.
+ */
+export function navegadorDentro(ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''): string | null {
+  if (/instagram/i.test(ua)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB|FBIOS/.test(ua)) return 'Facebook';
+  if (/musical_ly|bytedance|tiktok/i.test(ua)) return 'TikTok';
+  if (/\bThreads\b|Barcelona/.test(ua)) return 'Threads';
+  return null;
+}
+
 const maxToques = () => (typeof navigator !== 'undefined' ? navigator.maxTouchPoints ?? 0 : 0);
 
 /** La descarga solo se ofrece en la web: dentro de la app nativa ya la tienes, y Google Play no permite ofrecer otra. */
