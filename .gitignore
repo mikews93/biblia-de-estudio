@@ -61,3 +61,4 @@ pipeline/ilustraciones/candidatas/
 
 # archivos que `eas env:pull` baja de expo.dev (google-services.json de Firebase)
 .eas/.env/
+comparacion/

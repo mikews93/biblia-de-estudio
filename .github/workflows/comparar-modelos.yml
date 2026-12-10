@@ -1,0 +1,55 @@
+# Compara Opus, Sonnet y Haiku con pedidos reales de Zarza (tests/comparar). Gasta IA de verdad (~10 USD):
+# corre solo con un commit que diga [comparar] en una rama claude/** y deja los resultados en la rama
+# comparar-resultados. Necesita el secreto ANTHROPIC_API_KEY en GitHub.
+name: Comparar modelos
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: write
+jobs:
+  comparar:
+    if: contains(github.event.head_commit.message, '[comparar]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: biblia_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run data
+      - run: npm run comentarios
+      - run: npm run teologia
+      - run: npm run diccionario
+      - run: npm run build:web
+      - name: Comparar
+        env:
+          CLAVE_REAL: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npx vitest run --config vitest.comparar.mts
+      - name: Guardar resultados
+        if: always()
+        run: |
+          [ -d comparacion ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan comparar-resultados
+          git rm -rq --cached .
+          git add -f comparacion
+          git commit -qm "Resultados de la comparación de modelos"
+          git push -f origin comparar-resultados
