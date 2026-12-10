@@ -3,16 +3,15 @@ para que la compilación no dependa de miles de descargas).
 
 Uso: python3 pipeline/fetch_versions.py [bes pdt blm rvg rv1865]  (sin argumentos, todas)
 
-Fuente: wldeh/bible-api (textos de eBible.org con la numeración de cada versión).
-- bes: La Biblia en Español Sencillo, AudioBiblia.org / Irma Flores. Dominio público.
-
 Fuente: archivos USFM de eBible.org (ebible.org no se puede abrir desde todos los entornos; la acción de GitHub
 «Versiones de la Biblia» corre este script y sube el resultado).
 - blm: Santa Biblia libre para el mundo. Dominio público.
 - rvg: Reina Valera Gómez, © 2004, 2010 Dr. Humberto Gómez Caballero. eBible.org la publica como redistribuible.
-- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0. Antes venía de wldeh/bible-api,
-  pero allí cada versículo traía solo su primer párrafo: se perdían las líneas de poesía y las citas que siguen a
-  «dijo:» (Mt 22:21, 22:37…), unos 5.000 versículos cortados. El USFM trae el versículo entero y sin notas al pie.
+- bes: La Biblia en Español Sencillo, AudioBiblia.org / Irma Flores. Dominio público.
+- pdt: Palabra de Dios para ti, © 2020 Asociación Bíblica Latinoamericana. CC BY 4.0.
+BES y PDT venían antes de wldeh/bible-api, pero allí cada versículo traía solo su primer párrafo: se perdían las
+líneas de poesía y las citas que siguen a «dijo:» (PDT Mt 22:21, 22:37…: 5.172 versículos cortados; BES: 44). El USFM
+trae el versículo entero y sin notas al pie.
 
 Fuente: scrollmapper/bible_databases (módulos de CrossWire, ya con la numeración de la RV).
 - rv1865: Reina-Valera 1865 con arreglos ortográficos. Dominio público.
@@ -25,24 +24,19 @@ import io
 import json
 import re
 import sys
-import urllib.parse
 import urllib.request
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from books import BOOKS
 
 ROOT = Path(__file__).resolve().parent
-API = "https://raw.githubusercontent.com/wldeh/bible-api/main/bibles/{src}/books/{book}/chapters/{ch}.json"
-VERSIONS = {"bes": "es-bes"}
 # Corpus de BibleNLP (mismo texto de eBible.org, un versículo por línea) para comprobar que ningún versículo quedó
 # cortado. Usa la numeración hebrea, así que solo se comparan los versículos que empiezan igual.
 EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main/"
-CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt"}
-ALT_NAMES = {"nam": ["nahum"]}  # nombres de carpeta que en alguna versión no siguen la regla general
+CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt", "bes": "corpus/spa-spabes.txt"}
 USFM = "https://ebible.org/Scriptures/{id}_usfm.zip"
-USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt"}
+USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt", "bes": "spabes"}
 SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{name}.json"
 SCROLLMAPPER_VERSIONS = {"rv1865": "SpaRV1865"}
 # Códigos USFM de los 66 libros, en el orden de BOOKS
@@ -53,37 +47,6 @@ USFM_CODES = (
 ).split()
 # Líneas que no son texto bíblico: títulos, encabezados de sección, introducciones, referencias…
 SKIP_LINE = re.compile(r"^\\(id|ide|h|toc\d|mt\d?|imt\d?|is\d?|ip|ipr|io\d?|iot|ie|rem|sts|usfm|s\d?|ms\d?|mr|sr|r|sp|cl|cd)\b")
-
-
-def chapters():
-    src = json.loads((ROOT / ".cache" / "rv1909.json").read_text(encoding="utf-8"))
-    return {b[0]: len(book["chapters"]) for b, book in zip(BOOKS, src["books"])}
-
-
-def fetch_chapter(src, book, ch):
-    names = [book[1].lower().replace(" ", ""), *ALT_NAMES.get(book[0], [])]
-    for attempt in range(3 * len(names)):
-        url = API.format(src=src, book=urllib.parse.quote(names[attempt % len(names)]), ch=ch)
-        try:
-            with urllib.request.urlopen(url, timeout=30) as res:
-                data = json.load(res)["data"]
-            break
-        except Exception as e:  # noqa: BLE001
-            err = e
-    else:
-        print(f"  falta {src} {book[0]} {ch}: {err}")
-        return book[0], ch, []
-    verses, seen = [], set()
-    for v in data:
-        # Algunas versiones unen versículos ("9-20"): se guarda el primero y la etiqueta completa
-        label = v["verse"].strip()
-        n = int(re.match(r"\d+", label).group())
-        text = " ".join(v["text"].split())
-        if n in seen or not text:
-            continue
-        seen.add(n)
-        verses.append([n, text] if label == str(n) else [n, text, label])
-    return book[0], ch, sorted(verses)
 
 
 def corpus(rel):
@@ -187,7 +150,7 @@ def save(vid, bible):
 
 
 def omitted_notes(bible):
-    """La PDT deja vacíos entre [[ ]] los versículos que faltan en los manuscritos más antiguos (Mt 17:21, Mr 16:9-20,
+    """La PDT (y quizá otras) deja vacíos entre [[ ]] los versículos que faltan en los manuscritos más antiguos (Mt 17:21, Mr 16:9-20,
     Jn 7:53–8:11…) y lo explica en una nota al pie. Se quita el «[[» suelto y el versículo vacío lleva esa nota."""
     for chapters in bible.values():
         for verses in chapters.values():
@@ -218,7 +181,6 @@ def check_cut(vid, bible, plain):
 
 
 def main(only):
-    counts = chapters()
     (ROOT / "versions").mkdir(exist_ok=True)
     for vid, ebible_id in USFM_VERSIONS.items():
         if not only or vid in only:
@@ -228,8 +190,7 @@ def main(only):
                 # «::error::» queda como anotación visible en la acción de GitHub
                 print(f"::error::{vid}: no se pudo descargar {USFM.format(id=ebible_id)}: {e!r}")
                 raise
-            if vid == "pdt":
-                omitted_notes(bible)
+            omitted_notes(bible)
             compare(vid, bible)
             if vid in CHECK_CORPUS and check_cut(vid, bible, corpus(CHECK_CORPUS[vid])):
                 raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")
@@ -239,17 +200,6 @@ def main(only):
             bible = from_scrollmapper(name)
             compare(vid, bible)
             save(vid, bible)
-    for vid, src in VERSIONS.items():
-        if only and vid not in only:
-            continue
-        jobs = [(src, b, ch) for b in BOOKS for ch in range(1, counts[b[0]] + 1)]
-        with ThreadPoolExecutor(24) as ex:
-            results = list(ex.map(lambda j: fetch_chapter(*j), jobs))
-        bible = {}
-        for bid, ch, verses in results:
-            if verses:
-                bible.setdefault(bid, {})[str(ch)] = verses
-        save(vid, bible)
 
 
 if __name__ == "__main__":
