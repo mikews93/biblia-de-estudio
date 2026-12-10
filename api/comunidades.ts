@@ -2312,6 +2312,29 @@ async function terminarViaje(sql: Sql, trip: { modo: string; usuario_id: string 
   }
 }
 
+/** Solo la familia del navegador (nunca el texto completo): Chrome, Samsung, app de Instagram… */
+function navegadorDe(ua: string | null) {
+  if (!ua) return 'desconocido';
+  const pares: [RegExp, string][] = [
+    [/Instagram/i, 'Instagram'],
+    [/FBAN|FBAV|FB_IAB/i, 'Facebook'],
+    [/SamsungBrowser/i, 'Samsung Internet'],
+    [/EdgA?\//i, 'Edge'],
+    [/OPR\/|Opera/i, 'Opera'],
+    [/Firefox|FxiOS/i, 'Firefox'],
+    [/; wv\)/i, 'WebView de Android'],
+    [/CriOS|Chrome\//i, 'Chrome'],
+    [/Safari/i, 'Safari'],
+  ];
+  const nombre = pares.find(([r]) => r.test(ua))?.[1] ?? 'otro';
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : 'escritorio';
+  return `${nombre} (${so})`;
+}
+
+/** Qué galletas del viaje trae la petición, solo por nombre. */
+const galletasPresentes = (cookie: string | null) =>
+  ['viaje', 'pkce', 'state', 'nonce'].filter((n) => (n === 'viaje' ? cookie?.includes(`${VIAJE_COOKIE}=`) : cookie?.includes(`zarza-auth.${n}=`))).join('+') || 'ninguna';
+
 const iguales = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** Las galletas del viaje de Auth.js («zarza-auth.*») que pone una respuesta, como «nombre=valor; …». */
@@ -2483,6 +2506,13 @@ export async function authRoute(request: Request) {
             returning v.estado_hash, v.proveedor, v.modo, v.usuario_id, antes.galletas`
         )[0]
       : undefined;
+  // Para Quilate (list_logs): en qué navegador llega la vuelta y con qué galletas del viaje, sin nada de la persona.
+  if (!navegador || !/zarza-auth\.pkce=/.test(request.headers.get('cookie') ?? '')) {
+    console.warn(
+      `entrar: vuelta sin galletas · ${ruta} · navegador ${navegadorDe(request.headers.get('user-agent'))} · viaje ${navegador ? 'sí' : 'no'} · ` +
+        `galletas ${galletasPresentes(request.headers.get('cookie'))} · state ${oauthState ? 'sí' : 'no'} · rescate ${rescate ? 'sí' : 'no'}`,
+    );
+  }
   if (rescate) {
     const antes = headers.get('cookie');
     headers.set('cookie', antes ? `${antes}; ${rescate.galletas}` : rescate.galletas);
