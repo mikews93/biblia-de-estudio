@@ -54,6 +54,7 @@ import {
 import { entrada, etiqueta, tema } from './_diccionario';
 import { leerSeccion } from './_teologia';
 import { conClaude } from './_quilate';
+import { modeloPara } from './_cuenta';
 import { aplicarCorrecciones, FORMATO_CORRECCIONES, leerCorrecciones } from './_correcciones';
 import { waitUntil } from './_seguir';
 import { ACTIVAS, Fuente } from '../src/lib/comentarioFuentes';
@@ -62,7 +63,6 @@ import { SIN_BUFFER } from './_porPartes';
 import { migrar } from './_esquema';
 
 const MODEL = process.env.COMENTARIO_MODEL ?? 'claude-sonnet-5-5';
-const REVIEW_MODEL = process.env.COMENTARIO_REVISOR ?? 'claude-opus-5-5';
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 // Tope de partes nuevas traducidas al día entre todos (lo ya traducido no cuenta): protege la cuenta de la IA.
@@ -417,11 +417,11 @@ async function release(sql: Sql, k: Key) {
 }
 
 /** Segunda pasada: otra IA compara con el original y corrige. Se ejecuta después de responder. */
-async function review(sql: Sql, k: Key, original: string, draft: string, ctx: string) {
+async function review(sql: Sql, k: Key, original: string, draft: string, ctx: string, revisor: string) {
   try {
-    const res = await conClaude('Revisar traducción del comentario', { fn: 'comentario', model: REVIEW_MODEL, input: draft }, () =>
+    const res = await conClaude('Revisar traducción del comentario', { fn: 'comentario', model: revisor, input: draft }, () =>
       client.messages.create({
-        model: REVIEW_MODEL,
+        model: revisor,
         max_tokens: 16000,
         system: k.sermon ? REVISAR_SERMON : REVIEW,
         messages: [
@@ -460,6 +460,8 @@ async function translate(request: Request, body: Record<string, unknown>) {
   if (claimed === false) return Response.json({ enCurso: true }, { status: 409 });
 
   const encoder = new TextEncoder();
+  // La segunda pasada usa el modelo de quien la pidió (api/_sembrar.ts → modeloDe).
+  const revisor = claimed ? '' : await modeloPara(request);
   if (claimed) {
     // Ya estaba traducida: se envía de una vez.
     const lines = [{ type: 'text', text: claimed.texto }, { type: 'done', estado: claimed.estado }];
@@ -505,7 +507,7 @@ async function translate(request: Request, body: Record<string, unknown>) {
         }
         saved = true;
         send({ type: 'done', estado: 'traducido' });
-        waitUntil(review(sql, k, original, texto, ctx));
+        waitUntil(review(sql, k, original, texto, ctx, revisor));
       } catch (err) {
         console.error('comentario', err);
         const message =

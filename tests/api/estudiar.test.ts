@@ -782,8 +782,29 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     await events(await ask({ ...base, messages }));
     expect(aiRequests.length).toBe(before + 4);
 
-    // Lo que se guarda para todos va con Opus; lo de cada persona, con Sonnet
-    expect(aiRequests.slice(before).map((r) => r.model)).toEqual(['claude-opus-5-5', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-sonnet-5-5']);
+    // Quien no siembra ni cuida Zarza usa Sonnet, también en lo que se guarda para todos
+    expect(aiRequests.slice(before).map((r) => r.model)).toEqual(Array(4).fill('claude-sonnet-5-5'));
+  });
+
+  it('quien siembra usa Opus, en lo guardado y en sus preguntas', async () => {
+    const sembradora = (await client(comunidades, '2026-10-18')('registrarse', { nombre: 'Sembradora' })).json.llave as string;
+    const sql = postgres(DB_URL, { max: 1, onnotice: () => {} });
+    try {
+      const { createHash } = await import('node:crypto');
+      const [{ usuario_id }] = await sql<{ usuario_id: string }[]>`
+        select usuario_id from sesiones where llave_hash = ${createHash('sha256').update(sembradora).digest('hex')}`;
+      const { SEMBRAR_SCHEMA } = await import('../../api/_sembrar');
+      await sql.unsafe(SEMBRAR_SCHEMA);
+      await sql`insert into sembradores (referencia, usuario_id, fuente, producto, mensual, hasta, monto)
+        values (${'prueba-' + usuario_id}, ${usuario_id}, 'stripe', 'prueba', true, now() + interval '30 days', 3)`;
+    } finally {
+      await sql.end();
+    }
+    const base = { book: 'jhn', chapter: 8, verse: 12 };
+    const before = aiRequests.length;
+    const first = await events(await ask(base, sembradora));
+    await events(await ask({ ...base, messages: [{ role: 'assistant', text: textOf(first) }, { role: 'user', text: '¿Qué es la luz del mundo?' }] }, sembradora));
+    expect(aiRequests.slice(before).map((r) => r.model)).toEqual(['claude-opus-5-5', 'claude-opus-5-5']);
   });
 
   it('varios versículos elegidos juntos: un estudio del tramo, con el original y las referencias de cada uno', async () => {

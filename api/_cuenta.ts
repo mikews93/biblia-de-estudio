@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 
 import { IGLESIAS_SCHEMA } from './_iglesias';
-import { sembradorHasta, TOPES } from './_sembrar';
+import { MODELO_BASE, modeloDe, sembradorHasta, TOPES } from './_sembrar';
 import { esCuidador } from './_senales';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -38,6 +38,17 @@ export async function usuarioDe(request: Request): Promise<string | null> {
   const hash = createHash('sha256').update(key).digest('hex');
   const [row] = await sql<{ usuario_id: string }[]>`select usuario_id from sesiones where llave_hash = ${hash}`;
   return row?.usuario_id ?? null;
+}
+
+/** El modelo de IA para quien hace la petición (api/_sembrar.ts → modeloDe). */
+export async function modeloPara(request: Request): Promise<string> {
+  try {
+    const usuario = await usuarioDe(request);
+    return usuario && sql ? await modeloDe(sql, usuario) : MODELO_BASE;
+  } catch (err) {
+    console.error('modelo', err);
+    return MODELO_BASE;
+  }
 }
 
 // La lámpara diaria: cuántas preguntas propias a la IA (seguimientos, Taller, semana) puede hacer cada cuenta al día.

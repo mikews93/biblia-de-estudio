@@ -16,6 +16,8 @@
 import { createHash, createHmac, createSign, timingSafeEqual } from 'node:crypto';
 import type postgres from 'postgres';
 
+import { esCuidador } from './_senales';
+
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
 type Ctx = { sql: Sql; body: Json; request: Request };
@@ -101,6 +103,24 @@ export async function topeCon(sql: Sql, usuarioId: string | null | undefined, ba
     return (await sembradorMonto(sql, usuarioId)) >= VOCES_DESDE ? Math.max(base, TOPES[cual]) : base;
   }
   return (await sembradorHasta(sql, usuarioId)) ? Math.max(base, TOPES[cual]) : base;
+}
+
+// El modelo de la IA según quién la pide (Mike, 2026-12-10): Opus para quien siembra y para quienes cuidan Zarza
+// (CUIDADORES); Sonnet, a mitad de precio, para el resto y para quien no tiene cuenta. Lo que se guarda para todos
+// queda con el modelo de quien lo pidió primero.
+export const MODELO_ALTO = process.env.MODELO_ALTO ?? 'claude-opus-5-5';
+export const MODELO_BASE = process.env.MODELO_BASE ?? 'claude-sonnet-5-5';
+
+/** El modelo de IA para esta cuenta: MODELO_ALTO si siembra o cuida Zarza, si no MODELO_BASE. */
+export async function modeloDe(sql: Sql, usuarioId: string | null | undefined): Promise<string> {
+  if (!usuarioId) return MODELO_BASE;
+  try {
+    const [u] = await sql<{ correo: string | null }[]>`select correo from usuarios where id = ${usuarioId}`;
+    if (esCuidador(u?.correo)) return MODELO_ALTO;
+  } catch (err) {
+    console.error('modelo', err);
+  }
+  return (await sembradorHasta(sql, usuarioId)) ? MODELO_ALTO : MODELO_BASE;
 }
 
 /** El id que va en la compra de Google Play (obfuscatedAccountId): no deja ver el de la cuenta. */

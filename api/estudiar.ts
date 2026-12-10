@@ -28,7 +28,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import postgres from 'postgres';
 
-import { gastarLampara, gastarPreparado, needsAccount, usuarioDe } from './_cuenta';
+import { gastarLampara, gastarPreparado, modeloPara, needsAccount, usuarioDe } from './_cuenta';
 import {
   Biblia,
   Block,
@@ -69,8 +69,6 @@ import { migrar } from './_esquema';
 
 // Lo que se guarda para todos (el primer estudio de un pasaje, las herramientas) se paga una vez: va con el mejor modelo.
 // Lo de cada persona (preguntas de seguimiento, Taller, semana) se paga cada vez: va con uno más barato.
-const MODEL = process.env.ESTUDIO_MODEL ?? 'claude-opus-5-5';
-const MODEL_PROPIO = process.env.ESTUDIO_MODEL_PROPIO ?? 'claude-sonnet-5-5';
 // Palabras de cada comentario que lee la IA: para un versículo y para un capítulo entero.
 const COMMENT_WORDS = { verse: 700, chapter: 1200 };
 // Cambia cuando cambian las fuentes del estudio, para que los estudios guardados antes se preparen de nuevo.
@@ -977,14 +975,14 @@ async function podcastSinIngles(herramienta: Guardada | string, libro: string, c
   return nuevo;
 }
 
-async function saveTool(herramienta: Guardada | string, libro: string, capitulo: number, saved: Saved) {
+async function saveTool(herramienta: Guardada | string, libro: string, capitulo: number, saved: Saved, modelo: string | null = null) {
   try {
     const s = await db();
     if (!s) return;
     await s`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes, modelo)
-      values (${herramienta}, ${libro}, ${capitulo}, ${saved.texto}, ${s.json(saved.fuentes)}, ${MODEL})
+      values (${herramienta}, ${libro}, ${capitulo}, ${saved.texto}, ${s.json(saved.fuentes)}, ${modelo})
       on conflict (herramienta, libro, capitulo)
-      do update set texto = excluded.texto, fuentes = excluded.fuentes, modelo = excluded.modelo, creado = now()`;
+      do update set texto = excluded.texto, fuentes = excluded.fuentes, modelo = coalesce(excluded.modelo, herramientas_ia.modelo), creado = now()`;
   } catch (err) {
     console.error('estudiar: guardar herramienta', err);
   }
@@ -1004,12 +1002,12 @@ async function savedStudy(clave: string): Promise<Saved | null> {
   }
 }
 
-async function saveStudy(clave: string, saved: Saved) {
+async function saveStudy(clave: string, saved: Saved, modelo: string) {
   try {
     const s = await db();
     if (!s) return;
     await s`insert into estudios_ia (clave, texto, fuentes, modelo)
-      values (${clave}, ${saved.texto}, ${s.json(saved.fuentes)}, ${MODEL})
+      values (${clave}, ${saved.texto}, ${s.json(saved.fuentes)}, ${modelo})
       on conflict (clave)
       do update set texto = excluded.texto, fuentes = excluded.fuentes, modelo = excluded.modelo, creado = now()`;
   } catch (err) {
@@ -1505,7 +1503,8 @@ async function palabraPost(request: Request, body: Body) {
   ];
   const system = SYSTEM + PALABRA_SYSTEM + versionSystem(version);
   const traza = { fn: tool === 'palabra' ? 'palabra' : 'palabra-podcast', nombre: `Historia de la palabra ${palabra.id}` };
-  return streamAnswer(request, traza, docs, messages, system, MODEL, (saved) => saveTool(tool, palabra.id, 0, saved), undefined, true, lector, null, false, () =>
+  const modelo = await modeloPara(request);
+  return streamAnswer(request, traza, docs, messages, system, modelo, (saved) => saveTool(tool, palabra.id, 0, saved, modelo), undefined, true, lector, null, false, () =>
     soltar(sMarca, marca),
   );
 }
@@ -1557,7 +1556,7 @@ async function temaPost(request: Request, body: Body) {
   ];
   const preparar = body.tema.preparar === true;
   const system = SYSTEM + (preparar ? BORRADOR_SYSTEM : TALLER_SYSTEM) + TEMA_SYSTEM + versionSystem(version) + TOOLS_SYSTEM + (preparar ? WEB_SYSTEM : '');
-  return streamAnswer(request, { fn: 'tema', nombre: 'Taller desde un tema' }, docs, messages, system, MODEL_PROPIO, async () => {}, biblia, false, undefined, Registro.de(request, body.seguir), preparar);
+  return streamAnswer(request, { fn: 'tema', nombre: 'Taller desde un tema' }, docs, messages, system, await modeloPara(request), async () => {}, biblia, false, undefined, Registro.de(request, body.seguir), preparar);
 }
 
 // La transcripción de un video de YouTube con Gemini, para que la persona la vea y la use al preparar. Sin la clave,
@@ -1625,15 +1624,16 @@ async function preguntaPost(request: Request, body: Body) {
     ...turns.map((t) => ({ role: t.role, content: t.text })),
   ];
   const system = SYSTEM + PREGUNTA_SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM + (jovenes ? JOVENES_SYSTEM : '');
+  const modelo = await modeloPara(request);
   return streamAnswer(
     request,
     { fn: 'pregunta', nombre: 'Pregunta del buscador' },
     [],
     messages,
     system,
-    clave ? MODEL : MODEL_PROPIO,
+    modelo,
     async (saved) => {
-      if (clave) await saveStudy(clave, saved);
+      if (clave) await saveStudy(clave, saved, modelo);
     },
     biblia,
     Boolean(clave),
@@ -1876,16 +1876,17 @@ export async function POST(request: Request) {
         : fn === 'pregunta-podcast'
           ? `Pregunta en el pódcast de ${pasaje}`
           : `${fn}: ${pasaje}`;
+  const modelo = await modeloPara(request);
   return streamAnswer(
     request,
     { fn, nombre },
     docs,
     messages,
     system,
-    compartido ? MODEL : MODEL_PROPIO,
+    modelo,
     async (saved) => {
-      if (guardada) await saveTool(guardada, book.id, chapter, saved);
-      else if (clave) await saveStudy(clave, saved);
+      if (guardada) await saveTool(guardada, book.id, chapter, saved, modelo);
+      else if (clave) await saveStudy(clave, saved, modelo);
     },
     investiga ? biblia : undefined,
     compartido,
