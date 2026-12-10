@@ -1,0 +1,109 @@
+name: Productos de Sembrar en Google Play
+
+# Crea (o actualiza) y activa los aportes de «Sembrar en Zarza» en Google Play con la API, sin Play Console:
+# una vez sembrar_1/3/5 (consumibles, opción «una-vez») y cada mes sembrar_mes_1/3/5 (plan base «mensual»).
+# Precios en USD; Google los convierte a cada moneda local. Se puede correr varias veces sin duplicar nada.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-l1q2uo]
+    paths: [.github/workflows/play-productos.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  productos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PAQUETE: com.migueblanco.zarza
+      API: https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.migueblanco.zarza
+    steps:
+      - name: Entrar a la API de Google Play
+        id: google
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GOOGLE_PLAY_PUBLICADOR }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Crear y activar los productos
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          llamar() { # método ruta [cuerpo]
+            local metodo=$1 ruta=$2 cuerpo=${3:-}
+            local args=(-sS -o "$RUNNER_TEMP/r.json" -w '%{http_code}' -X "$metodo" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json')
+            [ -n "$cuerpo" ] && args+=(--data-binary "$cuerpo")
+            local codigo; codigo=$(curl "${args[@]}" "$API$ruta")
+            echo "$codigo"
+          }
+          fallo() { echo "::error::$1"; cat "$RUNNER_TEMP/r.json" | head -c 3000; echo; exit 1; }
+
+          # Precio en USD → precios de todas las regiones.
+          convertir() { # unidades nanos
+            local c; c=$(llamar POST "/pricing:convertRegionPrices" "{\"price\":{\"currencyCode\":\"USD\",\"units\":\"$1\",\"nanos\":$2}}")
+            [ "$c" = 200 ] || fallo "convertRegionPrices $1.$2 respondió $c"
+            cp "$RUNNER_TEMP/r.json" "$RUNNER_TEMP/precios.json"
+          }
+
+          una_vez() { # id unidades nanos nombre descripción
+            local id=$1; convertir "$2" "$3"
+            local version; version=$(jq -r '.regionVersion.version' "$RUNNER_TEMP/precios.json")
+            local cuerpo; cuerpo=$(jq -c --arg pkg "$PAQUETE" --arg id "$id" --arg nombre "$4" --arg desc "$5" '{
+              packageName: $pkg, productId: $id,
+              listings: [{languageCode: "es-419", title: $nombre, description: $desc}],
+              purchaseOptions: [{
+                purchaseOptionId: "una-vez",
+                buyOption: {legacyCompatible: true, multiQuantityEnabled: false},
+                regionalPricingAndAvailabilityConfigs: [.convertedRegionPrices | to_entries[] | {regionCode: .key, price: .value.price, availability: "AVAILABLE"}],
+                newRegionsConfig: {usdPrice: .convertedOtherRegionsPrice.usdPrice, eurPrice: .convertedOtherRegionsPrice.eurPrice, availability: "AVAILABLE"}
+              }]}' "$RUNNER_TEMP/precios.json")
+            local c; c=$(llamar PATCH "/onetimeproducts/$id?allowMissing=true&updateMask=listings,purchaseOptions&regionsVersion.version=$version" "$cuerpo")
+            [ "$c" = 200 ] || fallo "crear $id respondió $c"
+            c=$(llamar POST "/oneTimeProducts/$id/purchaseOptions:batchUpdateStates" \
+              "{\"requests\":[{\"activatePurchaseOptionRequest\":{\"packageName\":\"$PAQUETE\",\"productId\":\"$id\",\"purchaseOptionId\":\"una-vez\"}}]}")
+            [ "$c" = 200 ] || fallo "activar $id respondió $c"
+            echo "✓ $id activo" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+
+          mensual() { # id unidades nanos nombre descripción
+            local id=$1; convertir "$2" "$3"
+            local version; version=$(jq -r '.regionVersion.version' "$RUNNER_TEMP/precios.json")
+            local c; c=$(llamar GET "/subscriptions/$id")
+            if [ "$c" = 404 ]; then
+              local cuerpo; cuerpo=$(jq -c --arg pkg "$PAQUETE" --arg id "$id" --arg nombre "$4" --arg desc "$5" '{
+                packageName: $pkg, productId: $id,
+                listings: [{languageCode: "es-419", title: $nombre, description: $desc,
+                  benefits: ["Ayudas a mantener Zarza gratis y sin anuncios", "El doble de IA mientras siga activo"]}],
+                basePlans: [{
+                  basePlanId: "mensual",
+                  autoRenewingBasePlanType: {billingPeriodDuration: "P1M"},
+                  regionalConfigs: [.convertedRegionPrices | to_entries[] | {regionCode: .key, price: .value.price, newSubscriberAvailability: true}],
+                  otherRegionsConfig: {usdPrice: .convertedOtherRegionsPrice.usdPrice, eurPrice: .convertedOtherRegionsPrice.eurPrice, newSubscriberAvailability: true}
+                }]}' "$RUNNER_TEMP/precios.json")
+              c=$(llamar POST "/subscriptions?productId=$id&regionsVersion.version=$version" "$cuerpo")
+              [ "$c" = 200 ] || fallo "crear $id respondió $c"
+            elif [ "$c" != 200 ]; then fallo "leer $id respondió $c"; fi
+            estado=$(jq -r '.basePlans[]? | select(.basePlanId=="mensual") | .state' "$RUNNER_TEMP/r.json")
+            if [ "$estado" != ACTIVE ]; then
+              c=$(llamar POST "/subscriptions/$id/basePlans/mensual:activate" "{\"packageName\":\"$PAQUETE\",\"productId\":\"$id\",\"basePlanId\":\"mensual\"}")
+              [ "$c" = 200 ] || fallo "activar $id respondió $c"
+            fi
+            echo "✓ $id activo" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+
+          una_vez sembrar_1 1 190000000 "Sembrar en Zarza · aporte pequeño" \
+            "Aporte único que ayuda a mantener Zarza gratis y sin anuncios. Te da el doble de preguntas y estudios con IA por 30 días."
+          una_vez sembrar_3 3 590000000 "Sembrar en Zarza · aporte mediano" \
+            "Aporte único que ayuda a mantener Zarza gratis y sin anuncios. Te da el doble de IA y de voces por 30 días."
+          una_vez sembrar_5 5 990000000 "Sembrar en Zarza · aporte grande" \
+            "Aporte único que ayuda a mantener Zarza gratis y sin anuncios. Te da el doble de IA y de voces por 30 días."
+          mensual sembrar_mes_1 1 190000000 "Sembrar cada mes · pequeño" \
+            "Aporte mensual que sostiene Zarza gratis y sin anuncios. Te da el doble de preguntas y estudios con IA cada mes."
+          mensual sembrar_mes_3 3 590000000 "Sembrar cada mes · mediano" \
+            "Aporte mensual que sostiene Zarza gratis y sin anuncios. Te da el doble de IA y de voces cada mes."
+          mensual sembrar_mes_5 5 990000000 "Sembrar cada mes · grande" \
+            "Aporte mensual que sostiene Zarza gratis y sin anuncios. Te da el doble de IA y de voces cada mes."
