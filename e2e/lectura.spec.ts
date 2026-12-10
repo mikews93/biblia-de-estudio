@@ -199,7 +199,8 @@ test('una referencia cruzada de Juan 3:16 lleva al pasaje y se puede volver', as
 test('el comentario del versículo se traduce con IA y enlaza a Enduring Word', async ({ page, context }) => {
   // Enduring Word es un sitio externo: se responde aquí para no depender de la red
   await context.route('https://enduringword.com/**', (route) => route.fulfill({ body: '<h1>Enduring Word</h1>', contentType: 'text/html' }));
-  await page.goto('/juan/3/16');
+  // Judas: de lo último en la cola de comentarios traducidos de antemano (pipeline/traducciones_comentarios.py)
+  await page.goto('/judas/1/24');
   await visible(page.getByRole('button', { name: 'Comentario' })).click();
 
   // Primero las notas de Tyndale: la sección que comenta el versículo, traducida (la IA simulada)
@@ -224,8 +225,8 @@ test('el comentario del versículo se traduce con IA y enlaza a Enduring Word', 
 
   // Enduring Word se abre en su sitio, en el capítulo
   const popup = page.waitForEvent('popup');
-  await visible(page.getByText('Leer Juan 3 en Enduring Word ↗')).click();
-  await expect(await popup).toHaveURL('https://enduringword.com/bible-commentary/es/john-3/');
+  await visible(page.getByText('Leer Judas 1 en Enduring Word ↗')).click();
+  await expect(await popup).toHaveURL('https://enduringword.com/bible-commentary/es/jude-1/');
 });
 
 test('cambiar de versión cambia el texto, se recuerda y también se usa en Hoy', async ({ page, request }) => {

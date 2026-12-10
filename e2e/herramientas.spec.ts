@@ -395,11 +395,12 @@ test.describe('Pódcast en la versión que se lee', () => {
   });
 
   test('con la NBLA el pódcast es el de la PDT', async ({ page, request }, info) => {
-    const cap = capitulo(info, 16);
+    // Nahúm: fuera de la cola de guiones del pódcast escritos de antemano (pipeline/guiones_podcast.ts)
+    const cap = capitulo(info, 1);
     await leyendoEn(page, 'nbla');
     await conSesion(page, await cuentaNueva(request, 'Oyente NBLA'));
     const pedido = page.waitForRequest((r) => r.url().endsWith('/api/estudiar') && r.method() === 'POST');
-    await page.goto(`/podcast/juan/${cap}`);
+    await page.goto(`/podcast/nahum/${cap}`);
     expect((await pedido).postDataJSON()).toMatchObject({ herramienta: 'podcast', version: 'pdt' });
     await expect(v(page.getByText('Este capítulo empieza con una sorpresa.'))).toBeVisible();
     await expect(v(page.getByText(/Ana y Tomás conversan sobre el capítulo · PDT/))).toBeVisible();
