@@ -1,5 +1,5 @@
 name: Productos de Sembrar en Google Play
-# Corrida: 2026-12-10T01:56:31Z
+# Corrida: 2026-12-10T01:58:03Z
 
 # Crea (o actualiza) y activa los aportes de «Sembrar en Zarza» en Google Play con la API, sin Play Console:
 # una vez sembrar_1/3/5 (consumibles, opción «una-vez») y cada mes sembrar_mes_1/3/5 (plan base «mensual»).
@@ -80,7 +80,7 @@ jobs:
               local cuerpo; cuerpo=$(jq -c --arg pkg "$PAQUETE" --arg id "$id" --arg nombre "$4" --arg desc "$5" '{
                 packageName: $pkg, productId: $id,
                 listings: [{languageCode: "es-419", title: $nombre, description: $desc,
-                  benefits: ["Ayudas a mantener Zarza gratis y sin anuncios", "El doble de IA mientras siga activo"]}],
+                  benefits: ["Zarza gratis y sin anuncios", "El doble de IA cada mes"]}],
                 basePlans: [{
                   basePlanId: "mensual",
                   autoRenewingBasePlanType: {billingPeriodDuration: "P1M"},
