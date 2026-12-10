@@ -1,4 +1,5 @@
 name: Productos de Sembrar en Google Play
+# Corrida: 2026-12-10T01:56:31Z
 
 # Crea (o actualiza) y activa los aportes de «Sembrar en Zarza» en Google Play con la API, sin Play Console:
 # una vez sembrar_1/3/5 (consumibles, opción «una-vez») y cada mes sembrar_mes_1/3/5 (plan base «mensual»).
