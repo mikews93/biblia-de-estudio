@@ -964,6 +964,22 @@ async function savedTool(herramienta: Guardada | string, libro: string, capitulo
 }
 
 /**
+ * El guion del pódcast escrito de antemano en una sesión, sin la API (pipeline/guiones_podcast.ts, 2026-12-10). Se
+ * guarda en herramientas_ia como si lo hubiera escrito la IA, para que api/podcast-grabado.ts lo encuentre y lo grabe.
+ */
+async function guionDeAntemano(request: Request, version: string, herramienta: string, libro: string, capitulo: number): Promise<Saved | null> {
+  const rel = `guiones/podcast/${version}/${libro}/${capitulo}.json`;
+  const guion =
+    (await load<Saved | null>(rel, null)) ??
+    (await fetch(new URL(`/data/${rel}`, request.url), { signal: AbortSignal.timeout(8000) })
+      .then((r) => (r.ok ? (r.json() as Promise<Saved>) : null))
+      .catch(() => null));
+  if (!guion?.texto) return null;
+  await saveTool(herramienta, libro, capitulo, guion);
+  return guion;
+}
+
+/**
  * Un pódcast guardado antes del 2026-11-27 puede traer frases en inglés copiadas de un comentario (2 Reyes 2), que la
  * voz leía tal cual. La primera vez que alguien lo abre se dicen en español y se guarda así; como el guion cambia, su
  * grabación vieja deja de servirse y se puede grabar otra vez (api/podcast-grabado.ts).
@@ -1773,7 +1789,9 @@ export async function POST(request: Request) {
   }
 
   if ((guardada || clave) && !body.nueva) {
-    const guardado = guardada ? await savedTool(guardada, book.id, chapter) : await savedStudy(clave!);
+    const guardado = guardada
+      ? ((await savedTool(guardada, book.id, chapter)) ?? (podcast ? await guionDeAntemano(request, version.id, guardada, book.id, chapter) : null))
+      : await savedStudy(clave!);
     const saved = guardado && guardada ? await podcastSinIngles(guardada, book.id, chapter, guardado) : guardado;
     if (saved) {
       return ndjson([
@@ -2262,4 +2280,27 @@ function streamAnswer(
   return new Response(stream, {
     headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
   });
+}
+
+/**
+ * El encargo completo del guion del pódcast de un capítulo (sistema, documentos y tarea), para escribirlo de antemano
+ * en una sesión, sin la API (pipeline/guiones_podcast.ts). Los documentos van con sus bloques para citarlos por número.
+ */
+export async function encargoPodcast(request: Request, bookId: string, chapter: number, versionId: string) {
+  const books = await load<Book[]>('books.json');
+  const book = books.find((b) => b.id === bookId);
+  if (!book) throw new Error(`Libro desconocido: ${bookId}`);
+  const version = await lectura(versionPodcast(versionId));
+  if (!version) throw new Error(`Versión desconocida: ${versionId}`);
+  const biblia = new Biblia(request, version, books);
+  const { docs, hasOriginal } = await buildSources(biblia, book, chapter, undefined, undefined, true);
+  return {
+    clave: conVersion('podcast', version.id),
+    system: SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM + PODCAST_SYSTEM,
+    task: HERRAMIENTAS.podcast(book, chapter, hasOriginal && book.interlinear),
+    docs: docs.map((d) => ({
+      title: d.param.title ?? '',
+      blocks: (d.param.source as { content: { text: string }[] }).content.map((c, i) => ({ text: c.text, meta: d.metas[i] })),
+    })),
+  };
 }
