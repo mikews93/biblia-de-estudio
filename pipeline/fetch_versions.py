@@ -186,6 +186,21 @@ def save(vid, bible):
     print(f"{vid}: {total} versículos en {sum(len(b) for b in bible.values())} capítulos → {path}")
 
 
+def omitted_notes(bible):
+    """La PDT deja vacíos entre [[ ]] los versículos que faltan en los manuscritos más antiguos (Mt 17:21, Mr 16:9-20,
+    Jn 7:53–8:11…) y lo explica en una nota al pie. Se quita el «[[» suelto y el versículo vacío lleva esa nota."""
+    for chapters in bible.values():
+        for verses in chapters.values():
+            for v in verses:
+                if v[1] == "]]":
+                    many = len(v) > 2 or (v[0] == 53 and len(verses) == v[0])
+                    v[1] = ("[Estos versículos no se hallan" if many else "[Este versículo no se halla") + \
+                        " en los manuscritos más antiguos y confiables.]"
+                else:
+                    v[1] = re.sub(r"\s*\[\[$", "", v[1])
+    return bible
+
+
 def check_cut(vid, bible, plain):
     """Cuenta los versículos que el corpus trae más largos que los nuestros (empiezan igual pero siguen)."""
     codes = list(dict.fromkeys(r.split(" ")[0] for r in plain if r))[:66]
@@ -213,6 +228,8 @@ def main(only):
                 # «::error::» queda como anotación visible en la acción de GitHub
                 print(f"::error::{vid}: no se pudo descargar {USFM.format(id=ebible_id)}: {e!r}")
                 raise
+            if vid == "pdt":
+                omitted_notes(bible)
             compare(vid, bible)
             if vid in CHECK_CORPUS and check_cut(vid, bible, corpus(CHECK_CORPUS[vid])):
                 raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")
