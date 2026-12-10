@@ -34,6 +34,7 @@
 // POST { titulos: [ids] }     -> { titulos: { id: 'título en español' } }; los que faltan se traducen juntos y se guardan.
 
 import Anthropic from '@anthropic-ai/sdk';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import postgres from 'postgres';
@@ -54,7 +55,7 @@ import {
 import { entrada, etiqueta, tema } from './_diccionario';
 import { leerSeccion } from './_teologia';
 import { conClaude } from './_quilate';
-import { modeloPara } from './_cuenta';
+import { modeloPara, usuarioDe } from './_cuenta';
 import { aplicarCorrecciones, FORMATO_CORRECCIONES, leerCorrecciones } from './_correcciones';
 import { waitUntil } from './_seguir';
 import { ACTIVAS, Fuente } from '../src/lib/comentarioFuentes';
@@ -272,6 +273,39 @@ type Sql = ReturnType<typeof postgres>;
 // Un sermón se guarda en comentarios_es como fuente «sermon», libro = id del sermón, capítulo 0 y sección 0.
 type Key = { fuente: Fuente; libro: Book; capitulo: number; seccion: Section; parte: number; sermon?: SermonInfo };
 
+// Sin cuenta, cada dispositivo (por su IP, guardada solo como hash) puede pedir pocas traducciones o explicaciones
+// nuevas al día; lo ya traducido se lee sin límite. Con cuenta solo cuentan los topes de toda la app (Mike, 2026-12-10).
+const SIN_CUENTA_DIA = Number(process.env.TRADUCIR_SIN_CUENTA_DIA ?? 5);
+const SIN_CUENTA_MENSAJE =
+  `Sin cuenta se pueden traducir ${SIN_CUENTA_DIA} textos nuevos al día. Entra o crea tu cuenta gratis para seguir; ` +
+  'lo que ya está traducido se sigue leyendo sin límite.';
+let sinCuentaLista: Promise<unknown> | null = null;
+
+/** Cuenta una traducción nueva pedida sin cuenta; lanza un 429 amable si este dispositivo ya llegó al tope de hoy. */
+export async function gastarSinCuenta(sql: Sql, request: Request) {
+  if (!(SIN_CUENTA_DIA > 0)) return;
+  if (await usuarioDe(request).catch(() => null)) return;
+  const ip = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  if (!ip) return;
+  const quien = createHash('sha256').update(`zarza-sin-cuenta:${ip}`).digest('hex').slice(0, 32);
+  sinCuentaLista ??= sql
+    .unsafe(
+      `create table if not exists traducir_sin_cuenta (quien text not null, dia date not null, n int not null default 0, primary key (quien, dia));
+       delete from traducir_sin_cuenta where dia < current_date - 2;`,
+    )
+    .catch((err) => {
+      sinCuentaLista = null;
+      throw err;
+    });
+  await sinCuentaLista;
+  const [{ n }] = await sql<{ n: number }[]>`
+    insert into traducir_sin_cuenta (quien, dia, n) values (${quien}, current_date, 1)
+    on conflict (quien, dia) do update set n = traducir_sin_cuenta.n + 1 returning n`;
+  if (n <= SIN_CUENTA_DIA) return;
+  await sql`update traducir_sin_cuenta set n = n - 1 where quien = ${quien} and dia = current_date`;
+  throw new Fail(SIN_CUENTA_MENSAJE, 429);
+}
+
 class Fail extends Error {
   status: number;
   constructor(message: string, status = 400) {
@@ -383,7 +417,7 @@ async function getHandler(request: Request) {
 }
 
 /** Reserva la parte para traducirla. Devuelve false si otra petición la está traduciendo. */
-async function claim(sql: Sql, k: Key) {
+async function claim(sql: Sql, k: Key, request: Request) {
   const where = sql`fuente = ${k.fuente.id} and libro = ${k.libro.id} and capitulo = ${k.capitulo}
     and desde = ${k.seccion.desde} and parte = ${k.parte}`;
   const [done] = await sql`select texto, estado from comentarios_es where ${where} and texto is not null`;
@@ -399,6 +433,7 @@ async function claim(sql: Sql, k: Key) {
       throw new Fail('Hoy ya se tradujeron muchos comentarios nuevos. Vuelve mañana o lee este pasaje en Enduring Word.', 429);
     }
   }
+  await gastarSinCuenta(sql, request);
   const inserted = await sql`
     insert into comentarios_es (fuente, libro, capitulo, desde, parte)
     values (${k.fuente.id}, ${k.libro.id}, ${k.capitulo}, ${k.seccion.desde}, ${k.parte})
@@ -456,7 +491,7 @@ async function translate(request: Request, body: Record<string, unknown>) {
   const k = sermon?.k ?? (await key(request, body));
   if (k.fuente.idioma === 'es') throw new Fail('Este comentario ya está en español');
   const sql = await db();
-  const claimed = await claim(sql, k);
+  const claimed = await claim(sql, k, request);
   if (claimed === false) return Response.json({ enCurso: true }, { status: 409 });
 
   const encoder = new TextEncoder();
@@ -639,6 +674,7 @@ async function resumenSermon(request: Request, id: unknown) {
   // Cuenta como una parte traducida para el tope diario de sermones
   const [usage] = await sql`select n from sermones_uso where dia = current_date`;
   if (usage && usage.n >= SERMONES_PER_DAY) throw new Fail('Hoy ya se prepararon muchos sermones nuevos. Vuelve mañana.', 429);
+  await gastarSinCuenta(sql, request);
   const texto = partes.join('\n\n');
   const res = await conClaude('Resumir sermón', { fn: 'comentario', model: MODEL, input: id }, () =>
     client.messages.create({
@@ -720,7 +756,7 @@ async function getObjeto(id: string) {
 
 async function translateObjeto(request: Request, id: unknown) {
   const o = await objetoSource(request, id);
-  return translateGuardado(`obj:${o.id}`, TRANSLATE_OBJETO, `Entrada: ${o.t} (${o.tipo}).\n\nTraduce:\n\n${o.en}`, 'objeto');
+  return translateGuardado(request, `obj:${o.id}`, TRANSLATE_OBJETO, `Entrada: ${o.t} (${o.tipo}).\n\nTraduce:\n\n${o.en}`, 'objeto');
 }
 
 async function translateFicha(request: Request, id: unknown) {
@@ -730,6 +766,7 @@ async function translateFicha(request: Request, id: unknown) {
     .map(([en, es]) => `${en} → ${es}`)
     .join('\n');
   return translateGuardado(
+    request,
     ficha.id,
     TRANSLATE_FICHA,
     `Ficha: ${ficha.nombre}.\n\nGlosario de nombres (inglés → Reina-Valera 1909):\n${glosario}\n\nTraduce:\n\n${ficha.en}`,
@@ -758,11 +795,11 @@ async function translateApologetica(request: Request, body: unknown) {
   const s = await leerSeccion(request, obra, n);
   if (!s) throw new Fail('Parte no encontrada', 404);
   const cabeza = `Obra: ${s.obra.autor}, ${s.obra.titulo} (${s.obra.año}). Capítulo: ${s.titulo}.`;
-  return translateGuardado(clave, TRANSLATE_APOLOGETICA, `${cabeza}\n\nTraduce:\n\n${s.parrafos.join('\n\n')}`, 'apologetica');
+  return translateGuardado(request, clave, TRANSLATE_APOLOGETICA, `${cabeza}\n\nTraduce:\n\n${s.parrafos.join('\n\n')}`, 'apologetica');
 }
 
 /** Traduce un texto una vez para todos (tabla fichas_es) y lo envía por partes como NDJSON. */
-async function translateGuardado(clave: string, system: string, content: string, etiqueta: string) {
+async function translateGuardado(request: Request, clave: string, system: string, content: string, etiqueta: string) {
   const ficha = { id: clave };
   const sql = await db();
   const [done] = await sql<{ texto: string; estado: string }[]>`
@@ -776,6 +813,7 @@ async function translateGuardado(clave: string, system: string, content: string,
   if (usage && usage.n >= FICHAS_PER_DAY) {
     throw new Fail('Hoy ya se tradujeron muchas fichas nuevas. Vuelve mañana para leer esta descripción.', 429);
   }
+  await gastarSinCuenta(sql, request);
   // Reserva: si otra petición la está traduciendo, 409 y el cliente espera.
   const inserted = await sql`insert into fichas_es (id) values (${ficha.id}) on conflict do nothing returning 1`;
   if (!inserted.length) {
@@ -863,6 +901,7 @@ async function contexto(request: Request, body: Record<string, unknown>) {
 
   const [uso] = await sql`select n from contexto_uso where dia = current_date`;
   if (uso && uso.n >= CONTEXTO_DIA) throw new Fail('Hoy ya se escribieron muchas líneas de contexto. Vuelve mañana o escribe la tuya.', 429);
+  await gastarSinCuenta(sql, request);
   await sql`insert into contexto_uso (dia, n) values (current_date, 1) on conflict (dia) do update set n = contexto_uso.n + 1`;
 
   const verses = JSON.parse(await readFile(path.join(DATA_DIR, 'text', 'rv1909', libro.id, `${capitulo}.json`), 'utf8')) as Verse[];
@@ -912,6 +951,7 @@ async function diccionario(request: Request, id: unknown) {
 
   const [uso] = await sql`select n from diccionario_uso where dia = current_date`;
   if (uso && uso.n >= DICCIONARIO_DIA) throw new Fail('Hoy ya se explicaron muchas palabras nuevas. Vuelve mañana.', 429);
+  await gastarSinCuenta(sql, request);
   await sql`insert into diccionario_uso (dia, n) values (current_date, 1) on conflict (dia) do update set n = diccionario_uso.n + 1`;
 
   const libros = await books();
