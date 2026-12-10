@@ -84,8 +84,12 @@ type Token = { raw: string; n: string };
 
 const tokenize = (text: string): Token[] => (text.match(/\S+/g) ?? []).map((raw) => ({ raw, n: norm(raw) }));
 
-/** Texto de un versículo que no dice nada (algunas versiones marcan así un versículo que no incluyen: «]]»). */
-export const isEmptyVerse = (text: string | null | undefined) => !text || !tokenize(text).some((t) => t.n);
+/**
+ * Texto de un versículo que no dice nada: algunas versiones marcan así un versículo que no incluyen («]]»), y la PDT
+ * lo deja con su nota «[Este versículo no se halla en los manuscritos más antiguos…]».
+ */
+export const isEmptyVerse = (text: string | null | undefined) =>
+  !text || /^\[[^\]]*manuscritos[^\]]*\]$/.test(text.trim()) || !tokenize(text).some((t) => t.n);
 
 /**
  * Une cada palabra española con la palabra original cuya glosa se le parece; si varias se parecen igual, la que está

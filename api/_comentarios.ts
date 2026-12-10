@@ -12,7 +12,8 @@ import { Fuente } from '../src/lib/comentarioFuentes';
 const PUBLIC_DIR = process.env.COMENTARIOS_DIR ?? path.join(process.cwd(), 'dist', 'comentarios');
 const PRIVATE_DIR = process.env.COMENTARIOS_LICENCIA_DIR ?? path.join(process.cwd(), 'comentarios-licencia');
 
-export type Section = { desde: number; hasta: number; titulo: string; partes: string[] };
+/** «es»: las partes ya traducidas de antemano (pipeline/traducciones_comentarios.py), una por parte o null. */
+export type Section = { desde: number; hasta: number; titulo: string; partes: string[]; es?: (string | null)[] };
 
 /** Las secciones de un capítulo, o [] si la fuente no lo comenta. */
 export async function sections(request: Request, fuente: Fuente, libro: string, capitulo: number): Promise<Section[]> {

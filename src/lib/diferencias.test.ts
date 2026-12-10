@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Word } from './data';
-import { explainDifferences, hunks, norm, similar, strongKey } from './diferencias';
+import { explainDifferences, hunks, isEmptyVerse, norm, similar, strongKey } from './diferencias';
 import { notaPalabra } from './notasPalabras';
 
 // Palabras del interlineal: [original, transliteración, glosa, glosa inglesa, lema, significado, Strong, morfología]
@@ -94,6 +94,12 @@ describe('por qué difieren las versiones', () => {
     ]);
     expect(ms.note).toContain('Texto Recibido');
     expect(ms.note).toContain('PDT no las incluye');
+  });
+
+  it('la nota de la PDT en un versículo que no incluye cuenta como versículo vacío', () => {
+    expect(isEmptyVerse('[Este versículo no se halla en los manuscritos más antiguos y confiables.]')).toBe(true);
+    expect(isEmptyVerse(']]')).toBe(true);
+    expect(isEmptyVerse('Y Felipe dijo: Si crees de todo corazón, bien puedes.')).toBe(false);
   });
 
   it('un versículo entero del Texto Recibido es una sola tarjeta', () => {

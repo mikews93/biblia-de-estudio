@@ -1,6 +1,6 @@
 // /api/estudiar: validación de la petición y respuesta NDJSON con la IA simulada (e2e/support/mock-anthropic.ts).
 // Las pruebas con cuenta necesitan DATABASE_URL (ver tests/api/helpers.ts) y public/data.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import postgres from 'postgres';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -682,21 +682,22 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     await sql.end();
   }, 20_000);
 
+  // Hageo: un capítulo que no usan otras pruebas y que va tarde en la cola de guiones escritos de antemano (pipeline/guiones_podcast.ts).
   it('el pódcast se escribe en la versión libre que se lee, y con una con derechos en la PDT', async () => {
     const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
-    await sql`delete from herramientas_ia where libro = 'jhn' and capitulo = 6 and herramienta like 'podcast%'`.catch(() => {});
-    const base = { book: 'jhn', chapter: 6, herramienta: 'podcast' };
+    await sql`delete from herramientas_ia where libro = 'hag' and capitulo = 1 and herramienta like 'podcast%'`.catch(() => {});
+    const base = { book: 'hag', chapter: 1, herramienta: 'podcast' };
     const before = aiRequests.length;
 
     await events(await ask({ ...base, version: 'bes' }));
     expect(aiRequests.length).toBe(before + 1);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Juan 6 · La Biblia en Español Sencillo');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · La Biblia en Español Sencillo');
     expect(JSON.stringify(aiRequests.at(-1)!.system)).toContain('«La Biblia en Español Sencillo» (BES)');
 
     // Cada versión tiene su guion: la RV1909 no reutiliza el de la BES, y la BES ya no llama a la IA
     await events(await ask(base));
     expect(aiRequests.length).toBe(before + 2);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Juan 6 · Reina-Valera 1909');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · Reina-Valera 1909');
     // Con las mismas fuentes que el estudio profundo, y una investigación corta antes del guion
     const pod = aiRequests.at(-1)!;
     const titulos = pod.messages[0].content.filter((b: { type: string }) => b.type === 'document').map((d: { title: string }) => d.title);
@@ -710,14 +711,30 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     // La NBLA no se pasa a la IA ni se convierte en audio: su pódcast es el de la PDT, que comparten las dos
     await events(await ask({ ...base, version: 'nbla' }));
     expect(aiRequests.length).toBe(before + 3);
-    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Juan 6 · Palabra de Dios para ti');
+    expect(aiRequests.at(-1)!.messages[0].content[0].title).toBe('Hageo 1 · Palabra de Dios para ti');
     expect(JSON.stringify(aiRequests.at(-1)!).toLowerCase()).not.toContain('nueva biblia de las américas');
     await events(await ask({ ...base, version: 'pdt' }));
     expect(aiRequests.length).toBe(before + 3);
     const guardadas = await sql<{ herramienta: string }[]>`select herramienta from herramientas_ia
-      where libro = 'jhn' and capitulo = 6 order by herramienta`;
+      where libro = 'hag' and capitulo = 1 order by herramienta`;
     expect(guardadas.map((r) => r.herramienta)).toEqual(['podcast', 'podcast:bes', 'podcast:pdt']);
     expect(await bad({ ...base, version: 'inventada' })).toBe('Versión no válida');
+    await sql.end();
+  });
+
+  it('un guion del pódcast escrito de antemano se sirve sin la IA y se guarda para grabarlo', async () => {
+    const archivo = path.join(DATA_DIR, 'guiones/podcast/pdt/jhn/1.json');
+    if (!existsSync(archivo)) return;
+    const guion = JSON.parse(readFileSync(archivo, 'utf8')) as { texto: string; fuentes: { n: number; label: string }[] };
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
+    await sql`delete from herramientas_ia where libro = 'jhn' and capitulo = 1 and herramienta = 'podcast:pdt'`.catch(() => {});
+    const before = aiRequests.length;
+    const evs = await events(await ask({ book: 'jhn', chapter: 1, herramienta: 'podcast', version: 'nbla' }));
+    expect(aiRequests.length).toBe(before);
+    expect(evs.filter((e) => e.type === 'text').map((e) => e.text).join('')).toBe(guion.texto);
+    expect(evs.filter((e) => e.type === 'source')).toHaveLength(guion.fuentes.length);
+    const [fila] = await sql<{ texto: string }[]>`select texto from herramientas_ia where libro = 'jhn' and capitulo = 1 and herramienta = 'podcast:pdt'`;
+    expect(fila?.texto).toBe(guion.texto);
     await sql.end();
   });
 

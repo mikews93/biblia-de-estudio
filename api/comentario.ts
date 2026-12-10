@@ -405,6 +405,12 @@ async function getHandler(request: Request) {
         where fuente = ${fuente.id} and libro = ${libro.id} and capitulo = ${capitulo} and desde = ${seccion.desde}
           and texto is not null
         order by parte`;
+      // Lo traducido de antemano (pipeline/traducciones_comentarios.py) completa lo que no está en la base.
+      const pre = seccion.es ?? [];
+      for (const [parte, texto] of pre.entries()) {
+        if (texto && !traducidas.some((t) => t.parte === parte)) traducidas.push({ parte, texto, estado: 'revisado' });
+      }
+      traducidas.sort((a, b) => a.parte - b.parte);
     }
   }
   return Response.json(
@@ -490,6 +496,14 @@ async function translate(request: Request, body: Record<string, unknown>) {
   const sermon = body.sermon !== undefined ? await sermonKey(request, body) : null;
   const k = sermon?.k ?? (await key(request, body));
   if (k.fuente.idioma === 'es') throw new Fail('Este comentario ya está en español');
+  // Traducida de antemano: se envía sin llamar a la IA.
+  const pre = k.seccion.es?.[k.parte];
+  if (pre) {
+    const lines = [{ type: 'text', text: pre }, { type: 'done', estado: 'revisado' }];
+    return new Response(lines.map((l) => JSON.stringify(l) + '\n').join(''), {
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
+    });
+  }
   const sql = await db();
   const claimed = await claim(sql, k, request);
   if (claimed === false) return Response.json({ enCurso: true }, { status: 409 });
@@ -704,7 +718,7 @@ async function resumenSermon(request: Request, id: unknown) {
   return Response.json({ resumen, bosquejo }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
-type FichaSource = { id: string; nombre: string; en: string; glosario?: Record<string, string> };
+type FichaSource = { id: string; nombre: string; en: string; es?: string; glosario?: Record<string, string> };
 
 /** El artículo en inglés de la ficha, de los archivos de la web (como los comentarios libres, ver _comentarios.ts). */
 async function fichaSource(request: Request, id: unknown): Promise<FichaSource> {
@@ -762,6 +776,13 @@ async function translateObjeto(request: Request, id: unknown) {
 async function translateFicha(request: Request, id: unknown) {
   const ficha = await fichaSource(request, id);
   if (!ficha.en) throw new Fail('Esta ficha no tiene descripción');
+  // Traducida de antemano (pipeline/traducciones_fichas.py): la app nueva ni llama, pero las versiones viejas sí.
+  if (ficha.es) {
+    const lines = [{ type: 'text', text: ficha.es }, { type: 'done', estado: 'revisado' }];
+    return new Response(lines.map((l) => JSON.stringify(l) + '\n').join(''), {
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
+    });
+  }
   const glosario = Object.entries(ficha.glosario ?? {})
     .map(([en, es]) => `${en} → ${es}`)
     .join('\n');

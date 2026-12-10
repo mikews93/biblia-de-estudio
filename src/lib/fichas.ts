@@ -30,6 +30,8 @@ export type Ficha = {
   claves: [string, string][];
   /** Descripción en inglés (solo para traducirla; la app no la muestra). */
   en: string;
+  /** Descripción ya traducida de antemano (pipeline/traducciones_fichas.py); sin ella se traduce a pedido. */
+  es?: string;
   // Personas
   epoca?: string | null;
   rol?: string | null;
