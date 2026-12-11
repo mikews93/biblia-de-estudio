@@ -1518,7 +1518,12 @@ async function palabraPost(request: Request, body: Body) {
     },
   ];
   const system = SYSTEM + PALABRA_SYSTEM + versionSystem(version);
-  const traza = { fn: tool === 'palabra' ? 'palabra' : 'palabra-podcast', nombre: `Historia de la palabra ${palabra.id}` };
+  const traza: Traza = {
+    fn: tool === 'palabra' ? 'palabra' : 'palabra-podcast',
+    nombre: `Historia de la palabra ${palabra.id}` + (tool === 'palabra' ? '' : ` · ${version.abbr}`),
+    sesion: marca,
+    contexto: { clave: marca, version: version.id, motivo: body.nueva ? 'nueva' : 'sin guardar' },
+  };
   const modelo = await modeloPara(request);
   return streamAnswer(request, traza, docs, messages, system, modelo, (saved) => saveTool(tool, palabra.id, 0, saved, modelo), undefined, true, lector, null, false, () =>
     soltar(sMarca, marca),
@@ -1895,9 +1900,18 @@ export async function POST(request: Request) {
           ? `Pregunta en el pódcast de ${pasaje}`
           : `${fn}: ${pasaje}`;
   const modelo = await modeloPara(request);
+  // Lo guardado para todos lleva su clave en Quilate; las preguntas de cada persona, no (son suyas).
+  const traza: Traza = {
+    fn,
+    nombre: nombre + ` · ${version.abbr}`,
+    ...(marca && {
+      sesion: marca,
+      contexto: { clave: marca, version: version.id, motivo: body.nueva ? 'nueva' : 'sin guardar', jovenes: Boolean(jovenes) },
+    }),
+  };
   return streamAnswer(
     request,
-    { fn, nombre },
+    traza,
     docs,
     messages,
     system,
@@ -1916,6 +1930,17 @@ export async function POST(request: Request) {
 }
 
 type Doc = ReturnType<typeof doc>;
+
+/**
+ * Cómo sale una respuesta en Quilate. «sesion» junta las veces que se preparó lo mismo (la clave guardada para todos):
+ * si un estudio se repite, sale como una sesión con varias trazas. «contexto» va a los registros de la traza.
+ */
+interface Traza {
+  fn: string;
+  nombre: string;
+  sesion?: string;
+  contexto?: Record<string, string | number | boolean | null>;
+}
 
 /** Lo que hace falta en los registros de Vercel para saber qué falló: estado, tipo, mensaje y petición. */
 function detalle(err: unknown) {
@@ -1987,6 +2012,31 @@ export function respuestas(
   return [...results, ...notas];
 }
 
+const CACHE = { type: 'ephemeral' } as const;
+
+/**
+ * La conversación con marcas de caché en el último bloque de tres mensajes de la persona: el primero (documentos y
+ * encargo), el que cerraba la vuelta anterior y el último. Con la marca automática sola, la vuelta 2 de cada estudio
+ * volvía a escribir en caché todo el pedido (~40–90 mil tokens) en vez de leerlo: la marca nueva busca la anterior solo
+ * 20 bloques hacia atrás, y los resultados de las herramientas (cada uno con sus párrafos) son más. Marcando el mismo
+ * sitio que la vuelta anterior, la lectura cae siempre ahí. Son 3 de las 4 que deja la API.
+ * No cambia «history»: copia solo los mensajes que marca. Los mensajes que son un texto suelto no se marcan.
+ */
+export function conMarcas(history: Anthropic.Beta.BetaMessageParam[]): Anthropic.Beta.BetaMessageParam[] {
+  const usuario = history.flatMap((m, i) => (m.role === 'user' ? [i] : []));
+  const marcar = new Set([usuario[0], usuario.at(-2), usuario.at(-1)].filter((i): i is number => i !== undefined));
+  return history.map((m, i) => {
+    // Un texto suelto (una pregunta) es corto: se deja como va; lo que pesa son los documentos y los resultados.
+    if (!marcar.has(i) || typeof m.content === 'string') return m;
+    const bloques = [...m.content];
+    // El último bloque que admite marca (no un texto vacío ni un razonamiento).
+    const j = bloques.findLastIndex((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking' && !(b.type === 'text' && !b.text));
+    if (j < 0) return m;
+    bloques[j] = { ...bloques[j], cache_control: CACHE } as Anthropic.Beta.BetaContentBlockParam;
+    return { ...m, content: bloques };
+  });
+}
+
 /**
  * Lo que se devuelve a la IA de su propia respuesta. Si a media respuesta pasó a otro modelo (bloque «fallback»), la
  * API pide quitar el razonamiento y las herramientas pedidas antes del cambio; y nunca acepta textos vacíos.
@@ -2053,7 +2103,7 @@ export function sumarRespuesta(history: Anthropic.Beta.BetaMessageParam[], conte
 function streamAnswer(
   request: Request,
   /** Cómo se llama esta respuesta en Quilate (api/_quilate.ts) y qué función de la app la pidió. */
-  traza: { fn: string; nombre: string },
+  traza: Traza,
   docs: Doc[],
   messages: Anthropic.Beta.BetaMessageParam[],
   system: string,
@@ -2114,7 +2164,12 @@ function streamAnswer(
 
   // La respuesta entera es una traza: de la persona va lo que escribió (o el encargo), nunca los documentos del pasaje.
   function generate(send: (event: object) => void) {
-    return quilate.span(traza.nombre, { kind: 'chain', fn: traza.fn, input: textoDe(messages.at(-1)?.content) }, (raiz) => responder(send, raiz));
+    return quilate.span(traza.nombre, { kind: 'chain', fn: traza.fn, sessionId: traza.sesion, input: textoDe(messages.at(-1)?.content) }, (raiz) => {
+      // Por qué se preparó: con esto se ve en Quilate si un estudio caro se repitió por otra versión, por «Preparar otra
+      // versión» o porque no estaba guardado (los registros quedan ligados a la traza).
+      if (traza.contexto) quilate.log('info', `${traza.fn}: preparar`, { ...traza.contexto, modelo: model });
+      return responder(send, raiz);
+    });
   }
 
   async function responder(send: (event: object) => void, raiz: Span) {
@@ -2148,10 +2203,10 @@ function streamAnswer(
           model,
           max_tokens: 16000,
           system,
-          messages: history,
+          // Marcas de caché a mano (ver conMarcas): la automática sola no encontraba la de la vuelta anterior.
+          messages: conMarcas(history),
           // En la última vuelta las herramientas siguen declaradas (la conversación las usó), pero ya no se pueden pedir.
           ...(biblia && { tools: web ? [...TOOLS, WEB_TOOL] : TOOLS, tool_choice: { type: last ? 'none' : 'auto' } as const }),
-          cache_control: { type: 'ephemeral' },
           output_config: { effort: 'medium' },
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',

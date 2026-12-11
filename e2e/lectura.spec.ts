@@ -196,16 +196,17 @@ test('una referencia cruzada de Juan 3:16 lleva al pasaje y se puede volver', as
   await expect(visible(page.getByRole('button', { name: 'Elegir libro y capítulo' }))).toHaveText('Juan 3');
 });
 
-test('el comentario del versículo: Tyndale se traduce con IA, Matthew Henry y JFB vienen traducidos de antemano', async ({ page, context }) => {
+test('el comentario del versículo: Tyndale, Matthew Henry y JFB vienen traducidos de antemano y los Padres se traducen con IA', async ({ page, context }) => {
   // Enduring Word es un sitio externo: se responde aquí para no depender de la red
   await context.route('https://enduringword.com/**', (route) => route.fulfill({ body: '<h1>Enduring Word</h1>', contentType: 'text/html' }));
   await page.goto('/juan/3/16');
   await visible(page.getByRole('button', { name: 'Comentario' })).click();
 
-  // Primero las notas de Tyndale: la sección que comenta el versículo, traducida (la IA simulada)
+  // Primero las notas de Tyndale: la sección que comenta el versículo, traducida de antemano (sin la IA)
   await expect(visible(page.getByRole('tab', { name: 'Tyndale' }))).toHaveAttribute('aria-selected', 'true');
-  await expect(texto(page, 'Traducción simulada')).toBeVisible({ timeout: 30_000 });
+  await expect(texto(page, 'los traductores debaten dónde terminan las palabras de Jesús')).toBeVisible({ timeout: 30_000 });
   await expect(texto(page, 'Notas de estudio abiertas de Tyndale, Tyndale House Publishers (2022). Adaptado de')).toBeVisible();
+  await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
   // Keil y Delitzsch solo comenta el Antiguo Testamento y Spurgeon solo los Salmos
   await expect(page.getByRole('tab', { name: 'Keil y Delitzsch' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Spurgeon' })).toHaveCount(0);
@@ -223,6 +224,10 @@ test('el comentario del versículo: Tyndale se traduce con IA, Matthew Henry y J
   });
   await expect(texto(page, 'Aquí tenemos ahora las «cosas celestiales», como antes las «terrenales»')).toBeVisible();
   await expect(texto(page, 'Traducción simulada')).toHaveCount(0);
+
+  // Los Padres sobre Juan 3:16 se dejaron sin traducir de antemano: se traducen con la IA (simulada)
+  await visible(page.getByRole('tab', { name: 'Padres' })).click();
+  await expect(texto(page, 'Traducción simulada')).toBeVisible({ timeout: 30_000 });
 
   // Enduring Word se abre en su sitio, en el capítulo
   const popup = page.waitForEvent('popup');

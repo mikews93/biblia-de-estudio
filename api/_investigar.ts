@@ -118,11 +118,15 @@ export class Biblia {
   // Solo la RV1909 va dentro de la función (vercel.json); las demás versiones libres son archivos de la web.
   private async fetchChapter(key: string): Promise<Verse[]> {
     const cookie = this.request.headers.get('cookie');
-    const res = await fetch(new URL(`/data/text/${key}.json`, this.request.url), {
+    const pedir = () => fetch(new URL(`/data/text/${key}.json`, this.request.url), {
       headers: cookie ? { cookie } : {},
       signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    if (!res?.ok) throw new Error(`No se pudo leer ${key}`);
+    }).catch((error: unknown) => (error instanceof Error ? error.name : 'Error'));
+    // Una falla pasajera (sin respuesta o un 5xx, como durante una publicación) se reintenta una vez; un 404 no.
+    let res = await pedir();
+    if (typeof res === 'string' || res.status >= 500) res = await pedir();
+    if (typeof res === 'string') throw new Error(`No se pudo leer ${key} (sin respuesta: ${res})`);
+    if (!res.ok) throw new Error(`No se pudo leer ${key} (${res.status})`);
     return (await res.json()) as Verse[];
   }
 
