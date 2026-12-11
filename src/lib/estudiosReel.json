@@ -984,5 +984,453 @@
         "ruta": "/sermones/maclaren-clear-shining-after-rain"
       }
     ]
+  },
+  "jeremias": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Jeremías 29:11: ¿a quién se lo dijo Dios primero?",
+    "intro": "«Yo sé los pensamientos que tengo acerca de vosotros» es de los versículos más compartidos. Leído en su contexto, dice todavía más.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El contexto",
+        "titulo": "Una carta a los cautivos en Babilonia",
+        "cuerpo": "Jeremías escribe a los judíos llevados cautivos a Babilonia. Justo antes, Dios les dice que se cumplirán setenta años y entonces los hará volver. Mientras tanto, les pide edificar casas, plantar huertos y orar por la paz de la ciudad donde estaban.",
+        "refs": [
+          "jer.29.10",
+          "jer.29.7"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La promesa",
+        "titulo": "Pensamientos de paz, y no de mal",
+        "cuerpo": "No era una promesa para mañana: muchos de los que la oyeron no vivirían para verla. Pero Dios la cumplió. Sus planes de bien son fieles aunque tarden, y la promesa sigue: me buscaréis y me hallaréis, porque me buscaréis de todo vuestro corazón.",
+        "refs": [
+          "jer.29.11",
+          "jer.29.13"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué estás esperando hoy que parece no llegar?",
+          "¿Cómo puedes «plantar huertos» mientras esperas?",
+          "¿Buscas a Dios de todo corazón, o solo lo que te promete?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Jeremías 29 completo con las referencias cruzadas y los comentarios, y ver en la línea de tiempo cuándo fue el exilio.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Jeremías 29:11",
+          "ref": "jer.29.11"
+        },
+        {
+          "etiqueta": "Ver la línea de tiempo",
+          "ruta": "/historia"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Jeremías 29:11",
+        "detalle": "La carta a los exiliados y los setenta años.",
+        "ref": "jer.29.11"
+      },
+      {
+        "titulo": "Spurgeon: «Los pensamientos de paz de Dios» (1887)",
+        "detalle": "Sermón sobre Jeremías 29:11, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1965"
+      },
+      {
+        "titulo": "Spurgeon: «Buscadores, guiados y animados»",
+        "detalle": "Sermón sobre Jeremías 29:13, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1457"
+      }
+    ]
+  },
+  "todolopuedo": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Todo lo puedo en Cristo»: Pablo no hablaba de ganar",
+    "intro": "Lo vemos en camisetas antes de un partido. Pero Pablo lo escribió desde la cárcel, y el versículo anterior cambia el sentido.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El contexto",
+        "titulo": "He aprendido a contentarme",
+        "cuerpo": "Pablo escribe a los filipenses preso. Justo antes dice: he aprendido a contentarme con lo que tengo; sé estar humillado y sé tener abundancia, tener hambre y estar saciado.",
+        "refs": [
+          "php.4.11-php.4.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El versículo",
+        "titulo": "Ese «todo» es aguantar lo que venga",
+        "cuerpo": "Todo lo puedo en Cristo que me fortalece: aguantar lo bueno y lo malo con la fuerza de Cristo. Es más profundo que ganar: es estar en paz en cualquier situación.",
+        "refs": [
+          "php.4.13"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿En qué situación te cuesta hoy estar contento?",
+          "¿Has usado este versículo para pedir éxito? ¿Cómo lo leerías ahora?",
+          "¿A quién que está pasando escasez le puede servir esto?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Filipenses 4 completo, con el griego, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Filipenses 4:13",
+          "ref": "php.4.13"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Filipenses 4:13",
+        "detalle": "El contentamiento de Pablo en la cárcel.",
+        "ref": "php.4.13"
+      },
+      {
+        "titulo": "Spurgeon: «Contentamiento» (1860)",
+        "detalle": "Sermón sobre Filipenses 4:11, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-320"
+      },
+      {
+        "titulo": "Spurgeon: «Todo lo puedo» (1860)",
+        "detalle": "Sermón sobre Filipenses 4:13, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-346"
+      }
+    ]
+  },
+  "eleccion": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Dios elige a quién salvar?",
+    "intro": "Es una de las discusiones más antiguas entre cristianos que aman la Biblia. Aquí están las dos lecturas y lo que comparten.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Sí: Dios escoge por pura gracia",
+            "cuerpo": "Pablo dice que Dios nos escogió en Cristo antes de la fundación del mundo y nos predestinó para ser adoptados hijos, y Jesús dijo que nadie puede venir a él si el Padre no le trajere. Para esta lectura, la fe misma es un regalo. Es la postura reformada, la de Spurgeon.",
+            "refs": [
+              "eph.1.4-eph.1.5",
+              "jhn.6.44"
+            ]
+          },
+          {
+            "titulo": "Dios quiere que todos se salven",
+            "cuerpo": "Dios quiere que todos los hombres sean salvos, y no quiere que ninguno perezca. Para esta lectura, Dios elige a los que de antemano sabe que creerán, y su gracia hace posible que cualquiera responda. Es la postura de Wesley.",
+            "refs": [
+              "1ti.2.4",
+              "2pe.3.9"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En esto coinciden",
+        "titulo": "La salvación empieza en Dios, no en nosotros",
+        "cuerpo": "Las dos lecturas dicen que nadie se salva por sus obras, que todo es gracia y que el evangelio se anuncia a todos. Por gracia sois salvos por la fe; y esto no de vosotros, pues es don de Dios.",
+        "refs": [
+          "eph.2.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Elegiste tú a Dios, o él te eligió primero?",
+          "¿Qué cambia en tu manera de orar por otros según cómo lo entiendas?",
+          "¿Puedes amar y respetar a un hermano que lo lee distinto?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las dos lecturas y los versículos, y puedes leer Efesios 1 con el griego.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿Dios elige a quién salvar?",
+          "ruta": "/preguntar?q=%C2%BFDios%20elige%20a%20qui%C3%A9n%20salvar%3F"
+        },
+        {
+          "etiqueta": "Leer Efesios 1:4",
+          "ref": "eph.1.4"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Efesios 1:4",
+        "detalle": "La elección en Cristo, según los comentarios clásicos.",
+        "ref": "eph.1.4"
+      },
+      {
+        "titulo": "Spurgeon: «Gloriosa predestinación»",
+        "detalle": "Sermón sobre Romanos 8:29-30, la lectura reformada.",
+        "ruta": "/sermones/spurgeon-1043"
+      },
+      {
+        "titulo": "Spurgeon: «Las atracciones del amor divino» (1888)",
+        "detalle": "Sermón sobre Juan 6:44, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2386"
+      },
+      {
+        "titulo": "Wesley: «Sobre la predestinación»",
+        "detalle": "Sermón sobre Romanos 8:29-30, la lectura de Wesley.",
+        "ruta": "/sermones/wesley-58"
+      },
+      {
+        "titulo": "Wesley: «Gracia gratuita»",
+        "detalle": "Sermón sobre Romanos 8:32, traducido en Zarza.",
+        "ruta": "/sermones/wesley-128"
+      }
+    ]
+  },
+  "dinosaurios": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Hay dinosaurios en la Biblia?",
+    "intro": "La palabra no aparece. Pero en Job hay un animal que hace pensar, y la Biblia sí dice algo claro sobre todos los animales.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "בְּהֵמוֹת",
+        "translit": "behemot",
+        "strong": "H930",
+        "significa": "Una bestia enorme; la forma plural de «bestia», como para decir «la bestia por excelencia».",
+        "cuerpo": "Dios le muestra a Job este animal: come hierba como buey, mueve su cola como un cedro, sus huesos son fuertes como bronce, y lo llama la cabeza de los caminos de Dios. En la Reina-Valera es Job 40:10-14; en otras Biblias, 40:15-19.",
+        "refs": [
+          "job.40.10",
+          "job.40.12-job.40.14"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas",
+        "posturas": [
+          {
+            "titulo": "Un hipopótamo o un elefante, en poesía",
+            "cuerpo": "Muchos comentaristas leen a Behemot como un animal conocido, descrito con la exageración de la poesía hebrea para mostrar el poder del Creador."
+          },
+          {
+            "titulo": "Algo parecido a un dinosaurio",
+            "cuerpo": "Otros señalan que un hipopótamo no mueve la cola como un cedro, y piensan en un gran animal hoy extinguido. El texto no lo dice."
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí afirma la Biblia",
+        "titulo": "Todo animal, grande o pequeño, lo hizo Dios",
+        "cuerpo": "Génesis dice que Dios creó las grandes ballenas y todo ser viviente, y vio que era bueno. El punto de Dios con Job tampoco era la zoología: era mostrarle que el que hizo a Behemot sabe lo que hace con su vida.",
+        "refs": [
+          "gen.1.21"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice de Dios la grandeza de lo que creó?",
+          "Job tenía muchas preguntas. ¿Por qué crees que Dios le respondió mostrándole la creación?",
+          "¿Qué pregunta tuya necesita la misma respuesta?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo, ves qué significa y lees Job 40 con los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Job 40",
+          "ref": "job.40.10"
+        },
+        {
+          "etiqueta": "Dónde más aparece behemot",
+          "ruta": "/concordancia/H930"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de בְּהֵמוֹת (H930)",
+        "detalle": "Léxico hebreo y dónde aparece.",
+        "ruta": "/concordancia/H930"
+      },
+      {
+        "titulo": "Comentarios de Job 40",
+        "detalle": "Behemot y Leviatán en los comentarios clásicos.",
+        "ref": "job.40.10"
+      }
+    ]
+  },
+  "lenguas": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿El don de lenguas sigue hoy?",
+    "intro": "En unas iglesias se oye cada domingo; en otras, casi nunca. Aquí están las dos posturas y las reglas que las dos aceptan.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "En esto nadie discute",
+        "titulo": "En Pentecostés hablaron en otras lenguas",
+        "cuerpo": "Todos fueron llenos del Espíritu Santo y comenzaron a hablar en otras lenguas, y la gente de muchas naciones los oía hablar en su propia lengua.",
+        "refs": [
+          "act.2.4",
+          "act.2.6"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Cesaron",
+            "cuerpo": "Pablo dice que cesarán las lenguas. Para los cesacionistas, eso pasó cuando se completó el Nuevo Testamento y terminó la era de los apóstoles.",
+            "refs": [
+              "1co.13.8"
+            ]
+          },
+          {
+            "titulo": "Siguen",
+            "cuerpo": "Los continuistas leen el versículo siguiente: cesarán cuando venga lo que es perfecto, y eso, dicen, es el regreso de Cristo. Y Pablo escribió: no impidáis el hablar lenguas.",
+            "refs": [
+              "1co.13.10",
+              "1co.14.39"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Las reglas de Pablo",
+        "titulo": "Dos o tres, por turno, y que uno interprete",
+        "cuerpo": "Las dos posturas aceptan el orden que Pablo pidió para la iglesia. Y el capítulo de las lenguas empieza con el del amor: la caridad nunca deja de ser.",
+        "refs": [
+          "1co.14.27",
+          "1co.13.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te enseñaron sobre este don, y qué dicen estos capítulos leídos completos?",
+          "¿Tu forma de vivir los dones edifica a otros?",
+          "Si el amor es lo que permanece, ¿cómo se nota en tu iglesia?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las dos posturas y los versículos, para que leas 1 Corintios 12 a 14 completo.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿el don de lenguas sigue hoy?",
+          "ruta": "/preguntar?q=%C2%BFEl%20don%20de%20lenguas%20sigue%20hoy%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Corintios 14",
+          "ref": "1co.14.27"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Corintios 13:8",
+        "detalle": "Lo que cesa y lo que permanece.",
+        "ref": "1co.13.8"
+      },
+      {
+        "titulo": "Spurgeon: «Pentecostés» (1863)",
+        "detalle": "Sermón sobre Hechos 2, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-511"
+      },
+      {
+        "titulo": "Maclaren: «El don que permanece y lo que fue pasajero»",
+        "detalle": "Sermón sobre Hechos 2:4, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-abiding-gift-and-its-transitory-acco"
+      },
+      {
+        "titulo": "Maclaren: «Lo que permanece»",
+        "detalle": "Sermón sobre 1 Corintios 13:8, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-what-lasts"
+      }
+    ]
+  },
+  "ayuda": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Dios ayuda al que se ayuda» no está en la Biblia",
+    "intro": "Mucha gente lo cita como un versículo. Búscalo en toda la Biblia y no lo vas a encontrar: es un refrán, y la Biblia dice casi lo contrario.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "De dónde viene",
+        "titulo": "Un refrán, no un versículo",
+        "cuerpo": "La idea ya aparece en fábulas antiguas como las de Esopo, y la hizo famosa Benjamin Franklin en su almanaque de 1736. Suena bíblico, pero no lo es."
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice la Biblia",
+        "titulo": "Cristo murió por nosotros cuando éramos flacos",
+        "cuerpo": "Pablo escribe que Cristo, cuando aún éramos flacos, a su tiempo murió por los impíos. Y Dios encarece su caridad para con nosotros, porque siendo aún pecadores, Cristo murió por nosotros. Dios ayuda al que no puede solo.",
+        "refs": [
+          "rom.5.6",
+          "rom.5.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Sientes que tienes que arreglarte primero para que Dios te ayude?",
+          "¿En qué área de tu vida ya no puedes solo?",
+          "¿Qué otro «versículo» que todos citan valdría la pena buscar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes buscar cualquier frase y ver si está en la Biblia, y preguntarle a la Biblia qué dice de verdad.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Romanos 5:6",
+          "ref": "rom.5.6"
+        },
+        {
+          "etiqueta": "Preguntar: ¿Dios ayuda al que se ayuda?",
+          "ruta": "/preguntar?q=%C2%BFDios%20ayuda%20al%20que%20se%20ayuda%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Romanos 5:6",
+        "detalle": "Cristo murió por los impíos, en su contexto.",
+        "ref": "rom.5.6"
+      },
+      {
+        "titulo": "Spurgeon: «La vieja, vieja historia» (1862)",
+        "detalle": "Sermón sobre Romanos 5:6, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-446"
+      },
+      {
+        "titulo": "Spurgeon: «¿Por quién murió Cristo?» (1874)",
+        "detalle": "Sermón sobre Romanos 5:6, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1191"
+      },
+      {
+        "titulo": "Benjamin Franklin, «Poor Richard's Almanack» (1736)",
+        "detalle": "Donde se popularizó la frase «God helps them that help themselves»."
+      }
+    ]
   }
 }
