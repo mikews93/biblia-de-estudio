@@ -11,7 +11,7 @@ import { TYNDALE, textoTyndale } from './_diccionario';
 import { indice, quien, sermonTexto } from './_sermones';
 import { Biblia, Block, Book, Word, firstWords } from './_investigar';
 import { leerJson } from './_teologia';
-import { type EntradaLexico, type FilaDiccionario, LEXICO_UBS, claveLexico, sentidoEn, vecesSentido } from '../src/lib/fuentesAbiertas';
+import { type EntradaLexico, type FilaDiccionario, LEXICO_UBS, claveLexico, diccionarioHref, sentidoEn, vecesSentido } from '../src/lib/fuentesAbiertas';
 
 export type Fuente = { title: string; blocks: Block[] };
 
@@ -51,9 +51,9 @@ export async function diccionarioDelPasaje(biblia: Biblia, book: Book, chapter: 
   const articulos = await Promise.all(
     elegidos.map(({ fila: [id] }) => leer<{ t: string; x: string }>(biblia.request, `diccionario-es/a/${id}.json`)),
   );
-  const blocks = articulos.flatMap((a) => {
+  const blocks = articulos.flatMap((a, i) => {
     if (!a?.t || !a.x) return [];
-    const meta = { label: `${TYNDALE.corto}, «${a.t}»`, url: TYNDALE.url, nota: TYNDALE.nota };
+    const meta = { label: `${TYNDALE.corto}, «${a.t}»`, url: diccionarioHref(elegidos[i].fila[0]), nota: TYNDALE.nota };
     return firstWords(textoTyndale(a.x, biblia.books), palabras).map((text, i) => ({ text: i ? text : `${a.t}: ${text}`, meta }));
   });
   if (!blocks.length) return null;
@@ -126,7 +126,7 @@ export async function lexicoDelPasaje(
     ]
       .filter(Boolean)
       .join(' ');
-    return { text: texto, meta: { label: `Léxico UBS, ${e.l}`, url: LEXICO_UBS.url, nota: 'Sociedades Bíblicas Unidas · 2023 · CC BY-SA 4.0' } };
+    return { text: texto, meta: { label: `Léxico UBS, ${e.l}`, url: `/concordancia/${k}`, nota: 'Sociedades Bíblicas Unidas · 2023 · CC BY-SA 4.0' } };
   });
   return { title: `${LEXICO_UBS.nombre} (en español): las palabras del original de ${book.name} ${chapter}${verse ? `:${verse}` : ''}`, blocks };
 }
@@ -206,7 +206,7 @@ export async function sermonesDelPasaje(biblia: Biblia, book: Book, chapter: num
   const blocks = elegidos.flatMap((s, i) => {
     const t = textos[i];
     if (!t) return [];
-    const meta = { label: `${quien(s.autor)}, «${s.es || s.titulo}» (sermón)`, url: `https://zarzabiblia.com/sermones/${s.id}` };
+    const meta = { label: `${quien(s.autor)}, «${s.es || s.titulo}» (sermón)`, url: `/sermones/${s.id}` };
     const paras = t.bloques.filter(([tipo]) => tipo === 'p').map(([, x]) => x);
     return firstWords(paras, SERMONES.palabras).map((text, j) => ({ text: j ? text : `${quien(s.autor)} predicó: ${text}`, meta }));
   });

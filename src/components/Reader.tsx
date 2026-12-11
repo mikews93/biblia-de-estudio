@@ -89,7 +89,7 @@ import { empezarEscucha } from '@/lib/escuchaCompleta';
 import { useVersionPodcast } from '@/lib/herramientas';
 
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string }>();
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -189,6 +189,16 @@ export default function Reader() {
 
   const index = books.findIndex((b) => b.id === bookId);
   const book = books[index];
+
+  // ?comentario=mhc: se llega desde una fuente de la IA y se abre el comentario de esa obra en el versículo.
+  const comentarioPedido = typeof params.comentario === 'string' ? params.comentario : undefined;
+  const comentarioAbierto = useRef('');
+  useEffect(() => {
+    const clave = `${bookId}/${chapter}/${target}/${comentarioPedido}`;
+    if (!comentarioPedido || !verses || target === null || comentarioAbierto.current === clave) return;
+    comentarioAbierto.current = clave;
+    setPanelTab('comentario');
+  }, [comentarioPedido, verses, bookId, chapter, target]);
 
   // Mientras suena el capítulo en hebreo o en griego, el lector muestra el interlineal aunque el modo estudio esté
   // apagado, ilumina la palabra que suena y acompaña la lectura bajando hasta el versículo.
@@ -979,6 +989,7 @@ export default function Reader() {
           verses={multi ? sel : undefined}
           text={selectedText}
           initialTab={panelTab}
+          comentario={comentarioPedido}
           onClose={() => setPanelTab(null)}
         />
       )}

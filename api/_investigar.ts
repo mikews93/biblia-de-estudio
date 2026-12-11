@@ -23,6 +23,8 @@ import { LICENSED } from '../src/lib/licenciadas';
 import { describeMorph } from '../src/lib/morph';
 import { original } from '../src/lib/original';
 import { formatRef, parseRef } from '../src/lib/refs';
+import { lecturaHref } from '../src/lib/destinoFuente';
+import { diccionarioHref } from '../src/lib/fuentesAbiertas';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 
@@ -567,7 +569,7 @@ export async function investigar(name: string, input: Record<string, unknown>, b
         return result(
           `${h.obra.autor}, ${h.obra.titulo} (${h.obra.año}, ${h.obra.tradicion}) · ${h.titulo}`,
           h.url,
-          h.parrafos.map((p) => ({ text: p, meta: { label, url: h.url, nota } })),
+          h.parrafos.map((p) => ({ text: p, meta: { label, url: lecturaHref(h.obra.id, h.parte), nota } })),
         );
       });
       const aviso =
@@ -587,11 +589,11 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       if (!found?.length && !tyndale?.length && !isbe?.length)
         return { content: `Los diccionarios no tienen «${tema}» ni «${termino}». Prueba con otra palabra (singular, o el nombre como en la RV1909 y la KJV).`, results: [], paso };
       const ts = (tyndale ?? []).map((a) => {
-        const meta = { label: `${TYNDALE.corto}, «${a.t}»`, url: TYNDALE.url, nota: TYNDALE.nota };
+        const meta = { label: `${TYNDALE.corto}, «${a.t}»`, url: diccionarioHref(a.id), nota: TYNDALE.nota };
         return result(`${TYNDALE.corto} (en español) · ${a.t}`, `diccionario:tyndale:${a.id}`, firstWords(textoTyndale(a.x, books), DICCIONARIO_WORDS).map((t) => ({ text: t, meta })));
       });
       const is = (isbe ?? []).map((e) => {
-        const meta = { label: `${ISBE.corto}, «${tema}»`, url: ISBE.url, nota: ISBE.nota };
+        const meta = { label: `${ISBE.corto}, «${tema}»`, url: lecturaHref('dic-isbe', e.clave), nota: ISBE.nota };
         return result(`${ISBE.corto} (en inglés) · ${e.clave}`, `diccionario:isbe:${e.clave}`, firstWords(partes(e.texto), DICCIONARIO_WORDS).map((t) => ({ text: t, meta })));
       });
       const rs = [...ts, ...is, ...(found ?? []).flatMap((e) =>
@@ -599,7 +601,7 @@ export async function investigar(name: string, input: Record<string, unknown>, b
           const texto = id === 'easton' ? e.easton : e.smith;
           if (!texto) return [];
           const obra = OBRAS[id];
-          const meta = { label: `${obra.corto}, «${tema}»`, url: obra.url, nota: obra.nota };
+          const meta = { label: `${obra.corto}, «${tema}»`, url: lecturaHref(`dic-${id}`, e.clave), nota: obra.nota };
           return [result(`${obra.corto} (en inglés) · ${e.clave}`, `diccionario:${id}:${e.clave}`, firstWords(partes(texto), DICCIONARIO_WORDS).map((t) => ({ text: t, meta })))];
         }),
       )];
@@ -625,7 +627,7 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       if (found === null && !torrey) return fail(paso, 'El índice por temas no está disponible ahora. Sigue con lo que tienes.');
       // Torrey: sus aspectos y pasajes en inglés, tal como vienen («- Is by Christ / Joh 10:7,9; 14:6»).
       const t = torrey?.[0];
-      const rt = t && result(`${TORREY.corto}: ${tema} (${t.clave})`, `torrey:${t.clave}`, firstWords(partes(t.texto), 400).map((x) => ({ text: x, meta: { label: `${TORREY.corto}, «${tema}»`, url: TORREY.url, nota: TORREY.nota } })));
+      const rt = t && result(`${TORREY.corto}: ${tema} (${t.clave})`, `torrey:${t.clave}`, firstWords(partes(t.texto), 400).map((x) => ({ text: x, meta: { label: `${TORREY.corto}, «${tema}»`, url: lecturaHref('dic-torrey', t.clave), nota: TORREY.nota } })));
       if (!found) {
         if (rt) return { content: [{ type: 'text', text: `El índice de Nave no tiene «${termino}»; este es el tema de Torrey, en inglés. Antes de citar un pasaje, léelo con leer_pasaje.` }, rt.param], results: [rt.metas], paso };
         return { content: `Los índices de Nave y Torrey no tienen «${termino}». Prueba con otra palabra en inglés, en singular.`, results: [], paso };

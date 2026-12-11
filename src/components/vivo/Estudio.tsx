@@ -24,12 +24,11 @@ import {
 } from '@/components/icons';
 import { Markdown } from '@/components/StudyText';
 import { lanzarConfeti } from '@/lib/confeti';
-import { parseRef } from '@/lib/data';
 import type { Juego, ModoRepaso, PreguntaRepaso } from '@/lib/repaso';
 import { type Source, type Turn, askStudy } from '@/lib/estudio';
-import { verseHref } from '@/lib/routes';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { destinoDeFuente, hrefDeCita } from '@/lib/destinoFuente';
 import {
   type Fuente,
   type Persona,
@@ -130,10 +129,7 @@ export async function preguntarAlEstudio(
   );
 }
 
-const openRef = (ref: string) => {
-  const { start } = parseRef(ref);
-  navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
-};
+const openRef = (refOHref: string) => navigate(() => router.push(hrefDeCita(refOHref) as never), 'forward');
 
 // --- Tarjeta: una sección del estudio o su respuesta, en la pantalla de todos ---
 
@@ -209,12 +205,14 @@ function FuentesChips({ fuentes }: { fuentes: Fuente[] }) {
   const colors = useColors();
   return (
     <View style={styles.chips}>
-      {fuentes.map((f) => (
+      {fuentes.map((f) => {
+        const d = destinoDeFuente(f);
+        return (
         <Pressable
           key={f.n}
           accessibilityRole="link"
-          disabled={!f.ref && !f.url}
-          onPress={() => (f.ref ? openRef(f.ref) : f.url && Linking.openURL(f.url))}
+          disabled={!d}
+          onPress={() => d && (d.tipo === 'web' ? Linking.openURL(d.url) : openRef(d.href))}
           style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.background }]}
         >
           <Text style={{ color: colors.accent, fontWeight: '800', fontSize: 12 }}>{f.n}</Text>
@@ -222,7 +220,8 @@ function FuentesChips({ fuentes }: { fuentes: Fuente[] }) {
             {f.label}
           </Text>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }

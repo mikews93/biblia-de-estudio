@@ -22,7 +22,7 @@ const inicial = (t: string) => {
 };
 
 export default function DiccionarioScreen() {
-  const params = useLocalSearchParams<{ q?: string }>();
+  const params = useLocalSearchParams<{ q?: string; abrir?: string }>();
   const colors = useColors();
   const [indice, setIndice] = useState<FilaDiccionario[] | null>(null);
   const [error, setError] = useState(false);
@@ -33,6 +33,14 @@ export default function DiccionarioScreen() {
   useEffect(() => {
     getDiccionarioIndice().then(setIndice, () => setError(true));
   }, []);
+
+  // ?abrir=1 (una fuente de una respuesta guardada antes, que solo traía el título): el artículo con ese título exacto.
+  useEffect(() => {
+    if (!indice || params.abrir !== '1' || !params.q) return;
+    const t = sinAcentos(String(params.q).toLowerCase());
+    const fila = indice.find((f) => sinAcentos(f[1].toLowerCase()) === t);
+    if (fila) router.replace(diccionarioHref(fila[0]) as never);
+  }, [indice, params.abrir, params.q]);
 
   const resultados = useMemo(() => (indice && q.trim() ? buscarArticulos(indice, q, 40) : []), [indice, q]);
   const deLetra = useMemo(() => (indice && letra ? indice.filter((f) => inicial(f[1]) === letra) : []), [indice, letra]);

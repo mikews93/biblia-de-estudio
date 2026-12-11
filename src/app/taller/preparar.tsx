@@ -33,7 +33,7 @@ import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { NEEDS_CONNECTION } from '@/lib/conexion';
 import { paraGuardar, useConversations } from '@/lib/conversaciones';
 import { dinamica } from '@/lib/dinamicas';
-import { Book, getBooks, parseRef } from '@/lib/data';
+import { Book, getBooks } from '@/lib/data';
 import { type EstudioGuardado, paraLaIA, preguntasParaBorrador } from '@/lib/estudioASermon';
 import { Source, askStudy } from '@/lib/estudio';
 import { chapterHref, verseHref } from '@/lib/routes';
@@ -43,6 +43,7 @@ import { useTecladoPantalla } from '@/lib/teclado';
 import { MAX_TEMA, MIN_TEMA, conCitas, estructuraParaIA, leerExploracion } from '@/lib/tallerTema';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 const ICONOS: Record<Tipo, (p: IconProps) => ReactNode> = { reflexion: LampIcon, encuentro: PeopleIcon, sermon: LecternIcon };
 
@@ -268,9 +269,8 @@ export default function PrepararScreen() {
   };
 
   const open = (ref: string) => {
-    const { start } = parseRef(ref);
     setPeek(null);
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
   const leer = (p: Pasaje) => navigate(() => router.push(p.from ? verseHref(p.book, p.chapter, p.from) : chapterHref(p.book, p.chapter)), 'forward');
 

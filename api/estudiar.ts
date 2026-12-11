@@ -1385,7 +1385,7 @@ async function palabraSources(p: PalabraEnTema, biblia: Biblia) {
         `Léxico breve de STEPBible (Tyndale House): ${p.original}`,
         lexico.map((l) => ({
           text: `${l.lema} (${l.strong}), «${l.glosa}»: ${l.definicion}`,
-          meta: { label: `Léxico de STEPBible: ${l.lema} (${l.strong})` },
+          meta: { label: `Léxico de STEPBible: ${l.lema} (${l.strong})`, url: `/concordancia/${l.strong}` },
         })),
       ),
     );
@@ -1400,7 +1400,7 @@ async function palabraSources(p: PalabraEnTema, biblia: Biblia) {
         text: `${p.nombre} (${p.original}, ${p.strongs.join(', ')}) aparece ${uses.length} veces en el ${lengua}, en ${byBook.size} libros. Donde más aparece: ${top
           .map(([b, n]) => `${name.get(b) ?? b} (${n})`)
           .join(', ')}.`,
-        meta: { label: `Concordancia de la app (STEPBible): ${p.nombre}` },
+        meta: { label: `Concordancia de la app (STEPBible): ${p.nombre}`, url: `/palabras/${p.id}` },
       },
     ]),
   );

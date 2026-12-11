@@ -28,6 +28,10 @@
 // GET  ?apologetica=morison&seccion=12 (número de la parte dentro de la obra)  -> { texto, estado } o { texto: null };  POST { apologetica: { obra, seccion } }
 //      traduce esa parte una vez para todos, como una ficha.
 //
+// La sección exacta que la IA citó como fuente (teología, historia, ISBE, Easton, Smith, Torrey; api/_lectura.ts), en /lectura:
+// GET  ?lectura=hodge&clave=120  -> { corto, autor, año, tradicion, enlace, partes: n, traducidas: [texto|null], anterior, siguiente }
+// POST { lectura: { obra, clave, parte } }  traduce esa parte una vez para todos, como una ficha.
+//
 // Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, M'Cheyne, Ryle, puritanos y reformadores; pipeline/build_sermones.py, _sermones.ts):
 // GET  ?sermon=spurgeon-547  -> { partes: n, originales: [texto en inglés por parte], cabecera, traducidas: [...] }
 // POST { sermon, parte }      traduce esa parte por partes (NDJSON), igual que un comentario, y queda para todos.
@@ -54,6 +58,7 @@ import {
 } from './_sermones';
 import { entrada, etiqueta, tema } from './_diccionario';
 import { leerSeccion } from './_teologia';
+import { leerLectura } from './_lectura';
 import { conClaude } from './_quilate';
 import { modeloPara, usuarioDe } from './_cuenta';
 import { aplicarCorrecciones, FORMATO_CORRECCIONES, leerCorrecciones } from './_correcciones';
@@ -210,6 +215,19 @@ Reglas:
 - Las citas bíblicas, con las palabras de la Reina-Valera 1909 cuando las conozcas con seguridad; si no, tradúcelas con naturalidad. Los libros de la Biblia con su nombre en español y la referencia como «Juan 20:27».
 - Usa los términos de la tradición cristiana histórica en español: gracia, cruz, expiación, resurrección, Espíritu Santo, el Señor, los apóstoles.
 - Los nombres de personas y lugares antiguos como en español (Pilato, Caifás, José de Arimatea, Tácito, Josefo); los de autores modernos, como están.
+- Responde solo con la traducción, sin comentarios antes ni después.`;
+
+const TRANSLATE_LECTURA = `Traduces al español obras cristianas de dominio público (teologías sistemáticas, padres de la Iglesia, credos y concilios, historia de la Iglesia, Edersheim, Josefo, diccionarios y enciclopedias bíblicas como la ISBE, Easton y Smith, el índice de temas de Torrey) para una app bíblica gratuita. Alguien tocó esta fuente en una respuesta y quiere leer lo que dice la obra.
+
+Reglas:
+- Traduce con fidelidad todo el texto: no resumas, no omitas, no añadas explicaciones ni opiniones tuyas, no cambies lo que el autor afirma.
+- Usa un español claro y actual, neutro para Latinoamérica y España. Moderniza el inglés antiguo, pero conserva la voz y el razonamiento del autor.
+- El texto viene de libros escaneados o de módulos antiguos: si una palabra quedó mal leída o partida, tradúcela por la que el sentido pide, sin avisar. Deja fuera números de página, encabezados repetidos y llamadas de notas sueltas.
+- Un párrafo de la traducción por cada párrafo del original, separados por una línea en blanco. Conserva listas, esquemas y títulos internos (los títulos con «## »). En un índice de temas, cada aspecto en su línea con sus pasajes.
+- Las citas bíblicas con el nombre del libro en español y la referencia como «Juan 20:27» (también las abreviadas del inglés, como «Joh 10:7» o «1Co 13:4»); el texto citado, con las palabras de la Reina-Valera 1909 cuando las conozcas con seguridad.
+- Las palabras en griego, hebreo o latín, como vienen, con su sentido en español la primera vez si el autor lo da.
+- Usa los términos de la tradición cristiana histórica en español: gracia, justificación, expiación, Trinidad, Espíritu Santo, los apóstoles.
+- Los nombres de personas y lugares antiguos como en español (Pilato, Caifás, Agustín, Atanasio, Josefo); los de autores modernos, como están.
 - Responde solo con la traducción, sin comentarios antes ni después.`;
 
 const CONTEXTO = `Escribes una línea de contexto para la imagen de un versículo que alguien va a compartir en sus redes, en una app bíblica gratuita.
@@ -391,6 +409,7 @@ async function getHandler(request: Request) {
   if (q.sermon) return getSermon(request, q.sermon);
   if (q.objeto) return getObjeto(q.objeto);
   if (q.apologetica) return getApologetica(q.apologetica, q.seccion);
+  if (q.lectura) return getLectura(request, q.lectura, q.clave);
   const { fuente, libro, capitulo, secciones } = await chapter(request, q);
   const verse = Number(q.versiculo ?? 0);
   const seccion =
@@ -822,6 +841,53 @@ async function translateApologetica(request: Request, body: unknown) {
   return translateGuardado(request, clave, TRANSLATE_APOLOGETICA, `${cabeza}\n\nTraduce:\n\n${s.parrafos.join('\n\n')}`, 'apologetica');
 }
 
+async function lecturaDe(request: Request, obra: unknown, clave: unknown) {
+  if (typeof obra !== 'string' || typeof clave !== 'string') throw new Fail('Dirección no válida');
+  const l = await leerLectura(request, obra, clave).catch((e: Error) => {
+    if (e.message === 'Dirección no válida') throw new Fail(e.message);
+    throw e;
+  });
+  if (!l) throw new Fail('No encontramos esta parte de la obra', 404);
+  return l;
+}
+
+async function getLectura(request: Request, obra: string, clave: unknown) {
+  const l = await lecturaDe(request, obra, clave);
+  const sql = await db();
+  const filas = await sql<{ id: string; texto: string }[]>`
+    select id, texto from fichas_es where id in ${sql(l.claves)} and texto is not null`;
+  const hechas = new Map(filas.map((f) => [f.id, f.texto]));
+  return Response.json(
+    {
+      corto: l.corto,
+      autor: l.autor,
+      año: l.año,
+      tradicion: l.tradicion ?? null,
+      enlace: l.enlace ?? null,
+      partes: l.partes.length,
+      traducidas: l.claves.map((k) => hechas.get(k) ?? null),
+      anterior: l.anterior ?? null,
+      siguiente: l.siguiente ?? null,
+    },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
+
+async function translateLectura(request: Request, body: unknown) {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  const l = await lecturaDe(request, b.obra, b.clave);
+  const parte = Number(b.parte ?? 0);
+  if (!Number.isInteger(parte) || parte < 0 || parte >= l.partes.length) throw new Fail('Parte no válida');
+  const total = l.partes.length > 1 ? ` Parte ${parte + 1} de ${l.partes.length}.` : '';
+  return translateGuardado(
+    request,
+    l.claves[parte],
+    l.apologetica ? TRANSLATE_APOLOGETICA : TRANSLATE_LECTURA,
+    `${l.cabeza}${total}\n\nTraduce:\n\n${l.partes[parte]}`,
+    'lectura',
+  );
+}
+
 /** Traduce un texto una vez para todos (tabla fichas_es) y lo envía por partes como NDJSON. */
 async function translateGuardado(request: Request, clave: string, system: string, content: string, etiqueta: string) {
   const ficha = { id: clave };
@@ -1069,6 +1135,7 @@ export async function POST(request: Request) {
     if (body.resumen !== undefined) return await resumenSermon(request, body.resumen);
     if (body.objeto !== undefined) return await translateObjeto(request, body.objeto);
     if (body.apologetica !== undefined) return await translateApologetica(request, body.apologetica);
+    if (body.lectura !== undefined) return await translateLectura(request, body.lectura);
     if (body.diccionario !== undefined) return await diccionario(request, body.diccionario);
     if (body.contexto && typeof body.contexto === 'object') return await contexto(request, body.contexto as Record<string, unknown>);
     return await translate(request, body);

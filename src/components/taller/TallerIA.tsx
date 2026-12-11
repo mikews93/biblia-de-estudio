@@ -17,7 +17,6 @@ import { CloseIcon, RefreshIcon, SparkIcon } from '@/components/icons';
 import AskBar from '@/components/AskBar';
 import Investigacion from '@/components/Investigacion';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
-import { parseRef } from '@/lib/data';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
 import Correcciones from '@/components/taller/Correcciones';
@@ -26,12 +25,12 @@ import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { NEEDS_CONNECTION } from '@/lib/conexion';
 import { paraGuardar, useConversations } from '@/lib/conversaciones';
 import { Source, TallerRequest, Turn, askStudy } from '@/lib/estudio';
-import { verseHref } from '@/lib/routes';
 import { borradorParaCorregir } from '@/lib/correcciones';
 import { Mensaje, borradorParaIA, plantilla } from '@/lib/taller';
 import { guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 import { useTecladoPanel } from '@/lib/teclado';
 
 export type Modo = TallerRequest['modo'];
@@ -145,9 +144,8 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
   const revisionLista = modo === 'revisar' && !busy && !error && last?.role === 'assistant' && !!last.text && !last.cortada;
 
   const open = (ref: string) => {
-    const { start } = parseRef(ref);
     onClose();
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
 
   const waiting = busy && !turns[turns.length - 1]?.text && !turns[turns.length - 1]?.pasos?.length;
