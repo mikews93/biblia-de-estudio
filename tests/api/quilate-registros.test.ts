@@ -51,6 +51,16 @@ describe('los avisos y errores de las funciones llegan a Quilate', () => {
     ]);
   });
 
+  it('el aviso de Node por arrancar en frío no llega: es ruido, no un error de la app', async () => {
+    const pantalla = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    const antes = renglones.length;
+    console.error('(node:8) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature and might change at any time');
+    console.error('se cayó de verdad');
+    pantalla.mockRestore();
+    await quilate.quilate.flush();
+    expect(renglones.slice(antes).map((r) => r.message)).toEqual(['se cayó de verdad']);
+  });
+
   it('un error dentro de una traza lleva su id, para saltar de uno a la otra', async () => {
     const pantalla = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     await quilate.quilate.span('Pregunta', { kind: 'chain', traceId: 'pregunta-1' }, () => { console.error('se cayó la búsqueda'); });

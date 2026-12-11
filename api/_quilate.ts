@@ -249,7 +249,7 @@ export class Quilate {
    * Hace que `console` también mande a Quilate, sin dejar de mostrar. Devuelve cómo quitarlo.
    * Por defecto manda `info`, `warn` y `error` (`console.log` cuenta como `info`).
    */
-  captureConsole(target: ConsoleLike = console as unknown as ConsoleLike, options: { levels?: LogLevel[] } = {}): () => void {
+  captureConsole(target: ConsoleLike = console as unknown as ConsoleLike, options: { levels?: LogLevel[]; ignore?: RegExp[] } = {}): () => void {
     const levels = new Set<LogLevel>(options.levels ?? ['info', 'warn', 'error']);
     const methods = { log: 'info', info: 'info', warn: 'warn', error: 'error', debug: 'debug' } as const;
     const originals: ConsoleLike = {};
@@ -259,7 +259,8 @@ export class Quilate {
       originals[method] = original;
       target[method] = (...args: unknown[]) => {
         original.apply(target, args);
-        this.log(level, args.map(describeArg).join(' '));
+        const message = args.map(describeArg).join(' ');
+        if (!options.ignore?.some((pattern) => pattern.test(message))) this.log(level, message);
       };
     }
     return () => { Object.assign(target, originals); };
@@ -366,7 +367,9 @@ export const quilate = Quilate.fromEnv({ environment: process.env.VERCEL_ENV, ap
  * de la consola también van a Quilate, que los guarda 30 días; `console.log` se queda solo en Vercel. Cada uno sale
  * después de responder, como las trazas. Lo que parece una llave sale tachado.
  */
-const quitarCaptura = quilate.captureConsole(console, { levels: ['warn', 'error'] });
+// El aviso de Node al arrancar en frío («ExperimentalWarning: vm.USE_MAIN_CONTEXT…») sale por console.error en cada
+// función y tapaba los errores de verdad: se queda en Vercel y no va a Quilate.
+const quitarCaptura = quilate.captureConsole(console, { levels: ['warn', 'error'], ignore: [/^\(node:\d+\) ExperimentalWarning:/] });
 const conEnvio = (['warn', 'error'] as const).map((metodo) => {
   const anterior = console[metodo];
   console[metodo] = (...partes: unknown[]) => { anterior.apply(console, partes); waitUntil(quilate.flush()); };
