@@ -84,9 +84,10 @@ export function destinoDeFuente(s: FuenteMin): Destino | null {
   return { tipo: 'web', url, accion: 'Leer la obra original' };
 }
 
+// ?llegada=1: el lector solo marca el versículo y lo lleva a la vista, sin abrir encima la hoja de opciones.
 const verseHrefDe = (ref: string) => {
   const { start } = parseRef(ref);
-  return verseHref(start.book, start.chapter, start.verse || 1);
+  return `${verseHref(start.book, start.chapter, start.verse || 1)}?llegada=1`;
 };
 
 function accionDe(href: string) {

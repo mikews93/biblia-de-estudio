@@ -103,7 +103,7 @@ test('el estudio con la NBLA muestra los versículos en la NBLA en vez de citar 
 
   // Tocar la tarjeta lleva al versículo
   await estudio.getByRole('link', { name: 'Juan 3:16: leer en su capítulo' }).click();
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?llegada=1$/);
 });
 
 test('los versículos de una ocasión y la imagen para compartir salen en la NBLA que se lee', async ({ page }) => {

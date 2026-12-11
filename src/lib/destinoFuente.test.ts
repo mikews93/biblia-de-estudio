@@ -4,7 +4,7 @@ import { claseDeFuente, destinoDeFuente, hrefDeCita, lecturaHref, limpiarTitulo 
 
 describe('destinoDeFuente', () => {
   it('un pasaje abre el versículo', () => {
-    expect(destinoDeFuente({ label: 'Juan 3:16', ref: 'jhn.3.16' })).toMatchObject({ tipo: 'pasaje', ref: 'jhn.3.16', href: '/juan/3/16' });
+    expect(destinoDeFuente({ label: 'Juan 3:16', ref: 'jhn.3.16' })).toMatchObject({ tipo: 'pasaje', ref: 'jhn.3.16', href: '/juan/3/16?llegada=1' });
   });
 
   it('un comentario abre esa obra en su sección, también en respuestas guardadas', () => {
@@ -51,7 +51,7 @@ describe('destinoDeFuente', () => {
 
 describe('hrefDeCita', () => {
   it('acepta una cita o una dirección', () => {
-    expect(hrefDeCita('jhn.3.16')).toBe('/juan/3/16');
+    expect(hrefDeCita('jhn.3.16')).toBe('/juan/3/16?llegada=1');
     expect(hrefDeCita('/juan/3/16?comentario=mhc')).toBe('/juan/3/16?comentario=mhc');
   });
 });
