@@ -77,7 +77,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar deja su traza en Quilate', 
     const pasos = await traza(0);
 
     const raiz = pasos.find((paso) => paso.parentId === null)!;
-    expect(raiz).toMatchObject({ kind: 'chain', name: 'Pregunta sobre Juan 3:16', fn: 'seguimiento', input: '¿Cómo se definió el canon?', output: respuesta, error: null, environment: 'preview' });
+    expect(raiz).toMatchObject({ kind: 'chain', name: 'Pregunta sobre Juan 3:16 · RV1909', fn: 'seguimiento', input: '¿Cómo se definió el canon?', output: respuesta, error: null, environment: 'preview' });
     expect(new Set(pasos.map((paso) => paso.traceId))).toEqual(new Set([raiz.traceId]));
     expect(llaves[0]).toBe('Bearer quilate_sk_prueba');
 
@@ -104,7 +104,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar deja su traza en Quilate', 
     await preguntar({ book: 'jhn', chapter: 3 });
     const pasos = await traza(desde);
     const raiz = pasos.find((paso) => paso.parentId === null)!;
-    expect(raiz).toMatchObject({ name: 'Estudio de Juan 3', fn: 'estudio' });
+    expect(raiz).toMatchObject({ name: 'Estudio de Juan 3 · RV1909', sessionId: expect.stringMatching(/^estudio:c2-?.*:jhn:3:/), fn: 'estudio' });
     expect(typeof raiz.input).toBe('string');
     expect(JSON.stringify(pasos).length).toBeLessThan(20_000);
     expect(JSON.stringify(pasos)).not.toContain('"type":"document"');
