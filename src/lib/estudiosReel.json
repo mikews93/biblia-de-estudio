@@ -1,0 +1,95 @@
+{
+  "meson": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "No había lugar en el mesón… ¿o en el cuarto de huéspedes?",
+    "intro": "La Navidad que imaginamos tiene un hotel lleno y un posadero que cierra la puerta. Lucas cuenta algo más sencillo, y más hermoso.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "κατάλυμα",
+        "translit": "katályma",
+        "strong": "G2646",
+        "significa": "Lugar donde uno se aloja: el cuarto de huéspedes de una casa.",
+        "cuerpo": "Es la palabra que muchas Biblias traducen «mesón» en Lucas 2:7. Lucas la vuelve a usar para el aposento donde Jesús cenó la Pascua con sus discípulos: un cuarto de una casa, no una posada.",
+        "refs": ["luk.2.7", "luk.22.11"]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Compáralo",
+        "titulo": "Para una posada, Lucas usa otra palabra",
+        "cuerpo": "En la parábola del buen samaritano, el herido llega a una posada de verdad, con posadero. Ahí Lucas escribe pandocheîon (G3829), no katályma. La Reina-Valera traduce las dos como «mesón», pero en griego son palabras distintas. Por eso muchos estudiosos leen Lucas 2:7 así: el cuarto de huéspedes de la casa estaba lleno, y María acostó al niño en el pesebre de la parte de la casa donde de noche entraban los animales.",
+        "refs": ["luk.10.34"]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Dios llegó a lo más sencillo de una casa",
+        "cuerpo": "El Hijo de Dios no nació en un palacio ni en la sala de visitas, sino junto a los animales. Pablo lo dice así: siendo rico, se hizo pobre por amor a ustedes. Si hoy sientes que tu vida es poca cosa, ahí es justo donde a él le gusta llegar.",
+        "refs": ["2co.8.9", "php.2.7"]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué imagen de la Navidad tenías, y qué cambia al leer katályma?",
+          "¿Qué parte «sencilla» de tu vida te cuesta abrirle a Dios?",
+          "Juan 1:11 dice que vino a los suyos y no lo recibieron. ¿Cómo le haces lugar esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        { "etiqueta": "Abrir Lucas 2:7", "ref": "luk.2.7" },
+        { "etiqueta": "Dónde más aparece katályma", "ruta": "/concordancia/G2646" }
+      ]
+    }
+  },
+  "diezmo": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿El diezmo es obligatorio para el cristiano?",
+    "intro": "En unas iglesias es casi ley; en otras, casi no se menciona. Aquí están las dos posturas con sus versículos, para que los leas tú.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Sí: el diez por ciento sigue vigente",
+            "cuerpo": "Abraham dio el diezmo antes de la ley de Moisés, Malaquías pide traer «todo el diezmo» y Jesús, al hablar con los fariseos, no lo anuló: dijo que la justicia y la misericordia había que hacerlas sin dejar de diezmar.",
+            "refs": ["gen.14.20", "mal.3.10", "mat.23.23"]
+          },
+          {
+            "titulo": "No como ley: dar con generosidad",
+            "cuerpo": "Malaquías habla a Israel bajo la ley, y el Nuevo Testamento nunca le pone porcentaje a la iglesia. Pablo enseña a apartar según lo que cada uno ha prosperado y a dar como lo propuso en el corazón, no por obligación.",
+            "refs": ["1co.16.2", "2co.9.7"]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En esto coinciden",
+        "titulo": "Dar es parte de seguir a Cristo",
+        "cuerpo": "Las dos posturas están de acuerdo en que Dios ama al que da con alegría, y en que los creyentes de Macedonia dieron más allá de sus fuerzas porque primero se dieron al Señor. Muchos usan el diez por ciento como punto de partida, no como techo.",
+        "refs": ["2co.8.3-2co.8.5"]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Das por obligación, por costumbre o con alegría?",
+          "¿Qué te enseñaron sobre el diezmo, y qué dicen estos versículos leídos en su contexto?",
+          "Si dar es responder a lo que ya recibiste, ¿qué recibiste de Dios este año?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las posturas y los versículos, para que los leas tú.",
+      "acciones": [
+        { "etiqueta": "Preguntar: ¿el diezmo es obligatorio?", "ruta": "/preguntar?q=%C2%BFEl%20diezmo%20es%20obligatorio%20para%20el%20cristiano%3F" },
+        { "etiqueta": "Leer 2 Corintios 9", "ref": "2co.9.7" }
+      ]
+    }
+  }
+}
