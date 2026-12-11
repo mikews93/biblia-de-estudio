@@ -953,3 +953,34 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     ]);
   });
 });
+
+describe('conMarcas', () => {
+  it('marca el primer mensaje, el que cerraba la vuelta anterior y el último, sin cambiar la conversación', async () => {
+    const { conMarcas } = await import('../../api/estudiar');
+    const history = [
+      { role: 'user' as const, content: [{ type: 'document', title: 'Juan 1' }, { type: 'text', text: 'Prepara un estudio' }] },
+      { role: 'assistant' as const, content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'tool_use', id: 't1', name: 'teologia', input: {} }] },
+      { role: 'user' as const, content: [{ type: 'tool_result', tool_use_id: 't1', content: [] }, { type: 'text', text: 'Nota' }] },
+      { role: 'assistant' as const, content: [{ type: 'tool_use', id: 't2', name: 'leer_pasaje', input: {} }] },
+      { role: 'user' as const, content: [{ type: 'tool_result', tool_use_id: 't2', content: [] }, { type: 'text', text: '' }] },
+    ] as never[];
+    const copia = JSON.stringify(history);
+    const out = conMarcas(history) as { role: string; content: { type: string; cache_control?: object }[] }[];
+    const marcados = out.flatMap((m, i) => m.content.flatMap((b, j) => (b.cache_control ? [`${i}:${j}`] : [])));
+    // El texto vacío del final no admite marca: va en el bloque de antes.
+    expect(marcados).toEqual(['0:1', '2:1', '4:0']);
+    expect(JSON.stringify(history)).toBe(copia);
+    expect(out[1]).toBe(history[1]);
+  });
+
+  it('con una sola vuelta marca solo el primer mensaje, y deja los textos sueltos como van', async () => {
+    const { conMarcas } = await import('../../api/estudiar');
+    const out = conMarcas([
+      { role: 'user', content: [{ type: 'text', text: 'Encargo' }] },
+      { role: 'assistant', content: 'Respuesta' },
+      { role: 'user', content: '¿Y esto?' },
+    ]) as { content: string | { cache_control?: object }[] }[];
+    expect((out[0].content as { cache_control?: object }[])[0].cache_control).toEqual({ type: 'ephemeral' });
+    expect(out[2].content).toBe('¿Y esto?');
+  });
+});
