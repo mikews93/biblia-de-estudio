@@ -188,5 +188,352 @@
         "ruta": "/preguntar?q=%C2%BFEl%20diezmo%20es%20obligatorio%20para%20el%20cristiano%3F"
       }
     ]
+  },
+  "fecha": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿Jesús nació el 25 de diciembre?",
+    "intro": "Ninguna parte de la Biblia da la fecha. Lo que sí cuenta es mucho más importante que el día.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Ni Lucas ni Mateo dan el día ni el mes",
+        "cuerpo": "Lucas cuenta que esa noche había pastores en el campo cuidando sus rebaños, y que el ángel les anunció: os ha nacido hoy un Salvador. Mateo habla de los magos y de Herodes. Ninguno de los dos da una fecha.",
+        "refs": [
+          "luk.2.8",
+          "luk.2.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "De dónde salió el 25",
+        "titulo": "Una fecha que fijaron los cristianos siglos después",
+        "cuerpo": "La primera lista que pone el nacimiento de Jesús el 25 de diciembre es un calendario de Roma del año 354. Sobre el porqué se discute: unos dicen que los cristianos quisieron reemplazar una fiesta pagana del sol, y otros que calcularon la fecha contando nueve meses desde el 25 de marzo, el día en que creían que había sido concebido. Ninguna de las dos se puede probar con la Biblia."
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "No sabemos el día, pero sí lo que pasó",
+        "cuerpo": "Pablo no da la fecha, pero sí dice el momento: cuando vino el cumplimiento del tiempo, Dios envió a su Hijo, nacido de mujer. Dios se hizo hombre para salvarnos, y esa noticia vale todos los días del año.",
+        "refs": [
+          "gal.4.4",
+          "jhn.1.14"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cambia algo para ti saber que no conocemos la fecha?",
+          "Si el ángel dijo «hoy», ¿qué significa que Jesús haya nacido para ti hoy?",
+          "¿Cómo puedes celebrar en diciembre sin que la fecha tape lo que pasó?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Lucas 2 con el griego, las referencias cruzadas y los comentarios, y ver en la línea de tiempo cuándo pasó.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Lucas 2:8",
+          "ref": "luk.2.8"
+        },
+        {
+          "etiqueta": "Ver la línea de tiempo",
+          "ruta": "/historia"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Lucas 2:8",
+        "detalle": "Notas de estudio y comentarios clásicos sobre los pastores de esa noche.",
+        "ref": "luk.2.8"
+      },
+      {
+        "titulo": "Spurgeon: «Gozo nacido en Belén» (1871)",
+        "detalle": "Sermón predicado en Nochebuena sobre Lucas 2:10-11, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1026"
+      },
+      {
+        "titulo": "Spurgeon: «El gran cumpleaños» (1884)",
+        "detalle": "Sermón sobre Gálatas 4:4: el cumplimiento del tiempo.",
+        "ruta": "/sermones/spurgeon-1815"
+      },
+      {
+        "titulo": "Maclaren: «Pastores y ángeles»",
+        "detalle": "Sermón sobre Lucas 2:8-14, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-shepherds-and-angels"
+      },
+      {
+        "titulo": "Cronógrafo de 354 (calendario de Roma)",
+        "detalle": "La primera lista conocida que pone el nacimiento de Cristo el 25 de diciembre."
+      }
+    ]
+  },
+  "tatuajes": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Un cristiano puede tatuarse?",
+    "intro": "Hay quien dice que es pecado, y hay quien lleva un versículo tatuado en el brazo. Aquí están las dos lecturas y el criterio que da el Nuevo Testamento.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "קַעֲקַע",
+        "translit": "qaʿaqaʿ",
+        "strong": "H7085",
+        "significa": "Una marca grabada en la piel.",
+        "cuerpo": "Aparece una sola vez en toda la Biblia, en Levítico 19:28, junto a las heridas que se hacían por los muertos. Por eso es difícil saber con exactitud a qué costumbre se refería.",
+        "refs": [
+          "lev.19.28"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "No: la ley lo prohíbe",
+            "cuerpo": "Levítico lo dice claramente: no os haréis marcas en la carne. Para muchos, el principio sigue en pie aunque la ley ceremonial ya se haya cumplido en Cristo, y prefieren no tatuarse.",
+            "refs": [
+              "lev.19.28"
+            ]
+          },
+          {
+            "titulo": "Depende: era una costumbre de luto pagano",
+            "cuerpo": "El versículo anterior prohíbe cortarse los bordes de la barba, y los dos hablan de ritos por los muertos y de culto a otros dioses, en una ley dada a Israel. Por eso otros creen que un tatuaje hoy no es pecado en sí mismo.",
+            "refs": [
+              "lev.19.27-lev.19.28"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El criterio del Nuevo Testamento",
+        "titulo": "Tu cuerpo es templo del Espíritu Santo",
+        "cuerpo": "El Nuevo Testamento no habla de tatuajes, pero sí da criterios. No todo lo que es lícito conviene, y el cuerpo del creyente es templo del Espíritu Santo, comprado por precio. La pregunta no es solo si se puede: es qué dice ese tatuaje, por qué te lo haces y si honra a Dios.",
+        "refs": [
+          "1co.6.12",
+          "1co.6.19-1co.6.20"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Si estás pensando en un tatuaje, ¿por qué lo quieres?",
+          "¿Qué diría ese tatuaje de Dios a quien lo vea?",
+          "¿Juzgas a otros por una decisión en la que la Biblia deja libertad?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las dos lecturas y los versículos, y puedes tocar la palabra hebrea en el interlineal.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿un cristiano puede tatuarse?",
+          "ruta": "/preguntar?q=%C2%BFUn%20cristiano%20puede%20tatuarse%3F"
+        },
+        {
+          "etiqueta": "Abrir Levítico 19:28",
+          "ref": "lev.19.28"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de קַעֲקַע (H7085)",
+        "detalle": "Léxico hebreo: la única vez que aparece la palabra.",
+        "ruta": "/concordancia/H7085"
+      },
+      {
+        "titulo": "Comentarios de Levítico 19:28",
+        "detalle": "El contexto de las costumbres de luto que prohibía la ley.",
+        "ref": "lev.19.28"
+      },
+      {
+        "titulo": "Spurgeon: «Comprados por precio» (1871)",
+        "detalle": "Sermón sobre 1 Corintios 6:19-20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1004"
+      },
+      {
+        "titulo": "Spurgeon: «Redención por precio» (1880)",
+        "detalle": "Sermón sobre 1 Corintios 6:19-20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1554"
+      }
+    ]
+  },
+  "alcohol": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Es pecado tomar alcohol?",
+    "intro": "Para unos es pecado. Para otros, una copa de vino no tiene nada de malo. Esto es lo que la Biblia dice con claridad, y dónde los cristianos llegan a conclusiones distintas.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Con moderación no es pecado",
+            "cuerpo": "El primer milagro de Jesús fue convertir el agua en vino en una boda, y el salmo habla del vino que alegra el corazón del hombre. Para muchos, lo que la Biblia condena es el exceso, no la copa.",
+            "refs": [
+              "jhn.2.9-jhn.2.10",
+              "psa.104.15"
+            ]
+          },
+          {
+            "titulo": "Mejor no beber",
+            "cuerpo": "Otros prefieren la abstinencia por advertencias como la de Proverbios, que llama al vino escarnecedor, por el daño que el alcohol hace hoy en tantas familias, y como testimonio.",
+            "refs": [
+              "pro.20.1",
+              "pro.23.31-pro.23.32"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que la Biblia prohíbe con claridad",
+        "titulo": "No os embriaguéis",
+        "cuerpo": "Las dos posturas coinciden: la borrachera es pecado. Pablo la contrasta con ser lleno del Espíritu: en vez de dejarte dominar por el vino, déjate guiar por Dios.",
+        "refs": [
+          "eph.5.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El límite de tu libertad",
+        "titulo": "Tu hermano importa",
+        "cuerpo": "Aun lo que es lícito tiene un límite: el hermano débil. Pablo dice que es mejor no beber vino si eso hace tropezar a otro. La pregunta no es solo si puedes, sino qué te domina y a quién afecta.",
+        "refs": [
+          "rom.14.21"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Hay algo, aunque sea lícito, que te esté dominando?",
+          "¿Alguien cerca de ti lucha con el alcohol? ¿Cómo cambia eso lo que haces?",
+          "¿Qué significaría para ti ser lleno del Espíritu esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las posturas y los versículos, para que los leas en su contexto.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿es pecado tomar alcohol?",
+          "ruta": "/preguntar?q=%C2%BFEs%20pecado%20tomar%20alcohol%3F"
+        },
+        {
+          "etiqueta": "Leer Efesios 5:18",
+          "ref": "eph.5.18"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Efesios 5:18",
+        "detalle": "La embriaguez y la llenura del Espíritu, en su contexto.",
+        "ref": "eph.5.18"
+      },
+      {
+        "titulo": "Spurgeon: «Llenos del Espíritu, no de vino» (1889)",
+        "detalle": "Sermón sobre Efesios 5:18, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2111"
+      },
+      {
+        "titulo": "Whitefield: «El terrible pecado de la embriaguez»",
+        "detalle": "Sermón sobre Efesios 5:18, traducido en Zarza.",
+        "ruta": "/sermones/whitefield-52"
+      },
+      {
+        "titulo": "Maclaren: «Los límites de la libertad»",
+        "detalle": "Sermón sobre Romanos 14: la libertad cristiana y el hermano débil.",
+        "ruta": "/sermones/maclaren-the-limits-of-liberty"
+      },
+      {
+        "titulo": "Spurgeon: «El principio de los milagros» (1890)",
+        "detalle": "Sermón sobre las bodas de Caná, Juan 2:11.",
+        "ruta": "/sermones/spurgeon-2155"
+      }
+    ]
+  },
+  "jonas": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Jonás y la ballena: ¿seguro que era una ballena?",
+    "intro": "Todos lo decimos así, pero el libro de Jonás no dice «ballena». Y el centro de la historia tampoco es el animal.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Dios preparó un gran pez",
+        "cuerpo": "El hebreo dice dag gadol, «un gran pez», sin decir qué animal era. En la Reina-Valera es Jonás 2:1; en otras Biblias, 1:17.",
+        "refs": [
+          "jon.2.1"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "κῆτος",
+        "translit": "kētos",
+        "strong": "G2785",
+        "significa": "Un gran animal del mar, un monstruo marino.",
+        "cuerpo": "Cuando Jesús recuerda a Jonás, Mateo usa esta palabra griega, que no nombra una especie. Algunas versiones la tradujeron «ballena», y así se quedó en el habla de todos.",
+        "refs": [
+          "mat.12.40"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Un Dios que va con misericordia tras el que huye",
+        "cuerpo": "Jonás huyó de Dios, y Dios no lo soltó. Desde el vientre del pez Jonás oró: la salvación es de Jehová. Y al final del libro, Dios le muestra su compasión aun por Nínive, la ciudad enemiga. Jesús usó esta historia para anunciar su propia muerte y resurrección.",
+        "refs": [
+          "jon.2.9",
+          "jon.4.11"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿De qué llamado de Dios has estado huyendo?",
+          "¿Hay alguna «Nínive» a la que te cuesta desearle la misericordia de Dios?",
+          "Jesús se comparó con Jonás. ¿Qué te dice eso de su resurrección?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 12:40",
+          "ref": "mat.12.40"
+        },
+        {
+          "etiqueta": "Dónde más aparece kētos",
+          "ruta": "/concordancia/G2785"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de κῆτος (G2785)",
+        "detalle": "Léxico griego: la única vez que aparece en el Nuevo Testamento.",
+        "ruta": "/concordancia/G2785"
+      },
+      {
+        "titulo": "Comentarios de Jonás 2",
+        "detalle": "El gran pez y la oración de Jonás.",
+        "ref": "jon.2.1"
+      },
+      {
+        "titulo": "Spurgeon: «La salvación es de Jehová» (1857)",
+        "detalle": "Sermón sobre Jonás 2:9, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-131"
+      }
+    ]
   }
 }
