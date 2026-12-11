@@ -1893,5 +1893,463 @@
         "ruta": "/sermones/maclaren-gethsemane-the-oil-press"
       }
     ]
+  },
+  "caballo": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿Pablo se cayó del caballo camino a Damasco?",
+    "intro": "Hasta decimos «bajarse del caballo». Pero busca el caballo en el texto: no está.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Una luz del cielo, y cayó en tierra",
+        "cuerpo": "Hechos dice que, yendo a Damasco, una luz del cielo rodeó a Saulo, y cayendo en tierra oyó una voz. Pablo lo vuelve a contar dos veces, y en ninguna aparece un caballo. El caballo llegó con los pintores, siglos después.",
+        "refs": [
+          "act.9.3-act.9.4",
+          "act.22.6",
+          "act.26.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí cuenta",
+        "titulo": "Saulo, ¿por qué me persigues?",
+        "cuerpo": "Lo que derribó a Pablo fue encontrarse con Jesús, que le habló por su nombre. El que perseguía a la iglesia terminó llevando el evangelio a las naciones. Pablo mismo diría después que Cristo vino a salvar a los pecadores, de los cuales yo soy el primero.",
+        "refs": [
+          "act.9.5",
+          "1ti.1.15"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Quién es la última persona que te imaginarías siguiendo a Jesús?",
+          "¿Cómo fue tu propio encuentro con él?",
+          "¿Qué detalle de una historia conocida has dado por hecho sin leerlo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer los tres relatos de la conversión de Pablo, con las referencias cruzadas y el mapa del camino a Damasco.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Hechos 9:3",
+          "ref": "act.9.3"
+        },
+        {
+          "etiqueta": "Abrir Hechos 26:13",
+          "ref": "act.26.13"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Hechos 9:3",
+        "detalle": "La conversión de Saulo en los comentarios clásicos.",
+        "ref": "act.9.3"
+      },
+      {
+        "titulo": "Spurgeon: «La conversión de Saulo de Tarso» (1858)",
+        "detalle": "Sermón sobre Hechos 26, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-202"
+      },
+      {
+        "titulo": "Maclaren: «La gracia triunfante»",
+        "detalle": "Sermón sobre Hechos 9, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-grace-triumphant"
+      }
+    ]
+  },
+  "divorcio": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Un cristiano se puede divorciar?",
+    "intro": "Y si se divorcia, ¿se puede volver a casar? Pocas preguntas duelen tanto. Esto es lo que dicen Jesús y Pablo, y dónde los evangélicos difieren.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Jesús vuelve al principio",
+        "titulo": "Lo que Dios juntó, no lo aparte el hombre",
+        "cuerpo": "Cuando le preguntaron por el divorcio, Jesús fue a la creación: ya no son dos, sino una carne. Pero nombró una excepción: el que repudia a su mujer, si no fuere por causa de fornicación, y se casa con otra, adultera.",
+        "refs": [
+          "mat.19.6",
+          "mat.19.9"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dónde difieren los evangélicos",
+        "posturas": [
+          {
+            "titulo": "Una o dos causas",
+            "cuerpo": "Pablo añade el caso del cónyuge no creyente que se va: el hermano no está sujeto a servidumbre. Unos ven aquí una segunda causa válida; otros creen que solo permite la separación.",
+            "refs": [
+              "1co.7.15"
+            ]
+          },
+          {
+            "titulo": "Volver a casarse",
+            "cuerpo": "Muchos creen que en esos casos la persona queda libre para casarse otra vez; otros piden no volver a casarse mientras viva el cónyuge. Las iglesias lo viven distinto."
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nadie discute",
+        "titulo": "Dios aborrece el divorcio, no a la persona divorciada",
+        "cuerpo": "Malaquías dice que Jehová aborrece el repudio. El divorcio duele a Dios porque rompe lo que él unió. Pero el evangelio también es para los que pasaron por él: en Cristo hay perdón y un lugar en la iglesia.",
+        "refs": [
+          "mal.2.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Si estás casado, ¿qué puedes hacer hoy para cuidar tu matrimonio?",
+          "¿Cómo trata tu iglesia a los divorciados?",
+          "Si pasaste por un divorcio, ¿sabes que Dios no te rechaza?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las posturas y los versículos, y en «En pareja» hay devocionales para cuidar el matrimonio.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿se puede divorciar un cristiano?",
+          "ruta": "/preguntar?q=%C2%BFSe%20puede%20divorciar%20un%20cristiano%3F"
+        },
+        {
+          "etiqueta": "Devocionales en pareja",
+          "ruta": "/pareja"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 19:9",
+        "detalle": "La excepción de Jesús en los comentarios clásicos.",
+        "ref": "mat.19.9"
+      },
+      {
+        "titulo": "Comentarios de 1 Corintios 7:15",
+        "detalle": "El cónyuge no creyente que se aparta.",
+        "ref": "1co.7.15"
+      },
+      {
+        "titulo": "Spurgeon: «La relación del matrimonio»",
+        "detalle": "Sermón sobre el matrimonio como imagen del amor de Dios.",
+        "ruta": "/sermones/spurgeon-762"
+      }
+    ]
+  },
+  "bebes": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Qué pasa con los bebés que mueren?",
+    "intro": "Es la pregunta de muchos padres que han perdido un hijo. La Biblia no lo dice en una frase, pero da razones para la esperanza.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "David",
+        "titulo": "Yo voy a él, mas él no volverá a mí",
+        "cuerpo": "Cuando murió su hijo pequeño, David dejó de ayunar y dijo: yo voy a él, mas él no volverá a mí. Muchos lo leen como la esperanza de volver a verlo; otros creen que David solo dice que él también moriría.",
+        "refs": [
+          "2sa.12.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Jesús",
+        "titulo": "De los tales es el reino de Dios",
+        "cuerpo": "Jesús se enojó cuando apartaban a los niños: dejad los niños venir a mí, porque de los tales es el reino de Dios. Y dijo que no es la voluntad de vuestro Padre que se pierda uno de estos pequeños.",
+        "refs": [
+          "mrk.10.14",
+          "mat.18.14"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La confianza",
+        "titulo": "El Juez de toda la tierra, ¿no ha de hacer lo que es justo?",
+        "cuerpo": "Por eso la mayoría de los evangélicos confía en que Dios recibe a los bebés que mueren. Al final, descansan en la pregunta de Abraham: el Juez de toda la tierra hará lo que es justo.",
+        "refs": [
+          "gen.18.25"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Si perdiste un hijo, ¿qué versículo te ha consolado?",
+          "¿Cómo puedes acompañar a unos padres que pasan por ese dolor?",
+          "¿Qué te dice de Jesús que se enojara cuando apartaban a los niños?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con los versículos y las posturas, y puedes leer cada pasaje con los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿qué pasa con los bebés que mueren?",
+          "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20pasa%20con%20los%20beb%C3%A9s%20que%20mueren%3F"
+        },
+        {
+          "etiqueta": "Leer 2 Samuel 12:23",
+          "ref": "2sa.12.23"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 2 Samuel 12:23",
+        "detalle": "Lo que quiso decir David, según los comentarios clásicos.",
+        "ref": "2sa.12.23"
+      },
+      {
+        "titulo": "Wesley: «Sobre el luto por los muertos»",
+        "detalle": "Sermón sobre 2 Samuel 12:23, traducido en Zarza.",
+        "ruta": "/sermones/wesley-135"
+      },
+      {
+        "titulo": "Spurgeon: «Jesús y los niños» (1886)",
+        "detalle": "Sermón sobre Marcos 10:13-16, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1925"
+      },
+      {
+        "titulo": "Maclaren: «Los niños y los hombres como niños»",
+        "detalle": "Sermón sobre Marcos 10:14, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-children-and-childlike-men"
+      }
+    ]
+  },
+  "aguja": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "El camello y el ojo de la aguja: no era una puerta",
+    "intro": "Seguro te han dicho que «el ojo de la aguja» era una puerta pequeña de Jerusalén. No hay ninguna prueba de esa puerta, y el punto de Jesús era otro.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Una aguja de verdad y el animal más grande",
+        "cuerpo": "Jesús habla de una aguja de coser y del animal más grande que conocían en Israel. Lucas, que era médico, usa otra palabra griega para la aguja, belónē, que también usaban los escritores de medicina. Es una imagen de algo imposible, no de algo difícil.",
+        "refs": [
+          "mat.19.24",
+          "luk.18.25"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué importa",
+        "titulo": "Para los hombres es imposible; para Dios, todo es posible",
+        "cuerpo": "Por eso los discípulos se asustan: ¿quién podrá ser salvo? Y Jesús responde: para con los hombres imposible es esto, mas para con Dios todo es posible. Nadie se salva por su esfuerzo ni por su dinero. La salvación es obra de Dios, de principio a fin.",
+        "refs": [
+          "mat.19.25-mat.19.26"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué «camello» estás tratando de hacer pasar por tu propio esfuerzo?",
+          "¿Por qué crees que la explicación de la puerta se hizo tan popular?",
+          "¿A quién crees imposible de salvar? ¿Qué dice Jesús de eso?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes comparar cómo lo cuentan Mateo, Marcos y Lucas, con el griego y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 19:24",
+          "ref": "mat.19.24"
+        },
+        {
+          "etiqueta": "Abrir Lucas 18:25",
+          "ref": "luk.18.25"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 19:24",
+        "detalle": "El camello y la aguja en los comentarios clásicos.",
+        "ref": "mat.19.24"
+      },
+      {
+        "titulo": "Wesley: «Sobre las riquezas»",
+        "detalle": "Sermón sobre Mateo 19:24, traducido en Zarza.",
+        "ruta": "/sermones/wesley-108"
+      }
+    ]
+  },
+  "dinero": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿El dinero es la raíz de todos los males?",
+    "intro": "Así lo cita mucha gente. Pero Pablo escribió dos palabras más que casi siempre se olvidan.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "φιλαργυρία",
+        "translit": "philargyría",
+        "strong": "G5365",
+        "significa": "Amor a la plata: avaricia.",
+        "cuerpo": "Pablo escribe: la raíz de todos los males es el amor del dinero. Es una sola palabra griega, «amor a la plata», y aparece solo aquí en el Nuevo Testamento. El problema no es tener monedas en el bolsillo, sino que el dinero se adueñe del corazón.",
+        "refs": [
+          "1ti.6.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El remedio",
+        "titulo": "Contentos con lo presente",
+        "cuerpo": "Justo antes, Pablo dice que gran ganancia es la piedad con contentamiento. Y Hebreos lo une a una promesa: sean vuestras costumbres sin avaricia, contentos con lo presente, porque él dijo: no te desampararé ni te dejaré.",
+        "refs": [
+          "1ti.6.6",
+          "heb.13.5"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "La pregunta no es cuánto tienes, sino qué te tiene a ti. ¿Qué te tiene?",
+          "¿En qué gastas cuando nadie te ve?",
+          "¿Qué te ayudaría a estar contento con lo que tienes hoy?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y lees 1 Timoteo 6 con los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir 1 Timoteo 6:10",
+          "ref": "1ti.6.10"
+        },
+        {
+          "etiqueta": "Dónde más aparece philargyría",
+          "ruta": "/concordancia/G5365"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de φιλαργυρία (G5365)",
+        "detalle": "Léxico griego: la única vez que aparece.",
+        "ruta": "/concordancia/G5365"
+      },
+      {
+        "titulo": "Comentarios de 1 Timoteo 6:10",
+        "detalle": "El amor al dinero en su contexto.",
+        "ref": "1ti.6.10"
+      },
+      {
+        "titulo": "Spurgeon: «Una mala hierba y una flor hermosa»",
+        "detalle": "Sermón sobre Hebreos 13:5: la avaricia y el contentamiento.",
+        "ruta": "/sermones/spurgeon-1449"
+      },
+      {
+        "titulo": "Wesley: «El uso del dinero»",
+        "detalle": "Sermón sobre Lucas 16:9, traducido en Zarza.",
+        "ruta": "/sermones/wesley-50"
+      }
+    ]
+  },
+  "sabado": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Hay que guardar el sábado?",
+    "intro": "Unos dicen que la iglesia cambió el mandamiento; otros, que nunca fue para nosotros. Esto dicen los textos y las dos lecturas evangélicas.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El mandamiento",
+        "titulo": "Acuérdate del día del reposo",
+        "cuerpo": "Es el cuarto de los diez mandamientos, dado a Israel en el Sinaí: acordarte has del día del reposo para santificarlo.",
+        "refs": [
+          "exo.20.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En el Nuevo Testamento",
+        "titulo": "Sombra de lo que había de venir",
+        "cuerpo": "Pablo escribe que nadie os juzgue en parte de día de fiesta, o de nueva luna, o de sábados, lo cual es la sombra de lo por venir; mas el cuerpo es de Cristo. Y la iglesia empezó a reunirse el primer día de la semana, el día de la resurrección, para partir el pan.",
+        "refs": [
+          "col.2.16-col.2.17",
+          "act.20.7"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Cumplido en Cristo",
+            "cuerpo": "El sábado era una sombra: el verdadero reposo es Cristo. El domingo no es un sábado cambiado de día, sino el día en que la iglesia celebra la resurrección."
+          },
+          {
+            "titulo": "El principio del descanso sigue",
+            "cuerpo": "Dios dio el descanso desde la creación, así que el principio de un día santo de descanso sigue en pie, ahora el domingo, el día del Señor.",
+            "refs": [
+              "gen.2.3"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dijo Jesús",
+        "titulo": "El sábado por causa del hombre es hecho",
+        "cuerpo": "Jesús dijo que el sábado se hizo para el hombre, y no el hombre para el sábado. Y Pablo pide que cada uno esté asegurado en su ánimo, sin juzgar al otro.",
+        "refs": [
+          "mrk.2.27",
+          "rom.14.5"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Tienes un día de descanso de verdad?",
+          "¿Qué significa para ti que Cristo sea tu reposo?",
+          "¿Cómo celebras la resurrección cada semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las posturas y los versículos, para que los leas en su contexto.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿hay que guardar el sábado?",
+          "ruta": "/preguntar?q=%C2%BFHay%20que%20guardar%20el%20s%C3%A1bado%3F"
+        },
+        {
+          "etiqueta": "Leer Colosenses 2:16",
+          "ref": "col.2.16"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Colosenses 2:16",
+        "detalle": "Los días de fiesta y la sombra de lo por venir.",
+        "ref": "col.2.16"
+      },
+      {
+        "titulo": "Maclaren: «El Decálogo: el hombre y Dios»",
+        "detalle": "Sermón sobre los primeros mandamientos, incluido el del reposo.",
+        "ruta": "/sermones/maclaren-the-decalogue-i-man-and-god"
+      },
+      {
+        "titulo": "Maclaren: «Las obras que santifican el sábado»",
+        "detalle": "Sermón sobre Marcos 2:23-28, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-works-which-hallow-the-sabbath"
+      },
+      {
+        "titulo": "Spurgeon: «Trabajo en sábado»",
+        "detalle": "Sermón sobre Juan 5:9, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2568"
+      }
+    ]
   }
 }
