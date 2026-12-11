@@ -7,6 +7,8 @@
 // Lee app.html y los datos de la misma app (archivos estáticos, servidos por la red de Vercel) y guarda la respuesta en
 // esa red un día. Si algo falla, devuelve la app sola: la persona nunca ve un error por culpa de esta página.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import { armar, paginaDiccionario, paginaFicha, paginaMapa, paginaPalabra, paginaVersiculo, type Leer, type Pagina } from './_paginas';
@@ -50,11 +52,16 @@ export async function GET(request: Request) {
   const origen = `https://${host}`;
   const PERMISO = permiso(request);
   const leer = lector(origen, PERMISO);
+  // app.html va dentro de la función (vercel.json, includeFiles): la persona siempre recibe la app, aunque los datos fallen
   let shell = '';
   try {
-    const res = await fetch(`${origen}/app.html`, { headers: PERMISO });
-    shell = res.ok ? await res.text() : '';
-  } catch {}
+    shell = readFileSync(join(process.cwd(), 'dist', 'app.html'), 'utf8');
+  } catch {
+    try {
+      const res = await fetch(`${origen}/app.html`, { headers: PERMISO });
+      shell = res.ok ? await res.text() : '';
+    } catch {}
+  }
   if (!shell.includes('<div id="root"></div>')) shell = '';
   if (!shell) return new Response('Zarza no está disponible ahora.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
