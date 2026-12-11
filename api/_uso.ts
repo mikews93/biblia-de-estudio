@@ -6,7 +6,9 @@
 
 import type postgres from 'postgres';
 
+import { claveDeUsoValida } from '../src/lib/usoClaves';
 import { migrar } from './_esquema';
+import { waitUntil } from './_seguir';
 
 type Sql = ReturnType<typeof postgres>;
 
@@ -26,7 +28,8 @@ const CLAVES = [
   /^entrar:sin-viaje$/,
   /^app:(android|ios):abierta$/,
 ];
-export const claveValida = (clave: unknown): clave is string => typeof clave === 'string' && clave.length < 80 && CLAVES.some((r) => r.test(clave));
+export const claveValida = (clave: unknown): clave is string =>
+  claveDeUsoValida(clave) || (typeof clave === 'string' && clave.length < 80 && CLAVES.some((r) => r.test(clave)));
 
 let listo: Promise<unknown> | null = null;
 
@@ -44,6 +47,60 @@ export async function contarUso(sql: Sql, clave: string) {
       on conflict (dia, clave) do update set n = uso_diario.n + 1`;
   } catch (err) {
     console.error('uso', err);
+  }
+}
+
+const MAX_LOTE = 120;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** El día del aparato si es hoy, ayer o mañana en UTC (Bogotá va 5 horas atrás); si no, hoy. */
+export function diaDelLote(dia: unknown, ahora = new Date()) {
+  const hoy = iso(ahora);
+  if (typeof dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return hoy;
+  const cerca = [-1, 0, 1].map((n) => iso(new Date(ahora.getTime() + n * 86_400_000)));
+  return cerca.includes(dia) ? dia : hoy;
+}
+
+/** Las claves válidas y distintas de un lote, a lo sumo MAX_LOTE. */
+export const clavesDelLote = (claves: unknown): string[] =>
+  Array.isArray(claves) ? [...new Set(claves.filter(claveDeUsoValida))].slice(0, MAX_LOTE) : [];
+
+/**
+ * Un lote del aparato (src/lib/medir.ts): suma uno a cada clave en el día del aparato y lo pasa a Quilate (ADR 0009 de
+ * Quilate), donde se ve junto a las trazas. Sin cuenta, sin aparato, sin dirección.
+ */
+export async function contarLote(sql: Sql, dia: string, claves: string[]) {
+  if (!claves.length) return;
+  try {
+    listo ??= migrar(sql, USO_SCHEMA).catch((err) => {
+      listo = null;
+      throw err;
+    });
+    await listo;
+    const filas = claves.map((clave) => ({ dia, clave, n: 1 }));
+    await sql`
+      insert into uso_diario ${sql(filas, 'dia', 'clave', 'n')}
+      on conflict (dia, clave) do update set n = uso_diario.n + 1`;
+  } catch (err) {
+    console.error('uso', err);
+  }
+  waitUntil(aQuilate(dia, claves));
+}
+
+/** Manda las sumas a Quilate (`POST /v1/uso`). Sin QUILATE_URL/QUILATE_KEY no hace nada; si falla, no pasa nada. */
+async function aQuilate(dia: string, claves: string[]) {
+  const url = process.env.QUILATE_URL?.replace(/\/+$/, '');
+  const key = process.env.QUILATE_KEY;
+  if (!url || !key) return;
+  try {
+    await fetch(`${url}/v1/uso`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+      body: JSON.stringify({ dia, contadores: Object.fromEntries(claves.map((c) => [c, 1])) }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Quilate caído no frena a Zarza.
   }
 }
 
