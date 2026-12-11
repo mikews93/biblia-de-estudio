@@ -76,6 +76,16 @@
         "ref": "luk.2.7"
       },
       {
+        "titulo": "Spurgeon: «No hay lugar para Cristo en el mesón» (1862)",
+        "detalle": "Sermón sobre Lucas 2:7, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-485"
+      },
+      {
+        "titulo": "M'Cheyne: «Cristo se hizo pobre por los pecadores»",
+        "detalle": "Sermón sobre 2 Corintios 8:9, traducido en Zarza.",
+        "ruta": "/sermones/mcheyne-50"
+      },
+      {
         "titulo": "Kenneth E. Bailey, «Jesus Through Middle Eastern Eyes» (2008)",
         "detalle": "Capítulo sobre el nacimiento: las casas de una pieza de Belén y el cuarto de huéspedes."
       }
@@ -156,6 +166,21 @@
         "titulo": "Comentarios de 2 Corintios 9:7",
         "detalle": "Dar como se propuso en el corazón, en el contexto de la ofrenda para Jerusalén.",
         "ref": "2co.9.7"
+      },
+      {
+        "titulo": "Spurgeon: «Dios ama al dador alegre»",
+        "detalle": "Sermón sobre 2 Corintios 9:7, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-835"
+      },
+      {
+        "titulo": "Spurgeon: «Probar a Dios»",
+        "detalle": "Sermón sobre Malaquías 3:10, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3036"
+      },
+      {
+        "titulo": "Spurgeon: «La mejor ofrenda»",
+        "detalle": "Sermón sobre 2 Corintios 8:5: primero se dieron a sí mismos al Señor.",
+        "ruta": "/sermones/spurgeon-2234"
       },
       {
         "titulo": "Pregúntale a la Biblia",

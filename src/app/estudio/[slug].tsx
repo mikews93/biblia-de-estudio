@@ -6,7 +6,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
-import { ArrowRightIcon, BooksIcon, CommentaryIcon, ConcordanceIcon, PhoneDownloadIcon, SearchIcon } from '@/components/icons';
+import { ArrowRightIcon, BooksIcon, CommentaryIcon, ConcordanceIcon, LecternIcon, PhoneDownloadIcon, SearchIcon } from '@/components/icons';
 import NoEncontrada from '@/components/NoEncontrada';
 import { Book, formatRef, getBooks, getChapter, parseRef } from '@/lib/data';
 import { AccionZarza, BloqueEstudio, FuenteEstudio, getEstudioReel } from '@/lib/estudiosReel';
@@ -122,7 +122,7 @@ function Fuentes({ fuentes, abrir, colors }: { fuentes: FuenteEstudio[]; abrir: 
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, gap: 4 }]} testID="estudio-fuentes">
       <Text style={[styles.kicker, { color: colors.warm, marginBottom: 6 }]}>Fuentes</Text>
       {fuentes.map((f, i) => {
-        const Icono = f.ruta?.startsWith('/concordancia') ? ConcordanceIcon : f.ruta?.startsWith('/preguntar') ? SearchIcon : f.ref ? CommentaryIcon : BooksIcon;
+        const Icono = f.ruta?.startsWith('/sermones') ? LecternIcon : f.ruta?.startsWith('/concordancia') ? ConcordanceIcon : f.ruta?.startsWith('/preguntar') ? SearchIcon : f.ref ? CommentaryIcon : BooksIcon;
         const abre = f.ruta || f.ref ? () => abrir({ etiqueta: f.titulo, ruta: f.ruta, ref: f.ref }) : undefined;
         return (
           <Pressable
