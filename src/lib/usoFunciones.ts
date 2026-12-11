@@ -123,6 +123,8 @@ function load() {
 export async function usar(id: string) {
   await load();
   state = sumar(state, id);
+  // Además, una suma anónima por día para saber qué se usa en Zarza (src/lib/medir.ts).
+  void import('./medir').then((m) => m.contar(`funcion:${id}`)).catch(() => {});
   AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
   listeners.forEach((l) => l());
 }

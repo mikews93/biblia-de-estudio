@@ -5,6 +5,7 @@
 //   lectura: «Leer» y «Seguir leyendo» en Hoy llevan ahí;
 // - al escucharlo casi entero, cuenta como capítulo leído (progreso, racha, planes, grupos), como «Terminé» en el lector.
 import { alEmpezar, alTerminar } from './audio';
+import { contar } from './medir';
 import { markChapterRead } from './progress';
 import { saveLastRead } from './theme';
 
@@ -18,7 +19,8 @@ const contados = new Set<string>();
 export function instalarEscuchado() {
   if (instalado) return;
   instalado = true;
-  alEmpezar(({ book, chapter }) => {
+  alEmpezar(({ kind, book, chapter }) => {
+    contar(`funcion:escuchar-${kind}`).catch(() => {});
     if (esCapitulo(book, chapter)) saveLastRead(book, chapter);
   });
   alTerminar(({ book, chapter }) => {

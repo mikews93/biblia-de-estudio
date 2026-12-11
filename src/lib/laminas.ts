@@ -239,6 +239,7 @@ const archivo = (v: VerseToShare, i: number) =>
 /** Comparte las láminas juntas si el navegador lo permite; si no, las descarga una por una. */
 export async function compartirLaminas(blobs: Blob[], v: VerseToShare, descargar = false): Promise<'compartidas' | 'descargadas'> {
   const files = blobs.map((b, i) => new File([b], archivo(v, i), { type: 'image/png' }));
+  void import('./medir').then((m) => m.contar('funcion:compartir-imagen')).catch(() => {});
   if (!descargar && navigator.canShare?.({ files })) {
     try {
       await navigator.share({ files });
