@@ -2351,5 +2351,431 @@
         "ruta": "/sermones/spurgeon-2568"
       }
     ]
+  },
+  "suicidio": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿El cristiano que se quita la vida pierde la salvación?",
+    "intro": "Es una pregunta que casi siempre nace de un dolor real. Si estás pensando en quitarte la vida, antes de seguir leyendo habla hoy con alguien: tu pastor, un amigo o la línea de emergencia de tu país. Tu vida importa.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que la Biblia no dice",
+        "titulo": "Ningún versículo dice que ese acto borre la salvación",
+        "cuerpo": "La Biblia cuenta muertes así, como la de Saúl, pero en ningún lugar enseña que quitarse la vida borre la salvación de un creyente.",
+        "refs": [
+          "1sa.31.4"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Dónde descansa la salvación",
+        "titulo": "Nadie las arrebatará de mi mano",
+        "cuerpo": "Jesús dijo: yo les doy vida eterna, y no perecerán para siempre, ni nadie las arrebatará de mi mano. Y Pablo estaba cierto de que ni la muerte ni ninguna otra cosa nos podrá apartar del amor de Dios en Cristo. La seguridad está en lo que Cristo hizo, no en nuestro último acto.",
+        "refs": [
+          "jhn.10.28",
+          "rom.8.38-rom.8.39"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y aun así",
+        "titulo": "La vida es un regalo, y Dios está cerca",
+        "cuerpo": "Que la salvación esté segura no hace menos grave esa muerte: la vida es un regalo de Dios y él no se alegra de perderla. Jesús invita: venid a mí todos los que estáis trabajados y cargados. Si hoy te pesa todo, escríbelo en los comentarios del video para que tus hermanos oren por ti, y busca ayuda con personas reales hoy mismo.",
+        "refs": [
+          "psa.34.18",
+          "mat.11.28"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿A quién podrías llamar hoy si te sientes al límite?",
+          "¿Hay alguien a tu alrededor que necesite que le preguntes cómo está de verdad?",
+          "Si perdiste a alguien así, ¿qué te dice Romanos 8:38-39?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer los salmos de consuelo con los comentarios, y llevar un diario de oración para poner en palabras lo que sientes.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Romanos 8:38",
+          "ref": "rom.8.38"
+        },
+        {
+          "etiqueta": "Abrir el diario de oración",
+          "ruta": "/diario"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 10:28",
+        "detalle": "La seguridad de las ovejas de Cristo.",
+        "ref": "jhn.10.28"
+      },
+      {
+        "titulo": "Spurgeon: «La seguridad de los creyentes» (1889)",
+        "detalle": "Sermón sobre Juan 10:28, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2120"
+      },
+      {
+        "titulo": "Maclaren: «El triunfo del amor»",
+        "detalle": "Sermón sobre Romanos 8:38-39, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-love-s-triumph"
+      }
+    ]
+  },
+  "dtalmanera": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Juan 3:16: «de tal manera» no mide cuánto, muestra cómo",
+    "intro": "Casi siempre leemos «de tal manera amó Dios al mundo» como «Dios amó muchísimo». La palabra griega dice algo más concreto.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "οὕτως",
+        "translit": "hoútōs",
+        "strong": "G3779",
+        "significa": "Así, de esta forma.",
+        "cuerpo": "Juan no está midiendo cuánto amó Dios, sino mostrando cómo: así amó Dios al mundo, que dio a su Hijo unigénito. El amor de Dios se ve en lo que dio.",
+        "refs": [
+          "jhn.3.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Juan lo repite",
+        "titulo": "En esto se mostró el amor de Dios",
+        "cuerpo": "En su primera carta, Juan lo dice de nuevo: en esto se mostró el amor de Dios para con nosotros, en que Dios envió a su Hijo unigénito al mundo, para que vivamos por él. No tienes que medir el amor de Dios para creerlo: mira la cruz.",
+        "refs": [
+          "1jn.4.9",
+          "rom.5.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Hay días en que dudas de que Dios te ame? ¿Qué te dice la cruz?",
+          "Si el amor se muestra dando, ¿cómo se ve tu amor por otros?",
+          "¿A quién le puedes explicar Juan 3:16 con esta palabra?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 3:16",
+          "ref": "jhn.3.16"
+        },
+        {
+          "etiqueta": "Dónde más aparece hoútōs",
+          "ruta": "/concordancia/G3779"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de οὕτως (G3779)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G3779"
+      },
+      {
+        "titulo": "Comentarios de Juan 3:16",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "jhn.3.16"
+      },
+      {
+        "titulo": "Spurgeon: «Amor inmenso» (1885)",
+        "detalle": "Sermón sobre Juan 3:16, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1850"
+      },
+      {
+        "titulo": "Maclaren: «El lago y el río»",
+        "detalle": "Sermón sobre Juan 3:16, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-lake-and-the-river"
+      }
+    ]
+  },
+  "magdalena": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿María Magdalena era una prostituta?",
+    "intro": "Así la hemos imaginado durante siglos. Pero la Biblia no lo dice en ninguna parte, y lo que sí dice de ella es enorme.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Jesús la había librado de siete demonios",
+        "cuerpo": "Lucas solo dice que María, llamada Magdalena, era una de las mujeres que habían sido curadas, de la cual habían salido siete demonios, y que servía a Jesús con sus bienes.",
+        "refs": [
+          "luk.8.2-luk.8.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "De dónde salió la idea",
+        "titulo": "La mezclaron con otra mujer",
+        "cuerpo": "Un sermón del año 591 la identificó con la mujer pecadora que unge los pies de Jesús en Lucas 7. El texto no las une: Lucas presenta a María Magdalena en el capítulo siguiente como alguien nuevo.",
+        "refs": [
+          "luk.7.37"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí cuenta",
+        "titulo": "La primera en ver a Jesús resucitado",
+        "cuerpo": "Estuvo junto a la cruz, fue al sepulcro de madrugada, y Jesús la llamó por su nombre: ¡María! Fue la primera en verlo resucitado y en anunciarlo a los discípulos. Dios no la definió por su pasado, sino por lo que él hizo en ella.",
+        "refs": [
+          "jhn.20.16",
+          "jhn.20.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Te defines por tu pasado o por lo que Dios hizo en ti?",
+          "¿Has etiquetado a alguien por lo que «todos dicen» sin conocer su historia?",
+          "Jesús la llamó por su nombre. ¿Qué significa que te conozca así?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tiene su ficha: quién fue, en qué pasajes aparece y dónde vivió, con el mapa.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 20:16",
+          "ref": "jhn.20.16"
+        },
+        {
+          "etiqueta": "Abrir Lucas 8:2",
+          "ref": "luk.8.2"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Lucas 8:2",
+        "detalle": "Las mujeres que seguían a Jesús.",
+        "ref": "luk.8.2"
+      },
+      {
+        "titulo": "Spurgeon: «Magdalena en el sepulcro» (1889)",
+        "detalle": "Sermón sobre Juan 20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2119"
+      },
+      {
+        "titulo": "Maclaren: «El ministerio de las mujeres»",
+        "detalle": "Sermón sobre Lucas 8:1-3, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-ministry-of-women"
+      },
+      {
+        "titulo": "Gregorio Magno, Homilía 33 (año 591)",
+        "detalle": "El sermón que unió a María Magdalena con la mujer de Lucas 7."
+      }
+    ]
+  },
+  "cain": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Con quién se casó Caín?",
+    "intro": "Si solo estaban Adán, Eva y sus hijos, ¿de dónde salió su esposa? Génesis da la pista un capítulo después.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Y conoció Caín a su mujer",
+        "cuerpo": "Génesis lo menciona sin explicarlo. Pero en el capítulo siguiente dice que Adán vivió ochocientos años más y engendró hijos e hijas, y antes había llamado a Eva madre de todos los vivientes.",
+        "refs": [
+          "gen.4.17",
+          "gen.5.4",
+          "gen.3.20"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La explicación más común",
+        "titulo": "Una hermana o una sobrina",
+        "cuerpo": "Por eso la explicación más común es que Caín se casó con una hermana o una sobrina: al principio de la humanidad no había otra forma. Mucho después, en la ley de Moisés, Dios lo prohibió. Lo que al principio fue necesario, después quedó prohibido.",
+        "refs": [
+          "lev.18.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué otras preguntas de Génesis te han dejado pensando?",
+          "¿Qué te dice que Dios diera leyes nuevas a medida que la humanidad crecía?",
+          "Cuando la Biblia no explica algo, ¿cómo buscas la respuesta?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver la genealogía de Adán en un árbol y preguntarle a la Biblia lo que no entiendes de Génesis.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿con quién se casó Caín?",
+          "ruta": "/preguntar?q=%C2%BFCon%20qui%C3%A9n%20se%20cas%C3%B3%20Ca%C3%ADn%3F"
+        },
+        {
+          "etiqueta": "Leer Génesis 5:4",
+          "ref": "gen.5.4"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Génesis 4:17",
+        "detalle": "La mujer de Caín en los comentarios clásicos.",
+        "ref": "gen.4.17"
+      },
+      {
+        "titulo": "Comentarios de Génesis 5:4",
+        "detalle": "Los hijos e hijas de Adán.",
+        "ref": "gen.5.4"
+      }
+    ]
+  },
+  "soportar": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Dios no te da más de lo que puedes soportar»: ¿así dice?",
+    "intro": "Se lo decimos a quien está sufriendo. Pero el versículo habla de otra cosa, y promete algo mejor.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Habla de la tentación",
+        "cuerpo": "Pablo escribe: fiel es Dios, que no os dejará ser tentados más de lo que podéis llevar; antes dará también juntamente con la tentación la salida. No promete que nunca sufrirás más de lo que puedes; promete una salida para no pecar.",
+        "refs": [
+          "1co.10.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cuando es demasiado",
+        "titulo": "Más allá de nuestras fuerzas",
+        "cuerpo": "Pablo mismo contó que fue cargado sobremanera, más allá de sus fuerzas, para que no confiara en sí mismo sino en Dios. A veces sí es más de lo que puedes. Por eso no tienes que aguantarlo solo: bástate mi gracia, porque mi potencia en la flaqueza se perfecciona.",
+        "refs": [
+          "2co.1.8-2co.1.9",
+          "2co.12.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué carga estás tratando de llevar solo?",
+          "¿Cuál es la «salida» que Dios te está mostrando en una tentación concreta?",
+          "¿Qué le dirías ahora a alguien que sufre, en vez de esta frase?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer 1 Corintios 10 completo con el griego y los comentarios, y buscar cualquier frase para ver si está en la Biblia.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir 1 Corintios 10:13",
+          "ref": "1co.10.13"
+        },
+        {
+          "etiqueta": "Abrir 2 Corintios 12:9",
+          "ref": "2co.12.9"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Corintios 10:13",
+        "detalle": "La tentación y la salida, en su contexto.",
+        "ref": "1co.10.13"
+      },
+      {
+        "titulo": "Spurgeon: «Consuelo para los tentados» (1883)",
+        "detalle": "Sermón sobre 1 Corintios 10:13, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2603"
+      },
+      {
+        "titulo": "Wesley: «Sobre la tentación»",
+        "detalle": "Sermón sobre 1 Corintios 10:13, traducido en Zarza.",
+        "ruta": "/sermones/wesley-82"
+      }
+    ]
+  },
+  "sexo": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Es pecado el sexo antes de casarse?",
+    "intro": "Hoy muchos creen que si hay amor no hay problema. Esto dice la Biblia, y también lo que ofrece a quien ya falló.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice Pablo",
+        "titulo": "La voluntad de Dios es vuestra santificación",
+        "cuerpo": "Pablo lo dice directo: la voluntad de Dios es vuestra santificación, que os apartéis de fornicación. Y Hebreos pone el lugar: honroso es en todos el matrimonio, y el lecho sin mancilla.",
+        "refs": [
+          "1th.4.3",
+          "heb.13.4"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué importa",
+        "titulo": "Tu cuerpo es templo del Espíritu",
+        "cuerpo": "Huid la fornicación, porque el que fornica contra su propio cuerpo peca. El cuerpo no es un objeto: es templo del Espíritu Santo. En esto los evangélicos coinciden. Pero no es solo un no: es un sí a una entrega completa dentro del matrimonio.",
+        "refs": [
+          "1co.6.18-1co.6.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Si ya fallaste",
+        "titulo": "Él es fiel y justo para perdonar",
+        "cuerpo": "Si confesamos nuestros pecados, él es fiel y justo para perdonarnos y limpiarnos de toda maldad. No hay pasado que la gracia de Dios no alcance.",
+        "refs": [
+          "1jn.1.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Por qué crees que tantos cristianos lo ven distinto hoy?",
+          "¿Qué límites concretos te ayudarían a honrar a Dios en tu relación?",
+          "¿Necesitas recibir hoy el perdón de 1 Juan 1:9?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con los versículos en su contexto. Y si estás soltero, el Círculo te ayuda a conocer a alguien de forma sana.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿es pecado el sexo antes de casarse?",
+          "ruta": "/preguntar?q=%C2%BFEs%20pecado%20el%20sexo%20antes%20de%20casarse%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Corintios 6:18",
+          "ref": "1co.6.18"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Tesalonicenses 4:3",
+        "detalle": "La santificación y la pureza sexual.",
+        "ref": "1th.4.3"
+      },
+      {
+        "titulo": "Spurgeon: «Comprados por precio» (1871)",
+        "detalle": "Sermón sobre 1 Corintios 6:19-20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1004"
+      },
+      {
+        "titulo": "Spurgeon: «Trato honesto con Dios» (1875)",
+        "detalle": "Sermón sobre 1 Juan 1:9, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1241"
+      }
+    ]
   }
 }
