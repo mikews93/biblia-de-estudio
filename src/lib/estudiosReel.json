@@ -1432,5 +1432,466 @@
         "detalle": "Donde se popularizó la frase «God helps them that help themselves»."
       }
     ]
+  },
+  "morir": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Qué pasa cuando morimos?",
+    "intro": "¿Dormimos hasta el final? ¿Vamos directo con Dios? Esto es lo que enseña el Nuevo Testamento, y por qué el cristiano tiene esperanza.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Al morir",
+        "titulo": "Ausentes del cuerpo, presentes con el Señor",
+        "cuerpo": "Pablo no pensaba en una espera dormida. Escribió que preferimos partir del cuerpo y estar presentes al Señor, y desde la cárcel dijo que deseaba ser desatado y estar con Cristo, lo cual es mucho mejor. Al ladrón en la cruz, Jesús le prometió: hoy estarás conmigo en el paraíso.",
+        "refs": [
+          "2co.5.8",
+          "php.1.23",
+          "luk.23.43"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Al final",
+        "titulo": "Los muertos en Cristo resucitarán",
+        "cuerpo": "Eso no es todo. Cuando Cristo vuelva, los muertos en Cristo resucitarán primero: el cuerpo también será levantado. Por eso Pablo pide que no nos entristezcamos como los que no tienen esperanza.",
+        "refs": [
+          "1th.4.13",
+          "1th.4.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una nota",
+        "titulo": "¿Y el «sueño del alma»?",
+        "cuerpo": "Algunos grupos enseñan que el alma duerme sin conciencia hasta la resurrección, porque la Biblia llama «dormir» a la muerte de los creyentes. La mayoría de los evangélicos lee esa palabra como una manera tierna de hablar de la muerte, y entiende los textos de arriba como presencia consciente con Cristo."
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Si murieras hoy, ¿sabes dónde estarías?",
+          "¿Cómo cambia tu forma de vivir saber que estar con Cristo es «mucho mejor»?",
+          "¿A quién que perdió a alguien le puede consolar esta esperanza?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con los versículos sobre la muerte y la resurrección, para que los leas en su contexto.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿qué pasa cuando morimos?",
+          "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20pasa%20cuando%20morimos%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Tesalonicenses 4:13",
+          "ref": "1th.4.13"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 2 Corintios 5:8",
+        "detalle": "Ausentes del cuerpo y presentes al Señor.",
+        "ref": "2co.5.8"
+      },
+      {
+        "titulo": "Edwards: «Los santos, ausentes del cuerpo, están presentes con el Señor»",
+        "detalle": "Sermón sobre 2 Corintios 5:8, traducido en Zarza.",
+        "ruta": "/sermones/edwards-true-saints-when-absent-from-the-body-ar"
+      },
+      {
+        "titulo": "Spurgeon: «Para siempre con el Señor» (1873)",
+        "detalle": "Sermón sobre Filipenses 1:23, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1136"
+      },
+      {
+        "titulo": "Spurgeon: «El ladrón que creyó» (1889)",
+        "detalle": "Sermón sobre Lucas 23:42-43, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2078"
+      },
+      {
+        "titulo": "Spurgeon: «La muerte, un sueño»",
+        "detalle": "Sermón sobre 1 Tesalonicenses 4:13, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3077"
+      }
+    ]
+  },
+  "cireneo": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Simón de Cirene: el desconocido que cargó la cruz",
+    "intro": "Imaginamos a Jesús cargando la cruz todo el camino. Los evangelios cuentan algo más, y Marcos deja un detalle que casi nadie nota.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Lo obligaron a llevar la cruz",
+        "cuerpo": "Juan dice que Jesús salió llevando su cruz. En el camino, los soldados obligaron a un hombre que venía del campo, Simón de Cirene, a llevarla detrás de él. Marcos añade un detalle: era el padre de Alejandro y de Rufo, como si los lectores los conocieran.",
+        "refs": [
+          "jhn.19.17",
+          "mrk.15.21",
+          "luk.23.26"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una pista",
+        "titulo": "¿El mismo Rufo de Roma?",
+        "cuerpo": "Años después, Pablo saluda en Roma a Rufo, escogido en el Señor, y a su madre, que también lo fue de Pablo. Muchos piensan que es el mismo hijo de Simón. No se puede probar, pero quizá aquel encuentro con la cruz cambió a toda su familia.",
+        "refs": [
+          "rom.16.13"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Alguna vez algo «obligado» terminó acercándote a Jesús?",
+          "Jesús dijo: toma tu cruz y sígueme. ¿Qué significa eso para ti hoy?",
+          "¿Qué cruz de otro te toca ayudar a cargar esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes comparar cómo cuenta cada evangelio el camino a la cruz, con las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Marcos 15:21",
+          "ref": "mrk.15.21"
+        },
+        {
+          "etiqueta": "Abrir Romanos 16:13",
+          "ref": "rom.16.13"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Marcos 15:21",
+        "detalle": "Simón de Cirene y sus hijos, según los comentarios clásicos.",
+        "ref": "mrk.15.21"
+      },
+      {
+        "titulo": "Spurgeon: «Venía del campo y lo obligaron a servir» (1885)",
+        "detalle": "Sermón sobre Marcos 15:21, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1853"
+      },
+      {
+        "titulo": "Maclaren: «Simón el cireneo»",
+        "detalle": "Sermón sobre Marcos 15:21, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-simon-the-cyrenian"
+      }
+    ]
+  },
+  "magos": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Los reyes magos: ¿eran reyes? ¿Eran tres?",
+    "intro": "Así los pintamos junto al pesebre cada Navidad. Mateo cuenta otra cosa, y lo que sí dice es todavía mejor.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "μάγοι",
+        "translit": "mágoi",
+        "strong": "G3097",
+        "significa": "Sabios de oriente que estudiaban las estrellas.",
+        "cuerpo": "Mateo dice «unos magos vinieron del oriente». No dice que fueran reyes ni cuántos eran. Lo de tres viene de los tres regalos: oro, incienso y mirra. Lo de reyes se añadió siglos después, leyendo salmos como el 72.",
+        "refs": [
+          "mat.2.1",
+          "psa.72.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Otro detalle",
+        "titulo": "Entraron en una casa",
+        "cuerpo": "Cuando llegan, entran en la casa y ven al niño con su madre. Para entonces ya no estaba en el pesebre, y Herodes mandó matar a los niños de dos años abajo, según el tiempo que los magos le dijeron.",
+        "refs": [
+          "mat.2.11",
+          "mat.2.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Llegaron tarde, pero llegaron",
+        "cuerpo": "Quizá llegaron tiempo después, pero al verlo se postraron y lo adoraron. Unos extranjeros que no conocían las Escrituras vinieron de lejos, mientras los de cerca no fueron. Nunca es tarde para venir a Jesús.",
+        "refs": [
+          "mat.2.11"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué «estrella» usó Dios para acercarte a él?",
+          "¿Qué regalo le estás llevando tú a Jesús?",
+          "¿Hay alguien «lejano» que está buscando a Jesús mientras los de cerca no?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y lees Mateo 2 con el mapa de su viaje.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 2:1",
+          "ref": "mat.2.1"
+        },
+        {
+          "etiqueta": "Dónde más aparece mágoi",
+          "ruta": "/concordancia/G3097"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de μάγος (G3097)",
+        "detalle": "Léxico griego y dónde aparece la palabra.",
+        "ruta": "/concordancia/G3097"
+      },
+      {
+        "titulo": "Comentarios de Mateo 2:11",
+        "detalle": "La casa, el niño y los regalos.",
+        "ref": "mat.2.11"
+      },
+      {
+        "titulo": "Spurgeon: «La estrella y los magos» (1882)",
+        "detalle": "Sermón de Navidad sobre Mateo 2, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1698"
+      },
+      {
+        "titulo": "Maclaren: «Las primicias de los gentiles»",
+        "detalle": "Sermón sobre Mateo 2:1-12, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-first-fruits-of-the-gentiles"
+      }
+    ]
+  },
+  "mujeres": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Puede una mujer ser pastora?",
+    "intro": "Es de las preguntas bíblicas más buscadas, y divide a iglesias que aman la Biblia por igual. Aquí están las dos posturas con sus versículos.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "No: el pastorado es para hombres",
+            "cuerpo": "Pablo escribió: no permito a la mujer enseñar, ni tomar autoridad sobre el hombre. Y lo basa en la creación, no en la cultura: Adán fue formado primero. Además, el obispo debe ser marido de una mujer. Esta postura se llama complementarismo.",
+            "refs": [
+              "1ti.2.12-1ti.2.13",
+              "1ti.3.2"
+            ]
+          },
+          {
+            "titulo": "Sí: los dones no dependen del sexo",
+            "cuerpo": "Ven a Febe, diaconisa de la iglesia en Cencreas, y a Priscila explicándole a Apolos el camino de Dios. Leen 1 Timoteo como respuesta a un problema concreto de Éfeso, y citan que en Cristo no hay varón ni hembra. Esta postura se llama igualitarismo.",
+            "refs": [
+              "rom.16.1",
+              "act.18.26",
+              "gal.3.28"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En esto coinciden",
+        "titulo": "Iguales en valor, todos con dones para servir",
+        "cuerpo": "Las dos posturas dicen que hombres y mujeres son creados a imagen de Dios y valen lo mismo ante él, y que todos los creyentes tienen dones para edificar a la iglesia.",
+        "refs": [
+          "gen.1.27",
+          "1pe.4.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te enseñaron sobre esto, y has leído los pasajes completos?",
+          "¿Las mujeres de tu iglesia pueden usar sus dones?",
+          "¿Puedes tener comunión con quien lo entiende distinto?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las dos posturas y los versículos, sin darle la razón a ninguna.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿puede una mujer ser pastora?",
+          "ruta": "/preguntar?q=%C2%BFPuede%20una%20mujer%20ser%20pastora%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Timoteo 2",
+          "ref": "1ti.2.12"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Timoteo 2:12",
+        "detalle": "Lo que dicen los comentarios clásicos del pasaje.",
+        "ref": "1ti.2.12"
+      },
+      {
+        "titulo": "Comentarios de Romanos 16:1",
+        "detalle": "Febe, diaconisa de la iglesia en Cencreas.",
+        "ref": "rom.16.1"
+      },
+      {
+        "titulo": "Maclaren: «Febe»",
+        "detalle": "Sermón sobre Romanos 16:1-2, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-ph-be"
+      }
+    ]
+  },
+  "sanson": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿La fuerza de Sansón estaba en su pelo?",
+    "intro": "Así lo cuenta todo el mundo. Pero el texto dice algo más grave sobre lo que perdió Sansón.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "נָזִיר",
+        "translit": "nazir",
+        "strong": "H5139",
+        "significa": "Apartado, consagrado a Dios.",
+        "cuerpo": "El pelo largo de Sansón era la señal de su voto de nazareo: nunca a mi cabeza llegó navaja, porque soy nazareo de Dios desde el vientre de mi madre. La ley del nazareo está en Números 6.",
+        "refs": [
+          "jdg.16.17",
+          "num.6.5"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "No sabía que Jehová ya se había apartado de él",
+        "cuerpo": "Cuando se lo cortan, Sansón se despierta pensando que saldrá como las otras veces. Pero el texto dice: no sabía que Jehová ya se había apartado de él. La fuerza nunca fue del pelo; era de Dios. Y al final, ciego y preso, clamó: Señor Jehová, acuérdate ahora de mí.",
+        "refs": [
+          "jdg.16.20",
+          "jdg.16.28"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿En qué señales de afuera estás poniendo tu fuerza?",
+          "¿Te has alejado de Dios poco a poco sin darte cuenta?",
+          "Sansón clamó al final y Dios lo oyó. ¿Qué te dice eso de volver?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo, ves qué significa y lees Jueces 13 a 16 con los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Jueces 16:20",
+          "ref": "jdg.16.20"
+        },
+        {
+          "etiqueta": "Dónde más aparece nazir",
+          "ruta": "/concordancia/H5139"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de נָזִיר (H5139)",
+        "detalle": "Léxico hebreo y todas las veces que aparece.",
+        "ruta": "/concordancia/H5139"
+      },
+      {
+        "titulo": "Comentarios de Jueces 16:20",
+        "detalle": "Sansón y el Señor que se había apartado.",
+        "ref": "jdg.16.20"
+      },
+      {
+        "titulo": "Spurgeon: «Sansón vencido» (1858)",
+        "detalle": "Sermón sobre Jueces 16:20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-224"
+      }
+    ]
+  },
+  "depresion": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Un cristiano puede tener depresión?",
+    "intro": "Hay quien dice que es falta de fe. La Biblia cuenta otra cosa: hombres de Dios que llegaron al límite, y un Dios que los cuidó.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Elías",
+        "titulo": "Basta ya, oh Jehová, quita mi alma",
+        "cuerpo": "Elías acababa de ver fuego del cielo. Días después, bajo un enebro, pidió morirse. Dios no lo regañó: lo dejó dormir y le mandó comida dos veces. Primero cuidó su cuerpo cansado.",
+        "refs": [
+          "1ki.19.4-1ki.19.5",
+          "1ki.19.7"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Pablo y Jesús",
+        "titulo": "No es falta de fe",
+        "cuerpo": "Pablo escribió que fueron cargados sobremanera, más allá de sus fuerzas, hasta perder la esperanza de vivir. Y Jesús mismo, en Getsemaní, dijo: mi alma está muy triste hasta la muerte. Sufrir así no prueba que falte fe.",
+        "refs": [
+          "2co.1.8",
+          "mat.26.38"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Esperanza",
+        "titulo": "Cercano está Jehová a los quebrantados",
+        "cuerpo": "El salmista se habla a sí mismo: ¿por qué te abates, oh alma mía? Espera en Dios. Buscar ayuda en tu iglesia y con un profesional de la salud también es una forma de cuidar lo que Dios te dio. Si piensas en hacerte daño, busca ayuda hoy mismo con alguien de confianza o con la línea de emergencia de tu país.",
+        "refs": [
+          "psa.42.11",
+          "psa.34.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Has juzgado a alguien con depresión como si le faltara fe?",
+          "Dios cuidó primero el cuerpo de Elías. ¿Qué necesita hoy tu cuerpo cansado?",
+          "¿A quién puedes acompañar esta semana, sin sermones, solo estando?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer los salmos de lamento con comentarios, y llevar un diario de oración para poner en palabras lo que sientes.",
+      "acciones": [
+        {
+          "etiqueta": "Leer el Salmo 42",
+          "ref": "psa.42.11"
+        },
+        {
+          "etiqueta": "Abrir el diario de oración",
+          "ruta": "/diario"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Reyes 19:4",
+        "detalle": "Elías bajo el enebro.",
+        "ref": "1ki.19.4"
+      },
+      {
+        "titulo": "Spurgeon: «Elías desfallecido» (1880)",
+        "detalle": "Sermón sobre 1 Reyes 19:4, de un predicador que también sufrió depresión.",
+        "ruta": "/sermones/spurgeon-2725"
+      },
+      {
+        "titulo": "Maclaren: «La debilidad de Elías y su remedio»",
+        "detalle": "Sermón sobre 1 Reyes 19, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-elijah-s-weakness-and-its-cure"
+      },
+      {
+        "titulo": "Maclaren: «Getsemaní, el lagar»",
+        "detalle": "Sermón sobre Mateo 26:36-38, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-gethsemane-the-oil-press"
+      }
+    ]
   }
 }
