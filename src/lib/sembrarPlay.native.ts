@@ -3,10 +3,11 @@ import { Linking, Platform } from 'react-native';
 
 import { api, refreshGroups, useAccount } from './comunidad';
 import { PAQUETE_ANDROID, PLAY_MENSUAL, PLAY_UNA_VEZ, enlacePlaySuscripciones } from './sostener';
-import type { Frecuencia, SembrarPlay } from './sembrarPlay';
+import type { Frecuencia, SembrarPlay } from './sembrarPlayTipos';
 
-export type { Frecuencia, SembrarPlay } from './sembrarPlay';
-export { partes } from './sembrarPlay';
+// Nunca desde './sembrarPlay': en Android ese nombre es este mismo archivo (ver sembrarPlayTipos.ts).
+export type { Frecuencia, SembrarPlay } from './sembrarPlayTipos';
+export { partes } from './sembrarPlayTipos';
 
 // Sembrar en Zarza con la facturación de Google Play (expo-iap). Aportes de 1, 3 y 5 dólares una vez (productos
 // consumibles, se pueden repetir) o cada mes (suscripciones con el plan base «mensual»). Las compras se cierran aquí
