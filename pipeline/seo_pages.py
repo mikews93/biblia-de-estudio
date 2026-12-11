@@ -136,6 +136,56 @@ def estudio_pages(shell, dist, site, data, names):
     return urls
 
 
+def sitemaps(dist, site, data, books, names, principales):
+    """sitemap.xml es un índice; cada parte, en /sitemaps/, tiene menos de 50.000 direcciones.
+
+    Las páginas de versículos, palabras, fichas, diccionario y mapas las arma api/pagina.ts al pedirlas: aquí solo se
+    listan las que existen en los datos, para que Google no pida direcciones vacías.
+    """
+    carpeta = dist / "sitemaps"
+    carpeta.mkdir(exist_ok=True)
+    grupos = {"principal": principales}
+    for testamento, nombre in (("AT", "versiculos-at"), ("NT", "versiculos-nt")):
+        grupos[nombre] = [
+            f"{site}/{slug(names[b['id']])}/{c}/{v[0]}"
+            for b in books
+            if b["testament"] == testamento
+            for c in range(1, b["chapters"] + 1)
+            for v in json.loads((data / "text" / "rv1909" / b["id"] / f"{c}.json").read_text(encoding="utf-8"))
+        ]
+    grupos["palabras"] = [
+        f"{site}/concordancia/{f.stem}"
+        for f in sorted((data / "concordance").glob("*.json"))
+        if json.loads(f.read_text(encoding="utf-8")).get("uses")
+    ]
+    grupos["fichas"] = [f"{site}/ficha/{f.stem}" for f in sorted((data / "fichas" / "f").glob("*.json"))]
+    indice = data / "diccionario-es" / "indice.json"
+    grupos["diccionario"] = (
+        [f"{site}/diccionario/{a[0]}" for a in json.loads(indice.read_text(encoding="utf-8"))] if indice.exists() else []
+    )
+    grupos["mapas"] = [
+        f"{site}/mapa/{slug(names[b['id']])}/{c}"
+        for b in books
+        for c in range(1, b["chapters"] + 1)
+        if (data / "places" / b["id"] / f"{c}.json").exists()
+    ]
+    index = ""
+    for nombre, lista in grupos.items():
+        if not lista:
+            continue
+        cuerpo = "".join(f"<url><loc>{html.escape(u)}</loc></url>" for u in lista)
+        (carpeta / f"{nombre}.xml").write_text(
+            f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{cuerpo}</urlset>',
+            encoding="utf-8",
+        )
+        index += f"<sitemap><loc>{site}/sitemaps/{nombre}.xml</loc></sitemap>"
+    (dist / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{index}</sitemapindex>',
+        encoding="utf-8",
+    )
+    return {k: len(v) for k, v in grupos.items()}
+
+
 def main():
     dist = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "dist"
     site = (sys.argv[2] if len(sys.argv) > 2 else "https://zarzabiblia.com").rstrip("/")
@@ -154,7 +204,8 @@ def main():
         path = f"/{slug(name)}/{ch}"
         url = site + path
         urls.append(url)
-        text = " ".join(f"<sup>{n}</sup>{html.escape(t)}" for n, t, *_ in verses)
+        # Cada número lleva a la página del versículo (api/pagina.ts), así Google encuentra las 31.102
+        text = " ".join(f'<a href="{path}/{n}"><sup>{n}</sup></a>{html.escape(t)}' for n, t, *_ in verses)
         first = verses[0][1] if verses else ""
         links = []
         if i > 0:
@@ -214,21 +265,23 @@ def main():
         "de Strong, referencias cruzadas, comentarios clásicos y un estudio con IA que cita sus fuentes. Lectura "
         "evangélica, sin fuentes de sectas.\n\n"
         f"- Capítulos: {site}/<libro>/<capítulo> (por ejemplo {site}/juan/3), con el texto en HTML\n"
-        f"- Versículos: {site}/<libro>/<capítulo>/<versículo>\n"
+        f"- Versículos: {site}/<libro>/<capítulo>/<versículo> (por ejemplo {site}/juan/3/16): seis versiones libres, "
+        "griego o hebreo palabra por palabra, referencias cruzadas y comentarios clásicos en español\n"
+        f"- Palabras griegas y hebreas: {site}/concordancia/<Strong> (por ejemplo {site}/concordancia/G0026, ἀγάπη): "
+        "significado, cómo se traduce y todos los versículos\n"
+        f"- Personas y lugares de la Biblia: {site}/ficha/<id> (por ejemplo {site}/ficha/h1732, David)\n"
+        f"- Diccionario bíblico en español: {site}/diccionario/<id>\n"
+        f"- Lugares de cada capítulo con coordenadas: {site}/mapa/<libro>/<capítulo> (por ejemplo {site}/mapa/hechos/13)\n"
         f"- App para Android: {site}/play\n\n"
         "## Estudios\n\n" + "".join(f"- [{t}]({u})\n" for u, t in estudios),
         encoding="utf-8",
     )
 
-    sitemap = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
-    (dist / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>',
-        encoding="utf-8",
-    )
+    partes = sitemaps(dist, site, data, books, names, urls)
     (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {site}/sitemap.xml\n", encoding="utf-8")
     shell_files = sorted("/" + p.relative_to(dist).as_posix() for d in ("_expo", "assets", "ninos") for p in (dist / d).rglob("*") if p.is_file())
     (dist / "precache.json").write_text(json.dumps(shell_files), encoding="utf-8")
-    print(f"{len(order)} capítulos y {len(estudios)} estudios con página propia en {dist}")
+    print(f"{len(order)} capítulos y {len(estudios)} estudios con página propia en {dist}; sitemaps: {partes}")
 
 
 if __name__ == "__main__":
