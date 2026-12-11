@@ -2777,5 +2777,1241 @@
         "ruta": "/sermones/spurgeon-1241"
       }
     ]
+  },
+  "dosotres": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Donde están dos o tres»",
+    "intro": "Lo decimos cuando llega poca gente al culto. Pero Jesús lo dijo hablando de otra cosa: de cómo restaurar a un hermano.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que hay antes",
+        "titulo": "Habla con él a solas",
+        "cuerpo": "Mateo 18 empieza con un hermano que peca contra ti. Primero hablas con él a solas. Si no escucha, llevas a uno o dos más, para que todo conste en boca de dos o tres testigos. Si tampoco, lo dices a la iglesia.",
+        "refs": [
+          "mat.18.15",
+          "mat.18.16",
+          "mat.18.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El versículo en su lugar",
+        "titulo": "Los dos o tres son los testigos",
+        "cuerpo": "El «dos o tres» viene de la ley de Moisés sobre los testigos. Jesús promete que, cuando la iglesia busca de verdad restaurar a alguien y ora de acuerdo, Él está en medio de ellos. No es una frase para consolar por la asistencia baja: es una promesa para la conversación difícil.",
+        "refs": [
+          "deu.19.15",
+          "mat.18.19",
+          "mat.18.20"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sigue",
+        "titulo": "Setenta veces siete",
+        "cuerpo": "Justo después, Pedro pregunta cuántas veces tiene que perdonar. Todo el capítulo es sobre perdón y reconciliación.",
+        "refs": [
+          "mat.18.21",
+          "mat.18.22"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Hay una conversación difícil que llevas tiempo evitando?",
+          "¿Por qué crees que Jesús pide hablar primero a solas?",
+          "¿Qué cambia saber que Él está presente en esa conversación?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Mateo 18 completo, con los comentarios de cada versículo y las referencias cruzadas a la ley de los testigos.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Mateo 18:15",
+          "ref": "mat.18.15"
+        },
+        {
+          "etiqueta": "Abrir Mateo 18:20",
+          "ref": "mat.18.20"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 18:20",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "mat.18.20"
+      },
+      {
+        "titulo": "Spurgeon: «El Señor con dos o tres» (1883)",
+        "detalle": "Sermón sobre Mateo 18:20, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1761"
+      },
+      {
+        "titulo": "Wesley: «El remedio contra la murmuración»",
+        "detalle": "Sermón sobre Mateo 18:15-17, traducido en Zarza.",
+        "ruta": "/sermones/wesley-49"
+      }
+    ]
+  },
+  "bautismo": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Hay que bautizarse para ser salvo?",
+    "intro": "Si alguien cree y muere antes de bautizarse, ¿se pierde? Los textos que se citan, y cómo los lee la mayoría de los evangélicos.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Los textos de cada lado",
+        "posturas": [
+          {
+            "titulo": "Los que dicen que sí",
+            "cuerpo": "Citan a Pedro en Pentecostés: arrepentíos y bautícese cada uno para perdón de los pecados. Y a Marcos: el que creyere y fuere bautizado, será salvo.",
+            "refs": [
+              "act.2.38",
+              "mrk.16.16"
+            ]
+          },
+          {
+            "titulo": "La mayoría de los evangélicos",
+            "cuerpo": "Responde con Efesios: por gracia sois salvos por la fe, no por obras. Y nota que Marcos sigue: el que no creyere será condenado. La condena es por no creer, no por no haberse bautizado.",
+            "refs": [
+              "eph.2.8",
+              "eph.2.9",
+              "mrk.16.16"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Un caso en la Biblia",
+        "titulo": "El ladrón en la cruz",
+        "cuerpo": "Nunca se bautizó, y Jesús le dijo: hoy estarás conmigo en el paraíso.",
+        "refs": [
+          "luk.23.42",
+          "luk.23.43"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En lo que todos coinciden",
+        "titulo": "No es opcional",
+        "cuerpo": "Nadie dice que el bautismo sea opcional: Jesús lo mandó. Es la señal pública de quien ya cree, y la iglesia de Hechos bautizaba enseguida a los que creían.",
+        "refs": [
+          "mat.28.19",
+          "act.8.36",
+          "act.8.37"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Ya te bautizaste? ¿Cómo fue?",
+          "Si crees y no te has bautizado, ¿qué te detiene?",
+          "¿Por qué crees que Jesús quiso una señal pública?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer cada texto en su contexto y preguntarle a la Biblia, con las dos posturas y sus fuentes.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿hay que bautizarse para ser salvo?",
+          "ruta": "/preguntar?q=%C2%BFHay%20que%20bautizarse%20para%20ser%20salvo%3F"
+        },
+        {
+          "etiqueta": "Leer Efesios 2:8",
+          "ref": "eph.2.8"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Hechos 2:38",
+        "detalle": "El bautismo en el sermón de Pentecostés.",
+        "ref": "act.2.38"
+      },
+      {
+        "titulo": "Spurgeon: «La regeneración bautismal» (1864)",
+        "detalle": "Sermón sobre Marcos 16:15-16, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-573"
+      },
+      {
+        "titulo": "Spurgeon: «Salvación toda por gracia» (1872)",
+        "detalle": "Sermón sobre Efesios 2:8, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1064"
+      },
+      {
+        "titulo": "Spurgeon: «El ladrón que creyó» (1889)",
+        "detalle": "Sermón sobre Lucas 23:42-43, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2078"
+      }
+    ]
+  },
+  "juzgar": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«No juzguéis»",
+    "intro": "Se usa para decir que nunca se puede señalar nada. Pero Jesús sigue hablando tres versículos más.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El versículo completo",
+        "titulo": "Con el juicio con que juzgáis",
+        "cuerpo": "Jesús dice que con la medida con que medimos nos volverán a medir. Y pregunta por qué miras la mota en el ojo de tu hermano y no ves la viga en el tuyo.",
+        "refs": [
+          "mat.7.1",
+          "mat.7.2",
+          "mat.7.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie lee",
+        "titulo": "Y entonces mirarás",
+        "cuerpo": "El versículo 5 termina así: echa primero la viga de tu ojo, y entonces mirarás en echar la mota del ojo de tu hermano. Jesús no dice que ignores la mota. Condena juzgar con hipocresía, y pide empezar por uno mismo.",
+        "refs": [
+          "mat.7.5"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En otro lugar",
+        "titulo": "Con espíritu de mansedumbre",
+        "cuerpo": "Pablo lo dice parecido: si alguno cae en una falta, los espirituales restáurenlo con mansedumbre, mirándose cada uno a sí mismo.",
+        "refs": [
+          "gal.6.1"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué viga te cuesta ver en ti?",
+          "¿Cuándo has ayudado a alguien sin humildad?",
+          "¿Quién te ayudó a ti con mansedumbre?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees el Sermón del Monte con los comentarios de cada versículo y las referencias cruzadas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Mateo 7:1",
+          "ref": "mat.7.1"
+        },
+        {
+          "etiqueta": "Abrir Mateo 7:5",
+          "ref": "mat.7.5"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 7:5",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "mat.7.5"
+      },
+      {
+        "titulo": "Maclaren: «Juzgar, pedir y dar»",
+        "detalle": "Sermón sobre Mateo 7:1-12, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-judging-asking-and-giving"
+      },
+      {
+        "titulo": "Wesley: «Sermón del Monte, discurso 10»",
+        "detalle": "Sermón sobre Mateo 7:1-12, traducido en Zarza.",
+        "ruta": "/sermones/wesley-30"
+      }
+    ]
+  },
+  "infierno": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Jesús bajó al infierno?",
+    "intro": "Lo dice un credo muy antiguo: «descendió a los infiernos». ¿Qué dice la Biblia sobre los tres días entre la cruz y la resurrección?",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Sí: proclamó su victoria",
+            "cuerpo": "Citan a Pedro: Cristo, muerto en la carne pero vivificado en espíritu, fue y predicó a los espíritus encarcelados. Y a Pablo: había descendido a las partes más bajas de la tierra. Para ellos, Cristo anunció su victoria entre los muertos.",
+            "refs": [
+              "1pe.3.18",
+              "1pe.3.19",
+              "eph.4.9"
+            ]
+          },
+          {
+            "titulo": "No: fue al paraíso",
+            "cuerpo": "Otros responden que en la cruz prometió: hoy estarás conmigo en el paraíso. Y que Pedro, citando el salmo, dice no dejarás mi alma en el infierno, donde la palabra griega es Hades: el lugar de los muertos, no el lugar de castigo.",
+            "refs": [
+              "luk.23.43",
+              "act.2.27",
+              "psa.16.10"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En lo que todos coinciden",
+        "titulo": "La muerte no pudo retenerlo",
+        "cuerpo": "Jesús murió de verdad, y era imposible que la muerte lo retuviera. Al tercer día resucitó.",
+        "refs": [
+          "act.2.24",
+          "1co.15.4"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿A ti te enseñaron que bajó al infierno?",
+          "¿Qué te dice que Jesús muriera de verdad?",
+          "¿Qué cambia en tu vida que la muerte no pudiera retenerlo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes tocar «Hades» en el interlineal griego, ver dónde más aparece y preguntarle a la Biblia con las dos posturas.",
+      "acciones": [
+        {
+          "etiqueta": "Dónde más aparece hádēs",
+          "ruta": "/concordancia/G0086"
+        },
+        {
+          "etiqueta": "Leer 1 Pedro 3:18",
+          "ref": "1pe.3.18"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de ᾅδης (G86)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G0086"
+      },
+      {
+        "titulo": "Comentarios de 1 Pedro 3:19",
+        "detalle": "Los espíritus encarcelados en los comentarios clásicos.",
+        "ref": "1pe.3.19"
+      },
+      {
+        "titulo": "Spurgeon: «Sufrimiento sin igual» (1883)",
+        "detalle": "Sermón sobre 1 Pedro 3:18, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2573"
+      },
+      {
+        "titulo": "Spurgeon: «La ascensión de Cristo» (1871)",
+        "detalle": "Sermón sobre Efesios 4:7-12, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-982"
+      }
+    ]
+  },
+  "ojonovio": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Cosas que ojo no vio»",
+    "intro": "Lo usamos para hablar del cielo. Pero el versículo siguiente dice que Dios ya nos las mostró.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El versículo",
+        "titulo": "Ni oído oyó",
+        "cuerpo": "Pablo cita a Isaías: cosas que ojo no vio, ni oreja oyó, ni han subido en corazón de hombre, son las que Dios ha preparado para los que le aman.",
+        "refs": [
+          "1co.2.9",
+          "isa.64.4"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie lee",
+        "titulo": "Dios nos lo reveló",
+        "cuerpo": "El versículo 10 sigue: empero Dios nos lo reveló a nosotros por el Espíritu. Pablo está hablando de la sabiduría de Dios en la cruz, escondida antes y mostrada ahora. No es solo para después: es para entenderla hoy.",
+        "refs": [
+          "1co.2.7",
+          "1co.2.10",
+          "1co.2.12"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te ha mostrado Dios de su corazón al leer su Palabra?",
+          "¿Piensas en Dios como alguien lejano o como alguien que se revela?",
+          "¿Qué parte de la cruz te cuesta entender?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees 1 Corintios 2 completo, con los comentarios de cada versículo y la cita de Isaías enlazada.",
+      "acciones": [
+        {
+          "etiqueta": "Leer 1 Corintios 2:9",
+          "ref": "1co.2.9"
+        },
+        {
+          "etiqueta": "Abrir Isaías 64:4",
+          "ref": "isa.64.4"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Corintios 2:10",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "1co.2.10"
+      },
+      {
+        "titulo": "Spurgeon: «El cielo» (1855)",
+        "detalle": "Sermón sobre 1 Corintios 2:9-10, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-56"
+      }
+    ]
+  },
+  "apostar": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Es pecado apostar?",
+    "intro": "La lotería, las apuestas del fútbol, el casino en el teléfono. La Biblia no dice «no apostarás». Pero sí dice mucho sobre el dinero y el corazón.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí dice",
+        "titulo": "Los que quieren enriquecerse",
+        "cuerpo": "Pablo le escribe a Timoteo que los que quieren enriquecerse caen en tentación y lazo, porque el amor del dinero es la raíz de todos los males.",
+        "refs": [
+          "1ti.6.9",
+          "1ti.6.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo se gana",
+        "titulo": "El que allega con su mano",
+        "cuerpo": "Proverbios contrasta las riquezas que vienen rápido y se van con las que se juntan poco a poco con el trabajo. Y advierte del que se apresura a ser rico.",
+        "refs": [
+          "pro.13.11",
+          "pro.28.22"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que pide",
+        "titulo": "Contentos de lo presente",
+        "cuerpo": "Hebreos pide vivir sin avaricia y contentos con lo que se tiene, porque Dios dijo: no te desampararé, ni te dejaré.",
+        "refs": [
+          "heb.13.5"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos respuestas entre creyentes",
+        "posturas": [
+          {
+            "titulo": "Una apuesta pequeña no es pecado en sí",
+            "cuerpo": "Algunos ven una apuesta pequeña entre amigos como un juego sin malicia, siempre que no domine ni quite lo que se necesita para vivir y dar."
+          },
+          {
+            "titulo": "Mejor no",
+            "cuerpo": "Muchos otros dicen que no, porque alimenta la codicia, suele ganarse con lo que otro pierde y engancha a los más pobres. Lo ven contrario a no codiciar.",
+            "refs": [
+              "exo.20.17"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Tú qué piensas de la lotería?",
+          "¿Qué buscas cuando piensas en ganar dinero rápido?",
+          "¿En qué se nota en tu vida que estás contento con lo que tienes?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes preguntarle a la Biblia sobre el dinero y las apuestas, con las posturas y los versículos de cada una.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿es pecado apostar?",
+          "ruta": "/preguntar?q=%C2%BFEs%20pecado%20apostar%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Timoteo 6:9",
+          "ref": "1ti.6.9"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Timoteo 6:10",
+        "detalle": "El amor al dinero en los comentarios clásicos.",
+        "ref": "1ti.6.10"
+      },
+      {
+        "titulo": "Wesley: «El peligro de las riquezas»",
+        "detalle": "Sermón sobre 1 Timoteo 6:9, traducido en Zarza.",
+        "ruta": "/sermones/wesley-87"
+      },
+      {
+        "titulo": "Spurgeon: «Una lección y una fortuna para cristianos de negocios» (1885)",
+        "detalle": "Sermón sobre Hebreos 13:5, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1880"
+      }
+    ]
+  },
+  "rapto": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Habrá un rapto antes de la tribulación?",
+    "intro": "¿Desaparecerán los creyentes de un momento a otro? Que habrá un arrebatamiento, la Biblia lo dice. Cuándo, los evangélicos no se ponen de acuerdo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Seremos arrebatados",
+        "cuerpo": "Pablo escribe que el Señor descenderá del cielo, los muertos en Cristo resucitarán primero, y luego los que vivimos seremos arrebatados juntamente con ellos en las nubes a recibir al Señor en el aire.",
+        "refs": [
+          "1th.4.16",
+          "1th.4.17"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Antes de la tribulación",
+            "cuerpo": "Citan que Dios no nos ha puesto para ira, y la promesa a Filadelfia: yo también te guardaré de la hora de la tentación que ha de venir en todo el mundo.",
+            "refs": [
+              "1th.5.9",
+              "rev.3.10"
+            ]
+          },
+          {
+            "titulo": "Después de la tribulación",
+            "cuerpo": "Leen a Jesús: luego después de la aflicción de aquellos días, enviará sus ángeles con gran voz de trompeta y juntarán sus escogidos.",
+            "refs": [
+              "mat.24.29",
+              "mat.24.31"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En lo que todos coinciden",
+        "titulo": "Así estaremos siempre con el Señor",
+        "cuerpo": "Cristo vuelve, los muertos resucitan y estaremos siempre con Él. Pablo no lo escribió para discutir fechas, sino para consolar: consolaos los unos a los otros en estas palabras.",
+        "refs": [
+          "1th.4.17",
+          "1th.4.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te enseñaron a ti: antes, durante o después?",
+          "¿Te da miedo o esperanza pensar en el regreso de Cristo?",
+          "¿A quién podrías consolar con estas palabras?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes preguntarle a la Biblia sobre el arrebatamiento y ver las posturas con sus versículos, sin que la app te imponga una.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿habrá un rapto antes de la tribulación?",
+          "ruta": "/preguntar?q=%C2%BFHabr%C3%A1%20un%20rapto%20antes%20de%20la%20tribulaci%C3%B3n%3F"
+        },
+        {
+          "etiqueta": "Leer 1 Tesalonicenses 4:16",
+          "ref": "1th.4.16"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de 1 Tesalonicenses 4:17",
+        "detalle": "El arrebatamiento en los comentarios clásicos.",
+        "ref": "1th.4.17"
+      },
+      {
+        "titulo": "Comentarios de Mateo 24:31",
+        "detalle": "La reunión de los escogidos.",
+        "ref": "mat.24.31"
+      },
+      {
+        "titulo": "Spurgeon: «Siempre con el Señor» (1877)",
+        "detalle": "Sermón sobre 1 Tesalonicenses 4:17, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1374"
+      }
+    ]
+  },
+  "ojoporojo": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Ojo por ojo»",
+    "intro": "Suena a permiso para vengarse. Pero era una ley para los jueces, y ponía un límite.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Para quién era",
+        "titulo": "Una ley para los jueces",
+        "cuerpo": "En Éxodo y Deuteronomio, ojo por ojo es una regla para los jueces de Israel: el castigo no podía ser mayor que el daño. No era para que cada uno se vengara por su cuenta.",
+        "refs": [
+          "exo.21.24",
+          "deu.19.21"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Jesús fue más allá",
+        "titulo": "Vuélvele también la otra",
+        "cuerpo": "Jesús cita la ley y dice: no resistáis al mal; al que te hiriere en la mejilla derecha, vuélvele también la otra. La ley ponía un límite a la venganza. Jesús invita a renunciar a ella.",
+        "refs": [
+          "mat.5.38",
+          "mat.5.39"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que enseña Pablo",
+        "titulo": "Mía es la venganza",
+        "cuerpo": "No paguéis a nadie mal por mal. No os venguéis vosotros mismos: Dios dice mía es la venganza, yo pagaré. No es renunciar a la justicia, es dejarla en sus manos.",
+        "refs": [
+          "rom.12.17",
+          "rom.12.19"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Hay alguien a quien todavía quieres devolverle el golpe?",
+          "¿Qué te cuesta más: no vengarte o confiar en que Dios hará justicia?",
+          "¿Cómo sería poner la otra mejilla en tu situación?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees el Sermón del Monte con las referencias cruzadas a la ley que Jesús cita, y los comentarios de cada versículo.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Mateo 5:38",
+          "ref": "mat.5.38"
+        },
+        {
+          "etiqueta": "Abrir Éxodo 21:24",
+          "ref": "exo.21.24"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Éxodo 21:24",
+        "detalle": "La ley del talión en los comentarios clásicos.",
+        "ref": "exo.21.24"
+      },
+      {
+        "titulo": "Comentarios de Mateo 5:39",
+        "detalle": "La otra mejilla.",
+        "ref": "mat.5.39"
+      },
+      {
+        "titulo": "Maclaren: «No resistir»",
+        "detalle": "Sermón sobre Mateo 5:38-42, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-non-resistence"
+      }
+    ]
+  },
+  "envano": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Tomar el nombre de Dios en vano",
+    "intro": "¿Solo significa no decir groserías? El verbo hebreo dice algo más grande.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "נָשָׂא",
+        "translit": "nasá",
+        "strong": "H5375",
+        "significa": "Levantar, llevar, cargar.",
+        "cuerpo": "El mandamiento dice literalmente no cargarás el nombre de Jehová tu Dios en vano, es decir, de forma vacía. Es llevar el nombre de Dios sin que signifique nada.",
+        "refs": [
+          "exo.20.7"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué significa",
+        "titulo": "Llamarse de Dios y vivir como si no importara",
+        "cuerpo": "Incluye el lenguaje, pero es mucho más. Pablo dice que el nombre de Dios era blasfemado entre los gentiles por la manera de vivir de los que lo llevaban.",
+        "refs": [
+          "rom.2.24"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo contrario",
+        "titulo": "Así alumbre vuestra luz",
+        "cuerpo": "Jesús dice lo contrario: que vean vuestras obras buenas y glorifiquen a vuestro Padre. Si llevas el nombre de cristiano, tu vida habla de Dios.",
+        "refs": [
+          "mat.5.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué dice de Dios tu manera de vivir?",
+          "¿Dónde llevas su nombre: en el trabajo, en casa, en redes?",
+          "¿Qué cambiarías esta semana para llevarlo con peso?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Éxodo 20:7",
+          "ref": "exo.20.7"
+        },
+        {
+          "etiqueta": "Dónde más aparece nasá",
+          "ruta": "/concordancia/H5375"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de נָשָׂא (H5375)",
+        "detalle": "Léxico hebreo y todas las veces que aparece.",
+        "ruta": "/concordancia/H5375"
+      },
+      {
+        "titulo": "Comentarios de Éxodo 20:7",
+        "detalle": "El tercer mandamiento en los comentarios clásicos.",
+        "ref": "exo.20.7"
+      },
+      {
+        "titulo": "Maclaren: «El decálogo: el hombre y Dios»",
+        "detalle": "Sermón sobre Éxodo 20:1-11, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-decalogue-i-man-and-god"
+      }
+    ]
+  },
+  "olvida": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Perdona y olvida»",
+    "intro": "¿En qué versículo está? En ninguno. La Biblia manda perdonar muchas veces, pero esa frase no aparece.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí dice",
+        "titulo": "Como Dios os perdonó en Cristo",
+        "cuerpo": "Pablo escribe: perdonándoos los unos a los otros, como también Dios os perdonó en Cristo. Y Jesús le dice a Pedro que perdone hasta setenta veces siete.",
+        "refs": [
+          "eph.4.32",
+          "mat.18.22"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y Dios, ¿olvida?",
+        "titulo": "No me acordaré de tus pecados",
+        "cuerpo": "Cuando Dios dice que no se acordará de nuestros pecados, no es que pierda la memoria: es que no nos los vuelve a cobrar. Los aleja como el oriente del occidente.",
+        "refs": [
+          "isa.43.25",
+          "psa.103.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Perdonar no es borrar",
+        "titulo": "Soltar la deuda",
+        "cuerpo": "José recordaba muy bien lo que le hicieron sus hermanos, y aun así los perdonó: vosotros pensasteis mal sobre mí, mas Dios lo encaminó a bien. Perdonar no es borrar la memoria, es soltar la deuda.",
+        "refs": [
+          "gen.50.20"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Hay algo que no puedes olvidar, pero sí podrías soltar?",
+          "¿Qué deuda te perdonó Dios a ti?",
+          "¿Qué te ayudaría a dejar de cobrarle a alguien?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes preguntarle a la Biblia qué es perdonar y leer cada texto con sus comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿perdonar es olvidar?",
+          "ruta": "/preguntar?q=%C2%BFPerdonar%20es%20olvidar%3F"
+        },
+        {
+          "etiqueta": "Leer Efesios 4:32",
+          "ref": "eph.4.32"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Efesios 4:32",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "eph.4.32"
+      },
+      {
+        "titulo": "Comentarios de Isaías 43:25",
+        "detalle": "Dios que no se acuerda de los pecados.",
+        "ref": "isa.43.25"
+      },
+      {
+        "titulo": "Spurgeon: «Por amor de Cristo» (1865)",
+        "detalle": "Sermón sobre Efesios 4:32, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-614"
+      }
+    ]
+  },
+  "lucero": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "El «Lucero» de Isaías 14",
+    "intro": "«¡Cómo caíste del cielo, oh Lucero!». Muchos lo leen como la caída de Satanás. El mismo capítulo dice a quién va dirigido.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "A quién se dirige",
+        "titulo": "Una parábola sobre el rey de Babilonia",
+        "cuerpo": "Isaías 14 empieza diciendo: levantarás esta parábola sobre el rey de Babilonia. Es un canto de burla contra un rey orgulloso que cayó.",
+        "refs": [
+          "isa.14.4",
+          "isa.14.12"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Solo el rey de Babilonia",
+            "cuerpo": "Para unos, el texto habla del rey y nada más: la imagen del astro de la mañana que cae describe su soberbia y su caída.",
+            "refs": [
+              "isa.14.4"
+            ]
+          },
+          {
+            "titulo": "También Satanás detrás del rey",
+            "cuerpo": "Otros ven a Satanás detrás de ese rey, por las palabras subiré al cielo y seré semejante al Altísimo, y lo relacionan con Jesús: yo veía a Satanás, como un rayo, que caía del cielo.",
+            "refs": [
+              "isa.14.13",
+              "isa.14.14",
+              "luk.10.18"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que enseñan las dos",
+        "titulo": "Antes de la caída, la altivez",
+        "cuerpo": "Sea cual sea la lectura, el mensaje es claro: el orgullo que quiere ocupar el lugar de Dios termina cayendo. Dios resiste a los soberbios y da gracia a los humildes.",
+        "refs": [
+          "pro.16.18",
+          "jas.4.6"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Dónde se te nota el orgullo?",
+          "¿Qué te enseñaron a ti de este pasaje?",
+          "¿Qué significa para ti la humildad en lo práctico?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Isaías 14 completo con los comentarios de cada versículo, que explican las dos lecturas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Isaías 14:4",
+          "ref": "isa.14.4"
+        },
+        {
+          "etiqueta": "Abrir Isaías 14:12",
+          "ref": "isa.14.12"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Isaías 14:12",
+        "detalle": "El Lucero en los comentarios clásicos.",
+        "ref": "isa.14.12"
+      },
+      {
+        "titulo": "Comentarios de Lucas 10:18",
+        "detalle": "Satanás que cae como un rayo.",
+        "ref": "luk.10.18"
+      }
+    ]
+  },
+  "costilla": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Eva y la costilla",
+    "intro": "Eva fue hecha de una costilla de Adán. ¿Eso dice el hebreo? La palabra casi siempre significa otra cosa.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "צֵלָע",
+        "translit": "tselá",
+        "strong": "H6763",
+        "significa": "Lado, costado.",
+        "cuerpo": "En casi todo el Antiguo Testamento se usa para el lado de algo, como el lado del tabernáculo. Solo en Génesis 2 se traduce costilla.",
+        "refs": [
+          "gen.2.21",
+          "exo.26.20"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Dos traducciones",
+        "titulo": "Costilla o costado",
+        "cuerpo": "Por eso algunos traducen que Dios tomó un lado de Adán, y otros mantienen costilla. Las dos dicen lo mismo: ella viene de su lado. Adán lo dice: esto es ahora hueso de mis huesos y carne de mi carne.",
+        "refs": [
+          "gen.2.22",
+          "gen.2.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Para qué",
+        "titulo": "Ayuda idónea para él",
+        "cuerpo": "Antes Dios había dicho: no es bueno que el hombre esté solo. La mujer fue tomada de su lado, para estar a su lado.",
+        "refs": [
+          "gen.2.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice que la mujer fuera tomada del costado y no de la cabeza ni de los pies?",
+          "¿Cómo se vería estar al lado de alguien, y no por encima ni por debajo?",
+          "¿Qué otra palabra de Génesis te gustaría ver en el original?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Génesis 2:21",
+          "ref": "gen.2.21"
+        },
+        {
+          "etiqueta": "Dónde más aparece tselá",
+          "ruta": "/concordancia/H6763"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de צֵלָע (H6763)",
+        "detalle": "Léxico hebreo y todas las veces que aparece.",
+        "ruta": "/concordancia/H6763"
+      },
+      {
+        "titulo": "Comentarios de Génesis 2:21",
+        "detalle": "La creación de la mujer en los comentarios clásicos.",
+        "ref": "gen.2.21"
+      }
+    ]
+  },
+  "carpintero": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Jesús, ¿carpintero?",
+    "intro": "Lo imaginamos entre madera y serrucho. La palabra griega es más amplia.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "τέκτων",
+        "translit": "téktōn",
+        "strong": "G5045",
+        "significa": "Artesano, constructor: el que trabaja la madera, la piedra o el metal.",
+        "cuerpo": "Marcos la usa para Jesús y Mateo para José. La gente de Nazaret se preguntaba cómo el carpintero hacía milagros.",
+        "refs": [
+          "mrk.6.3",
+          "mat.13.55"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas",
+        "posturas": [
+          {
+            "titulo": "Carpintero",
+            "cuerpo": "La traducción tradicional, y la que siguen muchos, porque los primeros escritores cristianos hablan de arados y yugos."
+          },
+          {
+            "titulo": "Constructor o albañil",
+            "cuerpo": "Otros recuerdan que muchas casas de Galilea eran de piedra y piensan en un constructor. No se sabe con certeza."
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que importa",
+        "titulo": "Trabajó con sus manos",
+        "cuerpo": "Madera o piedra, el Hijo de Dios trabajó con sus manos durante años. Pablo dice: todo lo que hagáis, hacedlo de ánimo, como al Señor.",
+        "refs": [
+          "col.3.23"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cómo puede tu trabajo de cada día honrar a Dios?",
+          "¿Qué te dice que Jesús pasara más años trabajando que predicando?",
+          "¿Qué parte de tu trabajo haces como para los hombres y no para el Señor?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Marcos 6:3",
+          "ref": "mrk.6.3"
+        },
+        {
+          "etiqueta": "Dónde más aparece téktōn",
+          "ruta": "/concordancia/G5045"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de τέκτων (G5045)",
+        "detalle": "Léxico griego y las dos veces que aparece.",
+        "ruta": "/concordancia/G5045"
+      },
+      {
+        "titulo": "Comentarios de Marcos 6:3",
+        "detalle": "Notas de estudio y comentarios clásicos del versículo.",
+        "ref": "mrk.6.3"
+      },
+      {
+        "titulo": "Spurgeon: «El hijo del carpintero y sus parientes» (1866)",
+        "detalle": "Sermón sobre Mateo 13:55, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3312"
+      },
+      {
+        "titulo": "Maclaren: «El Maestro rechazado, los siervos enviados»",
+        "detalle": "Sermón sobre Marcos 6, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-master-rejected-the-servants-sent-fo"
+      }
+    ]
+  },
+  "meamas": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«¿Me amas?» en Juan 21",
+    "intro": "Tres veces Jesús le pregunta a Pedro si lo ama. En griego se usan dos verbos distintos. ¿Importa?",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Simón, hijo de Jonás, ¿me amas?",
+        "cuerpo": "Después de comer junto al mar, Jesús le pregunta tres veces. La tercera vez Pedro se entristece y responde: Señor, tú sabes todas las cosas; tú sabes que te amo.",
+        "refs": [
+          "jhn.21.15",
+          "jhn.21.16",
+          "jhn.21.17"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "Las palabras originales",
+        "palabra": "ἀγαπάω · φιλέω",
+        "translit": "agapáō · philéō",
+        "strong": "G0025",
+        "significa": "Dos verbos para amar.",
+        "cuerpo": "Las dos primeras veces Jesús pregunta con agapáō y Pedro responde con philéō. La tercera, Jesús usa philéō.",
+        "refs": [
+          "jhn.21.15",
+          "jhn.21.17"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas",
+        "posturas": [
+          {
+            "titulo": "La diferencia importa",
+            "cuerpo": "Muchos explican que Jesús pide un amor total y Pedro, humillado, responde con un amor más modesto, y que al final Jesús baja hasta donde está Pedro."
+          },
+          {
+            "titulo": "Son sinónimos",
+            "cuerpo": "Otros notan que Juan alterna sinónimos en todo el capítulo (apacentar, ovejas, corderos) y usa los dos verbos para el amor del Padre al Hijo. Los estudiosos no se ponen de acuerdo."
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo seguro",
+        "titulo": "Tres negaciones, tres confesiones",
+        "cuerpo": "Pedro, que lo negó tres veces, lo confiesa tres veces. Jesús no le pide explicaciones: le pregunta si lo ama y le devuelve su misión: apacienta mis ovejas.",
+        "refs": [
+          "jhn.18.27",
+          "jhn.21.17"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Si Jesús te preguntara hoy «¿me amas?», ¿qué le responderías?",
+          "¿Hay un fracaso del que todavía no te sientes restaurado?",
+          "¿Qué misión te devolvió Dios después de fallar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas cada verbo en el interlineal griego y ves en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 21:15",
+          "ref": "jhn.21.15"
+        },
+        {
+          "etiqueta": "Dónde más aparece agapáō",
+          "ruta": "/concordancia/G0025"
+        },
+        {
+          "etiqueta": "Dónde más aparece philéō",
+          "ruta": "/concordancia/G5368"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de ἀγαπάω (G25)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G0025"
+      },
+      {
+        "titulo": "Concordancia de φιλέω (G5368)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G5368"
+      },
+      {
+        "titulo": "Spurgeon: «¿Me amas?» (1856)",
+        "detalle": "Sermón sobre Juan 21:15-17, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-117"
+      },
+      {
+        "titulo": "Maclaren: «¿Me amas?»",
+        "detalle": "Sermón sobre Juan 21:15, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-lovest-thou-me"
+      }
+    ]
+  },
+  "errar": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "«Pecado» es errar el blanco",
+    "intro": "Seguro oíste que pecado significa errar el blanco, como una flecha que no da en el centro. Es verdad a medias.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "חָטָא",
+        "translit": "jatá",
+        "strong": "H2398",
+        "significa": "Errar, fallar; y casi siempre: pecar.",
+        "cuerpo": "En Jueces se usa para los honderos de Benjamín, que tiraban una piedra a un cabello y no erraban. Ese es el sentido de la raíz, y en griego hamartía tiene uno parecido.",
+        "refs": [
+          "jdg.20.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie dice",
+        "titulo": "Una palabra no es su raíz",
+        "cuerpo": "En la Biblia la palabra casi siempre significa simplemente pecar: ir contra Dios. David dice: a ti, a ti solo he pecado. Y Juan: el pecado es transgresión de la ley. No es un simple error de puntería.",
+        "refs": [
+          "psa.51.4",
+          "1jn.3.4",
+          "rom.3.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La buena noticia",
+        "titulo": "Vuélvase a Jehová",
+        "cuerpo": "Pecar es darle la espalda a Dios, y Él llama a volver: tendrá misericordia, y será amplio en perdonar. Si confesamos nuestros pecados, Él es fiel y justo para perdonarnos.",
+        "refs": [
+          "isa.55.7",
+          "1jn.1.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Piensas en tu pecado como un error o como algo contra Dios?",
+          "¿Qué cambia en cómo te arrepientes?",
+          "¿Hay algo que necesitas confesar hoy?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo o griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Jueces 20:16",
+          "ref": "jdg.20.16"
+        },
+        {
+          "etiqueta": "Dónde más aparece jatá",
+          "ruta": "/concordancia/H2398"
+        },
+        {
+          "etiqueta": "Dónde más aparece hamartía",
+          "ruta": "/concordancia/G0266"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de חָטָא (H2398)",
+        "detalle": "Léxico hebreo y todas las veces que aparece.",
+        "ruta": "/concordancia/H2398"
+      },
+      {
+        "titulo": "Concordancia de ἁμαρτία (G266)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G0266"
+      },
+      {
+        "titulo": "Ryle: «El pecado»",
+        "detalle": "Sermón sobre 1 Juan 3:4, traducido en Zarza.",
+        "ruta": "/sermones/ryle-sin"
+      },
+      {
+        "titulo": "Spurgeon: «No hay diferencia» (1883)",
+        "detalle": "Sermón sobre Romanos 3:22-23, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2608"
+      }
+    ]
   }
 }
