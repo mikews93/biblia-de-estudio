@@ -314,8 +314,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     // La cita del resultado de la herramienta se convierte en una fuente que se puede abrir
     const sources = evs.filter((e) => e.type === 'source');
     expect(sources[0]).toEqual({ type: 'source', n: 1, label: '2 Timoteo 3:16', ref: '2ti.3.16' });
-    // Una obra de teología no se abre en la app: lleva su enlace y de quién es
-    expect(sources[1]).toMatchObject({ type: 'source', n: 2, url: expect.stringMatching(/^https:\/\//), nota: expect.stringContaining('dominio público') });
+    // Una obra de teología se abre en la app, en la sección exacta (/lectura/<obra>/<parte>), y dice de quién es
+    expect(sources[1]).toMatchObject({ type: 'source', n: 2, url: expect.stringMatching(/^\/lectura\/[a-z-]+\/\d+$/), nota: expect.stringContaining('dominio público') });
     expect(sources[1].ref).toBeUndefined();
     expect(textOf(evs)).toBe('Pablo dice que toda Escritura es inspirada por Dios.⟦1⟧ Eusebio distingue los libros aceptados de los discutidos.⟦2⟧');
     expect(evs.at(-1)).toEqual({ type: 'done' });
@@ -486,10 +486,10 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     expect(first.messages[0].content).toContain('## Pasajes');
     const texto = textOf(evs);
     expect(texto).toContain('- Filipenses 4:4-9 | ');
-    // La cita del pasaje leído se puede abrir; la de teología lleva su enlace
+    // La cita del pasaje leído se puede abrir; la de teología lleva a su sección dentro de la app
     const sources = evs.filter((e) => e.type === 'source');
     expect(sources[0]).toMatchObject({ label: expect.stringMatching(/^Filipenses 4:/), ref: expect.stringMatching(/^php\.4\./) });
-    expect(sources.some((e) => e.url?.startsWith('https://'))).toBe(true);
+    expect(sources.some((e) => e.url?.startsWith('/lectura/'))).toBe(true);
     expect(evs.at(-1)).toEqual({ type: 'done' });
   });
 

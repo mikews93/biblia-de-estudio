@@ -17,14 +17,13 @@ import { NeedsConnection } from '@/components/SinConexion';
 import { mainPlaying, pauseAudio, toggle } from '@/lib/audio';
 import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { NEEDS_CONNECTION } from '@/lib/conexion';
-import { parseRef } from '@/lib/data';
 import type { Source } from '@/lib/estudio';
 import { type Line, SPEAKERS } from '@/lib/podcast';
 import { conversacionPodcast, momentoDe, usePreguntasPodcast } from '@/lib/podcastPreguntas';
-import { verseHref } from '@/lib/routes';
 import { useTecladoPanel } from '@/lib/teclado';
 import { Colors, isDark, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 type Props = {
   book: string;
@@ -154,10 +153,9 @@ function Hoja({
   const reintentar = () => c.preguntar(lines, null, momento);
 
   const abrirCita = (ref: string) => {
-    const { start } = parseRef(ref);
     // La hoja se cierra para leer el versículo; el pódcast sigue en pausa en la barra.
     onClose(false);
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
 
   const problema =

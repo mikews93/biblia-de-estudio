@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, ChevronRightIcon, ExternalIcon, ShieldIcon } from '@/components/icons';
 import { getBooks, getChapter } from '@/lib/data';
+import { claseDeFuente, destinoDeFuente } from '@/lib/destinoFuente';
 import type { Source } from '@/lib/estudio';
 import { licensedById } from '@/lib/licenciadas';
 import { Colors, sans, serif, useSettings } from '@/lib/theme';
+import { navigate } from '@/lib/transition';
 import {
   buscarCitas,
   esPasaje,
@@ -38,7 +41,8 @@ export default function Fuentes({
   sources?: Source[];
   text?: string;
   colors: Colors;
-  onOpen?: (ref: string) => void;
+  /** Recibe una cita («jhn.3.16») o una dirección de la app («/diccionario/123»): ver hrefDeCita. */
+  onOpen?: (refOHref: string) => void;
 }) {
   const { settings } = useSettings();
   const [revision, setRevision] = useState<Revision[] | null>(null);
@@ -111,9 +115,9 @@ export default function Fuentes({
           numero={String(s.n)}
           label={s.label}
           r={peor(porFuente.get(s.n) ?? [])}
-          comentario={!pasajes.has(s.n) && !!s.nota}
+          clase={pasajes.has(s.n) ? null : claseDeFuente(s)}
           ref_={s.ref}
-          url={s.url}
+          fuente={s}
           colors={colors}
           onOpen={onOpen}
         />
@@ -134,20 +138,21 @@ function Fila({
   numero,
   label,
   r,
-  comentario,
+  clase,
   ref_,
-  url,
+  fuente,
   colors,
   onOpen,
 }: {
   numero: string;
   label: string;
   r?: Revision;
-  comentario?: boolean;
+  /** «comentario», «diccionario», «obra»…: la etiqueta junto al nombre. */
+  clase?: string | null;
   ref_?: string;
-  url?: string;
+  fuente?: Source;
   colors: Colors;
-  onOpen?: (ref: string) => void;
+  onOpen?: (refOHref: string) => void;
 }) {
   const mal = !!r && esProblema(r);
   // La que está en otro versículo abre ese versículo; la que no existe no abre nada.
@@ -157,6 +162,9 @@ function Fila({
       : r?.estado === 'no-existe'
         ? undefined
         : ref_;
+  // Adónde lleva: el versículo (o el que de verdad dice esas palabras), el comentario en su obra, el artículo…
+  const destino =
+    r?.estado === 'no-existe' ? null : destinoDeFuente(fuente ? { ...fuente, ref: fuente.ref && ref } : { label, ref });
   let detalle: string | null = null;
   switch (r?.estado) {
     case 'no-existe':
@@ -187,9 +195,7 @@ function Fila({
       <View style={styles.main}>
         <View style={styles.line}>
           <Text style={[styles.label, { color: colors.text }, mal && styles.labelMal]}>{label}</Text>
-          {comentario && (
-            <Text style={[styles.tag, { color: colors.muted, borderColor: colors.border }]}>comentario</Text>
-          )}
+          {!!clase && <Text style={[styles.tag, { color: colors.muted, borderColor: colors.border }]}>{clase}</Text>}
         </View>
         {mal && !!r?.cita.frase && (
           <Text style={[styles.frase, { color: colors.muted }]} numberOfLines={3}>
@@ -204,23 +210,33 @@ function Fila({
         )}
       </View>
       {marca}
-      {ref && onOpen ? (
-        <ChevronRightIcon color={colors.muted} size={15} />
-      ) : !ref && url ? (
+      {destino?.tipo === 'web' ? (
         <ExternalIcon color={colors.muted} size={14} />
+      ) : destino ? (
+        <ChevronRightIcon color={colors.muted} size={15} />
       ) : (
         <View style={{ width: 15 }} />
       )}
     </>
   );
   const fila = [styles.row, mal && [styles.rowMal, { backgroundColor: colors.warmSoft }]];
-  const accion = ref && onOpen ? () => onOpen(ref) : !ref && url ? () => Linking.openURL(url) : null;
+  const accion = !destino
+    ? null
+    : destino.tipo === 'web'
+      ? () => Linking.openURL(destino.url)
+      : () => {
+          const a = destino.tipo === 'pasaje' ? destino.ref : destino.href;
+          if (onOpen) onOpen(a);
+          else navigate(() => router.push(destino.href as never), 'forward');
+        };
   if (!accion) return <View style={fila}>{cuerpo}</View>;
   return (
     <Pressable
       onPress={accion}
       accessibilityRole="link"
-      accessibilityLabel={ref ? `${label}${estado ? `, ${estado}` : ''}: leer en su capítulo` : `${label}: abrir la obra`}
+      accessibilityLabel={
+        destino?.tipo === 'pasaje' ? `${label}${estado ? `, ${estado}` : ''}: leer en su capítulo` : `${label}: ${destino?.accion.toLowerCase()}`
+      }
       style={({ pressed }) => [fila, pressed && { opacity: 0.6 }]}
     >
       {cuerpo}

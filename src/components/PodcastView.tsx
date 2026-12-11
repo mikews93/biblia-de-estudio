@@ -18,7 +18,6 @@ import PreparandoPodcast, { FasePodcast } from '@/components/PreparandoPodcast';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
 import SembrarVoces from '@/components/SembrarVoces';
-import { parseRef } from '@/lib/data';
 import { VersionPodcast, useHerramienta } from '@/lib/herramientas';
 import {
   RemoteRecording,
@@ -36,9 +35,9 @@ import {
 import { Line, SPEAKERS, minutes, parseScript } from '@/lib/podcast';
 import { EstadoGrabacion, useCuotaVoces, usePodcastGrabado } from '@/lib/podcastGrabado';
 import { publicarExtras, retirarExtras } from '@/lib/podcastExtras';
-import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 type Props = {
   /** Clave en el reproductor: el libro («jhn») o, para una palabra, «palabra:jesed» con capítulo 0. */
@@ -233,9 +232,8 @@ export default function PodcastView({
   }, [player.index, player.playing]);
 
   const open = (ref: string) => {
-    const { start } = parseRef(ref);
     // El pódcast sigue sonando en la barra mientras se lee el versículo.
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
 
   return (

@@ -8,12 +8,13 @@ import MindMapView from '@/components/MindMapView';
 import { Sources } from '@/components/StudyPanel';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
-import { Book, getBooks, parseRef } from '@/lib/data';
+import { Book, getBooks } from '@/lib/data';
 import { useHerramienta } from '@/lib/herramientas';
 import { parseMindMap, versesLabel } from '@/lib/mapaMental';
 import { bookIdFromParam, verseHref } from '@/lib/routes';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 export default function MindMapScreen() {
   const params = useLocalSearchParams<{ book: string; chapter: string }>();
@@ -31,8 +32,7 @@ export default function MindMapScreen() {
 
   const openVerse = (v: number) => navigate(() => router.push(verseHref(bookId, chapter, v)), 'forward');
   const open = (ref: string) => {
-    const { start } = parseRef(ref);
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
   const ready = tool.done && map.branches.length > 0;
 

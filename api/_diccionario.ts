@@ -238,3 +238,15 @@ export async function buscarLD(request: Request, obra: 'isbe' | 'torrey', termin
   }
   return out;
 }
+
+/** La entrada de la ISBE o de Torrey con ese título exacto (el de su índice), para leerla entera en /lectura. */
+export async function leerLD(request: Request, obra: 'isbe' | 'torrey', titulo: string): Promise<string | null> {
+  indicesLD[obra] ??= leerJson<IndiceLD>(request, 'data', `${obra}/indice.json`, DATA_DIR).then((i) => {
+    if (!i) indicesLD[obra] = undefined;
+    return i;
+  });
+  const fila = (await indicesLD[obra])?.find(([t]) => t === titulo);
+  if (!fila) return null;
+  const archivo = await leerJson<Record<string, string>>(request, 'data', `${obra}/${fila[1]}.json`, DATA_DIR);
+  return archivo?.[titulo] ?? null;
+}

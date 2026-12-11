@@ -7,12 +7,13 @@ import { CardsIcon, CheckIcon } from '@/components/icons';
 import { Sources } from '@/components/StudyPanel';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
-import { Book, getBooks, parseRef } from '@/lib/data';
+import { Book, getBooks } from '@/lib/data';
 import { useHerramienta } from '@/lib/herramientas';
-import { bookIdFromParam, verseHref } from '@/lib/routes';
+import { bookIdFromParam } from '@/lib/routes';
 import { addCards, parseCards, questionCardId, useCards } from '@/lib/tarjetas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 export default function ChapterCards() {
   const params = useLocalSearchParams<{ book: string; chapter: string }>();
@@ -38,8 +39,7 @@ export default function ChapterCards() {
   }, [bookId]);
 
   const open = (ref: string) => {
-    const { start } = parseRef(ref);
-    navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
   const fresh = proposed.filter((c) => !deck[c.id]);
   const chosen = fresh.filter((c) => !skipped.has(c.id));

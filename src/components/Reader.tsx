@@ -89,7 +89,7 @@ import { empezarEscucha } from '@/lib/escuchaCompleta';
 import { useVersionPodcast } from '@/lib/herramientas';
 
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string }>();
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -118,8 +118,17 @@ export default function Reader() {
   const [error, setError] = useState<string | null>(null);
   // Los versículos elegidos. Con uno, como siempre; al mantener presionado uno se entra en «varios» y cada toque
   // suma o quita (en el computador, también Mayús o Ctrl/⌘ al hacer clic).
-  const [sel, setSel] = useState<number[]>(target ? [target] : []);
+  // ?llegada=1 (desde una fuente o cita de la IA): el versículo solo se marca y se lleva a la vista, sin elegirlo,
+  // para que la hoja de opciones no se abra encima y lo tape. Tocarlo lo elige como siempre.
+  const soloMarcar = params.llegada === '1';
+  const [sel, setSelSolo] = useState<number[]>(target && !soloMarcar ? [target] : []);
   const [varios, setVarios] = useState(false);
+  const [llegada, setLlegada] = useState<number | null>(soloMarcar ? target : null);
+  const setSel = (next: number[]) => {
+    setSelSolo(next);
+    if (next.length) setLlegada(null);
+  };
+  const marcado = (n: number) => sel.includes(n) || n === llegada;
   const selected = sel.length ? sel[0] : null;
   const multi = sel.length > 1;
   const setSelected = (n: number | null) => {
@@ -164,7 +173,9 @@ export default function Reader() {
     setXrefs({});
     setParagraphEnds([]);
     setInterlinear({});
-    setSelected(target);
+    setSelSolo(target && !soloMarcar ? [target] : []);
+    setVarios(false);
+    setLlegada(soloMarcar ? target : null);
     setPanelTab(null);
     setProgress(0);
     setChromeHidden(false);
@@ -185,10 +196,22 @@ export default function Reader() {
     setPlaceCount(0);
     getPlaces(bookId, chapter).then((p) => setPlaceCount(p.length), () => {});
     saveLastRead(bookId, chapter);
-  }, [bookId, chapter, target, settings.version]);
+  }, [bookId, chapter, target, soloMarcar, settings.version]);
 
   const index = books.findIndex((b) => b.id === bookId);
   const book = books[index];
+
+  // ?comentario=mhc: se llega desde una fuente de la IA y se abre el comentario de esa obra en el versículo.
+  const comentarioPedido = typeof params.comentario === 'string' ? params.comentario : undefined;
+  const comentarioAbierto = useRef('');
+  useEffect(() => {
+    const clave = `${bookId}/${chapter}/${target}/${comentarioPedido}`;
+    if (!comentarioPedido || !verses || target === null || comentarioAbierto.current === clave) return;
+    comentarioAbierto.current = clave;
+    setSelSolo([target]);
+    setLlegada(null);
+    setPanelTab('comentario');
+  }, [comentarioPedido, verses, bookId, chapter, target]);
 
   // Mientras suena el capítulo en hebreo o en griego, el lector muestra el interlineal aunque el modo estudio esté
   // apagado, ilumina la palabra que suena y acompaña la lectura bajando hasta el versículo.
@@ -742,7 +765,7 @@ export default function Reader() {
                     onLongPress={() => mantener(n)}
                     {...presionarWeb(n)}
                     style={
-                      sel.includes(n)
+                      marcado(n)
                         ? {
                             backgroundColor: mark(n) ?? colors.highlight,
                             textDecorationLine: 'underline',
@@ -784,7 +807,7 @@ export default function Reader() {
                   words={interlinear[String(n)]}
                   rtl={original(book).rtl}
                   refCount={xrefs[String(n)]?.length ?? 0}
-                  selected={sel.includes(n)}
+                  selected={marcado(n)}
                   mark={mark(n)}
                   fontSize={size}
                   fontFamily={fontFamily}
@@ -812,7 +835,7 @@ export default function Reader() {
                 style={[
                   styles.verseLine,
                   { backgroundColor: mark(n) },
-                  sel.includes(n) && { backgroundColor: colors.highlight },
+                  marcado(n) && { backgroundColor: colors.highlight },
                   multi && sel.includes(n) && styles.verseLineVarios,
                   multi && sel.includes(n) && { borderLeftColor: colors.accent },
                 ]}
@@ -979,6 +1002,7 @@ export default function Reader() {
           verses={multi ? sel : undefined}
           text={selectedText}
           initialTab={panelTab}
+          comentario={comentarioPedido}
           onClose={() => setPanelTab(null)}
         />
       )}

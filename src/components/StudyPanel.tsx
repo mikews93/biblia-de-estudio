@@ -27,7 +27,7 @@ import { anotar } from '@/lib/actividad';
 import { fechaLocal } from '@/lib/rachaTexto';
 import { huella } from '@/lib/sellos';
 import { useAmbienteEnPantalla } from '@/lib/ambiente';
-import { Book, Version, getVersions, original, parseRef } from '@/lib/data';
+import { Book, Version, getVersions, original } from '@/lib/data';
 import { licensedById } from '@/lib/licenciadas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
@@ -43,6 +43,7 @@ import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { usar } from '@/lib/usoFunciones';
 import { BOOK_SLUGS, chapterHref, verseHref } from '@/lib/routes';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 import SembrarTope from '@/components/SembrarTope';
 import StudyBackground from '@/components/StudyBackground';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
@@ -184,8 +185,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
 
   // Seguir un enlace no cierra el estudio: se oculta (focused) y al volver atrás sigue donde estaba.
   const open = (ref: string) => {
-    const { start: s } = parseRef(ref);
-    navigate(() => router.push(verseHref(s.book, s.chapter, s.verse)), 'forward');
+    navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
 
   const openMap = () => {

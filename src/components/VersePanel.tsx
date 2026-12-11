@@ -46,10 +46,12 @@ type Props = {
   verses?: number[];
   text: string;
   initialTab?: Tab;
+  /** Con la pestaña Comentario: la obra con que se abre. */
+  comentario?: string;
   onClose: () => void;
 };
 
-export default function VersePanel({ book, books, chapter, verse: primero, verses, text, initialTab, onClose }: Props) {
+export default function VersePanel({ book, books, chapter, verse: primero, verses, text, initialTab, comentario, onClose }: Props) {
   const varios = verses && verses.length > 1 ? verses : null;
   // Con varios: las pestañas de un solo versículo (original, diccionario, comentario…) se ven de uno en uno.
   const [foco, setFoco] = useState(primero);
@@ -185,7 +187,7 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
             {tab === 'mapa' && <Places book={book} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} />}
             {tab === 'comentario' && (
               <>
-                <Commentary book={book} books={books} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} />
+                <Commentary book={book} books={books} chapter={chapter} verse={verse} colors={colors} onNavigate={onClose} fuenteInicial={comentario} />
                 <View style={{ marginTop: 18 }}>
                   <SermonesCapitulo book={book} chapter={chapter} versiculo={verse} colors={colors} onNavigate={onClose} />
                 </View>
