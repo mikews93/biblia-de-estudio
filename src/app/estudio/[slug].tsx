@@ -6,10 +6,10 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
-import { ArrowRightIcon, ConcordanceIcon, PhoneDownloadIcon, SearchIcon } from '@/components/icons';
+import { ArrowRightIcon, BooksIcon, CommentaryIcon, ConcordanceIcon, PhoneDownloadIcon, SearchIcon } from '@/components/icons';
 import NoEncontrada from '@/components/NoEncontrada';
 import { Book, formatRef, getBooks, getChapter, parseRef } from '@/lib/data';
-import { AccionZarza, BloqueEstudio, getEstudioReel } from '@/lib/estudiosReel';
+import { AccionZarza, BloqueEstudio, FuenteEstudio, getEstudioReel } from '@/lib/estudiosReel';
 import { ENLACE_PLAY, intentPlay } from '@/lib/resena';
 import { verseHref } from '@/lib/routes';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
@@ -117,6 +117,38 @@ function Bloque({ b, books, colors }: { b: BloqueEstudio; books: Book[]; colors:
   }
 }
 
+function Fuentes({ fuentes, abrir, colors }: { fuentes: FuenteEstudio[]; abrir: (a: AccionZarza) => void; colors: Colors }) {
+  return (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, gap: 4 }]} testID="estudio-fuentes">
+      <Text style={[styles.kicker, { color: colors.warm, marginBottom: 6 }]}>Fuentes</Text>
+      {fuentes.map((f, i) => {
+        const Icono = f.ruta?.startsWith('/concordancia') ? ConcordanceIcon : f.ruta?.startsWith('/preguntar') ? SearchIcon : f.ref ? CommentaryIcon : BooksIcon;
+        const abre = f.ruta || f.ref ? () => abrir({ etiqueta: f.titulo, ruta: f.ruta, ref: f.ref }) : undefined;
+        return (
+          <Pressable
+            key={f.titulo}
+            onPress={abre}
+            disabled={!abre}
+            accessibilityRole={abre ? 'link' : 'text'}
+            style={({ pressed }) => [
+              styles.fuente,
+              i > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Icono color={colors.muted} size={18} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[text.body, { color: colors.text, fontWeight: '600' }]}>{f.titulo}</Text>
+              <Text style={[text.small, { color: colors.muted, lineHeight: 18 }]}>{f.detalle}</Text>
+            </View>
+            {abre ? <ArrowRightIcon color={colors.muted} size={15} /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function EstudioReelScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const estudio = useMemo(() => getEstudioReel(String(slug ?? '')), [slug]);
@@ -153,6 +185,10 @@ export default function EstudioReelScreen() {
       ))}
 
       <Appear delay={60 + estudio.bloques.length * 50}>
+        <Fuentes fuentes={estudio.fuentes} abrir={abrir} colors={colors} />
+      </Appear>
+
+      <Appear delay={110 + estudio.bloques.length * 50}>
         <View
           style={[
             styles.card,
@@ -218,5 +254,6 @@ const styles = StyleSheet.create({
   point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   qMark: { fontFamily: serif, fontSize: 20, fontWeight: '700', width: 14, lineHeight: 22 },
   zarza: { borderWidth: 1.5, gap: 12 },
+  fuente: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10 },
   button: { borderRadius: 24, paddingVertical: 13, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
 });

@@ -21,12 +21,16 @@ export type BloqueEstudio =
 
 export type AccionZarza = { etiqueta: string; ref?: string; ruta?: string };
 
+/** Una fuente del estudio. Abre su lugar exacto dentro de Zarza (ruta o versículo); sin ninguno, es una obra impresa. */
+export type FuenteEstudio = { titulo: string; detalle: string; ruta?: string; ref?: string };
+
 export type EstudioReel = {
   serie: string;
   titulo: string;
   intro: string;
   bloques: BloqueEstudio[];
   zarza: { texto: string; acciones: AccionZarza[] };
+  fuentes: FuenteEstudio[];
 };
 
 const ESTUDIOS = datos as unknown as Record<string, EstudioReel>;
