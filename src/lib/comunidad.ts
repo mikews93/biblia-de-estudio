@@ -225,6 +225,23 @@ export async function api<T = Record<string, unknown>>(accion: string, body: Rec
   return json as T;
 }
 
+/** Manda sumas de uso sin la llave de la cuenta: el servidor no sabe ni puede saber de quién son (src/lib/medir.ts). */
+export async function apiAnonima(accion: string, body: Record<string, unknown>) {
+  const res = await fetch(`${API}/api/comunidades`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accion, ...body }),
+    keepalive: true,
+  });
+  if (!res.ok) throw new ApiError(`Algo falló (${res.status})`, res.status);
+}
+
+/** Quien cuida Zarza no se cuenta en el uso (lo dice el servidor al cargar la cuenta). */
+export async function esCuidador() {
+  await load();
+  return !!account.cuidador;
+}
+
 /** Guarda en el dispositivo la cuenta que devolvió el servidor tras un cambio del perfil. */
 export function updateUser(usuario: Usuario) {
   set({ usuario });
