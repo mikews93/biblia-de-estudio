@@ -535,5 +535,454 @@
         "ruta": "/sermones/spurgeon-131"
       }
     ]
+  },
+  "navidad": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Está mal que un cristiano celebre la Navidad?",
+    "intro": "Hay creyentes sinceros que dicen que sí y otros que dicen que no. Pablo ya respondió una pregunta muy parecida.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "No la celebran",
+            "cuerpo": "La Biblia nunca manda celebrar el nacimiento de Jesús ni da la fecha, y la fiesta se llenó de costumbres y de consumo que no tienen nada que ver con él. Prefieren recordar a Cristo todos los días."
+          },
+          {
+            "titulo": "La celebran como ocasión para anunciarlo",
+            "cuerpo": "No es un mandato, pero es una oportunidad para contar que nació el Salvador. El ángel lo anunció como nuevas de gran gozo para todo el pueblo.",
+            "refs": [
+              "luk.2.10-luk.2.11"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice Pablo",
+        "titulo": "El que guarda el día, para el Señor lo guarda",
+        "cuerpo": "En Roma unos guardaban ciertos días y otros no. Pablo no le dio la razón a ninguno: pidió que cada uno esté convencido en su ánimo, que lo haga para el Señor y que nadie juzgue al otro por un día de fiesta.",
+        "refs": [
+          "rom.14.5-rom.14.6",
+          "col.2.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "En estos días, ¿Cristo está en el centro de tu casa?",
+          "¿Juzgas a los creyentes que deciden distinto que tú?",
+          "¿A quién le puedes contar este diciembre por qué nació Jesús?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las dos posturas y los versículos, y puedes leer Lucas 2 con el griego y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿está mal celebrar la Navidad?",
+          "ruta": "/preguntar?q=%C2%BFEst%C3%A1%20mal%20que%20un%20cristiano%20celebre%20la%20Navidad%3F"
+        },
+        {
+          "etiqueta": "Leer Romanos 14",
+          "ref": "rom.14.5"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Romanos 14:5",
+        "detalle": "Los días especiales y la conciencia de cada creyente.",
+        "ref": "rom.14.5"
+      },
+      {
+        "titulo": "Spurgeon: «Dios hecho hombre, el fin del temor» (1866)",
+        "detalle": "Sermón de Navidad sobre Lucas 2:10, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-727"
+      },
+      {
+        "titulo": "Spurgeon: «El gran cumpleaños» (1876)",
+        "detalle": "Sermón de Nochebuena sobre Lucas 2:10, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1330"
+      },
+      {
+        "titulo": "Maclaren: advertencias de Colosenses 2:16-19",
+        "detalle": "Sermón sobre no dejarse juzgar por días de fiesta.",
+        "ruta": "/sermones/maclaren-warnings-against-twin-chief-errors-based"
+      }
+    ]
+  },
+  "fruto": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿Los frutos del Espíritu? Pablo lo escribió en singular",
+    "intro": "Todos decimos «los frutos del Espíritu». Pero en Gálatas 5:22 es una sola palabra, y eso cambia cómo lo leemos.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "καρπός",
+        "translit": "karpós",
+        "strong": "G2590",
+        "significa": "Fruto, cosecha: lo que produce una planta viva.",
+        "cuerpo": "En Gálatas 5:22 está en singular: el fruto del Espíritu es caridad (amor), gozo, paz, tolerancia, benignidad, bondad, fe, mansedumbre y templanza. Nueve cualidades, un solo fruto.",
+        "refs": [
+          "gal.5.22-gal.5.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Compáralo",
+        "titulo": "Obras de la carne, fruto del Espíritu",
+        "cuerpo": "Justo antes, Pablo habla de las obras de la carne, en plural. Las obras se fabrican; el fruto crece. No son nueve virtudes para escoger las que más te gustan: es una sola cosecha que el Espíritu hace crecer entera, como Jesús dijo de la vid y los pámpanos.",
+        "refs": [
+          "gal.5.19",
+          "jhn.15.5"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cuál de las nueve te sale fácil, y cuál te cuesta más?",
+          "¿Estás tratando de fabricar fruto, o de permanecer en la vid?",
+          "¿Quién a tu alrededor necesita ver más paciencia o dominio propio en ti?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal griego, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Gálatas 5:22",
+          "ref": "gal.5.22"
+        },
+        {
+          "etiqueta": "Dónde más aparece karpós",
+          "ruta": "/concordancia/G2590"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de καρπός (G2590)",
+        "detalle": "Léxico griego y todas las veces que aparece.",
+        "ruta": "/concordancia/G2590"
+      },
+      {
+        "titulo": "Comentarios de Gálatas 5:22",
+        "detalle": "Notas de estudio y comentarios clásicos sobre el fruto del Espíritu.",
+        "ref": "gal.5.22"
+      },
+      {
+        "titulo": "Spurgeon: «El primer fruto del Espíritu» (1884)",
+        "detalle": "Sermón sobre el amor, en Gálatas 5:22.",
+        "ruta": "/sermones/spurgeon-1782"
+      },
+      {
+        "titulo": "Spurgeon: «El fruto del Espíritu: el gozo» (1881)",
+        "detalle": "Sermón sobre Gálatas 5:22, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1582"
+      }
+    ]
+  },
+  "shalom": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "Shalom: la paz de la Biblia es más que no tener guerra",
+    "intro": "Cuando la Biblia dice «paz», casi nunca habla solo de que no haya pelea. La palabra hebrea dice mucho más.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "שָׁלוֹם",
+        "translit": "shalóm",
+        "strong": "H7965",
+        "significa": "Estar completo, entero: bienestar, salud, que todo esté en su lugar.",
+        "cuerpo": "Por eso en el Antiguo Testamento se usa para preguntar si alguien está bien, o para bendecir. Es la paz de la bendición de los sacerdotes: Jehová alce sobre ti su rostro y ponga en ti paz.",
+        "refs": [
+          "num.6.26",
+          "isa.26.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice Jesús",
+        "titulo": "Mi paz os doy, no como el mundo la da",
+        "cuerpo": "La noche antes de morir, Jesús no prometió a sus discípulos una vida sin problemas. Les dejó su paz: estar completos en él aun en medio de la tormenta. Y les dijo por qué: en el mundo tendréis aflicción, pero confiad, yo he vencido al mundo.",
+        "refs": [
+          "jhn.14.27",
+          "jhn.16.33"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué parte de tu vida no está «completa» hoy?",
+          "¿Buscas la paz en que los problemas se vayan, o en Jesús?",
+          "¿A quién le puedes desear shalom esta semana, y cómo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas la palabra en el interlineal hebreo, ves qué significa y en qué otros versículos aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 14:27",
+          "ref": "jhn.14.27"
+        },
+        {
+          "etiqueta": "Dónde más aparece shalom",
+          "ruta": "/concordancia/H7965"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de שָׁלוֹם (H7965)",
+        "detalle": "Léxico hebreo y todas las veces que aparece.",
+        "ruta": "/concordancia/H7965"
+      },
+      {
+        "titulo": "Comentarios de Juan 14:27",
+        "detalle": "La paz que Jesús deja a sus discípulos.",
+        "ref": "jhn.14.27"
+      },
+      {
+        "titulo": "Spurgeon: «Paz espiritual» (1860)",
+        "detalle": "Sermón sobre Juan 14:27, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-300"
+      },
+      {
+        "titulo": "Maclaren: «La paz de Cristo»",
+        "detalle": "Sermón sobre Juan 14:27, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-christ-s-peace"
+      }
+    ]
+  },
+  "musica": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Es pecado escuchar música que no es cristiana?",
+    "intro": "Hay quien solo escucha alabanza, y hay quien escucha de todo. La Biblia no tiene una lista de géneros, pero sí da criterios.",
+    "bloques": [
+      {
+        "tipo": "posturas",
+        "kicker": "Dos posturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Mejor evitarla",
+            "cuerpo": "Lo que escuchas entra a tu mente, y Pablo pide pensar en lo verdadero, lo honesto, lo justo, lo puro y lo amable. Por eso prefieren llenar ese espacio con salmos, himnos y canciones espirituales.",
+            "refs": [
+              "php.4.8",
+              "col.3.16"
+            ]
+          },
+          {
+            "titulo": "No es pecado en sí misma",
+            "cuerpo": "La Biblia no prohíbe géneros: había música en fiestas, bodas y victorias. El problema no es el sonido sino el mensaje, y en lo que la Biblia no resuelve, nadie debe juzgar al otro.",
+            "refs": [
+              "rom.14.3"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una prueba sencilla",
+        "titulo": "Hacedlo todo a gloria de Dios",
+        "cuerpo": "Pablo da una regla que sirve para la música y para todo lo demás: ya sea que comáis, o bebáis, o hagáis otra cosa, hacedlo todo a gloria de Dios. ¿Tu lista de canciones pasa esa prueba?",
+        "refs": [
+          "1co.10.31"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué canción escuchas más, y qué te dice al oído?",
+          "¿Hay algo que escuchas que te aleja de Dios sin que lo notes?",
+          "¿Juzgas a otros por lo que escuchan?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con las posturas y los versículos, para que los leas tú.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿es pecado escuchar música secular?",
+          "ruta": "/preguntar?q=%C2%BFEs%20pecado%20escuchar%20m%C3%BAsica%20secular%3F"
+        },
+        {
+          "etiqueta": "Leer Filipenses 4:8",
+          "ref": "php.4.8"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Filipenses 4:8",
+        "detalle": "En qué pensar, según Pablo.",
+        "ref": "php.4.8"
+      },
+      {
+        "titulo": "Spurgeon: «La palabra de Cristo que mora en nosotros» (1881)",
+        "detalle": "Sermón sobre Colosenses 3:16, traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2679"
+      },
+      {
+        "titulo": "Maclaren: «Los límites de la libertad»",
+        "detalle": "Sermón sobre 1 Corintios 10: hacerlo todo para la gloria de Dios.",
+        "ruta": "/sermones/maclaren-the-limits-of-liberty-2"
+      }
+    ]
+  },
+  "animales": {
+    "serie": "Pregunta incómoda",
+    "titulo": "¿Los animales van al cielo?",
+    "intro": "¿Volverás a ver a tu perro? Es de las preguntas que más se le hacen a la Biblia. Esto es lo que dice, y lo que deja abierto.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Una pregunta abierta",
+        "titulo": "¿Quién sabe?",
+        "cuerpo": "Eclesiastés deja la pregunta sin cerrar: ¿quién sabe si el espíritu del hombre sube arriba y el del animal desciende debajo de la tierra? La Biblia no responde sobre tu mascota.",
+        "refs": [
+          "ecc.3.21"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Dos lecturas evangélicas",
+        "posturas": [
+          {
+            "titulo": "Habrá animales en la creación nueva",
+            "cuerpo": "Pablo dice que la creación misma será libertada de la servidumbre de corrupción, e Isaías pinta la tierra nueva con el lobo y el cordero juntos. Wesley, por ejemplo, creía que Dios restauraría también a los animales.",
+            "refs": [
+              "rom.8.21",
+              "isa.11.6"
+            ]
+          },
+          {
+            "titulo": "Es un cuadro poético de la paz",
+            "cuerpo": "Otros leen el lobo y el cordero como imagen de la paz del reino, no como promesa sobre cada animal. La salvación y la vida eterna en la Biblia se prometen a las personas que creen."
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que sí dice",
+        "titulo": "Al hombre y al animal conservas",
+        "cuerpo": "Aunque no responde si volverás a ver a tu mascota, la Biblia sí dice que Dios cuida a los animales que creó. Ni un pajarillo cae a tierra sin vuestro Padre.",
+        "refs": [
+          "psa.36.6",
+          "mat.10.29"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te enseñó Dios a través de un animal que quisiste?",
+          "Si Dios cuida a los pajarillos, ¿qué te dice eso de cómo te cuida a ti?",
+          "¿Cómo cuidas tú la creación que Dios te confió?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con lo que dice el texto y lo que deja abierto, con los versículos para leer.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿los animales van al cielo?",
+          "ruta": "/preguntar?q=%C2%BFLos%20animales%20van%20al%20cielo%3F"
+        },
+        {
+          "etiqueta": "Leer Romanos 8:21",
+          "ref": "rom.8.21"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Romanos 8:21",
+        "detalle": "La esperanza de la creación entera.",
+        "ref": "rom.8.21"
+      },
+      {
+        "titulo": "Wesley: «La liberación general»",
+        "detalle": "Sermón sobre Romanos 8:19-22 y el destino de los animales, traducido en Zarza.",
+        "ruta": "/sermones/wesley-60"
+      },
+      {
+        "titulo": "Maclaren: «El retoño del roble cortado»",
+        "detalle": "Sermón sobre Isaías 11 y la paz del reino.",
+        "ruta": "/sermones/maclaren-the-sucker-from-the-felled-oak"
+      }
+    ]
+  },
+  "arca": {
+    "serie": "Lo que casi nadie nota",
+    "titulo": "¿Los animales entraron al arca de dos en dos?",
+    "intro": "Eso es lo que todos recordamos. Pero un capítulo después Dios precisa algo que casi nadie nota.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Dos de cada especie… y de los limpios, de siete en siete",
+        "cuerpo": "Primero Dios le dice a Noé: dos de cada especie, macho y hembra. En el capítulo siguiente precisa: de todo animal limpio te tomarás de siete en siete. Unos lo leen como siete animales y otros como siete parejas; en cualquier caso, eran más que dos.",
+        "refs": [
+          "gen.6.19",
+          "gen.7.2"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué",
+        "titulo": "Dios ya pensaba en la adoración",
+        "cuerpo": "Los animales limpios servirían después para el sacrificio. Lo primero que hizo Noé al salir del arca fue edificar un altar a Jehová y ofrecer de todo animal limpio. Dios no solo pensó en salvarlos: pensó en cómo iban a adorarlo después.",
+        "refs": [
+          "gen.8.20"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué detalle de una historia conocida nunca habías notado?",
+          "Después de que Dios te sacó de una tormenta, ¿qué fue lo primero que hiciste?",
+          "¿Cómo puedes levantar un altar de gratitud esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Génesis 6 a 8 con el hebreo, las referencias cruzadas y los comentarios, para ver estos detalles tú mismo.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Génesis 7:2",
+          "ref": "gen.7.2"
+        },
+        {
+          "etiqueta": "Abrir Génesis 8:20",
+          "ref": "gen.8.20"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Génesis 7:2",
+        "detalle": "Los animales limpios y la pregunta de siete o siete parejas.",
+        "ref": "gen.7.2"
+      },
+      {
+        "titulo": "Maclaren: «Un santo entre pecadores»",
+        "detalle": "Sermón sobre Noé en Génesis 6, traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-saint-among-sinners"
+      },
+      {
+        "titulo": "Maclaren: «Resplandor después de la lluvia»",
+        "detalle": "Sermón sobre el altar de Noé en Génesis 8:20.",
+        "ruta": "/sermones/maclaren-clear-shining-after-rain"
+      }
+    ]
   }
 }
