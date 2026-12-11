@@ -1,5 +1,6 @@
 // Cliente de /api/buscar: búsqueda de pasajes por idea, comprobada contra el texto de la versión que lee la persona.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 import { WordIndex, searchVersions } from './buscarPalabras';
 import { aiDenied, aiHeaders } from './comunidad';
@@ -46,7 +47,8 @@ let warmedAt = 0;
 
 /** Despierta la búsqueda rápida del servidor al abrir el buscador, mientras la persona escribe (ver api/_semantica.ts warm). */
 export function warmSearch() {
-  if (!isOnline() || Date.now() - warmedAt < WARM_MS) return;
+  // En la web se despierta igual: si el navegador se equivoca con «sin conexión», esta respuesta lo corrige (conexion.ts).
+  if ((!isOnline() && Platform.OS !== 'web') || Date.now() - warmedAt < WARM_MS) return;
   warmedAt = Date.now();
   fetch(`${API}/api/buscar`, { cache: 'no-store' }).catch(() => {});
 }
@@ -63,8 +65,10 @@ export async function quickSearch(
   books: Book[],
   signal?: AbortSignal,
 ): Promise<{ results: IdeaResult[]; mode: QuickMode; floja?: boolean; tipo?: TipoBusqueda }> {
+  // En la web se pregunta al servidor aunque el navegador diga «sin conexión»: a veces se equivoca (conexion.ts), y si de
+  // verdad no hay red, fetch falla al instante y se busca en lo descargado.
   const online = isOnline();
-  if (online) {
+  if (online || Platform.OS === 'web') {
     try {
       const res = await fetch(`${API}/api/buscar`, {
         method: 'POST',
@@ -86,7 +90,7 @@ export async function quickSearch(
     return { results: await searchOffline(query, version, books), mode: 'sin-conexion' };
   } catch (e) {
     // Con internet pero sin respuesta del servidor, y nada descargado: no es un problema de conexión
-    if (online && e instanceof Error && e.message === NOTHING_DOWNLOADED) throw new Error('No se pudo hacer la búsqueda. Inténtalo de nuevo.');
+    if (isOnline() && e instanceof Error && e.message === NOTHING_DOWNLOADED) throw new Error('No se pudo hacer la búsqueda. Inténtalo de nuevo.');
     throw e;
   }
 }
