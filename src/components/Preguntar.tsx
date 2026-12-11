@@ -10,7 +10,6 @@ import Welcome from '@/components/comunidad/Welcome';
 import { ChevronRightIcon, SparkIcon } from '@/components/icons';
 import { Markdown } from '@/components/StudyText';
 import { NEEDS_ACCOUNT, useAccount } from '@/lib/comunidad';
-import { parseRef } from '@/lib/data';
 import {
   CATEGORIAS,
   type Categoria,
@@ -22,16 +21,15 @@ import {
   separar,
   useConversacion,
 } from '@/lib/preguntar';
-import { verseHref } from '@/lib/routes';
 import { Colors, isDark, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { hrefDeCita } from '@/lib/destinoFuente';
 
 export const preguntarHref = (texto: string, nivel: Nivel = 'sencillo') =>
   `/preguntar?q=${encodeURIComponent(texto)}${nivel === 'fondo' ? '&n=fondo' : ''}`;
 
 export const openRef = (ref: string) => {
-  const { start } = parseRef(ref);
-  navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
+  navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
 };
 
 /**

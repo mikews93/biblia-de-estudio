@@ -22,6 +22,7 @@ import Appear from '@/components/Appear';
 import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import { citaLabel, parseCita } from '@/lib/cita';
 import { getBooks, getChapter, getChapterExtras, parseRef } from '@/lib/data';
+import { destinoDeFuente } from '@/lib/destinoFuente';
 import { licensedById } from '@/lib/licenciadas';
 import { enNumeracion } from '@/lib/versificacion';
 import { Source } from '@/lib/estudio';
@@ -371,6 +372,8 @@ export function SourcePeek({
 }) {
   const [text, setText] = useState<{ ref: string; verses: [number, string][]; copyright?: string | null; licensed?: boolean } | null>(null);
   const ref = source.ref;
+  // Adónde lleva: el versículo, el comentario en su obra, el artículo del diccionario, la sección de la obra…
+  const destino = destinoDeFuente(source);
   const licensed = licensedById(version);
 
   useEffect(() => {
@@ -455,15 +458,17 @@ export function SourcePeek({
             </Text>
           )}
           <Pressable
-            onPress={() => onOpen(ref)}
+            onPress={() => onOpen(destino?.tipo === 'app' ? destino.href : ref)}
             accessibilityRole="link"
             style={({ pressed }) => [styles.peekOpen, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Leer en su capítulo ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>
+              {destino?.tipo === 'app' ? destino.accion : 'Leer en su capítulo'} ›
+            </Text>
           </Pressable>
         </>
-      ) : source.url ? (
-        // Una obra clásica (teología, historia del canon): no se muestra su inglés, solo de quién es y dónde leerla.
+      ) : destino ? (
+        // Una obra (teología, diccionario, un sermón, una ficha…): de quién es y un botón a su lugar exacto en la app.
         <>
           {!!source.nota && (
             <View style={styles.peekObra}>
@@ -471,16 +476,22 @@ export function SourcePeek({
               <Text style={[styles.peekObraText, { color: colors.muted }]}>{source.nota}</Text>
             </View>
           )}
-          <Text style={[styles.peekHint, { color: colors.muted }]}>
-            Una obra humana, no la Escritura. La IA la leyó en su inglés original y la explica con sus palabras.
-          </Text>
+          {destino.tipo !== 'web' && /^\/(lectura|diccionario|fuentes)/.test(destino.href) && (
+            <Text style={[styles.peekHint, { color: colors.muted }]}>
+              Una obra humana, no la Escritura. La IA la leyó en su original y la explica con sus palabras.
+            </Text>
+          )}
           <Pressable
-            onPress={() => Linking.openURL(source.url!)}
+            onPress={() => (destino.tipo === 'web' ? Linking.openURL(destino.url) : onOpen(destino.tipo === 'pasaje' ? destino.ref : destino.href))}
             accessibilityRole="link"
             style={({ pressed }) => [styles.peekOpen, styles.peekOpenRow, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Leer la obra original</Text>
-            <ExternalIcon color={colors.accent} size={14} strokeWidth={2.2} />
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{destino.accion}</Text>
+            {destino.tipo === 'web' ? (
+              <ExternalIcon color={colors.accent} size={14} strokeWidth={2.2} />
+            ) : (
+              <ChevronRightIcon color={colors.accent} size={14} strokeWidth={2.2} />
+            )}
           </Pressable>
         </>
       ) : (

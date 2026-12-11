@@ -166,6 +166,8 @@ export async function reportarError(error: unknown, origen: Origen, fatal = fals
     const clave = `${aviso.mensaje}|${aviso.pila.split('\n')[1] ?? ''}`;
     if (enviados.has(clave) || enviados.size >= MAX_SESION) return;
     enviados.add(clave);
+    // Y una suma anónima de «a alguien le falló algo hoy» (src/lib/medir.ts), sin el detalle.
+    void import('./medir').then((m) => m.contar(origen === 'pantalla' ? 'traba:pantalla-rota' : 'traba:fallo')).catch(() => {});
     // Si la app se va a cerrar, primero queda guardado por si el envío no alcanza a salir.
     if (fatal && Platform.OS !== 'web') await guardarPendiente(aviso);
     try {

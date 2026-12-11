@@ -54,9 +54,9 @@ test('estudia Juan 3:16 con fuentes y salta al versículo citado', async ({ page
 
   // La fuente 1 es el primer bloque del documento: Juan 3:1. Al tocarla se abre ese versículo
   await estudio.getByText('Juan 3:1', { exact: true }).click();
-  await expect(page).toHaveURL(/\/juan\/3\/1$/);
+  await expect(page).toHaveURL(/\/juan\/3\/1\?llegada=1$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText('Juan 3:1', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Y HABÍA un hombre de los Fariseos/).filter({ visible: true }).first()).toBeVisible();
 
   // Al volver atrás, el estudio sigue abierto donde estaba, sin pedirlo otra vez
   let otraVez = false;
@@ -78,7 +78,7 @@ test('los números del estudio muestran su fuente y llevan a ella', async ({ pag
   await estudio.getByRole('link', { name: 'Fuente 1: Juan 3:1' }).click();
   await expect(estudio.getByText(/Y HABÍA un hombre de los Fariseos/)).toBeVisible();
   await estudio.getByText('Leer en su capítulo ›').click();
-  await expect(page).toHaveURL(/\/juan\/3\/1$/);
+  await expect(page).toHaveURL(/\/juan\/3\/1\?llegada=1$/);
 
   await page.goBack();
   await expect(panel(page).getByText(ESTUDIO)).toBeVisible();

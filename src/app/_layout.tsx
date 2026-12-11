@@ -20,7 +20,7 @@ import TabBar from '@/components/TabBar';
 import { init as initDownloads } from '@/lib/descargas';
 import { instalarAvisosDeErrores, seguirRuta } from '@/lib/errores';
 import { instalarEscuchado } from '@/lib/escuchado';
-import { avisarAppAbierta } from '@/lib/medir';
+import { avisarAppAbierta, contarPantalla, enviarUso } from '@/lib/medir';
 import { fixedInTransition } from '@/lib/transition';
 import { usarRuta } from '@/lib/usoFunciones';
 import { ESPACIO_NINOS, SettingsProvider, isDark, useColors, useSettings } from '@/lib/theme';
@@ -57,6 +57,8 @@ function RutaDeErrores() {
 function UsoDeFunciones() {
   const path = usePathname();
   useEffect(() => usarRuta(path), [path]);
+  // Y una suma anónima por pantalla y día, para saber qué se usa (src/lib/medir.ts).
+  useEffect(() => contarPantalla(path), [path]);
   return null;
 }
 
@@ -89,11 +91,16 @@ function AppStack() {
     if (Platform.OS === 'web') hidePortadaWhenReady();
   }, []);
 
-  // La app nativa avisa una vez al día que se abrió, sin decir quién (src/lib/medir.ts).
+  // Cada aparato avisa una vez al día que se abrió, sin decir quién; al irse, manda lo que juntó (src/lib/medir.ts).
   useEffect(() => {
     avisarAppAbierta();
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && avisarAppAbierta());
-    return () => sub.remove();
+    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? avisarAppAbierta() : enviarUso()));
+    const oculta = () => document.visibilityState === 'hidden' && enviarUso();
+    if (Platform.OS === 'web') document.addEventListener('visibilitychange', oculta);
+    return () => {
+      sub.remove();
+      if (Platform.OS === 'web') document.removeEventListener('visibilitychange', oculta);
+    };
   }, []);
 
   // Lee qué hay descargado y, en la web, mantiene al día la copia de la app para abrirla sin conexión.

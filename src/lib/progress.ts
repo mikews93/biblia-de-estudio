@@ -54,6 +54,8 @@ export async function markChapterRead(book: string, chapter: number) {
   anotar('capitulo', `${book}.${chapter}`, '');
   reportReading(book, chapter);
   markPlanReading(book, chapter);
+  // Cuántas personas terminan un capítulo cada día, sin saber quiénes (src/lib/medir.ts).
+  void import('./medir').then((m) => m.contar('funcion:leer-capitulo')).catch(() => {});
 }
 
 /** Cuántos capítulos se terminaron en total y en cuántos días distintos se leyó (para pedir una reseña: src/lib/resena.ts). */

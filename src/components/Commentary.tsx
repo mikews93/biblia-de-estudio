@@ -9,7 +9,16 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Props = { book: Book; books: Book[]; chapter: number; verse: number; colors: Colors; onNavigate: () => void };
+type Props = {
+  book: Book;
+  books: Book[];
+  chapter: number;
+  verse: number;
+  colors: Colors;
+  onNavigate: () => void;
+  /** La obra con que se abre (una fuente de la IA lleva a su comentario: /juan/3/16?comentario=mhc). */
+  fuenteInicial?: string;
+};
 
 const ESTADOS: Record<Estado, string> = {
   traducido: 'Traducido al español con IA. Una segunda revisión con IA está en camino.',
@@ -23,8 +32,11 @@ const ORDEN: Estado[] = ['traducido', 'revisado', 'humano', 'original'];
 let lastSource = 'tosn';
 
 /** Pestaña Comentario del versículo: comentarios libres traducidos al español, las fuentes propias con licencia y enlace a Enduring Word. */
-export default function Commentary({ book, books, chapter, verse, colors, onNavigate }: Props) {
-  const [source, setSource] = useState(lastSource);
+export default function Commentary({ book, books, chapter, verse, colors, onNavigate, fuenteInicial }: Props) {
+  const [source, setSource] = useState(() => {
+    if (fuenteInicial && ACTIVAS.some((f) => f.id === fuenteInicial && f.tipo !== 'enlace')) lastSource = fuenteInicial;
+    return lastSource;
+  });
   // Versículo que se está viendo: 0 es la introducción del capítulo; las flechas pasan de sección en sección.
   const [at, setAt] = useState(verse);
   const [data, setData] = useState<Comentario | null>(null);

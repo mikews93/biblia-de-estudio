@@ -1,0 +1,96 @@
+// Las claves con que Zarza cuenta su uso sin saber de quién (Mike, 2026-12-11: «saber si usan la app y demás cosas»).
+// Lo comparten el teléfono (src/lib/medir.ts) y el servidor (api/_uso.ts): el servidor solo acepta estas claves, así
+// nadie llena la tabla con lo que quiera.
+//
+// Cada clave se cuenta una sola vez por aparato y por día (o por semana o mes en las de apertura), así la suma de un
+// día es «cuántas personas», no «cuántas veces», sin guardar quién es quién. Ver docs/uso-anonimo.md.
+
+import { BOOK_SLUGS } from './routes';
+import { catalogo } from './todo';
+
+export const PLATAFORMAS = ['web', 'pwa', 'android', 'ios'] as const;
+export type Plataforma = (typeof PLATAFORMAS)[number];
+
+/** Días desde la primera vez que se avisa (retención al día 1, 7 y 30, sin seguir a nadie). */
+export const EDADES = [1, 7, 30] as const;
+
+/** Las pantallas que se cuentan: el primer tramo de la ruta (src/app). Lo de un libro de la Biblia es «lector». */
+export const PANTALLAS = [
+  'hoy', 'lector', 'acerca', 'amigo', 'apologetica', 'buscar', 'circulo', 'comparar', 'comunidades', 'concordancia',
+  'conexiones', 'cuenta', 'cuidar', 'descargas', 'despertador', 'despertar', 'diario', 'diccionario', 'entrar', 'evento',
+  'eventos', 'exportar', 'ficha', 'fuentes', 'genealogia', 'gracias', 'grupos', 'herejias', 'historia', 'hombres', 'i',
+  'iglesia', 'instalar', 'invitar', 'jovenes', 'libros', 'mapa', 'mapa-mental', 'mi-ano', 'mis-temas', 'modo', 'ninos',
+  'notas', 'notificaciones', 'objeto', 'ocasiones', 'palabras', 'pareja', 'planes', 'podcast', 'preguntar', 'privacidad',
+  'promesas', 'recibidos', 'recorrido', 'recorridos', 'recuperar', 'registro', 'repaso', 'sellos', 'semana', 'sermones',
+  'sostener', 'taller', 'tarjetas', 'terminos', 'todo', 'unirse', 'video', 'vivo', 'vuelta',
+] as const;
+
+/** Lo que se hace y no es una pantalla: leer, escuchar, compartir. Las funciones de «Todo en Zarza» se suman solas. */
+export const ACCIONES = [
+  'leer-capitulo', 'escuchar-lectura', 'escuchar-dramatizado', 'escuchar-podcast', 'escuchar-original', 'compartir-imagen',
+] as const;
+
+/** Lo que salió mal en el teléfono (sin el detalle, que va a /cuidar → Fallos). */
+export const TRABAS = ['fallo', 'pantalla-rota'] as const;
+
+const LIBROS = new Set(Object.values(BOOK_SLUGS));
+const SET_PANTALLAS = new Set<string>(PANTALLAS);
+let funciones: Set<string> | null = null;
+const FUNCIONES = () =>
+  (funciones ??= new Set([...catalogo({ book: 'x', chapter: 1 }).flatMap((g) => g.funciones.map((f) => f.id)), ...ACCIONES]));
+
+/** «/juan/3» → lector, «/» → hoy, «/taller/123» → taller. Lo que no está en la lista no se cuenta. */
+export function pantallaDeRuta(ruta: string): string | null {
+  const primero = ruta.split(/[?#]/)[0].split('/').filter(Boolean)[0];
+  if (!primero) return 'hoy';
+  const tramo = decodeURIComponent(primero).toLowerCase();
+  if (LIBROS.has(tramo)) return 'lector';
+  return SET_PANTALLAS.has(tramo) ? tramo : null;
+}
+
+const PERIODO = /^app:abierta:(dia|semana|mes):(web|pwa|android|ios)$/;
+const NUEVO = /^app:nuevo:(web|pwa|android|ios)$/;
+const EDAD = new RegExp(`^app:edad:(${EDADES.join('|')}):(web|pwa|android|ios)$`);
+
+/** Si el servidor acepta la clave. */
+export function claveDeUsoValida(clave: unknown): clave is string {
+  if (typeof clave !== 'string' || clave.length > 60) return false;
+  if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave)) return true;
+  const [tipo, nombre, ...resto] = clave.split(':');
+  if (resto.length || !nombre) return false;
+  if (tipo === 'pantalla') return SET_PANTALLAS.has(nombre);
+  if (tipo === 'funcion') return FUNCIONES().has(nombre);
+  if (tipo === 'traba') return (TRABAS as readonly string[]).includes(nombre);
+  return false;
+}
+
+/** Lo que el aparato recuerda de sí mismo (en el aparato, nunca se manda): cuándo avisó por última vez. */
+export type Recuerdo = { primera?: string; dia?: string; semana?: string; mes?: string };
+
+const fecha = (iso: string) => new Date(`${iso}T12:00:00Z`);
+/** Lunes de la semana de la fecha (AAAA-MM-DD). */
+export function lunesDe(iso: string) {
+  const d = fecha(iso);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+export const diasEntre = (desde: string, hasta: string) => Math.round((fecha(hasta).getTime() - fecha(desde).getTime()) / 86_400_000);
+
+/**
+ * Las claves de apertura que tocan hoy y el recuerdo nuevo. Vacío si hoy ya avisó.
+ * Así el total de `app:abierta:dia` de un día son los aparatos que la abrieron ese día, y el de `semana`, los de la semana.
+ */
+export function clavesDeApertura(hoy: string, plataforma: Plataforma, antes: Recuerdo): { claves: string[]; recuerdo: Recuerdo } {
+  if (antes.dia === hoy) return { claves: [], recuerdo: antes };
+  const claves = [`app:abierta:dia:${plataforma}`];
+  const semana = lunesDe(hoy);
+  const mes = hoy.slice(0, 7);
+  if (antes.semana !== semana) claves.push(`app:abierta:semana:${plataforma}`);
+  if (antes.mes !== mes) claves.push(`app:abierta:mes:${plataforma}`);
+  if (!antes.primera) claves.push(`app:nuevo:${plataforma}`);
+  else {
+    const edad = diasEntre(antes.primera, hoy);
+    if ((EDADES as readonly number[]).includes(edad)) claves.push(`app:edad:${edad}:${plataforma}`);
+  }
+  return { claves, recuerdo: { primera: antes.primera ?? hoy, dia: hoy, semana, mes } };
+}

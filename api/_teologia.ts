@@ -27,7 +27,8 @@ export type Obra = {
 /** [obra, título de la sección (con los de sus capítulos), dirección en la web de la obra, palabras con su peso] */
 export type Seccion = [number, string, string, Record<string, number>];
 export type Indice = { obras: Obra[]; secciones: Seccion[] };
-export type Hallazgo = { obra: Obra; titulo: string; url: string; parrafos: string[] };
+/** parte: el número de la sección dentro de su obra (0, 1, 2…), el que abre /lectura/<obra>/<parte> en la app. */
+export type Hallazgo = { obra: Obra; titulo: string; url: string; parrafos: string[]; parte: number };
 
 /**
  * Un archivo de datos estáticos de la web (/teologia/…, /diccionario/…): del despliegue si está en la función, o
@@ -120,7 +121,8 @@ export async function buscarTeologia(request: Request, busqueda: string, area: A
       const obra = ix.obras[o];
       const texto = await json<Record<string, string[]>>(request, `textos/${Math.floor(i / SHARD)}.json.gz`);
       const parrafos = texto?.[String(i)] ?? [];
-      return parrafos.length ? { obra, titulo, url, parrafos: mejores(parrafos, q, palabras) } : null;
+      const parte = i - ix.secciones.findIndex((s) => s[0] === o);
+      return parrafos.length ? { obra, titulo, url, parrafos: mejores(parrafos, q, palabras), parte } : null;
     }),
   );
   return hallazgos.filter((h): h is Hallazgo => !!h);
@@ -141,7 +143,15 @@ export async function leerSeccion(request: Request, obraId: string, k: number): 
   if (!s || s[0] !== o) return null;
   const texto = await json<Record<string, string[]>>(request, `textos/${Math.floor(i / SHARD)}.json.gz`);
   const parrafos = texto?.[String(i)] ?? [];
-  return parrafos.length ? { obra: ix.obras[o], titulo: s[1], url: s[2], parrafos } : null;
+  return parrafos.length ? { obra: ix.obras[o], titulo: s[1], url: s[2], parrafos, parte: k } : null;
+}
+
+/** Cuántas secciones tiene una obra (para ir a la anterior y a la siguiente), o null si no existe. */
+export async function seccionesDeObra(request: Request, obraId: string): Promise<number | null> {
+  const ix = await getIndice(request);
+  if (!ix) return null;
+  const o = ix.obras.findIndex((x) => x.id === obraId);
+  return o < 0 ? null : ix.secciones.filter((s) => s[0] === o).length;
 }
 
 /** Los párrafos con más palabras buscadas, sin pasar de «max» palabras, en el orden de la obra. */
