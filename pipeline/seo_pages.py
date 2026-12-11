@@ -6,6 +6,8 @@ Escribe dist/<libro>/<capítulo>/index.html con el texto de la RV1909 dentro de 
 reemplaza al cargar), título, descripción, URL canónica y enlaces al capítulo anterior y siguiente.
 Añade sitemap.xml y robots.txt, y guarda la app vacía en app.html para las demás rutas. También escribe
 precache.json: el código y las imágenes de la app, que src/lib/descargas.ts guarda para abrirla sin conexión.
+Cada estudio de los reels (src/lib/estudiosReel.json) tiene también su página, con datos estructurados para
+buscadores y asistentes de IA, y llms.txt resume el sitio para esos asistentes.
 """
 
 import html
@@ -43,6 +45,95 @@ def page(shell, *, title, description, url, body, extra=""):
     )
     out = re.sub(r"<title>.*?</title>", lambda _: head, shell, count=1, flags=re.S)
     return out.replace('<div id="root"></div>', f'<div id="root"><main class="seo">{body}</main></div>', 1)
+
+
+ESTUDIOS = Path(__file__).resolve().parent.parent / "src" / "lib" / "estudiosReel.json"
+
+
+def ref_url(ref, names):
+    """'luk.2.7' o 'luk.2.7-luk.2.8' → ('/lucas/2/7', 'Lucas 2:7-8')."""
+    a, _, b = ref.partition("-")
+    bid, ch, v = a.split(".")
+    label = f"{names[bid]} {ch}:{v}"
+    if b:
+        b_bid, b_ch, b_v = b.split(".")
+        label += f"-{b_v}" if (b_bid, b_ch) == (bid, ch) else f"–{b_ch}:{b_v}"
+    return f"/{slug(names[bid])}/{ch}/{v}", label
+
+
+def ref_text(ref, data):
+    a, _, b = ref.partition("-")
+    bid, ch, v = a.split(".")
+    hasta = int(v) if not b else int(b.split(".")[2]) if b.split(".")[1] == ch else 999
+    verses = json.loads((data / "text" / "rv1909" / bid / f"{ch}.json").read_text(encoding="utf-8"))
+    return " ".join(t for n, t, *_ in verses if int(v) <= n <= hasta).strip()
+
+
+def estudio_pages(shell, dist, site, data, names):
+    """dist/estudio/<palabra>/index.html: el estudio completo en HTML, con los versículos y las fuentes enlazadas."""
+    estudios = json.loads(ESTUDIOS.read_text(encoding="utf-8"))
+    urls = []
+    for key, e in estudios.items():
+        url = f"{site}/estudio/{key}"
+        e_ = html.escape
+
+        def citas(refs):
+            out = ""
+            for r in refs or []:
+                href, label = ref_url(r, names)
+                out += f'<blockquote>«{e_(ref_text(r, data))}» <a href="{href}">{label}</a> <small>RV1909</small></blockquote>'
+            return out
+
+        body = f"<p><small>{e_(e['serie'])} · Estudio</small></p><h1>{e_(e['titulo'])}</h1><p>{e_(e['intro'])}</p>"
+        citadas = []
+        for b in e["bloques"]:
+            citadas += b.get("refs", []) + [r for p in b.get("posturas", []) for r in p.get("refs", [])]
+            if b["tipo"] == "palabra":
+                body += (
+                    f"<h2>{e_(b['kicker'])}: {e_(b['palabra'])} ({e_(b['translit'])}, {b['strong']})</h2>"
+                    f"<p><strong>{e_(b['significa'])}</strong> {e_(b['cuerpo'])}</p>{citas(b.get('refs'))}"
+                )
+            elif b["tipo"] == "posturas":
+                body += f"<h2>{e_(b['kicker'])}</h2>" + "".join(
+                    f"<h3>{e_(p['titulo'])}</h3><p>{e_(p['cuerpo'])}</p>{citas(p.get('refs'))}" for p in b["posturas"]
+                )
+            elif b["tipo"] == "preguntas":
+                body += f"<h2>{e_(b['kicker'])}</h2><ul>" + "".join(f"<li>{e_(q)}</li>" for q in b["items"]) + "</ul>"
+            else:
+                body += f"<h2>{e_(b['titulo'])}</h2><p>{e_(b['cuerpo'])}</p>{citas(b.get('refs'))}"
+        fuentes = ""
+        for f in e.get("fuentes", []):
+            href = f["ruta"] if f.get("ruta") else ref_url(f["ref"], names)[0] if f.get("ref") else None
+            titulo = f'<a href="{e_(href)}">{e_(f["titulo"])}</a>' if href else e_(f["titulo"])
+            fuentes += f"<li>{titulo}: {e_(f['detalle'])}</li>"
+        body += f"<h2>Fuentes</h2><ul>{fuentes}</ul>"
+        body += f"<p>{e_(e['zarza']['texto'])} <a href=\"/play\">Descarga Zarza gratis</a>.</p>"
+
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": e["titulo"],
+            "description": e["intro"],
+            "inLanguage": "es",
+            "url": url,
+            "isPartOf": {"@type": "CreativeWorkSeries", "name": e["serie"]},
+            "publisher": {"@type": "Organization", "name": "Zarza · Biblia de estudio", "url": site, "logo": f"{site}/logo512.png"},
+            "about": [ref_url(r, names)[1] for r in dict.fromkeys(citadas)],
+            "citation": [f["titulo"] for f in e.get("fuentes", [])],
+        }
+        extra = (
+            f'<meta property="og:image" content="{site}/logo512.png" />\n    '
+            '<meta property="og:site_name" content="Zarza" />\n    '
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n    '
+        )
+        out = dist / "estudio" / key / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            page(shell, title=f"{e['titulo']} · Zarza", description=e["intro"], url=url, body=body, extra=extra),
+            encoding="utf-8",
+        )
+        urls.append((url, e["titulo"]))
+    return urls
 
 
 def main():
@@ -114,6 +205,21 @@ def main():
         encoding="utf-8",
     )
 
+    estudios = estudio_pages(shell, dist, site, data, names)
+    urls += [u for u, _ in estudios]
+    # llms.txt (llmstxt.org): lo que es Zarza y dónde está cada cosa, para los asistentes de IA que buscan en la web
+    (dist / "llms.txt").write_text(
+        "# Zarza · Biblia de estudio\n\n"
+        "> Biblia de estudio gratis en español: texto Reina-Valera 1909 (dominio público), griego y hebreo con números "
+        "de Strong, referencias cruzadas, comentarios clásicos y un estudio con IA que cita sus fuentes. Lectura "
+        "evangélica, sin fuentes de sectas.\n\n"
+        f"- Capítulos: {site}/<libro>/<capítulo> (por ejemplo {site}/juan/3), con el texto en HTML\n"
+        f"- Versículos: {site}/<libro>/<capítulo>/<versículo>\n"
+        f"- App para Android: {site}/play\n\n"
+        "## Estudios\n\n" + "".join(f"- [{t}]({u})\n" for u, t in estudios),
+        encoding="utf-8",
+    )
+
     sitemap = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     (dist / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>',
@@ -122,7 +228,7 @@ def main():
     (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {site}/sitemap.xml\n", encoding="utf-8")
     shell_files = sorted("/" + p.relative_to(dist).as_posix() for d in ("_expo", "assets", "ninos") for p in (dist / d).rglob("*") if p.is_file())
     (dist / "precache.json").write_text(json.dumps(shell_files), encoding="utf-8")
-    print(f"{len(order)} capítulos con página propia en {dist}")
+    print(f"{len(order)} capítulos y {len(estudios)} estudios con página propia en {dist}")
 
 
 if __name__ == "__main__":
