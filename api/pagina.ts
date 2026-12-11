@@ -16,12 +16,17 @@ const CACHE = {
   'Vercel-CDN-Cache-Control': 'max-age=86400, stale-while-revalidate=604800',
 };
 
-// En las vistas previas protegidas, la propia función necesita el permiso de Vercel para leer los archivos de la app
-const PERMISO: Record<string, string> = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
-  ? { 'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
-  : {};
+/** En las vistas previas protegidas, la función necesita el permiso de Vercel para leer los archivos de la app: el
+ *  secreto de automatización si existe, o la sesión de Vercel de quien abrió la página (solo esa cookie). */
+function permiso(request: Request): Record<string, string> {
+  const h: Record<string, string> = {};
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) h['x-vercel-protection-bypass'] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const jwt = /(?:^|;\s*)(_vercel_jwt=[^;]+)/.exec(request.headers.get('cookie') ?? '')?.[1];
+  if (jwt) h.cookie = jwt;
+  return h;
+}
 
-function lector(origen: string): Leer {
+function lector(origen: string, PERMISO: Record<string, string>): Leer {
   return async (ruta) => {
     try {
       const res = await fetch(origen + ruta, { headers: PERMISO });
@@ -40,13 +45,17 @@ const entero = (s: string | null) => (s && /^\d{1,3}$/.test(s) ? parseInt(s, 10)
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const q = url.searchParams;
-  const origen = url.origin;
-  const leer = lector(origen);
+  // El dominio por el que entró la visita (zarzabiblia.com), no la dirección interna del despliegue, que puede estar protegida
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? url.host;
+  const origen = `https://${host}`;
+  const PERMISO = permiso(request);
+  const leer = lector(origen, PERMISO);
   let shell = '';
   try {
     const res = await fetch(`${origen}/app.html`, { headers: PERMISO });
     shell = res.ok ? await res.text() : '';
   } catch {}
+  if (!shell.includes('<div id="root"></div>')) shell = '';
   if (!shell) return new Response('Zarza no está disponible ahora.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
   let pagina: Pagina | null = null;
