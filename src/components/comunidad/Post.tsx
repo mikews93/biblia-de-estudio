@@ -14,6 +14,7 @@ import { navigate } from '@/lib/transition';
 
 import { confirm } from './confirm';
 import MedioZarza from './MedioZarza';
+import SembrarRapido from '@/components/SembrarRapido';
 import { useCitaZarza } from '@/lib/citaZarza';
 import Reacciones from './Reacciones';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
@@ -159,7 +160,19 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
         </Pressable>
       ) : null}
 
-      {fijado && post.datos.enlace ? (
+      {fijado && post.datos.enlace === '/sostener' ? (
+        <View style={{ gap: 10 }}>
+          <SembrarRapido colors={colors} onVerMas={() => go('/sostener')} />
+          <Pressable
+            onPress={ahoraNo}
+            style={[styles.boton, { borderColor: colors.border, borderWidth: 1 }]}
+            accessibilityRole="button"
+            testID="aviso-ahora-no"
+          >
+            <Text style={[styles.botonTexto, { color: colors.text }]}>Ahora no</Text>
+          </Pressable>
+        </View>
+      ) : fijado && post.datos.enlace ? (
         <View style={styles.botones}>
           <Pressable
             onPress={() => go(post.datos.enlace!)}
