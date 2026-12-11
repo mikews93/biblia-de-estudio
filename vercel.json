@@ -53,7 +53,7 @@
     "api/pagina.ts": {
       "includeFiles": "dist/app.html",
       "maxDuration": 15,
-      "excludeFiles": "dist/{data,comentarios,sermones,teologia,diccionario}/**"
+      "excludeFiles": "dist/**"
     }
   },
   "images": {
