@@ -198,7 +198,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     expect(evs.filter((e) => e.type === 'text').length).toBeGreaterThan(2); // llega por partes
     expect(textOf(evs)).toBe('Estudio simulado del pasaje: Dios ama al mundo y da a su Hijo.⟦1⟧');
     expect(evs.filter((e) => e.type === 'source')).toEqual([{ type: 'source', n: 1, label: 'Juan 3:1', ref: 'jhn.3.1' }]);
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     // La marca de cita llega después de su fuente
     expect(evs.findIndex((e) => e.type === 'source')).toBeLessThan(evs.findIndex((e) => e.text === '⟦1⟧'));
 
@@ -318,7 +318,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     expect(sources[1]).toMatchObject({ type: 'source', n: 2, url: expect.stringMatching(/^\/lectura\/[a-z-]+\/\d+$/), nota: expect.stringContaining('dominio público') });
     expect(sources[1].ref).toBeUndefined();
     expect(textOf(evs)).toBe('Pablo dice que toda Escritura es inspirada por Dios.⟦1⟧ Eusebio distingue los libros aceptados de los discutidos.⟦2⟧');
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
 
     // Dos llamadas a la IA: la que pide las herramientas y la que responde con sus resultados
     const [first, second] = aiRequests.slice(before);
@@ -490,7 +490,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     const sources = evs.filter((e) => e.type === 'source');
     expect(sources[0]).toMatchObject({ label: expect.stringMatching(/^Filipenses 4:/), ref: expect.stringMatching(/^php\.4\./) });
     expect(sources.some((e) => e.url?.startsWith('/lectura/'))).toBe(true);
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
   });
 
   it('un estudio profundo convertido en sermón lleva el estudio y las preguntas, y la IA dice cómo usar cada una', async () => {
@@ -514,7 +514,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     expect(encargo).toContain('## Lo que preguntaste');
     expect(encargo).toContain('El mensaje parte de Juan 3:16');
     expect(textOf(evs)).toContain('## Lo que preguntaste');
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
   });
 
   it('un video de YouTube con su transcripción es una fuente más; sin ella, la IA sabe que no puede verlo', async () => {
@@ -526,7 +526,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       { url: 'https://www.youtube.com/watch?v=zyxwvutsrqp' },
     ];
     const evs = await events(await ask({ tema: { texto: 'Jóvenes ansiosos por el futuro https://youtu.be/abcdefghijk', tipo: 'sermon', preparar: true, videos } }, otra));
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     const [first] = aiRequests.slice(before);
     const content = first.messages[0].content as { type: string; title?: string; text?: string; source?: { content: { text: string }[] } }[];
     const docs = content.filter((b) => b.type === 'document');
@@ -570,7 +570,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     const otra = (await client(comunidades, '2026-10-18')('registrarse', { nombre: 'Investigadora' })).json.llave;
     const evs = await events(await ask({ tema: { texto: 'Jóvenes ansiosos PENDIENTE por el futuro', tipo: 'sermon' } }, otra));
     expect(evs.filter((e) => e.type === 'error')).toEqual([]);
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     const [, segunda] = aiRequests.slice(before);
     const devuelto = segunda.messages[1].content as { type: string }[];
     expect(devuelto.map((b) => b.type)).not.toContain('server_tool_use');
@@ -581,7 +581,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     const before = aiRequests.length;
     const evs = await events(await ask({ tema: { texto: 'Los atributos de Dios SATURADA', tipo: 'sermon' } }));
     expect(evs.filter((e) => e.type === 'error')).toEqual([]);
-    expect(evs.at(-1)).toEqual({ type: 'done' });
+    expect(evs.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     expect(textOf(evs)).toContain('## Pasajes');
     // Pedir herramientas, la vuelta que falló y la repetida
     const [, fallida, repetida] = aiRequests.slice(before);
@@ -915,7 +915,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       }, oyente),
     );
     expect(aiRequests.length).toBe(antes + 1);
-    expect(respuesta.at(-1)).toEqual({ type: 'done' });
+    expect(respuesta.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     const pregunta = aiRequests.at(-1)!;
     expect(pregunta.messages[0].content.at(-1).text).toContain('resumen en audio de Juan 3');
     expect(pregunta.messages[1]).toEqual({ role: 'assistant', content: guion });
