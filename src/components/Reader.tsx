@@ -157,6 +157,11 @@ export default function Reader() {
   const [placeCount, setPlaceCount] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const paragraphHeight = useRef(0);
+  const paragraphY = useRef(0);
+  const parrafoObjetivo = useRef<{ y: number; height: number; grupo: [number, number][] } | null>(null);
+  // Adónde llevar el versículo pedido (scrollToY) y si la persona ya movió el texto con el dedo.
+  const destino = useRef<number | null>(null);
+  const movioConDedo = useRef(false);
   const scrollY = useRef(0);
   /** Al soltar la hoja sin pasarla: donde estaba el lector en el capítulo al que se vuelve. */
   const restoreY = useRef<number | null>(null);
@@ -177,6 +182,9 @@ export default function Reader() {
     setVarios(false);
     setLlegada(soloMarcar ? target : null);
     setPanelTab(null);
+    destino.current = null;
+    movioConDedo.current = false;
+    parrafoObjetivo.current = null;
     setProgress(0);
     setChromeHidden(false);
     setExtras(null);
@@ -373,9 +381,16 @@ export default function Reader() {
             t.texto
           ),
         );
+  // Llevar el versículo pedido a la vista, justo bajo la cabecera. En Android, scrollTo durante el onLayout de un
+  // hijo se queda corto si el ScrollView aún no midió todo el texto: el destino queda pendiente y se repite cuando
+  // el contenido crece (onContentSizeChange), hasta que la persona mueve el texto con el dedo.
   const scrollToY = (y: number) => {
+    if (movioConDedo.current) return;
     autoHide.pause();
-    scroll.current?.scrollTo({ y: Math.max(0, y - 80), animated: false });
+    const dest = Math.max(0, y - insets.top - HEADER_HEIGHT - TOOLBAR_HEIGHT - size * 1.7);
+    destino.current = dest;
+    scroll.current?.scrollTo({ y: dest, animated: false });
+    if (Platform.OS !== 'web') setTimeout(() => destino.current === dest && scroll.current?.scrollTo({ y: dest, animated: false }), 80);
   };
 
   // En modo párrafo no hay posición por versículo: se estima por la proporción de texto anterior
@@ -383,7 +398,14 @@ export default function Reader() {
     if (!target || !verses) return;
     const total = verses.reduce((s, [, t]) => s + t.length, 0);
     const before = verses.filter(([n]) => n < target).reduce((s, [, t]) => s + t.length, 0);
-    scrollToY(140 + (before / total) * paragraphHeight.current);
+    // Mejor con el párrafo que lo contiene (medido): la proporción solo se estima dentro de ese párrafo.
+    const p = parrafoObjetivo.current;
+    const enParrafo = p && p.grupo.some(([n]) => n === target);
+    const y = enParrafo
+      ? p.y + (p.grupo.filter(([n]) => n < target).reduce((s, [, l]) => s + l, 0) / p.grupo.reduce((s, [, l]) => s + l, 0)) * p.height
+      : (before / total) * paragraphHeight.current;
+    // Un par de líneas de holgura arriba: la estimación puede quedarse corta y el versículo debe verse entero.
+    scrollToY(paragraphY.current + y - size * 1.7 * 2);
   };
 
   const marks = useChapterHighlights(bookId, chapter);
@@ -677,8 +699,14 @@ export default function Reader() {
         onLayout={Platform.OS === 'web' ? undefined : hoja.medir}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT + 10 }]}
         scrollEventThrottle={16}
+        onScrollBeginDrag={() => {
+          movioConDedo.current = true;
+          destino.current = null;
+        }}
         onContentSizeChange={(_, height) => {
           // De vuelta al capítulo de antes, en cuanto el texto ocupa lo bastante se deja donde estaba.
+          const pedido = destino.current;
+          if (pedido !== null && verses && height > pedido) scroll.current?.scrollTo({ y: pedido, animated: false });
           const y = restoreY.current;
           if (y === null || !verses || height < y) return;
           restoreY.current = null;
@@ -750,12 +778,22 @@ export default function Reader() {
           <View
             onLayout={(e) => {
               paragraphHeight.current = e.nativeEvent.layout.height;
+              paragraphY.current = e.nativeEvent.layout.y;
               scrollToTargetInParagraph();
             }}
           >
             {paragraphs(verses, paragraphEnds).map((group) => (
               <Text
                 key={group[0][0]}
+                onLayout={
+                  target && group.some(([n]) => n === target)
+                    ? (e) => {
+                        const { y, height } = e.nativeEvent.layout;
+                        parrafoObjetivo.current = { y, height, grupo: group.map(([n, t]) => [n, t.length]) };
+                        scrollToTargetInParagraph();
+                      }
+                    : undefined
+                }
                 style={{ fontFamily, fontSize: size, lineHeight: size * 1.7, color: colors.text, marginBottom: size * 0.8 }}
               >
                 {group.map(([n, text, label], i) => (
