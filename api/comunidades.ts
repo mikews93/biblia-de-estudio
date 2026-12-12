@@ -43,6 +43,7 @@ import { planById } from '../src/lib/planesCatalogo';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
+import { esRobot } from '../src/lib/usoClaves';
 import { clavesDelLote, contarLote, contarUso, dentroDeApp, diaDelLote } from './_uso';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
@@ -861,12 +862,15 @@ type Handler = (ctx: { sql: Sql; body: Json; request: Request }) => Promise<Json
 const actions: Record<string, Handler> = {
   /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién: api/_uso.ts. */
   /** Sumas de uso de un aparato (src/lib/medir.ts), sin cuenta: api/_uso.ts. */
-  async usoLote({ sql, body }) {
+  async usoLote({ sql, body, request }) {
+    // Un robot que ejecuta la app (Googlebot y otros) no es una persona: no se cuenta.
+    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
     await contarLote(sql, diaDelLote(body.dia), clavesDelLote(body.claves));
     return { ok: true };
   },
 
-  async usoApp({ sql, body }) {
+  async usoApp({ sql, body, request }) {
+    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
     const plataforma = body.plataforma === 'ios' ? 'ios' : 'android';
     await contarUso(sql, `app:${plataforma}:abierta`);
     return { ok: true };
