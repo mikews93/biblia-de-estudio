@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { confirm } from '@/components/comunidad/confirm';
 import { AvatarZarza, Button, Chips, ErrorText, Field, useAction } from '@/components/comunidad/ui';
 import { PlayIcon, TrashIcon } from '@/components/icons';
+import { imagenLigera } from '@/lib/imagenLigera';
 import type { FormaMedio } from '@/lib/social';
 import { type MedioZarza, type TipoMedio, listarMedios, quitarMedio, subirMedio } from '@/lib/zarzaMedios';
 import { CADA_MEDIO } from '@/lib/zarzaOficial';
 import { Colors, isDark, serif } from '@/lib/theme';
+
+/** Fichas que se ven al abrir; «Ver más» enseña otras tantas (antes salían las 60 de golpe y Android se trababa). */
+const POR_TANDA = 12;
+const ANCHO_FICHA = 158;
 
 const TIPOS: { value: TipoMedio; label: string }[] = [
   { value: 'video', label: 'Video' },
@@ -25,6 +30,7 @@ export default function RedesZarza({ colors }: { colors: Colors }) {
   const [forma, setForma] = useState<FormaMedio>('historia');
   const [enlaces, setEnlaces] = useState('');
   const [texto, setTexto] = useState('');
+  const [cuantos, setCuantos] = useState(POR_TANDA);
   const carga = useAction();
   const sube = useAction();
 
@@ -89,13 +95,16 @@ export default function RedesZarza({ colors }: { colors: Colors }) {
       <ErrorText>{carga.error}</ErrorText>
       {medios?.length === 0 && <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 8 }}>Todavía no hay videos ni imágenes guardados.</Text>}
       <View style={styles.rejilla}>
-        {medios?.map((m) => <Ficha key={m.id} medio={m} colors={colors} onQuitado={refrescar} />)}
+        {medios?.slice(0, cuantos).map((m) => <Ficha key={m.id} medio={m} colors={colors} onQuitado={refrescar} />)}
       </View>
+      {medios && medios.length > cuantos && (
+        <Button label={`Ver más (${medios.length - cuantos})`} kind="outline" onPress={() => setCuantos((n) => n + POR_TANDA)} />
+      )}
     </>
   );
 }
 
-function Ficha({ medio: m, colors, onQuitado }: { medio: MedioZarza; colors: Colors; onQuitado: () => void }) {
+const Ficha = memo(function Ficha({ medio: m, colors, onQuitado }: { medio: MedioZarza; colors: Colors; onQuitado: () => void }) {
   const act = useAction();
   const quitar = async () => {
     if (!(await confirm('¿Quitar de la Comunidad?', 'Si ya salió en el muro, también se quita de ahí.', 'Quitar'))) return;
@@ -107,7 +116,7 @@ function Ficha({ medio: m, colors, onQuitado }: { medio: MedioZarza; colors: Col
   return (
     <View style={[styles.ficha, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.miniatura, { backgroundColor: colors.accentSoft }]}>
-        {m.tipo === 'video' ? <PlayIcon color={colors.warm} size={26} /> : <Image source={{ uri: m.urls[0] }} style={StyleSheet.absoluteFill} />}
+        {m.tipo === 'video' ? <PlayIcon color={colors.warm} size={26} /> : <Miniatura url={m.urls[0]} />}
         {m.urls.length > 1 && (
           <View style={styles.cuantas}>
             <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>{m.urls.length}</Text>
@@ -131,7 +140,26 @@ function Ficha({ medio: m, colors, onQuitado }: { medio: MedioZarza; colors: Col
       </View>
     </View>
   );
-}
+});
+
+/**
+ * Las imágenes de Rvela son PNG de 1080×1350 (2–3 MB): aquí se piden achicadas al ancho de la ficha y en WebP, como en
+ * el muro (src/lib/imagenLigera.ts), y Android las decodifica a ese tamaño. Si la versión liviana falla, la original.
+ */
+const Miniatura = memo(function Miniatura({ url }: { url: string }) {
+  const ligera = imagenLigera(url, ANCHO_FICHA);
+  const [fallo, setFallo] = useState(false);
+  return (
+    <Image
+      source={{ uri: fallo ? url : ligera }}
+      style={StyleSheet.absoluteFill}
+      resizeMode="cover"
+      resizeMethod="resize"
+      onError={() => ligera !== url && setFallo(true)}
+      testID="redes-miniatura"
+    />
+  );
+});
 
 const sombra = (colors: Colors) => (isDark(colors) ? null : { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.05)' });
 
@@ -140,7 +168,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   titulo: { fontFamily: serif, fontSize: 20, fontWeight: '700' },
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  ficha: { width: 158, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  ficha: { width: ANCHO_FICHA, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   miniatura: { height: 200, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   cuantas: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 },
   quitar: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
