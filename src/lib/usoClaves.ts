@@ -96,3 +96,13 @@ export function clavesDeApertura(hoy: string, plataforma: Plataforma, antes: Rec
   }
   return { claves, recuerdo: { primera: antes.primera ?? hoy, dia: hoy, semana, mes } };
 }
+
+/**
+ * Robots y navegadores automáticos (Googlebot, Bing, rastreadores de IA, Lighthouse…). Desde que las páginas de
+ * versículos enlazan la concordancia (PR #371), los rastreadores que ejecutan la app se contaban como gente nueva
+ * (2026-12-12: 182 «nuevos» en Quilate, 7 visitantes en Vercel Analytics). Ni la app ni el servidor los cuentan.
+ */
+const ROBOT =
+  /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|google-inspectiontool|googleother|storebot|adsbot|mediapartners|facebookexternalhit|bingpreview|yandex|baidu|petalbot|semrush|ahrefs|mj12|dotbot|bytespider|gptbot|claudebot|claude-web|perplexity|ccbot|applebot|amazonbot|duckassist|python-requests|curl\/|wget/i;
+
+export const esRobot = (ua: string | null | undefined) => Boolean(ua && ROBOT.test(ua));

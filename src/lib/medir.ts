@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { apiAnonima, esCuidador, today } from './comunidad';
-import { type Plataforma, type Recuerdo, claveDeUsoValida, clavesDeApertura, pantallaDeRuta } from './usoClaves';
+import { type Plataforma, type Recuerdo, claveDeUsoValida, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
 
 type Datos = Record<string, string | number | boolean | null>;
 
@@ -45,7 +45,10 @@ export function plataforma(): Plataforma {
 function cuenta() {
   if (Platform.OS !== 'web') return true;
   if (typeof window === 'undefined') return false;
-  return /(^|\.)(zarzabiblia\.com|migueblanco\.com)$/.test(window.location.hostname) || Boolean((window as { __medirSiempre?: boolean }).__medirSiempre);
+  if ((window as { __medirSiempre?: boolean }).__medirSiempre) return true;
+  // Rastreadores (Googlebot ejecuta la app) y navegadores manejados por programas: no son personas.
+  if (typeof navigator !== 'undefined' && (navigator.webdriver === true || esRobot(navigator.userAgent))) return false;
+  return /(^|\.)(zarzabiblia\.com|migueblanco\.com)$/.test(window.location.hostname);
 }
 
 let pendientes: string[] = [];
