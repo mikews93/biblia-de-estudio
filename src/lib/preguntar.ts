@@ -55,7 +55,7 @@ class Conversacion {
     const update = (text: string, sources: Source[], pasos: Paso[]) =>
       this.poner({ turns: [...turns, { role: 'assistant', text, sources, pasos }] });
     try {
-      await askStudy(
+      const hecha = await askStudy(
         {
           pregunta: { texto: this.texto, nivel: this.nivel, ...(this.preparada && { preparada: this.preparada }) },
           // La primera pregunta va aparte: al servidor solo le llega la conversación que la sigue.
@@ -65,6 +65,9 @@ class Conversacion {
         update,
         controller.signal,
       );
+      // La firma del servidor deja compartirla con enlace.
+      const ultima = this.estado.turns[this.estado.turns.length - 1];
+      if (hecha.firma && ultima?.role === 'assistant') this.poner({ turns: [...this.estado.turns.slice(0, -1), { ...ultima, firma: hecha.firma }] });
       this.poner({ working: false });
     } catch (e) {
       if (controller.signal.aborted) return;

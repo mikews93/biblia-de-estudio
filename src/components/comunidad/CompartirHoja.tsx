@@ -137,11 +137,11 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
 
 const TAM = 46;
 
-function Redondo({ color, children }: { color: string; children: React.ReactNode }) {
+export function Redondo({ color, children }: { color: string; children: React.ReactNode }) {
   return <View style={{ width: TAM, height: TAM, borderRadius: TAM / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
 }
 
-const WhatsAppLogo = () => (
+export const WhatsAppLogo = () => (
   <Svg width={TAM} height={TAM} viewBox="0 0 24 24">
     <Circle cx={12} cy={12} r={12} fill="#25D366" />
     <Path
@@ -158,21 +158,21 @@ const WhatsAppLogo = () => (
   </Svg>
 );
 
-const TelegramLogo = () => (
+export const TelegramLogo = () => (
   <Svg width={TAM} height={TAM} viewBox="0 0 24 24">
     <Circle cx={12} cy={12} r={12} fill="#2AABEE" />
     <Path fill="#FFFFFF" d="m5.4 11.7 11.4-4.4c.5-.2 1 .1.8 1l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.3-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9z" />
   </Svg>
 );
 
-const XLogo = () => (
+export const XLogo = () => (
   <Svg width={TAM} height={TAM} viewBox="0 0 24 24">
     <Circle cx={12} cy={12} r={12} fill="#000000" />
     <Path fill="#FFFFFF" d="M13 11.2 17 6.6h-1l-3.4 4L9.9 6.6H6.7l4.2 6.1-4.2 4.8h1l3.6-4.2 2.9 4.2h3.2zm-1.3 1.5-.4-.6-3.4-4.8h1.4l2.8 3.9.4.6 3.6 5h-1.4z" />
   </Svg>
 );
 
-const CorreoIcono = ({ color }: { color: string }) => (
+export const CorreoIcono = ({ color }: { color: string }) => (
   <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
     <Path d="M4.5 6.5h15v11h-15z" />
     <Path d="m4.5 7 7.5 6 7.5-6" />

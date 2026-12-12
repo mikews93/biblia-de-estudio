@@ -35,6 +35,7 @@ import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { esCuidador } from './_senales';
+import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
@@ -42,6 +43,7 @@ import { planById } from '../src/lib/planesCatalogo';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
+import { esRobot } from '../src/lib/usoClaves';
 import { clavesDelLote, contarLote, contarUso, dentroDeApp, diaDelLote } from './_uso';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
@@ -402,7 +404,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -860,12 +862,15 @@ type Handler = (ctx: { sql: Sql; body: Json; request: Request }) => Promise<Json
 const actions: Record<string, Handler> = {
   /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién: api/_uso.ts. */
   /** Sumas de uso de un aparato (src/lib/medir.ts), sin cuenta: api/_uso.ts. */
-  async usoLote({ sql, body }) {
+  async usoLote({ sql, body, request }) {
+    // Un robot que ejecuta la app (Googlebot y otros) no es una persona: no se cuenta.
+    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
     await contarLote(sql, diaDelLote(body.dia), clavesDelLote(body.claves));
     return { ok: true };
   },
 
-  async usoApp({ sql, body }) {
+  async usoApp({ sql, body, request }) {
+    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
     const plataforma = body.plataforma === 'ios' ? 'ios' : 'android';
     await contarUso(sql, `app:${plataforma}:abierta`);
     return { ok: true };
@@ -2114,6 +2119,14 @@ Object.assign(
 );
 // «Sembrar en Zarza» (api/_sembrar.ts): las compras de Google Play se unen a la cuenta.
 Object.assign(actions, sembrarActions({ auth, fail: (message, status) => new Fail(message, status) }));
+// «Compartir un estudio» (api/_compartidos.ts): el enlace zarzabiblia.com/e/<id>, con o sin cuenta.
+Object.assign(
+  actions,
+  compartidosActions({
+    quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
+    fail: (message, status) => new Fail(message, status),
+  }),
+);
 // «Círculo de solteros» (api/_circulo.ts): sus acciones empiezan por «circulo» (y las de /cuidar, por «cuidar»).
 Object.assign(actions, circuloActions({ auth, fail: (message, status) => new Fail(message, status) }));
 

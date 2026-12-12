@@ -10,6 +10,7 @@
 // Todo se lee de los archivos estáticos de la misma app (/data, /comentarios) con la función `leer`, así la
 // compilación no crece y la función no lleva archivos propios.
 
+import { ETIQUETA, type EstudioCompartido, descripcion, textoPlano } from '../src/lib/estudioCompartidoTexto';
 import { BOOK_SLUGS, bookIdFromParam } from '../src/lib/routes';
 
 export const SITIO = 'https://zarzabiblia.com';
@@ -28,6 +29,8 @@ export type Pagina = {
   ld: object[];
   tipo?: string;
   noindex?: boolean;
+  /** La imagen de la vista previa (WhatsApp, Instagram, Facebook), 1200 × 630; si no, el logo. */
+  imagen?: string;
 };
 
 /** Versiones libres que se pueden publicar; el orden es el de la página. */
@@ -586,9 +589,43 @@ export function armar(shell: string, p: Pagina) {
     `    <meta property="og:url" content="${url}" />\n` +
     `    <meta property="og:type" content="${p.tipo ?? 'website'}" />\n` +
     `    <meta property="og:site_name" content="Zarza" />\n` +
-    `    <meta property="og:image" content="${SITIO}/logo512.png" />\n` +
+    (p.imagen
+      ? `    <meta property="og:image" content="${SITIO}${p.imagen}" />\n` +
+        '    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n' +
+        `    <meta property="og:image:alt" content="${esc(p.titulo)}" />\n` +
+        '    <meta name="twitter:card" content="summary_large_image" />\n' +
+        `    <meta name="twitter:title" content="${esc(p.titulo)}" />\n` +
+        `    <meta name="twitter:description" content="${esc(p.descripcion)}" />\n` +
+        `    <meta name="twitter:image" content="${SITIO}${p.imagen}" />\n`
+      : `    <meta property="og:image" content="${SITIO}/logo512.png" />\n`) +
     `    <meta property="og:locale" content="es_ES" />\n    ${ld}\n    ${ESTILO}`;
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, () => head)
     .replace('<div id="root"></div>', () => `<div id="root"></div><main class="seo">${p.cuerpo}</main>`);
+}
+
+// ─── Estudio compartido (zarzabiblia.com/e/<id>) ─────────────────────────────────────────────────────────────────
+
+/**
+ * Un estudio o una conversación con la IA que alguien compartió (api/_compartidos.ts). Lo importante aquí es la vista
+ * previa de WhatsApp e Instagram: el título es la pregunta o el pasaje, y la descripción, la primera idea de la
+ * respuesta. No se deja guardar en Google: es algo que una persona compartió, no una página de Zarza.
+ */
+export function paginaEstudio(e: EstudioCompartido): Pagina {
+  const etiqueta = ETIQUETA[e.tipo];
+  const titulo = e.tipo === 'pregunta' ? e.titulo : `${etiqueta}: ${e.titulo}`;
+  const desc = descripcion(e.turnos) || `${etiqueta} en Zarza, con la Biblia y sus fuentes.`;
+  const parrafos = (md: string) =>
+    md
+      .split(/\n{2,}/)
+      .map((b) => textoPlano(b))
+      .filter(Boolean)
+      .map((b) => `<p>${esc(b)}</p>`)
+      .join('');
+  const cuerpo =
+    `<p><small>${esc(etiqueta)}${e.autor ? ` · compartido por ${esc(e.autor)}` : ''}</small></p>` +
+    `<h1>${esc(e.titulo)}</h1>` +
+    e.turnos.map((t) => (t.role === 'user' ? `<blockquote>${esc(t.text)}</blockquote>` : parrafos(t.text))).join('') +
+    `<p><small>Generado con IA a partir de la Biblia y las fuentes de Zarza.</small></p>`;
+  return { titulo, descripcion: desc, ruta: `/e/${e.id}`, cuerpo, ld: [], tipo: 'article', noindex: true, imagen: '/og-estudio.png' };
 }

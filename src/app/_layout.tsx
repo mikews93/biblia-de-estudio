@@ -9,6 +9,7 @@ import AudioBar from '@/components/AudioBar';
 import AvisoActualizacion from '@/components/AvisoActualizacion';
 import AvisosSync from '@/components/AvisosSync';
 import InvitacionSync from '@/components/InvitacionSync';
+import InvitarApp from '@/components/InvitarApp';
 import Celebracion from '@/components/Celebracion';
 import { LuceroNuevo } from '@/components/Servicio';
 import Confeti from '@/components/Confeti';
@@ -233,6 +234,7 @@ function AppStack() {
       <AudioBar />
       <OfflineBanner />
       <AvisoActualizacion />
+      {Platform.OS === 'web' && <InvitarApp />}
       <TabBar />
       {Platform.OS === 'web' && <AvisosSync />}
       <InvitacionSync />

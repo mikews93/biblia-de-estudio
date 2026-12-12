@@ -16,6 +16,7 @@ import { navigate } from '@/lib/transition';
 // Los almacenes se registran al importarse: este archivo se carga con la app, así que todos están desde el inicio.
 import '@/lib/eventos';
 import '@/lib/misPreguntas';
+import '@/lib/compartirEstudio';
 import { useOraciones } from '@/lib/oraciones';
 import '@/lib/taller';
 
