@@ -7,6 +7,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import AskBar from '@/components/AskBar';
+import CompartirEstudio from '@/components/CompartirEstudio';
+import { BookmarkIcon, ShareIcon } from '@/components/icons';
 import SembrarTope from '@/components/SembrarTope';
 import Welcome from '@/components/comunidad/Welcome';
 import Investigacion from '@/components/Investigacion';
@@ -30,6 +32,7 @@ export default function Preguntar() {
   const estado = useConversacion(c);
   const [question, setQuestion] = useState('');
   const [peek, setPeek] = useState<Source | null>(null);
+  const [sharing, setSharing] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const preguntar = (q: string) => {
@@ -51,6 +54,8 @@ export default function Preguntar() {
   const turns = estado?.turns ?? [];
   const last = turns[turns.length - 1];
   const sugerencias = last?.role === 'assistant' && !estado?.working ? separar(last.text).sugerencias : [];
+  // Se comparte (o se guarda) cuando ya hay una respuesta entera. La primera pregunta va como el tema.
+  const lista = !!c && !estado?.working && turns.some((t) => t.role === 'assistant' && t.text.trim());
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: teclado }}>
@@ -60,6 +65,17 @@ export default function Preguntar() {
             <Text style={[styles.overline, { color: colors.muted }]}>Pregúntale a la Biblia</Text>
             {!c && <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>¿Qué quieres saber?</Text>}
           </View>
+          {lista && (
+            <Pressable
+              onPress={() => setSharing(true)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Compartir o guardar esta conversación"
+              style={({ pressed }) => [styles.icono, { borderColor: colors.border }, pressed && styles.pressed]}
+            >
+              <ShareIcon color={colors.text} size={19} />
+            </Pressable>
+          )}
           {c && <NivelToggle nivel={nivel} onChange={cambiarNivel} colors={colors} />}
         </Appear>
 
@@ -125,6 +141,28 @@ export default function Preguntar() {
           </Appear>
         ) : null}
 
+        {lista && (
+          <Appear style={styles.compartirFila}>
+            <Pressable
+              onPress={() => setSharing(true)}
+              accessibilityRole="button"
+              testID="compartir-pregunta"
+              style={({ pressed }) => [styles.compartir, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
+            >
+              <ShareIcon color={colors.warm} size={17} />
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Compartir</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setSharing(true)}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.compartir, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }, pressed && styles.pressed]}
+            >
+              <BookmarkIcon color={colors.text} size={17} />
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Guardar</Text>
+            </Pressable>
+          </Appear>
+        )}
+
         {sugerencias.length > 0 && (
           <Appear style={{ gap: 8 }}>
             {sugerencias.map((s) => (
@@ -148,6 +186,11 @@ export default function Preguntar() {
         )}
       </ScrollView>
 
+      <CompartirEstudio
+        visible={sharing}
+        onClose={() => setSharing(false)}
+        datos={c ? { tipo: 'pregunta', titulo: texto, version: settings.version, turnos: [{ role: 'user', text: texto }, ...turns] } : null}
+      />
       {peek && <SourcePeek source={peek} version={settings.version} colors={colors} onOpen={openRef} onClose={() => setPeek(null)} />}
 
       <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
@@ -199,6 +242,9 @@ const styles = StyleSheet.create({
   retry: { borderRadius: 14, paddingVertical: 10, paddingHorizontal: 20, marginTop: 14 },
   sugerencia: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, minHeight: 44, flexDirection: 'row' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
+  icono: { width: 40, height: 40, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  compartirFila: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
+  compartir: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10, minHeight: 42 },
   skeleton: { height: 14, borderRadius: 7 },
   bar: { borderTopWidth: StyleSheet.hairlineWidth },
   barInner: { maxWidth: 720, width: '100%', alignSelf: 'center' },

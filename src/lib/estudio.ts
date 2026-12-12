@@ -24,6 +24,8 @@ export type Turn = {
   pasos?: Paso[];
   /** La respuesta se quedó a medias (falló la conexión o se cerró la app mientras llegaba). */
   cortada?: boolean;
+  /** La firma del servidor: con ella la respuesta se puede compartir con enlace (src/lib/compartirEstudio.ts). */
+  firma?: string;
 };
 
 type Event =
@@ -32,7 +34,7 @@ type Event =
   | { type: 'correccion'; text: string }
   | ({ type: 'source' } & Source)
   | ({ type: 'paso' } & Paso)
-  | { type: 'done' }
+  | { type: 'done'; firma?: string }
   | { type: 'error'; message: string };
 
 export type TallerRequest = {
@@ -151,7 +153,7 @@ const visible = (signal?: AbortSignal) =>
     signal?.addEventListener('abort', () => (document.removeEventListener('visibilitychange', listo), resolve()), { once: true });
   });
 
-type Fila = { texto: string; fuentes: Source[]; pasos: Paso[]; error: string | null; terminada: boolean };
+type Fila = { texto: string; fuentes: Source[]; pasos: Paso[]; error: string | null; terminada: boolean; firma?: string };
 
 /**
  * La conexión se cortó (la persona cambió de app o bloqueó la pantalla), pero la IA siguió en el servidor
@@ -163,7 +165,7 @@ async function recoger(
   onUpdate: (text: string, sources: Source[], pasos: Paso[]) => void,
   signal: AbortSignal | undefined,
   original: unknown,
-): Promise<{ text: string; sources: Source[]; pasos?: Paso[] }> {
+): Promise<{ text: string; sources: Source[]; pasos?: Paso[]; firma?: string }> {
   const hasta = Date.now() + REANUDAR_HASTA_MS;
   let faltas = 0;
   let fila: Fila | null = null;
@@ -189,7 +191,7 @@ async function recoger(
         if (fila.terminada) {
           if (fila.error) throw new Error(fila.error);
           if (!fila.texto.trim()) throw new Error(CORTADA);
-          return { text: fila.texto, sources: fila.fuentes ?? [], ...(fila.pasos?.length && { pasos: fila.pasos }) };
+          return { text: fila.texto, sources: fila.fuentes ?? [], ...(fila.pasos?.length && { pasos: fila.pasos }), ...(fila.firma && { firma: fila.firma }) };
         }
       }
     }
@@ -230,7 +232,7 @@ export async function askStudy(
   onUpdate: (text: string, sources: Source[], pasos: Paso[]) => void,
   signal?: AbortSignal,
   { compartida = false }: { compartida?: boolean } = {},
-): Promise<{ text: string; sources: Source[]; pasos?: Paso[] }> {
+): Promise<{ text: string; sources: Source[]; pasos?: Paso[]; firma?: string }> {
   // El Espacio Niños no usa IA: la Biblia se escucha y se conversa con un adulto.
   if (getSettings().modo === 'ninos') throw new Error('En el Espacio Niños no hay IA. Pregúntale a un adulto: ¡conversen juntos!');
   const headers = req.palabra || (req.pregunta?.preparada && !req.messages.length) ? await palabraHeaders() : await aiHeaders();
@@ -282,6 +284,7 @@ export async function askStudy(
   const pasos: Paso[] = [];
   let failure: string | null = null;
   let terminada = false;
+  let firma: string | undefined;
   const handle = (line: string) => {
     if (!line.trim()) return;
     const event = JSON.parse(line) as Event;
@@ -290,6 +293,7 @@ export async function askStudy(
     else if (event.type === 'source') sources.push({ n: event.n, label: event.label, ref: event.ref, url: event.url, nota: event.nota });
     else if (event.type === 'paso') pasos.push({ tipo: event.tipo, texto: event.texto });
     else if (event.type === 'error') failure = event.message;
+    if (event.type === 'done' && typeof event.firma === 'string') firma = event.firma;
     if (event.type === 'done' || event.type === 'error') terminada = true;
   };
 
@@ -332,5 +336,5 @@ export async function askStudy(
   // La conexión se cerró sin decir nada: no es una respuesta. Sin esto quedaba una respuesta vacía guardada en la
   // conversación y las preguntas siguientes fallaban.
   if (!text.trim()) throw new Error(CORTADA);
-  return { text, sources, ...(pasos.length && { pasos }) };
+  return { text, sources, ...(pasos.length && { pasos }), ...(firma && { firma }) };
 }

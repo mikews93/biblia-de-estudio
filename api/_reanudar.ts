@@ -4,6 +4,7 @@
 // volver con «reanudar» (o la para con «detener»). Solo lo puede leer la misma sesión que preguntó. Se borra al día siguiente.
 
 import { createHash } from 'node:crypto';
+import { firmar } from './_firma';
 import postgres from 'postgres';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -131,7 +132,9 @@ export async function reanudar(request: Request, id: unknown) {
     const [row] = await s<{ texto: string; fuentes: Fuente[]; pasos: Paso[]; error: string | null; terminada: boolean }[]>`
       select texto, fuentes, pasos, error, terminada from respuestas_seguir where id = ${id} and dueno = ${dueno}`;
     if (!row) return Response.json({ error: 'Esa respuesta no está' }, { status: 404 });
-    return Response.json(row, { headers: { 'Cache-Control': 'no-store' } });
+    // Una respuesta terminada sin error lleva su firma, para poder compartirla (api/_firma.ts).
+    const firma = row.terminada && !row.error && row.texto.trim() ? firmar(row.texto, row.fuentes ?? []) : undefined;
+    return Response.json({ ...row, ...(firma && { firma }) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('estudiar: reanudar', err);
     return Response.json({ error: 'No se pudo recuperar la respuesta.' }, { status: 503 });

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   ArcsIcon,
   BellIcon,
+  BookmarkIcon,
   BooksIcon,
   CandleIcon,
   CardsIcon,
@@ -50,6 +51,7 @@ import {
 import type { Icono } from '@/lib/todo';
 
 export const ICONOS: Record<Icono, (p: IconProps) => ReactNode> = {
+  bookmark: BookmarkIcon,
   books: BooksIcon,
   plans: PlansIcon,
   compare: CompareIcon,

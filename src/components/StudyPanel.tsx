@@ -14,11 +14,12 @@ import {
 } from 'react-native';
 
 import AmbienteBoton from '@/components/Ambiente';
+import CompartirEstudio from '@/components/CompartirEstudio';
 import Appear from '@/components/Appear';
 import { IconText } from '@/components/comunidad/ui';
 import AskBar from '@/components/AskBar';
 import Devotional from '@/components/Devotional';
-import { ArrowDownIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, HeartIcon, type IconProps, LecternIcon, SparkIcon } from '@/components/icons';
+import { ArrowDownIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, HeartIcon, type IconProps, LecternIcon, ShareIcon, SparkIcon } from '@/components/icons';
 import Investigacion from '@/components/Investigacion';
 import StudyContext from '@/components/StudyContext';
 import StudySignals from '@/components/StudySignals';
@@ -99,6 +100,8 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   const [question, setQuestion] = useState('');
   const [peek, setPeek] = useState<Source | null>(null);
   const [clearing, setClearing] = useState(false);
+  // La hoja de compartir el estudio (con enlace) o guardarlo en «Mis estudios guardados».
+  const [sharing, setSharing] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const passage = verse ? `${book.name} ${chapter}:${tramo}` : `${book.name} ${chapter}`;
   const title = word ? `${word.greek} en ${passage}` : passage;
@@ -442,6 +445,18 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                     </View>
                   </View>
                   <View style={styles.headActions}>
+                    {!!first?.text && !busy && (
+                      <Pressable
+                        onPress={() => setSharing(true)}
+                        hitSlop={10}
+                        accessibilityRole="button"
+                        accessibilityLabel="Compartir o guardar este estudio"
+                        testID="compartir-estudio-boton"
+                        style={({ pressed }) => pressed && { opacity: 0.6 }}
+                      >
+                        <ShareIcon color={colors.muted} size={21} />
+                      </Pressable>
+                    )}
                     <AmbienteBoton colors={colors} />
                     <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar estudio">
                       <CloseIcon color={colors.muted} size={22} />
@@ -666,6 +681,17 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
           onClose={() => setPicking(false)}
         />
       )}
+      <CompartirEstudio
+        visible={sharing && focused}
+        onClose={() => setSharing(false)}
+        datos={{
+          tipo: word ? 'palabra' : mode,
+          titulo: title,
+          pasaje: { book: book.id, chapter, ...(verse !== undefined && { verse }), ...(hasta && { hasta }) },
+          version: aiVersion.id,
+          turnos: turns,
+        }}
+      />
     </Modal>
   );
 }

@@ -4,6 +4,7 @@
 //   /ficha/h1732           persona o lugar  → ?t=ficha&id=h1732
 //   /diccionario/838113    artículo         → ?t=diccionario&id=838113
 //   /mapa/juan/10          lugares          → ?t=mapa&l=juan&c=10
+//   /e/Ab3dEf7h            estudio compartido → ?t=estudio&id=Ab3dEf7h (de la base, no de los archivos)
 // Lee app.html y los datos de la misma app (archivos estáticos, servidos por la red de Vercel) y guarda la respuesta en
 // esa red un día. Si algo falla, devuelve la app sola: la persona nunca ve un error por culpa de esta página.
 
@@ -11,7 +12,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
-import { armar, paginaDiccionario, paginaFicha, paginaMapa, paginaPalabra, paginaVersiculo, type Leer, type Pagina } from './_paginas';
+import { baseCompartidos, leerCompartido } from './_compartidos';
+import { armar, paginaDiccionario, paginaEstudio, paginaFicha, paginaMapa, paginaPalabra, paginaVersiculo, type Leer, type Pagina } from './_paginas';
 
 const CACHE = {
   'Cache-Control': 'public, max-age=0, must-revalidate',
@@ -84,11 +86,21 @@ export async function GET(request: Request) {
       case 'mapa':
         pagina = await paginaMapa(leer, q.get('l') ?? '', entero(q.get('c')));
         break;
+      case 'estudio': {
+        const sql = baseCompartidos();
+        const e = sql ? await leerCompartido(sql, id) : null;
+        pagina = e ? paginaEstudio(e) : null;
+        break;
+      }
     }
   } catch (e) {
     console.warn('[pagina]', q.toString(), e);
   }
-  const headers = { 'Content-Type': 'text/html; charset=utf-8', ...CACHE };
+  // Un estudio compartido se puede quitar: la red lo guarda poco, para que el enlace deje de abrir pronto.
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    ...(q.get('t') === 'estudio' ? { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': 'max-age=300' } : CACHE),
+  };
   // Sin página propia (un id que no existe): la app sola, que muestra «no encontrada», y que Google no la guarde.
   if (!pagina) return new Response(shell.replace('</title>', '</title>\n    <meta name="robots" content="noindex" />'), { status: 404, headers });
   return new Response(armar(shell, pagina), { status: 200, headers });
