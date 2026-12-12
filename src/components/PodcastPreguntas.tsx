@@ -10,7 +10,8 @@ import Appear from '@/components/Appear';
 import AskBar from '@/components/AskBar';
 import { PauseIcon, PlayIcon } from '@/components/audioIcons';
 import Welcome from '@/components/comunidad/Welcome';
-import { ChevronRightIcon, CloseIcon, CommentIcon, SparkIcon } from '@/components/icons';
+import CompartirEstudio from '@/components/CompartirEstudio';
+import { ChevronRightIcon, CloseIcon, CommentIcon, ShareIcon, SparkIcon } from '@/components/icons';
 import Investigacion from '@/components/Investigacion';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
 import { NeedsConnection } from '@/components/SinConexion';
@@ -132,6 +133,7 @@ function Hoja({
   const estado = usePreguntasPodcast(c);
   const [texto, setTexto] = useState('');
   const [peek, setPeek] = useState<Source | null>(null);
+  const [compartir, setCompartir] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const linea = pausa == null ? undefined : lines[pausa];
   const momento = momentoDe(lines, pausa);
@@ -313,6 +315,17 @@ function Hoja({
                 </Appear>
               )}
 
+              {conversacion.some((t) => t.role === 'assistant' && !!t.firma) && !estado.working && (
+                <Pressable
+                  onPress={() => setCompartir(true)}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.compartir, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
+                >
+                  <ShareIcon color={colors.warm} size={17} />
+                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Compartir o guardar mis preguntas</Text>
+                </Pressable>
+              )}
+
               {conversacion.length > 0 && !estado.working && (
                 <Pressable onPress={() => c.borrar()} hitSlop={8} accessibilityRole="button" style={styles.borrar}>
                   <Text style={{ color: colors.muted, fontSize: 12.5, fontWeight: '600' }}>Borrar mis preguntas de este pódcast</Text>
@@ -326,6 +339,11 @@ function Hoja({
             </ScrollView>
 
             {peek && <SourcePeek source={peek} version={settings.version} colors={colors} onOpen={abrirCita} onClose={() => setPeek(null)} />}
+            <CompartirEstudio
+              visible={compartir}
+              onClose={() => setCompartir(false)}
+              datos={{ tipo: 'podcast', titulo: title, pasaje: { book: c.book, chapter: c.chapter }, version: c.version, turnos: conversacion }}
+            />
 
             <AskBar
               value={texto}
@@ -412,5 +430,6 @@ const styles = StyleSheet.create({
   seguirTitulo: { fontSize: 15.5, fontWeight: '700' },
   seguirPista: { fontSize: 12.5, marginTop: 2, lineHeight: 17 },
   borrar: { alignSelf: 'center', marginTop: 18, paddingVertical: 4 },
+  compartir: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10, marginTop: 18 },
   nota: { fontSize: 11.5, lineHeight: 16, textAlign: 'center', marginTop: 16 },
 });

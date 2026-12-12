@@ -103,6 +103,10 @@
       "destination": "/api/pagina?t=v&l=:l&c=:c&v=:v"
     },
     {
+      "source": "/e/:id([a-km-zA-HJ-NP-Z2-9]{8})",
+      "destination": "/api/pagina?t=estudio&id=:id"
+    },
+    {
       "source": "/concordancia/:id",
       "destination": "/api/pagina?t=palabra&id=:id"
     },

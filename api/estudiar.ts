@@ -51,6 +51,7 @@ import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
 import { Span, enviarTrazas, quilate, textoDe } from './_quilate';
 import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
+import { firmar } from './_firma';
 import { Registro, detener, reanudar } from './_reanudar';
 import { SIN_BUFFER } from './_porPartes';
 import { LATIDO_MS, esperarOtra, soltar, tomar } from './_preparando';
@@ -1486,7 +1487,7 @@ async function palabraPost(request: Request, body: Body) {
     const guardado = await savedTool(tool, palabra.id, 0);
     const saved = guardado && (await podcastSinIngles(tool, palabra.id, 0, guardado));
     if (saved) {
-      return ndjson([...saved.fuentes.map((f) => ({ type: 'source', ...f })), { type: 'text', text: saved.texto }, { type: 'done' }]);
+      return ndjson([...saved.fuentes.map((f) => ({ type: 'source', ...f })), { type: 'text', text: saved.texto }, { type: 'done', firma: firmar(saved.texto, saved.fuentes) }]);
     }
   }
   const denied = await needsAccount(request);
@@ -1631,7 +1632,7 @@ async function preguntaPost(request: Request, body: Body) {
   if (clave) {
     const saved = await savedStudy(clave);
     if (saved) {
-      return ndjson([...saved.fuentes.map((f) => ({ type: 'source', ...f })), { type: 'text', text: saved.texto }, { type: 'done' }]);
+      return ndjson([...saved.fuentes.map((f) => ({ type: 'source', ...f })), { type: 'text', text: saved.texto }, { type: 'done', firma: firmar(saved.texto, saved.fuentes) }]);
     }
   }
   const denied = await needsAccount(request);
@@ -1802,7 +1803,7 @@ export async function POST(request: Request) {
       return ndjson([
         ...saved.fuentes.map((f) => ({ type: 'source', ...f })),
         { type: 'text', text: saved.texto },
-        { type: 'done' },
+        { type: 'done', firma: firmar(saved.texto, saved.fuentes) },
       ]);
     }
   }
@@ -2314,7 +2315,8 @@ function streamAnswer(
             }
             await save({ texto, fuentes });
           }
-          send({ type: 'done' });
+          // La firma deja compartir la respuesta con enlace (api/_compartidos.ts).
+          send({ type: 'done', ...(texto.trim() && { firma: firmar(texto, fuentes) }) });
         }
         break;
       }

@@ -114,6 +114,13 @@ export const PencilIcon = (p: Props) => (
   </Line>
 );
 
+/** Cinta de marcador: guardar un estudio en «Mis estudios guardados». `lleno` cuando ya está guardado. */
+export const BookmarkIcon = ({ lleno, ...p }: Props & { lleno?: boolean }) => (
+  <Line {...p}>
+    <Path d="M7 3.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V4.5a1 1 0 0 1 1-1z" fill={lleno ? p.color : 'none'} />
+  </Line>
+);
+
 /** Caja con flecha hacia arriba: compartir. */
 export const ShareIcon = (p: Props) => (
   <Line {...p}>

@@ -115,7 +115,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar deja su traza en Quilate', 
     const desde = recibidos.length;
     const eventos = await preguntar(canon);
     estado = 202;
-    expect(eventos.at(-1)).toEqual({ type: 'done' });
+    expect(eventos.at(-1)).toEqual({ type: 'done', firma: expect.any(String) });
     expect(eventos.some((evento) => evento.type === 'error')).toBe(false);
     expect(recibidos.length).toBe(desde);
   });

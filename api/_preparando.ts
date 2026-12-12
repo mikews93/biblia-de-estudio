@@ -3,6 +3,8 @@
 // empezaba una segunda preparación (pagada otra vez) y la pantalla volvía a empezar de cero. Ahora la primera deja una
 // marca en «preparando_ia» y las que llegan después esperan a que termine y reciben lo guardado.
 import type postgres from 'postgres';
+import type { FuenteFirmable } from '../src/lib/estudioCompartidoTexto';
+import { firmar } from './_firma';
 
 import { SIN_BUFFER } from './_porPartes';
 
@@ -94,7 +96,7 @@ export function esperarOtra(s: Sql, clave: string, leer: () => Promise<Saved | n
           if (saved) {
             for (const f of saved.fuentes) send({ type: 'source', ...f });
             send({ type: 'text', text: saved.texto });
-            send({ type: 'done' });
+            send({ type: 'done', firma: firmar(saved.texto, saved.fuentes as FuenteFirmable[]) });
             return;
           }
           if (!(await sigueViva(s, clave).catch(() => true))) {
