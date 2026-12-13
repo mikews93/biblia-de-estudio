@@ -1,0 +1,104 @@
+name: Vectores de la biblioteca
+
+# Calcula el vector de cada trozo de la biblioteca (sermones clásicos, teología e historia, ISBE y Torrey) para la
+# búsqueda por significado de la IA (api/_biblioteca.ts) y los publica en la versión «biblioteca-vectores-v1», de donde
+# los trae pipeline/semantica/traer.sh al construir la web. Son unos 200.000 trozos: se reparten en PARTES máquinas a la
+# vez (unos 30 minutos cada una; el repositorio es público, así que Actions no cuesta). Se lanza al cambiar los scripts
+# o a mano (por ejemplo, después de añadir sermones u obras).
+
+on:
+  push:
+    paths:
+      - pipeline/biblioteca/**
+      - .github/workflows/biblioteca-vectores.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: biblioteca-vectores
+  cancel-in-progress: true
+
+jobs:
+  trozos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Fuentes (sermones, teología, ISBE y Torrey)
+        run: |
+          npm run sermones
+          python3 pipeline/build_teologia.py --publicar
+          npm run libros
+      - name: Trozos
+        run: node pipeline/biblioteca/trozos.mjs biblioteca
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trozos
+          path: biblioteca/
+          retention-days: 2
+
+  vectores:
+    needs: trozos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: trozos
+          path: biblioteca/
+      - name: Vectores de la parte ${{ matrix.parte }}
+        run: node pipeline/biblioteca/vectores.mjs biblioteca/textos.jsonl partes ${{ matrix.parte }} 12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte-${{ matrix.parte }}
+          path: partes/
+          retention-days: 2
+
+  publicar:
+    needs: vectores
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: biblioteca-vectores-v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: trozos
+          path: biblioteca/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte-*
+          path: partes/
+          merge-multiple: true
+      - name: Unir
+        run: node pipeline/biblioteca/unir.mjs biblioteca/trozos.json partes 12 salida
+      - name: Publicar los archivos
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Vectores de la biblioteca" \
+            --notes "Vectores de los trozos de sermones clásicos, teología, ISBE y Torrey (dominio público) para la búsqueda por significado (multilingual-e5-small, MIT)." --prerelease
+          gh release upload "$TAG" salida/meta.json salida/vectores.i8 salida/escalas.f32 --clobber

@@ -179,3 +179,11 @@ function mejores(parrafos: string[], q: string[], max: number): string[] {
   }
   return [...picked].sort((a, b) => a - b).map((i) => parrafos[i]);
 }
+
+/** «Vol. I › Part I › Chapter VI. The Trinity › 1. Preliminary Remarks (2/3)» → «I, Chapter VI. The Trinity, 1. Preliminary Remarks». */
+export function lugar(titulo: string): string {
+  const parts = titulo.replace(/\s*\(\d+\/\d+\)$/, '').split(' › ');
+  const vol = parts[0].match(/^Vol\. (\w+)$/)?.[1];
+  const rest = parts.slice(vol ? 1 : 0).slice(-2).map((p) => (p.length > 60 ? `${p.slice(0, 57).replace(/\s+\S*$/, '')}…` : p));
+  return [vol, ...rest].filter(Boolean).join(', ');
+}

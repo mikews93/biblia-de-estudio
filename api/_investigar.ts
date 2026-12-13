@@ -15,7 +15,8 @@ import path from 'node:path';
 
 import { Section, sections } from './_comentarios';
 import { ISBE, OBRAS, TORREY, TYNDALE, buscarEntradas, buscarLD, buscarTema, buscarTyndale, etiqueta, partes, textoTyndale } from './_diccionario';
-import { AREAS, Area, buscarTeologia } from './_teologia';
+import { AREAS, Area, buscarTeologia, lugar } from './_teologia';
+import { type FuenteBiblioteca, pedirBiblioteca } from './_bibliotecaCliente';
 import { parseCita } from '../src/lib/cita';
 import { type CapituloRow, type FichaDatos, type IndiceRow, buscarNombre, citasDeFicha, datosDe, delTramo, enlaceFicha, momentoDe } from './_personajes';
 import { ACTIVAS, Fuente, comenta } from '../src/lib/comentarioFuentes';
@@ -330,7 +331,7 @@ export async function searchVerses(query: string, books: Book[], testamento?: 'A
 // ---------------------------------------------------------------- Las herramientas
 
 export type Paso = {
-  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes';
+  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca';
   texto: string;
 };
 
@@ -421,6 +422,30 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
   },
   {
+    name: 'biblioteca',
+    description:
+      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915) y el índice de temas de Torrey. Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, y cuando «teologia» no encuentra nada con palabras clave.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        tema: { type: 'string', description: 'Lo que buscas, en español y corto, para enseñárselo a la persona: «las edades de los patriarcas».' },
+        consulta: {
+          type: 'string',
+          description:
+            'Lo que buscas en inglés, como una frase entera que diría uno de esos autores (busca por el sentido, no por palabras sueltas): «why the lives of the patriarchs before the flood were so long and grew shorter afterwards», «God repenting that he made man, how can an unchanging God repent», «comfort for the believer who doubts his salvation».',
+        },
+        fuentes: {
+          type: 'string',
+          enum: ['todo', 'sermones', 'teologia', 'diccionarios'],
+          description: 'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; todo: todo junto.',
+        },
+      },
+      required: ['tema', 'consulta', 'fuentes'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
     name: 'diccionario',
     description:
       'Busca una palabra en diccionarios bíblicos: el diccionario bíblico Tyndale (moderno, evangélico, ya en español, por el «tema») y tres clásicos de dominio público en su inglés original, la International Standard Bible Encyclopedia (ISBE, 1915), el de Easton (1897) y el de Smith (1863), por el «termino». Explican personas, lugares, objetos, costumbres y palabras de la Biblia (Getsemaní, el maná, los fariseos, el efod, la gracia) con su trasfondo histórico y sus pasajes. Úsalo cuando la pregunta trate de algo concreto de la Biblia que convenga explicar.',
@@ -492,13 +517,10 @@ function result(title: string, source: string, blocks: Block[]): { param: Anthro
   };
 }
 
-/** «Vol. I › Part I › Chapter VI. The Trinity › 1. Preliminary Remarks (2/3)» → «I, Chapter VI. The Trinity, 1. Preliminary Remarks». */
-function lugar(titulo: string): string {
-  const parts = titulo.replace(/\s*\(\d+\/\d+\)$/, '').split(' › ');
-  const vol = parts[0].match(/^Vol\. (\w+)$/)?.[1];
-  const rest = parts.slice(vol ? 1 : 0).slice(-2).map((p) => (p.length > 60 ? `${p.slice(0, 57).replace(/\s+\S*$/, '')}…` : p));
-  return [vol, ...rest].filter(Boolean).join(', ');
-}
+// Las fuentes de la herramienta «biblioteca» (api/_biblioteca.ts); «todo» no filtra.
+const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = { sermones: ['sermon'], teologia: ['teologia'], diccionarios: ['isbe', 'torrey'] };
+const AVISO_BIBLIOTECA =
+  'Párrafos de obras humanas de dominio público, en inglés, elegidos por parecerse a lo buscado (pueden no responder del todo: usa solo los que de verdad tratan la pregunta). Explícalos en español con tus palabras, sin traducir párrafos enteros ni nombrar al autor en el texto: la cita ya dice de quién es. No los pongas al nivel de la Escritura.';
 
 const fail = (paso: Paso, message: string): Resultado => ({ content: message, results: [], paso, error: true });
 
@@ -524,6 +546,8 @@ export function pasoDe(name: string, input: Record<string, unknown>, biblia: Bib
       return { tipo: 'diccionario', texto: raw };
     case 'temas_biblicos':
       return { tipo: 'temas', texto: raw };
+    case 'biblioteca':
+      return { tipo: 'biblioteca', texto: raw };
     case 'personajes_y_lugares':
       return { tipo: 'personajes', texto: typeof input.nombre === 'string' && input.nombre.trim() ? `${input.nombre.trim().slice(0, 40)} (${where})` : where };
     default:
@@ -575,6 +599,16 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       const aviso =
         'Obras humanas de dominio público, en inglés: explícalas en español con tus palabras, sin traducir párrafos enteros, di de quién es cada idea y su tradición, y no las pongas al nivel de la Escritura.';
       return { content: [{ type: 'text', text: aviso }, ...rs.map((r) => r.param)], results: rs.map((r) => r.metas), paso };
+    }
+
+    if (name === 'biblioteca') {
+      const consulta = String(input.consulta ?? '').slice(0, 400);
+      const fuentes = FUENTES_TOOL[String(input.fuentes)] ?? undefined;
+      const found = await pedirBiblioteca(biblia.request, { consulta, fuentes, limite: 8, porDoc: 1 });
+      if (!found) return fail(paso, 'La búsqueda en la biblioteca no está disponible ahora. Usa «teologia» o «comentarios» y sigue con lo que tienes.');
+      if (!found.length) return { content: `Nada en la biblioteca sobre «${consulta}». Prueba a decirlo de otra forma, en inglés.`, results: [], paso };
+      const rs = found.map((h) => result(h.titulo, h.url, h.parrafos.map((p) => ({ text: p, meta: { label: h.etiqueta, url: h.url, nota: h.nota } }))));
+      return { content: [{ type: 'text', text: AVISO_BIBLIOTECA }, ...rs.map((r) => r.param)], results: rs.map((r) => r.metas), paso };
     }
 
     if (name === 'diccionario') {
