@@ -37,23 +37,30 @@ const ir = async (p, texto) => {
 
 for (const [prefix, opts] of [["movil", {}], ["oscuro", { theme: "oscuro" }], ["escritorio", { desktop: true }]]) {
   const p = await page(opts);
-  await p.goto(`${BASE}/descubrir`);
-  await p.getByText("Cuatro formas de mirar").first().waitFor({ timeout: 60000 });
-  await shot(p, `${prefix}-1-descubrir`);
-  await ir(p, "Lo que casi nadie nota");
+  // Genealogías: lo que muestran las edades.
+  await p.goto(`${BASE}/genealogia`);
+  await p.getByText("LO QUE MUESTRAN LAS GENEALOGÍAS").first().waitFor({ timeout: 60000 });
+  await ir(p, "LO QUE MUESTRAN LAS GENEALOGÍAS");
   await p.getByText("Diluvio", { exact: true }).first().waitFor({ timeout: 20000 }).catch(() => {});
-  await shot(p, `${prefix}-2-edades`);
+  await shot(p, `${prefix}-1-genealogias`);
   if (prefix === "movil") {
-    await p.getByRole("button", { name: /terminan en 5|termina en 5/ }).first().click().catch(() => {});
     await ir(p, "Las 28 edades de Génesis 5 solo terminan en estos cinco números");
-    await shot(p, `${prefix}-3-genesis5`);
-    await ir(p, "De Génesis a Apocalipsis");
-    await shot(p, `${prefix}-4-recorrido`);
+    await shot(p, `${prefix}-2-genesis5`);
   }
+  // Pregúntale a la Biblia: la categoría «Toda la Biblia».
+  await p.goto(`${BASE}/preguntar`);
+  await p.getByText("Toda la Biblia", { exact: true }).first().click({ timeout: 60000 });
+  await shot(p, `${prefix}-3-preguntar`);
+  // Línea de tiempo: la etapa de los orígenes.
+  await p.goto(`${BASE}/historia?libro=gen&cap=5`);
+  await p.getByText("Mirando toda esta etapa", { exact: false }).first().waitFor({ timeout: 20000 }).catch(async () => {
+    await p.getByText("Los orígenes").first().click({ timeout: 30000 }).catch(() => {});
+  });
+  await shot(p, `${prefix}-4-historia`);
   if (prefix !== "escritorio") {
     await p.goto(`${BASE}/genesis/5`);
     await p.getByText("¿Te diste cuenta?").first().waitFor({ timeout: 60000 });
-    await ir(p, "¿Te diste cuenta?");
+    await p.getByText("¿Te diste cuenta?").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
     await shot(p, `${prefix}-5-lector`);
   }
   await p.context().close();

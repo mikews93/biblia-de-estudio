@@ -3,8 +3,9 @@
 
 import { ARGUMENTOS } from './apologetica';
 import { HEREJIAS } from './herejias';
+import { HALLAZGOS } from './patrones';
 
-export type Categoria = 'dios' | 'jesus' | 'biblia' | 'apologetica' | 'herejias' | 'vida';
+export type Categoria = 'dios' | 'jesus' | 'biblia' | 'apologetica' | 'herejias' | 'vida' | 'toda';
 export type Preparada = { id: string; cat: Categoria; texto: string };
 
 export const CATEGORIAS: { id: Categoria; label: string }[] = [
@@ -14,6 +15,7 @@ export const CATEGORIAS: { id: Categoria; label: string }[] = [
   { id: 'apologetica', label: 'Defender la fe' },
   { id: 'herejias', label: 'Herejías y concilios' },
   { id: 'vida', label: 'La vida' },
+  { id: 'toda', label: 'Toda la Biblia' },
 ];
 
 /** Las preguntas que más se hacen sobre la fe. El id es la llave de su respuesta guardada: no cambiarlo. */
@@ -45,4 +47,8 @@ export const PREPARADAS: Preparada[] = [
   ...HEREJIAS.map((h) => ({ id: h.id, cat: 'herejias' as const, texto: h.pregunta })),
   { id: 'calcedonia', cat: 'herejias', texto: '¿Cómo puede Jesús ser Dios y hombre a la vez?' },
   { id: 'que-es-herejia', cat: 'herejias', texto: '¿Qué es una herejía y quién decide qué lo es?' },
+  // Toda la Biblia: lo que solo se ve mirando muchos capítulos juntos (src/lib/patrones.ts), contado por la app.
+  ...HALLAZGOS.map((h) => ({ id: h.id, cat: 'toda' as const, texto: h.pregunta })),
+  { id: 'cuarenta', cat: 'toda', texto: '¿Dónde aparece el número cuarenta en la Biblia y qué tienen en común esos momentos?' },
+  { id: 'cordero-toda', cat: 'toda', texto: '¿Cómo aparece el cordero desde Génesis hasta Apocalipsis?' },
 ];

@@ -195,6 +195,8 @@ export type Hallazgo = {
   lectura: string;
   /** Capítulos donde se ofrece al leer («¿Te diste cuenta?»), como «gen.5». */
   capitulos: string[];
+  /** Etapas de la línea de tiempo (src/lib/historia.ts, PERIODOS) donde se ofrece. */
+  periodos: string[];
   pregunta: string;
 };
 
@@ -214,6 +216,7 @@ export const HALLAZGOS: Hallazgo[] = [
     lectura:
       'Muchos lo leen junto a Génesis 6:3 («serán sus días ciento veinte años») y ven en el descenso el peso del pecado sobre la creación; otros entienden ese versículo como el plazo antes del diluvio. El texto muestra la caída de las edades, pero no da una fórmula.',
     capitulos: ['gen.5', 'gen.11'],
+    periodos: ['origenes', 'abraham', 'isaac-jacob'],
     pregunta: '¿Por qué las personas vivían tanto antes del diluvio y después cada vez menos?',
   },
   {
@@ -227,6 +230,7 @@ export const HALLAZGOS: Hallazgo[] = [
     lectura:
       'Es un dato del texto, y algunos estudiosos evangélicos modernos lo han señalado. Lo que significa no está claro, y la Biblia no esconde códigos: lo que importa del capítulo es la línea de la promesa, de Adán a Noé, y el estribillo «y murió», que solo se rompe con Enoc.',
     capitulos: ['gen.5'],
+    periodos: ['origenes'],
     pregunta: '¿Por qué las edades de Génesis 5 terminan solo en 0, 2, 5, 7 o 9?',
   },
   {
@@ -250,11 +254,13 @@ export const HALLAZGOS: Hallazgo[] = [
     lectura:
       'Muchos comentaristas ven aquí un contraste a propósito: la venganza sin límite del hombre caído frente al perdón sin límite del reino. Jesús no fija un número: enseña a no llevar la cuenta.',
     capitulos: ['gen.4', 'mat.18'],
+    periodos: ['origenes'],
     pregunta: '¿Qué relación hay entre el «setenta veces siete» de Lamec y el de Jesús?',
   },
 ];
 
 /** Los hallazgos que se ofrecen al leer este capítulo. */
+export const hallazgosDelPeriodo = (periodo: string) => HALLAZGOS.filter((h) => h.periodos.includes(periodo));
 export const hallazgosDe = (libro: string, capitulo: number) => HALLAZGOS.filter((h) => h.capitulos.includes(`${libro}.${capitulo}`));
 
 // ---------------------------------------------------------------- Recorridos de Génesis a Apocalipsis

@@ -7,7 +7,6 @@ import { chapterHref } from './routes';
  */
 
 export type Icono =
-  | 'chart'
   | 'books' | 'plans' | 'compare' | 'listen' | 'download' | 'sun' | 'spark' | 'search' | 'word' | 'arcs' | 'promise'
   | 'clock' | 'tree' | 'route' | 'pin' | 'mindmap' | 'cards' | 'heart' | 'pencil' | 'star' | 'sunrise' | 'topic'
   | 'lectern' | 'scroll' | 'calendar' | 'live' | 'people' | 'invite' | 'share' | 'gift' | 'rings' | 'candle' | 'hammer'
@@ -40,7 +39,6 @@ export function catalogo(ultimo: { book: string; chapter: number }): Grupo[] {
         { id: 'estudiar', titulo: 'Estudiar con IA', detalle: 'Preguntas y contexto del capítulo que lees, con fuentes.', icono: 'spark', href: chapterHref(book, chapter), palabras: 'inteligencia artificial devocional profundo' },
         { id: 'preguntar', titulo: 'Pregúntale a la Biblia', detalle: 'Una duda en tus palabras, respondida con pasajes.', icono: 'search', href: '/preguntar', palabras: 'pregunta duda' },
         { id: 'palabras', titulo: 'La historia de una palabra', detalle: 'Hesed, ágape y otras palabras del hebreo y el griego.', icono: 'word', href: '/palabras', palabras: 'griego hebreo original' },
-        { id: 'descubrir', titulo: 'Descubrir', detalle: 'Edades, números y temas que cruzan toda la Biblia, contados por la app.', icono: 'chart', href: '/descubrir', palabras: 'patrones edades números contar estadísticas años genealogía diluvio setenta veces siete' },
         { id: 'conexiones', titulo: 'Conexiones', detalle: 'Todas las referencias cruzadas como arcos.', icono: 'arcs', href: '/conexiones', palabras: 'referencias cruzadas' },
         { id: 'promesas', titulo: 'Promesa y cumplimiento', detalle: 'Lo que se anunció y dónde se cumplió.', icono: 'promise', href: '/promesas', palabras: 'profecía' },
         { id: 'apologetica', titulo: 'Defender la fe', detalle: 'Razones para creer: Dios, la resurrección y la Biblia.', icono: 'shield', href: '/apologetica', palabras: 'apologética argumentos ateo dudas pruebas resurrección existe dios lewis mcdowell turek ciencia' },
