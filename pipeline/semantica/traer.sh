@@ -3,22 +3,25 @@
 # api/_semantica.ts y api/_biblioteca.ts). Si no se pueden descargar, no detiene la construcción:
 # - «semantica-vectores-v1» (acción «Vectores semánticos»): los versículos; sin ellos la búsqueda rápida es solo por
 #   palabras.
-# - «biblioteca-vectores-v1» (acción «Vectores de la biblioteca»): sermones, teología, ISBE y Torrey; sin ellos la IA
+# - «biblioteca-vectores-v2» (acción «Vectores de la biblioteca»): sermones, teología, ISBE, Torrey y comentarios, en 4
+#   bits por dimensión (la v1, en int8 y sin comentarios, queda para compilaciones viejas); sin ellos la IA
 #   no tiene la búsqueda por significado en la biblioteca y sigue con sus otras herramientas.
 set -u
+# traer <versión> <carpeta> <archivos…>
 traer() {
   BASE="https://github.com/mikews93/biblia-de-estudio/releases/download/$1"
   DIR="public/data/$2"
+  shift 2
   mkdir -p "$DIR"
-  for f in meta.json vectores.i8 escalas.f32; do
+  for f in "$@"; do
     if ! curl -sfL --retry 3 -o "$DIR/$f.tmp" "$BASE/$f"; then
       echo "Aviso: no se pudieron traer los vectores de $2 ($f)."
       rm -f "$DIR"/*.tmp
       return 0
     fi
   done
-  for f in meta.json vectores.i8 escalas.f32; do mv "$DIR/$f.tmp" "$DIR/$f"; done
+  for f in "$@"; do mv "$DIR/$f.tmp" "$DIR/$f"; done
   echo "Vectores de $2: $(du -sh "$DIR" | cut -f1)"
 }
-traer semantica-vectores-v1 semantica
-traer biblioteca-vectores-v1 biblioteca
+traer semantica-vectores-v1 semantica meta.json vectores.i8 escalas.f32
+traer biblioteca-vectores-v2 biblioteca meta.json vectores.u4 cuant.f32

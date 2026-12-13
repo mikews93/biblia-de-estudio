@@ -424,7 +424,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'biblioteca',
     description:
-      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915) y el índice de temas de Torrey. Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, y cuando «teologia» no encuentra nada con palabras clave.',
+      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915), el índice de temas de Torrey y los comentarios bíblicos de la herramienta «comentarios» de todos los pasajes (Tyndale, Matthew Henry, JFB, Clarke, Barnes, Calvino, Keil y Delitzsch, Tesoro de David, Wesley, Scofield). Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, para ver qué pasajes comentan los comentaristas a propósito de una idea, y cuando «teologia» no encuentra nada con palabras clave.',
     input_schema: {
       type: 'object',
       properties: {
@@ -436,8 +436,9 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
         },
         fuentes: {
           type: 'string',
-          enum: ['todo', 'sermones', 'teologia', 'diccionarios'],
-          description: 'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; todo: todo junto.',
+          enum: ['todo', 'sermones', 'teologia', 'diccionarios', 'comentarios'],
+          description:
+            'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; comentarios: solo los comentarios bíblicos, de cualquier pasaje (para lo que dice un comentario del pasaje que estudias, usa «comentarios»); todo: todo junto.',
         },
       },
       required: ['tema', 'consulta', 'fuentes'],
@@ -518,7 +519,12 @@ function result(title: string, source: string, blocks: Block[]): { param: Anthro
 }
 
 // Las fuentes de la herramienta «biblioteca» (api/_biblioteca.ts); «todo» no filtra.
-const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = { sermones: ['sermon'], teologia: ['teologia'], diccionarios: ['isbe', 'torrey'] };
+const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = {
+  sermones: ['sermon'],
+  teologia: ['teologia'],
+  diccionarios: ['isbe', 'torrey'],
+  comentarios: ['comentario'],
+};
 const AVISO_BIBLIOTECA =
   'Párrafos de obras humanas de dominio público, en inglés, elegidos por parecerse a lo buscado (pueden no responder del todo: usa solo los que de verdad tratan la pregunta). Explícalos en español con tus palabras, sin traducir párrafos enteros ni nombrar al autor en el texto: la cita ya dice de quién es. No los pongas al nivel de la Escritura.';
 

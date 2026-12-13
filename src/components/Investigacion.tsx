@@ -32,7 +32,7 @@ const TIPOS: Record<Paso['tipo'], { icon: ((p: IconProps) => ReactNode) | string
   diccionario: { icon: DictionaryIcon, haciendo: 'Buscando en el diccionario bíblico:', hecho: 'Diccionario bíblico:' },
   temas: { icon: TopicIcon, haciendo: 'Reuniendo los pasajes sobre', hecho: 'Pasajes sobre' },
   web: { icon: GlobeIcon, haciendo: 'Buscando predicaciones en la web:', hecho: 'Buscó en la web:' },
-  biblioteca: { icon: BooksIcon, haciendo: 'Buscando en sermones y obras clásicas:', hecho: 'Biblioteca:' },
+  biblioteca: { icon: BooksIcon, haciendo: 'Buscando en sermones, comentarios y obras clásicas:', hecho: 'Biblioteca:' },
   personajes: { icon: PersonIcon, haciendo: 'Viendo quiénes eran, de dónde venían y el momento histórico:', hecho: 'Personajes, lugares y época de' },
 };
 
