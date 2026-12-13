@@ -44,7 +44,7 @@ export default function Preguntar() {
       navigate(() => router.push(preguntarHref(t) as never), 'forward');
       return;
     }
-    c.preguntar(t.slice(0, 600));
+    c.preguntar(t.slice(0, MAX_PREGUNTA));
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80);
   };
   const cambiarNivel = (n: Nivel) => {

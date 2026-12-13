@@ -7,12 +7,14 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
+import { HallazgoFila } from '@/components/Hallazgo';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
 import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks, getPlaces } from '@/lib/data';
 import { claveCerrada, elegirSugerencia, type Sugerencia } from '@/lib/finCapitulo';
+import { hallazgosDe } from '@/lib/patrones';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
 import { questionFor, seasonTint } from '@/lib/retos';
 import { WEEKLY_GOAL, markChapterRead, useProgress, weekDays } from '@/lib/progress';
@@ -102,6 +104,7 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
       ? elegirSugerencia(
           {
             reto: !!reto,
+            hallazgo: hallazgosDe(book.id, chapter).length > 0,
             sermones: sermones > 0,
             mapa: places.length > 0,
             juntos: true,
@@ -303,6 +306,7 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
             </Pressable>
           </View>
         )}
+        {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
         {sugerencia === 'sermones' && (
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />
         )}

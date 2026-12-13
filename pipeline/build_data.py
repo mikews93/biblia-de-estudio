@@ -709,3 +709,5 @@ if __name__ == "__main__":
     genealogias.main()
     import fichas  # personas y lugares de STEPBible TIPNR (CC BY 4.0), junto con las genealogías y los mapas
     fichas.main()
+    import descubrir  # cifras y edades de toda la Biblia para «Descubrir», comprobadas contra el texto
+    descubrir.main()

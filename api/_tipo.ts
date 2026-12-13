@@ -40,7 +40,7 @@ async function clasificar(query: string): Promise<Tipo> {
   usados++;
   const ia = (client ??= new Anthropic());
   try {
-    const pedido = query.slice(0, 300);
+    const pedido = query.slice(0, 2000);
     const res = await conClaude('Tipo de búsqueda', { fn: 'buscar', model: MODEL, input: pedido }, () =>
       ia.messages.create(
         {
