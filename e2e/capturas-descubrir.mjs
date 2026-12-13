@@ -57,6 +57,17 @@ for (const [prefix, opts] of [["movil", {}], ["oscuro", { theme: "oscuro" }], ["
     await p.getByText("Los orígenes").first().click({ timeout: 30000 }).catch(() => {});
   });
   await shot(p, `${prefix}-4-historia`);
+  // Lo que vieron los Padres al final de Génesis 22, y los versículos del debate en Herejías y concilios.
+  if (prefix !== "escritorio") {
+    await p.goto(`${BASE}/genesis/22`);
+    await p.getByText("Lo que vieron los Padres").first().waitFor({ timeout: 60000 });
+    await p.getByText("Lo que vieron los Padres").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot(p, `${prefix}-6-padres`);
+  }
+  await p.goto(`${BASE}/herejias`);
+  await p.getByText("Un versículo del debate").first().waitFor({ timeout: 60000 });
+  await p.getByText("Arrianismo", { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await shot(p, `${prefix}-7-concilios`);
   if (prefix !== "escritorio") {
     await p.goto(`${BASE}/genesis/5`);
     await p.getByText("¿Te diste cuenta?").first().waitFor({ timeout: 60000 });
