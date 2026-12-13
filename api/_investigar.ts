@@ -15,8 +15,8 @@ import path from 'node:path';
 
 import { Section, sections } from './_comentarios';
 import { ISBE, OBRAS, TORREY, TYNDALE, buscarEntradas, buscarLD, buscarTema, buscarTyndale, etiqueta, partes, textoTyndale } from './_diccionario';
-import { AREAS, Area, buscarTeologia } from './_teologia';
-import { indice, quien, sermonTexto } from './_sermones';
+import { AREAS, Area, buscarTeologia, lugar } from './_teologia';
+import { type FuenteBiblioteca, pedirBiblioteca } from './_bibliotecaCliente';
 import { type Edades, GRUPOS, type Grupo, type Numero, cifrasDelTramo, marca, porLibro, tablaEdades, terminaciones } from '../src/lib/patrones';
 import { parseCita } from '../src/lib/cita';
 import { type CapituloRow, type FichaDatos, type IndiceRow, buscarNombre, citasDeFicha, datosDe, delTramo, enlaceFicha, momentoDe } from './_personajes';
@@ -336,7 +336,7 @@ export async function searchVerses(query: string, books: Book[], testamento?: 'A
 // ---------------------------------------------------------------- Las herramientas
 
 export type Paso = {
-  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'edades' | 'numeros' | 'sermones' | 'recorrido';
+  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca' | 'edades' | 'numeros' | 'recorrido';
   texto: string;
 };
 
@@ -427,6 +427,30 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
   },
   {
+    name: 'biblioteca',
+    description:
+      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915) y el índice de temas de Torrey. Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, y cuando «teologia» no encuentra nada con palabras clave.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        tema: { type: 'string', description: 'Lo que buscas, en español y corto, para enseñárselo a la persona: «las edades de los patriarcas».' },
+        consulta: {
+          type: 'string',
+          description:
+            'Lo que buscas en inglés, como una frase entera que diría uno de esos autores (busca por el sentido, no por palabras sueltas): «why the lives of the patriarchs before the flood were so long and grew shorter afterwards», «God repenting that he made man, how can an unchanging God repent», «comfort for the believer who doubts his salvation».',
+        },
+        fuentes: {
+          type: 'string',
+          enum: ['todo', 'sermones', 'teologia', 'diccionarios'],
+          description: 'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; todo: todo junto.',
+        },
+      },
+      required: ['tema', 'consulta', 'fuentes'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
     name: 'diccionario',
     description:
       'Busca una palabra en diccionarios bíblicos: el diccionario bíblico Tyndale (moderno, evangélico, ya en español, por el «tema») y tres clásicos de dominio público en su inglés original, la International Standard Bible Encyclopedia (ISBE, 1915), el de Easton (1897) y el de Smith (1863), por el «termino». Explican personas, lugares, objetos, costumbres y palabras de la Biblia (Getsemaní, el maná, los fariseos, el efod, la gracia) con su trasfondo histórico y sus pasajes. Úsalo cuando la pregunta trate de algo concreto de la Biblia que convenga explicar.',
@@ -502,21 +526,6 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
   },
   {
-    name: 'sermones',
-    description:
-      'Sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Edwards, Whitefield, M’Cheyne, Ryle, los puritanos y otros predicadores evangélicos), en su inglés original: los que predicaron sobre un pasaje y, si das palabras en inglés, los párrafos donde hablan de eso. Úsala para saber cómo se predicó un texto y quién notó antes algo del texto.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        cita: { type: 'string', description: 'El pasaje, como «Génesis 5» o «Mateo 18:21-35».' },
-        palabras: { type: 'string', description: 'Opcional: palabras en inglés para elegir los párrafos («long lives», «forgive seventy»). Vacío si no hace falta.' },
-      },
-      required: ['cita', 'palabras'],
-      additionalProperties: false,
-    },
-    strict: true,
-  },
-  {
     name: 'recorrido',
     description:
       'Arma un recorrido de un tema por toda la Biblia, de Génesis a Apocalipsis, que la app dibuja como una línea con paradas que se tocan. Dale de 3 a 8 paradas en el orden de la Biblia, cada una un versículo con una nota corta. La herramienta comprueba cada versículo y te devuelve su texto y la marca de la gráfica. Úsala cuando la persona pida seguir un tema, una imagen o una palabra a lo largo de la Biblia.',
@@ -571,13 +580,10 @@ function result(title: string, source: string, blocks: Block[]): { param: Anthro
   };
 }
 
-/** «Vol. I › Part I › Chapter VI. The Trinity › 1. Preliminary Remarks (2/3)» → «I, Chapter VI. The Trinity, 1. Preliminary Remarks». */
-function lugar(titulo: string): string {
-  const parts = titulo.replace(/\s*\(\d+\/\d+\)$/, '').split(' › ');
-  const vol = parts[0].match(/^Vol\. (\w+)$/)?.[1];
-  const rest = parts.slice(vol ? 1 : 0).slice(-2).map((p) => (p.length > 60 ? `${p.slice(0, 57).replace(/\s+\S*$/, '')}…` : p));
-  return [vol, ...rest].filter(Boolean).join(', ');
-}
+// Las fuentes de la herramienta «biblioteca» (api/_biblioteca.ts); «todo» no filtra.
+const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = { sermones: ['sermon'], teologia: ['teologia'], diccionarios: ['isbe', 'torrey'] };
+const AVISO_BIBLIOTECA =
+  'Párrafos de obras humanas de dominio público, en inglés, elegidos por parecerse a lo buscado (pueden no responder del todo: usa solo los que de verdad tratan la pregunta). Explícalos en español con tus palabras, sin traducir párrafos enteros ni nombrar al autor en el texto: la cita ya dice de quién es. No los pongas al nivel de la Escritura.';
 
 const GRUPOS_ES: Record<Grupo, string> = { antes: 'antes del diluvio', despues: 'después del diluvio', patriarcas: 'patriarcas', exodo: 'del éxodo a Josué', reyes: 'jueces y reyes' };
 
@@ -609,10 +615,10 @@ export function pasoDe(name: string, input: Record<string, unknown>, biblia: Bib
       return { tipo: 'edades', texto: Array.isArray(input.grupos) ? input.grupos.map((g) => GRUPOS_ES[g as Grupo] ?? '').filter(Boolean).join(', ') : '' };
     case 'numeros':
       return { tipo: 'numeros', texto: Number(input.numero) > 1 ? String(input.numero) : String(input.tramo ?? '').slice(0, 40) };
-    case 'sermones':
-      return { tipo: 'sermones', texto: where };
     case 'recorrido':
       return { tipo: 'recorrido', texto: String(input.tema ?? '').slice(0, 60) };
+    case 'biblioteca':
+      return { tipo: 'biblioteca', texto: raw };
     case 'personajes_y_lugares':
       return { tipo: 'personajes', texto: typeof input.nombre === 'string' && input.nombre.trim() ? `${input.nombre.trim().slice(0, 40)} (${where})` : where };
     default:
@@ -670,6 +676,16 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       const aviso =
         'Obras humanas de dominio público, en inglés: explícalas en español con tus palabras, sin traducir párrafos enteros, di de quién es cada idea y su tradición, y no las pongas al nivel de la Escritura.';
       return { content: [{ type: 'text', text: aviso }, ...rs.map((r) => r.param)], results: rs.map((r) => r.metas), paso };
+    }
+
+    if (name === 'biblioteca') {
+      const consulta = String(input.consulta ?? '').slice(0, 400);
+      const fuentes = FUENTES_TOOL[String(input.fuentes)] ?? undefined;
+      const found = await pedirBiblioteca(biblia.request, { consulta, fuentes, limite: 8, porDoc: 1 });
+      if (!found) return fail(paso, 'La búsqueda en la biblioteca no está disponible ahora. Usa «teologia» o «comentarios» y sigue con lo que tienes.');
+      if (!found.length) return { content: `Nada en la biblioteca sobre «${consulta}». Prueba a decirlo de otra forma, en inglés.`, results: [], paso };
+      const rs = found.map((h) => result(h.titulo, h.url, h.parrafos.map((p) => ({ text: p, meta: { label: h.etiqueta, url: h.url, nota: h.nota } }))));
+      return { content: [{ type: 'text', text: AVISO_BIBLIOTECA }, ...rs.map((r) => r.param)], results: rs.map((r) => r.metas), paso };
     }
 
     if (name === 'diccionario') {
@@ -874,50 +890,6 @@ export async function investigar(name: string, input: Record<string, unknown>, b
         results: [r.metas],
         paso,
         marcas: [m],
-      };
-    }
-
-    if (name === 'sermones') {
-      const c = biblia.cita(String(input.cita ?? ''));
-      if (!c) return fail(paso, `No entendí la cita «${String(input.cita ?? '')}». Escríbela como «Génesis 5» o «Mateo 18:21-35».`);
-      const palabras = String(input.palabras ?? '')
-        .toLowerCase()
-        .split(/[^a-z']+/)
-        .filter((w) => w.length >= 4);
-      const fin = c.verseEnd ?? c.verse;
-      const todos = [...(await indice(biblia.request)).values()].filter((s) => {
-        if (s.libro !== c.book.id || c.chapter < s.cap || c.chapter > s.cap2) return false;
-        if (!c.verse) return true;
-        const desde = c.chapter === s.cap ? s.v || 1 : 1;
-        const hasta = c.chapter === s.cap2 && s.v2 ? s.v2 : 999;
-        return fin! >= desde && c.verse <= hasta;
-      });
-      if (!todos.length) return { content: `No hay sermones clásicos sobre ${c.book.name} ${c.chapter}${c.verse ? `:${c.verse}` : ''} en la app. Prueba con el capítulo entero o con otro pasaje del tema.`, results: [], paso };
-      const vistos = new Set<string>();
-      const elegidos = todos
-        .sort((a, b) => (a.cap2 - a.cap) * 100 + (a.v2 - a.v) - ((b.cap2 - b.cap) * 100 + (b.v2 - b.v)))
-        .filter((s) => (vistos.has(s.autor) ? false : (vistos.add(s.autor), true)))
-        .slice(0, 3);
-      const textos = await Promise.all(elegidos.map((s) => sermonTexto(biblia.request, s.id)));
-      const rs = elegidos.flatMap((s, i) => {
-        const t = textos[i];
-        if (!t) return [];
-        const paras = t.bloques.filter(([tipo]) => tipo === 'p').map(([, x]) => x);
-        // Con palabras, los párrafos que más las nombran (y el que les sigue); sin ellas, el comienzo.
-        const puntos = paras.map((p, j) => [palabras.reduce((n, w) => n + (p.toLowerCase().includes(w) ? 1 : 0), 0), j] as const);
-        const mejores = palabras.length ? puntos.filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, j]) => j).sort((a, b) => a - b) : [];
-        const elegidas = mejores.length ? mejores.flatMap((j) => [paras[j], paras[j + 1]].filter(Boolean)) : paras;
-        const meta = { label: `${quien(s.autor)}, «${s.es || s.titulo}» (sermón)`, url: `/sermones/${s.id}` };
-        return [result(`${quien(s.autor)}, «${s.es || s.titulo}» (${s.fecha || 'sermón'}), sobre ${biblia.label(`${s.libro}.${s.cap}.${s.v || 1}`)}`, `sermon:${s.id}`, firstWords([...new Set(elegidas)], 650).map((text) => ({ text, meta })))];
-      });
-      if (!rs.length) return fail(paso, 'Los sermones no están disponibles ahora. Sigue con lo que tienes.');
-      return {
-        content: [
-          { type: 'text', text: 'Sermones clásicos de dominio público, en inglés. Son ayuda humana, no Escritura: di con tus palabras en español lo que aporten, con su cita.' },
-          ...rs.map((r) => r.param),
-        ],
-        results: rs.map((r) => r.metas),
-        paso,
       };
     }
 

@@ -17,6 +17,8 @@ import path from 'node:path';
 import { needsAccount } from './_cuenta';
 import { conClaude, enviarTrazas, quilate } from './_quilate';
 import { Biblia, type Lectura, lectura, searchVerses } from './_investigar';
+import { buscarBiblioteca, cargarBiblioteca } from './_biblioteca';
+import { pedidoValido } from './_bibliotecaCliente';
 import { quickSearch, warm } from './_semantica';
 import { tipoDe } from './_tipo';
 import { formatRef, parseRef } from '../src/lib/refs';
@@ -111,12 +113,31 @@ async function contar(palabras: string) {
 export async function GET(request: Request) {
   const palabras = new URL(request.url).searchParams.get('contar')?.trim();
   if (palabras) return contar(palabras).catch((err) => (console.error('buscar: contar', err), badRequest('No se pudo contar', 500)));
-  await warm(await load<Book[]>('books.json')).catch((err) => console.error('buscar: calentar', err));
+  await Promise.all([warm(await load<Book[]>('books.json')), cargarBiblioteca()]).catch((err) => console.error('buscar: calentar', err));
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+}
+
+/**
+ * «modo: "biblioteca"»: búsqueda por significado en los sermones clásicos, la teología, la ISBE y Torrey
+ * (api/_biblioteca.ts). Sin cuenta ni IA: la usan las otras funciones (api/_bibliotecaCliente.ts) y son textos de
+ * dominio público. 503 si esta instalación no tiene el índice o el modelo.
+ */
+async function biblioteca(request: Request, body: unknown) {
+  const pedido = pedidoValido(body);
+  if (!pedido) return badRequest('Pedido no válido');
+  try {
+    const resultados = await buscarBiblioteca(request, pedido);
+    if (!resultados) return badRequest('La biblioteca no está disponible ahora', 503);
+    return Response.json({ resultados }, { headers: { 'Cache-Control': 'public, max-age=86400' } });
+  } catch (err) {
+    console.error('buscar: biblioteca', err);
+    return badRequest('No se pudo buscar en la biblioteca', 500);
+  }
 }
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { query?: unknown; version?: unknown; modo?: unknown } | null;
+  if (body?.modo === 'biblioteca') return biblioteca(request, body);
   const rapido = body?.modo === 'rapido';
   if (!rapido) {
     const denied = await needsAccount(request);

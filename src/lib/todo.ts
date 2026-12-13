@@ -49,6 +49,7 @@ export function catalogo(ultimo: { book: string; chapter: number }): Grupo[] {
         { id: 'recorridos', titulo: 'Recorridos', detalle: 'Los viajes de Abraham, Israel, Pablo y más en el mapa.', icono: 'route', href: '/recorridos', palabras: 'viajes mapa' },
         { id: 'lugares', titulo: 'Lugares del capítulo', detalle: 'Dónde pasa lo que estás leyendo.', icono: 'pin', href: `/mapa/${book}/${chapter}`, palabras: 'mapa' },
         { id: 'mapa-mental', titulo: 'Mapa mental', detalle: 'Las ideas del capítulo de un vistazo.', icono: 'mindmap', href: `/mapa-mental/${book}/${chapter}` },
+        { id: 'fuentes', titulo: 'Fuentes y créditos', detalle: 'Las biblias, comentarios, diccionarios y libros que usa Zarza, y de dónde vienen.', icono: 'dictionary', href: '/fuentes', palabras: 'fuentes documentos libros obras créditos autores comentarios comentaristas diccionarios léxicos biblias traducciones teología bibliografía licencias de dónde sale referencias' },
         { id: 'repaso', titulo: 'Tarjetas de repaso', detalle: 'Recuerda lo que estudiaste, poco a poco.', icono: 'cards', href: '/repaso', palabras: 'memorizar' },
       ],
     },
