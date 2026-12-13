@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { expect, test, type Page } from './support/fixtures';
+import { expect, terminarCapitulo, test, type Page } from './support/fixtures';
 
 // Herramientas personales que se guardan en el dispositivo: resaltados, notas y planes de lectura.
 
@@ -114,7 +114,7 @@ test.describe('Planes de lectura', () => {
     // Leer lo de hoy y marcarlo como terminado
     await v(page.getByRole('button', { name: 'Leer lo de hoy' })).click();
     await expect(page).toHaveURL(/\/marcos\/1$/);
-    await v(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+    await terminarCapitulo(page);
     await expect(v(page.getByText('Capítulo leído'))).toBeVisible();
     await expect(v(page.getByText(/Marcos, la vida de Jesús: 1 de 16/))).toBeVisible();
 
@@ -160,11 +160,11 @@ test.describe('Planes de lectura', () => {
     await v(page.getByRole('button', { name: 'Leer lo de hoy' })).click();
     for (const cap of [1, 2, 3, 4]) {
       await expect(page).toHaveURL(new RegExp(`/rut/${cap}$`));
-      await v(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+      await terminarCapitulo(page);
       await expect(v(page.getByText('Capítulo leído'))).toBeVisible();
       if (cap < 4) {
         await expect(v(page.getByText(`Rut: ${cap} de 4`, { exact: false }))).toBeVisible();
-        await v(page.getByText(`Rut ${cap + 1} ›`)).click();
+        await v(page.getByRole('button', { name: 'Capítulo siguiente' })).click();
       }
     }
     await expect(v(page.getByText('¡Terminaste el plan «Rut»! Ver tu recorrido ›'))).toBeVisible();

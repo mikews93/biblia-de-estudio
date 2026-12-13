@@ -113,9 +113,6 @@ async function recorrido(prefix, opts) {
   await shot(p, `${prefix}-7-sigue-vigente`);
   // El final de un capítulo: «¿Lo leemos juntos?».
   await p.goto(`${BASE}/juan/3`);
-  const terminar = p.getByRole('button', { name: 'Terminé este capítulo' });
-  await terminar.waitFor({ timeout: 15000 }).catch(() => {});
-  if (await terminar.count()) await terminar.click();
   await p.getByTestId('leer-juntos').waitFor({ timeout: 15000 });
   await p.getByTestId('leer-juntos').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await shot(p, `${prefix}-8-leer-juntos`);
