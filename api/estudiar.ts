@@ -79,7 +79,7 @@ const STUDY_VERSION = 'c2';
 // los guardados antes citaban la RV1909, así que se preparan de nuevo.
 // m2: la numeración de la RV1909 se pasa a la de la versión y se quitan las palabras de la RV1909 entre comillas.
 const MARCAS = 'm2';
-const MAX_QUESTION = 600;
+const MAX_QUESTION = 2000;
 /** Lo que sonaba en el pódcast cuando se pausó para preguntar (una intervención del guion). */
 const MAX_MOMENTO = 900;
 const MAX_USES = 24;
@@ -817,7 +817,7 @@ const TALLER_TIPOS = ['reflexion', 'encuentro', 'sermon'];
 const TALLER_PASOS = ['pasaje', 'idea', 'bosquejo', 'revisar'];
 const MAX_DRAFT = 12000;
 const MAX_TEMA = 4000;
-const MAX_PREGUNTA = 300;
+const MAX_PREGUNTA = 2000; // igual que src/lib/preguntarTexto.ts
 
 function validTaller(t: unknown): t is Taller {
   if (!t || typeof t !== 'object') return false;

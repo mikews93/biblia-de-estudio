@@ -4,6 +4,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { MicIcon } from '@/components/icons';
 import { Colors } from '@/lib/theme';
+import { MAX_PREGUNTA } from '@/lib/preguntarTexto';
 import { listen, voiceSupported } from '@/lib/voz';
 
 const MIN = 48;
@@ -183,7 +184,7 @@ export default function AskBar({
           placeholder={escuchando ? 'Te escucho…' : placeholder}
           {...({ dataSet: { askbar: '' } } as object)}
           placeholderTextColor={colors.muted}
-          maxLength={600}
+          maxLength={MAX_PREGUNTA}
           multiline
           editable={!disabled && !escuchando}
           returnKeyType="send"
