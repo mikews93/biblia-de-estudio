@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { LecternIcon } from '@/components/icons';
+import { CloseIcon, LecternIcon } from '@/components/icons';
 import SermonFila from '@/components/SermonFila';
 import type { Book } from '@/lib/data';
 import { PREDICADORES, type SermonInfo, sermonesDe, useMarcas, useTitulosEs } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-const MOSTRAR = 3;
 
 type Props = {
   book: Book;
@@ -19,10 +18,14 @@ type Props = {
   versiculo?: number;
   /** Se llama antes de abrir un sermón (el panel del versículo se cierra). */
   onNavigate?: () => void;
+  /** Cuántos sermones se ven antes de «Ver los N» (3; al final del capítulo, como sugerencia, 1). */
+  mostrar?: number;
+  /** Al final del capítulo: ✕ para cerrar la sugerencia. */
+  onCerrar?: () => void;
 };
 
 /** Al final del capítulo o en el panel del versículo: los sermones clásicos que predican sobre él (src/lib/sermones.ts), si hay. */
-export default function SermonesCapitulo({ book, chapter, colors, versiculo, onNavigate }: Props) {
+export default function SermonesCapitulo({ book, chapter, colors, versiculo, onNavigate, mostrar = 3, onCerrar }: Props) {
   const [lista, setLista] = useState<SermonInfo[]>([]);
   const marcas = useMarcas();
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function SermonesCapitulo({ book, chapter, colors, versiculo, onN
       alive = false;
     };
   }, [book.id, chapter, versiculo]);
-  const visibles = lista.slice(0, MOSTRAR);
+  const visibles = lista.slice(0, mostrar);
   useTitulosEs(visibles);
   if (!lista.length) return null;
 
@@ -64,6 +67,11 @@ export default function SermonesCapitulo({ book, chapter, colors, versiculo, onN
           </Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{autores.join(', ')}</Text>
         </View>
+        {onCerrar && (
+          <Pressable onPress={onCerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar la sugerencia" style={{ alignSelf: 'flex-start' }}>
+            <CloseIcon color={colors.muted} size={16} />
+          </Pressable>
+        )}
       </View>
       {visibles.map((s) => (
         <SermonFila
@@ -76,7 +84,7 @@ export default function SermonesCapitulo({ book, chapter, colors, versiculo, onN
           onPress={() => ir(`/sermones/${s.id}`)}
         />
       ))}
-      {lista.length > MOSTRAR && (
+      {lista.length > mostrar && (
         <Pressable
           onPress={() => ir(`/sermones?libro=${book.id}&cap=${chapter}`)}
           accessibilityRole="link"

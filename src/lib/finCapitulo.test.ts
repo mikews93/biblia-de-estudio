@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+
+import { claveCerrada, elegirSugerencia } from './finCapitulo';
+
+describe('elegirSugerencia', () => {
+  it('sigue el orden: reto, hallazgo, sermones, mapa, leer juntos', () => {
+    expect(elegirSugerencia({ reto: true, sermones: true, juntos: true }, 'gen', 5, [])).toBe('reto');
+    expect(elegirSugerencia({ hallazgo: true, sermones: true, juntos: true }, 'gen', 5, [])).toBe('hallazgo');
+    expect(elegirSugerencia({ sermones: true, mapa: true, juntos: true }, 'gen', 5, [])).toBe('sermones');
+    expect(elegirSugerencia({ mapa: true, juntos: true }, 'gen', 5, [])).toBe('mapa');
+    expect(elegirSugerencia({ juntos: true }, 'gen', 5, [])).toBe('juntos');
+  });
+
+  it('lo cerrado en este capítulo deja su lugar a la siguiente, pero no en otro capítulo', () => {
+    const cerradas = [claveCerrada('sermones', 'gen', 5)];
+    expect(elegirSugerencia({ sermones: true, mapa: true }, 'gen', 5, cerradas)).toBe('mapa');
+    expect(elegirSugerencia({ sermones: true, mapa: true }, 'gen', 6, cerradas)).toBe('sermones');
+  });
+
+  it('el reto no se cierra y, si se cerró todo lo demás, no queda nada', () => {
+    expect(elegirSugerencia({ reto: true }, 'gen', 5, [claveCerrada('reto', 'gen', 5)])).toBe('reto');
+    expect(elegirSugerencia({ juntos: true }, 'gen', 5, [claveCerrada('juntos', 'gen', 5)])).toBeNull();
+  });
+});

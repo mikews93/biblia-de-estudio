@@ -888,17 +888,7 @@ export default function Reader() {
             ),
           )}
 
-        {/* Como en YouVersion: al terminar el texto, una píldora con el titular que abre el aviso completo. */}
-        {verses && <CreditoCapitulo version={version} colors={colors} deLaApi={extras?.copyright} />}
-        {verses && book && (
-          <ChapterEnd
-            book={book}
-            chapter={chapter}
-            colors={colors}
-            next={chapter < book.chapters ? `${book.name} ${chapter + 1}` : books[index + 1] ? `${books[index + 1].name} 1` : null}
-            onNext={() => go(1)}
-          />
-        )}
+        {/* Las notas de la versión van con el texto al que pertenecen, antes del cierre del capítulo. */}
         {verses && footnotes.length > 0 && (
           <View style={[styles.footnotes, { borderColor: colors.border }]}>
             <Text style={[styles.footnotesTitle, { color: colors.muted }]}>Notas de la {version?.abbr ?? 'versión'}</Text>
@@ -913,6 +903,17 @@ export default function Reader() {
               </Text>
             ))}
           </View>
+        )}
+        {/* Como en YouVersion: al terminar el texto, una píldora con el titular que abre el aviso completo. */}
+        {verses && <CreditoCapitulo version={version} colors={colors} deLaApi={extras?.copyright} />}
+        {verses && book && (
+          <ChapterEnd
+            book={book}
+            chapter={chapter}
+            colors={colors}
+            next={chapter < book.chapters ? `${book.name} ${chapter + 1}` : books[index + 1] ? `${books[index + 1].name} 1` : null}
+            onNext={() => go(1)}
+          />
         )}
       </ScrollView>
       {hoja.capa}
