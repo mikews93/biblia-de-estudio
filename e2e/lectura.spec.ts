@@ -300,7 +300,7 @@ test('marcar capítulos como leídos actualiza la semana y el total en Hoy', asy
   await visible(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
   await expect(texto(page, 'Capítulo leído')).toBeVisible();
   await expect(texto(page, '1 de 4 capítulos de Rut')).toBeVisible();
-  await expect(texto(page, '1 de 5 días esta semana. Si un día no puedes, no pasa nada.')).toBeVisible();
+  await expect(texto(page, '1 de 5 días esta semana')).toBeVisible();
 
   // Desde el final del capítulo se sigue con el siguiente y se marca también
   await visible(page.getByText('Rut 2 ›')).click();
@@ -308,7 +308,7 @@ test('marcar capítulos como leídos actualiza la semana y el total en Hoy', asy
   await visible(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
   await expect(texto(page, '2 de 4 capítulos de Rut')).toBeVisible();
   // Leer dos capítulos el mismo día cuenta un solo día
-  await expect(texto(page, '1 de 5 días esta semana.')).toBeVisible();
+  await expect(texto(page, '1 de 5 días esta semana')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Hoy' }).click();
   await expect(texto(page, '1 de 5 días esta semana · 2 capítulos leídos en total')).toBeVisible();

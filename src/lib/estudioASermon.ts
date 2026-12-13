@@ -19,7 +19,7 @@ const MAX_PREGUNTA = 580;
 
 const recortar = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`);
 /** Sin las marcas de la app: las citas pasan a referencias entre paréntesis y los versículos marcados, a su cita. */
-const limpio = (t: Turn) => conCitas(t.text, t.sources ?? []).replace(/⟪([^⟫]+)⟫/g, '$1').trim();
+const limpio = (t: Turn) => conCitas(t.text, t.sources ?? []).replace(/⦅[^⦆]*⦆/g, '').replace(/⟪([^⟫]+)⟫/g, '$1').trim();
 
 /** El estudio (el primer turno) y cada pregunta de la persona con la respuesta que recibió. */
 export function estudioPrevio(pasaje: { book: string; chapter: number; verse?: number; cita: string }, turns: Turn[]): EstudioGuardado | null {

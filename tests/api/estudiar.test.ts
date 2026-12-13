@@ -154,8 +154,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     const base = { book: 'jhn', chapter: 3 };
     expect(await bad({ ...base, messages: [turn('user')] })).toBe('Conversación no válida');
     expect(await bad({ ...base, messages: [turn('assistant')] })).toBe('Conversación no válida');
-    expect(await bad({ ...base, messages: [turn('assistant'), turn('user', 'x'.repeat(601))] })).toBe(
-      'Tu pregunta es muy larga: escríbela en menos de 600 letras.',
+    expect(await bad({ ...base, messages: [turn('assistant'), turn('user', 'x'.repeat(2001))] })).toBe(
+      'Tu pregunta es muy larga: escríbela en menos de 2000 letras.',
     );
     expect(await bad({ ...base, messages: [turn('assistant'), { role: 'user', text: 5 }] })).toBe('Conversación no válida');
     expect(await bad({ ...base, messages: 'hola' })).toBe('Conversación no válida');

@@ -15,8 +15,10 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
+import { HallazgoFila } from '@/components/Hallazgo';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { Book, formatRef, getBooks } from '@/lib/data';
+import { hallazgosDelPeriodo } from '@/lib/patrones';
 import {
   ERAS,
   EVENTOS,
@@ -731,6 +733,12 @@ function Detalle({
           </Text>
         </Pressable>
       )}
+      {sel.kind === 'periodo' &&
+        hallazgosDelPeriodo(sel.p.id).map((h) => (
+          <View key={h.id} style={{ marginTop: 12 }}>
+            <HallazgoFila h={h} colors={colors} rotulo="Mirando toda esta etapa" />
+          </View>
+        ))}
       {promesas.length > 0 && (
         <>
           <Text style={[styles.relacion, { color: colors.muted }]}>PROMESA Y CUMPLIMIENTO</Text>

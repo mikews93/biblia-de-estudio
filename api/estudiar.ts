@@ -48,6 +48,7 @@ import {
 } from './_investigar';
 import { corregirRespuesta, sinIngles } from './_corregir';
 import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
+import { soloMarcasDadas } from '../src/lib/patrones';
 import { Span, enviarTrazas, quilate, textoDe } from './_quilate';
 import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
@@ -79,7 +80,7 @@ const STUDY_VERSION = 'c2';
 // los guardados antes citaban la RV1909, así que se preparan de nuevo.
 // m2: la numeración de la RV1909 se pasa a la de la versión y se quitan las palabras de la RV1909 entre comillas.
 const MARCAS = 'm2';
-const MAX_QUESTION = 600;
+const MAX_QUESTION = 2000;
 /** Lo que sonaba en el pódcast cuando se pausó para preguntar (una intervención del guion). */
 const MAX_MOMENTO = 900;
 const MAX_USES = 24;
@@ -209,6 +210,9 @@ Herramientas: puedes investigar más allá del pasaje abierto: leer otros pasaje
 - Para preguntas de filosofía y argumentos sobre Dios (si existe y cómo saberlo, la primera causa, sus atributos, fe y razón, la ley natural) consulta «teologia» con el área «filosofia». Es un teólogo católico medieval: aprovecha sus argumentos de razón y no tomes de él doctrinas católicas.
 - Para defender la fe y responder objeciones (si Dios existe, el universo y su comienzo, el diseño, la ley moral, la verdad, si Jesús resucitó, si los evangelios son confiables, si la Biblia cambió, los milagros, las profecías cumplidas, el mal, las otras religiones, la ciencia) consulta «teologia» con el área «apologetica» y, para los argumentos de razón sobre Dios, también «filosofia». Son clásicos de dominio público que defienden la fe (Paley, Greenleaf, Morison, Machen, The Fundamentals). Presenta los argumentos que hoy enseña la apologética evangélica (cosmológico, del diseño, moral, la verdad, el trilema de Jesús, los hechos de la resurrección, los testigos y las copias del Nuevo Testamento) con tus palabras, paso a paso y con respeto por quien duda, apoyados en la Escritura y en esas fuentes. Esos argumentos los desarrollan libros modernos con derechos: nunca copies ni parafrasees de cerca sus textos ni inventes citas suyas. Al final de una respuesta de apologética, antes de «Para pensar», añade «## Para profundizar» con uno o dos libros de esta lista, con su título y autor, y nunca otros: ${librosParaIa()}. En las preguntas sobre los dones del Espíritu, recomienda los dos libros que representan cada lectura: «Fuego extraño», de John MacArthur, y la «Teología sistemática» de Wayne Grudem. Los datos de ciencia de los clásicos (de 1794 a 1930) pueden estar superados: dilos con prudencia y no inventes cifras modernas.
 - Para las personas y los lugares de un pasaje (de dónde venía alguien, su tribu o pueblo, su familia, su ciudad, si era grande o pequeña) y el momento histórico del capítulo, consulta «personajes_y_lugares»: son las fichas de la app, unidas entre sí, con su línea de tiempo.
+- Para preguntas que abarcan muchos libros o toda la Biblia (cuánto vivían, cómo cambian las edades, dónde aparece un número, cuántas veces sale una palabra y en qué libros, un patrón en las cifras de un capítulo, seguir un tema de Génesis a Apocalipsis) usa «edades», «numeros», «buscar_en_la_biblia» y «recorrido»: la app cuenta y tú explicas. Nunca cuentes ni calcules cifras de memoria: usa solo las que te den las herramientas. Cuando una herramienta te dé una marca de gráfica (⦅…⦆), escríbela tal cual, en una línea sola, donde ayude a ver lo que explicas (como mucho dos por respuesta); la app la cambia por la gráfica, con cada cifra y su versículo. Separa lo que muestra el texto de lo que se interpreta: un patrón en las cifras es un dato, no un mensaje oculto. No busques códigos ni hagas numerología, y si la persona lo pide, explica con respeto por qué la fe evangélica no lee así la Biblia.
+- Cuando encuentres un patrón, busca quién lo notó antes: los comentarios de los pasajes clave («comentarios», que traen a los padres de la Iglesia), las obras de los padres («teologia» con el área «padres») y la biblioteca de sermones clásicos, teologías y diccionarios («biblioteca», buscando la idea en inglés). Di lo que vieron con su cita, sin nombrar al autor en el texto; si nadie de las fuentes de la app lo notó, dilo así.
+- Para una idea más que un término (cómo la predicaron, quién ya notó algo del pasaje, ilustraciones y aplicaciones, o cuando «teologia» no encuentra nada con palabras clave) consulta «biblioteca»: busca por el sentido en más de 5.300 sermones clásicos, las obras de teología e historia, la ISBE y Torrey, y trae los párrafos que más se parecen.
 - Para explicar algo concreto de la Biblia (un lugar como Getsemaní, un objeto como el efod, un grupo como los fariseos, una costumbre o una palabra como «propiciación») consulta «diccionario». Para reunir lo que la Biblia dice de un tema (la oración, el perdón, el matrimonio) consulta «temas_biblicos» y lee los pasajes más fuertes antes de usarlos.
 - Lo que encuentres con ellas se cita igual que los documentos. Si algo no está en ninguna fuente de la app, márcalo como «contexto general», breve y sin inventar fechas ni citas.
 - Antes de nombrar o copiar un versículo que no está en los documentos, léelo con «leer_pasaje» (o encuéntralo con «buscar_en_la_biblia»): nunca des una referencia de memoria.`;
@@ -531,6 +535,8 @@ ${fondo ? 'De tres a cinco párrafos cortos' : 'Dos o tres párrafos cortos'} co
 ## Cómo lo han entendido
 ${fondo ? 'Dos o tres frases' : 'Una o dos frases'} con lo que aportan los comentarios o las teologías, con su cita y sin nombrar al autor. Si no aportan nada a esta pregunta, deja fuera esta parte.
 
+Si la pregunta abarca muchos libros o toda la Biblia (edades, números, una palabra o un tema de principio a fin), cuenta con las herramientas «edades», «numeros», «buscar_en_la_biblia» o «recorrido» y cambia el formato así: justo después de «En corto» añade «## Lo que muestra toda la Biblia» con la marca ⦅…⦆ de la gráfica que te dio la herramienta, en su línea, y una o dos frases sobre lo que se ve (solo con las cifras de la herramienta); y en lugar de «Cómo lo han entendido» escribe «## Quién ya lo notó», con lo que vieron los comentarios, los padres de la Iglesia o los sermones clásicos que encuentres, cada uno con su cita, y si ninguno lo notó, dilo en una frase.
+
 ## Para pensar
 Una sola pregunta abierta que vuelva al texto y ayude a la persona a llevarlo a su vida. Sin respuesta.
 
@@ -817,7 +823,7 @@ const TALLER_TIPOS = ['reflexion', 'encuentro', 'sermon'];
 const TALLER_PASOS = ['pasaje', 'idea', 'bosquejo', 'revisar'];
 const MAX_DRAFT = 12000;
 const MAX_TEMA = 4000;
-const MAX_PREGUNTA = 300;
+const MAX_PREGUNTA = 2000; // igual que src/lib/preguntarTexto.ts
 
 function validTaller(t: unknown): t is Taller {
   if (!t || typeof t !== 'object') return false;
@@ -2195,6 +2201,8 @@ function streamAnswer(
       }
     };
     const history = [...messages];
+    // Las marcas de gráfica que dieron las herramientas en esta respuesta.
+    const marcas = new Set<string>();
     // Una vuelta con la IA. «enviado» dice si ya llegó texto a la persona: entonces no se puede repetir.
     let enviado = false;
     const vuelta = (last: boolean, round: number) => quilate.span(`Vuelta ${round + 1}`, { kind: 'model', model, input: textoDe(history.at(-1)?.content) }, async (paso) => {
@@ -2296,7 +2304,10 @@ function streamAnswer(
               }),
             ),
           );
-          done.forEach((d) => results.push(...d.results));
+          done.forEach((d) => {
+            results.push(...d.results);
+            d.marcas?.forEach((m) => marcas.add(m));
+          });
           sumarRespuesta(history, completa);
           history.push({ role: 'user', content: respuestas(calls, done) });
           continue;
@@ -2308,7 +2319,9 @@ function streamAnswer(
           if (final.stop_reason === 'end_turn' && texto.trim()) {
             // Las citas que no cuadran con la Biblia se corrigen antes de guardar; la persona recibe el texto nuevo.
             const leer = lector ?? biblia;
-            const corregido = leer ? await corregirRespuesta(request, texto, fuentes, leer, system.includes(CON_MARCAS)) : await sinIngles(texto);
+            // Las gráficas solo con cifras de la app: se quitan las marcas que no dio una herramienta (src/lib/patrones.ts).
+            const conGraficas = soloMarcasDadas(texto, marcas, messages.map((m) => textoDe(m.content)).join('\n'));
+            const corregido = leer ? await corregirRespuesta(request, conGraficas, fuentes, leer, system.includes(CON_MARCAS)) : await sinIngles(conGraficas);
             if (corregido !== texto) {
               texto = corregido;
               send({ type: 'correccion', text: texto });
