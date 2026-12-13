@@ -67,6 +67,7 @@ describe('evaluar desde Quilate', () => {
     expect(d.app).toBe('Zarza');
     const leer = d.params.find((p) => p.key === 'leer_pasaje');
     expect(leer).toMatchObject({ type: 'boolean', default: true, label: 'Leer pasajes' });
+    expect(d.params.find((p) => p.key === 'biblioteca')).toMatchObject({ type: 'boolean', default: true, label: 'Buscar en la biblioteca' });
     expect(d.params.find((p) => p.key === 'nivel')).toMatchObject({ type: 'text', default: 'sencillo' });
   });
 
