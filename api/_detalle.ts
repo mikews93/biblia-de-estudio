@@ -233,6 +233,7 @@ async function sermonesPorSentido(biblia: Biblia, book: Book, chapter: number, v
   const found = await pedirBiblioteca(biblia.request, {
     consulta: `${book.name} ${chapter}${verse ? `:${verse}` : ''}: ${texto}`,
     pasaje: { libro: book.id, cap: chapter, v: verse },
+    fuentes: ['sermon'],
     limite: Math.min(SERMONES_BIBLIOTECA.trozos, cuantos * SERMONES_BIBLIOTECA.porSermon),
     porDoc: SERMONES_BIBLIOTECA.porSermon,
   });

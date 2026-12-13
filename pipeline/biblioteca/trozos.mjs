@@ -1,14 +1,15 @@
 // Trozos de la biblioteca para la búsqueda por significado (api/_biblioteca.ts): sermones clásicos, obras de teología e
-// historia (Padres, credos, concilios, apologética, Edersheim, Josefo), ISBE y Torrey, todos en su inglés original.
+// historia (Padres, credos, concilios, apologética, Edersheim, Josefo), ISBE, Torrey y los comentarios libres (Tyndale,
+// Matthew Henry, JFB, Clarke, Barnes, Calvino, Keil y Delitzsch, Spurgeon, Wesley, Scofield), todos en su inglés original.
 //   node pipeline/biblioteca/trozos.mjs <salida>
-// Lee lo que dejan `npm run sermones` (public/sermones), `npm run teologia` (public/teologia) y `npm run libros`
-// (public/data/isbe, public/data/torrey). Escribe:
+// Lee lo que dejan `npm run sermones` (public/sermones), `npm run teologia` (public/teologia), `npm run libros`
+// (public/data/isbe, public/data/torrey) y pipeline/build_comentarios.py (public/comentarios). Escribe:
 //   <salida>/trozos.json: { docs: [[fuente, clave]], trozos: [[doc, primer párrafo, último párrafo + 1]] }, lo único
 //     que va al servidor (los textos se leen de los mismos archivos de la web, por sus párrafos);
 //   <salida>/textos.jsonl: el texto de cada trozo con su título, para calcular los vectores (no se publica).
 // Un trozo junta párrafos seguidos de un mismo documento hasta unas PALABRAS palabras, sin partir nunca un párrafo.
-// Las claves son estables entre compilaciones: el id del sermón, «obra/parte» en teología (la que abre /lectura) y el
-// título de la entrada en la ISBE y en Torrey.
+// Las claves son estables entre compilaciones: el id del sermón, «obra/parte» en teología (la que abre /lectura), el
+// título de la entrada en la ISBE y en Torrey, y «fuente/libro/capítulo/sección» en los comentarios.
 import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -95,6 +96,47 @@ function* ld(dir, fuente) {
   }
 }
 
+/** Los comentarios que entran. «padres» no: son citas de las mismas obras de los Padres que ya están en teología. */
+export const COMENTARIOS = {
+  tosn: 'Tyndale study notes',
+  mhc: 'Matthew Henry',
+  jfb: 'Jamieson, Fausset and Brown',
+  clarke: 'Adam Clarke',
+  barnes: 'Albert Barnes',
+  calvin: 'John Calvin',
+  kd: 'Keil and Delitzsch',
+  tdavid: 'Spurgeon, Treasury of David',
+  wesley: 'John Wesley',
+  scofield: 'Scofield',
+};
+
+/** Los párrafos de una sección de comentario (igual que en api/_biblioteca.ts). */
+export const parrafosComentario = (s) => s.partes.join('\n\n').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+
+/** ⟦jhn.3.16-jhn.3.21⟧ → «jhn 3:16» para el vector (el texto que lee la IA las pone con su nombre). */
+const sinMarcas = (t) => t.replace(/⟦([0-9a-z]{3})\.(\d+)\.(\d+)[^⟧]*⟧/g, '$1 $2:$3').replace(/⟦[^⟧]*⟧/g, '');
+
+function* comentarios(dir) {
+  const libros = JSON.parse(readFileSync('public/data/books.json', 'utf8'));
+  for (const [fuente, nombre] of Object.entries(COMENTARIOS)) {
+    if (!existsSync(path.join(dir, fuente))) {
+      console.warn(`Aviso: falta el comentario ${fuente}`);
+      continue;
+    }
+    for (const libro of libros) {
+      for (let cap = 1; cap <= libro.chapters; cap++) {
+        const f = path.join(dir, fuente, libro.id, `${cap}.json.gz`);
+        if (!existsSync(f)) continue;
+        for (const [i, s] of leer(f).entries()) {
+          const donde = s.desde ? `${libro.name} ${cap}:${s.desde}${s.hasta > s.desde ? `-${s.hasta}` : ''}` : `${libro.name} ${cap}`;
+          const titulo = `${nombre} on ${donde}${s.titulo ? `: ${s.titulo}` : ''}`;
+          yield { fuente: 'comentario', clave: `${fuente}/${libro.id}/${cap}/${i}`, titulo, parrafos: parrafosComentario(s).map(sinMarcas) };
+        }
+      }
+    }
+  }
+}
+
 const main = () => {
   const [salida] = process.argv.slice(2);
   if (!salida) throw new Error('uso: node pipeline/biblioteca/trozos.mjs <salida>');
@@ -108,6 +150,7 @@ const main = () => {
     ['public/teologia', teologia],
     ['public/data/isbe', (d) => ld(d, 'isbe')],
     ['public/data/torrey', (d) => ld(d, 'torrey')],
+    ['public/comentarios', comentarios],
   ];
   for (const [dir, gen] of fuentes) {
     if (!existsSync(dir) || !readdirSync(dir).length) throw new Error(`falta ${dir}: corre antes la compilación de esa fuente`);

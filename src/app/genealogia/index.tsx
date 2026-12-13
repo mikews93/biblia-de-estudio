@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Avatar, TreeIcon } from '@/components/Avatar';
+import { HallazgoTarjeta } from '@/components/Hallazgo';
 import { DESTACADAS, FUENTE_GENEALOGIA, Persona, Personas, descripcion, getPersonas, personaHref } from '@/lib/genealogia';
+import { HALLAZGOS } from '@/lib/patrones';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -83,6 +85,14 @@ export default function Genealogias() {
             </View>
           </Pressable>
         ))
+      )}
+      {!query.trim() && (
+        <>
+          <Text style={[styles.section, { color: colors.muted }]}>LO QUE MUESTRAN LAS GENEALOGÍAS</Text>
+          {HALLAZGOS.filter((h) => h.grafica?.tipo === 'edades' || h.grafica?.tipo === 'terminaciones').map((h) => (
+            <HallazgoTarjeta key={h.id} h={h} colors={colors} />
+          ))}
+        </>
       )}
       <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_GENEALOGIA}</Text>
     </ScrollView>

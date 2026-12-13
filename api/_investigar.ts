@@ -17,6 +17,7 @@ import { Section, sections } from './_comentarios';
 import { ISBE, OBRAS, TORREY, TYNDALE, buscarEntradas, buscarLD, buscarTema, buscarTyndale, etiqueta, partes, textoTyndale } from './_diccionario';
 import { AREAS, Area, buscarTeologia, lugar } from './_teologia';
 import { type FuenteBiblioteca, pedirBiblioteca } from './_bibliotecaCliente';
+import { type Edades, GRUPOS, type Grupo, type Numero, cifrasDelTramo, marca, porLibro, tablaEdades, terminaciones } from '../src/lib/patrones';
 import { parseCita } from '../src/lib/cita';
 import { type CapituloRow, type FichaDatos, type IndiceRow, buscarNombre, citasDeFicha, datosDe, delTramo, enlaceFicha, momentoDe } from './_personajes';
 import { ACTIVAS, Fuente, comenta } from '../src/lib/comentarioFuentes';
@@ -311,7 +312,7 @@ export async function searchVerses(query: string, books: Book[], testamento?: 'A
   const q = norm(query).trim();
   const phrase = q.match(/^["«“](.+)["»”]$/)?.[1];
   const terms = phrase ? [] : q.split(/[^a-zñ0-9]+/).filter((w) => w.length >= 2);
-  if (!phrase && !terms.length) return { total: 0, hits: [] as Indexed[], byBook: [] as [string, number][] };
+  if (!phrase && !terms.length) return { total: 0, hits: [] as Indexed[], byBook: [] as [string, number][], primera: new Map<string, string>() };
   const res = terms.map((t) => new RegExp(`(^|[^a-zñ])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   const testament = new Map(books.map((b) => [b.id, b.testament]));
   const all = (await rv1909Index(books)).filter(
@@ -320,18 +321,22 @@ export async function searchVerses(query: string, books: Book[], testamento?: 'A
       (phrase ? v.plain.includes(phrase.replace(/\s+/g, ' ')) : res.every((re) => re.test(v.plain))),
   );
   const byBook = new Map<string, number>();
-  for (const v of all) byBook.set(v.book, (byBook.get(v.book) ?? 0) + 1);
+  const primera = new Map<string, string>();
+  for (const v of all) {
+    byBook.set(v.book, (byBook.get(v.book) ?? 0) + 1);
+    if (!primera.has(v.book)) primera.set(v.book, v.ref);
+  }
   // Una muestra repartida por toda la Biblia: no solo los primeros libros donde aparece.
   const max = 30;
   const step = Math.max(1, all.length / max);
   const hits = Array.from({ length: Math.min(max, all.length) }, (_, i) => all[Math.floor(i * step)]);
-  return { total: all.length, hits, byBook: [...byBook].sort((a, b) => b[1] - a[1]) };
+  return { total: all.length, hits, byBook: [...byBook].sort((a, b) => b[1] - a[1]), primera };
 }
 
 // ---------------------------------------------------------------- Las herramientas
 
 export type Paso = {
-  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca';
+  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca' | 'edades' | 'numeros' | 'recorrido';
   texto: string;
 };
 
@@ -424,7 +429,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'biblioteca',
     description:
-      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915) y el índice de temas de Torrey. Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, y cuando «teologia» no encuentra nada con palabras clave.',
+      'Busca por el sentido, no por palabras exactas, en toda la biblioteca de la app en su inglés original: más de 5.300 sermones clásicos de dominio público (Spurgeon, Maclaren, Wesley, Whitefield, Edwards, M\'Cheyne, Moody, Ryle, Owen, Latimer, Watson, Lutero), las obras de teología e historia de la herramienta «teologia» (teologías sistemáticas, Calvino, credos y catecismos, padres de la Iglesia, concilios, Schaff, apologética, Edersheim, Josefo), la enciclopedia ISBE (1915), el índice de temas de Torrey y los comentarios bíblicos de la herramienta «comentarios» de todos los pasajes (Tyndale, Matthew Henry, JFB, Clarke, Barnes, Calvino, Keil y Delitzsch, Tesoro de David, Wesley, Scofield). Devuelve los párrafos que más se parecen a lo que buscas, de cualquier documento, cada uno con su cita. Úsala cuando lo que buscas es una idea y no un término (cómo predicaron la paciencia de Job en el sufrimiento, quién ya notó que las edades de Génesis 5 bajan después del diluvio, cómo explicaron que Dios se arrepintió, ilustraciones sobre el perdón), para saber quién ya notó o explicó algo, para encontrar sermones sobre un tema aunque no prediquen sobre el pasaje, para ver qué pasajes comentan los comentaristas a propósito de una idea, y cuando «teologia» no encuentra nada con palabras clave.',
     input_schema: {
       type: 'object',
       properties: {
@@ -436,8 +441,9 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
         },
         fuentes: {
           type: 'string',
-          enum: ['todo', 'sermones', 'teologia', 'diccionarios'],
-          description: 'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; todo: todo junto.',
+          enum: ['todo', 'sermones', 'teologia', 'diccionarios', 'comentarios'],
+          description:
+            'sermones: solo sermones clásicos; teologia: solo las obras de teología e historia; diccionarios: ISBE y Torrey; comentarios: solo los comentarios bíblicos, de cualquier pasaje (para lo que dice un comentario del pasaje que estudias, usa «comentarios»); todo: todo junto.',
         },
       },
       required: ['tema', 'consulta', 'fuentes'],
@@ -490,6 +496,62 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     },
     strict: true,
   },
+  {
+    name: 'edades',
+    description:
+      'Las edades que da el texto bíblico (Reina-Valera 1909), contadas por la app y no de memoria: a qué edad tuvo cada persona al hijo de la línea, cuántos años vivió después y cuántos en total, cada cifra con su versículo. Grupos: «antes» (Adán a Noé, Génesis 5 y 9), «despues» (Sem a Taré, Génesis 11), «patriarcas» (Abraham, Sara, Ismael, Isaac, Jacob, José), «exodo» (Leví, Coat, Amram, Aarón, Moisés, Josué) y «reyes» (Elí, Joiada). Úsala para cualquier pregunta sobre cuánto vivían o cómo cambian las edades. Devuelve también la marca de la gráfica que la app dibuja.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        grupos: { type: 'array', items: { type: 'string', enum: ['antes', 'despues', 'patriarcas', 'exodo', 'reyes'] }, description: 'Los grupos que hacen falta, en orden.' },
+        medida: { type: 'string', enum: ['vida', 'hijo'], description: '«vida»: años que vivió; «hijo»: edad al tener al hijo de la línea.' },
+      },
+      required: ['grupos', 'medida'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
+    name: 'numeros',
+    description:
+      'Las cifras escritas en toda la Reina-Valera 1909, contadas por la app: dónde aparece un número (por ejemplo 40, 12 o 70) y qué cuenta en cada lugar (años, días, codos, hombres…), o todas las cifras de un tramo de capítulos con cuántas terminan en cada dígito. Úsala para preguntas de números y patrones numéricos, en vez de contar tú. Solo cuenta cifras escritas con palabras («cuarenta días»), no las que se deducen.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        numero: { type: 'integer', description: 'El número que se busca en toda la Biblia (mayor que 1). 0 si se pide un tramo.' },
+        tramo: { type: 'string', description: 'Un capítulo o un tramo de capítulos del mismo libro, como «Génesis 5» o «Génesis 5-11». Vacío si se busca un número.' },
+      },
+      required: ['numero', 'tramo'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
+    name: 'recorrido',
+    description:
+      'Arma un recorrido de un tema por toda la Biblia, de Génesis a Apocalipsis, que la app dibuja como una línea con paradas que se tocan. Dale de 3 a 8 paradas en el orden de la Biblia, cada una un versículo con una nota corta. La herramienta comprueba cada versículo y te devuelve su texto y la marca de la gráfica. Úsala cuando la persona pida seguir un tema, una imagen o una palabra a lo largo de la Biblia.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        tema: { type: 'string', description: 'El tema, corto: «el cordero».' },
+        paradas: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              cita: { type: 'string', description: 'Un solo versículo: «Génesis 22:8».' },
+              nota: { type: 'string', description: 'Lo que pasa ahí, en menos de 8 palabras.' },
+            },
+            required: ['cita', 'nota'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['tema', 'paradas'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
 ];
 
 export type Resultado = {
@@ -498,6 +560,8 @@ export type Resultado = {
   results: BlockMeta[][];
   paso: Paso;
   error?: boolean;
+  /** Marcas de gráfica que la herramienta dio (⦅…⦆): solo esas puede dejar la IA en su respuesta. */
+  marcas?: string[];
 };
 
 const MAX_READ = 60;
@@ -518,9 +582,16 @@ function result(title: string, source: string, blocks: Block[]): { param: Anthro
 }
 
 // Las fuentes de la herramienta «biblioteca» (api/_biblioteca.ts); «todo» no filtra.
-const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = { sermones: ['sermon'], teologia: ['teologia'], diccionarios: ['isbe', 'torrey'] };
+const FUENTES_TOOL: Record<string, FuenteBiblioteca[] | undefined> = {
+  sermones: ['sermon'],
+  teologia: ['teologia'],
+  diccionarios: ['isbe', 'torrey'],
+  comentarios: ['comentario'],
+};
 const AVISO_BIBLIOTECA =
   'Párrafos de obras humanas de dominio público, en inglés, elegidos por parecerse a lo buscado (pueden no responder del todo: usa solo los que de verdad tratan la pregunta). Explícalos en español con tus palabras, sin traducir párrafos enteros ni nombrar al autor en el texto: la cita ya dice de quién es. No los pongas al nivel de la Escritura.';
+
+const GRUPOS_ES: Record<Grupo, string> = { antes: 'antes del diluvio', despues: 'después del diluvio', patriarcas: 'patriarcas', exodo: 'del éxodo a Josué', reyes: 'jueces y reyes' };
 
 const fail = (paso: Paso, message: string): Resultado => ({ content: message, results: [], paso, error: true });
 
@@ -546,6 +617,12 @@ export function pasoDe(name: string, input: Record<string, unknown>, biblia: Bib
       return { tipo: 'diccionario', texto: raw };
     case 'temas_biblicos':
       return { tipo: 'temas', texto: raw };
+    case 'edades':
+      return { tipo: 'edades', texto: Array.isArray(input.grupos) ? input.grupos.map((g) => GRUPOS_ES[g as Grupo] ?? '').filter(Boolean).join(', ') : '' };
+    case 'numeros':
+      return { tipo: 'numeros', texto: Number(input.numero) > 1 ? String(input.numero) : String(input.tramo ?? '').slice(0, 40) };
+    case 'recorrido':
+      return { tipo: 'recorrido', texto: String(input.tema ?? '').slice(0, 60) };
     case 'biblioteca':
       return { tipo: 'biblioteca', texto: raw };
     case 'personajes_y_lugares':
@@ -577,7 +654,13 @@ export async function investigar(name: string, input: Record<string, unknown>, b
         `buscar:${palabras}`,
         hits.map((h) => ({ text: `${biblia.label(h.ref)}: ${h.text}`, meta: { label: biblia.label(h.ref), ref: h.ref } })),
       );
-      return { content: [{ type: 'text', text: summary }, r.param], results: [r.metas], paso };
+      const m = marca({ tipo: 'contar', palabras });
+      return {
+        content: [{ type: 'text', text: `${summary}\n\nSi quieres que la persona vea en qué libros aparece, escribe en una línea sola, exactamente: ${m}` }, r.param],
+        results: [r.metas],
+        paso,
+        marcas: [m],
+      };
     }
 
     if (name === 'teologia') {
@@ -702,6 +785,118 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       );
       const r = result(`Concordancia de ${head}: ${uses.length} apariciones`, `concordancia:${strong}`, blocks);
       return { content: [{ type: 'text', text: `${head} aparece ${uses.length} veces. Muestra repartida:` }, r.param], results: [r.metas], paso };
+    }
+
+    if (name === 'edades') {
+      const d = await load<Edades>('descubrir/edades.json');
+      const pedidos = Array.isArray(input.grupos) ? input.grupos.filter((g): g is Grupo => (GRUPOS as unknown[]).includes(g)) : [];
+      const grupos = GRUPOS.filter((g) => pedidos.includes(g));
+      if (!grupos.length) return fail(paso, 'Indica al menos un grupo: antes, despues, patriarcas, exodo o reyes.');
+      const medida = input.medida === 'hijo' ? 'hijo' : 'vida';
+      const m = marca({ tipo: 'edades', grupos, medida });
+      const tabla = tablaEdades(d, grupos, (r) => biblia.label(r));
+      const refs = d.personas.filter((p) => grupos.includes(p.grupo)).flatMap((p) => [p.hijo?.[1], p.despues?.[1], p.vida?.[1]].filter((x): x is string => !!x));
+      const blocks = await Promise.all([...new Set(refs)].slice(0, 40).map(async (r) => ({ text: `${biblia.label(r)}: ${await biblia.refText(r)}`, meta: { label: biblia.label(r), ref: r } })));
+      const r = result('Las edades que da el texto, contadas por la app', `edades:${grupos.join(',')}`, blocks);
+      return {
+        content: [
+          { type: 'text', text: `Edades según la Reina-Valera 1909, comprobadas contra el texto:\n${tabla}\n\nPara que la app dibuje estas cifras como gráfica (cada barra abre su versículo), escribe en tu respuesta, en una línea sola, exactamente: ${m}\nNo escribas cifras que no estén aquí ni las calcules de memoria.` },
+          r.param,
+        ],
+        results: [r.metas],
+        paso,
+        marcas: [m],
+      };
+    }
+
+    if (name === 'numeros') {
+      const numeros = await load<Numero[]>('descubrir/numeros.json');
+      const valor = Number(input.numero);
+      if (Number.isInteger(valor) && valor > 1) {
+        const filas = numeros.filter(([, v]) => v === valor);
+        if (!filas.length) return { content: `El número ${valor} no aparece escrito en la RV1909.`, results: [], paso };
+        const libros = porLibro(filas.map(([r]) => r), books.map((b) => b.id));
+        const nombre = new Map(books.map((b) => [b.id, b.name]));
+        const cuenta = new Map<string, number>();
+        for (const [, , que] of filas) if (que) cuenta.set(que, (cuenta.get(que) ?? 0) + 1);
+        const que = [...cuenta].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([w, n]) => `${w} ${n}`).join(', ');
+        const step = Math.max(1, filas.length / 24);
+        const muestra = Array.from({ length: Math.min(24, filas.length) }, (_, i) => filas[Math.floor(i * step)]);
+        const blocks = await Promise.all(muestra.map(async ([ref, , w]) => ({ text: `${biblia.label(ref)}${w ? ` (${w})` : ''}: ${await biblia.refText(ref)}`, meta: { label: biblia.label(ref), ref } })));
+        const m = marca({ tipo: 'numero', valor });
+        const r = result(`El número ${valor} en la Reina-Valera 1909: ${filas.length} veces`, `numero:${valor}`, blocks);
+        return {
+          content: [
+            { type: 'text', text: `El ${valor} aparece escrito ${filas.length} veces en ${libros.length} libros de la RV1909. Por libros: ${libros.map((l) => `${nombre.get(l.libro)} ${l.n}`).join(', ')}. Lo que cuenta (palabra que lo sigue): ${que || 'varía'}. Muestra repartida:\n\nPara la gráfica por libros escribe en una línea sola, exactamente: ${m}` },
+            r.param,
+          ],
+          results: [r.metas],
+          paso,
+          marcas: [m],
+        };
+      }
+      const t = String(input.tramo ?? '').trim();
+      const [a, b] = t.split(/\s*[-–]\s*(?=\d+$)/);
+      const c1 = biblia.cita(a ?? '');
+      if (!c1) return fail(paso, 'Indica un número o un tramo como «Génesis 5» o «Génesis 5-11».');
+      const c2 = b ? Number(b) : c1.chapter;
+      const desde = `${c1.book.id}.${c1.chapter}`;
+      const hasta = `${c1.book.id}.${Math.max(c1.chapter, Math.min(c2, c1.book.chapters))}`;
+      const cifras = cifrasDelTramo(numeros, desde, hasta);
+      if (!cifras.length) return { content: `No hay cifras escritas en ${t}.`, results: [], paso };
+      const term = terminaciones(cifras);
+      const m = marca({ tipo: 'terminaciones', desde, hasta });
+      const blocks = await Promise.all(
+        [...new Set(cifras.map(([r]) => r))].slice(0, 40).map(async (ref) => ({ text: `${biblia.label(ref)}: ${await biblia.refText(ref)}`, meta: { label: biblia.label(ref), ref } })),
+      );
+      const r = result(`Las cifras de ${t} en la Reina-Valera 1909`, `cifras:${desde}-${hasta}`, blocks);
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `${cifras.length} cifras escritas en ${t}, en orden: ${cifras.map(([ref, v, w]) => `${v}${w ? ` ${w}` : ''} (${biblia.label(ref)})`).join('; ')}.\nCuántas terminan en cada dígito: ${term.map((n, d) => `${d}: ${n}`).join(', ')}.\n\nPara la gráfica de terminaciones escribe en una línea sola, exactamente: ${m}`,
+          },
+          r.param,
+        ],
+        results: [r.metas],
+        paso,
+        marcas: [m],
+      };
+    }
+
+    if (name === 'recorrido') {
+      const tema = String(input.tema ?? '').slice(0, 60).trim();
+      const pedidas = Array.isArray(input.paradas) ? input.paradas.slice(0, 8) : [];
+      const paradas: { ref: string; nota: string }[] = [];
+      const malas: string[] = [];
+      for (const p of pedidas as { cita?: unknown; nota?: unknown }[]) {
+        const c = biblia.cita(String(p?.cita ?? ''));
+        const verses = c?.verse ? await biblia.chapter(c.book.id, c.chapter) : [];
+        if (!c?.verse || !verses.some(([n]) => n === c.verse)) {
+          malas.push(String(p?.cita ?? ''));
+          continue;
+        }
+        paradas.push({ ref: `${c.book.id}.${c.chapter}.${c.verse}`, nota: String(p?.nota ?? '').slice(0, 70) });
+      }
+      if (paradas.length < 2) return fail(paso, `Hacen falta al menos dos paradas con un versículo cada una${malas.length ? ` (no encontré ${malas.join(', ')})` : ''}.`);
+      const orden = new Map(books.map((b, i) => [b.id, i]));
+      const k = (r: string) => {
+        const [b, c, v] = r.split('.');
+        return (orden.get(b) ?? 0) * 1e6 + Number(c) * 1e3 + Number(v);
+      };
+      paradas.sort((x, y) => k(x.ref) - k(y.ref));
+      const m = marca({ tipo: 'recorrido', tema: tema || 'Recorrido', paradas });
+      const blocks = await Promise.all(paradas.map(async (p) => ({ text: `${biblia.label(p.ref)} (${p.nota}): ${await biblia.refText(p.ref)}`, meta: { label: biblia.label(p.ref), ref: p.ref } })));
+      const r = result(`Recorrido: ${tema}`, `recorrido:${tema}`, blocks);
+      return {
+        content: [
+          { type: 'text', text: `${malas.length ? `No encontré ${malas.join(', ')}: los dejé fuera. ` : ''}Estas son las paradas, comprobadas y en el orden de la Biblia. Léelas antes de comentar: si una no dice lo que pensabas, arma el recorrido otra vez sin ella. Para la línea con las paradas escribe en una línea sola, exactamente: ${m}` },
+          r.param,
+        ],
+        results: [r.metas],
+        paso,
+        marcas: [m],
+      };
     }
 
     const c = biblia.cita(String(input.cita ?? ''));

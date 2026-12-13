@@ -126,6 +126,7 @@ export function publicar(turnos: TurnoCompartido[], forma: Forma): TurnoComparti
 export function textoPlano(md: string): string {
   return md
     .replace(/\s*⟦\d+⟧/g, '')
+    .replace(/⦅[^⦆]*⦆/g, '')
     .replace(/⟪([^⟫]+)⟫/g, '$1')
     .replace(/^#{1,3}\s+.*$/gm, '')
     .replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '')

@@ -46,7 +46,8 @@ export function esPregunta(texto: string): boolean {
   return INICIOS.test(limpio) || INTERROGATIVA.test(t);
 }
 
-export const MAX_PREGUNTA = 300;
+// Alto porque se dicta con el micrófono y las preguntas que abarcan toda la Biblia son largas (Mike, 2026-12-13). Igual en api/estudiar.ts y api/buscar.ts.
+export const MAX_PREGUNTA = 2000;
 
 // Doctrinas y herejías que se buscan con una o dos palabras («modalismo», «los nestorianos»): se ofrecen como pregunta.
 const ISMO = /^(?:el |los |la |las )?([a-záéíóúñü]+(?:ismo|ianos|istas))$/i;

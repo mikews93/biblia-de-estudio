@@ -4,14 +4,14 @@
 
 import { herramientaApagada } from './_evaluar';
 
-export const FUENTES_BIBLIOTECA = ['sermon', 'teologia', 'isbe', 'torrey'] as const;
+export const FUENTES_BIBLIOTECA = ['sermon', 'teologia', 'isbe', 'torrey', 'comentario'] as const;
 export type FuenteBiblioteca = (typeof FUENTES_BIBLIOTECA)[number];
 
 export type PedidoBiblioteca = {
   /** Lo que se busca, mejor en inglés (la biblioteca está en su inglés original) y con frases enteras. */
   consulta: string;
   fuentes?: FuenteBiblioteca[];
-  /** Solo los sermones predicados sobre este pasaje (libro como en books.json). */
+  /** Solo los sermones predicados sobre este pasaje y los comentarios de él (libro como en books.json). */
   pasaje?: { libro: string; cap: number; v?: number };
   /** Cuántos trozos (1 a 12, 6 si no se dice). */
   limite?: number;
