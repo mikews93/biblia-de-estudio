@@ -710,3 +710,11 @@ export const TiendaIcon = (p: Props) => (
     <Path d="M10.6 12.4v5.2l4.2-2.6z" />
   </Line>
 );
+
+/** Barras que bajan: una gráfica de lo que se contó en toda la Biblia («Descubrir»). */
+export const ChartIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M4 20h16" />
+    <Path d="M6.5 17V6M10.5 17V9M14.5 17v-5M18.5 17v-3" />
+  </Line>
+);

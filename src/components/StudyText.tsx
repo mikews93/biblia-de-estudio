@@ -20,11 +20,13 @@ import {
 } from '@/components/icons';
 import Appear from '@/components/Appear';
 import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
+import Patron from '@/components/Patron';
 import { citaLabel, parseCita } from '@/lib/cita';
 import { getBooks, getChapter, getChapterExtras, parseRef } from '@/lib/data';
 import { destinoDeFuente } from '@/lib/destinoFuente';
 import { licensedById } from '@/lib/licenciadas';
 import { enNumeracion } from '@/lib/versificacion';
+import { MARCA_GRAFICA, leerMarca } from '@/lib/patrones';
 import { Source } from '@/lib/estudio';
 import { Colors, serif, useSettings } from '@/lib/theme';
 
@@ -124,12 +126,12 @@ export function Markdown({
   const originales = useOriginales(text, { refs: sources?.map((s) => s.ref) }, !escribiendo);
   const cites = { sources, onCite, onOpenRef, originales, onOriginal: setFicha };
   // Mientras llega la respuesta, una marca a medias no se enseña.
-  const blocks = text.replace(/⟪[^⟫\n]*$/, '').split(/\n{2,}/);
+  const blocks = text.replace(/⟪[^⟫\n]*$/, '').replace(/⦅[^⦆\n]*$/, '').split(/\n{2,}/);
   // Dónde va el cursor: al final de la última línea con algo escrito, si es un párrafo o un punto de una lista.
   let fin = -1;
   for (let i = blocks.length - 1; escribiendo && i >= 0 && fin < 0; i--) if (blocks[i].trim()) fin = i;
   const ultima = fin >= 0 ? blocks[fin].split('\n').filter((l) => l.trim()).at(-1)!.trim() : '';
-  const enLinea = fin >= 0 && !/^#{1,3} /.test(ultima) && !MARCA.test(ultima);
+  const enLinea = fin >= 0 && !/^#{1,3} /.test(ultima) && !MARCA.test(ultima) && !MARCA_GRAFICA.test(ultima);
   const conCursor = (i: number, j: number, n: number) => (enLinea && i === fin && j === n - 1 ? <Cursor colors={colors} /> : null);
   const cuerpo = blocks.map((block, i) => {
     const lines = block.split('\n').filter((l) => l.trim());
@@ -143,6 +145,10 @@ export function Markdown({
       }
       const marca = line.trim().match(MARCA);
       if (marca) return <VerseQuote key={`${i}-${j}`} cita={marca[1]} colors={colors} onOpen={onOpenRef} />;
+      if (MARCA_GRAFICA.test(line.trim())) {
+        const grafica = leerMarca(line);
+        return grafica ? <Patron key={`${i}-${j}`} grafica={grafica} colors={colors} onOpenRef={onOpenRef} /> : null;
+      }
       const bullet = /^\s*[-*] /.test(line);
       return (
         <View key={`${i}-${j}`} style={bullet ? styles.bulletRow : undefined}>

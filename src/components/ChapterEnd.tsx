@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconText } from '@/components/comunidad/ui';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
+import TeDisteCuenta from '@/components/TeDisteCuenta';
 import { CheckIcon, CommentIcon, InviteIcon } from '@/components/icons';
 import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
@@ -193,6 +194,8 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
       >
         <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 15 }}>Crear tarjetas para recordar este capítulo ›</Text>
       </Pressable>
+
+      <TeDisteCuenta libro={book.id} capitulo={chapter} colors={colors} />
 
       <SermonesCapitulo book={book} chapter={chapter} colors={colors} />
 

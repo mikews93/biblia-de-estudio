@@ -5,6 +5,7 @@ import Appear from '@/components/Appear';
 import {
   PersonIcon,
   BooksIcon,
+  ChartIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
@@ -13,7 +14,9 @@ import {
   DictionaryIcon,
   GlobeIcon,
   type IconProps,
+  LecternIcon,
   LinkIcon,
+  RouteIcon,
   ScrollIcon,
   SearchIcon,
   TopicIcon,
@@ -33,6 +36,10 @@ const TIPOS: Record<Paso['tipo'], { icon: ((p: IconProps) => ReactNode) | string
   temas: { icon: TopicIcon, haciendo: 'Reuniendo los pasajes sobre', hecho: 'Pasajes sobre' },
   web: { icon: GlobeIcon, haciendo: 'Buscando predicaciones en la web:', hecho: 'Buscó en la web:' },
   personajes: { icon: PersonIcon, haciendo: 'Viendo quiénes eran, de dónde venían y el momento histórico:', hecho: 'Personajes, lugares y época de' },
+  edades: { icon: ChartIcon, haciendo: 'Contando las edades que da el texto:', hecho: 'Contó las edades:' },
+  numeros: { icon: ChartIcon, haciendo: 'Contando las cifras de toda la Biblia:', hecho: 'Contó las cifras:' },
+  sermones: { icon: LecternIcon, haciendo: 'Buscando cómo lo predicaron:', hecho: 'Sermones clásicos:' },
+  recorrido: { icon: RouteIcon, haciendo: 'Siguiendo el tema por toda la Biblia:', hecho: 'Recorrido:' },
 };
 
 function Icon({ tipo, color, size = 14 }: { tipo: Paso['tipo']; color: string; size?: number }) {

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import {
   ArcsIcon,
+  ChartIcon,
   BellIcon,
   BookmarkIcon,
   BooksIcon,
@@ -62,6 +63,7 @@ export const ICONOS: Record<Icono, (p: IconProps) => ReactNode> = {
   search: SearchIcon,
   word: WordJourneyIcon,
   arcs: ArcsIcon,
+  chart: ChartIcon,
   promise: PromiseIcon,
   clock: ClockIcon,
   tree: TreeIcon,
