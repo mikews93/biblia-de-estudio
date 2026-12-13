@@ -48,7 +48,6 @@ export const PREPARADAS: Preparada[] = [
   { id: 'calcedonia', cat: 'herejias', texto: '¿Cómo puede Jesús ser Dios y hombre a la vez?' },
   { id: 'que-es-herejia', cat: 'herejias', texto: '¿Qué es una herejía y quién decide qué lo es?' },
   // Toda la Biblia: lo que solo se ve mirando muchos capítulos juntos (src/lib/patrones.ts), contado por la app.
-  ...HALLAZGOS.map((h) => ({ id: h.id, cat: 'toda' as const, texto: h.pregunta })),
-  { id: 'cuarenta', cat: 'toda', texto: '¿Dónde aparece el número cuarenta en la Biblia y qué tienen en común esos momentos?' },
+  ...HALLAZGOS.map((h) => ({ id: h.id, cat: h.clase === 'concilio' ? ('herejias' as const) : ('toda' as const), texto: h.pregunta })),
   { id: 'cordero-toda', cat: 'toda', texto: '¿Cómo aparece el cordero desde Génesis hasta Apocalipsis?' },
 ];

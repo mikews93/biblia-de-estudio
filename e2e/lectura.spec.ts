@@ -5,7 +5,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 
 import { verseOfTheDay } from '../src/lib/daily';
 import { BOOK_SLUGS } from '../src/lib/routes';
-import { deslizar, expect, test } from './support/fixtures';
+import { deslizar, expect, terminarCapitulo, test } from './support/fixtures';
 
 type Book = { id: string; name: string; chapters: number };
 type Verse = [number, string, string?];
@@ -297,15 +297,15 @@ test('marcar capítulos como leídos actualiza la semana y el total en Hoy', asy
   await expect(texto(page, '0 de 5 días esta semana · 0 capítulos leídos en total')).toBeVisible();
 
   await page.goto('/rut/1');
-  await visible(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+  await terminarCapitulo(page);
   await expect(texto(page, 'Capítulo leído')).toBeVisible();
   await expect(texto(page, '1 de 4 capítulos de Rut')).toBeVisible();
   await expect(texto(page, '1 de 5 días esta semana')).toBeVisible();
 
-  // Desde el final del capítulo se sigue con el siguiente y se marca también
-  await visible(page.getByText('Rut 2 ›')).click();
+  // Con la píldora ‹ › se sigue con el siguiente, y leerlo hasta el final lo marca también
+  await visible(page.getByRole('button', { name: 'Capítulo siguiente' })).click();
   await expect(page).toHaveURL(url('rut', 2));
-  await visible(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+  await terminarCapitulo(page);
   await expect(texto(page, '2 de 4 capítulos de Rut')).toBeVisible();
   // Leer dos capítulos el mismo día cuenta un solo día
   await expect(texto(page, '1 de 5 días esta semana')).toBeVisible();

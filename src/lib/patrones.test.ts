@@ -62,7 +62,8 @@ describe('cifras', () => {
 describe('hallazgos y recorridos', () => {
   it('cada hallazgo tiene una gráfica válida y se ofrece en sus capítulos', () => {
     for (const h of HALLAZGOS) {
-      expect(leerMarca(marca(h.grafica))).not.toBeNull();
+      if (h.grafica) expect(leerMarca(marca(h.grafica))).not.toBeNull();
+      expect(h.citas.length).toBeGreaterThan(0);
       for (const c of h.capitulos) {
         const [libro, cap] = c.split('.');
         expect(hallazgosDe(libro, Number(cap)).map((x) => x.id)).toContain(h.id);

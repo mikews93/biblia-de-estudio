@@ -13,13 +13,15 @@ import { navigate } from '@/lib/transition';
 
 const preguntar = (h: Hallazgo) => navigate(() => router.push(preguntarHref(h.pregunta, 'fondo') as never), 'forward');
 
-export function HallazgoFila({ h, colors, onCerrar, rotulo = '¿Te diste cuenta?' }: { h: Hallazgo; colors: Colors; onCerrar?: () => void; rotulo?: string }) {
+const ROTULO = { patron: '¿Te diste cuenta?', figura: 'Lo que vieron los Padres', concilio: 'Se debatió en los concilios', numero: '¿Te diste cuenta?' } as const;
+
+export function HallazgoFila({ h, colors, onCerrar, rotulo }: { h: Hallazgo; colors: Colors; onCerrar?: () => void; rotulo?: string }) {
   return (
     <View style={[styles.fila, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Pressable onPress={() => preguntar(h)} accessibilityRole="button" accessibilityHint="Pregunta a fondo" style={styles.toque}>
         <Text style={[styles.cifraFila, { color: colors.warm }]}>{h.cifra}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.overline, { color: colors.muted }]}>{rotulo}</Text>
+          <Text style={[styles.overline, { color: colors.muted }]}>{rotulo ?? ROTULO[h.clase ?? 'patron']}</Text>
           <Text style={[styles.tituloFila, { color: colors.text }]} numberOfLines={2}>
             {h.titulo}
           </Text>
@@ -42,9 +44,17 @@ export function HallazgoTarjeta({ h, colors }: { h: Hallazgo; colors: Colors }) 
       <Text style={[styles.cifra, { color: colors.warm }]}>{h.cifra}</Text>
       <Text style={[styles.titulo, { color: colors.text }]}>{h.titulo}</Text>
       <Text style={[styles.texto, { color: colors.text }]}>{h.texto}</Text>
-      <View style={{ marginTop: 12 }}>
-        <Patron grafica={h.grafica} colors={colors} onOpenRef={openRef} />
-      </View>
+      {h.grafica && (
+        <View style={{ marginTop: 12 }}>
+          <Patron grafica={h.grafica} colors={colors} onOpenRef={openRef} />
+        </View>
+      )}
+      {h.cita && (
+        <View style={[styles.cita, { borderColor: colors.warm }]}>
+          <Text style={[styles.citaTexto, { color: colors.text }]}>«{h.cita.texto}»</Text>
+          <Text style={[styles.citaQuien, { color: colors.muted }]}>{h.cita.quien}</Text>
+        </View>
+      )}
       {!!h.notado?.length && (
         <View style={[styles.notado, { borderColor: colors.border }]}>
           <Text style={[styles.overline, { color: colors.muted }]}>Quién ya lo notó</Text>
@@ -82,6 +92,9 @@ const styles = StyleSheet.create({
   texto: { fontSize: 14.5, lineHeight: 21, marginTop: 6 },
   notado: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 14, paddingTop: 12, gap: 4 },
   notadoLinea: { fontSize: 14, lineHeight: 20 },
+  cita: { borderLeftWidth: 2, paddingLeft: 12, marginTop: 14, gap: 4 },
+  citaTexto: { fontFamily: serif, fontSize: 15.5, lineHeight: 23 },
+  citaQuien: { fontSize: 12.5 },
   boton: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14 },
   botonTexto: { flex: 1, fontSize: 14, fontWeight: '600', lineHeight: 19 },
 });
