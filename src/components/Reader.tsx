@@ -7,6 +7,7 @@ import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable
 import Appear from '@/components/Appear';
 import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
 import ChapterEnd from '@/components/ChapterEnd';
+import { ParteActual, TarjetaPanorama } from '@/components/Panorama';
 import { compareHref } from '@/components/Comparar';
 import NoteEditor from '@/components/NoteEditor';
 import { OrarConVersiculo } from '@/components/Oraciones';
@@ -41,6 +42,7 @@ import { CompletaIcon, OriginalIcon } from '@/components/audioIcons';
 import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
 import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
+import { panoramaDe } from '@/lib/panoramas';
 import { BOOK_SLUGS, bookIdFromParam, chapterHref } from '@/lib/routes';
 import { alternar, citaDe, ordenar, sumarTramo, textoDe, textoParaCopiar } from '@/lib/seleccion';
 import { verseUrl } from '@/lib/compartir';
@@ -473,6 +475,7 @@ export default function Reader() {
   const cita = book && sel.length ? citaDe(book.name, chapter, sel) : '';
   const title = book ? `${book.name} ${chapter}` : '';
   const version = versions.find((v) => v.id === settings.version);
+  const panorama = panoramaDe(bookId);
 
   // El dramatizado va primero (Mike, 2026-12-04); después la escucha completa y la lectura.
   const listenTools: ChapterTool[] = [
@@ -751,6 +754,12 @@ export default function Reader() {
             </View>
             {/* Las versiones con licencia llevan su aviso a la vista desde que se abre el capítulo, no solo al final. */}
             <AvisoDerechos version={version?.id} colors={colors} forma="corto" />
+            {/* El libro de un vistazo: entero al empezar el libro; después, solo en qué parte vas. */}
+            {panorama && (chapter === 1 ? (
+              <TarjetaPanorama panorama={panorama} nombre={book.name} colors={colors} donde="lector" />
+            ) : (
+              <ParteActual panorama={panorama} chapter={chapter} colors={colors} />
+            ))}
 
             {interlinearOn && (
               <Text style={[styles.studyHint, { color: colors.muted }]}>

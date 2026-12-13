@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { CheckIcon, ChevronRightIcon } from '@/components/icons';
 import PlanCard, { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
+import { TarjetaPanorama } from '@/components/Panorama';
 import Reto from '@/components/Reto';
 import { confirm } from '@/components/comunidad/confirm';
 import { Button, Card, Chips, SectionTitle, text } from '@/components/comunidad/ui';
@@ -30,6 +31,7 @@ import {
   usePlans,
   useWords,
 } from '@/lib/planes';
+import { libroDelPlan, panoramaDe } from '@/lib/panoramas';
 import { WEEKLY_GOAL } from '@/lib/progress';
 import { chapterHref } from '@/lib/routes';
 import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
@@ -64,6 +66,8 @@ export default function PlanScreen() {
   }
 
   const mine = plans.find((p) => p.def === id);
+  const libro = libroDelPlan(def.spec);
+  const panorama = libro ? panoramaDe(libro) : undefined;
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
@@ -73,6 +77,10 @@ export default function PlanScreen() {
       </View>
       <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
       <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
+      {/* Un plan que lee un libro entero empieza con el libro de un vistazo. */}
+      {panorama && (
+        <TarjetaPanorama panorama={panorama} nombre={books.find((b) => b.id === panorama.book)?.name ?? ''} colors={colors} donde="plan" />
+      )}
 
       {mine ? (
         <Active plan={mine} books={books} colors={colors} />
