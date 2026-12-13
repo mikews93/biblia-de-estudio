@@ -6,11 +6,13 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import { HallazgoFila } from '@/components/Hallazgo';
 import { ChevronRightIcon, ScrollIcon, ShieldIcon } from '@/components/icons';
 import { openRef, preguntarHref } from '@/components/Preguntar';
 import { getBooks, type Book } from '@/lib/data';
 import { parseCita } from '@/lib/cita';
 import { EPOCAS, HEREJIAS, type Herejia } from '@/lib/herejias';
+import { HALLAZGOS } from '@/lib/patrones';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -102,6 +104,13 @@ function Tarjeta({ h, colors, books }: { h: Herejia; colors: Colors; books: Book
           <ChevronRightIcon color={colors.accent} size={15} />
         </Pressable>
       </View>
+      {/* Los versículos que se discutieron con Arrio, con lo que dijeron los Padres (src/lib/patrones.ts). */}
+      {h.id === 'arrianismo' &&
+        HALLAZGOS.filter((x) => x.clase === 'concilio').map((x) => (
+          <View key={x.id} style={{ marginTop: 4 }}>
+            <HallazgoFila h={x} colors={colors} rotulo="Un versículo del debate" />
+          </View>
+        ))}
     </View>
   );
 }

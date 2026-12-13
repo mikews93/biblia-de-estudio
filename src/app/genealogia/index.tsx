@@ -89,7 +89,7 @@ export default function Genealogias() {
       {!query.trim() && (
         <>
           <Text style={[styles.section, { color: colors.muted }]}>LO QUE MUESTRAN LAS GENEALOGÍAS</Text>
-          {HALLAZGOS.filter((h) => h.grafica.tipo === 'edades' || h.grafica.tipo === 'terminaciones').map((h) => (
+          {HALLAZGOS.filter((h) => h.grafica?.tipo === 'edades' || h.grafica?.tipo === 'terminaciones').map((h) => (
             <HallazgoTarjeta key={h.id} h={h} colors={colors} />
           ))}
         </>
