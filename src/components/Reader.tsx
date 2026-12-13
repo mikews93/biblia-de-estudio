@@ -741,6 +741,8 @@ export default function Reader() {
           destino.current = null;
         }}
         onContentSizeChange={(_, height) => {
+          // El texto puede crecer al terminar de pintarse: se vuelve a ver si el final sigue a la vista.
+          revisarFin(scrollY.current);
           // De vuelta al capítulo de antes, en cuanto el texto ocupa lo bastante se deja donde estaba.
           const pedido = destino.current;
           if (pedido !== null && verses && height > pedido) scroll.current?.scrollTo({ y: pedido, animated: false });

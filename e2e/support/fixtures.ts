@@ -40,10 +40,12 @@ export async function terminarCapitulo(page: Page) {
         if (overflowY === 'auto' || overflowY === 'scroll') el.scrollTop = el.scrollHeight;
       }
     });
-  await bajar();
-  await page.waitForTimeout(500);
-  await bajar();
-  await expect(page.getByText('Capítulo leído').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+  // Se baja otra vez mientras tanto: si el texto crece al terminar de pintarse (letras, párrafos), el final se aleja.
+  const leido = page.getByText('Capítulo leído').filter({ visible: true }).first();
+  await expect(async () => {
+    await bajar();
+    await expect(leido).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 30_000 });
 }
 
 /** Deja elegido el estudio profundo (el modo por omisión es el devocional guiado). */
