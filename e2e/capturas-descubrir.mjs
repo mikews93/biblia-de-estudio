@@ -68,6 +68,14 @@ for (const [prefix, opts] of [["movil", {}], ["oscuro", { theme: "oscuro" }], ["
   await p.getByText("Un versículo del debate").first().waitFor({ timeout: 60000 });
   await p.getByText("Arrianismo", { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
   await shot(p, `${prefix}-7-concilios`);
+  await p.getByText("Macedonianismo", { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await shot(p, `${prefix}-9-espiritu`);
+  if (prefix !== "escritorio") {
+    await p.goto(`${BASE}/numeros/21`);
+    await p.getByText("Lo que vieron los Padres").first().waitFor({ timeout: 60000 });
+    await p.getByText("Lo que vieron los Padres").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot(p, `${prefix}-8-serpiente`);
+  }
   if (prefix !== "escritorio") {
     await p.goto(`${BASE}/genesis/5`);
     await p.getByText("¿Te diste cuenta?").first().waitFor({ timeout: 60000 });
