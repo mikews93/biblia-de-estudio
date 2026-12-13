@@ -1,0 +1,109 @@
+// Evaluaciones desde Quilate (api/_evaluar.ts, dentro de api/estudiar.ts): Quilate pide qué variantes sabe correr Zarza
+// y corre cada caso como una pregunta del buscador, con la IA simulada (e2e/support/mock-anthropic.ts). Sin cuenta: lo
+// protege el secreto compartido QUILATE_EVAL_SECRET. Necesita public/data (npm run data).
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { HAS_DATA, prepareEnv } from './helpers';
+
+type Handler = (request: Request) => Promise<Response>;
+let POST: Handler;
+let GET: Handler;
+let aiRequests: Record<string, any>[];
+const SECRETO = 'qrun_secreto-de-prueba-123';
+
+beforeAll(async () => {
+  ({ requests: aiRequests } = await prepareEnv({ ai: true }));
+  process.env.QUILATE_EVAL_SECRET = SECRETO;
+  ({ POST, GET } = await import('../../api/estudiar'));
+});
+
+const caso = (texto: string, extra: Record<string, unknown> = {}) => ({
+  quilate: 1,
+  run: { id: 'run-1', set: 'Biblioteca', version: 1, label: null },
+  case: { id: 'c-001', title: 'Canon', form: 'single', kind: 'normal', turns: [{ role: 'user', content: texto }] },
+  params: {},
+  ...extra,
+});
+
+const pedir = (body: unknown, secreto: string | null = SECRETO) =>
+  POST(
+    new Request('http://localhost/api/estudiar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(secreto ? { Authorization: `Bearer ${secreto}` } : {}) },
+      body: JSON.stringify(body),
+    }),
+  );
+
+const describir = (secreto: string | null = SECRETO) =>
+  GET(new Request('http://localhost/api/estudiar?evaluar', { headers: secreto ? { Authorization: `Bearer ${secreto}` } : {} }));
+
+/** Los nombres de herramientas que recibió la IA en su último pedido. */
+const herramientasDeLaIA = () => ((aiRequests.at(-1)?.tools ?? []) as { name: string }[]).map((t) => t.name);
+
+describe('evaluar desde Quilate', () => {
+  it('sin el secreto o con otro, no corre nada', async () => {
+    expect((await describir(null)).status).toBe(401);
+    expect((await describir('qrun_otro')).status).toBe(401);
+    const antes = aiRequests.length;
+    expect((await pedir(caso('¿Cómo se definió el canon?'), 'qrun_otro')).status).toBe(401);
+    expect(aiRequests.length).toBe(antes);
+  });
+
+  it('sin QUILATE_EVAL_SECRET en la app, las evaluaciones están apagadas', async () => {
+    delete process.env.QUILATE_EVAL_SECRET;
+    try {
+      const res = await describir();
+      expect(res.status).toBe(503);
+      expect((await res.json()).error).toContain('QUILATE_EVAL_SECRET');
+    } finally {
+      process.env.QUILATE_EVAL_SECRET = SECRETO;
+    }
+  });
+
+  it('dice qué variantes sabe correr: una por herramienta, encendidas, y el nivel', async () => {
+    const res = await describir();
+    expect(res.status).toBe(200);
+    const d = (await res.json()) as { app: string; params: { key: string; type: string; default: unknown; label: string }[] };
+    expect(d.app).toBe('Zarza');
+    const leer = d.params.find((p) => p.key === 'leer_pasaje');
+    expect(leer).toMatchObject({ type: 'boolean', default: true, label: 'Leer pasajes' });
+    expect(d.params.find((p) => p.key === 'biblioteca')).toMatchObject({ type: 'boolean', default: true, label: 'Buscar en la biblioteca' });
+    expect(d.params.find((p) => p.key === 'nivel')).toMatchObject({ type: 'text', default: 'sencillo' });
+  });
+
+  it('rechaza un pedido que no puede correr', async () => {
+    expect((await pedir(caso('¿Cómo se definió el canon?', { params: { inventada: false } }))).status).toBe(400);
+    expect((await pedir(caso('¿Cómo se definió el canon?', { params: { leer_pasaje: 'no' } }))).status).toBe(400);
+    expect((await pedir(caso('¿Cómo se definió el canon?', { params: { nivel: 'experto' } }))).status).toBe(400);
+    const simulado = caso('Hola');
+    simulado.case.form = 'simulated';
+    expect((await pedir(simulado)).status).toBe(400);
+  });
+
+  it.skipIf(!HAS_DATA)('corre el caso como una pregunta y devuelve la respuesta y las herramientas que usó', async () => {
+    const res = await pedir(caso('¿Cómo se definió el canon del Nuevo Testamento?'));
+    expect(res.status).toBe(200);
+    const r = (await res.json()) as { response: string; tools: { name: string; args: Record<string, unknown> }[]; traceId: unknown; error?: string };
+    expect(r.error).toBeUndefined();
+    expect(r.response.length).toBeGreaterThan(20);
+    // Las mismas que la IA simulada pide para una pregunta del buscador, en orden y con lo que pidió en cada una.
+    expect(r.tools.map((t) => t.name)).toEqual(['leer_pasaje', 'comentarios', 'temas_biblicos']);
+    expect(typeof r.tools[0].args.cita).toBe('string');
+    expect(herramientasDeLaIA()).toContain('leer_pasaje');
+  });
+
+  it.skipIf(!HAS_DATA)('una variante apagada quita la herramienta solo en esa respuesta', async () => {
+    const res = await pedir(caso('¿Cómo se definió el canon?', { params: { comentarios: false, nivel: 'fondo' } }));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { tools: { name: string }[] }).tools.map((t) => t.name)).not.toContain('comentarios');
+    const pedidos = aiRequests.filter((r) => JSON.stringify(r.messages ?? []).includes('¿Cómo se definió el canon?'));
+    for (const r of pedidos.slice(-2)) {
+      const nombres = ((r.tools ?? []) as { name: string }[]).map((t) => t.name);
+      expect(nombres).not.toContain('comentarios');
+      expect(nombres).toContain('temas_biblicos');
+    }
+    // La siguiente respuesta, sin variantes, vuelve a tener todas.
+    await (await pedir(caso('¿Qué libros forman el canon?'))).json();
+    expect(herramientasDeLaIA()).toContain('comentarios');
+  });
+});

@@ -2,6 +2,8 @@
 // modelo solo viajan en api/buscar.ts; las demás funciones (estudiar, comentario…) la llaman por la web con este
 // archivo, que no importa el modelo para no engordarlas.
 
+import { herramientaApagada } from './_evaluar';
+
 export const FUENTES_BIBLIOTECA = ['sermon', 'teologia', 'isbe', 'torrey', 'comentario'] as const;
 export type FuenteBiblioteca = (typeof FUENTES_BIBLIOTECA)[number];
 
@@ -56,6 +58,8 @@ export function pedidoValido(body: unknown): PedidoBiblioteca | null {
  * índice (quien llama sigue sin estas fuentes, como con las demás ayudas).
  */
 export async function pedirBiblioteca(request: Request, pedido: PedidoBiblioteca, espera = 15000): Promise<Hallado[] | null> {
+  // Una evaluación de Quilate con la biblioteca apagada compara las respuestas sin ella (api/_evaluar.ts).
+  if (herramientaApagada('biblioteca')) return null;
   // En las vistas previas protegidas de Vercel la cookie de quien pregunta abre también la función.
   const cookie = request.headers.get('cookie');
   const base = process.env.BIBLIOTECA_URL ?? request.url;

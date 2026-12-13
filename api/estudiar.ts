@@ -45,6 +45,7 @@ import {
   pasoDe,
   versionSystem,
   CON_MARCAS,
+  RV1909,
 } from './_investigar';
 import { corregirRespuesta, sinIngles } from './_corregir';
 import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
@@ -68,6 +69,19 @@ import { ordenarVueltas, recortarVueltas } from '../src/lib/turnos';
 import type { Video } from '../src/lib/videos';
 import { datosVideo, geminiActivo, transcribirConGemini, validVideos, videosParaIA } from './_videos';
 import { migrar } from './_esquema';
+import { MODELO_BASE } from './_sembrar';
+import {
+  anotarHerramienta,
+  anotarTraza,
+  autorizadoEvaluar,
+  descriptorEvaluar,
+  enEvaluacion,
+  herramientaApagada,
+  leerPedidoEvaluar,
+  leerRespuesta,
+  sinApagadas,
+  variantesEvaluar,
+} from './_evaluar';
 
 // Lo que se guarda para todos (el primer estudio de un pasaje, las herramientas) se paga una vez: va con el mejor modelo.
 // Lo de cada persona (preguntas de seguimiento, Taller, semana) se paga cada vez: va con uno más barato.
@@ -1670,6 +1684,50 @@ async function preguntaPost(request: Request, body: Body) {
   );
 }
 
+// Evaluaciones desde Quilate (api/_evaluar.ts): Quilate corre los casos de un conjunto con las llaves y herramientas de
+// Zarza y califica lo que vuelve. Cada caso es una pregunta del buscador sin cuenta, sin lámpara y sin guardar nada.
+const HERRAMIENTAS_EVALUAR = () => TOOLS.map((t) => t.name);
+
+function permisoEvaluar(request: Request) {
+  const permiso = autorizadoEvaluar(request);
+  if (permiso === 'apagado') return Response.json({ error: 'Las evaluaciones de Quilate están apagadas: falta QUILATE_EVAL_SECRET' }, { status: 503 });
+  if (permiso === 'no') return Response.json({ error: 'Secreto de Quilate no válido' }, { status: 401 });
+  return null;
+}
+
+export async function GET(request: Request) {
+  if (!new URL(request.url).searchParams.has('evaluar')) return Response.json({ error: 'No encontrado' }, { status: 404 });
+  return permisoEvaluar(request) ?? Response.json(descriptorEvaluar(HERRAMIENTAS_EVALUAR()));
+}
+
+async function evaluarPost(request: Request, body: unknown) {
+  const negado = permisoEvaluar(request);
+  if (negado) return negado;
+  const pedido = leerPedidoEvaluar(body);
+  if (typeof pedido === 'string') return badRequest(pedido);
+  const variantes = variantesEvaluar(pedido.params, HERRAMIENTAS_EVALUAR());
+  if (typeof variantes === 'string') return badRequest(variantes);
+  const [primera, ...resto] = pedido.caso.turns;
+  const books = await load<Book[]>('books.json');
+  const biblia = new Biblia(request, RV1909, books);
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
+    { role: 'user', content: preguntaTask({ texto: primera.content, nivel: variantes.nivel }) },
+    ...resto.map((t) => ({ role: t.role, content: t.content })),
+  ];
+  const system = SYSTEM + PREGUNTA_SYSTEM + versionSystem(RV1909, true) + TOOLS_SYSTEM;
+  const traza: Traza = {
+    fn: 'evaluar',
+    nombre: `Evaluación · ${pedido.caso.id}`,
+    sesion: `evaluar:${pedido.corrida ?? pedido.caso.id}`,
+    contexto: { caso: pedido.caso.id, apagadas: variantes.apagadas.join(',') || null, nivel: variantes.nivel },
+  };
+  return enEvaluacion(variantes.apagadas, async (e) => {
+    const res = streamAnswer(request, traza, [], messages, system, MODELO_BASE, async () => {}, biblia);
+    const { texto, error } = await leerRespuesta(res);
+    return Response.json({ response: texto, tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
+  });
+}
+
 function badRequest(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
@@ -1680,6 +1738,7 @@ export async function POST(request: Request) {
     .clone()
     .json()
     .catch(() => null);
+  if (peek && typeof peek === 'object' && 'quilate' in peek) return evaluarPost(request, peek);
   if (peek && typeof peek === 'object' && 'palabra' in peek) return palabraPost(request, peek as Body);
   // La respuesta guardada de una pregunta que muchos hacen también se lee sin cuenta.
   if (peek && typeof peek === 'object' && 'pregunta' in peek) return preguntaPost(request, peek as Body);
@@ -2175,6 +2234,7 @@ function streamAnswer(
       // Por qué se preparó: con esto se ve en Quilate si un estudio caro se repitió por otra versión, por «Preparar otra
       // versión» o porque no estaba guardado (los registros quedan ligados a la traza).
       if (traza.contexto) quilate.log('info', `${traza.fn}: preparar`, { ...traza.contexto, modelo: model });
+      anotarTraza(raiz.traceId);
       return responder(send, raiz);
     });
   }
@@ -2215,7 +2275,7 @@ function streamAnswer(
           // Marcas de caché a mano (ver conMarcas): la automática sola no encontraba la de la vuelta anterior.
           messages: conMarcas(history),
           // En la última vuelta las herramientas siguen declaradas (la conversación las usó), pero ya no se pueden pedir.
-          ...(biblia && { tools: web ? [...TOOLS, WEB_TOOL] : TOOLS, tool_choice: { type: last ? 'none' : 'auto' } as const }),
+          ...(biblia && { tools: sinApagadas(web ? [...TOOLS, WEB_TOOL] : TOOLS), tool_choice: { type: last ? 'none' : 'auto' } as const }),
           output_config: { effort: 'medium' },
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
@@ -2298,6 +2358,9 @@ function streamAnswer(
           const done = await Promise.all(
             calls.map((call, i) =>
               quilate.span(call.name, { kind: 'tool', input: inputs[i] }, async (paso) => {
+                // Una herramienta apagada en una evaluación no se ofrece; si aun así la pide, no se usa ni se anota.
+                if (herramientaApagada(call.name)) return { content: 'Esta herramienta no está disponible ahora.', results: [], paso: pasoDe(call.name, inputs[i], biblia) };
+                anotarHerramienta(call.name, inputs[i]);
                 const hecho = await investigar(call.name, inputs[i], biblia);
                 paso.output = { resultados: hecho.results.length };
                 return hecho;
