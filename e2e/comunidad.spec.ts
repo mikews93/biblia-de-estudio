@@ -3,7 +3,7 @@
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
 
-import { type Cuenta, conSesion, cuentaNueva, expect, test } from './support/fixtures';
+import { type Cuenta, conSesion, cuentaNueva, expect, terminarCapitulo, test } from './support/fixtures';
 
 const CLAVE = 'clave-segura-1';
 
@@ -176,7 +176,7 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
   const terminar = async (page: Page, capitulo: number) => {
     await page.goto(`/juan/${capitulo}`);
     const leido = respuesta(page, 'leido');
-    await page.getByRole('button', { name: 'Terminé este capítulo' }).click();
+    await terminarCapitulo(page);
     await leido;
     await expect(page.getByText('Capítulo leído')).toBeVisible();
   };

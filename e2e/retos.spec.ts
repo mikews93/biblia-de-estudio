@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 
 import { planById } from '../src/lib/planesCatalogo';
 import { nextSeason } from '../src/lib/temporadas';
-import { conSesion, cuentaNueva, expect, test } from './support/fixtures';
+import { conSesion, cuentaNueva, expect, terminarCapitulo, test } from './support/fixtures';
 
 // Retos de temporada: unirse al de Adviento, leer lo del día, responder la pregunta, ver los hitos y hacerlo
 // con un grupo. El reloj del navegador se fija en el tercer día del próximo Adviento.
@@ -39,7 +39,7 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
   // Leer 2 Samuel 7 y marcarlo: el cierre del capítulo trae la pregunta del reto
   await v(page.getByRole('button', { name: 'Leer 2 Samuel 7' })).click();
   await expect(page).toHaveURL(/\/2-samuel\/7$/);
-  await v(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+  await terminarCapitulo(page);
   await expect(v(page.getByText('PARA PENSAR · RETO DE ADVIENTO'))).toBeVisible();
   await v(page.getByRole('link', { name: 'Escribir mi respuesta ›' })).click();
   await expect(page).toHaveURL(/\/planes\/adviento\?dia=3$/);
@@ -96,7 +96,7 @@ test('hacer el reto con un grupo: el grupo ve el día, la pregunta para conversa
   // Ana lee lo de hoy desde el grupo y el grupo lo ve
   await v(page.getByRole('button', { name: 'Leer 2 Samuel 7' })).click();
   await expect(page).toHaveURL(/\/2-samuel\/7$/);
-  await v(page.getByRole('button', { name: 'Terminé este capítulo' })).click();
+  await terminarCapitulo(page);
   await expect(v(page.getByText(`${nombre}: 1 de 1 leyeron hoy ›`))).toBeVisible();
 
   // En su reto personal, el grupo aparece en compañía

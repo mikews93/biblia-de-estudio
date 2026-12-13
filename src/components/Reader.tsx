@@ -168,6 +168,37 @@ export default function Reader() {
   /** Al soltar la hoja sin pasarla: donde estaba el lector en el capítulo al que se vuelve. */
   const restoreY = useRef<number | null>(null);
   const shown = useRef(`${bookId}/${chapter}`);
+  // El capítulo se marca leído solo al llegar leyendo al final del texto (Mike, 2026-12-13): cuando el último
+  // versículo queda a la vista y el capítulo lleva abierto al menos LEER_MIN_MS, para no contar el que se pasa de largo.
+  const finTexto = useRef(Infinity);
+  const altoVista = useRef(0);
+  const abiertoEn = useRef(0);
+  const relojFin = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [alFinal, setAlFinal] = useState('');
+
+  useEffect(() => {
+    abiertoEn.current = Date.now();
+    finTexto.current = Infinity;
+    return () => {
+      if (relojFin.current) clearTimeout(relojFin.current);
+      relojFin.current = null;
+    };
+  }, [bookId, chapter]);
+  const revisarFin = (y: number) => {
+    const clave = `${bookId}/${chapter}`;
+    if (alFinal === clave) return;
+    if (y + altoVista.current < finTexto.current) {
+      if (relojFin.current) clearTimeout(relojFin.current);
+      relojFin.current = null;
+      return;
+    }
+    if (relojFin.current) return;
+    const falta = Math.max(0, LEER_MIN_MS - (Date.now() - abiertoEn.current));
+    relojFin.current = setTimeout(() => {
+      relojFin.current = null;
+      setAlFinal(clave);
+    }, falta);
+  };
 
   useEffect(() => {
     getBooks().then(setBooks).catch((e) => setError(String(e.message)));
@@ -699,7 +730,10 @@ export default function Reader() {
         // En la web el gesto horizontal es para pasar la hoja (usePageSwipe): el navegador solo desplaza en vertical.
         // En el teléfono el texto tiene fondo propio: es la foto de la hoja al pasarla (HojaNativa).
         style={Platform.OS === 'web' ? ({ touchAction: 'pan-y pinch-zoom' } as object) : { backgroundColor: colors.background }}
-        onLayout={Platform.OS === 'web' ? undefined : hoja.medir}
+        onLayout={(e) => {
+          altoVista.current = e.nativeEvent.layout.height;
+          if (Platform.OS !== 'web') hoja.medir(e);
+        }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT + 10 }]}
         scrollEventThrottle={16}
         onScrollBeginDrag={() => {
@@ -719,6 +753,8 @@ export default function Reader() {
           const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
           scrollY.current = contentOffset.y;
           const max = contentSize.height - layoutMeasurement.height;
+          altoVista.current = layoutMeasurement.height;
+          revisarFin(contentOffset.y);
           setProgress(max > 0 ? Math.min(1, Math.max(0, contentOffset.y / max)) : 1);
           autoHide.onScroll(e);
         }}
@@ -897,6 +933,16 @@ export default function Reader() {
             ),
           )}
 
+        {/* Donde termina el texto: al tenerlo a la vista el tiempo suficiente, el capítulo cuenta como leído. */}
+        {verses && (
+          <View
+            testID="fin-del-texto"
+            onLayout={(e) => {
+              finTexto.current = e.nativeEvent.layout.y;
+              revisarFin(scrollY.current);
+            }}
+          />
+        )}
         {/* Las notas de la versión van con el texto al que pertenecen, antes del cierre del capítulo. */}
         {verses && footnotes.length > 0 && (
           <View style={[styles.footnotes, { borderColor: colors.border }]}>
@@ -916,13 +962,7 @@ export default function Reader() {
         {/* Como en YouVersion: al terminar el texto, una píldora con el titular que abre el aviso completo. */}
         {verses && <CreditoCapitulo version={version} colors={colors} deLaApi={extras?.copyright} />}
         {verses && book && (
-          <ChapterEnd
-            book={book}
-            chapter={chapter}
-            colors={colors}
-            next={chapter < book.chapters ? `${book.name} ${chapter + 1}` : books[index + 1] ? `${books[index + 1].name} 1` : null}
-            onNext={() => go(1)}
-          />
+          <ChapterEnd book={book} chapter={chapter} colors={colors} alFinal={alFinal === `${bookId}/${chapter}`} />
         )}
       </ScrollView>
       {hoja.capa}
@@ -1177,6 +1217,8 @@ const styles = StyleSheet.create({
 });
 
 const SABE_VARIOS = 'lector-sabe-varios';
+/** Lo mínimo que lleva abierto un capítulo para que llegar al final cuente como leído. */
+const LEER_MIN_MS = 8000;
 
 /** Agrupa los versículos en párrafos según los finales de párrafo del griego o del hebreo (sin datos: un solo párrafo). */
 function paragraphs(verses: Verse[], ends: number[]): Verse[][] {

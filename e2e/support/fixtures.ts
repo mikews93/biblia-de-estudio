@@ -26,6 +26,26 @@ export async function conSesion(page: Page, cuenta: Cuenta) {
   }, JSON.stringify(cuenta));
 }
 
+/**
+ * Lee un capítulo hasta el final: baja el texto hasta el último versículo y espera a que se marque solo como leído
+ * (Reader.tsx lo marca tras LEER_MIN_MS con el final del texto a la vista; ya no hay botón «Terminé»).
+ */
+export async function terminarCapitulo(page: Page) {
+  await page.locator('[data-testid="fin-del-texto"]').first().waitFor({ state: 'attached' });
+  const bajar = () =>
+    page.evaluate(() => {
+      for (const el of document.querySelectorAll<HTMLElement>('div')) {
+        if (el.offsetParent === null || el.scrollHeight <= el.clientHeight + 4) continue;
+        const { overflowY } = getComputedStyle(el);
+        if (overflowY === 'auto' || overflowY === 'scroll') el.scrollTop = el.scrollHeight;
+      }
+    });
+  await bajar();
+  await page.waitForTimeout(500);
+  await bajar();
+  await expect(page.getByText('Capítulo leído').filter({ visible: true }).first()).toBeVisible({ timeout: 20_000 });
+}
+
 /** Deja elegido el estudio profundo (el modo por omisión es el devocional guiado). */
 export async function modoProfundo(page: Page) {
   await page.addInitScript(() => {

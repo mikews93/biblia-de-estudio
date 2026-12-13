@@ -3,7 +3,7 @@
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
 
-import { type Cuenta, conSesion, cuentaNueva, expect, peticionesIA, test } from './support/fixtures';
+import { type Cuenta, conSesion, cuentaNueva, expect, peticionesIA, terminarCapitulo, test } from './support/fixtures';
 
 const hoy = () => {
   const d = new Date();
@@ -81,7 +81,7 @@ test('crear un grupo con plan, unirse con el código y ver quién leyó hoy', as
   // Beto hace la lectura de hoy desde el grupo y vuelve desde el final del capítulo.
   await pb.getByRole('button', { name: 'Leer Juan 1' }).click();
   await expect(pb).toHaveURL(/\/juan\/1$/);
-  await pb.getByRole('button', { name: 'Terminé este capítulo' }).click();
+  await terminarCapitulo(pb);
   await pb.getByText(`${nombre}: 1 de 2 leyeron hoy ›`).click();
   await expect(pb.getByText('1 de 2 ya leyeron hoy.')).toBeVisible();
 

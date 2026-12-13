@@ -1,9 +1,10 @@
-// Cierre del capítulo (propuesta C, elegida por Mike el 2026-12-13): lo principal justo debajo del último versículo
-// («Terminé» y «Siguiente» en un botón partido; ya leído, la semana en una franja), una sola sugerencia elegida para
-// ese capítulo (src/lib/finCapitulo.ts) y una fila de accesos con «Más» para lo demás, en una hoja.
+// Cierre del capítulo (propuesta C, elegida por Mike el 2026-12-13): ya leído, la semana en una franja; una sola
+// sugerencia elegida para ese capítulo (src/lib/finCapitulo.ts) y una fila de accesos con «Más» para lo demás, en una hoja.
+// No hay botón «Terminé» ni «Siguiente» (Mike, 2026-12-13): el capítulo se marca solo al llegar leyendo al final del
+// texto (Reader.tsx pasa alFinal) y para seguir está la píldora ‹ › de abajo.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -27,20 +28,28 @@ import { navigate } from '@/lib/transition';
 type Props = {
   book: Book;
   chapter: number;
-  next: string | null;
   colors: Colors;
-  onNext: () => void;
+  /** La persona llegó leyendo al final del texto: el capítulo cuenta como leído. */
+  alFinal: boolean;
 };
 
 const CERRADAS = 'final-cerradas';
 const ir = (href: string) => navigate(() => router.push(href as never), 'forward');
 
-export default function ChapterEnd({ book, chapter, next, colors, onNext }: Props) {
+export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   const progress = useProgress();
   const readInBook = progress.chapters[book.id] ?? [];
   const plans = usePlans();
   // Un capítulo ya leído antes vuelve a ofrecer el botón si un plan lo tiene pendiente
   const done = readInBook.includes(chapter) && plansWaitingFor(plans, book.id, chapter).length === 0;
+  // Al llegar al final leyendo se marca una vez (y, si toca, se pide la reseña de Google Play).
+  const marcado = useRef('');
+  useEffect(() => {
+    const clave = `${book.id}.${chapter}`;
+    if (!alFinal || done || marcado.current === clave) return;
+    marcado.current = clave;
+    void markChapterRead(book.id, chapter).then(pedirResenaSiToca);
+  }, [alFinal, done, book.id, chapter]);
   const [books, setBooks] = useState<Book[]>([]);
   useEffect(() => {
     getBooks()
@@ -130,11 +139,6 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
     setMas(false);
     fn();
   };
-  const terminar = () => markChapterRead(book.id, chapter).then(pedirResenaSiToca);
-  const terminarYSeguir = () => {
-    void markChapterRead(book.id, chapter);
-    onNext();
-  };
 
   // La fila de accesos: lo que tiene el capítulo y no salió como sugerencia, más «Más».
   const chips: {
@@ -170,8 +174,8 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
     <View style={styles.wrap}>
       <View style={[styles.ornament, { backgroundColor: colors.border }]} />
 
-      {done ? (
-        <>
+      {done && (
+        <Appear style={{ alignSelf: 'stretch' }}>
           <View style={[styles.franja, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.franjaFila}>
               <CheckIcon color={colors.accent} size={16} />
@@ -242,49 +246,7 @@ export default function ChapterEnd({ book, chapter, next, colors, onNext }: Prop
               />
             ))}
           </View>
-          {next && (
-            <Pressable
-              onPress={onNext}
-              style={({ pressed }) => [styles.siguiente, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-              accessibilityRole="button"
-              testID="siguiente-capitulo"
-            >
-              <Text style={[styles.sigOver, { color: colors.background }]}>SIGUIENTE</Text>
-              <Text style={[styles.sigTitulo, { color: colors.background }]}>{next} ›</Text>
-            </Pressable>
-          )}
-        </>
-      ) : (
-        <View style={styles.partido}>
-          <Pressable
-            onPress={terminar}
-            style={({ pressed }) => [
-              styles.termine,
-              { borderColor: colors.accent },
-              !next && { flex: 1 },
-              pressed && { backgroundColor: colors.accentSoft },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Terminé este capítulo"
-          >
-            <CheckIcon color={colors.accent} size={16} />
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>Terminé</Text>
-          </Pressable>
-          {next && (
-            <Pressable
-              onPress={terminarYSeguir}
-              style={({ pressed }) => [styles.siguiente, { flex: 1, backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-              accessibilityRole="button"
-              accessibilityLabel={`Terminé, seguir con ${next}`}
-              testID="siguiente-capitulo"
-            >
-              <Text style={[styles.sigOver, { color: colors.background }]}>SIGUIENTE</Text>
-              <Text style={[styles.sigTitulo, { color: colors.background }]} numberOfLines={1}>
-                {next} ›
-              </Text>
-            </Pressable>
-          )}
-        </View>
+        </Appear>
       )}
 
       {/* Una sola sugerencia para quedarse un momento con lo leído */}
@@ -550,32 +512,6 @@ function FilaHoja({
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', marginTop: 32, gap: 14 },
   ornament: { width: 48, height: 2, borderRadius: 1, marginBottom: 6 },
-  partido: { flexDirection: 'row', gap: 10, alignSelf: 'stretch' },
-  termine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderWidth: 1.5,
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    minHeight: 58,
-  },
-  siguiente: {
-    borderRadius: 16,
-    minHeight: 58,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'stretch',
-  },
-  sigOver: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    opacity: 0.75,
-  },
-  sigTitulo: { fontSize: 18, fontFamily: serif, marginTop: 1 },
   franja: {
     alignSelf: 'stretch',
     borderRadius: 16,
