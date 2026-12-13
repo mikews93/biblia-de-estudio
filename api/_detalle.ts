@@ -9,6 +9,7 @@
 
 import { TYNDALE, textoTyndale } from './_diccionario';
 import { indice, quien, sermonTexto } from './_sermones';
+import { pedirBiblioteca } from './_bibliotecaCliente';
 import { Biblia, Block, Book, Word, firstWords } from './_investigar';
 import { leerJson } from './_teologia';
 import { type EntradaLexico, type FilaDiccionario, LEXICO_UBS, claveLexico, diccionarioHref, sentidoEn, vecesSentido } from '../src/lib/fuentesAbiertas';
@@ -181,13 +182,20 @@ export async function contextoDelPasaje(biblia: Biblia, book: Book, chapter: num
   return blocks.length ? { title: `Medidas antiguas y objetos de ${book.name} ${chapter} (la app los enseña con imágenes)`, blocks } : null;
 }
 
-/** Todas las fuentes de más del estudio profundo; las que fallan se dejan fuera (son una ayuda, no un requisito). */
-// Sermones clásicos sobre el pasaje (pedido de Mike, 2026-11-30: que la IA del estudio también los use).
+// Sermones clásicos sobre el pasaje (pedido de Mike, 2026-11-30: que la IA del estudio también los use). Desde el
+// 2026-12-13 («estamos perdiendo mucho»), con la búsqueda por significado de la biblioteca (api/_biblioteca.ts): de
+// todos los sermones predicados sobre el pasaje, los párrafos que más tratan ese texto, y no solo el comienzo de dos.
+// Sin la biblioteca, como antes: el comienzo de los sermones más ceñidos al pasaje.
 const SERMONES = { max: 2, palabras: 380 };
+const SERMONES_BIBLIOTECA = { trozos: 6, porSermon: 2 };
 
-/** Cómo lo predicaron: el comienzo de los sermones clásicos cuyo texto es este pasaje (los de este versículo primero). */
+/** Cómo lo predicaron: lo que más trata el pasaje en los sermones clásicos cuyo texto es este pasaje. */
 export async function sermonesDelPasaje(biblia: Biblia, book: Book, chapter: number, verse?: number): Promise<Fuente | null> {
   const todos = [...(await indice(biblia.request)).values()].filter((s) => s.libro === book.id && chapter >= s.cap && chapter <= s.cap2);
+  if (!todos.length) return null;
+  const title = `Sermones clásicos de dominio público sobre ${book.name} ${chapter}${verse ? `:${verse}` : ''} (en inglés; cómo lo predicaron)`;
+  const porSentido = await sermonesPorSentido(biblia, book, chapter, verse, todos.length).catch(() => null);
+  if (porSentido) return { title, blocks: porSentido };
   const exactos = verse
     ? todos.filter((s) => {
         const desde = chapter === s.cap ? s.v : 1;
@@ -211,12 +219,30 @@ export async function sermonesDelPasaje(biblia: Biblia, book: Book, chapter: num
     return firstWords(paras, SERMONES.palabras).map((text, j) => ({ text: j ? text : `${quien(s.autor)} predicó: ${text}`, meta }));
   });
   if (!blocks.length) return null;
-  return {
-    title: `Sermones clásicos de dominio público sobre ${book.name} ${chapter}${verse ? `:${verse}` : ''} (en inglés; cómo lo predicaron)`,
-    blocks,
-  };
+  return { title, blocks };
 }
 
+/**
+ * Los párrafos de los sermones del pasaje que más se parecen a su texto, por la biblioteca. Null si la biblioteca no
+ * responde (entonces se usa el comienzo de los sermones).
+ */
+async function sermonesPorSentido(biblia: Biblia, book: Book, chapter: number, verse: number | undefined, cuantos: number): Promise<Block[] | null> {
+  const versos = await biblia.chapter(book.id, chapter).catch(() => []);
+  const texto = (verse ? versos.filter(([n]) => n === verse) : versos.slice(0, 12)).map(([, t]) => t).join(' ');
+  if (!texto.trim()) return null;
+  const found = await pedirBiblioteca(biblia.request, {
+    consulta: `${book.name} ${chapter}${verse ? `:${verse}` : ''}: ${texto}`,
+    pasaje: { libro: book.id, cap: chapter, v: verse },
+    limite: Math.min(SERMONES_BIBLIOTECA.trozos, cuantos * SERMONES_BIBLIOTECA.porSermon),
+    porDoc: SERMONES_BIBLIOTECA.porSermon,
+  });
+  if (!found?.length) return null;
+  return found.flatMap((h) =>
+    h.parrafos.map((text, j) => ({ text: j ? text : `${h.etiqueta.split(',')[0]} predicó: ${text}`, meta: { label: h.etiqueta, url: h.url, nota: h.nota } })),
+  );
+}
+
+/** Todas las fuentes de más del estudio profundo; las que fallan se dejan fuera (son una ayuda, no un requisito). */
 export async function fuentesDetalladas(
   biblia: Biblia,
   book: Book,

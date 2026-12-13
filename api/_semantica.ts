@@ -95,6 +95,15 @@ function loadEmbedder(meta: Meta): Promise<Embed | null> {
   return embedder;
 }
 
+/** El modelo de la búsqueda por significado, por si los vectores de los versículos no están (la biblioteca lo comparte). */
+const MODELO: Meta = { model: 'Xenova/multilingual-e5-small', dtype: 'q8', query: 'query: ', dim: 384, refs: [] };
+
+/** El vector de una consulta con el modelo de la búsqueda por significado, o null si no se puede cargar. */
+export async function embedQuery(text: string): Promise<Float32Array | null> {
+  const model = await loadEmbedder((await loadVectors()) ?? MODELO);
+  return model ? model(text) : null;
+}
+
 /** Los versículos más cercanos a un vector, del más al menos parecido. */
 export function nearest(v: Float32Array, vs: Vectors, limit: number, keep?: (ref: string) => boolean): Hit[] {
   const { dim, values, scales, refs } = vs;
