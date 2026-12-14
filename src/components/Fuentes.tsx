@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon, ChevronRightIcon, ExternalIcon, ShieldIcon } from '@/components/icons';
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalIcon, ShieldIcon } from '@/components/icons';
 import { getBooks, getChapter } from '@/lib/data';
 import { claseDeFuente, destinoDeFuente } from '@/lib/destinoFuente';
 import type { Source } from '@/lib/estudio';
@@ -28,6 +28,10 @@ const peso = (r: Revision) => (esProblema(r) ? 2 : r.estado === 'bien' ? 1 : 0);
 const peor = (rs: Revision[]) => rs.reduce<Revision | undefined>((a, r) => (!a || peso(r) > peso(a) ? r : a), undefined);
 
 /**
+ * Plegadas por defecto: bajo la respuesta solo queda una fila («Fuentes · 3 · 2 citas revisadas ⌄») que se abre con
+ * un toque. Los números ⟦n⟧ del texto siguen abriendo su fuente sin desplegar la lista. Si alguna cita no cuadra, la
+ * lista se abre sola para que el aviso se vea.
+ *
  * Las fuentes de una respuesta de la IA y, con `text`, la revisión de sus citas con el texto de la Biblia, en una
  * sola lista: cada pasaje lleva su marca (✓ o !) y lo que no cuadra se explica en su propia fila. Las citas escritas
  * en la respuesta que no son una fuente van al final. Sin `text` es solo la lista de fuentes.
@@ -37,16 +41,21 @@ export default function Fuentes({
   text,
   colors,
   onOpen,
+  abierta: abiertaInicial = false,
 }: {
   sources?: Source[];
   text?: string;
   colors: Colors;
+  /** Empieza desplegada (por ejemplo cuando ya se tocó un «ver fuentes» antes). */
+  abierta?: boolean;
   /** Recibe una cita («jhn.3.16») o una dirección de la app («/diccionario/123»): ver hrefDeCita. */
   onOpen?: (refOHref: string) => void;
 }) {
   const { settings } = useSettings();
   const [revision, setRevision] = useState<Revision[] | null>(null);
   const [pasajes, setPasajes] = useState<Set<number>>(new Set());
+  // Lo que eligió quien la tocó manda; si nadie la ha tocado, se abre sola cuando hay una cita para mirar.
+  const [elegida, setElegida] = useState<boolean | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -83,6 +92,8 @@ export default function Fuentes({
     return { porFuente, sueltas: [...sueltas.filter(esProblema), ...sueltas.filter((r) => !esProblema(r))] };
   }, [sources, revision, pasajes]);
 
+  const abierta = elegida ?? (abiertaInicial || !!revision?.some(esProblema));
+
   if (!sources.length && !sueltas.length) return null;
 
   const todas = revision ?? [];
@@ -96,39 +107,87 @@ export default function Fuentes({
         ? 'Revisamos la cita con el texto de la Biblia'
         : `Revisamos las ${n} citas con el texto de la Biblia`;
 
+  const titulo = sources.length ? 'Fuentes' : 'Citas';
+  const cuantas = sources.length || sueltas.length;
+  // En la fila plegada, el sello corto: «2 citas revisadas» o «1 cita para mirar».
+  const sello = !n
+    ? null
+    : problemas
+      ? `${problemas === 1 ? '1 cita' : `${problemas} citas`} para mirar`
+      : `${n === 1 ? '1 cita revisada' : `${n} citas revisadas`}`;
+  const alternar = () => setElegida(!abierta);
+
   return (
     <View testID="fuentes" style={[styles.box, { borderColor: colors.border }]}>
-      <Text style={[styles.title, { color: colors.muted }]}>{sources.length ? 'FUENTES' : 'CITAS'}</Text>
-      {resumen && (
-        <View
-          testID="citas-resumen"
-          style={[styles.summary, problemas ? [styles.summaryMal, { backgroundColor: colors.warmSoft }] : null]}
-          accessibilityRole="summary"
-        >
-          <ShieldIcon color={problemas ? colors.warm : colors.muted} size={15} />
-          <Text style={[styles.summaryText, { color: problemas ? colors.text : colors.muted }]}>{resumen}</Text>
+      <Pressable
+        testID="fuentes-plegar"
+        onPress={alternar}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: abierta }}
+        accessibilityLabel={`${titulo}, ${cuantas}${sello ? `, ${sello}` : ''}: ${abierta ? 'ocultar' : 'mostrar'}`}
+        hitSlop={6}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+          styles.head,
+          (pressed || hovered) && { backgroundColor: colors.accentSoft },
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.muted }]}>{titulo.toUpperCase()}</Text>
+        <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
+          <Text style={[styles.countText, { color: colors.text }]}>{cuantas}</Text>
         </View>
-      )}
-      {sources.map((s) => (
-        <Fila
-          key={s.n}
-          numero={String(s.n)}
-          label={s.label}
-          r={peor(porFuente.get(s.n) ?? [])}
-          clase={pasajes.has(s.n) ? null : claseDeFuente(s)}
-          ref_={s.ref}
-          fuente={s}
-          colors={colors}
-          onOpen={onOpen}
-        />
-      ))}
-      {!!sueltas.length && (
-        <>
-          {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>CITADAS EN EL TEXTO</Text>}
-          {sueltas.map((r, i) => (
-            <Fila key={`c${i}`} numero="·" label={r.cita.texto} r={r} ref_={refDe(r.cita.pasaje)} colors={colors} onOpen={onOpen} />
+        <View style={styles.headSpacer} />
+        {!!sello && (
+          <View style={[styles.sello, problemas ? { backgroundColor: colors.warmSoft } : null]}>
+            {problemas ? (
+              <View style={[styles.markSmall, { backgroundColor: colors.warm }]}>
+                <Text style={[styles.bangSmall, { color: colors.background }]}>!</Text>
+              </View>
+            ) : (
+              <ShieldIcon color={colors.muted} size={13} />
+            )}
+            <Text style={[styles.selloText, { color: problemas ? colors.text : colors.muted }]} numberOfLines={1}>
+              {sello}
+            </Text>
+          </View>
+        )}
+        <View style={{ transform: [{ rotate: abierta ? '180deg' : '0deg' }] }}>
+          <ChevronDownIcon color={colors.muted} size={16} />
+        </View>
+      </Pressable>
+      {abierta && (
+        <View style={styles.body}>
+          {resumen && (
+            <View
+              testID="citas-resumen"
+              style={[styles.summary, problemas ? [styles.summaryMal, { backgroundColor: colors.warmSoft }] : null]}
+              accessibilityRole="summary"
+            >
+              <ShieldIcon color={problemas ? colors.warm : colors.muted} size={15} />
+              <Text style={[styles.summaryText, { color: problemas ? colors.text : colors.muted }]}>{resumen}</Text>
+            </View>
+          )}
+          {sources.map((s) => (
+            <Fila
+              key={s.n}
+              numero={String(s.n)}
+              label={s.label}
+              r={peor(porFuente.get(s.n) ?? [])}
+              clase={pasajes.has(s.n) ? null : claseDeFuente(s)}
+              ref_={s.ref}
+              fuente={s}
+              colors={colors}
+              onOpen={onOpen}
+            />
           ))}
-        </>
+          {!!sueltas.length && (
+            <>
+              {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>CITADAS EN EL TEXTO</Text>}
+              {sueltas.map((r, i) => (
+                <Fila key={`c${i}`} numero="·" label={r.cita.texto} r={r} ref_={refDe(r.cita.pasaje)} colors={colors} onOpen={onOpen} />
+              ))}
+            </>
+          )}
+        </View>
       )}
     </View>
   );
@@ -245,8 +304,25 @@ function Fila({
 }
 
 const styles = StyleSheet.create({
-  box: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 14, paddingTop: 12, gap: 2 },
-  title: { fontFamily: sans, fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: 4 },
+  box: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 14, paddingTop: 6 },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 40,
+    paddingHorizontal: 8,
+    marginHorizontal: -8,
+    borderRadius: 12,
+  },
+  title: { fontFamily: sans, fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+  count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  countText: { fontFamily: sans, fontSize: 11.5, fontWeight: '700' },
+  headSpacer: { flex: 1 },
+  sello: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, borderRadius: 10, paddingVertical: 3, paddingHorizontal: 6 },
+  selloText: { fontFamily: sans, fontSize: 12.5, fontWeight: '600', flexShrink: 1 },
+  markSmall: { width: 15, height: 15, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  bangSmall: { fontFamily: sans, fontSize: 10, fontWeight: '800', lineHeight: 12 },
+  body: { gap: 2, paddingTop: 4 },
   sub: { fontFamily: sans, fontSize: 10.5, fontWeight: '700', letterSpacing: 1.1, marginTop: 12, marginBottom: 2 },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingVertical: 6, marginBottom: 2 },
   summaryMal: { paddingVertical: 9, paddingHorizontal: 10, marginHorizontal: -10, marginBottom: 6 },

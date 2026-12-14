@@ -52,7 +52,8 @@ test('estudia Juan 3:16 con fuentes y salta al versículo citado', async ({ page
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
   await expect(estudio.getByText('FUENTES')).toBeVisible();
 
-  // La fuente 1 es el primer bloque del documento: Juan 3:1. Al tocarla se abre ese versículo
+  // Las fuentes salen plegadas; con un toque se abren. La fuente 1 es el primer bloque del documento: Juan 3:1. Al tocarla se abre ese versículo
+  await estudio.getByTestId('fuentes-plegar').last().click();
   await estudio.getByText('Juan 3:1', { exact: true }).click();
   await expect(page).toHaveURL(/\/juan\/3\/1\?llegada=1$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -416,6 +417,10 @@ test('las citas de la IA se corrigen antes de enseñarlas: la que no dice eso y 
 
   // Ningún aviso: todas las citas quedan bien y cada una con su marca
   const fuentes = estudio.getByTestId('fuentes').last();
+  // Plegadas: la fila dice cuántas citas se revisaron y se abre con un toque
+  await expect(fuentes.getByTestId('fuentes-plegar')).toContainText('2 citas revisadas');
+  await expect(fuentes.getByTestId('citas-resumen')).toHaveCount(0);
+  await fuentes.getByTestId('fuentes-plegar').click();
   await expect(fuentes).toContainText('Revisamos las 2 citas con el texto de la Biblia');
   await expect(fuentes).not.toContainText('para mirar');
   await expect(fuentes.getByRole('link', { name: 'Juan 3:16, dice eso en la RV1909: leer en su capítulo' })).toBeVisible();
