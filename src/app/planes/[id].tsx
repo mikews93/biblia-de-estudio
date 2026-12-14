@@ -77,6 +77,17 @@ export default function PlanScreen() {
       </View>
       <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
       <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
+      {/* El plan corto de un estudio de reel lleva de vuelta a su estudio. */}
+      {id.startsWith('estudio-') && (
+        <Pressable
+          onPress={() => navigate(() => router.push(`/estudio/${id.slice(8)}` as never), 'forward')}
+          accessibilityRole="link"
+          style={({ pressed }) => [styles.alEstudio, pressed && { opacity: 0.7 }]}
+        >
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Leer el estudio completo</Text>
+          <ChevronRightIcon color={colors.accent} size={15} />
+        </Pressable>
+      )}
       {/* Un plan que lee un libro entero empieza con el libro de un vistazo. */}
       {panorama && (
         <TarjetaPanorama panorama={panorama} nombre={books.find((b) => b.id === panorama.book)?.name ?? ''} colors={colors} donde="plan" />
@@ -348,6 +359,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
   day: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  alEstudio: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, alignSelf: 'flex-start' },
   temaDia: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
   temaN: { fontSize: 22, width: 22, textAlign: 'center' },
   sermon: {

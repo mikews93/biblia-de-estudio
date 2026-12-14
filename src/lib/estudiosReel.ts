@@ -24,6 +24,13 @@ export type AccionZarza = { etiqueta: string; ref?: string; ruta?: string };
 /** Una fuente del estudio. Abre su lugar exacto dentro de Zarza (ruta o versículo); sin ninguno, es una obra impresa. */
 export type FuenteEstudio = { titulo: string; detalle: string; ruta?: string; ref?: string };
 
+/**
+ * El plan corto de un estudio: lo que se manda por mensaje a quien comenta la palabra clave. Un capítulo al día con su
+ * título, una pregunta para pensar y, si hay, un sermón clásico sobre ese pasaje (id de src/lib/sermones.ts).
+ * `cap` es «libro.capítulo» (luk.2). Se abre en /planes/estudio-<palabra>.
+ */
+export type PlanEstudio = { descripcion: string; dias: { cap: string; titulo: string; pregunta: string; sermon?: string }[] };
+
 export type EstudioReel = {
   serie: string;
   titulo: string;
@@ -31,14 +38,20 @@ export type EstudioReel = {
   bloques: BloqueEstudio[];
   zarza: { texto: string; acciones: AccionZarza[] };
   fuentes: FuenteEstudio[];
+  plan?: PlanEstudio;
 };
 
 const ESTUDIOS = datos as unknown as Record<string, EstudioReel>;
 
 /** El estudio de un reel por su palabra clave, sin mayúsculas ni tildes («MESÓN» → meson). */
+export const claveEstudio = (slug: string) => slug.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export function getEstudioReel(slug: string): EstudioReel | undefined {
-  const clave = slug.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const clave = claveEstudio(slug);
   return Object.prototype.hasOwnProperty.call(ESTUDIOS, clave) ? ESTUDIOS[clave] : undefined;
 }
 
 export const estudiosReel = () => Object.keys(ESTUDIOS);
+
+/** Id del plan de un estudio en «Planes» (/planes/estudio-meson). */
+export const planEstudioId = (slug: string) => `estudio-${slug}`;

@@ -268,7 +268,30 @@
         "titulo": "Cronógrafo de 354 (calendario de Roma)",
         "detalle": "La primera lista conocida que pone el nacimiento de Cristo el 25 de diciembre."
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los tres textos que cuentan la Navidad de tres maneras: los pastores de Lucas, el tiempo que Dios eligió según Pablo, y el Verbo que se hizo carne según Juan.",
+      "dias": [
+        {
+          "cap": "luk.2",
+          "titulo": "Os ha nacido hoy un Salvador",
+          "pregunta": "Dios anunció la noticia primero a unos pastores que trabajaban de noche. ¿Qué te dice eso de a quién viene a buscar?",
+          "sermon": "spurgeon-1026"
+        },
+        {
+          "cap": "gal.4",
+          "titulo": "Cuando vino el cumplimiento del tiempo",
+          "pregunta": "Pablo no da la fecha, pero dice que fue el momento justo. ¿En qué parte de tu vida te cuesta confiar en los tiempos de Dios?",
+          "sermon": "spurgeon-1815"
+        },
+        {
+          "cap": "jhn.1",
+          "titulo": "El Verbo fue hecho carne",
+          "pregunta": "Juan cuenta la Navidad sin pesebre ni pastores. ¿Qué cambia para ti saber que el niño de Belén es el mismo Verbo que estaba con Dios desde el principio?",
+          "sermon": "maclaren-the-word-in-eternity-in-the-world-and-in"
+        }
+      ]
+    }
   },
   "tatuajes": {
     "serie": "Pregunta incómoda",
