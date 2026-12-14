@@ -9,7 +9,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 /** Lo que hizo la IA en una respuesta de evaluación, y lo que tiene apagado. */
-type Evaluacion = { apagadas: ReadonlySet<string>; herramientas: { name: string; args: Record<string, unknown> }[]; traceId?: string };
+type Herramienta = { name: string; args: Record<string, unknown>; result?: string };
+type Evaluacion = { apagadas: ReadonlySet<string>; herramientas: Herramienta[]; traceId?: string };
 const actual = new AsyncLocalStorage<Evaluacion>();
 
 /** El secreto que comparte con Quilate. Sin él, las evaluaciones están apagadas. */
@@ -40,9 +41,39 @@ export const sinApagadas = <T extends { name: string }>(tools: T[]): T[] => {
   return e && e.apagadas.size ? tools.filter((t) => !e.apagadas.has(t.name)) : tools;
 };
 
-/** Anota una herramienta que pidió la IA, en orden. Fuera de una evaluación no hace nada. */
-export function anotarHerramienta(name: string, args: Record<string, unknown>) {
-  actual.getStore()?.herramientas.push({ name, args });
+/** Anota una herramienta que pidió la IA, en orden; devuelve la nota para añadirle lo que devolvió. Fuera de una evaluación, nada. */
+export function anotarHerramienta(name: string, args: Record<string, unknown>): Herramienta | null {
+  const e = actual.getStore();
+  if (!e) return null;
+  const nota: Herramienta = { name, args };
+  e.herramientas.push(nota);
+  return nota;
+}
+
+/** Lo más que se manda a Quilate de lo que devolvió una herramienta (Quilate guarda hasta 8.000). */
+export const MAX_RESULTADO_QUILATE = 8000;
+
+/**
+ * Lo que leyó la IA de una herramienta, en texto para el juez de Quilate: cada resultado de búsqueda con su fuente entre
+ * «», como la cita que ve la persona.
+ */
+export function resultadoParaQuilate(content: unknown): string {
+  const partes: string[] = [];
+  const texto = (b: unknown) => (b && typeof b === 'object' && (b as { type?: unknown }).type === 'text' ? String((b as { text?: unknown }).text ?? '') : '');
+  if (typeof content === 'string') partes.push(content);
+  else if (Array.isArray(content)) {
+    for (const b of content as { type?: string; title?: string; content?: unknown[] }[]) {
+      if (b?.type === 'search_result') partes.push(`«${b.title ?? ''}»\n${(b.content ?? []).map(texto).join('\n')}`);
+      else if (texto(b).trim()) partes.push(texto(b));
+    }
+  }
+  return partes.join('\n\n').slice(0, MAX_RESULTADO_QUILATE);
+}
+
+/** La respuesta como la ve la persona: el texto y debajo sus fuentes numeradas, para que el juez sepa qué es cada ⟦n⟧. */
+export function conFuentes(texto: string, fuentes: readonly { n: number; label: string; ref?: string }[]): string {
+  if (!fuentes.length) return texto;
+  return `${texto}\n\nFuentes:\n${fuentes.map((f) => `⟦${f.n}⟧ ${f.label}${f.ref ? ` · ${f.ref}` : ''}`).join('\n')}`;
 }
 
 /** Anota la traza de Quilate de esta respuesta, para que Quilate enlace el caso con ella. */
@@ -118,19 +149,21 @@ export function leerPedidoEvaluar(body: unknown): PedidoEvaluar | string {
 }
 
 /** Lee la respuesta NDJSON de streamAnswer: el texto final (con la corrección si la hubo) o el error. */
-export async function leerRespuesta(res: Response): Promise<{ texto: string; error: string | null }> {
+export async function leerRespuesta(res: Response): Promise<{ texto: string; error: string | null; fuentes: { n: number; label: string; ref?: string }[] }> {
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
-    return { texto: '', error: body?.error ?? `La respuesta falló (${res.status})` };
+    return { texto: '', error: body?.error ?? `La respuesta falló (${res.status})`, fuentes: [] };
   }
   let texto = '';
   let error: string | null = null;
+  const fuentes: { n: number; label: string; ref?: string }[] = [];
   for (const linea of (await res.text()).split('\n')) {
     if (!linea.trim()) continue;
-    const e = JSON.parse(linea) as { type: string; text?: string; message?: string };
-    if (e.type === 'text') texto += e.text ?? '';
+    const e = JSON.parse(linea) as { type: string; text?: string; message?: string; n?: number; label?: string; ref?: string };
+    if (e.type === 'source' && typeof e.n === 'number') fuentes.push({ n: e.n, label: e.label ?? '', ...(e.ref && { ref: e.ref }) });
+    else if (e.type === 'text') texto += e.text ?? '';
     else if (e.type === 'correccion') texto = e.text ?? texto;
     else if (e.type === 'error') error = e.message ?? 'Error de la IA';
   }
-  return { texto: texto.trim(), error };
+  return { texto: texto.trim(), error, fuentes };
 }

@@ -72,6 +72,8 @@ import { migrar } from './_esquema';
 import { MODELO_BASE } from './_sembrar';
 import {
   anotarHerramienta,
+  conFuentes,
+  resultadoParaQuilate,
   anotarTraza,
   autorizadoEvaluar,
   descriptorEvaluar,
@@ -228,6 +230,7 @@ Herramientas: puedes investigar más allá del pasaje abierto: leer otros pasaje
 - Cuando encuentres un patrón, busca quién lo notó antes: los comentarios de los pasajes clave («comentarios», que traen a los padres de la Iglesia), las obras de los padres («teologia» con el área «padres») y la biblioteca de sermones clásicos, teologías y diccionarios («biblioteca», buscando la idea en inglés). Di lo que vieron con su cita, sin nombrar al autor en el texto; si nadie de las fuentes de la app lo notó, dilo así.
 - Para una idea más que un término (cómo la predicaron, quién ya notó algo del pasaje, ilustraciones y aplicaciones, o cuando «teologia» no encuentra nada con palabras clave) consulta «biblioteca»: busca por el sentido en más de 5.300 sermones clásicos, las obras de teología e historia, la ISBE y Torrey, y trae los párrafos que más se parecen.
 - Para explicar algo concreto de la Biblia (un lugar como Getsemaní, un objeto como el efod, un grupo como los fariseos, una costumbre o una palabra como «propiciación») consulta «diccionario». Para reunir lo que la Biblia dice de un tema (la oración, el perdón, el matrimonio) consulta «temas_biblicos» y lee los pasajes más fuertes antes de usarlos.
+- Si una herramienta falla o no trae lo que necesitas, no lo cuentes en la respuesta (nada de «no pude comprobar…» ni notas entre paréntesis sobre la app o sus herramientas): la persona puede compartir lo que escribes. Usa otra herramienta (por ejemplo «leer_pasaje» para leer las cifras en el texto) o deja fuera el dato que no pudiste comprobar.
 - Lo que encuentres con ellas se cita igual que los documentos. Si algo no está en ninguna fuente de la app, márcalo como «contexto general», breve y sin inventar fechas ni citas.
 - Antes de nombrar o copiar un versículo que no está en los documentos, léelo con «leer_pasaje» (o encuéntralo con «buscar_en_la_biblia»): nunca des una referencia de memoria.`;
 
@@ -1724,8 +1727,8 @@ async function evaluarPost(request: Request, body: unknown) {
   };
   return enEvaluacion(variantes.apagadas, async (e) => {
     const res = streamAnswer(request, traza, [], messages, system, MODELO_BASE, async () => {}, biblia);
-    const { texto, error } = await leerRespuesta(res);
-    return Response.json({ response: texto, tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
+    const { texto, error, fuentes } = await leerRespuesta(res);
+    return Response.json({ response: conFuentes(texto, fuentes), tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
   });
 }
 
@@ -2361,8 +2364,9 @@ function streamAnswer(
               quilate.span(call.name, { kind: 'tool', input: inputs[i] }, async (paso) => {
                 // Una herramienta apagada en una evaluación no se ofrece; si aun así la pide, no se usa ni se anota.
                 if (herramientaApagada(call.name)) return { content: 'Esta herramienta no está disponible ahora.', results: [], paso: pasoDe(call.name, inputs[i], biblia) };
-                anotarHerramienta(call.name, inputs[i]);
+                const nota = anotarHerramienta(call.name, inputs[i]);
                 const hecho = await investigar(call.name, inputs[i], biblia);
+                if (nota) nota.result = resultadoParaQuilate(hecho.content);
                 paso.output = { resultados: hecho.results.length };
                 return hecho;
               }),
