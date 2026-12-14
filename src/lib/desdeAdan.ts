@@ -22,6 +22,15 @@ export type Vida = {
   antes: boolean;
   nota?: string;
   llevado?: boolean;
+  /** El padre en esta línea (Adán no tiene). */
+  padre?: string;
+};
+
+/** Para no confundirlo con otro del mismo nombre. */
+const ACLARA: Record<string, string> = {
+  jose: 'El hijo de Jacob y Raquel, el que fue vendido a Egipto (Génesis 37–50); no José de Nazaret, el esposo de María, que vivió casi 1.900 años después.',
+  lamec: 'El padre de Noé, de la línea de Set; no Lamec el de la canción de venganza (Génesis 4:23-24), de la línea de Caín.',
+  enoc: 'El de la línea de Set, que «caminó con Dios»; no Enoc el hijo de Caín (Génesis 4:17).',
 };
 
 /** El diluvio: «Noé tenía seiscientos años cuando el diluvio de las aguas vino sobre la tierra» (Génesis 7:6). */
@@ -91,8 +100,9 @@ export function vidasDesdeAdan(d: Edades): Vida[] {
       naceTexto,
       vidaRefs: p.vida.slice(1) as string[],
       antes: p.grupo === 'antes',
-      nota: p.nota,
+      nota: [ACLARA[id], p.nota].filter(Boolean).join(' ') || undefined,
       llevado: id === 'enoc',
+      padre: i ? porId.get(LINEA[i - 1])?.nombre : undefined,
     });
   });
   return vidas;

@@ -334,7 +334,7 @@ function Ficha({
         <Text style={[styles.fichaAños, { color: colors.warm }]}>{v.años} años</Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13.5, marginTop: 2 }}>
-        Del año {v.nace.toLocaleString('es')} al {v.muere.toLocaleString('es')} desde Adán{v.llevado ? ', cuando Dios se lo llevó' : ''}
+        {v.padre ? `Hijo de ${v.padre} · ` : ''}Del año {v.nace.toLocaleString('es')} al {v.muere.toLocaleString('es')} desde Adán{v.llevado ? ', cuando Dios se lo llevó' : ''}
       </Text>
 
       <View style={styles.dato}>
