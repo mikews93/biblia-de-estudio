@@ -3,6 +3,7 @@
 // protege el secreto compartido QUILATE_EVAL_SECRET. Necesita public/data (npm run data).
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { conFuentes, MAX_RESULTADO_QUILATE, resultadoParaQuilate } from '../../api/_evaluar';
 import { HAS_DATA, prepareEnv } from './helpers';
 
 type Handler = (request: Request) => Promise<Response>;
@@ -107,6 +108,15 @@ describe('evaluar desde Quilate', () => {
     expect(herramientasDeLaIA()).toContain('comentarios');
   });
 
+  // Corrida 5 (2026-12-14): el juez de Quilate fallaba casos por no ver lo que la IA leyó. Ahora va lo que devolvió cada
+  // herramienta y la respuesta termina con su lista de fuentes, como la ve la persona.
+  it.skipIf(!HAS_DATA)('cada herramienta trae lo que devolvió, para que el juez compruebe las citas', async () => {
+    const r = (await (await pedir(caso('¿Cómo se definió el canon del Nuevo Testamento?'))).json()) as { tools: { name: string; result?: string }[] };
+    const leer = r.tools.find((t) => t.name === 'leer_pasaje')!;
+    expect(leer.result?.length).toBeGreaterThan(20);
+    expect(leer.result!.length).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE);
+  });
+
   // Corrida 1 de Biblioteca en Quilate (2026-12-14): la IA del buscador no usó «biblioteca» en 8 de 12 casos que la piden.
   // Las instrucciones del buscador tienen que mandarla para «Cómo lo han entendido», y no para un dato simple.
   it.skipIf(!HAS_DATA)('el buscador manda a la biblioteca para «Cómo lo han entendido»', async () => {
@@ -114,5 +124,21 @@ describe('evaluar desde Quilate', () => {
     const system = JSON.stringify(aiRequests.at(-1)?.system ?? '');
     expect(system).toContain('Antes de escribir «Cómo lo han entendido», consulta «biblioteca»');
     expect(system).toContain('Para un dato simple');
+  });
+});
+
+describe('lo que ve el juez de Quilate', () => {
+  it('los resultados de búsqueda van con su fuente y en texto; lo largo se recorta', () => {
+    const texto = resultadoParaQuilate([
+      { type: 'text', text: 'Párrafos de obras humanas.' },
+      { type: 'search_result', title: 'Spurgeon, Sermón 1762', source: 's1', content: [{ type: 'text', text: 'I never reconcile friends.' }] },
+    ]);
+    expect(texto).toBe('Párrafos de obras humanas.\n\n«Spurgeon, Sermón 1762»\nI never reconcile friends.');
+    expect(resultadoParaQuilate('x'.repeat(20_000)).length).toBe(MAX_RESULTADO_QUILATE);
+    expect(resultadoParaQuilate(undefined)).toBe('');
+  });
+  it('la respuesta termina con sus fuentes numeradas, como la ve la persona', () => {
+    expect(conFuentes('Dice X⟦1⟧.', [{ n: 1, label: 'Hodge, Teología III' }, { n: 2, label: 'ISBE', ref: 'Fariseos' }])).toBe('Dice X⟦1⟧.\n\nFuentes:\n⟦1⟧ Hodge, Teología III\n⟦2⟧ ISBE · Fariseos');
+    expect(conFuentes('Sin citas', [])).toBe('Sin citas');
   });
 });

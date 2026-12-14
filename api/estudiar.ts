@@ -72,6 +72,8 @@ import { migrar } from './_esquema';
 import { MODELO_BASE } from './_sembrar';
 import {
   anotarHerramienta,
+  conFuentes,
+  resultadoParaQuilate,
   anotarTraza,
   autorizadoEvaluar,
   descriptorEvaluar,
@@ -1725,8 +1727,8 @@ async function evaluarPost(request: Request, body: unknown) {
   };
   return enEvaluacion(variantes.apagadas, async (e) => {
     const res = streamAnswer(request, traza, [], messages, system, MODELO_BASE, async () => {}, biblia);
-    const { texto, error } = await leerRespuesta(res);
-    return Response.json({ response: texto, tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
+    const { texto, error, fuentes } = await leerRespuesta(res);
+    return Response.json({ response: conFuentes(texto, fuentes), tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
   });
 }
 
@@ -2362,8 +2364,9 @@ function streamAnswer(
               quilate.span(call.name, { kind: 'tool', input: inputs[i] }, async (paso) => {
                 // Una herramienta apagada en una evaluación no se ofrece; si aun así la pide, no se usa ni se anota.
                 if (herramientaApagada(call.name)) return { content: 'Esta herramienta no está disponible ahora.', results: [], paso: pasoDe(call.name, inputs[i], biblia) };
-                anotarHerramienta(call.name, inputs[i]);
+                const nota = anotarHerramienta(call.name, inputs[i]);
                 const hecho = await investigar(call.name, inputs[i], biblia);
+                if (nota) nota.result = resultadoParaQuilate(hecho.content);
                 paso.output = { resultados: hecho.results.length };
                 return hecho;
               }),
