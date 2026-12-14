@@ -697,7 +697,7 @@ function Carry({
 /** Las fuentes, plegadas para no distraer: se abren con un toque. */
 function FoldedSources({ sources, colors, onOpen }: { sources: Source[]; colors: Colors; onOpen: (ref: string) => void }) {
   const [open, setOpen] = useState(false);
-  if (open) return <Sources sources={sources} colors={colors} onOpen={onOpen} />;
+  if (open) return <Sources sources={sources} colors={colors} onOpen={onOpen} abierta />;
   return (
     <Pressable onPress={() => setOpen(true)} style={[styles.fold, { borderColor: colors.border }]} accessibilityRole="button">
       <Text style={{ color: colors.muted, fontSize: 13 }}>
