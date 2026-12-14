@@ -71,6 +71,7 @@ import { datosVideo, geminiActivo, transcribirConGemini, validVideos, videosPara
 import { migrar } from './_esquema';
 import { MODELO_BASE } from './_sembrar';
 import {
+  anotarCita,
   anotarHerramienta,
   conFuentes,
   resultadoParaQuilate,
@@ -1728,7 +1729,7 @@ async function evaluarPost(request: Request, body: unknown) {
   return enEvaluacion(variantes.apagadas, async (e) => {
     const res = streamAnswer(request, traza, [], messages, system, MODELO_BASE, async () => {}, biblia);
     const { texto, error, fuentes } = await leerRespuesta(res);
-    return Response.json({ response: conFuentes(texto, fuentes), tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
+    return Response.json({ response: conFuentes(texto, fuentes, e.citas), tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
   });
 }
 
@@ -2250,7 +2251,7 @@ function streamAnswer(
     // Lo enviado, para guardar la herramienta tal cual la recibió la persona
     let texto = '';
     const fuentes: Saved['fuentes'] = [];
-    const cite = (metas: BlockMeta[], from: number, to: number, into: Set<number>) => {
+    const cite = (metas: BlockMeta[], from: number, to: number, into: Set<number>, citado?: string) => {
       for (let i = from; i < to; i++) {
         const meta = metas[i];
         if (!meta) continue;
@@ -2262,6 +2263,7 @@ function streamAnswer(
           send({ type: 'source', n, ...meta });
         }
         into.add(n);
+        anotarCita(n, citado);
       }
     };
     const history = [...messages];
@@ -2297,9 +2299,9 @@ function streamAnswer(
           const c = event.delta.citation;
           if (!pending.has(event.index)) pending.set(event.index, new Set());
           const into = pending.get(event.index)!;
-          if (c.type === 'content_block_location') cite(docs[c.document_index]?.metas ?? [], c.start_block_index, c.end_block_index, into);
-          else if (c.type === 'search_result_location') cite(results[c.search_result_index] ?? [], c.start_block_index, c.end_block_index, into);
-          else if (c.type === 'web_search_result_location') cite([{ label: c.title?.trim() || new URL(c.url).hostname, url: c.url }], 0, 1, into);
+          if (c.type === 'content_block_location') cite(docs[c.document_index]?.metas ?? [], c.start_block_index, c.end_block_index, into, c.cited_text);
+          else if (c.type === 'search_result_location') cite(results[c.search_result_index] ?? [], c.start_block_index, c.end_block_index, into, c.cited_text);
+          else if (c.type === 'web_search_result_location') cite([{ label: c.title?.trim() || new URL(c.url).hostname, url: c.url }], 0, 1, into, c.cited_text);
         } else if (event.type === 'content_block_stop' && pending.has(event.index)) {
           // Las marcas van al final del fragmento citado, como notas al pie.
           const marks = [...pending.get(event.index)!].map((n) => `⟦${n}⟧`).join('');
