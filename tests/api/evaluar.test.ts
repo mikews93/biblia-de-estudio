@@ -3,7 +3,7 @@
 // protege el secreto compartido QUILATE_EVAL_SECRET. Necesita public/data (npm run data).
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { anotarCita, conFuentes, enEvaluacion, MAX_CITA_QUILATE, MAX_RESULTADO_QUILATE, resultadoParaQuilate } from '../../api/_evaluar';
+import { anotarCita, conFuentes, enEvaluacion, herramientasParaElJuez, MAX_CITA_QUILATE, MAX_RESULTADO_QUILATE, resultadoParaQuilate } from '../../api/_evaluar';
 import { HAS_DATA, prepareEnv } from './helpers';
 
 type Handler = (request: Request) => Promise<Response>;
@@ -117,14 +117,15 @@ describe('evaluar desde Quilate', () => {
     expect(leer.result!.length).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE);
   });
 
-  // Corrida 6 (2026-12-14): el juez fallaba casos porque la fuente citada quedaba fuera del resultado recortado. Ahora
-  // cada fuente lleva el fragmento exacto que citó la respuesta, y los resultados van cortos para gastar menos en el juez.
-  it.skipIf(!HAS_DATA)('cada fuente lleva el fragmento que citó la respuesta, y los resultados van cortos', async () => {
+  // Corrida 6 (2026-12-14): el juez fallaba casos porque la fuente citada quedaba fuera del resultado recortado. Corrida 7:
+  // con lo citado bajo cada fuente, el juez lo tomó como parte de la respuesta («no aparece en los resultados»). Lo citado
+  // va dentro del resultado de la herramienta que lo devolvió, que es lo que el juez usa como evidencia.
+  it.skipIf(!HAS_DATA)('lo citado va en el resultado de su herramienta, y la lista de fuentes solo las nombra', async () => {
     const r = (await (await pedir(caso('¿Cómo se definió el canon del Nuevo Testamento?'))).json()) as { response: string; tools: { result?: string }[] };
     const [, fuentes = ''] = r.response.split('\n\nFuentes:\n');
-    expect(fuentes).toMatch(/^⟦1⟧ .+\n {3}«.{20,}»/);
-    for (const t of r.tools) expect(t.result?.length ?? 0).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE);
-    expect(MAX_RESULTADO_QUILATE).toBeLessThanOrEqual(2000);
+    expect(fuentes).toMatch(/^⟦1⟧ /);
+    expect(fuentes).not.toContain('«');
+    for (const t of r.tools) expect(t.result?.length ?? 0).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE + 3 * MAX_CITA_QUILATE);
   });
 
   // Corrida 1 de Biblioteca en Quilate (2026-12-14): la IA del buscador no usó «biblioteca» en 8 de 12 casos que la piden.
@@ -144,20 +145,29 @@ describe('lo que ve el juez de Quilate', () => {
       { type: 'search_result', title: 'Spurgeon, Sermón 1762', source: 's1', content: [{ type: 'text', text: 'I never reconcile friends.' }] },
     ]);
     expect(texto).toBe('Párrafos de obras humanas.\n\n«Spurgeon, Sermón 1762»\nI never reconcile friends.');
-    expect(resultadoParaQuilate('x'.repeat(20_000)).length).toBe(MAX_RESULTADO_QUILATE);
     expect(resultadoParaQuilate(undefined)).toBe('');
   });
   it('la respuesta termina con sus fuentes numeradas, como la ve la persona', () => {
     expect(conFuentes('Dice X⟦1⟧.', [{ n: 1, label: 'Hodge, Teología III' }, { n: 2, label: 'ISBE', ref: 'Fariseos' }])).toBe('Dice X⟦1⟧.\n\nFuentes:\n⟦1⟧ Hodge, Teología III\n⟦2⟧ ISBE · Fariseos');
     expect(conFuentes('Sin citas', [])).toBe('Sin citas');
   });
-  it('bajo cada fuente va lo que citó la respuesta, sin repetir y con tope', () => {
-    const citas = new Map([[1, ['La gracia es favor inmerecido.', 'Y no se gana.']]]);
-    expect(conFuentes('X⟦1⟧ Y⟦2⟧', [{ n: 1, label: 'Hodge' }, { n: 2, label: 'ISBE' }], citas)).toBe(
-      'X⟦1⟧ Y⟦2⟧\n\nFuentes:\n⟦1⟧ Hodge\n   «La gracia es favor inmerecido.»\n   «Y no se gana.»\n⟦2⟧ ISBE',
+  it('cada resultado va corto, y lo citado de él que quedó fuera del corte se añade al final', () => {
+    const lejos = 'La gracia común   detiene el mal.';
+    const largo = `${'relleno '.repeat(400)}${lejos} ${'más '.repeat(400)}`;
+    const [hodge, pasaje] = herramientasParaElJuez(
+      [
+        { name: 'teologia', args: {}, result: largo },
+        { name: 'leer_pasaje', args: {}, result: 'Mateo 5:45 hace salir su sol.' },
+      ],
+      [{ n: 1, label: 'Hodge' }, { n: 2, label: 'Mateo 5:45' }, { n: 3, label: 'Otra' }],
+      new Map([[1, ['La gracia común detiene el mal.']], [2, ['hace salir su sol.']], [3, ['no está en ningún resultado']]]),
     );
-    const largo = conFuentes('X⟦1⟧', [{ n: 1, label: 'Hodge' }], new Map([[1, ['a'.repeat(5000)]]]));
-    expect(largo.length).toBeLessThan(MAX_CITA_QUILATE + 100);
+    expect(hodge.result!.startsWith(largo.slice(0, MAX_RESULTADO_QUILATE))).toBe(true);
+    expect(hodge.result).toContain('Lo que citó la respuesta de aquí:\n⟦1⟧ Hodge: «La gracia común detiene el mal.»');
+    expect(hodge.result!.length).toBeLessThan(MAX_RESULTADO_QUILATE + 200);
+    // Lo citado que ya entra en el corte no se repite; lo que no se halla en ningún resultado no se inventa.
+    expect(pasaje.result).toBe('Mateo 5:45 hace salir su sol.');
+    expect(JSON.stringify([hodge, pasaje])).not.toContain('ningún resultado');
   });
   it('anota las citas solo dentro de una evaluación', async () => {
     anotarCita(1, 'fuera');
