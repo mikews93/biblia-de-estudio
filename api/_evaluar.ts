@@ -51,8 +51,8 @@ export function anotarHerramienta(name: string, args: Record<string, unknown>): 
 }
 
 /**
- * Lo más que se manda a Quilate de lo que devolvió una herramienta. Corto a propósito: lo que el juez necesita para
- * comprobar las citas va con cada fuente (anotarCita), y cada carácter de más lo paga el juez.
+ * Lo más que se manda a Quilate del principio de lo que devolvió una herramienta. Corto a propósito: lo que la respuesta
+ * citó de ese resultado se añade aparte (herramientasParaElJuez), y cada carácter de más lo paga el juez.
  */
 export const MAX_RESULTADO_QUILATE = 1500;
 
@@ -83,27 +83,46 @@ export function resultadoParaQuilate(content: unknown): string {
       else if (texto(b).trim()) partes.push(texto(b));
     }
   }
-  return partes.join('\n\n').slice(0, MAX_RESULTADO_QUILATE);
+  return partes.join('\n\n');
 }
 
+const plano = (t: string) => t.replace(/\s+/g, ' ').trim();
+
 /**
- * La respuesta como la ve la persona: el texto y debajo sus fuentes numeradas, para que el juez sepa qué es cada ⟦n⟧.
- * Bajo cada fuente, entre «», lo que la respuesta citó de ella: así el juez comprueba la cita sin leer todo el resultado.
+ * Lo que va a Quilate de cada herramienta: el principio de su resultado y, al final, lo que la respuesta citó de él y quedó
+ * fuera de ese corte. Va en el resultado, no en la respuesta, porque el juez usa los resultados como evidencia de las
+ * citas (corrida 7: puesto bajo cada fuente, lo tomó como parte de la respuesta). Lo citado que no está en ningún resultado
+ * no se añade: no hay de dónde comprobarlo.
  */
-export function conFuentes(texto: string, fuentes: readonly { n: number; label: string; ref?: string }[], citas?: ReadonlyMap<number, readonly string[]>): string {
-  if (!fuentes.length) return texto;
-  const citado = (n: number) => {
-    let resto = MAX_CITA_QUILATE;
-    const lineas: string[] = [];
-    for (const c of citas?.get(n) ?? []) {
-      if (resto <= 0) break;
-      const corto = c.length > resto ? `${c.slice(0, resto)}…` : c;
-      resto -= corto.length;
-      lineas.push(`\n   «${corto}»`);
+export function herramientasParaElJuez(
+  herramientas: readonly Herramienta[],
+  fuentes: readonly { n: number; label: string }[],
+  citas: ReadonlyMap<number, readonly string[]>,
+): Herramienta[] {
+  const nombre = new Map(fuentes.map((f) => [f.n, f.label]));
+  return herramientas.map((h) => {
+    if (h.result === undefined) return h;
+    const completo = plano(h.result);
+    const corte = h.result.slice(0, MAX_RESULTADO_QUILATE);
+    const dentro = plano(corte);
+    const extra: string[] = [];
+    for (const [n, textos] of citas) {
+      let resto = MAX_CITA_QUILATE;
+      for (const t of textos) {
+        if (resto <= 0 || !completo.includes(t) || dentro.includes(t)) continue;
+        const corto = t.length > resto ? `${t.slice(0, resto)}…` : t;
+        resto -= corto.length;
+        extra.push(`⟦${n}⟧ ${nombre.get(n) ?? ''}: «${corto}»`);
+      }
     }
-    return lineas.join('');
-  };
-  return `${texto}\n\nFuentes:\n${fuentes.map((f) => `⟦${f.n}⟧ ${f.label}${f.ref ? ` · ${f.ref}` : ''}${citado(f.n)}`).join('\n')}`;
+    return { ...h, result: extra.length ? `${corte}\n…\nLo que citó la respuesta de aquí:\n${extra.join('\n')}` : corte };
+  });
+}
+
+/** La respuesta como la ve la persona: el texto y debajo sus fuentes numeradas, para que el juez sepa qué es cada ⟦n⟧. */
+export function conFuentes(texto: string, fuentes: readonly { n: number; label: string; ref?: string }[]): string {
+  if (!fuentes.length) return texto;
+  return `${texto}\n\nFuentes:\n${fuentes.map((f) => `⟦${f.n}⟧ ${f.label}${f.ref ? ` · ${f.ref}` : ''}`).join('\n')}`;
 }
 
 /** Anota la traza de Quilate de esta respuesta, para que Quilate enlace el caso con ella. */
