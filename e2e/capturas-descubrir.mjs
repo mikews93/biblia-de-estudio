@@ -75,6 +75,10 @@ for (const [prefix, opts] of [["movil", {}], ["oscuro", { theme: "oscuro" }], ["
     await p.getByText("Lo que vieron los Padres").first().waitFor({ timeout: 60000 });
     await p.getByText("Lo que vieron los Padres").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
     await shot(p, `${prefix}-8-serpiente`);
+    await p.getByText("La serpiente levantada y el Hijo levantado").first().click();
+    await p.getByText("Preguntar a fondo", { exact: true }).first().waitFor({ timeout: 10000 });
+    await p.getByText("Preguntar a fondo", { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await shot(p, `${prefix}-10-cita`);
   }
   if (prefix !== "escritorio") {
     await p.goto(`${BASE}/genesis/5`);
