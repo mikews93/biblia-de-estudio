@@ -2,9 +2,10 @@
 // texto masorético). Se abre desde «Los orígenes» de la línea de tiempo (/historia). Cada barra es una vida; tocarla
 // marca con quién coincidió, y cada cifra lleva a su versículo. Pensada también para verse bien en vertical.
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import CadenaAdan from '@/components/CadenaAdan';
 import { ChevronRightIcon } from '@/components/icons';
 import { type Book, formatRef, getBooks, load } from '@/lib/data';
 import {
@@ -13,6 +14,7 @@ import {
   FUENTE_ANNO,
   NOTA_ABRAHAM,
   type Vida,
+  cadenaDesdeAdan,
   coinciden,
   contemporaneos,
   hallazgosDesdeAdan,
@@ -28,7 +30,9 @@ const MARCAS = [0, 500, 1000, 1500, 2000];
 
 export default function DesdeAdan() {
   const colors = useColors();
-  const params = useLocalSearchParams<{ p?: string }>();
+  const params = useLocalSearchParams<{ p?: string; ver?: string }>();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [cadenaY, setCadenaY] = useState(0);
   const { width } = useWindowDimensions();
   const ancho = width >= 760;
   const lado = width >= 1180;
@@ -49,6 +53,12 @@ export default function DesdeAdan() {
   const elegida = vidas?.find((v) => v.id === sel);
   const conocio = useMemo(() => (elegida && vidas ? contemporaneos(elegida, vidas) : []), [elegida, vidas]);
   const hallazgos = useMemo(() => (vidas ? hallazgosDesdeAdan(vidas) : []), [vidas]);
+  const pasos = useMemo(() => (vidas ? cadenaDesdeAdan(vidas) : []), [vidas]);
+
+  // /desde-adan?ver=cadena: abre en la cadena de Adán a Jesús
+  useEffect(() => {
+    if (params.ver === 'cadena' && cadenaY) scroll.current?.scrollTo({ y: cadenaY - 12, animated: false });
+  }, [params.ver, cadenaY]);
 
   const etiqueta = (ref: string) => (books.length ? formatRef(ref, books) : ref);
   const abrir = (ref: string) => {
@@ -67,7 +77,7 @@ export default function DesdeAdan() {
   const estado = (v: Vida) => (!elegida ? 'normal' : v === elegida ? 'elegida' : coinciden(v, elegida) > 0 ? 'conocio' : 'lejos');
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, ancho && styles.contentAncho]}>
+    <ScrollView ref={scroll} style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, ancho && styles.contentAncho]}>
       <Stack.Screen options={{ title: 'Desde Adán' }} />
 
       <Text style={[styles.kicker, { color: colors.warm }]}>LOS ORÍGENES · GÉNESIS 5 Y 11</Text>
@@ -279,6 +289,21 @@ export default function DesdeAdan() {
             })}
           </View>
         </>
+      )}
+
+      {pasos.length > 0 && (
+        <View onLayout={(e) => setCadenaY(e.nativeEvent.layout.y)} style={{ marginTop: 30 }}>
+          <Text style={[styles.kicker, { color: colors.warm }]}>LA CUENTA SIGUE · DE ADÁN A JESÚS</Text>
+          <Text style={[styles.titulo, { color: colors.text, fontSize: ancho ? 27 : 22, lineHeight: ancho ? 33 : 28 }]}>
+            {`${pasos.at(-1)!.adan.toLocaleString('es')} años, salto por salto`}
+          </Text>
+          <Text style={[styles.sub, { color: colors.muted, marginBottom: 16 }]}>
+            Hasta el templo de Salomón, cada salto es una cifra del texto. Desde ahí la cuenta sigue con las fechas de la historia, las mismas de la línea de tiempo.
+          </Text>
+          <View style={ancho && { maxWidth: 720 }}>
+            <CadenaAdan pasos={pasos} colors={colors} etiqueta={etiqueta} abrir={abrir} ancho={ancho} />
+          </View>
+        </View>
       )}
 
       <Pressable

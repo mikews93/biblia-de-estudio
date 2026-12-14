@@ -26,6 +26,17 @@ for (const [prefix, opts] of [["m", {}], ["o", { theme: "oscuro" }], ["d", { des
   await p.goto(`${BASE}/desde-adan?p=sem`);
   await p.getByText("Vidas que se cruzan, de Adán a José").first().waitFor({ timeout: 60000 });
   await shot(p, `${prefix}-3-sem`);
+  await p.goto(`${BASE}/desde-adan?ver=cadena`);
+  await p.getByText("LA CUENTA SIGUE · DE ADÁN A JESÚS").first().waitFor({ timeout: 60000 });
+  await shot(p, `${prefix}-5-cadena`);
+  await p.getByText("Israel sale de Egipto").first().scrollIntoViewIfNeeded();
+  await shot(p, `${prefix}-6-cadena-exodo`);
+  await p.getByText("Babilonia destruye Jerusalén").first().scrollIntoViewIfNeeded();
+  await p.getByText("reyes de Judá ›", { exact: false }).first().click();
+  await shot(p, `${prefix}-7-cadena-reyes`);
+  await p.goto(`${BASE}/historia?periodo=exodo`);
+  await p.getByText("CONTANDO DESDE ADÁN").first().waitFor({ timeout: 60000 });
+  await shot(p, `${prefix}-8-linea-exodo`);
   await p.goto(`${BASE}/historia?libro=gen&cap=5`);
   await p.getByText("Vidas que se cruzan, desde Adán").first().waitFor({ timeout: 60000 });
   await shot(p, `${prefix}-4-linea-tiempo`);
