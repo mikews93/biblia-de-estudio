@@ -106,4 +106,13 @@ describe('evaluar desde Quilate', () => {
     await (await pedir(caso('¿Qué libros forman el canon?'))).json();
     expect(herramientasDeLaIA()).toContain('comentarios');
   });
+
+  // Corrida 1 de Biblioteca en Quilate (2026-12-14): la IA del buscador no usó «biblioteca» en 8 de 12 casos que la piden.
+  // Las instrucciones del buscador tienen que mandarla para «Cómo lo han entendido», y no para un dato simple.
+  it.skipIf(!HAS_DATA)('el buscador manda a la biblioteca para «Cómo lo han entendido»', async () => {
+    await (await pedir(caso('¿Cómo lo han predicado los grandes predicadores?'))).json();
+    const system = JSON.stringify(aiRequests.at(-1)?.system ?? '');
+    expect(system).toContain('Antes de escribir «Cómo lo han entendido», consulta «biblioteca»');
+    expect(system).toContain('Para un dato simple');
+  });
 });
