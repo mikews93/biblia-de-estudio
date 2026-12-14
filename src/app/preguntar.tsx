@@ -180,7 +180,15 @@ export default function Preguntar() {
 
         {c && !!turns.length && (
           <Text style={[styles.note, { color: colors.muted }]}>
-            Generado con IA a partir de la Biblia y las fuentes de la app: comentarios clásicos y teologías de dominio público. Puede equivocarse: toca los números para ver de dónde sale cada idea.
+            Generado con IA a partir de la Biblia y{' '}
+            <Text
+              accessibilityRole="link"
+              onPress={() => navigate(() => router.push('/fuentes'), 'forward')}
+              style={{ color: colors.text, textDecorationLine: 'underline' }}
+            >
+              las fuentes de la app
+            </Text>
+            : comentarios clásicos y teologías de dominio público. Puede equivocarse: toca los números para ver de dónde sale cada idea.
             {settings.modo === 'jovenes' ? ' Si algo te inquieta, conversa con tus padres o tu líder.' : ''}
           </Text>
         )}
