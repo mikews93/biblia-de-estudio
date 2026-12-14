@@ -10,7 +10,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 /** Lo que hizo la IA en una respuesta de evaluación, y lo que tiene apagado. */
 type Herramienta = { name: string; args: Record<string, unknown>; result?: string };
-type Evaluacion = { apagadas: ReadonlySet<string>; herramientas: Herramienta[]; traceId?: string };
+type Evaluacion = { apagadas: ReadonlySet<string>; herramientas: Herramienta[]; citas: Map<number, string[]>; traceId?: string };
 const actual = new AsyncLocalStorage<Evaluacion>();
 
 /** El secreto que comparte con Quilate. Sin él, las evaluaciones están apagadas. */
@@ -28,7 +28,7 @@ export function autorizadoEvaluar(request: Request): 'si' | 'no' | 'apagado' {
 
 /** Corre `trabajo` como una respuesta de evaluación: con esas herramientas apagadas y anotando las que use. */
 export function enEvaluacion<T>(apagadas: Iterable<string>, trabajo: (e: Evaluacion) => Promise<T>): Promise<T> {
-  const e: Evaluacion = { apagadas: new Set(apagadas), herramientas: [] };
+  const e: Evaluacion = { apagadas: new Set(apagadas), herramientas: [], citas: new Map() };
   return actual.run(e, () => trabajo(e));
 }
 
@@ -50,8 +50,24 @@ export function anotarHerramienta(name: string, args: Record<string, unknown>): 
   return nota;
 }
 
-/** Lo más que se manda a Quilate de lo que devolvió una herramienta (Quilate guarda hasta 8.000). */
-export const MAX_RESULTADO_QUILATE = 8000;
+/**
+ * Lo más que se manda a Quilate de lo que devolvió una herramienta. Corto a propósito: lo que el juez necesita para
+ * comprobar las citas va con cada fuente (anotarCita), y cada carácter de más lo paga el juez.
+ */
+export const MAX_RESULTADO_QUILATE = 1500;
+
+/** Lo más que se manda de lo citado de una misma fuente. */
+export const MAX_CITA_QUILATE = 1200;
+
+/** Anota el fragmento exacto que citó la respuesta de la fuente ⟦n⟧, sin repetirlo. Fuera de una evaluación, nada. */
+export function anotarCita(n: number, texto: string | null | undefined) {
+  const e = actual.getStore();
+  const limpio = texto?.replace(/\s+/g, ' ').trim();
+  if (!e || !limpio) return;
+  const citas = e.citas.get(n) ?? [];
+  if (!citas.includes(limpio)) citas.push(limpio);
+  e.citas.set(n, citas);
+}
 
 /**
  * Lo que leyó la IA de una herramienta, en texto para el juez de Quilate: cada resultado de búsqueda con su fuente entre
@@ -70,10 +86,24 @@ export function resultadoParaQuilate(content: unknown): string {
   return partes.join('\n\n').slice(0, MAX_RESULTADO_QUILATE);
 }
 
-/** La respuesta como la ve la persona: el texto y debajo sus fuentes numeradas, para que el juez sepa qué es cada ⟦n⟧. */
-export function conFuentes(texto: string, fuentes: readonly { n: number; label: string; ref?: string }[]): string {
+/**
+ * La respuesta como la ve la persona: el texto y debajo sus fuentes numeradas, para que el juez sepa qué es cada ⟦n⟧.
+ * Bajo cada fuente, entre «», lo que la respuesta citó de ella: así el juez comprueba la cita sin leer todo el resultado.
+ */
+export function conFuentes(texto: string, fuentes: readonly { n: number; label: string; ref?: string }[], citas?: ReadonlyMap<number, readonly string[]>): string {
   if (!fuentes.length) return texto;
-  return `${texto}\n\nFuentes:\n${fuentes.map((f) => `⟦${f.n}⟧ ${f.label}${f.ref ? ` · ${f.ref}` : ''}`).join('\n')}`;
+  const citado = (n: number) => {
+    let resto = MAX_CITA_QUILATE;
+    const lineas: string[] = [];
+    for (const c of citas?.get(n) ?? []) {
+      if (resto <= 0) break;
+      const corto = c.length > resto ? `${c.slice(0, resto)}…` : c;
+      resto -= corto.length;
+      lineas.push(`\n   «${corto}»`);
+    }
+    return lineas.join('');
+  };
+  return `${texto}\n\nFuentes:\n${fuentes.map((f) => `⟦${f.n}⟧ ${f.label}${f.ref ? ` · ${f.ref}` : ''}${citado(f.n)}`).join('\n')}`;
 }
 
 /** Anota la traza de Quilate de esta respuesta, para que Quilate enlace el caso con ella. */

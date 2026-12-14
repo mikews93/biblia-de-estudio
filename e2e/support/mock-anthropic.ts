@@ -560,12 +560,14 @@ function temaTools(body: Body): 'pedir' | 'responder' | null {
 function sendTema(res: ServerResponse, send: (event: Record<string, unknown>) => void, body: Body, segments: { text: string; tool?: number; web?: boolean }[] = TEMA) {
   // El índice del primer search_result que devolvió cada herramienta, en el orden en que los recibió la IA.
   const first: number[] = [];
+  const textos: string[] = [];
   let n = 0;
   const last = body.messages[body.messages.length - 1];
   for (const r of typeof last.content === 'string' ? [] : last.content.filter((b) => b.type === 'tool_result')) {
     const blocks = Array.isArray(r.content) ? r.content.filter((b) => b.type === 'search_result') : [];
     first.push(blocks.length ? n : -1);
     n += blocks.length;
+    for (const b of blocks) textos.push(String((b.content as { text?: string }[] | undefined)?.[0]?.text ?? ''));
   }
   segments.forEach((seg, index) => {
     const at = seg.tool !== undefined ? first[seg.tool] : -1;
@@ -587,7 +589,7 @@ function sendTema(res: ServerResponse, send: (event: Record<string, unknown>) =>
         index,
         delta: {
           type: 'citations_delta',
-          citation: { type: 'search_result_location', cited_text: '', search_result_index: at, source: '', title: null, start_block_index: 0, end_block_index: 1 },
+          citation: { type: 'search_result_location', cited_text: textos[at] ?? '', search_result_index: at, source: '', title: null, start_block_index: 0, end_block_index: 1 },
         },
       });
     }
