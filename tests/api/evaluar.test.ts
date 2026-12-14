@@ -3,7 +3,7 @@
 // protege el secreto compartido QUILATE_EVAL_SECRET. Necesita public/data (npm run data).
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { conFuentes, MAX_RESULTADO_QUILATE, resultadoParaQuilate } from '../../api/_evaluar';
+import { anotarCita, conFuentes, enEvaluacion, MAX_CITA_QUILATE, MAX_RESULTADO_QUILATE, resultadoParaQuilate } from '../../api/_evaluar';
 import { HAS_DATA, prepareEnv } from './helpers';
 
 type Handler = (request: Request) => Promise<Response>;
@@ -117,6 +117,16 @@ describe('evaluar desde Quilate', () => {
     expect(leer.result!.length).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE);
   });
 
+  // Corrida 6 (2026-12-14): el juez fallaba casos porque la fuente citada quedaba fuera del resultado recortado. Ahora
+  // cada fuente lleva el fragmento exacto que citó la respuesta, y los resultados van cortos para gastar menos en el juez.
+  it.skipIf(!HAS_DATA)('cada fuente lleva el fragmento que citó la respuesta, y los resultados van cortos', async () => {
+    const r = (await (await pedir(caso('¿Cómo se definió el canon del Nuevo Testamento?'))).json()) as { response: string; tools: { result?: string }[] };
+    const [, fuentes = ''] = r.response.split('\n\nFuentes:\n');
+    expect(fuentes).toMatch(/^⟦1⟧ .+\n {3}«.{20,}»/);
+    for (const t of r.tools) expect(t.result?.length ?? 0).toBeLessThanOrEqual(MAX_RESULTADO_QUILATE);
+    expect(MAX_RESULTADO_QUILATE).toBeLessThanOrEqual(2000);
+  });
+
   // Corrida 1 de Biblioteca en Quilate (2026-12-14): la IA del buscador no usó «biblioteca» en 8 de 12 casos que la piden.
   // Las instrucciones del buscador tienen que mandarla para «Cómo lo han entendido», y no para un dato simple.
   it.skipIf(!HAS_DATA)('el buscador manda a la biblioteca para «Cómo lo han entendido»', async () => {
@@ -140,5 +150,23 @@ describe('lo que ve el juez de Quilate', () => {
   it('la respuesta termina con sus fuentes numeradas, como la ve la persona', () => {
     expect(conFuentes('Dice X⟦1⟧.', [{ n: 1, label: 'Hodge, Teología III' }, { n: 2, label: 'ISBE', ref: 'Fariseos' }])).toBe('Dice X⟦1⟧.\n\nFuentes:\n⟦1⟧ Hodge, Teología III\n⟦2⟧ ISBE · Fariseos');
     expect(conFuentes('Sin citas', [])).toBe('Sin citas');
+  });
+  it('bajo cada fuente va lo que citó la respuesta, sin repetir y con tope', () => {
+    const citas = new Map([[1, ['La gracia es favor inmerecido.', 'Y no se gana.']]]);
+    expect(conFuentes('X⟦1⟧ Y⟦2⟧', [{ n: 1, label: 'Hodge' }, { n: 2, label: 'ISBE' }], citas)).toBe(
+      'X⟦1⟧ Y⟦2⟧\n\nFuentes:\n⟦1⟧ Hodge\n   «La gracia es favor inmerecido.»\n   «Y no se gana.»\n⟦2⟧ ISBE',
+    );
+    const largo = conFuentes('X⟦1⟧', [{ n: 1, label: 'Hodge' }], new Map([[1, ['a'.repeat(5000)]]]));
+    expect(largo.length).toBeLessThan(MAX_CITA_QUILATE + 100);
+  });
+  it('anota las citas solo dentro de una evaluación', async () => {
+    anotarCita(1, 'fuera');
+    const e = await enEvaluacion([], async (e) => {
+      anotarCita(1, 'Texto citado');
+      anotarCita(1, 'Texto citado');
+      anotarCita(2, '  ');
+      return e;
+    });
+    expect([...e.citas]).toEqual([[1, ['Texto citado']]]);
   });
 });
