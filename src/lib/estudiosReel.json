@@ -89,7 +89,29 @@
         "titulo": "Kenneth E. Bailey, «Jesus Through Middle Eastern Eyes» (2008)",
         "detalle": "Capítulo sobre el nacimiento: las casas de una pieza de Belén y el cuarto de huéspedes."
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la palabra que usa Lucas para el cuarto de huéspedes: dónde nació Jesús, dónde volvió a aparecer la palabra y qué hizo con ella.",
+      "dias": [
+        {
+          "cap": "luk.2",
+          "titulo": "No había lugar para ellos",
+          "pregunta": "No había lugar en el cuarto de huéspedes y Jesús nació igual, entre los animales. ¿Dónde estás haciéndole lugar hoy?",
+          "sermon": "spurgeon-485"
+        },
+        {
+          "cap": "luk.22",
+          "titulo": "¿Dónde está el aposento?",
+          "pregunta": "La misma palabra vuelve en la última cena: esta vez Jesús sí tiene un cuarto preparado. ¿Qué te dice que al final de su vida lo pida para estar con los suyos?"
+        },
+        {
+          "cap": "php.2",
+          "titulo": "Se anonadó a sí mismo",
+          "pregunta": "El que no tuvo lugar al nacer se hizo siervo hasta la cruz. ¿En qué te pide Pablo hoy tener ese mismo sentir?",
+          "sermon": "spurgeon-2281"
+        }
+      ]
+    }
   },
   "diezmo": {
     "serie": "Pregunta incómoda",
@@ -187,7 +209,29 @@
         "detalle": "La respuesta de Zarza con las posturas y sus versículos.",
         "ruta": "/preguntar?q=%C2%BFEl%20diezmo%20es%20obligatorio%20para%20el%20cristiano%3F"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para leer en su contexto los textos que siempre se citan sobre el diezmo, y lo que el Nuevo Testamento dice del dar.",
+      "dias": [
+        {
+          "cap": "mal.3",
+          "titulo": "Traed todos los diezmos",
+          "pregunta": "Dios le dice a su pueblo: volveos a mí, y yo me volveré a vosotros. ¿Qué te dice que el llamado al diezmo empiece por volver a Él?",
+          "sermon": "spurgeon-3036"
+        },
+        {
+          "cap": "mat.23",
+          "titulo": "Esto era menester hacer",
+          "pregunta": "Jesús no condena el diezmo de los fariseos: condena que dejaran la justicia y la misericordia. ¿Qué es lo más importante de la ley que se te escapa a ti?"
+        },
+        {
+          "cap": "2co.9",
+          "titulo": "Dios ama al dador alegre",
+          "pregunta": "Pablo dice que cada uno dé como propuso en su corazón, no con tristeza. ¿Cómo das tú: por obligación o con alegría?",
+          "sermon": "spurgeon-835"
+        }
+      ]
+    }
   },
   "fecha": {
     "serie": "Lo que casi nadie nota",
@@ -384,7 +428,29 @@
         "detalle": "Sermón sobre 1 Corintios 6:19-20, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1554"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para leer Levítico 19 completo y lo que dice el Nuevo Testamento del cuerpo y de la conciencia, para que decidas con la Biblia abierta.",
+      "dias": [
+        {
+          "cap": "lev.19",
+          "titulo": "Santos seréis",
+          "pregunta": "El versículo del tatuaje está entre leyes sobre el prójimo, el extranjero y los muertos. ¿Qué te dice leerlo con todo el capítulo alrededor?"
+        },
+        {
+          "cap": "1co.6",
+          "titulo": "Templo del Espíritu Santo",
+          "pregunta": "Pablo dice que fuimos comprados por precio. ¿Cómo cambia eso la manera en que cuidas y usas tu cuerpo?",
+          "sermon": "spurgeon-1004"
+        },
+        {
+          "cap": "rom.14",
+          "titulo": "Cada uno esté asegurado en su ánimo",
+          "pregunta": "En lo que la Biblia no manda de forma clara, Pablo pide no juzgar al hermano ni hacerlo tropezar. ¿Cómo tratas a quien decide distinto que tú?",
+          "sermon": "maclaren-the-limits-of-liberty"
+        }
+      ]
+    }
   },
   "alcohol": {
     "serie": "Pregunta incómoda",
@@ -480,7 +546,30 @@
         "detalle": "Sermón sobre las bodas de Caná, Juan 2:11.",
         "ruta": "/sermones/spurgeon-2155"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el vino en la Biblia: el primer milagro de Jesús, la advertencia de Proverbios y lo que Pablo pide en su lugar.",
+      "dias": [
+        {
+          "cap": "jhn.2",
+          "titulo": "Las bodas de Caná",
+          "pregunta": "El primer milagro de Jesús fue en una fiesta. ¿Qué te dice de Él que empezara ahí?",
+          "sermon": "maclaren-jesus-the-joy-bringer"
+        },
+        {
+          "cap": "pro.23",
+          "titulo": "No mires al vino cuando rojea",
+          "pregunta": "Proverbios describe al borracho con detalle. ¿Hay algo en tu vida que empezó como gusto y se volvió dueño?",
+          "sermon": "maclaren-the-portrait-of-a-drunkard"
+        },
+        {
+          "cap": "eph.5",
+          "titulo": "Sed llenos del Espíritu",
+          "pregunta": "Pablo pone el vino y el Espíritu uno frente al otro. ¿De qué estás buscando llenarte cuando estás cansado o triste?",
+          "sermon": "spurgeon-2111"
+        }
+      ]
+    }
   },
   "jonas": {
     "serie": "Lo que casi nadie nota",
@@ -557,7 +646,29 @@
         "detalle": "Sermón sobre Jonás 2:9, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-131"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la historia de Jonás: la huida, la oración desde el pez y la señal que Jesús vio en ella.",
+      "dias": [
+        {
+          "cap": "jon.1",
+          "titulo": "Jonás se levantó para huir",
+          "pregunta": "Jonás bajó a Jope, al barco y al fondo del barco. ¿De qué te estás escondiendo tú?",
+          "sermon": "spurgeon-2171"
+        },
+        {
+          "cap": "jon.2",
+          "titulo": "La salvación es de Jehová",
+          "pregunta": "Jonás ora desde el lugar más oscuro y termina diciendo que la salvación es de Dios. ¿Qué oración harías tú desde tu lugar más oscuro?",
+          "sermon": "spurgeon-131"
+        },
+        {
+          "cap": "mat.12",
+          "titulo": "La señal de Jonás",
+          "pregunta": "Jesús dice que Él es más que Jonás. ¿Qué te dice que usara esta historia para hablar de su muerte y resurrección?"
+        }
+      ]
+    }
   },
   "navidad": {
     "serie": "Pregunta incómoda",
@@ -635,7 +746,30 @@
         "detalle": "Sermón sobre no dejarse juzgar por días de fiesta.",
         "ruta": "/sermones/maclaren-warnings-against-twin-chief-errors-based"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para leer la Navidad y lo que Pablo dice de los días especiales, y decidir con libertad y con amor.",
+      "dias": [
+        {
+          "cap": "luk.2",
+          "titulo": "Gloria en las alturas",
+          "pregunta": "Los ángeles celebraron el nacimiento con un cántico. ¿Qué celebras tú cuando celebras la Navidad?",
+          "sermon": "spurgeon-168"
+        },
+        {
+          "cap": "rom.14",
+          "titulo": "El que hace caso del día",
+          "pregunta": "Pablo dice que quien guarda un día lo hace para el Señor, y quien no, también. ¿Cómo tratas a los creyentes que piensan distinto en esto?",
+          "sermon": "maclaren-the-limits-of-liberty"
+        },
+        {
+          "cap": "col.2",
+          "titulo": "Nadie os juzgue en día de fiesta",
+          "pregunta": "Las fiestas eran sombra; el cuerpo es Cristo. ¿Qué hace que una celebración apunte a Él y no a la sombra?",
+          "sermon": "spurgeon-2101"
+        }
+      ]
+    }
   },
   "fruto": {
     "serie": "Lo que casi nadie nota",
@@ -708,7 +842,30 @@
         "detalle": "Sermón sobre Gálatas 5:22, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1582"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el fruto del Espíritu: la lista de Gálatas, la vid de la que sale y el amor que lo resume todo.",
+      "dias": [
+        {
+          "cap": "gal.5",
+          "titulo": "El fruto del Espíritu",
+          "pregunta": "Pablo dice fruto, en singular. ¿Qué parte de ese fruto ves menos en tu vida hoy?",
+          "sermon": "spurgeon-1782"
+        },
+        {
+          "cap": "jhn.15",
+          "titulo": "Yo soy la vid",
+          "pregunta": "El pámpano no se esfuerza por dar fruto: permanece en la vid. ¿Qué significa para ti permanecer en Cristo esta semana?",
+          "sermon": "maclaren-the-true-vine"
+        },
+        {
+          "cap": "1co.13",
+          "titulo": "La caridad nunca deja de ser",
+          "pregunta": "Lee el capítulo poniendo tu nombre donde dice caridad. ¿En qué frase te detienes?",
+          "sermon": "maclaren-what-lasts"
+        }
+      ]
+    }
   },
   "shalom": {
     "serie": "Lo que casi nadie nota",
@@ -782,7 +939,30 @@
         "detalle": "Sermón sobre Juan 14:27, traducido en Zarza.",
         "ruta": "/sermones/maclaren-christ-s-peace"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la palabra shalom: la bendición de los sacerdotes, la paz del que confía y la paz que Jesús deja.",
+      "dias": [
+        {
+          "cap": "num.6",
+          "titulo": "Y ponga en ti paz",
+          "pregunta": "La bendición termina en shalom: que todo esté completo. ¿Qué parte de tu vida sientes hoy incompleta?",
+          "sermon": "spurgeon-2170"
+        },
+        {
+          "cap": "isa.26",
+          "titulo": "Tú le guardarás en completa paz",
+          "pregunta": "Isaías dice que la paz es para aquel cuyo pensamiento persevera en Dios. ¿En qué se queda pegado tu pensamiento?",
+          "sermon": "spurgeon-3175"
+        },
+        {
+          "cap": "jhn.14",
+          "titulo": "La paz os dejo",
+          "pregunta": "Jesús habló de paz la noche antes de la cruz. ¿En qué es distinta su paz de la que da el mundo?",
+          "sermon": "maclaren-christ-s-peace"
+        }
+      ]
+    }
   },
   "musica": {
     "serie": "Pregunta incómoda",
@@ -858,7 +1038,30 @@
         "detalle": "Sermón sobre 1 Corintios 10: hacerlo todo para la gloria de Dios.",
         "ruta": "/sermones/maclaren-the-limits-of-liberty-2"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para pensar la música con la Biblia: en qué pensar, cómo cantar y cómo usar la libertad.",
+      "dias": [
+        {
+          "cap": "php.4",
+          "titulo": "En esto pensad",
+          "pregunta": "Pablo da una lista: lo verdadero, lo honesto, lo justo, lo puro. ¿Qué te deja en la mente la música que más escuchas?",
+          "sermon": "spurgeon-1397"
+        },
+        {
+          "cap": "col.3",
+          "titulo": "Salmos, himnos y canciones espirituales",
+          "pregunta": "Pablo dice que cantar es una forma de enseñarnos unos a otros. ¿Qué canción te ha enseñado algo de Dios?",
+          "sermon": "ryle-christ-is-all"
+        },
+        {
+          "cap": "1co.10",
+          "titulo": "Hacedlo todo a gloria de Dios",
+          "pregunta": "Todo me es lícito, mas no todo conviene. ¿Qué escuchas que te conviene menos de lo que crees?",
+          "sermon": "maclaren-the-limits-of-liberty-2"
+        }
+      ]
+    }
   },
   "animales": {
     "serie": "Pregunta incómoda",
@@ -941,7 +1144,30 @@
         "detalle": "Sermón sobre Isaías 11 y la paz del reino.",
         "ruta": "/sermones/maclaren-the-sucker-from-the-felled-oak"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice de los animales y de toda la creación, que también espera ser libertada.",
+      "dias": [
+        {
+          "cap": "ecc.3",
+          "titulo": "Todo tiene su tiempo",
+          "pregunta": "El Predicador se pregunta qué pasa con el hombre y con la bestia. ¿Qué preguntas te hace a ti la muerte?",
+          "sermon": "maclaren-eternity-in-the-heart"
+        },
+        {
+          "cap": "rom.8",
+          "titulo": "La creación gime",
+          "pregunta": "Pablo dice que toda la creación espera ser libertada. ¿Cómo cambia eso la manera en que miras la naturaleza y los animales?",
+          "sermon": "wesley-60"
+        },
+        {
+          "cap": "isa.11",
+          "titulo": "Morará el lobo con el cordero",
+          "pregunta": "Isaías pinta un mundo sin violencia ni entre los animales. ¿Qué parte de esa promesa esperas con más ganas?",
+          "sermon": "maclaren-the-sucker-from-the-felled-oak"
+        }
+      ]
+    }
   },
   "arca": {
     "serie": "Lo que casi nadie nota",
@@ -1006,7 +1232,30 @@
         "detalle": "Sermón sobre el altar de Noé en Génesis 8:20.",
         "ruta": "/sermones/maclaren-clear-shining-after-rain"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con Noé: por qué construyó el arca, el pacto del arco iris y lo que dice de él el Nuevo Testamento.",
+      "dias": [
+        {
+          "cap": "gen.6",
+          "titulo": "Noé halló gracia",
+          "pregunta": "En medio de un mundo violento, Noé caminaba con Dios. ¿Qué te cuesta más de caminar con Dios cuando nadie a tu alrededor lo hace?",
+          "sermon": "maclaren-the-saint-among-sinners"
+        },
+        {
+          "cap": "gen.9",
+          "titulo": "Mi arco pondré en las nubes",
+          "pregunta": "Dios dice que Él mirará el arco y se acordará de su pacto. ¿Qué te dice que la promesa dependa de su memoria y no de la tuya?",
+          "sermon": "spurgeon-517"
+        },
+        {
+          "cap": "heb.11",
+          "titulo": "Por la fe Noé",
+          "pregunta": "Noé construyó por algo que todavía no veía. ¿Qué estás haciendo hoy solo porque Dios lo dijo?",
+          "sermon": "spurgeon-2147"
+        }
+      ]
+    }
   },
   "jeremias": {
     "serie": "Lo que casi nadie nota",
@@ -1072,7 +1321,30 @@
         "detalle": "Sermón sobre Jeremías 29:13, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1457"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para leer Jeremías 29:11 donde fue escrito, en una carta a exiliados, y las promesas que lo acompañan.",
+      "dias": [
+        {
+          "cap": "jer.29",
+          "titulo": "Pensamientos de paz",
+          "pregunta": "La promesa llegó en una carta que decía: construid casas, quedaos setenta años. ¿Qué te dice que Dios prometa un futuro sin sacarte ya del lugar difícil?",
+          "sermon": "spurgeon-1965"
+        },
+        {
+          "cap": "jer.31",
+          "titulo": "Con amor eterno te he amado",
+          "pregunta": "Dos capítulos después Dios promete un pacto nuevo escrito en el corazón. ¿Qué parte de tu corazón necesita que Él escriba de nuevo?",
+          "sermon": "spurgeon-2149"
+        },
+        {
+          "cap": "rom.8",
+          "titulo": "Todas las cosas les ayudan a bien",
+          "pregunta": "Pablo no dice que todo sea bueno, sino que Dios hace que ayude a bien a los que le aman. ¿Qué cosa difícil de tu vida necesitas mirar así?",
+          "sermon": "spurgeon-159"
+        }
+      ]
+    }
   },
   "todolopuedo": {
     "serie": "Lo que casi nadie nota",
@@ -1132,7 +1404,30 @@
         "detalle": "Sermón sobre Filipenses 4:13, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-346"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para leer «todo lo puedo en Cristo» en su contexto: el contentamiento de Pablo, su debilidad y su meta.",
+      "dias": [
+        {
+          "cap": "php.4",
+          "titulo": "He aprendido a contentarme",
+          "pregunta": "Pablo lo escribe hablando de tener poco o mucho. ¿En qué situación necesitas hoy aprender a estar contento?",
+          "sermon": "spurgeon-320"
+        },
+        {
+          "cap": "2co.12",
+          "titulo": "Bástate mi gracia",
+          "pregunta": "Dios no le quitó el aguijón a Pablo: le dio su gracia. ¿Qué debilidad tuya podría ser el lugar donde se vea su poder?",
+          "sermon": "spurgeon-1287"
+        },
+        {
+          "cap": "php.3",
+          "titulo": "Prosigo al blanco",
+          "pregunta": "Pablo dice que todo lo tiene por basura comparado con conocer a Cristo. ¿Qué estás persiguiendo con más ganas que a Él?",
+          "sermon": "spurgeon-552"
+        }
+      ]
+    }
   },
   "eleccion": {
     "serie": "Pregunta incómoda",
@@ -1219,7 +1514,29 @@
         "detalle": "Sermón sobre Romanos 8:32, traducido en Zarza.",
         "ruta": "/sermones/wesley-128"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos que se citan sobre la elección, para leerlos enteros y ver por qué los creyentes los entienden distinto.",
+      "dias": [
+        {
+          "cap": "eph.1",
+          "titulo": "Nos escogió en Él",
+          "pregunta": "Pablo habla de la elección para alabar, no para discutir. ¿Qué te mueve a gratitud en este capítulo?",
+          "sermon": "spurgeon-2266"
+        },
+        {
+          "cap": "jhn.6",
+          "titulo": "Al que a mí viene, no le echo fuera",
+          "pregunta": "En el mismo pasaje Jesús dice que el Padre trae y que nadie que venga será echado fuera. ¿Cómo sostienes las dos cosas juntas?",
+          "sermon": "spurgeon-1762"
+        },
+        {
+          "cap": "2pe.3",
+          "titulo": "No queriendo que ninguno perezca",
+          "pregunta": "Pedro dice que Dios es paciente porque quiere que todos procedan al arrepentimiento. ¿Por quién te mueve hoy esa paciencia a orar?"
+        }
+      ]
+    }
   },
   "dinosaurios": {
     "serie": "Pregunta incómoda",
@@ -1296,7 +1613,29 @@
         "detalle": "Behemot y Leviatán en los comentarios clásicos.",
         "ref": "job.40.10"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con las preguntas que Dios le hizo a Job sobre la creación, y un salmo que celebra todo lo que hizo.",
+      "dias": [
+        {
+          "cap": "job.38",
+          "titulo": "¿Dónde estabas tú?",
+          "pregunta": "Dios no le responde a Job con explicaciones, sino con preguntas sobre la creación. ¿Qué te enseña eso de tus propias preguntas?",
+          "sermon": "spurgeon-818"
+        },
+        {
+          "cap": "job.40",
+          "titulo": "He aquí ahora behemot",
+          "pregunta": "Dios describe un animal enorme para mostrar su poder. ¿Qué te hace sentir pequeño y a la vez cuidado?"
+        },
+        {
+          "cap": "psa.104",
+          "titulo": "¡Cuán muchas son tus obras!",
+          "pregunta": "El salmista ve a Dios en los montes, el mar y los animales. ¿Dónde lo viste tú esta semana?",
+          "sermon": "maclaren-psalm-civ"
+        }
+      ]
+    }
   },
   "lenguas": {
     "serie": "Pregunta incómoda",
@@ -1388,7 +1727,29 @@
         "detalle": "Sermón sobre 1 Corintios 13:8, traducido en Zarza.",
         "ruta": "/sermones/maclaren-what-lasts"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los capítulos que hablan de las lenguas: Pentecostés, los dones y el orden que Pablo pide en la iglesia.",
+      "dias": [
+        {
+          "cap": "act.2",
+          "titulo": "Cada uno les oía hablar en su lengua",
+          "pregunta": "En Pentecostés cada uno oyó las maravillas de Dios en su propio idioma. ¿Qué te dice eso de para qué da Dios sus dones?",
+          "sermon": "spurgeon-1619"
+        },
+        {
+          "cap": "1co.12",
+          "titulo": "Un mismo Espíritu",
+          "pregunta": "Pablo dice que a cada uno se le da un don para provecho de todos. ¿Qué don ves en ti y cómo sirve a otros?",
+          "sermon": "maclaren-the-universal-gift"
+        },
+        {
+          "cap": "1co.14",
+          "titulo": "Hágase todo decentemente y con orden",
+          "pregunta": "Pablo prefiere cinco palabras que se entiendan a diez mil que no. ¿Qué cambia eso en cómo vives el culto?"
+        }
+      ]
+    }
   },
   "ayuda": {
     "serie": "Lo que casi nadie nota",
@@ -1454,7 +1815,30 @@
         "titulo": "Benjamin Franklin, «Poor Richard's Almanack» (1736)",
         "detalle": "Donde se popularizó la frase «God helps them that help themselves»."
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice en lugar de «Dios ayuda al que se ayuda»: Dios ayuda al que no puede.",
+      "dias": [
+        {
+          "cap": "rom.5",
+          "titulo": "Siendo aún débiles",
+          "pregunta": "Cristo murió por nosotros cuando no podíamos hacer nada. ¿Qué cambia saber que no tuviste que ganártelo?",
+          "sermon": "maclaren-let-us-have-peace"
+        },
+        {
+          "cap": "eph.2",
+          "titulo": "Por gracia sois salvos",
+          "pregunta": "Pablo dice que estábamos muertos, no débiles. ¿En qué todavía tratas de ayudarte a ti mismo delante de Dios?",
+          "sermon": "spurgeon-1064"
+        },
+        {
+          "cap": "luk.18",
+          "titulo": "Dios, sé propicio a mí pecador",
+          "pregunta": "El que volvió justificado fue el que no tenía nada que mostrar. ¿Cómo sería orar hoy como el publicano?",
+          "sermon": "moody-the-pharisee-and-the-publican"
+        }
+      ]
+    }
   },
   "morir": {
     "serie": "Pregunta incómoda",
@@ -1537,7 +1921,30 @@
         "detalle": "Sermón sobre 1 Tesalonicenses 4:13, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-3077"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice que pasa al morir el creyente: estar con el Señor y la esperanza de la resurrección.",
+      "dias": [
+        {
+          "cap": "2co.5",
+          "titulo": "Una casa no hecha de manos",
+          "pregunta": "Pablo compara el cuerpo con una tienda que se desarma. ¿Qué te da paz y qué te da miedo cuando piensas en la muerte?",
+          "sermon": "spurgeon-1719"
+        },
+        {
+          "cap": "php.1",
+          "titulo": "El morir es ganancia",
+          "pregunta": "Para Pablo vivir es Cristo y morir es ganancia. ¿Qué tendría que pasar para que tú pudieras decirlo así?",
+          "sermon": "spurgeon-146"
+        },
+        {
+          "cap": "1th.4",
+          "titulo": "Así estaremos siempre con el Señor",
+          "pregunta": "Pablo no dice que no estemos tristes, sino que no lo estemos como los que no tienen esperanza. ¿A quién podrías consolar con este capítulo?",
+          "sermon": "spurgeon-3077"
+        }
+      ]
+    }
   },
   "cireneo": {
     "serie": "Lo que casi nadie nota",
@@ -1603,7 +2010,30 @@
         "detalle": "Sermón sobre Marcos 15:21, traducido en Zarza.",
         "ruta": "/sermones/maclaren-simon-the-cyrenian"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con Simón de Cirene: el hombre obligado a llevar la cruz y lo que eso nos dice de seguir a Jesús.",
+      "dias": [
+        {
+          "cap": "mrk.15",
+          "titulo": "Venía del campo",
+          "pregunta": "Simón iba a lo suyo y terminó cargando la cruz de Jesús. ¿Qué carga inesperada te ha tocado llevar?",
+          "sermon": "maclaren-simon-the-cyrenian"
+        },
+        {
+          "cap": "luk.23",
+          "titulo": "Para que la llevase tras Jesús",
+          "pregunta": "Lucas dice que la llevaba detrás de Jesús. ¿Qué cambia cargar algo cuando Él va delante?",
+          "sermon": "maclaren-words-from-the-cross"
+        },
+        {
+          "cap": "luk.9",
+          "titulo": "Tome su cruz cada día",
+          "pregunta": "Jesús pide tomar la cruz cada día, no una vez. ¿Qué es para ti negarte a ti mismo hoy?",
+          "sermon": "wesley-48"
+        }
+      ]
+    }
   },
   "magos": {
     "serie": "Lo que casi nadie nota",
@@ -1686,7 +2116,30 @@
         "detalle": "Sermón sobre Mateo 2:1-12, traducido en Zarza.",
         "ruta": "/sermones/maclaren-the-first-fruits-of-the-gentiles"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los magos: lo que cuenta Mateo, el salmo de los reyes que traen dones y la luz que atrae a las naciones.",
+      "dias": [
+        {
+          "cap": "mat.2",
+          "titulo": "Vinimos a adorarle",
+          "pregunta": "Los que conocían las Escrituras no fueron; unos extranjeros sí. ¿Qué te dice eso de cómo lees tú la Biblia?",
+          "sermon": "spurgeon-1698"
+        },
+        {
+          "cap": "psa.72",
+          "titulo": "Los reyes de Sabá le ofrecerán dones",
+          "pregunta": "El salmo habla de un rey que defiende al pobre. ¿Qué le ofreces tú a ese Rey?",
+          "sermon": "maclaren-psalm-lxxii"
+        },
+        {
+          "cap": "isa.60",
+          "titulo": "Andarán las gentes a tu luz",
+          "pregunta": "Isaías ve a las naciones viniendo a la luz con oro e incienso. ¿A quién está esperando Dios que traigas a esa luz?",
+          "sermon": "maclaren-the-sunlit-church"
+        }
+      ]
+    }
   },
   "mujeres": {
     "serie": "Pregunta incómoda",
@@ -1765,7 +2218,29 @@
         "detalle": "Sermón sobre Romanos 16:1-2, traducido en Zarza.",
         "ruta": "/sermones/maclaren-ph-be"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos que se citan en esta pregunta, para leerlos completos y entender las dos posturas evangélicas.",
+      "dias": [
+        {
+          "cap": "1ti.2",
+          "titulo": "La mujer aprenda en silencio",
+          "pregunta": "Este es el texto central de quienes dicen que no. Léelo entero: ¿qué preocupación de Pablo ves en el capítulo?"
+        },
+        {
+          "cap": "rom.16",
+          "titulo": "Febe, nuestra hermana",
+          "pregunta": "Pablo saluda a muchas mujeres que trabajaron con él en el evangelio. ¿Qué te dice esa lista de cómo servían en la iglesia?",
+          "sermon": "maclaren-priscilla-and-aquila"
+        },
+        {
+          "cap": "gal.3",
+          "titulo": "Todos sois uno en Cristo Jesús",
+          "pregunta": "Aquí Pablo habla de quién es hijo de Dios por la fe. ¿Cómo tratas a quien piensa distinto en esta pregunta?",
+          "sermon": "spurgeon-814"
+        }
+      ]
+    }
   },
   "sanson": {
     "serie": "Lo que casi nadie nota",
@@ -1834,7 +2309,29 @@
         "detalle": "Sermón sobre Jueces 16:20, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-224"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con Sansón: un hombre con un llamado, con fallas enormes, y con un Dios que no lo soltó.",
+      "dias": [
+        {
+          "cap": "jdg.13",
+          "titulo": "Será nazareo a Dios",
+          "pregunta": "Sansón fue apartado para Dios antes de nacer. ¿Qué te dice que Dios llame a alguien sabiendo cómo va a fallar?",
+          "sermon": "spurgeon-1340"
+        },
+        {
+          "cap": "jdg.16",
+          "titulo": "No sabía que Jehová ya se había apartado",
+          "pregunta": "Sansón jugó con su llamado hasta perderlo sin darse cuenta. ¿Con qué estás jugando tú?",
+          "sermon": "spurgeon-1939"
+        },
+        {
+          "cap": "heb.11",
+          "titulo": "Por la fe Sansón",
+          "pregunta": "Hebreos lo pone en la lista de la fe. ¿Qué esperanza te da que Dios nombre ahí a alguien así?"
+        }
+      ]
+    }
   },
   "depresion": {
     "serie": "Pregunta incómoda",
@@ -1915,7 +2412,30 @@
         "detalle": "Sermón sobre Mateo 26:36-38, traducido en Zarza.",
         "ruta": "/sermones/maclaren-gethsemane-the-oil-press"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con hombres de Dios que llegaron al límite y con un Dios que los cuidó. Si estás en un momento muy oscuro, habla hoy con alguien de confianza.",
+      "dias": [
+        {
+          "cap": "1ki.19",
+          "titulo": "Basta ya, oh Jehová",
+          "pregunta": "Antes de hablarle, Dios le dio a Elías comida y sueño. ¿Qué cuidado básico necesitas tú hoy?",
+          "sermon": "maclaren-elijah-s-weakness-and-its-cure"
+        },
+        {
+          "cap": "psa.42",
+          "titulo": "¿Por qué te abates, oh alma mía?",
+          "pregunta": "El salmista le habla a su propia alma. ¿Qué le dirías hoy a la tuya?",
+          "sermon": "spurgeon-2798"
+        },
+        {
+          "cap": "mat.11",
+          "titulo": "Venid a mí todos los que estáis trabajados",
+          "pregunta": "Jesús no pide fuerzas para venir, solo venir. ¿Qué carga le entregarías hoy?",
+          "sermon": "maclaren-the-rest-giver"
+        }
+      ]
+    }
   },
   "caballo": {
     "serie": "Lo que casi nadie nota",
@@ -1982,7 +2502,29 @@
         "detalle": "Sermón sobre Hechos 9, traducido en Zarza.",
         "ruta": "/sermones/maclaren-grace-triumphant"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la conversión de Pablo contada tres veces en Hechos, para ver lo que dice el texto y lo que no.",
+      "dias": [
+        {
+          "cap": "act.9",
+          "titulo": "Saulo, Saulo, ¿por qué me persigues?",
+          "pregunta": "Jesús le pregunta por qué lo persigue, aunque Saulo perseguía a la iglesia. ¿Qué te dice que Jesús se sienta tocado cuando tocan a los suyos?",
+          "sermon": "maclaren-grace-triumphant"
+        },
+        {
+          "cap": "act.22",
+          "titulo": "Levántate y bautízate",
+          "pregunta": "Pablo cuenta su historia a quienes querían matarlo. ¿A quién le contarías tú cómo te encontró Dios?"
+        },
+        {
+          "cap": "act.26",
+          "titulo": "No fui rebelde a la visión celestial",
+          "pregunta": "Pablo resume su vida en obedecer lo que vio. ¿Qué te mostró Dios que todavía no has obedecido?",
+          "sermon": "maclaren-the-heavenly-vision"
+        }
+      ]
+    }
   },
   "divorcio": {
     "serie": "Pregunta incómoda",
@@ -2064,7 +2606,29 @@
         "detalle": "Sermón sobre el matrimonio como imagen del amor de Dios.",
         "ruta": "/sermones/spurgeon-762"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que dicen Jesús y Pablo sobre el matrimonio y el divorcio, leídos en su contexto y con compasión.",
+      "dias": [
+        {
+          "cap": "mat.19",
+          "titulo": "Lo que Dios juntó",
+          "pregunta": "Jesús lleva la pregunta al principio, a la creación. ¿Qué te dice eso del matrimonio como Dios lo pensó?",
+          "sermon": "maclaren-the-requirements-of-the-king"
+        },
+        {
+          "cap": "1co.7",
+          "titulo": "A los casados mando",
+          "pregunta": "Pablo distingue lo que manda el Señor y lo que él aconseja. ¿Cómo te ayuda eso a leer con cuidado?"
+        },
+        {
+          "cap": "eph.5",
+          "titulo": "Como Cristo amó a la iglesia",
+          "pregunta": "Pablo pone el amor de Cristo como medida del matrimonio. ¿Qué paso concreto de ese amor puedes dar esta semana?",
+          "sermon": "spurgeon-2488"
+        }
+      ]
+    }
   },
   "bebes": {
     "serie": "Pregunta incómoda",
@@ -2143,7 +2707,30 @@
         "detalle": "Sermón sobre Marcos 10:14, traducido en Zarza.",
         "ruta": "/sermones/maclaren-children-and-childlike-men"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos que dan esperanza a los padres que han perdido un hijo. Llévalos despacio.",
+      "dias": [
+        {
+          "cap": "2sa.12",
+          "titulo": "Yo voy a él",
+          "pregunta": "David lloró a su hijo y después dijo: yo voy a él. ¿Qué esperanza ves en esas palabras?",
+          "sermon": "wesley-135"
+        },
+        {
+          "cap": "mrk.10",
+          "titulo": "Dejad a los niños venir a mí",
+          "pregunta": "Jesús se indignó cuando apartaban a los niños. ¿Qué te dice eso de su corazón por los más pequeños?",
+          "sermon": "spurgeon-1925"
+        },
+        {
+          "cap": "rom.8",
+          "titulo": "Ni la muerte ni la vida",
+          "pregunta": "Pablo dice que nada nos podrá apartar del amor de Dios. ¿A quién podrías acompañar hoy con esta promesa?",
+          "sermon": "maclaren-love-s-triumph"
+        }
+      ]
+    }
   },
   "aguja": {
     "serie": "Lo que casi nadie nota",
@@ -2203,7 +2790,30 @@
         "detalle": "Sermón sobre Mateo 19:24, traducido en Zarza.",
         "ruta": "/sermones/wesley-108"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el joven rico, el camello y la aguja, y lo que Jesús enseñó sobre las riquezas.",
+      "dias": [
+        {
+          "cap": "mrk.10",
+          "titulo": "Una cosa te falta",
+          "pregunta": "Jesús lo miró y lo amó antes de decirle lo difícil. ¿Qué te cuesta soltar para seguirle?",
+          "sermon": "maclaren-almost-a-disciple"
+        },
+        {
+          "cap": "luk.18",
+          "titulo": "Lo que es imposible a los hombres",
+          "pregunta": "Para Dios todo es posible, también cambiar un corazón apegado al dinero. ¿Por quién vas a orar con esa esperanza?",
+          "sermon": "maclaren-entering-the-kingdom"
+        },
+        {
+          "cap": "mat.6",
+          "titulo": "Haceos tesoros en el cielo",
+          "pregunta": "Donde está tu tesoro, allí está tu corazón. ¿Dónde se va la mayor parte de tu tiempo y tu dinero?",
+          "sermon": "maclaren-two-kinds-of-treasure"
+        }
+      ]
+    }
   },
   "dinero": {
     "serie": "Lo que casi nadie nota",
@@ -2276,7 +2886,30 @@
         "detalle": "Sermón sobre Lucas 16:9, traducido en Zarza.",
         "ruta": "/sermones/wesley-50"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice del dinero: el peligro del amor a él, el contentamiento y dónde guardar el tesoro.",
+      "dias": [
+        {
+          "cap": "1ti.6",
+          "titulo": "La raíz de todos los males",
+          "pregunta": "Pablo no dice que el dinero sea malo, sino el amor al dinero. ¿Cómo sabes si lo amas?",
+          "sermon": "wesley-87"
+        },
+        {
+          "cap": "mat.6",
+          "titulo": "No podéis servir a Dios y a las riquezas",
+          "pregunta": "Jesús habla de dos señores. ¿Cuál manda más en tus decisiones de esta semana?",
+          "sermon": "maclaren-anxious-care"
+        },
+        {
+          "cap": "heb.13",
+          "titulo": "Contentos de lo presente",
+          "pregunta": "La razón para estar contentos es que Dios no nos deja. ¿Qué cambia en tu manera de gastar saber eso?",
+          "sermon": "spurgeon-477"
+        }
+      ]
+    }
   },
   "sabado": {
     "serie": "Pregunta incómoda",
@@ -2373,7 +3006,30 @@
         "detalle": "Sermón sobre Juan 5:9, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-2568"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el día de reposo: el mandamiento, lo que hizo Jesús con él y el descanso que nos espera en Cristo.",
+      "dias": [
+        {
+          "cap": "exo.20",
+          "titulo": "Acuérdate del día del reposo",
+          "pregunta": "El mandamiento une el descanso con la creación. ¿Cuándo descansas de verdad?",
+          "sermon": "maclaren-the-decalogue-i-man-and-god"
+        },
+        {
+          "cap": "mrk.2",
+          "titulo": "El sábado por causa del hombre",
+          "pregunta": "Jesús dice que el día de reposo es un regalo, no una carga. ¿Cómo vives tú el día que apartas para Dios?",
+          "sermon": "maclaren-works-which-hallow-the-sabbath"
+        },
+        {
+          "cap": "heb.4",
+          "titulo": "Queda un reposo para el pueblo de Dios",
+          "pregunta": "Hebreos dice que el verdadero descanso se entra por la fe. ¿En qué estás tratando de descansar por tus propias obras?",
+          "sermon": "spurgeon-133"
+        }
+      ]
+    }
   },
   "suicidio": {
     "serie": "Pregunta incómoda",
@@ -2448,7 +3104,30 @@
         "detalle": "Sermón sobre Romanos 8:38-39, traducido en Zarza.",
         "ruta": "/sermones/maclaren-love-s-triumph"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con textos de consuelo para quien está sufriendo o perdió a alguien así. Si estás pensando en quitarte la vida, habla hoy con alguien: tu pastor, un amigo o la línea de emergencia de tu país. Tu vida importa.",
+      "dias": [
+        {
+          "cap": "1ki.19",
+          "titulo": "Basta ya, oh Jehová",
+          "pregunta": "Elías le pidió a Dios morir, y Dios le mandó comida, descanso y compañía. ¿Con quién puedes hablar hoy de lo que sientes?",
+          "sermon": "spurgeon-2725"
+        },
+        {
+          "cap": "psa.34",
+          "titulo": "Cercano está Jehová a los quebrantados",
+          "pregunta": "El salmo dice que Dios está cerca de los de corazón roto. ¿Qué le dirías hoy, aunque sea en una frase?",
+          "sermon": "maclaren-psalm-xxxiv"
+        },
+        {
+          "cap": "rom.8",
+          "titulo": "Nada nos podrá apartar",
+          "pregunta": "Pablo enumera todo lo que no puede separarnos del amor de Dios. ¿Qué parte de esa lista necesitas creer hoy?",
+          "sermon": "spurgeon-2492"
+        }
+      ]
+    }
   },
   "dtalmanera": {
     "serie": "Lo que casi nadie nota",
@@ -2521,7 +3200,30 @@
         "detalle": "Sermón sobre Juan 3:16, traducido en Zarza.",
         "ruta": "/sermones/maclaren-the-lake-and-the-river"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para ver cómo amó Dios: no solo cuánto, sino de qué manera lo mostró.",
+      "dias": [
+        {
+          "cap": "jhn.3",
+          "titulo": "De tal manera amó Dios al mundo",
+          "pregunta": "Jesús compara su muerte con la serpiente levantada en el desierto. ¿Qué te dice eso de la manera en que Dios ama?",
+          "sermon": "spurgeon-1850"
+        },
+        {
+          "cap": "rom.5",
+          "titulo": "Siendo aún pecadores",
+          "pregunta": "Pablo dice que Dios mostró su amor cuando todavía éramos enemigos. ¿Cómo cambia eso la forma en que te acercas a él hoy?",
+          "sermon": "spurgeon-104"
+        },
+        {
+          "cap": "1jn.4",
+          "titulo": "En esto se mostró el amor",
+          "pregunta": "Juan dice que amamos porque él nos amó primero. ¿A quién te toca amar hoy de esa misma manera?",
+          "sermon": "spurgeon-229"
+        }
+      ]
+    }
   },
   "magdalena": {
     "serie": "Lo que casi nadie nota",
@@ -2599,7 +3301,29 @@
         "titulo": "Gregorio Magno, Homilía 33 (año 591)",
         "detalle": "El sermón que unió a María Magdalena con la mujer de Lucas 7."
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia sí dice de María Magdalena: liberada, servidora y primera testigo de la resurrección.",
+      "dias": [
+        {
+          "cap": "luk.8",
+          "titulo": "Las que le servían de sus haciendas",
+          "pregunta": "Lucas la nombra entre las mujeres que Jesús sanó y que lo sostenían con sus bienes. ¿Qué te dice que el evangelio las recuerde por nombre?",
+          "sermon": "maclaren-the-ministry-of-women"
+        },
+        {
+          "cap": "luk.7",
+          "titulo": "La mujer que amó mucho",
+          "pregunta": "Esta mujer no tiene nombre y la tradición la confundió con María Magdalena. ¿Qué aprendes de ella sobre cómo responde al perdón quien fue perdonado mucho?"
+        },
+        {
+          "cap": "jhn.20",
+          "titulo": "¡María!",
+          "pregunta": "Jesús resucitado la llama por su nombre y la envía a avisar a los discípulos. ¿Qué te dice que la primera testigo fuera ella?",
+          "sermon": "spurgeon-2119"
+        }
+      ]
+    }
   },
   "cain": {
     "serie": "Pregunta incómoda",
@@ -2660,7 +3384,29 @@
         "detalle": "Los hijos e hijas de Adán.",
         "ref": "gen.5.4"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la familia de Adán: lo que pasó con Caín, los muchos hijos que vinieron después y la advertencia que deja Juan.",
+      "dias": [
+        {
+          "cap": "gen.4",
+          "titulo": "¿Soy yo guarda de mi hermano?",
+          "pregunta": "Dios le advierte a Caín que el pecado está a la puerta. ¿Qué puerta necesitas cerrar hoy?",
+          "sermon": "spurgeon-1399"
+        },
+        {
+          "cap": "gen.5",
+          "titulo": "Y engendró hijos e hijas",
+          "pregunta": "Este capítulo dice que Adán tuvo hijos e hijas. ¿Qué te enseña que la Biblia no cuente todo, pero sí lo necesario?",
+          "sermon": "spurgeon-1307"
+        },
+        {
+          "cap": "1jn.3",
+          "titulo": "No como Caín",
+          "pregunta": "Juan usa a Caín como ejemplo de lo contrario al amor. ¿A qué hermano te cuesta amar, y qué paso puedes dar hoy?"
+        }
+      ]
+    }
   },
   "soportar": {
     "serie": "Lo que casi nadie nota",
@@ -2725,7 +3471,30 @@
         "detalle": "Sermón sobre 1 Corintios 10:13, traducido en Zarza.",
         "ruta": "/sermones/wesley-82"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que el versículo sí promete: una salida en la tentación y fuerza cuando ya no puedes.",
+      "dias": [
+        {
+          "cap": "1co.10",
+          "titulo": "Dará también juntamente la salida",
+          "pregunta": "Pablo habla de tentación y promete una salida. ¿Cuál es la salida que Dios te está mostrando hoy?",
+          "sermon": "spurgeon-2603"
+        },
+        {
+          "cap": "2co.1",
+          "titulo": "Más allá de nuestras fuerzas",
+          "pregunta": "Pablo dice que estuvo abrumado sobre sus fuerzas para que confiara en Dios. ¿Dónde estás tú más allá de tus fuerzas?",
+          "sermon": "spurgeon-2640"
+        },
+        {
+          "cap": "2co.12",
+          "titulo": "Bástate mi gracia",
+          "pregunta": "Dios no le quitó el aguijón a Pablo, pero le dio su gracia. ¿Qué cambiaría si hoy le pides gracia y no solo que se acabe la prueba?",
+          "sermon": "spurgeon-1287"
+        }
+      ]
+    }
   },
   "sexo": {
     "serie": "Pregunta incómoda",
@@ -2799,7 +3568,30 @@
         "detalle": "Sermón sobre 1 Juan 1:9, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1241"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice del cuerpo y el matrimonio, y con el perdón que ofrece a quien ya falló.",
+      "dias": [
+        {
+          "cap": "1th.4",
+          "titulo": "Esta es la voluntad de Dios",
+          "pregunta": "Pablo dice que la voluntad de Dios es nuestra santificación. ¿Qué parte de tu vida necesita hoy esa palabra?",
+          "sermon": "owen-the-obligation-to-increase-in-godliness"
+        },
+        {
+          "cap": "1co.6",
+          "titulo": "Vuestro cuerpo es templo",
+          "pregunta": "Fuiste comprado por precio. ¿Cómo cambia eso la manera en que ves tu cuerpo?",
+          "sermon": "spurgeon-1004"
+        },
+        {
+          "cap": "1jn.1",
+          "titulo": "Fiel y justo para perdonar",
+          "pregunta": "Si confesamos, él perdona y limpia. ¿Qué necesitas confesarle hoy para empezar de nuevo?",
+          "sermon": "spurgeon-223"
+        }
+      ]
+    }
   },
   "dosotres": {
     "serie": "Lo que casi nadie nota",
@@ -2877,7 +3669,30 @@
         "detalle": "Sermón sobre Mateo 18:15-17, traducido en Zarza.",
         "ruta": "/sermones/wesley-49"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el capítulo donde Jesús dijo «donde están dos o tres»: cómo buscar al hermano, cómo orar juntos y cuántas veces perdonar.",
+      "dias": [
+        {
+          "cap": "mat.18",
+          "titulo": "Si tu hermano pecare contra ti",
+          "pregunta": "Jesús dice que lo hables a solas primero. ¿Hay alguien con quien te toca esa conversación?",
+          "sermon": "spurgeon-1761"
+        },
+        {
+          "cap": "gal.6",
+          "titulo": "Restauradle con espíritu de mansedumbre",
+          "pregunta": "Pablo pide restaurar al que cayó, cuidándote tú también. ¿Cómo se ve la mansedumbre en esa conversación?",
+          "sermon": "spurgeon-2831"
+        },
+        {
+          "cap": "lev.19",
+          "titulo": "Reprenderás a tu prójimo",
+          "pregunta": "La ley une el no aborrecer con el corregir. ¿Por qué callar puede ser una forma de no amar?",
+          "sermon": "wesley-65"
+        }
+      ]
+    }
   },
   "bautismo": {
     "serie": "Pregunta incómoda",
@@ -2972,7 +3787,30 @@
         "detalle": "Sermón sobre Lucas 23:42-43, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-2078"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos del bautismo y de la salvación por la fe: lo que manda Jesús, lo que vivió el ladrón en la cruz y lo que hizo el etíope.",
+      "dias": [
+        {
+          "cap": "mat.28",
+          "titulo": "Id y bautizad",
+          "pregunta": "Jesús manda bautizar a los que se hacen discípulos. ¿Por qué crees que el bautismo viene después de creer?",
+          "sermon": "spurgeon-1200"
+        },
+        {
+          "cap": "luk.23",
+          "titulo": "Hoy estarás conmigo",
+          "pregunta": "El ladrón no pudo bautizarse y Jesús le promete el paraíso. ¿Qué te dice eso de cómo somos salvos?",
+          "sermon": "maclaren-words-from-the-cross"
+        },
+        {
+          "cap": "act.8",
+          "titulo": "¿Qué impide que yo sea bautizado?",
+          "pregunta": "El etíope cree y pide el bautismo enseguida. Si ya creíste, ¿qué te impide a ti dar ese paso?",
+          "sermon": "maclaren-a-meeting-in-the-desert"
+        }
+      ]
+    }
   },
   "juzgar": {
     "serie": "Lo que casi nadie nota",
@@ -3047,7 +3885,30 @@
         "detalle": "Sermón sobre Mateo 7:1-12, traducido en Zarza.",
         "ruta": "/sermones/wesley-30"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que Jesús sí dijo sobre juzgar: mirar primero la viga propia, restaurar con mansedumbre y no vengarse.",
+      "dias": [
+        {
+          "cap": "mat.7",
+          "titulo": "Saca primero la viga",
+          "pregunta": "Jesús no prohíbe ver la paja, pide sacar primero la viga. ¿Cuál es la tuya hoy?",
+          "sermon": "maclaren-judging-asking-and-giving"
+        },
+        {
+          "cap": "gal.6",
+          "titulo": "Considerándote a ti mismo",
+          "pregunta": "Pablo pide corregir con mansedumbre y mirándose uno mismo. ¿Qué cambia cuando corriges así?",
+          "sermon": "spurgeon-2831"
+        },
+        {
+          "cap": "rom.2",
+          "titulo": "Tú que juzgas, haces lo mismo",
+          "pregunta": "Pablo dice que la bondad de Dios nos guía al arrepentimiento. ¿Dónde ves esa bondad contigo esta semana?",
+          "sermon": "spurgeon-2857"
+        }
+      ]
+    }
   },
   "infierno": {
     "serie": "Pregunta incómoda",
@@ -3132,7 +3993,30 @@
         "detalle": "Sermón sobre Efesios 4:7-12, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-982"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos de la muerte y la resurrección de Jesús: lo que dice Pedro, lo que hizo en la cruz y el anuncio de que resucitó.",
+      "dias": [
+        {
+          "cap": "act.2",
+          "titulo": "No era posible que fuese detenido",
+          "pregunta": "Pedro dice que la muerte no pudo retener a Jesús. ¿Qué te dice eso de la muerte que tú vas a enfrentar?",
+          "sermon": "spurgeon-2712"
+        },
+        {
+          "cap": "1pe.3",
+          "titulo": "El justo por los injustos",
+          "pregunta": "Pedro dice que Cristo padeció una vez para llevarnos a Dios. ¿Qué significa para ti que fuera una sola vez?",
+          "sermon": "spurgeon-2573"
+        },
+        {
+          "cap": "1co.15",
+          "titulo": "Resucitó al tercer día",
+          "pregunta": "Pablo dice que si Cristo no resucitó, la fe es vana. ¿Cómo vives distinto porque sí resucitó?",
+          "sermon": "spurgeon-445"
+        }
+      ]
+    }
   },
   "ojonovio": {
     "serie": "Lo que casi nadie nota",
@@ -3194,7 +4078,30 @@
         "detalle": "Sermón sobre 1 Corintios 2:9-10, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-56"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el texto completo: lo que ojo no vio, lo que Dios ya nos reveló por su Espíritu y lo que Isaías esperaba.",
+      "dias": [
+        {
+          "cap": "1co.2",
+          "titulo": "Dios nos las reveló por su Espíritu",
+          "pregunta": "Pablo dice que Dios ya nos mostró lo que ojo no vio. ¿Qué te ha revelado Dios que antes no veías?",
+          "sermon": "spurgeon-56"
+        },
+        {
+          "cap": "isa.64",
+          "titulo": "Nunca oyeron ni ojo vio",
+          "pregunta": "Isaías habla del Dios que actúa a favor del que lo espera. ¿En qué estás esperando hoy en él?",
+          "sermon": "spurgeon-1377"
+        },
+        {
+          "cap": "jhn.16",
+          "titulo": "Él os guiará a toda verdad",
+          "pregunta": "Jesús promete que el Espíritu tomará de lo suyo y nos lo hará saber. ¿Cómo le pides hoy que te enseñe al leer?",
+          "sermon": "maclaren-the-departing-christ-and-the-coming-spir"
+        }
+      ]
+    }
   },
   "apostar": {
     "serie": "Pregunta incómoda",
@@ -3286,7 +4193,30 @@
         "detalle": "Sermón sobre Hebreos 13:5, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1880"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice del dinero y del corazón: el que quiere enriquecerse rápido, el contentamiento y el Dios que no nos deja.",
+      "dias": [
+        {
+          "cap": "1ti.6",
+          "titulo": "Raíz de todos los males",
+          "pregunta": "Pablo no condena el dinero, sino el querer enriquecerse. ¿Dónde ves ese deseo en tu propio corazón?",
+          "sermon": "wesley-87"
+        },
+        {
+          "cap": "pro.13",
+          "titulo": "Las riquezas de vanidad se disminuirán",
+          "pregunta": "Proverbios dice que lo que se junta poco a poco aumenta. ¿Qué paso pequeño y fiel puedes dar hoy con tu dinero?",
+          "sermon": "maclaren-the-poor-rich-and-the-rich-poor"
+        },
+        {
+          "cap": "heb.13",
+          "titulo": "Contentos con lo presente",
+          "pregunta": "La razón para estar contentos es que Dios dijo «no te desampararé». ¿Qué cambia si lo crees de verdad esta semana?",
+          "sermon": "spurgeon-1880"
+        }
+      ]
+    }
   },
   "rapto": {
     "serie": "Pregunta incómoda",
@@ -3374,7 +4304,30 @@
         "detalle": "Sermón sobre 1 Tesalonicenses 4:17, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-1374"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con los textos del regreso de Jesús: el consuelo de Pablo, la advertencia de velar y la esperanza de verlo como él es.",
+      "dias": [
+        {
+          "cap": "1th.4",
+          "titulo": "Siempre estaremos con el Señor",
+          "pregunta": "Pablo escribe esto para consolar a los que perdieron a alguien. ¿A quién puedes consolar hoy con estas palabras?",
+          "sermon": "spurgeon-1374"
+        },
+        {
+          "cap": "mat.24",
+          "titulo": "Velad, pues",
+          "pregunta": "Jesús dice que nadie sabe el día ni la hora. ¿Cómo se ve vivir preparado sin vivir con miedo?",
+          "sermon": "maclaren-watching-for-the-king"
+        },
+        {
+          "cap": "1jn.3",
+          "titulo": "Le veremos como él es",
+          "pregunta": "Juan dice que el que tiene esta esperanza se purifica. ¿Qué cambia en tu día saber que lo vas a ver?",
+          "sermon": "spurgeon-3235"
+        }
+      ]
+    }
   },
   "ojoporojo": {
     "serie": "Lo que casi nadie nota",
@@ -3450,7 +4403,29 @@
         "detalle": "Sermón sobre Mateo 5:38-42, traducido en Zarza.",
         "ruta": "/sermones/maclaren-non-resistence"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días para ver la ley del límite, cómo Jesús la llevó más lejos y lo que Pablo dice de la venganza.",
+      "dias": [
+        {
+          "cap": "exo.21",
+          "titulo": "Ojo por ojo, diente por diente",
+          "pregunta": "Esta ley era para los jueces y ponía un tope al castigo. ¿Qué te dice que Dios pusiera límite a la venganza?"
+        },
+        {
+          "cap": "mat.5",
+          "titulo": "No resistáis al malo",
+          "pregunta": "Jesús cita esa ley y pide algo más difícil. ¿Con quién te toca hoy no devolver el golpe?",
+          "sermon": "maclaren-non-resistence"
+        },
+        {
+          "cap": "rom.12",
+          "titulo": "Mía es la venganza",
+          "pregunta": "Pablo pide dejarle lugar a la ira de Dios y vencer el mal con el bien. ¿Qué bien concreto puedes hacer hoy?",
+          "sermon": "maclaren-love-that-can-hate"
+        }
+      ]
+    }
   },
   "envano": {
     "serie": "Lo que casi nadie nota",
@@ -3526,7 +4501,30 @@
         "detalle": "Sermón sobre Éxodo 20:1-11, traducido en Zarza.",
         "ruta": "/sermones/maclaren-the-decalogue-i-man-and-god"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el mandamiento completo: lo que significa llevar el nombre de Dios y cómo se honra o se deshonra con la vida.",
+      "dias": [
+        {
+          "cap": "exo.20",
+          "titulo": "No tomarás el nombre de Jehová en vano",
+          "pregunta": "El verbo es «llevar»: llevamos su nombre. ¿Cómo lo estás llevando esta semana?",
+          "sermon": "maclaren-the-decalogue-i-man-and-god"
+        },
+        {
+          "cap": "rom.2",
+          "titulo": "El nombre de Dios es blasfemado por causa de vosotros",
+          "pregunta": "Pablo dice que la incoherencia de los creyentes hace que otros hablen mal de Dios. ¿Dónde ven otros a Dios en tu forma de vivir?",
+          "sermon": "spurgeon-1714"
+        },
+        {
+          "cap": "mat.5",
+          "titulo": "Glorifiquen a vuestro Padre",
+          "pregunta": "Jesús quiere que otros vean tus obras y alaben a Dios. ¿Qué obra puedes hacer hoy para que eso pase?",
+          "sermon": "maclaren-the-new-sinai"
+        }
+      ]
+    }
   },
   "olvida": {
     "serie": "Lo que casi nadie nota",
@@ -3601,7 +4599,29 @@
         "detalle": "Sermón sobre Efesios 4:32, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-614"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con lo que la Biblia dice del perdón: perdonar como fuimos perdonados, el Dios que no se acuerda de nuestros pecados y José con sus hermanos.",
+      "dias": [
+        {
+          "cap": "eph.4",
+          "titulo": "Como Dios os perdonó en Cristo",
+          "pregunta": "Pablo pone la medida: como Dios te perdonó. ¿A quién te toca perdonar con esa medida?",
+          "sermon": "spurgeon-614"
+        },
+        {
+          "cap": "isa.43",
+          "titulo": "No me acordaré de tus pecados",
+          "pregunta": "Dios decide no traer a la memoria nuestros pecados. ¿Qué diferencia hay entre olvidar y no traerlo más a cuenta?"
+        },
+        {
+          "cap": "gen.50",
+          "titulo": "Vosotros pensasteis mal, mas Dios lo encaminó a bien",
+          "pregunta": "José recuerda lo que le hicieron y aun así perdona. ¿Qué te enseña él sobre perdonar sin fingir que no pasó?",
+          "sermon": "maclaren-a-calm-evening-promising-a-bright-mornin"
+        }
+      ]
+    }
   },
   "lucero": {
     "serie": "Lo que casi nadie nota",
@@ -3684,7 +4704,29 @@
         "detalle": "Satanás que cae como un rayo.",
         "ref": "luk.10.18"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el texto en su lugar: a quién habla Isaías, qué dijo Jesús de la caída de Satanás y qué hace Dios con el orgulloso.",
+      "dias": [
+        {
+          "cap": "isa.14",
+          "titulo": "Proverbio contra el rey de Babilonia",
+          "pregunta": "El capítulo dice que es un canto contra el rey de Babilonia. ¿Qué parte de su orgullo reconoces en ti?"
+        },
+        {
+          "cap": "luk.10",
+          "titulo": "Veía a Satanás como un rayo",
+          "pregunta": "Jesús habla de la caída de Satanás y luego dice: gozaos de que vuestros nombres están escritos en el cielo. ¿Por qué esa es la mejor alegría?",
+          "sermon": "spurgeon-1321"
+        },
+        {
+          "cap": "jas.4",
+          "titulo": "Dios resiste a los soberbios",
+          "pregunta": "Santiago dice que Dios da gracia a los humildes. ¿En qué te toca humillarte hoy?",
+          "sermon": "spurgeon-3459"
+        }
+      ]
+    }
   },
   "costilla": {
     "serie": "Lo que casi nadie nota",
@@ -3757,7 +4799,29 @@
         "detalle": "La creación de la mujer en los comentarios clásicos.",
         "ref": "gen.2.21"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el relato de la creación de la mujer: lo que dice el hebreo, lo que se perdió en la caída y lo que Pablo pide a los esposos.",
+      "dias": [
+        {
+          "cap": "gen.2",
+          "titulo": "Ayuda idónea para él",
+          "pregunta": "Dios toma un «costado» de Adán y Adán dice: esta es hueso de mis huesos. ¿Qué te dice esto sobre el valor de la mujer?"
+        },
+        {
+          "cap": "gen.3",
+          "titulo": "¿Dónde estás tú?",
+          "pregunta": "Después del pecado el hombre culpa a la mujer. ¿Dónde ves esa misma reacción en tus relaciones?",
+          "sermon": "maclaren-how-sin-came-in"
+        },
+        {
+          "cap": "eph.5",
+          "titulo": "Como Cristo amó a la iglesia",
+          "pregunta": "Pablo pide a los esposos amar a su mujer como a su propio cuerpo. ¿Cómo se ve ese amor en la práctica?",
+          "sermon": "spurgeon-1725"
+        }
+      ]
+    }
   },
   "carpintero": {
     "serie": "Lo que casi nadie nota",
@@ -3844,7 +4908,30 @@
         "detalle": "Sermón sobre Marcos 6, traducido en Zarza.",
         "ruta": "/sermones/maclaren-the-master-rejected-the-servants-sent-fo"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con el oficio de Jesús: lo que pensaban en Nazaret, el trabajo hecho para el Señor y el Hijo que se hizo siervo.",
+      "dias": [
+        {
+          "cap": "mrk.6",
+          "titulo": "¿No es este el carpintero?",
+          "pregunta": "En su pueblo lo conocían por su oficio y no creyeron. ¿Qué te impide a ti ver a Jesús más allá de lo conocido?",
+          "sermon": "maclaren-the-master-rejected-the-servants-sent-fo"
+        },
+        {
+          "cap": "mat.13",
+          "titulo": "El hijo del carpintero",
+          "pregunta": "Mateo lo llama «el hijo del carpintero». ¿Qué te dice que Dios se hiciera un trabajador común?",
+          "sermon": "spurgeon-3312"
+        },
+        {
+          "cap": "col.3",
+          "titulo": "Hacedlo de corazón, como al Señor",
+          "pregunta": "Pablo dice que todo trabajo se hace para el Señor. ¿Qué tarea de mañana puedes ofrecerle a él?",
+          "sermon": "maclaren-the-present-christian-life-a-risen-life"
+        }
+      ]
+    }
   },
   "meamas": {
     "serie": "Lo que casi nadie nota",
@@ -3947,7 +5034,30 @@
         "detalle": "Sermón sobre Juan 21:15, traducido en Zarza.",
         "ruta": "/sermones/maclaren-lovest-thou-me"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con la historia de Pedro: la noche que lo negó, el desayuno en la playa y la pregunta que Jesús le hizo tres veces.",
+      "dias": [
+        {
+          "cap": "jhn.18",
+          "titulo": "Negó Pedro otra vez",
+          "pregunta": "Pedro niega a Jesús tres veces junto a un fuego. ¿Dónde has fallado tú cuando más importaba?",
+          "sermon": "maclaren-jesus-before-caiaphas"
+        },
+        {
+          "cap": "jhn.21",
+          "titulo": "¿Me amas?",
+          "pregunta": "Junto a otro fuego, Jesús le pregunta tres veces si lo ama. ¿Qué le respondes tú hoy?",
+          "sermon": "maclaren-lovest-thou-me"
+        },
+        {
+          "cap": "luk.22",
+          "titulo": "Yo he rogado por ti",
+          "pregunta": "Antes de la caída, Jesús ya había orado para que su fe no faltara. ¿Qué te dice eso de cómo te ve Jesús cuando caes?",
+          "sermon": "maclaren-parting-promises-and-warnings"
+        }
+      ]
+    }
   },
   "errar": {
     "serie": "Lo que casi nadie nota",
@@ -4035,6 +5145,29 @@
         "detalle": "Sermón sobre Romanos 3:22-23, traducido en Zarza.",
         "ruta": "/sermones/spurgeon-2608"
       }
-    ]
+    ],
+    "plan": {
+      "descripcion": "Tres días con las palabras de la Biblia para el pecado: errar, rebelarse y ser perdonado.",
+      "dias": [
+        {
+          "cap": "rom.3",
+          "titulo": "Por cuanto todos pecaron",
+          "pregunta": "Pablo dice que no hay diferencia: todos estamos destituidos. ¿Qué cambia saber que la gracia también es para todos?",
+          "sermon": "spurgeon-2608"
+        },
+        {
+          "cap": "1jn.3",
+          "titulo": "El pecado es transgresión",
+          "pregunta": "Juan dice que el pecado no es solo fallar, también es pasar por encima de la ley. ¿Dónde lo ves en tu vida?",
+          "sermon": "ryle-sin"
+        },
+        {
+          "cap": "psa.51",
+          "titulo": "Contra ti solo he pecado",
+          "pregunta": "David no se excusa: pide un corazón limpio. ¿Qué le quieres pedir tú hoy con sus palabras?",
+          "sermon": "maclaren-david-s-cry-for-pardon"
+        }
+      ]
+    }
   }
 }
