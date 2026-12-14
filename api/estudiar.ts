@@ -74,6 +74,7 @@ import {
   anotarCita,
   anotarHerramienta,
   conFuentes,
+  herramientasParaElJuez,
   resultadoParaQuilate,
   anotarTraza,
   autorizadoEvaluar,
@@ -1729,7 +1730,7 @@ async function evaluarPost(request: Request, body: unknown) {
   return enEvaluacion(variantes.apagadas, async (e) => {
     const res = streamAnswer(request, traza, [], messages, system, MODELO_BASE, async () => {}, biblia);
     const { texto, error, fuentes } = await leerRespuesta(res);
-    return Response.json({ response: conFuentes(texto, fuentes, e.citas), tools: e.herramientas, traceId: e.traceId ?? null, ...(error && { error }) });
+    return Response.json({ response: conFuentes(texto, fuentes), tools: herramientasParaElJuez(e.herramientas, fuentes, e.citas), traceId: e.traceId ?? null, ...(error && { error }) });
   });
 }
 
