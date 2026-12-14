@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { lanzarConfeti } from './confeti';
 import { Book, getWords } from './data';
+import { getEstudioReel, planEstudioId } from './estudiosReel';
 import { PLANS, PlanDef } from './planesCatalogo';
 import { cambio, Entradas, registrar } from './sincronia';
 import { addDays, dateKey, nextSeason, parseDate, seasonDates, todayKey } from './temporadas';
@@ -117,7 +118,34 @@ export function planDef(id: string, books: Book[]): PlanDef | undefined {
     if (!book) return undefined;
     return { id, title: book.name, description: `Tu plan para leer ${book.name} completo.`, icon: '☰', icono: 'libro', spec: [[book.id]] };
   }
+  if (id.startsWith('estudio-')) return planDeEstudio(id.slice(8));
   return PLANS.find((p) => p.id === id);
+}
+
+/**
+ * El plan corto de un estudio de reel (src/lib/estudiosReel.ts): no sale en la lista de planes, se abre por enlace
+ * (el que llega por mensaje al comentar la palabra clave) o desde la página del estudio. Se lee como uno de un tema.
+ */
+function planDeEstudio(slug: string): PlanDef | undefined {
+  const estudio = getEstudioReel(slug);
+  if (!estudio?.plan) return undefined;
+  const { dias, descripcion } = estudio.plan;
+  const conSermon = dias.some((d) => d.sermon);
+  return {
+    id: planEstudioId(slug),
+    title: estudio.titulo,
+    description: descripcion,
+    icon: '✦',
+    icono: 'libro',
+    tema: 'estudio',
+    spec: dias.map((d) => {
+      const [libro, cap] = d.cap.split('.');
+      return [libro, Number(cap)];
+    }),
+    days: dias.map((d) => d.titulo),
+    questions: dias.map((d) => d.pregunta),
+    sermones: conSermon ? dias.map((d) => d.sermon ?? '') : undefined,
+  };
 }
 
 export function expand(def: PlanDef, books: Book[]): Reading[] {
