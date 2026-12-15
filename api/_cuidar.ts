@@ -13,6 +13,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type postgres from 'postgres';
 
+import { diaSql, HOY_SQL } from './_dia';
 import { IGLESIAS_SCHEMA, LAMPARA_IGLESIA, nuevoCodigo } from './_iglesias';
 import { notifyUser } from './_push';
 import { conClaude } from './_quilate';
@@ -182,26 +183,28 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
       for (const [tabla, dia] of [
         ['lecturas', 'dia'],
         ['lampara', 'dia'],
-        ['datos', "(to_timestamp(t / 1000.0) at time zone 'UTC')::date"],
+        ['datos', diaSql('to_timestamp(t / 1000.0)')],
       ] as const) {
         const ok = await contar(() => sql.unsafe(`select 1 from ${tabla} limit 0`));
-        if (ok) fuentes.push(`select usuario_id, ${dia} as dia from ${tabla} where ${dia} > current_date - ${SEMANAS_USO * 7 + 31}`);
+        if (ok) fuentes.push(`select usuario_id, ${dia} as dia from ${tabla} where ${dia} > ${HOY_SQL} - ${SEMANAS_USO * 7 + 31}`);
       }
       const vacio = { hoy: 0, semana: 0, mes: 0 };
+      // Hoy, la semana y los 7/30 días se cuentan en el día de Colombia (api/_dia.ts), no en el de UTC.
+      const hoy = sql.unsafe(HOY_SQL);
       let activas = vacio;
       const semanas: { semana: string; nuevas: number; activas: number }[] = [];
-      const desde = sql`date_trunc('week', current_date) - make_interval(weeks => ${SEMANAS_USO - 1})`;
+      const desde = sql`date_trunc('week', ${hoy}) - make_interval(weeks => ${SEMANAS_USO - 1})`;
       const nuevasPorSemana = await sql<{ semana: string; n: number }[]>`
-        select to_char(date_trunc('week', creado), 'YYYY-MM-DD') as semana, count(*)::int as n
-        from usuarios where id in (${gente}) and creado >= ${desde} group by 1`;
+        select to_char(date_trunc('week', ${sql.unsafe(diaSql('creado'))}), 'YYYY-MM-DD') as semana, count(*)::int as n
+        from usuarios where id in (${gente}) and ${sql.unsafe(diaSql('creado'))} >= ${desde} group by 1`;
       let activasPorSemana: { semana: string; n: number }[] = [];
       if (fuentes.length) {
         const actividad = sql.unsafe(fuentes.join(' union '));
         [activas] = await sql<typeof vacio[]>`
           with a as (${actividad}) select
-            count(distinct usuario_id) filter (where dia >= current_date)::int as hoy,
-            count(distinct usuario_id) filter (where dia > current_date - 7)::int as semana,
-            count(distinct usuario_id) filter (where dia > current_date - 30)::int as mes
+            count(distinct usuario_id) filter (where dia >= ${hoy})::int as hoy,
+            count(distinct usuario_id) filter (where dia > ${hoy} - 7)::int as semana,
+            count(distinct usuario_id) filter (where dia > ${hoy} - 30)::int as mes
           from a where usuario_id in (${gente})`;
         activasPorSemana = await sql<{ semana: string; n: number }[]>`
           with a as (${actividad}) select to_char(date_trunc('week', dia), 'YYYY-MM-DD') as semana,
@@ -220,16 +223,16 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
       }
       const ia = await contar(async () => {
         const [r] = await sql<{ personas: number; usos: number; personasMes: number; usosMes: number }[]>`
-          select count(distinct usuario_id) filter (where dia > current_date - 7)::int as personas,
-            coalesce(sum(n) filter (where dia > current_date - 7), 0)::int as usos,
+          select count(distinct usuario_id) filter (where dia > ${hoy} - 7)::int as personas,
+            coalesce(sum(n) filter (where dia > ${hoy} - 7), 0)::int as usos,
             count(distinct usuario_id)::int as "personasMes", coalesce(sum(n), 0)::int as "usosMes"
-          from lampara where dia > current_date - 30 and usuario_id in (${gente})`;
+          from lampara where dia > ${hoy} - 30 and usuario_id in (${gente})`;
         return r;
       });
       const capitulos = await contar(async () => {
         const [r] = await sql<{ semana: number; mes: number }[]>`
-          select count(*) filter (where dia > current_date - 7)::int as semana, count(*)::int as mes
-          from lecturas where dia > current_date - 30 and usuario_id in (${gente})`;
+          select count(*) filter (where dia > ${hoy} - 7)::int as semana, count(*)::int as mes
+          from lecturas where dia > ${hoy} - 30 and usuario_id in (${gente})`;
         return r;
       });
       const invitadas = await contar(async () => {
