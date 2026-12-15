@@ -6,6 +6,7 @@
 // Con las notificaciones del servidor activas, los avisos llegan por push (api/notificaciones.ts) y aquí no se
 // programa nada, para no recibirlos dos veces.
 
+import { tocar } from './toques';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
@@ -61,6 +62,9 @@ export function useAvisoRacha() {
   const ultima = Notifications.useLastNotificationResponse();
   useEffect(() => {
     const data = ultima?.notification.request.content.data;
-    if (data?.tipo === TIPO && typeof data.url === 'string') router.push(data.url as never);
+    if (data?.tipo === TIPO && typeof data.url === 'string') {
+      tocar('aviso', 'racha');
+      router.push(data.url as never);
+    }
   }, [ultima]);
 }

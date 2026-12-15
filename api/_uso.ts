@@ -85,7 +85,9 @@ export async function contarLote(sql: Sql, dia: string, claves: string[]) {
   } catch (err) {
     console.error('uso', err);
   }
-  waitUntil(aQuilate(dia, claves));
+  // Cada video de Rvela (`medio:…`) se queda aquí: a Quilate solo van las sumas por clase.
+  const generales = claves.filter((c) => !c.startsWith('medio:'));
+  if (generales.length) waitUntil(aQuilate(dia, generales));
 }
 
 /** Manda las sumas a Quilate (`POST /v1/uso`). Sin QUILATE_URL/QUILATE_KEY no hace nada; si falla, no pasa nada. */
@@ -113,6 +115,21 @@ export async function usoReciente(sql: Sql, dias = 7) {
   return sql<{ clave: string; n: number; hoy: number }[]>`
     select clave, sum(n)::int as n, coalesce(sum(n) filter (where dia = ${hoy}), 0)::int as hoy
     from uso_diario where dia > ${hoy} - ${dias}::int group by clave order by n desc`;
+}
+
+/**
+ * Cada clave en los últimos `dias` contra los `dias` de antes, y el primer día con datos: para /cuidar → Uso
+ * (qué pantallas, funciones y botones se usan y cuáles no). Las `medio:` (una por video) se dejan fuera.
+ */
+export async function usoPorClave(sql: Sql, dias: number) {
+  await (listo ??= migrar(sql, USO_SCHEMA));
+  const hoy = sql.unsafe(HOY_SQL);
+  const filas = await sql<{ clave: string; n: number; antes: number }[]>`
+    select clave, coalesce(sum(n) filter (where dia > ${hoy} - ${dias}::int), 0)::int as n,
+      coalesce(sum(n) filter (where dia <= ${hoy} - ${dias}::int), 0)::int as antes
+    from uso_diario where dia > ${hoy} - ${dias * 2}::int and clave not like 'medio:%' group by clave`;
+  const [{ desde }] = await sql<{ desde: string | null }[]>`select to_char(min(dia), 'YYYY-MM-DD') as desde from uso_diario`;
+  return { dias, desde, filas };
 }
 
 /** Navegador integrado de Instagram, Facebook o TikTok: Google no deja entrar desde ahí. */

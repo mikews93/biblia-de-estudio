@@ -19,7 +19,7 @@ import postgres from 'postgres';
 import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
 import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../src/lib/despertarTexto';
 import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
-import { FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
+import { enRiesgo, FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
 import { migrar } from './_esquema';
@@ -43,6 +43,7 @@ type Fila = Suscripcion & {
   racha_habitual: boolean;
   racha_final: number | null;
   racha_final_enviado: string | null;
+  diario_enviado: string | null;
   despertar: number | null;
   despertar_dias: number;
   despertar_enviado: string | null;
@@ -172,6 +173,7 @@ export function cleanEstado(raw: unknown): EstadoAvisos {
       .map((x) => ({ dias: x.dias as number, vence: x.vence as string, tipo: x.tipo as (typeof TIPOS_RACHA)[number] }));
   }
   if (isMinute(r.habitual)) out.habitual = r.habitual;
+  if (isDate(r.abierta)) out.abierta = r.abierta;
   return out;
 }
 
@@ -320,7 +322,7 @@ const actions: Record<string, Action> = {
     // «enviado» como texto: es una fecha local y no debe moverse con la zona del servidor.
     const subs = await sql<Fila[]>`
       select endpoint, p256dh, auth, zona, hora, lectura, tarjetas, reto, racha, estado, enviado::text as enviado,
-        racha_enviado::text as racha_enviado, racha_habitual, racha_final, racha_final_enviado::text as racha_final_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
+        racha_enviado::text as racha_enviado, racha_habitual, racha_final, racha_final_enviado::text as racha_final_enviado, diario_enviado::text as diario_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
         silencio_desde, silencio_hasta, usuario_id, comunidad
       from suscripciones where lectura or tarjetas or reto or racha or despertar is not null or pospuesto is not null`;
     const now = new Date();
@@ -359,7 +361,9 @@ const actions: Record<string, Action> = {
               where endpoint = ${s.endpoint}`;
             s.racha_enviado = local.fecha;
             if (momento === 'final') s.racha_final_enviado = local.fecha;
-            const aviso = rachaMessage(rachasDe(s.estado), momento, local.fecha, s.estado?.lectura);
+            // Máximo dos avisos al día: si el recordatorio ya llegó hoy, el de su hora sobra (queda el último, antes de dormir).
+            const sobra = momento === 'habitual' && s.diario_enviado === local.fecha;
+            const aviso = sobra ? null : rachaMessage(rachasDe(s.estado), momento, local.fecha, s.estado?.lectura);
             const [r] = aviso ? await sendMany(sql, [s], aviso) : [];
             if (r === 'ok') rachas++;
           }
@@ -369,13 +373,18 @@ const actions: Record<string, Action> = {
           // Se marca antes de enviar: si algo falla, mejor un aviso de menos que uno repetido.
           await sql`update suscripciones set enviado = ${fecha} where endpoint = ${s.endpoint}`;
           s.enviado = fecha;
+          // Máximo dos avisos al día. El día que una racha se puede perder queda guardado el último de la racha: si el de su
+          // hora ya llegó, este recordatorio sobra, y el resumen del domingo espera a la semana siguiente.
+          const riesgo = s.racha && enRiesgo(rachasDe(s.estado), fecha).length > 0;
+          if (riesgo && s.racha_enviado === fecha) return;
           // El domingo, con el recordatorio, el resumen de la semana en Comunidad (un aviso en vez de muchos sueltos).
-          if (s.usuario_id && s.comunidad && esDomingo(fecha)) {
+          if (!riesgo && s.usuario_id && s.comunidad && esDomingo(fecha)) {
             const semana = await avisoSemana(sql, s.usuario_id);
             if (semana) await sendMany(sql, [s], semana);
           }
           const aviso = dailyMessage(s.estado ?? {}, s, fecha);
           if (!aviso) return;
+          await sql`update suscripciones set diario_enviado = ${fecha} where endpoint = ${s.endpoint}`;
           const [r] = await sendMany(sql, [s], aviso);
           if (r === 'ok') enviados++;
         }),

@@ -1,9 +1,11 @@
 // Cliente de la pestaña Comunidad: amigos, el muro de publicaciones, «me gusta» y comentarios.
 // Usa la misma cuenta y la misma función que los grupos (src/lib/comunidad.ts).
 
+import type { AmigoReaccion, Presencia, Respuesta } from './vidaComunidad';
 import { HighlightColor } from './highlights';
 import type { DatosImagen } from './compartir';
 import { api, type TipoGrupo } from './comunidad';
+import { medirPublicacion, pasoEmbudo, recordar } from './medirComunidad';
 import { origenCompartir } from './sitio';
 
 /** «video» y «carrusel» solo los publica Zarza (api/_zarza.ts), con lo que sube a sus redes. */
@@ -60,6 +62,12 @@ export type Publicacion = {
   /** Cuántos reaccionaron de cada forma; solo llega en mis publicaciones. */
   reacciones?: Partial<Record<Reaccion | 'megusta', number>> | null;
   comentarios: number;
+  /** Qué amigos reaccionaron (nombre de pila), los últimos 3: «Ana y Tomás dijeron Amén» (src/lib/vidaComunidad.ts). */
+  amigosReaccion?: AmigoReaccion[] | null;
+  /** De todos los demás, sin número: si hubo varias reacciones, la más común y cuándo fue la última. */
+  presencia?: Presencia | null;
+  /** Una respuesta a la vista bajo la publicación (la última de un amigo, si no la última). */
+  respuesta?: Respuesta | null;
 };
 
 /** Reacciones con sentido del deslizar: en vez de un «me gusta» vacío. */
@@ -97,8 +105,8 @@ export type Red = {
   amigos: PersonaBreve[];
   recibidas: PersonaBreve[];
   enviadas: PersonaBreve[];
-  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos. */
-  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' })[];
+  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos y quienes leen lo mismo. */
+  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' | 'lectura' })[];
   /** Las personas que bloqueaste (servidores viejos no la envían). */
   bloqueadas?: PersonaBreve[];
   /** Versículos que te enviaron y aún no abriste. */
@@ -130,26 +138,34 @@ export type NuevaPublicacion = {
 };
 
 export const wall = (filtro: Audiencia, antes?: string, desde?: string) =>
-  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes, desde }).then((r) => r.publicaciones);
-export const getPost = (id: string) => api<{ publicacion: Publicacion; comentarios: Comentario[] }>('publicacion', { id });
-export const publish = (p: NuevaPublicacion) => api<{ id: string }>('publicar', p);
+  api<{ publicaciones: Publicacion[] }>('muro', { filtro, antes, desde }).then((r) => recordar(r.publicaciones)!);
+// Abrir una publicación (su página o los comentarios de un video) cuenta como «abrir» en lo que se mide de Comunidad.
+export const getPost = (id: string) =>
+  api<{ publicacion: Publicacion; comentarios: Comentario[] }>('publicacion', { id }).then((r) => {
+    recordar([r.publicacion]);
+    medirPublicacion('abrir', r.publicacion);
+    return r;
+  });
+export const publish = (p: NuevaPublicacion) => api<{ id: string }>('publicar', p).then((r) => (pasoEmbudo('publicar'), r));
 export const deletePost = (id: string) => api('borrarPublicacion', { id });
-export const like = (id: string, si: boolean, reaccion?: Reaccion, nota?: string) => api('meGusta', { id, si, reaccion, nota });
+export const like = (id: string, si: boolean, reaccion?: Reaccion, nota?: string) =>
+  api('meGusta', { id, si, reaccion, nota }).then((r) => (si && medirPublicacion('reaccion', id), r));
 /** Quién reaccionó a una publicación mía, con su línea si la dejó (solo quien publicó lo ve). */
 export type ReaccionRecibida = { id: string; nombre: string; foto: string | null; reaccion: Reaccion | 'megusta'; nota: string | null; creado: string };
 export const reactionsOf = (id: string) => api<{ reacciones: ReaccionRecibida[] }>('reacciones', { id }).then((r) => r.reacciones);
-export const comment = (id: string, texto: string) => api<{ id: string }>('comentar', { id, texto });
+export const comment = (id: string, texto: string) =>
+  api<{ id: string }>('comentar', { id, texto }).then((r) => (medirPublicacion('comentar', id), r));
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });
 /** Un video de Zarza por su enlace público (/video/<id>); con cuenta, también su publicación para reaccionar y comentar. */
 export type VideoZarza = { medio: { id: string; tipo: string; urls: string[]; texto: string | null; forma: FormaMedio }; publicacion: Publicacion | null };
-export const videoZarza = (id: string) => api<VideoZarza>('videoZarza', { id });
+export const videoZarza = (id: string) => api<VideoZarza>('videoZarza', { id }).then((r) => (recordar(r.publicacion ? [r.publicacion] : []), r));
 
 export const network = () => api<Red>('amigos');
 export const personByCode = (codigo: string) =>
   api<{ persona: PersonaBreve }>('verCodigoAmigo', { codigo }).then((r) => r.persona);
 export const askFriend = (to: { usuario: string } | { codigo: string }) =>
-  api<{ id: string; relacion: Relacion }>('pedirAmistad', to);
+  api<{ id: string; relacion: Relacion }>('pedirAmistad', to).then((r) => (pasoEmbudo('pedir-amistad'), r));
 export const answerFriend = (usuario: string, aceptar: boolean) => api('responderAmistad', { usuario, aceptar });
 export const removeFriend = (usuario: string) => api('quitarAmigo', { usuario });
 export const block = (usuario: string) => api<{ relacion: Relacion }>('bloquear', { usuario });

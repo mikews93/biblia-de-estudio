@@ -33,6 +33,7 @@ import {
 } from '@/lib/planes';
 import { libroDelPlan, panoramaDe } from '@/lib/panoramas';
 import { WEEKLY_GOAL } from '@/lib/progress';
+import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { chapterHref } from '@/lib/routes';
 import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif, useColors } from '@/lib/theme';
@@ -77,6 +78,7 @@ export default function PlanScreen() {
       </View>
       <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
       <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
+      <EnPlan def={def.id} reto={!!def.season} colors={colors} />
       {/* El plan corto de un estudio de reel lleva de vuelta a su estudio. */}
       {id.startsWith('estudio-') && (
         <Pressable
@@ -377,3 +379,15 @@ const styles = StyleSheet.create({
   sermonInicial: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** «128 personas están haciendo este plan»: solo desde 3, sin nombres. */
+function EnPlan({ def, reto, colors }: { def: string; reto: boolean; colors: Colors }) {
+  const frase = fraseEnPlan(useEnPlan(def), reto);
+  if (!frase) return null;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 }} testID="plan-juntos">
+      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.warm }} />
+      <Text style={{ color: colors.warm, fontSize: 14, fontWeight: '600' }}>{frase}</Text>
+    </View>
+  );
+}

@@ -1,3 +1,4 @@
+import { lineaVida, preguntaDelVideo } from '@/lib/vidaComunidad';
 import { useEvent } from 'expo';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -9,10 +10,11 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { CommentIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon } from '@/components/icons';
 import { Line, type IconProps } from '@/components/iconLine';
 import { useAccount } from '@/lib/comunidad';
+import { medirPublicacion } from '@/lib/medirComunidad';
 import { origenCompartir } from '@/lib/sitio';
 import { type Publicacion, like } from '@/lib/social';
 import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
-import { useColors } from '@/lib/theme';
+import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import ComentariosHoja from './ComentariosHoja';
@@ -70,6 +72,11 @@ export default memo(function VideoPantalla({
   const [comentarios, setComentarios] = useState(post.comentarios);
   const [hoja, setHoja] = useState<'comentarios' | 'compartir' | null>(null);
   const [abierto, setAbierto] = useState(false);
+  // Al terminar el video, una pregunta para responder (y no solo pasar al siguiente).
+  const [alFinal, setAlFinal] = useState(false);
+  useEffect(() => {
+    if (!activo) setAlFinal(false);
+  }, [activo]);
   const [corazon] = useState(() => new Animated.Value(0));
 
   const entrar = () => navigate(() => router.push('/entrar' as never), 'forward');
@@ -91,6 +98,8 @@ export default memo(function VideoPantalla({
   };
 
   const texto = post.texto ?? '';
+  // «Varias personas dijeron Amén · la última hace 5 min»: vida sin número (src/lib/vidaComunidad.ts).
+  const vida = lineaVida(post.amigosReaccion, post.presencia);
   const frase = texto.split(/(?<=[.?!…»])\s/)[0].slice(0, 120) || 'Un video de Zarza';
   const enlace = medio ? `${origenCompartir()}/video/${medio}` : (url ?? '');
   const arriba = marco ? 14 : insets.top + 10;
@@ -140,6 +149,10 @@ export default memo(function VideoPantalla({
             cubrir={(post.datos.forma ?? 'historia') === 'historia'}
             onDobleToque={dobleToque}
             arriba={arriba}
+            onHito={(h) => {
+              medirPublicacion(h, post);
+              if (h === 'fin' && conversa) setAlFinal(true);
+            }}
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.centro]}>
@@ -162,6 +175,25 @@ export default memo(function VideoPantalla({
           <HeartIcon color="#FFFFFF" size={110} filled />
         </Animated.View>
 
+        {alFinal && !hoja ? (
+          <View style={styles.cierre} testID="video-pregunta">
+            <Text style={styles.cierreTexto}>{preguntaDelVideo(post.id)}</Text>
+            <View style={styles.cierreBotones}>
+              <Pressable
+                onPress={() => (usuario ? setHoja('comentarios') : entrar())}
+                style={({ pressed }) => [styles.cierreResponder, pressed && { opacity: 0.8 }]}
+                accessibilityRole="button"
+                testID="video-pregunta-responder"
+              >
+                <Text style={styles.cierreResponderTexto}>Responder</Text>
+              </Pressable>
+              <Pressable onPress={() => setAlFinal(false)} style={styles.cierreSeguir} accessibilityRole="button">
+                <Text style={styles.cierreSeguirTexto}>Seguir viendo</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+
         {/* Abajo: quién lo publica y su texto, sobre una sombra para que se lea en cualquier video. */}
         <Sombra abajo alto={Math.min(320, h * 0.45)} />
         <View style={[styles.pie, { paddingBottom: (marco ? 18 : insets.bottom + 22), paddingRight: marco ? 18 : 84 }]} pointerEvents="box-none">
@@ -177,6 +209,11 @@ export default memo(function VideoPantalla({
               </Text>
               {!abierto && texto.length > 90 ? <Text style={styles.mas}>más</Text> : null}
             </Pressable>
+          ) : null}
+          {vida ? (
+            <Text style={styles.vida} numberOfLines={1} testID="video-vida">
+              {vida}
+            </Text>
           ) : null}
           {abajo}
         </View>
@@ -196,6 +233,7 @@ export default memo(function VideoPantalla({
           enlace={enlace}
           texto={frase}
           nombre={`zarza-${medio ?? 'video'}`}
+          onCompartir={() => medirPublicacion('compartir', post)}
         />
       ) : null}
     </View>
@@ -212,12 +250,15 @@ function Reproductor({
   cubrir,
   onDobleToque,
   arriba,
+  onHito,
 }: {
   url: string;
   activo: boolean;
   cubrir: boolean;
   onDobleToque: () => void;
   arriba: number;
+  /** Se vio la mitad o el video entero (una vez por cada vez que llega a la vista). */
+  onHito?: (hito: 'mitad' | 'fin') => void;
 }) {
   const [sonido, ponerSonido] = useSonidoVideos();
   // El navegador no dejó sonar: sigue en silencio hasta un toque.
@@ -361,7 +402,7 @@ function Reproductor({
         </View>
       ) : null}
 
-      <Avance player={player} />
+      <Avance player={player} activo={activo} onHito={onHito} />
     </>
   );
 }
@@ -370,10 +411,34 @@ function Reproductor({
  * La rayita de avance, aparte: el tiempo del video llega cuatro veces por segundo y, si lo escuchara el reproductor,
  * cada vez se volvía a dibujar todo (sombras, botones, el video) mientras se desliza.
  */
-function Avance({ player }: { player: ReturnType<typeof useVideoPlayer> }) {
+function Avance({
+  player,
+  activo,
+  onHito,
+}: {
+  player: ReturnType<typeof useVideoPlayer>;
+  activo: boolean;
+  onHito?: (hito: 'mitad' | 'fin') => void;
+}) {
   const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
   const duracion = player.duration || 0;
   const avance = duracion ? Math.min(1, currentTime / duracion) : 0;
+  // Hasta dónde se vio (para saber qué videos se terminan). El video da vueltas: «fin» es pasar del 92 %.
+  const hitos = useRef({ mitad: false, fin: false });
+  useEffect(() => {
+    if (!activo) hitos.current = { mitad: false, fin: false };
+  }, [activo]);
+  useEffect(() => {
+    if (!activo || !onHito) return;
+    if (avance >= 0.5 && !hitos.current.mitad) {
+      hitos.current.mitad = true;
+      onHito('mitad');
+    }
+    if (avance >= 0.92 && !hitos.current.fin) {
+      hitos.current.fin = true;
+      onHito('fin');
+    }
+  }, [avance, activo, onHito]);
   return (
     <View style={styles.barra} pointerEvents="none">
       <View style={[styles.avance, { width: `${avance * 100}%` }]} />
@@ -452,6 +517,22 @@ const BocinaMudaIcon = (p: IconProps) => (
 const sombra = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } };
 
 const styles = StyleSheet.create({
+  cierre: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    top: '30%',
+    backgroundColor: 'rgba(20,18,16,0.82)',
+    borderRadius: 20,
+    padding: 20,
+    gap: 14,
+  },
+  cierreTexto: { color: '#FFFFFF', fontFamily: serif, fontSize: 22, lineHeight: 29, textAlign: 'center' },
+  cierreBotones: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
+  cierreResponder: { backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 20, paddingVertical: 11 },
+  cierreResponderTexto: { color: '#111', fontWeight: '700', fontSize: 15 },
+  cierreSeguir: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.4)' },
+  cierreSeguirTexto: { color: '#FFFFFF', fontWeight: '600', fontSize: 15 },
   video: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   pantalla: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
   marco: { overflow: 'hidden', backgroundColor: '#000' },
@@ -462,6 +543,7 @@ const styles = StyleSheet.create({
   autor: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nombre: { color: '#FFFFFF', fontWeight: '800', fontSize: 15.5, ...sombra },
   texto: { color: '#FFFFFF', fontSize: 14.5, lineHeight: 20, ...sombra },
+  vida: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 6, ...sombra },
   mas: { color: 'rgba(255,255,255,0.8)', fontWeight: '800', fontSize: 13.5, marginTop: 1 },
   riel: { position: 'absolute', alignItems: 'center', gap: 16 },
   rielFuera: { position: 'relative', marginLeft: 16, alignSelf: 'flex-end', marginBottom: 40 },

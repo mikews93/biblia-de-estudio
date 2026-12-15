@@ -1,3 +1,5 @@
+import { tocar } from '@/lib/toques';
+import type { Boton } from '@/lib/toquesClaves';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
@@ -7,6 +9,7 @@ import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable
 import Appear from '@/components/Appear';
 import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
 import ChapterEnd from '@/components/ChapterEnd';
+import LeyendoContigo from '@/components/LeyendoContigo';
 import { ParteActual, TarjetaPanorama } from '@/components/Panorama';
 import { compareHref } from '@/components/Comparar';
 import NoteEditor from '@/components/NoteEditor';
@@ -344,6 +347,7 @@ export default function Reader() {
   const elegirVarios = (next: number[]) => {
     setSel(next);
     setVarios(next.length > 0);
+    if (next.length > 1) tocar('versiculo', 'varios');
     if (next.length > 1 && !sabeVarios) {
       setSabeVarios(true);
       AsyncStorage.setItem(SABE_VARIOS, '1').catch(() => {});
@@ -448,6 +452,7 @@ export default function Reader() {
   const paint = (color: HighlightColor) => {
     if (selected === null) return;
     const quitar = pintado(color);
+    tocar('versiculo', 'resaltar');
     for (const n of sel) setHighlight(bookId, chapter, n, quitar ? null : color);
     setSelected(null);
   };
@@ -612,10 +617,18 @@ export default function Reader() {
       onPress: () => tool('tarjetas'),
     },
   ];
+  // Cada herramienta cuenta su toque (src/lib/toques.ts): así se sabe cuáles se usan y cuáles sobran.
+  const contada = (t: ChapterTool): ChapterTool => ({
+    ...t,
+    onPress: () => {
+      tocar('capitulo', (t.key === 'escuchar' ? 'lectura' : t.key) as Boton<'capitulo'>);
+      t.onPress();
+    },
+  });
   const toolGroups: ToolGroup[] = [
-    { key: 'escuchar', title: 'Escuchar', tools: listenTools },
-    { key: 'original', title: book ? (original(book).rtl ? 'Hebreo' : 'Griego') : 'Original', tools: originalTools },
-    { key: 'explorar', title: 'Explorar', tools: exploreTools },
+    { key: 'escuchar', title: 'Escuchar', tools: listenTools.map(contada) },
+    { key: 'original', title: book ? (original(book).rtl ? 'Hebreo' : 'Griego') : 'Original', tools: originalTools.map(contada) },
+    { key: 'explorar', title: 'Explorar', tools: exploreTools.map(contada) },
   ];
 
   const promesas = selected === null || multi ? [] : hilosEn(bookId, chapter, selected);
@@ -629,7 +642,7 @@ export default function Reader() {
   };
   const refCount = sel.reduce((s, n) => s + (xrefs[String(n)]?.length ?? 0), 0);
   const ultimo = sel[sel.length - 1];
-  const verseActions =
+  const verseActions = (
     selected === null || !book
       ? []
       : [
@@ -703,7 +716,14 @@ export default function Reader() {
                 'forward',
               ),
           },
-        ];
+        ]
+  ).map((t) => ({
+    ...t,
+    onPress: () => {
+      tocar('versiculo', t.key as Boton<'versiculo'>);
+      t.onPress();
+    },
+  }));
 
   // Un libro que no existe («/jaun/3») o un capítulo de más («/juan/30»): la página de no encontrada, con la sugerencia.
   const fueraDeLaBiblia =
@@ -721,7 +741,19 @@ export default function Reader() {
         title={title}
         progress={progress}
         onSettings={() => setShowSettings(true)}
-        toolbar={book ? <ChapterTools groups={toolGroups} onStudy={() => setStudy({})} colors={colors} /> : undefined}
+        toolbar={
+          book ? (
+            <ChapterTools
+              groups={toolGroups}
+              onStudy={() => {
+                tocar('capitulo', 'estudiar');
+                setStudy({});
+              }}
+              onSheet={(s) => tocar('capitulo', s)}
+              colors={colors}
+            />
+          ) : undefined
+        }
       />
       {dramatizar && book && <DramatizarHoja book={bookId} chapter={chapter} title={title} colors={colors} onClose={() => setDramatizar(false)} />}
 
@@ -792,6 +824,8 @@ export default function Reader() {
             </View>
             {/* Las versiones con licencia llevan su aviso a la vista desde que se abre el capítulo, no solo al final. */}
             <AvisoDerechos version={version?.id} colors={colors} forma="corto" />
+            {/* Nadie lee solo: cuántas personas tienen abierto este capítulo ahora mismo, sin nombres. */}
+            <LeyendoContigo key={`${bookId}/${chapter}`} libro={bookId} capitulo={chapter} colors={colors} />
             {/* El libro de un vistazo: entero al empezar el libro; después, solo en qué parte vas. */}
             {panorama && (chapter === 1 ? (
               <TarjetaPanorama panorama={panorama} nombre={book.name} colors={colors} donde="lector" />

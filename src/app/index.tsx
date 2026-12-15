@@ -1,3 +1,4 @@
+import { tocar } from '@/lib/toques';
 import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -24,6 +25,7 @@ import {
 } from '@/components/icons';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
 import ParaTiHoy from '@/components/ParaTi';
+import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import PlanCard from '@/components/PlanCard';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
@@ -46,6 +48,7 @@ import { useRacha } from '@/lib/racha';
 import { useServicio } from '@/lib/servicioUso';
 import { RachaChip } from '@/components/Racha';
 import { seasonTint } from '@/lib/retos';
+import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { ganadosRecientes, sellosPara, siguienteSello, useSellos } from '@/lib/sellos';
 import { diaDeHoy, semanaActiva, siguiente, useSemanas } from '@/lib/semanas';
 import { chapterHref, verseHref } from '@/lib/routes';
@@ -170,7 +173,10 @@ function Today() {
           </View>
           {canNotify && (
             <Pressable
-              onPress={() => navigate(() => router.push('/notificaciones' as never), 'forward')}
+              onPress={() => {
+              tocar('hoy', 'notificaciones');
+              navigate(() => router.push('/notificaciones' as never), 'forward');
+            }}
               style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
               accessibilityRole="button"
               accessibilityLabel="Notificaciones"
@@ -179,7 +185,10 @@ function Today() {
             </Pressable>
           )}
           <Pressable
-            onPress={() => navigate(() => router.push('/cuenta'), 'forward')}
+            onPress={() => {
+              tocar('hoy', 'perfil');
+              navigate(() => router.push('/cuenta'), 'forward');
+            }}
             style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel={nube ? `Tu perfil · ${nube}` : 'Tu perfil'}
@@ -193,7 +202,10 @@ function Today() {
       <Appear delay={20}>
         <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Pressable
-            onPress={() => navigate(() => router.push('/buscar'), 'forward')}
+            onPress={() => {
+              tocar('hoy', 'buscar');
+              navigate(() => router.push('/buscar'), 'forward');
+            }}
             style={styles.searchField}
             accessibilityRole="search"
             accessibilityLabel="Buscar una cita, unas palabras o una idea"
@@ -210,7 +222,10 @@ function Today() {
           </Pressable>
           {voiceSupported() && (
             <Pressable
-              onPress={() => navigate(() => router.push('/buscar?voz=1' as never), 'forward')}
+              onPress={() => {
+              tocar('hoy', 'dictar');
+              navigate(() => router.push('/buscar?voz=1' as never), 'forward');
+            }}
               style={({ pressed }) => [styles.searchMic, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
               accessibilityRole="button"
               accessibilityLabel="Dictar la búsqueda"
@@ -236,7 +251,10 @@ function Today() {
           </View>
           {books.length > 0 && (
             <Pressable
-              onPress={() => setDevotional(true)}
+              onPress={() => {
+              tocar('hoy', 'devocional');
+              setDevotional(true);
+            }}
               style={({ pressed }) => [
                 styles.devotional,
                 racha.hoyHecho ? { backgroundColor: colors.accentSoft } : { backgroundColor: colors.warm },
@@ -262,9 +280,15 @@ function Today() {
               label="Leer el capítulo"
               icon={OpenBookIcon}
               colors={colors}
-              onPress={() => navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward')}
+              onPress={() => {
+              tocar('hoy', 'versiculo');
+              navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward');
+            }}
             />
-            {verseText && <SmallButton label="Compartir" icon={ShareIcon} colors={colors} onPress={() => setSharing(true)} />}
+            {verseText && <SmallButton label="Compartir" icon={ShareIcon} colors={colors} onPress={() => {
+              tocar('hoy', 'compartir');
+              setSharing(true);
+            }} />}
           </View>
           <View style={[styles.question, { borderColor: colors.border }]}>
             <Text style={[styles.kicker, { color: colors.muted, fontSize: 11 }]}>Para pensar hoy</Text>
@@ -278,7 +302,10 @@ function Today() {
       {/* Seguir leyendo: una fila tranquila con el avance del libro, para que no compita con el versículo. */}
       <Appear delay={80}>
         <Pressable
-          onPress={() => navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward')}
+          onPress={() => {
+              tocar('hoy', 'seguir-leyendo');
+              navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
+            }}
           style={({ pressed }) => [styles.card, styles.continue, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel={`${last ? 'Seguir leyendo' : 'Empieza aquí'}: ${name(continueTo.book)} ${continueTo.chapter}`}
@@ -311,6 +338,8 @@ function Today() {
       {/* Sin envoltorio: si «Para ti» no tiene nada hoy, no deja un hueco. */}
       {books.length > 0 && <ParaTiHoy books={books} comun={daily} colors={colors} />}
 
+      <ComunidadHoyCard colors={colors} conCuenta={!!usuario} />
+
       {semana && <SemanaCard semana={semana} colors={colors} />}
 
       {activePlans.map((p, i) => (
@@ -322,7 +351,10 @@ function Today() {
       {due > 0 && (
         <Appear delay={105}>
           <Pressable
-            onPress={() => navigate(() => router.push('/repaso' as never), 'forward')}
+            onPress={() => {
+              tocar('hoy', 'repaso');
+              navigate(() => router.push('/repaso' as never), 'forward');
+            }}
             style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
             accessibilityRole="button"
           >
@@ -338,7 +370,10 @@ function Today() {
       {upcoming && upcomingTint && (
         <Appear delay={110}>
           <Pressable
-            onPress={() => navigate(() => router.push(`/planes/${upcoming.def.id}`), 'forward')}
+            onPress={() => {
+              tocar('hoy', 'plan');
+              navigate(() => router.push(`/planes/${upcoming.def.id}`), 'forward');
+            }}
             style={({ pressed }) => [styles.card, styles.reto, { backgroundColor: upcomingTint.soft, borderColor: upcomingTint.soft }, pressed && styles.pressed]}
             accessibilityRole="button"
           >
@@ -354,6 +389,7 @@ function Today() {
             </Text>
             <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]}>{upcoming.def.title}</Text>
             <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85 }}>{upcoming.def.description}</Text>
+            <RetoJuntos def={upcoming.def.id} color={upcomingTint.accent} />
             <View style={[styles.retoButton, { backgroundColor: upcomingTint.accent }]}>
               <Text style={{ color: upcomingTint.soft, fontWeight: '700' }}>Ver el reto ›</Text>
             </View>
@@ -439,7 +475,11 @@ function Today() {
           colors={colors}
           funciones={accesos}
           // «Estudiar con IA» abre el estudio del capítulo que se está leyendo, no solo la lectura.
-          abrir={(f) => (f.id === 'estudiar' ? setEstudio(true) : navigate(() => router.push(f.href as never), 'forward'))}
+          abrir={(f) => {
+            tocar('hoy', 'acceso');
+            if (f.id === 'estudiar') setEstudio(true);
+            else navigate(() => router.push(f.href as never), 'forward');
+          }}
           todo={() => navigate(() => router.push('/todo' as never), 'forward')}
         />
       </Appear>
@@ -520,7 +560,10 @@ function SemanaCard({ semana, colors }: { semana: NonNullable<ReturnType<typeof 
   return (
     <Appear delay={90}>
       <Pressable
-        onPress={() => navigate(() => router.push(`/semana/${semana.id}/${sig + 1}` as never), 'forward')}
+        onPress={() => {
+              tocar('hoy', 'semana');
+              navigate(() => router.push(`/semana/${semana.id}/${sig + 1}` as never), 'forward');
+            }}
         style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
         accessibilityRole="button"
       >
@@ -553,7 +596,10 @@ function SellosFila({ colors }: { colors: C }) {
   const muestra = ganados.length ? ganados.slice(0, 3) : lista.filter((s) => s.id === 'palabras-10');
   return (
     <Pressable
-      onPress={() => navigate(() => router.push('/sellos' as never), 'forward')}
+      onPress={() => {
+              tocar('hoy', 'sellos');
+              navigate(() => router.push('/sellos' as never), 'forward');
+            }}
       style={({ pressed }) => [styles.sellos, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"
       testID="tarjeta-sellos"
@@ -587,7 +633,10 @@ function PalabraSemana({ colors }: { colors: C }) {
   const p = palabraDeLaSemana();
   return (
     <Pressable
-      onPress={() => navigate(() => router.push(palabraHref(p.id) as never), 'forward')}
+      onPress={() => {
+              tocar('hoy', 'palabra');
+              navigate(() => router.push(palabraHref(p.id) as never), 'forward');
+            }}
       style={({ pressed }) => [styles.card, styles.palabra, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
       accessibilityRole="link"
       accessibilityLabel={`Palabra de la semana: ${p.nombre}. ${p.resumen}`}
@@ -667,3 +716,10 @@ const styles = StyleSheet.create({
   instalar: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', marginTop: 16, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
   version: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center', marginTop: 8, paddingVertical: 6, paddingHorizontal: 12 },
 });
+
+/** «128 personas están en este reto» en la tarjeta del reto de temporada (solo desde 3). */
+function RetoJuntos({ def, color }: { def: string; color: string }) {
+  const frase = fraseEnPlan(useEnPlan(def), true);
+  if (!frase) return null;
+  return <Text style={{ color, fontWeight: '700', fontSize: 14, marginTop: 8 }} testID="reto-juntos">{frase}</Text>;
+}

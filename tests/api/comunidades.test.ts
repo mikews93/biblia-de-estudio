@@ -748,4 +748,46 @@ describe.skipIf(!DB_URL)('/api/comunidades: videos de Zarza con reacciones y com
       await sql.end();
     }
   });
+
+  it('vida sin números: amigos por nombre, presencia, respuesta destacada, Hoy y quién lee ahora', async () => {
+    const ana = await persona('Ana');
+    const beto = await persona('Beto');
+    const caro = await persona('Caro');
+    await amigos(ana, beto);
+    const id = (await call('publicar', { tipo: 'pregunta', audiencia: 'todos', texto: '¿Qué te habló hoy?' }, ana.llave)).json.id;
+    await call('meGusta', { id, reaccion: 'amen' }, beto.llave);
+    await call('meGusta', { id, reaccion: 'ore' }, caro.llave);
+    await call('comentar', { id, texto: 'Que Dios no se cansa de mí' }, caro.llave);
+
+    // Caro no es amiga de Beto: ve que alguien reaccionó (presencia), sin nombre ni número.
+    const deCaro = (await call('publicacion', { id }, caro.llave)).json.publicacion;
+    expect(deCaro.amigosReaccion ?? []).toEqual([]);
+    expect(deCaro.presencia).toMatchObject({ varias: false });
+    expect(deCaro.respuesta).toMatchObject({ texto: 'Que Dios no se cansa de mí', amigo: false });
+    // Ana (la autora) ve a su amigo Beto por nombre.
+    const deAna = (await call('publicacion', { id }, ana.llave)).json.publicacion;
+    expect(deAna.amigosReaccion).toEqual([{ nombre: beto.nombre.split(' ')[0], reaccion: 'amen' }]);
+    expect(deAna.presencia).toMatchObject({ varias: true });
+
+    // Hoy: Ana ayudó a dos personas esta semana; sin cuenta solo salen los números de todos.
+    const hoy = (await call('comunidadHoy', {}, ana.llave)).json;
+    expect(hoy.ayudaste).toBe(2);
+    expect(hoy.numeros).toMatchObject({ leyeron: expect.any(Number), oraron: expect.any(Number) });
+    const anonimo = await call('comunidadHoy', {});
+    expect(anonimo.status).toBe(200);
+    expect(anonimo.json.zarza).toBeNull();
+
+    // Leyendo contigo: dos teléfonos en Juan 3 se ven, y al salir se dejan de ver.
+    const uno = (await call('latido', { libro: 'jhn', capitulo: 3, token: 'aaaaaaaa11' })).json;
+    expect(uno.otros).toBe(0);
+    expect((await call('latido', { libro: 'jhn', capitulo: 3, token: 'bbbbbbbb22' })).json.otros).toBe(1);
+    await call('latido', { libro: 'jhn', capitulo: 3, token: 'aaaaaaaa11', salir: true });
+    expect((await call('latido', { libro: 'jhn', capitulo: 3, token: 'bbbbbbbb22' })).json.otros).toBe(0);
+    expect((await call('latido', { libro: 'JHN; drop', capitulo: 3, token: 'x' })).status).toBe(400);
+
+    // Cuántos van en cada plan: sin cuenta, solo planes con 3 o más personas.
+    const planes = await call('enPlanes', {});
+    expect(planes.status).toBe(200);
+    expect(Object.values(planes.json.planes).every((n) => (n as number) >= 3)).toBe(true);
+  });
 });

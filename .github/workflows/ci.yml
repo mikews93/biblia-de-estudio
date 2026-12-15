@@ -63,10 +63,49 @@ jobs:
         run: npm test
       - name: Pruebas de los casos de Quilate
         run: python3 -m unittest discover -s pipeline/quilate
+
+  # Las pruebas e2e tardaban ~17 min seguidas: se reparten en 4 máquinas que corren a la vez (Mike, 2026-12-14).
+  # Cada una arma los datos y la web por su cuenta (~5 min) y corre un cuarto de las pruebas.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    name: e2e (${{ matrix.parte }}/4)
+    services:
+      # Base de datos para las pruebas de api/comunidades.ts y los flujos e2e con cuenta
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: biblia_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run data
+      - run: npm run comentarios
+      - run: npm run sermones
+      - run: npm run teologia
+      - run: npm run diccionario
+      - run: npm run build:web
       - name: Navegador para Playwright
         run: npx playwright install --with-deps chromium
       - name: Pruebas e2e
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.parte }}/4
       # La cuota de artefactos se puede agotar: el contexto de cada fallo queda también en el registro.
       - name: Contexto de las pruebas que fallaron
         if: failure()
@@ -74,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.parte }}
           path: |
             playwright-report/
             test-results/

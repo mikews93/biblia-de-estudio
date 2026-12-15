@@ -1,0 +1,42 @@
+/**
+ * Qué botón se toca dentro de cada pantalla, sin saber quién (Mike, 2026-12-15: «saber si reacomodar funciones,
+ * quitar algunas»). Las pantallas ya se cuentan solas (pantalla:<nombre>); esto cuenta los botones de adentro.
+ * Puro (sin React Native): lo valida también el servidor (src/lib/usoClaves.ts → api/_uso.ts).
+ * Clave: `toque:<zona>:<boton>`, una vez al día por teléfono (src/lib/medir.ts).
+ */
+export const TOQUES = {
+  /** La barra del capítulo en el lector y sus hojas «Escuchar» y «Más». */
+  capitulo: [
+    'estudiar', 'escuchar', 'mas', 'dramatizado', 'completa', 'lectura', 'podcast', 'interlineal', 'original',
+    'recorrido', 'conexiones', 'mapa', 'tarjetas', 'leyendo-contigo', 'avisos-si', 'avisos-no',
+  ],
+  /** El panel que sale al tocar un versículo. */
+  versiculo: [
+    'estudiar', 'original', 'versiones', 'referencias', 'promesa', 'comentario', 'nota', 'compartir', 'copiar', 'orar',
+    'memorizar', 'preparar', 'resaltar', 'varios',
+  ],
+  /** Lo que se toca en Hoy. */
+  hoy: [
+    'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
+    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza',
+  ],
+  /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */
+  buscar: ['cita', 'rapida', 'ia', 'pregunta', 'resultado', 'voz', 'sin-resultados'],
+  /** El estudio con IA: con qué enfoque se abre y si después se pregunta algo más. */
+  estudio: ['profundo', 'devocional', 'palabra', 'pregunta', 'fuente'],
+  /** Abrir la app tocando un aviso (push, racha o despertador). */
+  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra'],
+  /** La bienvenida del primer día: dónde se queda la gente. */
+  bienvenida: ['ver', 'meta', 'letra', 'saltar', 'terminar'],
+} as const;
+
+export type Zona = keyof typeof TOQUES;
+export type Boton<Z extends Zona> = (typeof TOQUES)[Z][number];
+
+const SETS = Object.fromEntries(Object.entries(TOQUES).map(([z, b]) => [z, new Set<string>(b)])) as Record<string, Set<string>>;
+
+/** Si es una clave de toque bien formada (la usa claveDeUsoValida). */
+export function claveToqueValida(clave: string): boolean {
+  const [tipo, zona, boton, ...resto] = clave.split(':');
+  return tipo === 'toque' && !resto.length && !!boton && !!SETS[zona]?.has(boton);
+}

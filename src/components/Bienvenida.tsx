@@ -1,3 +1,4 @@
+import { tocar } from '@/lib/toques';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -44,7 +45,13 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
       .catch(() => {});
   }, []);
 
+  // Hasta qué paso llega la gente (src/lib/toques.ts): ver = la abrió (paso de la versión); meta y letra = llegó ahí.
+  useEffect(() => {
+    tocar('bienvenida', paso === 0 ? 'ver' : paso === 1 ? 'meta' : 'letra');
+  }, [paso]);
+
   const terminar = (ir: boolean) => {
+    tocar('bienvenida', ir ? 'terminar' : 'saltar');
     bienvenidaVista();
     onDone();
     const destino = ir && meta ? METAS.find((m) => m.value === meta)?.href : null;

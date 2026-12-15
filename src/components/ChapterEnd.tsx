@@ -9,8 +9,10 @@ import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 
 import Appear from '@/components/Appear';
 import { HallazgoFila } from '@/components/Hallazgo';
+import InvitacionAvisos from '@/components/InvitacionAvisos';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
+import { permiso, soporte, tocaInvitarLeer, useAvisos } from '@/lib/avisos';
 import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks, getPlaces } from '@/lib/data';
@@ -107,12 +109,21 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
         .find(Boolean)
     : undefined;
 
+  // Invitar a los avisos al terminar el capítulo. Una vez enseñada en este capítulo se queda (con su «Listo» al
+  // activarlos) hasta cambiar de capítulo o decir «Ahora no».
+  const avisos = useAvisos();
+  const [invitando, setInvitando] = useState('');
+  const tocaAvisos = done && avisos.ready && tocaInvitarLeer(avisos, todayKey(), soporte(), permiso());
+  if (tocaAvisos && invitando !== clave) setInvitando(clave);
+  const conAvisos = invitando === clave && (tocaAvisos || !!avisos.endpoint);
+
   // Se espera a saber qué tiene el capítulo, para no enseñar una sugerencia y cambiarla al instante.
   const sugerencia =
     cerradas && datos.clave === clave
       ? elegirSugerencia(
           {
             reto: !!reto,
+            avisos: conAvisos,
             hallazgo: hallazgosDe(book.id, chapter).length > 0,
             sermones: sermones > 0,
             mapa: places.length > 0,
@@ -268,6 +279,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             </Pressable>
           </View>
         )}
+        {sugerencia === 'avisos' && <InvitacionAvisos colors={colors} />}
         {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
         {sugerencia === 'sermones' && (
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />

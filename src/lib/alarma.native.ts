@@ -6,12 +6,17 @@
 // Desde Android 14 el permiso de «Alarmas y recordatorios» viene apagado: sin él, la alarma puede llegar unos
 // minutos tarde. Al activar el despertador se ofrece abrir ese ajuste (alarmaExacta / pedirAlarmaExacta).
 
+import { tocar } from './toques';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
+import { botonDeAviso } from './avisosTexto';
 import { despertarMessage, Despertador, DIAS } from './despertarTexto';
+
+/** El tipo de los avisos de la racha (src/lib/rachaAviso.native.ts). */
+const TIPO_RACHA = 'racha';
 
 export const ALARMA_NATIVA = true;
 
@@ -132,7 +137,12 @@ export async function programarAlarma(d: Despertador, lectura?: string) {
 export function useAbrirAlarma() {
   const ultima = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    const url = ultima?.notification.request.content.data?.url;
-    if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) router.push(url as never);
+    const data = ultima?.notification.request.content.data;
+    const url = data?.url;
+    if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
+      // El aviso de la racha se cuenta en src/lib/rachaAviso.native.ts.
+      if (data?.tipo !== TIPO_RACHA) tocar('aviso', botonDeAviso(url));
+      router.push(url as never);
+    }
   }, [ultima]);
 }

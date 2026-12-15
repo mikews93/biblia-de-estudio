@@ -6,6 +6,7 @@ import { CheckIcon } from '@/components/icons';
 import { Book } from '@/lib/data';
 import { MyPlan, Words, dayMinutes, parseDate, planDays, planDef, planStatus, todayKey } from '@/lib/planes';
 import { chapterHref } from '@/lib/routes';
+import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { seasonTint } from '@/lib/retos';
 import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
@@ -32,6 +33,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
   const days = planDays(plan, def, words);
   const status = planStatus(plan, days);
   const today = todayKey();
+  const juntos = fraseEnPlan(useEnPlan(plan.def), !!def?.season);
   const waiting = plan.started > today;
   const day = status.next !== null ? days[status.next] : null;
   const firstPending = day?.readings.find((i) => !plan.done[i]);
@@ -64,6 +66,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
         </Text>
       </View>
       <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{plan.title}</Text>
+      {juntos && <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }} testID="plan-juntos">{juntos}</Text>}
 
       {plan.finished ? (
         <IconText icon={CheckIcon} color={colors.accent} size={16} style={{ marginTop: 6 }}>
