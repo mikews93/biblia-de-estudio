@@ -4,6 +4,7 @@
 //   propone preguntas frecuentes, reescritas y sin datos personales, y quien cuida las aprueba o las cambia.
 // - Iglesias anfitrionas (api/_iglesias.ts): revisar las postulaciones (aprobar o rechazar), darlas de alta a mano,
 //   pausarlas, reanudar las que se pausaron solas y cambiar sus preguntas al día.
+// - Comunidad (cuidarComunidad): qué publicaciones se ven y cuáles mueven a reaccionar o comentar, sin saber quién.
 // - Uso (cuidarUso): cuánta gente usa Zarza, solo con totales. No guarda nada nuevo de nadie: cuenta lo que ya está
 //   en la base (cuentas, capítulos leídos, progreso sincronizado, preguntas a la IA) y deja fuera a quienes cuidan.
 //
@@ -13,6 +14,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type postgres from 'postgres';
 
+import { comunidadUso } from './_comunidadUso';
 import { diaSql, HOY_SQL } from './_dia';
 import { IGLESIAS_SCHEMA, LAMPARA_IGLESIA, nuevoCodigo } from './_iglesias';
 import { notifyUser } from './_push';
@@ -257,6 +259,13 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
         return null;
       });
       return { cuentas: cuentas[0], activas, semanas, ia, capitulos, invitadas, avisos, enIglesias, eventos };
+    },
+
+    /** Qué funciona en Comunidad (api/_comunidadUso.ts): por clase de publicación, el embudo y cada video de Rvela. */
+    async cuidarComunidad({ sql, body, request }) {
+      await cuidador(sql, request);
+      const dias = body.dias === 7 ? 7 : 30;
+      return comunidadUso(sql, dias);
     },
 
     async cuidarPasaje({ sql, body, request }) {

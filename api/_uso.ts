@@ -85,7 +85,9 @@ export async function contarLote(sql: Sql, dia: string, claves: string[]) {
   } catch (err) {
     console.error('uso', err);
   }
-  waitUntil(aQuilate(dia, claves));
+  // Cada video de Rvela (`medio:…`) se queda aquí: a Quilate solo van las sumas por clase.
+  const generales = claves.filter((c) => !c.startsWith('medio:'));
+  if (generales.length) waitUntil(aQuilate(dia, generales));
 }
 
 /** Manda las sumas a Quilate (`POST /v1/uso`). Sin QUILATE_URL/QUILATE_KEY no hace nada; si falla, no pasa nada. */

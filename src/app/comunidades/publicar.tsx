@@ -1,11 +1,12 @@
 import { Stack, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { usePausa } from '@/components/comunidad/Pausa';
 import Welcome from '@/components/comunidad/Welcome';
 import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
+import { pasoEmbudo } from '@/lib/medirComunidad';
 import { Audiencia, publish } from '@/lib/social';
 import { useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -24,6 +25,10 @@ export default function Publicar() {
   const [draft, setDraft] = useState('');
   const { busy, error, run } = useAction();
   const { intentar, pausa } = usePausa();
+  // Cuántos abren «Publicar» y cuántos terminan publicando (src/lib/medirComunidad.ts), sin saber quién.
+  useEffect(() => {
+    if (usuario) pasoEmbudo('publicar-abrir');
+  }, [usuario?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = () =>
     intentar(draft, () =>

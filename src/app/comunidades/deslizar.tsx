@@ -28,6 +28,7 @@ import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/li
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { DIAS_DESLIZAR, aspectoDe, claveVista, ordenParaVer, paraDeslizar } from '@/lib/deslizar';
+import { hitoDeslizar, medirMirada, medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
 import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
 import GuiaDeslizar from '@/components/comunidad/GuiaDeslizar';
@@ -87,6 +88,9 @@ export default function Deslizar() {
       leerGustos(),
     ]).then(([muro, extra, v, g]) => {
       gustos.current = g;
+      // Qué funciona en Comunidad (src/lib/medirComunidad.ts): si al abrir había algo de personas o solo de Zarza.
+      pasoEmbudo('deslizar');
+      if (!paraDeslizar(muro).some((p) => !p.autorOficial)) pasoEmbudo('deslizar-sin-amigos');
       // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
       setPosts(ordenParaVer(paraDeslizar(muro), v));
       setMas(mezclar(sinRepetir(extra, muro), g, v));
@@ -166,12 +170,22 @@ export default function Deslizar() {
   useEffect(() => {
     if (!postActual) return;
     marcarVista(claveVista(postActual));
+    medirPublicacion('ver', postActual);
     const desde = Date.now();
     return () => {
+      medirMirada(postActual, Date.now() - desde);
       gustos.current = aprenderDe(gustos.current, claseDe(postActual), Date.now() - desde);
       guardarGustos(gustos.current);
     };
   }, [postActual]);
+
+  // Hasta dónde se llega: 3, 10 y 30 pantallas, «Ya estás al día» y el final (sin saber quién).
+  useEffect(() => {
+    if (!posts) return;
+    hitoDeslizar(actual + 1);
+    if (datos[actual] === 'puente') pasoEmbudo('al-dia');
+    else if (datos[actual] === 'final') pasoEmbudo('fin');
+  }, [actual, posts, datos]);
 
   // En el computador: flechas (y espacio) para pasar, Escape para salir.
   useEffect(() => {
