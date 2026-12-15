@@ -4,6 +4,7 @@ import { Image, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, Sc
 
 import { FlameIcon } from '@/components/icons';
 import { imagenLigera } from '@/lib/imagenLigera';
+import { medirPublicacion } from '@/lib/medirComunidad';
 import type { FormaMedio, Publicacion } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
 
@@ -43,7 +44,9 @@ export default function MedioZarza({
   if (!medios.length) return null;
   // En la portada del video, la primera frase de su texto (el de las redes es largo).
   const portada = (post.texto ?? '').split(/(?<=[.?!…])\s/)[0].slice(0, 140);
-  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} /> : <Carrusel urls={medios} w={w} h={h} enEspera={enEspera} />;
+  return post.tipo === 'video' ? <Video url={medios[0]} w={w} h={h} activo={activo} portada={portada} /> : (
+    <Carrusel urls={medios} w={w} h={h} enEspera={enEspera} onHito={(hito) => medirPublicacion(hito, post)} />
+  );
 }
 
 function Video({ url, w, h, activo, portada }: { url: string; w: number; h: number; activo: boolean; portada: string }) {
@@ -107,7 +110,20 @@ const VECINAS = 1;
  * - Cada imagen se pide achicada al ancho en pantalla (src/lib/imagenLigera.ts) y, si eso falla, la original.
  * - Los puntos cambian solo al pasar de imagen, no en cada evento del scroll.
  */
-const Carrusel = memo(function Carrusel({ urls, w, h, enEspera }: { urls: string[]; w: number; h: number; enEspera: boolean }) {
+const Carrusel = memo(function Carrusel({
+  urls,
+  w,
+  h,
+  enEspera,
+  onHito,
+}: {
+  urls: string[];
+  w: number;
+  h: number;
+  enEspera: boolean;
+  /** Se pasó de la portada (mitad) o se llegó a la última imagen (fin), para medir sin saber quién. */
+  onHito?: (hito: 'mitad' | 'fin') => void;
+}) {
   const colors = useColors();
   const [actual, setActual] = useState(0);
   const actualRef = useRef(0);
@@ -116,6 +132,8 @@ const Carrusel = memo(function Carrusel({ urls, w, h, enEspera }: { urls: string
     if (i === actualRef.current) return;
     actualRef.current = i;
     setActual(i);
+    if (i >= 1) onHito?.('mitad');
+    if (urls.length > 1 && i === urls.length - 1) onHito?.('fin');
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => ir(e.nativeEvent.contentOffset.x);
   const montada = (i: number) => (enEspera ? i === actual : Math.abs(i - actual) <= VECINAS);

@@ -5,6 +5,8 @@
 // Cada clave se cuenta una sola vez por aparato y por día (o por semana o mes en las de apertura), así la suma de un
 // día es «cuántas personas», no «cuántas veces», sin guardar quién es quién. Ver docs/uso-anonimo.md.
 
+import { claveToqueValida } from './toquesClaves';
+import { claveComunidadValida } from './comunidadClaves';
 import { BOOK_SLUGS } from './routes';
 import { catalogo } from './todo';
 
@@ -30,6 +32,8 @@ export const ACCIONES = [
   'leer-capitulo', 'escuchar-lectura', 'escuchar-dramatizado', 'escuchar-podcast', 'escuchar-original', 'compartir-imagen',
   // El aviso para llevarse la app desde la web (src/components/InvitarApp.tsx): cuántos lo ven, lo abren o lo cierran.
   'invitar-app-ver', 'invitar-app-abrir', 'invitar-app-cerrar',
+  // El devocional guiado: cuántos lo abren y cuántos lo terminan (guardan la entrada de Mi diario).
+  'devocional-abrir', 'devocional-terminar',
 ] as const;
 
 /** Lo que salió mal en el teléfono (sin el detalle, que va a /cuidar → Fallos). */
@@ -58,6 +62,10 @@ const EDAD = new RegExp(`^app:edad:(${EDADES.join('|')}):(web|pwa|android|ios)$`
 export function claveDeUsoValida(clave: unknown): clave is string {
   if (typeof clave !== 'string' || clave.length > 60) return false;
   if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave)) return true;
+  // Comunidad: qué pasa con cada clase de publicación, el embudo y cada video de Rvela (src/lib/comunidadClaves.ts).
+  if (claveComunidadValida(clave)) return true;
+  // Botones de adentro de cada pantalla (src/lib/toquesClaves.ts).
+  if (claveToqueValida(clave)) return true;
   const [tipo, nombre, ...resto] = clave.split(':');
   if (resto.length || !nombre) return false;
   if (tipo === 'pantalla') return SET_PANTALLAS.has(nombre);

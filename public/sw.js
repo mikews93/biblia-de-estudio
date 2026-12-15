@@ -128,6 +128,8 @@ self.addEventListener('notificationclick', (event) => {
         client.postMessage({ tipo: 'abrir', url: url.pathname + url.search });
         return client.focus();
       }
+      // Para contar cuántos abren Zarza desde un aviso (src/components/AvisosSync.tsx; también llega a Web Analytics).
+      url.searchParams.set('de', 'aviso');
       return self.clients.openWindow(url.href);
     })(),
   );

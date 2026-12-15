@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { claveVista } from './deslizar';
 import { api } from './comunidad';
+import { recordar } from './medirComunidad';
 import type { Publicacion } from './social';
 
 export type Clase = 'video' | 'carrusel' | 'versiculo' | 'reflexion' | 'pregunta' | 'lectura';
@@ -77,7 +78,7 @@ export function sinRepetir(mas: Publicacion[], muro: Publicacion[]): Publicacion
   return mas.filter((p) => !(p.libro && ya.has(`${p.libro}.${p.capitulo}.${p.versiculo}`)) && !(p.datos.medios ?? []).some((u) => medios.has(u)));
 }
 
-export const descubrir = () => api<{ publicaciones: Publicacion[] }>('descubrir').then((r) => r.publicaciones);
+export const descubrir = () => api<{ publicaciones: Publicacion[] }>('descubrir').then((r) => recordar(r.publicaciones)!);
 
 const GUSTOS = 'deslizar-gustos';
 export const leerGustos = (): Promise<Gustos> =>

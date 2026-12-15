@@ -13,6 +13,7 @@ import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@
 import { type Cerca, getCerca } from '@/lib/cerca';
 import { cuantasSinVer, paraDeslizar } from '@/lib/deslizar';
 import { useVistas } from '@/lib/deslizarVistas';
+import { medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
@@ -62,18 +63,31 @@ export default function Comunidad() {
   // Al volver a la pestaña se refresca, para ver los «me gusta» y comentarios nuevos.
   useFocusEffect(
     useCallback(() => {
-      if (!usuario || !online) return;
+      if (!online || !ready) return;
+      // Qué funciona en Comunidad (src/lib/medirComunidad.ts): cuántos llegan sin cuenta o sin amigos.
+      pasoEmbudo(usuario ? 'con-cuenta' : 'sin-cuenta');
+      if (!usuario) return;
       load(filter);
       getCerca().then(setCerca).catch(() => {});
       network()
-        .then((r) => (setRequests(r.recibidas.length), setVersos(r.versiculosNuevos ?? 0)))
+        .then((r) => {
+          setRequests(r.recibidas.length);
+          setVersos(r.versiculosNuevos ?? 0);
+          pasoEmbudo(r.amigos.length ? 'con-amigos' : 'sin-amigos');
+        })
         .catch(() => {});
-    }, [usuario?.id, filter, load, online]),
+    }, [usuario?.id, filter, load, online, ready]),
   );
+
+  // Qué publicaciones del muro llegan a verse (la mitad en pantalla), una vez cada una, sin saber quién las ve.
+  const vista = useRef({ y: 0, alto: 0, lista: 0 });
+  const capas = useRef(new Map<string, { y: number; alto: number; post: Publicacion }>());
+  const yaVistas = useRef(new Set<string>());
 
   const change = (f: Audiencia) => {
     setFilter(f);
     setPosts(null);
+    capas.current.clear();
   };
 
   const refresh = async () => {
@@ -89,10 +103,25 @@ export default function Comunidad() {
   const vistas = useVistas();
   const nuevas = useMemo(() => (posts && vistas ? cuantasSinVer(paraDeslizar(posts), vistas) : 0), [posts, vistas]);
 
+  const revisarVistas = () => {
+    const { y, alto, lista } = vista.current;
+    if (!alto) return;
+    for (const [id, c] of capas.current) {
+      const centro = lista + c.y + c.alto / 2;
+      if (yaVistas.current.has(id) || centro < y || centro > y + alto) continue;
+      yaVistas.current.add(id);
+      medirPublicacion('ver', c.post);
+      pasoEmbudo('ver-muro');
+    }
+  };
+
   return (
     <ScrollView
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.page}
+      onLayout={(e) => ((vista.current.alto = e.nativeEvent.layout.height), revisarVistas())}
+      onScroll={(e) => ((vista.current.y = e.nativeEvent.contentOffset.y), revisarVistas())}
+      scrollEventThrottle={250}
       refreshControl={usuario ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} /> : undefined}
     >
       <Stack.Screen
@@ -125,7 +154,7 @@ export default function Comunidad() {
           {cerca ? <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} /> : null}
 
           <Pressable
-            onPress={() => go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`)}
+            onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
             accessibilityRole="link"
             testID="entrada-deslizar"
             accessibilityLabel={nuevas ? `Deslizar lo de hoy, ${nuevas} nuevas` : 'Deslizar lo de hoy'}
@@ -227,9 +256,17 @@ export default function Comunidad() {
               </Text>
             </Card>
           ) : (
-            <View style={{ gap: 14 }}>
+            <View style={{ gap: 14 }} onLayout={(e) => ((vista.current.lista = e.nativeEvent.layout.y), revisarVistas())}>
               {posts.map((p) => (
-                <Post key={p.id} post={p} />
+                <View
+                  key={p.id}
+                  onLayout={(e) => {
+                    capas.current.set(p.id, { y: e.nativeEvent.layout.y, alto: e.nativeEvent.layout.height, post: p });
+                    revisarVistas();
+                  }}
+                >
+                  <Post post={p} />
+                </View>
               ))}
               {more && (
                 <Button label="Ver más" kind="quiet" onPress={() => load(filter, posts[posts.length - 1].actualizado)} />

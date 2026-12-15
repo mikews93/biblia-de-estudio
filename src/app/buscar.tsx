@@ -2,6 +2,7 @@
 // sin IA (por el sentido con internet, por palabras sin conexión) y la IA puede afinar después (con cuenta).
 // Una pregunta («¿qué dice la Biblia sobre la ansiedad?») además se responde arriba (src/lib/preguntar.ts).
 // /buscar?voz=1 empieza a escuchar al abrir.
+import { tocar } from '@/lib/toques';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -161,6 +162,7 @@ export default function Search() {
   }, [cita?.book, cita?.chapter, cita?.verse, cita?.verseEnd, cita?.problem, openVersion, versions]);
 
   const open = (c: Cita) => {
+    tocar('buscar', 'cita');
     if (c.version?.id && c.version.id !== settings.version) update({ version: c.version.id });
     const href = c.verse === undefined ? chapterHref(c.book, c.chapter) : verseHref(c.book, c.chapter, c.verse);
     navigate(() => router.push(href), 'forward');
@@ -204,6 +206,8 @@ export default function Search() {
       if (!ai) setTipo(t);
       // Si es una pregunta, la responde la tarjeta de arriba: no hace falta que la IA afine además los pasajes.
       const esLaPregunta = t === 'pregunta' || (t !== 'versiculo' && esPregunta(text));
+      tocar('buscar', ai ? 'ia' : esLaPregunta ? 'pregunta' : 'rapida');
+      if (!shown.length && !esLaPregunta) tocar('buscar', 'sin-resultados');
       if (floja && !esLaPregunta && llave && (await permisoIaDado())) refine(text, version, controller);
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudo hacer la búsqueda.');
@@ -272,6 +276,7 @@ export default function Search() {
     }
     setError(null);
     setHeard('');
+    tocar('buscar', 'voz');
     setListening(true);
     stopListening.current = listen({
       onPartial: setHeard,
@@ -288,6 +293,7 @@ export default function Search() {
   };
 
   const openIdea = (ref: string) => {
+    tocar('buscar', 'resultado');
     const { start } = parseRef(ref);
     navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward');
   };

@@ -114,6 +114,8 @@ export type Uso = {
   semanas: { semana: string; nuevas: number; activas: number }[];
   ia: { personas: number; usos: number; personasMes: number; usosMes: number } | null;
   capitulos: { semana: number; mes: number } | null;
+  /** Devocionales terminados por cuentas (Mi diario): personas y cuántos, en 7 y 30 días; repiten = 2+ días en 30. */
+  devocionales?: { personas: number; hechos: number; personasMes: number; hechosMes: number; repiten: number } | null;
   invitadas: number | null;
   avisos: { total: number; sinCuenta: number } | null;
   enIglesias: number | null;

@@ -20,13 +20,15 @@ type Props = {
   texto: string;
   /** Nombre del archivo al enviarlo o descargarlo. */
   nombre: string;
+  /** Se eligió una forma de compartir (para medir sin saber quién). */
+  onCompartir?: () => void;
 };
 
 /**
  * Compartir un video de Zarza: el archivo mismo (para Instagram, TikTok o un estado, que no aceptan enlaces) o su
  * enlace en WhatsApp, Facebook, X, Telegram, correo o cualquier otra app.
  */
-export default function CompartirHoja({ visible, onClose, video, enlace, texto, nombre }: Props) {
+export default function CompartirHoja({ visible, onClose, video, enlace, texto, nombre, onCompartir }: Props) {
   const colors = useColors();
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -76,6 +78,7 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
   ];
 
   const enviar = async () => {
+    onCompartir?.();
     setEnviando(true);
     setAviso(null);
     try {
@@ -112,7 +115,7 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
           {redes.map((r) => (
             <Pressable
               key={r.nombre}
-              onPress={r.ir}
+              onPress={() => (onCompartir?.(), r.ir())}
               accessibilityRole="button"
               accessibilityLabel={r.nombre === 'Más' ? 'Más opciones' : `Compartir en ${r.nombre}`}
               style={({ pressed }) => [styles.red, pressed && { transform: [{ scale: 0.94 }] }]}

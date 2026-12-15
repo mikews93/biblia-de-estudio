@@ -5,11 +5,14 @@ import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Appear from '@/components/Appear';
 import CirculosIglesia from '@/components/circulo/CirculosIglesia';
 import { confirm } from '@/components/comunidad/confirm';
+import FuncionesCuidar from '@/components/cuidar/FuncionesCuidar';
+import ComunidadCuidar from '@/components/cuidar/ComunidadCuidar';
 import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
 import {
+  ChartIcon,
   CheckIcon,
   ChevronDownIcon,
   ChurchIcon,
@@ -59,8 +62,8 @@ import { MOTIVOS } from '@/lib/senales';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'redes' | 'audio';
-const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'redes', 'audio'];
+type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'uso' | 'comunidad' | 'redes' | 'audio';
+const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'uso', 'comunidad', 'redes', 'audio'];
 
 /**
  * «Cuidar Zarza»: lo que revisan quienes cuidan la app (CUIDADORES en Vercel). Los avisos de «Algo suena raro», las
@@ -77,7 +80,7 @@ export default function Cuidar() {
   const [errores, setErrores] = useState<FalloApp[]>([]);
   const [reportes, setReportes] = useState<ReporteApp[]>([]);
   const load = useAction();
-  // Con seis pestañas, en el teléfono van en dos filas de tres y solo con las palabras.
+  // Con siete pestañas, en el teléfono van en dos filas (cuatro y tres) y solo con las palabras.
   const estrecho = useWindowDimensions().width < 560;
 
   const refresh = () =>
@@ -130,6 +133,8 @@ export default function Cuidar() {
     // Lo que espera a alguien: postulaciones nuevas e iglesias que se pausaron solas.
     { value: 'iglesias', label: 'Iglesias', icon: ChurchIcon, n: data.postulaciones.length + data.iglesias.filter((i) => i.pausa).length },
     { value: 'fallos', label: 'Fallos', icon: FlameIcon, n: errores.filter((e) => !e.resuelto).length + reportes.filter((r) => !r.resuelto).length },
+    { value: 'uso', label: 'Uso', icon: ChartIcon, n: 0 },
+    { value: 'comunidad', label: 'Comunidad', icon: HeartIcon, n: 0 },
     { value: 'redes', label: 'Redes', icon: PlayIcon, n: 0 },
     { value: 'audio', label: 'Audio', icon: WavesIcon, n: 0 },
   ];
@@ -163,7 +168,7 @@ export default function Cuidar() {
               style={({ pressed }) => [styles.tab, estrecho && styles.tabEstrecho, on && { backgroundColor: colors.accent }, pressed && !on && { opacity: 0.6 }]}
             >
               {!estrecho && <t.icon color={on ? colors.surface : colors.text} size={15} />}
-              <Text style={{ color: on ? colors.surface : colors.text, fontWeight: '700', fontSize: estrecho ? 13 : 14 }} numberOfLines={1}>
+              <Text style={{ color: on ? colors.surface : colors.text, fontWeight: '700', fontSize: estrecho ? 12.5 : 14 }} numberOfLines={1}>
                 {t.label}
               </Text>
               {t.n > 0 && (
@@ -209,6 +214,10 @@ export default function Cuidar() {
           )}
         </>
       )}
+
+      {tab === 'uso' && <FuncionesCuidar colors={colors} />}
+
+      {tab === 'comunidad' && <ComunidadCuidar colors={colors} />}
 
       {tab === 'redes' && <RedesZarza colors={colors} />}
 
@@ -787,7 +796,7 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, padding: 3, gap: 3, marginVertical: 8 },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 19, paddingVertical: 9 },
   tabsEstrecho: { flexWrap: 'wrap', borderRadius: 20 },
-  tabEstrecho: { flex: 0, flexBasis: '32%', flexGrow: 1, paddingHorizontal: 8, borderRadius: 16 },
+  tabEstrecho: { flex: 0, flexBasis: '23%', flexGrow: 1, paddingHorizontal: 4, borderRadius: 16 },
   badge: { borderRadius: 9, minWidth: 18, paddingHorizontal: 5, alignItems: 'center' },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },

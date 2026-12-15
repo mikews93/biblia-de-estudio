@@ -70,6 +70,7 @@ export async function saveEntrada(entrada: Entrada) {
   // En Mi diario y en la racha devocional: el día cuenta aunque luego se borre la entrada.
   const { book, chapter, verse } = entrada;
   markStudyDay();
+  void import('./medir').then((m) => m.contar('funcion:devocional-terminar')).catch(() => {});
   anotar('devocional', `${book}.${chapter}${verse ? `.${verse}` : ''}`, entrada.reference, verse ? verseHref(book, chapter, verse) : chapterHref(book, chapter));
 }
 

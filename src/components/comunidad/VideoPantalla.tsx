@@ -9,6 +9,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { CommentIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon } from '@/components/icons';
 import { Line, type IconProps } from '@/components/iconLine';
 import { useAccount } from '@/lib/comunidad';
+import { medirPublicacion } from '@/lib/medirComunidad';
 import { origenCompartir } from '@/lib/sitio';
 import { type Publicacion, like } from '@/lib/social';
 import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
@@ -140,6 +141,7 @@ export default memo(function VideoPantalla({
             cubrir={(post.datos.forma ?? 'historia') === 'historia'}
             onDobleToque={dobleToque}
             arriba={arriba}
+            onHito={(h) => medirPublicacion(h, post)}
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.centro]}>
@@ -196,6 +198,7 @@ export default memo(function VideoPantalla({
           enlace={enlace}
           texto={frase}
           nombre={`zarza-${medio ?? 'video'}`}
+          onCompartir={() => medirPublicacion('compartir', post)}
         />
       ) : null}
     </View>
@@ -212,12 +215,15 @@ function Reproductor({
   cubrir,
   onDobleToque,
   arriba,
+  onHito,
 }: {
   url: string;
   activo: boolean;
   cubrir: boolean;
   onDobleToque: () => void;
   arriba: number;
+  /** Se vio la mitad o el video entero (una vez por cada vez que llega a la vista). */
+  onHito?: (hito: 'mitad' | 'fin') => void;
 }) {
   const [sonido, ponerSonido] = useSonidoVideos();
   // El navegador no dejó sonar: sigue en silencio hasta un toque.
@@ -361,7 +367,7 @@ function Reproductor({
         </View>
       ) : null}
 
-      <Avance player={player} />
+      <Avance player={player} activo={activo} onHito={onHito} />
     </>
   );
 }
@@ -370,10 +376,34 @@ function Reproductor({
  * La rayita de avance, aparte: el tiempo del video llega cuatro veces por segundo y, si lo escuchara el reproductor,
  * cada vez se volvía a dibujar todo (sombras, botones, el video) mientras se desliza.
  */
-function Avance({ player }: { player: ReturnType<typeof useVideoPlayer> }) {
+function Avance({
+  player,
+  activo,
+  onHito,
+}: {
+  player: ReturnType<typeof useVideoPlayer>;
+  activo: boolean;
+  onHito?: (hito: 'mitad' | 'fin') => void;
+}) {
   const { currentTime } = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
   const duracion = player.duration || 0;
   const avance = duracion ? Math.min(1, currentTime / duracion) : 0;
+  // Hasta dónde se vio (para saber qué videos se terminan). El video da vueltas: «fin» es pasar del 92 %.
+  const hitos = useRef({ mitad: false, fin: false });
+  useEffect(() => {
+    if (!activo) hitos.current = { mitad: false, fin: false };
+  }, [activo]);
+  useEffect(() => {
+    if (!activo || !onHito) return;
+    if (avance >= 0.5 && !hitos.current.mitad) {
+      hitos.current.mitad = true;
+      onHito('mitad');
+    }
+    if (avance >= 0.92 && !hitos.current.fin) {
+      hitos.current.fin = true;
+      onHito('fin');
+    }
+  }, [avance, activo, onHito]);
   return (
     <View style={styles.barra} pointerEvents="none">
       <View style={[styles.avance, { width: `${avance * 100}%` }]} />

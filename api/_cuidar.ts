@@ -4,6 +4,8 @@
 //   propone preguntas frecuentes, reescritas y sin datos personales, y quien cuida las aprueba o las cambia.
 // - Iglesias anfitrionas (api/_iglesias.ts): revisar las postulaciones (aprobar o rechazar), darlas de alta a mano,
 //   pausarlas, reanudar las que se pausaron solas y cambiar sus preguntas al día.
+// - Comunidad (cuidarComunidad): qué publicaciones se ven y cuáles mueven a reaccionar o comentar, sin saber quién.
+// - Funciones (cuidarFunciones): qué pantallas, funciones y botones se usan, para decidir qué reacomodar o quitar.
 // - Uso (cuidarUso): cuánta gente usa Zarza, solo con totales. No guarda nada nuevo de nadie: cuenta lo que ya está
 //   en la base (cuentas, capítulos leídos, progreso sincronizado, preguntas a la IA) y deja fuera a quienes cuidan.
 //
@@ -13,13 +15,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type postgres from 'postgres';
 
+import { comunidadUso } from './_comunidadUso';
 import { diaSql, HOY_SQL } from './_dia';
 import { IGLESIAS_SCHEMA, LAMPARA_IGLESIA, nuevoCodigo } from './_iglesias';
 import { notifyUser } from './_push';
 import { conClaude } from './_quilate';
 import { PREGUNTAS_SCHEMA } from './_preguntas';
 import { cuidadores, esCuidador, SENALES_SCHEMA } from './_senales';
-import { usoReciente } from './_uso';
+import { usoPorClave, usoReciente } from './_uso';
 
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
@@ -235,6 +238,22 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
           from lecturas where dia > ${hoy} - 30 and usuario_id in (${gente})`;
         return r;
       });
+      // Devocionales terminados (la entrada de Mi diario anota «AAAA-MM-DD|devocional|ref» en el almacén actividad, que
+      // se sincroniza con cuenta). Solo cuentan quienes tienen cuenta; sin cuenta lo dice uso_diario (devocional-terminar).
+      const devocionales = await contar(async () => {
+        const dia = sql.unsafe(`to_date(split_part(clave, '|', 1), 'YYYY-MM-DD')`);
+        const [r] = await sql<{ personas: number; hechos: number; personasMes: number; hechosMes: number; repiten: number }[]>`
+          with d as (
+            select usuario_id, ${dia} as dia from datos
+            where almacen = 'actividad' and split_part(clave, '|', 2) = 'devocional' and usuario_id in (${gente})
+          ), m as (select * from d where dia > ${hoy} - 30)
+          select count(distinct usuario_id) filter (where dia > ${hoy} - 7)::int as personas,
+            count(*) filter (where dia > ${hoy} - 7)::int as hechos,
+            count(distinct usuario_id)::int as "personasMes", count(*)::int as "hechosMes",
+            (select count(*)::int from (select usuario_id from m group by 1 having count(distinct dia) > 1) x) as repiten
+          from m`;
+        return r;
+      });
       const invitadas = await contar(async () => {
         const [r] = await sql<{ n: number }[]>`
           select count(*)::int as n from usuarios where invitado_por is not null and id in (${gente})`;
@@ -256,7 +275,20 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
         console.error('uso', err);
         return null;
       });
-      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, invitadas, avisos, enIglesias, eventos };
+      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, devocionales, invitadas, avisos, enIglesias, eventos };
+    },
+
+    /** Qué funciona en Comunidad (api/_comunidadUso.ts): por clase de publicación, el embudo y cada video de Rvela. */
+    async cuidarComunidad({ sql, body, request }) {
+      await cuidador(sql, request);
+      const dias = body.dias === 7 ? 7 : 30;
+      return comunidadUso(sql, dias);
+    },
+
+    /** Qué pantallas, funciones y botones se usan (uso_diario, sin saber quién): /cuidar → Uso. */
+    async cuidarFunciones({ sql, body, request }) {
+      await cuidador(sql, request);
+      return usoPorClave(sql, body.dias === 7 ? 7 : 30);
     },
 
     async cuidarPasaje({ sql, body, request }) {
