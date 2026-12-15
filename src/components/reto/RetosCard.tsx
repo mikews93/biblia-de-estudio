@@ -20,7 +20,11 @@ const KICKER: Record<RetoBreve['tipo'], string> = {
 // El repaso del capítulo de la semana se pide una sola vez por aparato y sesión, aunque se monten dos tarjetas.
 let preparando: Promise<unknown> | null = null;
 
-export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors; conCuenta: boolean; donde: 'hoy' | 'comunidad' }) {
+/**
+ * Los retos que me tocan y mi código para retar a otros. Si el capítulo de la semana aún no tiene repaso, con cuenta lo
+ * pide una vez y vuelve a cargar. Lo usan esta tarjeta (Comunidad) y las filas de «Sigue donde ibas» en Hoy.
+ */
+export function useRetosParaMi(conCuenta: boolean) {
   const [retos, setRetos] = useState<RetoBreve[] | null>(null);
   const [miCodigo, setMiCodigo] = useState<string | null>(null);
 
@@ -44,6 +48,25 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
     };
   }, [conCuenta]);
 
+  return { retos, miCodigo };
+}
+
+/** Retar a alguien sin entrar al reto: el enlace lleva mi código para avisarme cuando lo haga. */
+export async function retarA(r: RetoBreve, miCodigo: string | null) {
+  const url = enlaceReto(r.codigo, miCodigo);
+  const message = mensajeReto(r, url);
+  try {
+    await Share.share(Platform.OS === 'ios' ? { message, url } : { message });
+  } catch {
+    /* cancelado */
+  }
+}
+
+export const kickerReto = (r: RetoBreve) => `${KICKER[r.tipo]} · ${quedan(r.hasta)}`;
+
+export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors; conCuenta: boolean; donde: 'hoy' | 'comunidad' }) {
+  const { retos, miCodigo } = useRetosParaMi(conCuenta);
+
   if (!retos?.length) return null;
   // Primero lo que falta por hacer; en Hoy, solo uno para no ocupar la pantalla.
   const orden = [...retos].sort((a, b) => Number(a.hecho) - Number(b.hecho));
@@ -55,16 +78,9 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
     navigate(() => router.push(`/reto/${codigo}` as never), 'forward');
   };
 
-  // Retar a alguien sin entrar al reto: el enlace lleva mi código para avisarme cuando lo haga.
-  const retar = async (r: RetoBreve) => {
+  const retar = (r: RetoBreve) => {
     if (donde === 'hoy') tocar('hoy', 'reto-retar');
-    const url = enlaceReto(r.codigo, miCodigo);
-    const message = mensajeReto(r, url);
-    try {
-      await Share.share(Platform.OS === 'ios' ? { message, url } : { message });
-    } catch {
-      /* cancelado */
-    }
+    return retarA(r, miCodigo);
   };
 
   return (

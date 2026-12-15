@@ -25,7 +25,7 @@ test('la bienvenida elige versión, meta y letra, y lleva a la meta elegida', as
 
   // Ya vista, no vuelve a salir.
   await page.goto('/?bienvenida=1');
-  await expect(page.getByText('Tu semana')).toBeVisible();
+  await expect(page.getByTestId('hoy-semana')).toBeVisible();
   await expect(page.getByText('Te damos la bienvenida a Zarza')).toHaveCount(0);
 });
 
