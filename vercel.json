@@ -40,7 +40,9 @@
       "excludeFiles": "dist/**"
     },
     "api/notificaciones.ts": {
-      "maxDuration": 60
+      "includeFiles": "dist/data/books.json",
+      "maxDuration": 60,
+      "excludeFiles": "dist/**"
     },
     "api/auth.ts": {
       "maxDuration": 30

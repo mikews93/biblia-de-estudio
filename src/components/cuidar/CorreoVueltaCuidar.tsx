@@ -1,5 +1,5 @@
-// /cuidar → Uso, arriba: «Correo de regreso» (api/_correoVuelta.ts). Cuántas cuentas llevan días sin volver, la vista
-// previa del correo tal cual, «Enviarme una prueba» y, solo al confirmarlo, el envío a esa lista. Nada sale solo.
+// /cuidar → Uso, arriba: «Correo de regreso» (api/_correoVuelta.ts). Sale solo cada día desde las 10 a. m.; aquí se ve
+// a cuántas cuentas les toca, la vista previa tal cual, «Enviarme una prueba» y, al confirmarlo, adelantar el envío.
 import { createElement, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +12,8 @@ type Vista = {
   bajas: number;
   diasSinVolver: number;
   diasEntre: number;
+  horaAutomatico: number;
+  maxSinRespuesta: number;
   vista: { asunto: string; texto: string; html: string };
 };
 
@@ -79,6 +81,10 @@ export default function CorreoVueltaCuidar({ colors }: { colors: Colors }) {
           en {data.diasEntre} días.
         </Text>
       </View>
+      <Text style={{ color: colors.text, fontSize: 13, lineHeight: 19, marginTop: 8 }} testID="correo-automatico">
+        Sale solo cada día desde las {data.horaAutomatico}:00 a. m. A quien no vuelve le escribimos como mucho {data.maxSinRespuesta} veces, una
+        al mes.
+      </Text>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
         {plural(data.enviados30, 'enviado', 'enviados')} en 30 días · {plural(data.bajas, 'persona pidió', 'personas pidieron')} no recibir más
       </Text>
@@ -119,13 +125,13 @@ export default function CorreoVueltaCuidar({ colors }: { colors: Colors }) {
             </Pressable>
           ) : (
             <Pressable onPress={() => setConfirmar(true)} disabled={!!ocupado} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.accent }]}>
-              <Text style={{ color: colors.surface, fontWeight: '700' }}>Enviar a {plural(data.personas, 'persona', 'personas')}…</Text>
+              <Text style={{ color: colors.surface, fontWeight: '700' }}>Enviar ya a {plural(data.personas, 'persona', 'personas')}…</Text>
             </Pressable>
           ))}
       </View>
       {confirmar && (
         <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>
-          Sale desde soporte@zarzabiblia.com, uno por persona, con su nombre y su último capítulo. No se puede deshacer.
+          Sale desde soporte@zarzabiblia.com, uno por persona, con su nombre y su último capítulo, sin esperar al envío de las 10. No se puede deshacer.
         </Text>
       )}
     </View>

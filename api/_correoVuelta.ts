@@ -1,8 +1,9 @@
 // El correo de regreso (src/lib/correoVueltaTexto.ts): a quien tiene cuenta, entró hace al menos 3 días y lleva
 // DIAS_SIN_VOLVER días sin leer, sincronizar ni preguntar a la IA. Como mucho uno cada 30 días por persona.
 //
-// Nunca sale solo: lo envía quien cuida Zarza desde /cuidar → Correo, después de ver cuántas personas son y la vista
-// previa, y de mandarse una prueba (Mike, 2026-12-15: ningún correo sin su OK). Quien cuida nunca lo recibe.
+// Sale solo una vez al día, desde las 10 a. m. de Colombia, en la ronda de avisos (api/notificaciones.ts) (Mike,
+// 2026-12-15: «no debería esperar por mí»). Desde /cuidar → Uso se ve la vista previa, se manda una prueba y se puede
+// adelantar el envío del día. Quien cuida nunca lo recibe. A quien no vuelve, como mucho tres seguidos y nunca más.
 // La baja va con un enlace firmado (zarzabiblia.com/correos?u=…&f=…), sin entrar a la cuenta, y se puede deshacer.
 //
 // El guion bajo hace que Vercel no la publique como función: sus acciones van por /api/comunidades.
@@ -27,6 +28,10 @@ export const DIAS_SIN_VOLVER = 7;
 export const DIAS_ENTRE_CORREOS = 30;
 /** Tope por envío (el plan gratis de Resend deja 100 correos al día). */
 export const MAX_POR_ENVIO = 90;
+/** Correos seguidos sin que la persona vuelva: después de estos, ya no se le escribe más. */
+export const MAX_SIN_RESPUESTA = 3;
+/** Hora de Colombia desde la que sale el envío automático del día. */
+export const HORA_AUTOMATICO = 10;
 
 const REMITENTE = 'Zarza <soporte@zarzabiblia.com>';
 
@@ -83,15 +88,13 @@ export async function elegibles(sql: Sql): Promise<Elegible[]> {
       and u.creado < now() - interval '3 days'
       and greatest(coalesce(ultima.dia, ${sql.unsafe(diaSql('u.creado'))}), ${sql.unsafe(diaSql('u.creado'))}) <= ${hoy} - ${DIAS_SIN_VOLVER}::int
       and not exists (select 1 from correos_vuelta c where c.usuario_id = u.id and c.enviado > now() - make_interval(days => ${DIAS_ENTRE_CORREOS}))
+      and (select count(*) from correos_vuelta c where c.usuario_id = u.id
+        and c.enviado >= coalesce(ultima.dia, ${sql.unsafe(diaSql('u.creado'))})) < ${MAX_SIN_RESPUESTA}
     order by u.creado
     limit ${MAX_POR_ENVIO}`;
 }
 
-async function correoDe(
-  persona: Pick<Elegible, 'id' | 'nombre' | 'libro' | 'capitulo'>,
-  hoy: string,
-  libros: () => Promise<{ id: string; name: string }[]>,
-) {
+async function correoDe(persona: Pick<Elegible, 'id' | 'nombre' | 'libro' | 'capitulo'>, hoy: string, libros: () => Promise<{ id: string; name: string }[]>) {
   let lectura: { titulo: string; url: string } | null = null;
   if (persona.libro && persona.capitulo) {
     const libro = (await libros().catch(() => [])).find((b) => b.id === persona.libro);
@@ -125,6 +128,53 @@ async function enviarResend(correos: { to: string; subject: string; text: string
 }
 
 const hoyDe = async (sql: Sql) => (await sql<{ hoy: string }[]>`select ${sql.unsafe(HOY_SQL)}::text as hoy`)[0].hoy;
+
+type Libros = () => Promise<{ id: string; name: string }[]>;
+
+/** Envía el correo a una lista, en tandas de 50, y anota cada envío. Si Resend falla, para y deshace la tanda. */
+async function enviarLista(sql: Sql, lista: Elegible[], hoy: string, libros: Libros) {
+  let enviados = 0;
+  for (let i = 0; i < lista.length; i += 50) {
+    const tanda = lista.slice(i, i + 50);
+    const correos = await Promise.all(tanda.map(async (p) => ({ to: p.correo, baja: enlaceBaja(p.id), ...(await correoDe(p, hoy, libros)) })));
+    // Se anotan antes de enviar: si algo falla, mejor un correo de menos que uno repetido.
+    await sql`insert into correos_vuelta ${sql(tanda.map((p) => ({ usuario_id: p.id })))}`;
+    try {
+      const ids = await enviarResend(correos);
+      enviados += tanda.length;
+      for (const [j, r] of ids.entries()) {
+        if (r?.id) await sql`update correos_vuelta set resend_id = ${r.id} where usuario_id = ${tanda[j].id} and resend_id is null`;
+      }
+    } catch (err) {
+      console.error('correo de regreso', err);
+      await sql`delete from correos_vuelta where usuario_id = any(${tanda.map((p) => p.id)}::uuid[]) and resend_id is null and enviado > now() - interval '5 minutes'`;
+      return { enviados, error: true };
+    }
+  }
+  return { enviados, error: false };
+}
+
+/**
+ * El envío automático: una vez al día, desde las HORA_AUTOMATICO de Colombia, a quienes toque. Lo llama cada ronda
+ * de avisos; casi siempre sale enseguida porque ya se hizo hoy. Si Resend falla, se intenta en la ronda siguiente.
+ */
+export async function correoVueltaAutomatico(sql: Sql, libros: Libros, horaDePrueba?: number) {
+  if (!process.env.RESEND_API_KEY) return null;
+  const [ahora] = await sql<{ hoy: string; hora: number }[]>`
+    select ${sql.unsafe(HOY_SQL)}::text as hoy, extract(hour from now() at time zone 'America/Bogota')::int as hora`;
+  if ((horaDePrueba ?? ahora.hora) < HORA_AUTOMATICO) return null;
+  // Una sola vez al día aunque haya dos rondas a la vez: quien gana la fila hace el envío.
+  const [turno] = await sql`
+    insert into ajustes (clave, valor) values ('correo_vuelta_dia', ${ahora.hoy})
+    on conflict (clave) do update set valor = excluded.valor where ajustes.valor <> excluded.valor
+    returning 1`;
+  if (!turno) return null;
+  const lista = await elegibles(sql);
+  const r = lista.length ? await enviarLista(sql, lista, ahora.hoy, libros) : { enviados: 0, error: false };
+  // Si Resend falló, se suelta el día para reintentar en la próxima ronda (lo ya enviado no se repite: quedó anotado).
+  if (r.error) await sql`update ajustes set valor = '' where clave = 'correo_vuelta_dia'`;
+  return r;
+}
 
 export function correoVueltaActions(deps: {
   auth: (sql: Sql, request: Request) => Promise<Yo>;
@@ -166,32 +216,17 @@ export function correoVueltaActions(deps: {
       if (body.modo === 'enviar') {
         // Se envía solo a la lista que se vio: si cambió mientras tanto, hay que volver a mirarla.
         if (body.confirmar !== lista.length || !lista.length) throw deps.fail('La lista cambió. Vuelve a mirarla antes de enviar.', 409);
-        let enviados = 0;
-        for (let i = 0; i < lista.length; i += 50) {
-          const tanda = lista.slice(i, i + 50);
-          const correos = await Promise.all(
-            tanda.map(async (p) => ({ to: p.correo, baja: enlaceBaja(p.id), ...(await correoDe(p, hoy, deps.books)) })),
-          );
-          // Se anotan antes de enviar: si algo falla, mejor un correo de menos que uno repetido.
-          await sql`insert into correos_vuelta ${sql(tanda.map((p) => ({ usuario_id: p.id })))}`;
-          try {
-            const ids = await enviarResend(correos);
-            enviados += tanda.length;
-            for (const [j, r] of ids.entries()) {
-              if (r?.id) await sql`update correos_vuelta set resend_id = ${r.id} where usuario_id = ${tanda[j].id} and resend_id is null`;
-            }
-          } catch (err) {
-            console.error('correo de regreso', err);
-            await sql`delete from correos_vuelta where usuario_id = any(${tanda.map((p) => p.id)}::uuid[]) and resend_id is null and enviado > now() - interval '5 minutes'`;
-            throw deps.fail(`Se enviaron ${enviados} y luego falló Resend. Inténtalo de nuevo en un momento.`, 502);
-          }
-        }
+        const r = await enviarLista(sql, lista, hoy, deps.books);
+        if (r.error) throw deps.fail(`Se enviaron ${r.enviados} y luego falló Resend. Inténtalo de nuevo en un momento.`, 502);
+        const enviados = r.enviados;
         return { enviados };
       }
 
       return {
         personas: lista.length,
         enviados30,
+        horaAutomatico: HORA_AUTOMATICO,
+        maxSinRespuesta: MAX_SIN_RESPUESTA,
         bajas,
         diasSinVolver: DIAS_SIN_VOLVER,
         diasEntre: DIAS_ENTRE_CORREOS,
