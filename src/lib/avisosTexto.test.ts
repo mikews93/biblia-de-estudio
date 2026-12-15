@@ -110,3 +110,44 @@ describe('enSilencio', () => {
     expect(enSilencio(14 * 60, null, null)).toBe(false);
   });
 });
+
+describe('dato del día y quien se alejó', () => {
+  const prefs = { lectura: true, tarjetas: true, reto: true };
+  const lectura = { titulo: 'Juan 3', url: '/juan/3' };
+
+  it('un día sí y otro no, el dato del día en vez de «Tu lectura de hoy»', () => {
+    // 2026-12-15 es día par (días desde 1970); 2026-12-16, impar.
+    const par = dailyMessage({ abierta: '2026-12-15', lectura }, prefs, '2026-12-15')!;
+    expect(par.url).toMatch(/^\/estudio\//);
+    expect(par.body).toContain('Juan 3 te espera');
+    expect(dailyMessage({ abierta: '2026-12-16', lectura }, prefs, '2026-12-16')!.title).toBe('Tu lectura de hoy');
+  });
+
+  it('las apps viejas, que no dicen cuándo se abrió Zarza, siguen con el recordatorio de siempre', () => {
+    expect(dailyMessage({ lectura }, prefs, '2026-12-16')!.title).toBe('Tu lectura de hoy');
+  });
+
+  it('a quien no abre Zarza hace días: solo a los 3, 7, 14 y 30 días, luego una vez al mes', () => {
+    const toca = (dias: number) => {
+      const hoy = new Date(Date.parse('2026-12-01T12:00:00Z') + dias * 86_400_000).toISOString().slice(0, 10);
+      return dailyMessage({ abierta: '2026-12-01', lectura }, prefs, hoy);
+    };
+    const avisados = Array.from({ length: 95 }, (_, d) => d).filter((d) => d >= 3 && toca(d));
+    expect(avisados).toEqual([3, 7, 14, 30, 60, 90]);
+    const a = toca(7)!;
+    expect(a.tag).toBe('vuelta');
+    expect(a.url).toMatch(/^\/estudio\//);
+    expect(a.body).toContain('Juan 3');
+  });
+
+  it('sin el recordatorio de lectura encendido no hay aviso de vuelta', () => {
+    expect(dailyMessage({ abierta: '2026-12-01' }, { ...prefs, lectura: false }, '2026-12-04')).toBeNull();
+  });
+
+  it('el dato del día nunca es un tema de dolor o íntimo', async () => {
+    const { datoDelDia, NO_EN_AVISO, cuantosDatos } = await import('./datoDelDia');
+    const vistos = new Set(Array.from({ length: 200 }, (_, i) => datoDelDia(`2026-01-01`, i).clave));
+    expect(vistos.size).toBe(cuantosDatos());
+    for (const c of NO_EN_AVISO) expect(vistos.has(c)).toBe(false);
+  });
+});

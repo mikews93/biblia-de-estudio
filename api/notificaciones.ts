@@ -172,6 +172,7 @@ export function cleanEstado(raw: unknown): EstadoAvisos {
       .map((x) => ({ dias: x.dias as number, vence: x.vence as string, tipo: x.tipo as (typeof TIPOS_RACHA)[number] }));
   }
   if (isMinute(r.habitual)) out.habitual = r.habitual;
+  if (isDate(r.abierta)) out.abierta = r.abierta;
   return out;
 }
 

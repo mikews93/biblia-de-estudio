@@ -43,6 +43,8 @@ export type Ajustes = {
   rachas: AjustesRacha;
   /** La persona cerró la invitación de la pantalla Hoy. */
   invitacionVista?: boolean;
+  /** La persona dijo «Ahora no» a la invitación al terminar un capítulo (src/components/InvitacionAvisos.tsx). */
+  invitacionLeer?: string;
 };
 
 export type AjustesRacha = {
@@ -381,6 +383,45 @@ export async function probar() {
 
 export const cerrarInvitacion = () => load().then(() => set({ invitacionVista: true }));
 
+/** Días que espera la invitación al terminar un capítulo después de un «Ahora no» antes de volver a salir (una vez más). */
+export const INVITAR_DE_NUEVO = 14;
+
+/** «Ahora no» a la invitación del final del capítulo: vuelve a salir en INVITAR_DE_NUEVO días; la segunda vez, nunca más. */
+export const cerrarInvitacionLeer = (hoy: string) =>
+  load().then(() => set({ invitacionLeer: state.invitacionLeer ? 'nunca' : hoy }));
+
+/** ¿Toca invitar a activar los avisos al terminar un capítulo? */
+export function tocaInvitarLeer(a: Pick<Ajustes, 'endpoint' | 'invitacionLeer'>, hoy: string, sop: Soporte, perm: string) {
+  if (a.endpoint || sop !== 'si' || perm === 'denied') return false;
+  if (!a.invitacionLeer) return true;
+  if (a.invitacionLeer === 'nunca') return false;
+  const dias = (Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${a.invitacionLeer}T12:00:00Z`)) / 86_400_000;
+  return dias >= INVITAR_DE_NUEVO;
+}
+
+/**
+ * La hora del aviso cuando se activa con un toque: la de ahora, redondeada al cuarto de hora, porque es cuando la persona
+ * suele tener un momento para leer. Entre las 6 de la mañana y las 9 de la noche; fuera de eso, las 7 de la mañana.
+ */
+export function horaDeAhora(fecha = new Date()) {
+  const m = fecha.getHours() * 60 + fecha.getMinutes();
+  const redondo = Math.round(m / 15) * 15;
+  return redondo >= 6 * 60 && redondo <= 21 * 60 ? redondo : HORA_POR_DEFECTO;
+}
+
+/** Activa los avisos con un toque, a la hora dada (minutos del día). Lanza como activar(). */
+export async function activarAHora(hora: number) {
+  await load();
+  const antes = state.hora;
+  set({ hora });
+  try {
+    await activar();
+  } catch (e) {
+    set({ hora: antes });
+    throw e;
+  }
+}
+
 /** Al entrar o salir de la cuenta: la suscripción se une o se separa de ella (los avisos de comunidad). */
 export async function cuentaCambio() {
   await load();
@@ -450,7 +491,8 @@ export function buildEstado(input: {
 }): EstadoAvisos {
   const { plans, cards, days, books, last, today, rachas, habitual } = input;
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
-  const estado: EstadoAvisos = {};
+  // Hoy se abrió Zarza: con eso el servidor sabe cuándo alguien lleva días sin volver (src/lib/avisosTexto.ts).
+  const estado: EstadoAvisos = { abierta: today };
 
   const read = days.filter((d) => d <= today).sort().at(-1);
   if (read) estado.leido = read;

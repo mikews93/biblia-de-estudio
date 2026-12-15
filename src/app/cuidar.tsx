@@ -6,6 +6,7 @@ import Appear from '@/components/Appear';
 import CirculosIglesia from '@/components/circulo/CirculosIglesia';
 import { confirm } from '@/components/comunidad/confirm';
 import FuncionesCuidar from '@/components/cuidar/FuncionesCuidar';
+import CorreoVueltaCuidar from '@/components/cuidar/CorreoVueltaCuidar';
 import ComunidadCuidar from '@/components/cuidar/ComunidadCuidar';
 import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
@@ -215,7 +216,12 @@ export default function Cuidar() {
         </>
       )}
 
-      {tab === 'uso' && <FuncionesCuidar colors={colors} />}
+      {tab === 'uso' && (
+        <>
+          <CorreoVueltaCuidar colors={colors} />
+          <FuncionesCuidar colors={colors} />
+        </>
+      )}
 
       {tab === 'comunidad' && <ComunidadCuidar colors={colors} />}
 

@@ -1,6 +1,7 @@
 // Qué dice el recordatorio diario y cuándo toca enviarlo. Sin dependencias: lo usan el servidor
 // (api/notificaciones.ts, que lo envía) y la app (la vista previa en la pantalla de notificaciones).
 
+import { datoDelDia, numeroDia } from './datoDelDia';
 import type { EstadoRacha } from './rachaTexto';
 
 export type Aviso = {
@@ -30,6 +31,8 @@ export type EstadoAvisos = {
   rachas?: EstadoRacha[];
   /** A qué hora (minutos del día) suele abrir la Biblia la persona, para el aviso de la racha. */
   habitual?: number;
+  /** Último día (fecha local) en que se abrió Zarza en este aparato. Las apps viejas no lo mandan. */
+  abierta?: string;
 };
 
 export type Preferencias = { lectura: boolean; tarjetas: boolean; reto: boolean };
@@ -40,8 +43,54 @@ export const MAX_RETRASO = 4 * 60;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/**
+ * Días sin abrir Zarza en los que sí se avisa a quien se alejó: uno a los 3, a la semana, a las dos semanas y al mes;
+ * después, uno al mes. Los demás días, silencio: el mismo recordatorio cada día a quien no vuelve cansa y lleva a
+ * apagar los avisos.
+ */
+export const DIAS_VUELTA = [3, 7, 14, 30];
+export const tocaVuelta = (dias: number) => DIAS_VUELTA.includes(dias) || (dias > 30 && dias % 30 === 0);
+
+/** Días enteros entre dos fechas «AAAA-MM-DD». */
+export const diasEntre = (desde: string, hasta: string) => numeroDia(hasta) - numeroDia(desde);
+
+/** El aviso para quien lleva días sin abrir Zarza: algo interesante que le guardamos, nunca un reproche. */
+export function avisoVuelta(dias: number, hoy: string, lectura?: EstadoAvisos['lectura']): Aviso {
+  // Otro dato que el del día: si a alguien le tocó ese y no lo abrió, mejor ofrecer uno distinto.
+  const dato = datoDelDia(hoy, 7);
+  const cierre =
+    dias < 7
+      ? 'Te lo guardamos para cuando tengas un momento.'
+      : dias < 14
+        ? `Tu lugar sigue aquí${lectura ? `: ${lectura.titulo}` : ''}.`
+        : 'Sin prisa. Cuando quieras, aquí estamos.';
+  return { title: dato.titulo, body: `${dato.intro} ${cierre}`, url: `${dato.url}?aviso=vuelta`, tag: 'vuelta' };
+}
+
+/** El dato del día como aviso, con la lectura pendiente al final si la hay. */
+export function avisoDato(hoy: string, lectura?: EstadoAvisos['lectura']): Aviso {
+  const dato = datoDelDia(hoy);
+  return {
+    title: dato.titulo,
+    body: lectura ? `${dato.intro} Y ${lectura.titulo} te espera.` : dato.intro,
+    url: `${dato.url}?aviso=dato`,
+    tag: 'diario',
+  };
+}
+
+/** Qué aviso abrió la app, para contarlo (src/lib/toquesClaves.ts): el dato del día, el de vuelta, o cualquier otro. */
+export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'despertador' | 'abrir' {
+  if (url.startsWith('/despertar')) return 'despertador';
+  const m = /[?&]aviso=(dato|vuelta)\b/.exec(url);
+  return m ? (m[1] as 'dato' | 'vuelta') : 'abrir';
+}
+
 /** El recordatorio de un día, o null si no hay nada que decir (ya leyó y no tiene tarjetas ni reto). */
 export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: string): Aviso | null {
+  // Quien lleva 3 días o más sin abrir Zarza: solo algunos días, con algo interesante (src/lib/datoDelDia.ts).
+  const sinAbrir = estado.abierta && estado.abierta <= hoy ? diasEntre(estado.abierta, hoy) : 0;
+  if (sinAbrir >= DIAS_VUELTA[0]) return prefs.lectura && tocaVuelta(sinAbrir) ? avisoVuelta(sinAbrir, hoy, estado.lectura) : null;
+
   const due = prefs.tarjetas ? (estado.tarjetas ?? []).filter((d) => d <= hoy).length : 0;
   const reto = prefs.reto ? estado.reto : undefined;
   const retoHoy = reto?.dias.find((d) => d.fecha === hoy);
@@ -58,6 +107,8 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
     };
   }
   if (prefs.lectura && estado.leido !== hoy) {
+    // Un día sí y otro no, el dato del día en vez de «Tu lectura de hoy»: el mismo aviso cada día se deja de mirar.
+    if (estado.abierta && numeroDia(hoy) % 2 === 0 && !cards) return avisoDato(hoy, estado.lectura);
     const first = estado.lectura ? `${estado.lectura.titulo} te espera.` : 'Unos minutos con la Palabra hacen bien al alma.';
     const second = cards ? `También tienes ${cards}.` : estado.lectura ? 'Unos minutos con la Palabra hacen bien al alma.' : '¿Abrimos la Biblia?';
     return { title: 'Tu lectura de hoy', body: `${first} ${second}`, url: estado.lectura?.url ?? '/', tag: 'diario' };
