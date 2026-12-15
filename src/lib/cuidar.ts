@@ -132,8 +132,13 @@ export function resumenEventos(eventos: { clave: string; n: number; hoy: number 
   const filas: { label: string; valor: number; nota?: string }[] = [];
   const suma = (re: RegExp) => eventos.filter((e) => re.test(e.clave)).reduce((t, e) => t + e.n, 0);
   for (const p of ['android', 'ios']) {
-    const e = eventos.find((x) => x.clave === `app:${p}:abierta`);
-    if (e) filas.push({ label: `App de ${p === 'ios' ? 'iPhone' : 'Android'} abierta (aparatos por día, 7 días)`, valor: e.n, nota: `${e.hoy} hoy` });
+    // Las versiones de antes de medir.ts avisaban con «app:android:abierta»; las de ahora, con «app:abierta:dia:android».
+    // Cada aparato manda una sola de las dos al día, así que se suman.
+    const es = eventos.filter((x) => x.clave === `app:${p}:abierta` || x.clave === `app:abierta:dia:${p}`);
+    if (!es.length) continue;
+    const n = es.reduce((t, e) => t + e.n, 0);
+    const hoy = es.reduce((t, e) => t + e.hoy, 0);
+    filas.push({ label: `App de ${p === 'ios' ? 'iPhone' : 'Android'} abierta (aparatos por día, 7 días)`, valor: n, nota: `${hoy} hoy` });
   }
   for (const p of ['google', 'facebook', 'apple']) {
     const bien = suma(new RegExp(`^entrar:${p}:\\w+:(creada|listo|conectado)$`));

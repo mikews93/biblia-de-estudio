@@ -7,6 +7,7 @@
 import type postgres from 'postgres';
 
 import { claveDeUsoValida } from '../src/lib/usoClaves';
+import { diaColombia, HOY_SQL } from './_dia';
 import { migrar } from './_esquema';
 import { waitUntil } from './_seguir';
 
@@ -43,7 +44,7 @@ export async function contarUso(sql: Sql, clave: string) {
     });
     await listo;
     await sql`
-      insert into uso_diario (dia, clave, n) values (current_date, ${clave}, 1)
+      insert into uso_diario (dia, clave, n) values (${sql.unsafe(HOY_SQL)}, ${clave}, 1)
       on conflict (dia, clave) do update set n = uso_diario.n + 1`;
   } catch (err) {
     console.error('uso', err);
@@ -53,9 +54,9 @@ export async function contarUso(sql: Sql, clave: string) {
 const MAX_LOTE = 120;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** El día del aparato si es hoy, ayer o mañana en UTC (Bogotá va 5 horas atrás); si no, hoy. */
+/** El día del aparato si es hoy, ayer o mañana en UTC (Bogotá va 5 horas atrás); si no, hoy en Colombia. */
 export function diaDelLote(dia: unknown, ahora = new Date()) {
-  const hoy = iso(ahora);
+  const hoy = diaColombia(ahora);
   if (typeof dia !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return hoy;
   const cerca = [-1, 0, 1].map((n) => iso(new Date(ahora.getTime() + n * 86_400_000)));
   return cerca.includes(dia) ? dia : hoy;
@@ -107,9 +108,11 @@ async function aQuilate(dia: string, claves: string[]) {
 /** Las claves de los últimos `dias` días con su total, de la más usada a la menos. */
 export async function usoReciente(sql: Sql, dias = 7) {
   await (listo ??= migrar(sql, USO_SCHEMA));
+  // «Hoy» es el día de Colombia: el aparato manda su fecha local y la base corre en UTC (api/_dia.ts).
+  const hoy = sql.unsafe(HOY_SQL);
   return sql<{ clave: string; n: number; hoy: number }[]>`
-    select clave, sum(n)::int as n, coalesce(sum(n) filter (where dia = current_date), 0)::int as hoy
-    from uso_diario where dia > current_date - ${dias}::int group by clave order by n desc`;
+    select clave, sum(n)::int as n, coalesce(sum(n) filter (where dia = ${hoy}), 0)::int as hoy
+    from uso_diario where dia > ${hoy} - ${dias}::int group by clave order by n desc`;
 }
 
 /** Navegador integrado de Instagram, Facebook o TikTok: Google no deja entrar desde ahí. */

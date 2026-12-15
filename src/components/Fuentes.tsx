@@ -27,6 +27,10 @@ const sigla = (v: string) => licensedById(v)?.abbr ?? v.toUpperCase();
 const peso = (r: Revision) => (esProblema(r) ? 2 : r.estado === 'bien' ? 1 : 0);
 const peor = (rs: Revision[]) => rs.reduce<Revision | undefined>((a, r) => (!a || peso(r) > peso(a) ? r : a), undefined);
 
+// Sin fuentes, siempre la misma lista vacía: un `[]` nuevo en cada pintada volvía a lanzar la revisión de citas, que
+// vuelve a pintar, y así sin parar. En Android la app se ponía lenta y se cerraba (Mike, 2026-12-14, Apocalipsis 21).
+const SIN_FUENTES: Source[] = [];
+
 /**
  * Plegadas por defecto: bajo la respuesta solo queda una fila («Fuentes · 3 · 2 citas revisadas ⌄») que se abre con
  * un toque. Los números ⟦n⟧ del texto siguen abriendo su fuente sin desplegar la lista. Si alguna cita no cuadra, la
@@ -37,7 +41,7 @@ const peor = (rs: Revision[]) => rs.reduce<Revision | undefined>((a, r) => (!a |
  * en la respuesta que no son una fuente van al final. Sin `text` es solo la lista de fuentes.
  */
 export default function Fuentes({
-  sources = [],
+  sources = SIN_FUENTES,
   text,
   colors,
   onOpen,

@@ -2,6 +2,7 @@
 // (api/_iglesias.ts). Necesita DATABASE_URL (ver tests/api/helpers.ts) y public/data.
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { diaColombia } from '../../api/_dia';
 import { client, DB_URL, ensureSchema, HAS_DATA, Post, prepareEnv, request, unique } from './helpers';
 
 let estudiar: Post;
@@ -252,7 +253,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('Señales y Cuidar Zarza', () => {
     const curioso = await cuenta('Curioso del uso');
     expect((await call()('cuidarUso', {}, curioso)).status).toBe(403);
 
-    const hoy = new Date().toISOString().slice(0, 10);
+    // El día de Colombia, como lo manda el teléfono: «hoy» en /cuidar se cuenta en esa zona (api/_dia.ts).
+    const hoy = diaColombia();
     const ahora = client(comunidades, hoy);
     const antes = (await ahora('cuidarUso', {}, cuida)).json;
     expect(antes.semanas).toHaveLength(8);
@@ -279,7 +281,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('Señales y Cuidar Zarza', () => {
     const correo = `${unique('cuida-eventos').correo}`;
     process.env.CUIDADORES = `${process.env.CUIDADORES ?? ''},${correo}`;
     const cuida = await cuenta('Quien cuida eventos', { correo, clave: 'una clave larga' });
-    const ahora = client(comunidades, new Date().toISOString().slice(0, 10));
+    const ahora = client(comunidades, diaColombia());
     const antes = (await ahora('cuidarUso', {}, cuida)).json.eventos ?? [];
     const de = (lista: { clave: string; n: number }[], clave: string) => lista.find((e) => e.clave === clave)?.n ?? 0;
     expect((await ahora('usoApp', { plataforma: 'android' })).status).toBe(200);

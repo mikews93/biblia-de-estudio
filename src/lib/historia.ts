@@ -69,7 +69,7 @@ const PERIODOS_LISTA: Periodo[] = [
     hasta: -2100,
     ref: 'gen.1',
     sinFecha: true,
-    nota: 'Génesis 1–11 no da fechas que se puedan fijar en la historia. Como referencia, estas son las primeras civilizaciones que conoce la arqueología.',
+    nota: 'Génesis 1–11 no da fechas que se puedan fijar en la historia. Como referencia, estas son las primeras civilizaciones que conoce la arqueología. Lo que sí cuenta el texto son los años de cada padre (Génesis 5 y 11): con ellos se ve quién vivió a la vez que quién.',
   },
   { id: 'abraham', titulo: 'Abraham', desde: -2091, hasta: -1991, ref: 'gen.12', nota: PATRIARCAS },
   {

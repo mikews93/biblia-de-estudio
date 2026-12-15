@@ -6,12 +6,13 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 
 import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
-import { ArrowRightIcon, BooksIcon, CommentaryIcon, ConcordanceIcon, LecternIcon, PhoneDownloadIcon, SearchIcon } from '@/components/icons';
+import { ArrowRightIcon, BooksIcon, CommentaryIcon, ConcordanceIcon, LecternIcon, PhoneDownloadIcon, PlansIcon, SearchIcon } from '@/components/icons';
 import NoEncontrada from '@/components/NoEncontrada';
 import { Book, formatRef, getBooks, getChapter, parseRef } from '@/lib/data';
-import { AccionZarza, BloqueEstudio, FuenteEstudio, getEstudioReel } from '@/lib/estudiosReel';
+import { AccionZarza, BloqueEstudio, claveEstudio, EstudioReel, FuenteEstudio, getEstudioReel, planEstudioId } from '@/lib/estudiosReel';
 import { ENLACE_PLAY, intentPlay } from '@/lib/resena';
 import { verseHref } from '@/lib/routes';
+import { PREDICADORES, autorDe } from '@/lib/sermones';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -149,6 +150,55 @@ function Fuentes({ fuentes, abrir, colors }: { fuentes: FuenteEstudio[]; abrir: 
   );
 }
 
+/** El plan corto del estudio: lo que se promete en el mensaje («te mando un plan de 3 días»). Va arriba, antes del estudio. */
+function PlanCorto({ plan, slug, books, colors }: { plan: NonNullable<EstudioReel['plan']>; slug: string; books: Book[]; colors: Colors }) {
+  const nombre = (cap: string) => {
+    const [libro, c] = cap.split('.');
+    return `${books.find((b) => b.id === libro)?.name ?? libro} ${c}`;
+  };
+  return (
+    <View
+      style={[
+        styles.card,
+        styles.zarza,
+        { backgroundColor: colors.surface, borderColor: colors.warm },
+        !isDark(colors) && { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.06)' },
+      ]}
+      testID="estudio-plan"
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <PlansIcon color={colors.warm} size={18} />
+        <Text style={[styles.kicker, { color: colors.warm }]}>Plan de {plan.dias.length} días</Text>
+      </View>
+      <Text style={[text.body, { color: colors.text }]}>{plan.descripcion}</Text>
+      <View>
+        {plan.dias.map((d, i) => (
+          <View key={i} style={[styles.planDia, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
+            <Text style={[styles.planN, { color: colors.accent }]}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16 }}>{d.titulo}</Text>
+              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
+                {nombre(d.cap)}
+                {d.sermon ? ` · con ${PREDICADORES[autorDe(d.sermon)]?.corto ?? 'un sermón clásico'}` : ''}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Pressable
+        onPress={() => navigate(() => router.push(`/planes/${planEstudioId(slug)}` as never), 'forward')}
+        accessibilityRole="link"
+        testID="estudio-plan-empezar"
+        style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
+      >
+        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Empezar el plan</Text>
+        <ArrowRightIcon color={colors.background} size={17} />
+      </Pressable>
+      <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>Un capítulo al día con una pregunta para pensar. Gratis.</Text>
+    </View>
+  );
+}
+
 export default function EstudioReelScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const estudio = useMemo(() => getEstudioReel(String(slug ?? '')), [slug]);
@@ -177,6 +227,12 @@ export default function EstudioReelScreen() {
           <Text style={[text.body, { color: colors.muted, fontSize: 16, lineHeight: 24 }]}>{estudio.intro}</Text>
         </View>
       </Appear>
+
+      {estudio.plan && (
+        <Appear delay={40}>
+          <PlanCorto plan={estudio.plan} slug={claveEstudio(String(slug))} books={books} colors={colors} />
+        </Appear>
+      )}
 
       {estudio.bloques.map((b, i) => (
         <Appear key={i} delay={60 + i * 50}>
@@ -255,5 +311,7 @@ const styles = StyleSheet.create({
   qMark: { fontFamily: serif, fontSize: 20, fontWeight: '700', width: 14, lineHeight: 22 },
   zarza: { borderWidth: 1.5, gap: 12 },
   fuente: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 10 },
+  planDia: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 9 },
+  planN: { fontFamily: serif, fontSize: 22, width: 22, textAlign: 'center' },
   button: { borderRadius: 24, paddingVertical: 13, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
 });
