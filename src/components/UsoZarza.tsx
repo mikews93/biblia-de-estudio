@@ -56,6 +56,16 @@ export default function UsoZarza({ colors }: { colors: Colors }) {
     { label: 'Cuentas nuevas en 30 días', valor: data.cuentas.mes },
     data.capitulos && { label: 'Capítulos leídos (7 días)', valor: data.capitulos.semana },
     data.ia && { label: 'Preguntas IA (30 días)', valor: data.ia.usosMes },
+    data.devocionales && {
+      label: 'Devocionales terminados (7 días)',
+      valor: data.devocionales.hechos,
+      nota: plural(data.devocionales.personas, 'persona', 'personas'),
+    },
+    data.devocionales && {
+      label: 'Devocionales terminados (30 días)',
+      valor: data.devocionales.hechosMes,
+      nota: `${plural(data.devocionales.personasMes, 'persona', 'personas')}, ${data.devocionales.repiten} en 2+ días`,
+    },
     data.invitadas !== null && { label: 'Llegaron con un enlace de amigo', valor: data.invitadas },
     data.enIglesias !== null && { label: 'En iglesias anfitrionas', valor: data.enIglesias },
     data.avisos && { label: 'Aparatos con avisos', valor: data.avisos.total, nota: data.avisos.sinCuenta ? `${data.avisos.sinCuenta} sin cuenta` : undefined },

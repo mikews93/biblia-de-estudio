@@ -237,6 +237,22 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
           from lecturas where dia > ${hoy} - 30 and usuario_id in (${gente})`;
         return r;
       });
+      // Devocionales terminados (la entrada de Mi diario anota «AAAA-MM-DD|devocional|ref» en el almacén actividad, que
+      // se sincroniza con cuenta). Solo cuentan quienes tienen cuenta; sin cuenta lo dice uso_diario (devocional-terminar).
+      const devocionales = await contar(async () => {
+        const dia = sql.unsafe(`to_date(split_part(clave, '|', 1), 'YYYY-MM-DD')`);
+        const [r] = await sql<{ personas: number; hechos: number; personasMes: number; hechosMes: number; repiten: number }[]>`
+          with d as (
+            select usuario_id, ${dia} as dia from datos
+            where almacen = 'actividad' and split_part(clave, '|', 2) = 'devocional' and usuario_id in (${gente})
+          ), m as (select * from d where dia > ${hoy} - 30)
+          select count(distinct usuario_id) filter (where dia > ${hoy} - 7)::int as personas,
+            count(*) filter (where dia > ${hoy} - 7)::int as hechos,
+            count(distinct usuario_id)::int as "personasMes", count(*)::int as "hechosMes",
+            (select count(*)::int from (select usuario_id from m group by 1 having count(distinct dia) > 1) x) as repiten
+          from m`;
+        return r;
+      });
       const invitadas = await contar(async () => {
         const [r] = await sql<{ n: number }[]>`
           select count(*)::int as n from usuarios where invitado_por is not null and id in (${gente})`;
@@ -258,7 +274,7 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
         console.error('uso', err);
         return null;
       });
-      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, invitadas, avisos, enIglesias, eventos };
+      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, devocionales, invitadas, avisos, enIglesias, eventos };
     },
 
     /** Qué funciona en Comunidad (api/_comunidadUso.ts): por clase de publicación, el embudo y cada video de Rvela. */

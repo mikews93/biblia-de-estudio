@@ -31,6 +31,8 @@ export const ACCIONES = [
   'leer-capitulo', 'escuchar-lectura', 'escuchar-dramatizado', 'escuchar-podcast', 'escuchar-original', 'compartir-imagen',
   // El aviso para llevarse la app desde la web (src/components/InvitarApp.tsx): cuántos lo ven, lo abren o lo cierran.
   'invitar-app-ver', 'invitar-app-abrir', 'invitar-app-cerrar',
+  // El devocional guiado: cuántos lo abren y cuántos lo terminan (guardan la entrada de Mi diario).
+  'devocional-abrir', 'devocional-terminar',
 ] as const;
 
 /** Lo que salió mal en el teléfono (sin el detalle, que va a /cuidar → Fallos). */
