@@ -22,6 +22,7 @@ import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
 import { enRiesgo, FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
+import { avisoTareaReto } from './_retos';
 import { migrar } from './_esquema';
 // Sus avisos y errores también quedan en los registros de Quilate (30 días).
 import './_quilate';
@@ -382,7 +383,9 @@ const actions: Record<string, Action> = {
             const semana = await avisoSemana(sql, s.usuario_id);
             if (semana) await sendMany(sql, [s], semana);
           }
-          const aviso = dailyMessage(s.estado ?? {}, s, fecha);
+          // A mitad de un reto, a quien se sumó a su tarea: el recordatorio de hoy es la tarea (uno en vez de dos).
+          const tarea = s.usuario_id && s.comunidad ? await avisoTareaReto(sql, s.usuario_id) : null;
+          const aviso = tarea ?? dailyMessage(s.estado ?? {}, s, fecha);
           if (!aviso) return;
           await sql`update suscripciones set diario_enviado = ${fecha} where endpoint = ${s.endpoint}`;
           const [r] = await sendMany(sql, [s], aviso);
