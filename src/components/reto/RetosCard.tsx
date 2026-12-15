@@ -79,7 +79,7 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
                 {r.titulo}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 3 }} numberOfLines={1}>
-                {[r.pasaje, `${r.preguntas} preguntas`, r.tipo === 'semana' ? null : r.de].filter(Boolean).join(' · ')}
+                {[r.pasaje === r.titulo ? null : r.pasaje, `${r.preguntas} preguntas`, r.tipo === 'semana' ? 'para toda la comunidad' : r.de].filter(Boolean).join(' · ')}
               </Text>
               {presencia ? (
                 <View style={styles.vida}>
