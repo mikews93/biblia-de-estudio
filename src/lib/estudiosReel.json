@@ -5169,5 +5169,222 @@
         }
       ]
     }
+  },
+  "fuente": {
+    "serie": "Todo a la vez",
+    "titulo": "La fuente: por qué Dios es todo a la vez, y qué tiene que ver contigo",
+    "intro": "Durante toda la serie vimos cosas que Dios es a la vez y que nosotros solemos separar. Este es el estudio de donde salió: los pasajes de cada episodio, de dónde sale todo eso y por qué tú puedes reflejarlo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "La idea de toda la serie",
+        "titulo": "Dios no es la suma de sus partes",
+        "cuerpo": "Nosotros podemos ser justos sin ser pacientes, o sabios sin ser buenos. Con Dios no pasa así. Agustín de Hipona, uno de los grandes maestros de la iglesia antigua, escribió en «De la Trinidad» que en Dios ser es lo mismo que ser fuerte, justo o sabio. Por eso su amor nunca está peleado con su justicia: no son dos piezas que se equilibran, es el mismo Dios entero en cada cosa que hace. Juan lo dice en dos frases: Dios es luz, y Dios es amor.",
+        "refs": [
+          "jas.1.17",
+          "1jn.1.5",
+          "1jn.4.8"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "Lo que vimos en la serie",
+        "posturas": [
+          {
+            "titulo": "Justo y misericordioso",
+            "cuerpo": "Dios se presenta a Moisés como misericordioso y piadoso, y a la vez como el que no tiene por inocente al culpable. En la cruz las dos cosas se encuentran.",
+            "refs": [
+              "exo.34.6-exo.34.7",
+              "psa.85.10",
+              "rom.3.26"
+            ]
+          },
+          {
+            "titulo": "Cien por ciento Dios y cien por ciento hombre",
+            "cuerpo": "El Verbo era Dios, y el Verbo se hizo carne. Se cansó, lloró y durmió, y también calmó el mar y resucitó a Lázaro.",
+            "refs": [
+              "jhn.1.1",
+              "jhn.1.14",
+              "mrk.4.38-mrk.4.39",
+              "jhn.11.35"
+            ]
+          },
+          {
+            "titulo": "Eterno y nacido",
+            "cuerpo": "Antes que Abraham fuese, él es. Y nació de mujer, en Belén.",
+            "refs": [
+              "jhn.8.58",
+              "gal.4.4"
+            ]
+          },
+          {
+            "titulo": "Cordero y Pastor",
+            "cuerpo": "El Cordero de Dios que quita el pecado es también el buen pastor que da la vida por las ovejas.",
+            "refs": [
+              "jhn.1.29",
+              "jhn.10.11",
+              "rev.7.17"
+            ]
+          },
+          {
+            "titulo": "Juez y abogado",
+            "cuerpo": "El Padre dio todo el juicio al Hijo, y ese mismo Hijo es nuestro abogado.",
+            "refs": [
+              "jhn.5.22",
+              "1jn.2.1"
+            ]
+          },
+          {
+            "titulo": "Santo y cercano",
+            "cuerpo": "Santo, santo, santo, y sentado a la mesa con pecadores.",
+            "refs": [
+              "isa.6.3",
+              "luk.15.2"
+            ]
+          },
+          {
+            "titulo": "Rico y pobre",
+            "cuerpo": "Se hizo pobre, siendo rico. No para darnos dinero, sino las riquezas de su gracia.",
+            "refs": [
+              "2co.8.9",
+              "eph.1.7"
+            ]
+          },
+          {
+            "titulo": "Señor y siervo",
+            "cuerpo": "David lo llama Señor, y él vino a servir y a lavar pies.",
+            "refs": [
+              "mat.22.42-mat.22.45",
+              "mrk.10.45"
+            ]
+          },
+          {
+            "titulo": "Muerto y vivo",
+            "cuerpo": "El que estuvo muerto vive por siglos de siglos.",
+            "refs": [
+              "rev.1.17-rev.1.18"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué tiene que ver contigo",
+        "titulo": "Hechos a su imagen",
+        "cuerpo": "En la primera página de la Biblia, Dios crea al ser humano a su imagen. No somos Dios, pero fuimos hechos para reflejarlo, como un espejo refleja el sol. El Catecismo Menor de Westminster (pregunta 10) dice que Dios nos creó a su imagen en conocimiento, justicia y santidad. Por eso podemos amar, perdonar y decir la verdad: son reflejos pequeños de algo que en él está completo. Y por eso Pablo dice que en Cristo esa imagen se renueva.",
+        "refs": [
+          "gen.1.26-gen.1.27",
+          "col.3.10",
+          "eph.4.24",
+          "1jn.4.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Un solo fruto",
+        "titulo": "Todo a la vez también en nosotros",
+        "cuerpo": "Pablo no escribe «los frutos» del Espíritu, sino «el fruto»: amor, gozo, paz, paciencia, benignidad, bondad, fe, mansedumbre y templanza, todo junto, porque sale de la misma fuente. No lo fabricamos: crece cuando permanecemos en la vid. Nadie lo tiene completo todavía. Juan Calvino escribió que mientras más se parece uno a Dios, más se ve en él su imagen (Institución I.15.4), y Pablo dice que somos transformados de gloria en gloria.",
+        "refs": [
+          "gal.5.22-gal.5.23",
+          "jhn.15.5",
+          "2co.3.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El final",
+        "titulo": "De él, por él y en él",
+        "cuerpo": "Toda buena dádiva viene del Padre de las luces, y con él está el manantial de la vida. Pablo cierra la parte más profunda de Romanos así: porque de él, y por él, y en él, son todas las cosas. Agustín lo dijo como oración al comenzar sus Confesiones: nos hiciste para ti, y nuestro corazón está inquieto hasta que descanse en ti.",
+        "refs": [
+          "rom.11.33-rom.11.36",
+          "psa.36.9",
+          "jas.1.17"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cuál de las parejas de la serie te costaba más creer que van juntas?",
+          "¿Qué parte del fruto del Espíritu ves menos en tu vida hoy? Pídesela a la fuente, no a tu fuerza.",
+          "¿A quién conoces que hoy necesita ver un reflejo de Dios en ti?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza abres cada pasaje de la serie con sus comentarios, las palabras del original y lo que dijeron los Padres de la Iglesia.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Romanos 11:36",
+          "ref": "rom.11.36"
+        },
+        {
+          "etiqueta": "Abrir Génesis 1:27",
+          "ref": "gen.1.27"
+        },
+        {
+          "etiqueta": "Abrir Gálatas 5:22",
+          "ref": "gal.5.22"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Romanos 11:36",
+        "detalle": "Notas de estudio y comentarios clásicos sobre el versículo, en Zarza.",
+        "ref": "rom.11.36"
+      },
+      {
+        "titulo": "Comentarios de Génesis 1:27",
+        "detalle": "Qué significa ser creados a imagen de Dios.",
+        "ref": "gen.1.27"
+      },
+      {
+        "titulo": "Spurgeon: «El primer fruto del Espíritu» (1884)",
+        "detalle": "Sermón sobre el amor, en Gálatas 5:22.",
+        "ruta": "/sermones/spurgeon-1782"
+      },
+      {
+        "titulo": "Agustín de Hipona, «De la Trinidad», libro VI",
+        "detalle": "En Dios ser es lo mismo que ser fuerte, justo o sabio."
+      },
+      {
+        "titulo": "Agustín de Hipona, «Confesiones», libro I, capítulo 1",
+        "detalle": "«Nos hiciste para ti, y nuestro corazón está inquieto hasta que descanse en ti»."
+      },
+      {
+        "titulo": "Juan Calvino, «Institución de la religión cristiana», I.15.4",
+        "detalle": "La imagen de Dios se renueva en conocimiento, justicia y santidad."
+      },
+      {
+        "titulo": "Catecismo Menor de Westminster (1647), pregunta 10",
+        "detalle": "Dios creó al hombre a su imagen, en conocimiento, justicia y santidad."
+      },
+      {
+        "titulo": "Definición de Calcedonia (451)",
+        "detalle": "Cristo, verdadero Dios y verdadero hombre, en dos naturalezas sin confusión ni separación."
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el final de «Todo a la vez»: hechos a su imagen, el fruto del Espíritu y la fuente de todo.",
+      "dias": [
+        {
+          "cap": "gen.1",
+          "titulo": "A su imagen",
+          "pregunta": "Dios hizo todo y vio que era bueno, pero solo al ser humano lo hizo a su imagen. ¿Qué cambia en cómo te ves hoy?"
+        },
+        {
+          "cap": "gal.5",
+          "titulo": "Un solo fruto",
+          "pregunta": "Pablo dice fruto, en singular. ¿Qué parte de ese fruto ves menos en tu vida, y cómo se la pides a Dios?",
+          "sermon": "spurgeon-1782"
+        },
+        {
+          "cap": "rom.11",
+          "titulo": "De él, por él y en él",
+          "pregunta": "Lee los versículos 33 al 36 en voz alta. ¿Qué cosa buena de tu vida no salió de él?"
+        }
+      ]
+    }
   }
 }
