@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Reacciones from '@/components/comunidad/Reacciones';
 import { AvatarZarza } from '@/components/comunidad/ui';
 import { ChevronRightIcon } from '@/components/icons';
-import { type ComunidadHoy, comunidadHoy, fraseAyudaste, frasesComunidad } from '@/lib/comunidadHoy';
+import { type ComunidadHoy, comunidadHoy, cifrasComunidad, fraseAyudaste } from '@/lib/comunidadHoy';
 import { comment } from '@/lib/social';
 import type { Colors } from '@/lib/theme';
 import { serif } from '@/lib/theme';
@@ -35,10 +35,10 @@ export default function ComunidadHoyCard({ colors, conCuenta }: { colors: Colors
   }, [conCuenta]);
 
   if (!d) return null;
-  const frases = frasesComunidad(d.numeros);
+  const cifras = cifrasComunidad(d.numeros);
   const ayudaste = fraseAyudaste(d.ayudaste);
   const z = d.zarza;
-  if (!z && frases.length === 0 && !ayudaste) return null;
+  if (!z && cifras.length === 0 && !ayudaste) return null;
   const vida = z ? lineaVida(z.amigosReaccion, z.presencia) : null;
 
   const responder = async () => {
@@ -114,12 +114,13 @@ export default function ComunidadHoyCard({ colors, conCuenta }: { colors: Colors
         </View>
       )}
 
-      {frases.length > 0 && (
-        <View style={[z ? styles.numeros : undefined, z && { borderColor: colors.border }]} testID="comunidad-hoy-numeros">
-          {frases.map((f) => (
-            <Text key={f} style={[styles.frase, { color: colors.text }]}>
-              {f}
-            </Text>
+      {cifras.length > 0 && (
+        <View style={[styles.cifras, z && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: 14 }]} testID="comunidad-hoy-numeros">
+          {cifras.map((c) => (
+            <View key={c.texto} style={styles.cifra}>
+              <Text style={[styles.valor, { color: colors.text }]}>{c.valor}</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 15 }}>{c.texto}</Text>
+            </View>
           ))}
         </View>
       )}
@@ -149,8 +150,9 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, width: 0, fontSize: 15, paddingVertical: 8, minHeight: 36 },
   enviar: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
   gracias: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  numeros: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginTop: 4 },
-  frase: { fontSize: 15, lineHeight: 22 },
+  cifras: { flexDirection: 'row', gap: 12, marginTop: 4 },
+  cifra: { flex: 1 },
+  valor: { fontFamily: serif, fontSize: 26, lineHeight: 30 },
   ayudaste: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
 });

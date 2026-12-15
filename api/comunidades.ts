@@ -1674,6 +1674,23 @@ const actions: Record<string, Handler> = {
   },
 
   /**
+   * Cuántas personas van en cada plan (Mike, 2026-12-15: «128 personas están haciendo este plan»): cuentas con una
+   * lectura del plan en los últimos 14 días, sin quien cuida Zarza. Solo se devuelven los de 3 o más: menos no dice nada.
+   */
+  async enPlanes({ sql }) {
+    const fuera = cuidadores();
+    const filas = await sql<{ def: string; n: number }[]>`
+      select p.valor->>'def' as def, count(distinct p.usuario_id)::int as n
+      from datos p join usuarios u on u.id = p.usuario_id
+      where p.almacen = 'planes' and position('/' in p.clave) = 0 and p.valor->>'def' is not null
+        and (u.correo is null or not (lower(u.correo) = any(${fuera}::text[])))
+        and exists (select 1 from datos d where d.usuario_id = p.usuario_id and d.almacen = 'planes'
+          and d.clave like p.clave || '/d/%' and d.valor #>> '{}' >= to_char(now() - interval '14 days', 'YYYY-MM-DD'))
+      group by 1 having count(distinct p.usuario_id) >= 3`.catch(() => []);
+    return { planes: Object.fromEntries(filas.map((f) => [f.def, f.n])) };
+  },
+
+  /**
    * «Leyendo contigo ahora»: el capítulo abierto avisa cada minuto y medio con un número al azar de esa visita (sin
    * cuenta ni aparato) y recibe cuántas otras visitas lo tienen abierto en los últimos 3 minutos.
    */

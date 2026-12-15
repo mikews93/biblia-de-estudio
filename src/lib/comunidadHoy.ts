@@ -21,18 +21,18 @@ export const comunidadHoy = () => api<ComunidadHoy>('comunidadHoy');
 /** Debajo de esto un número no dice «hay gente»: mejor no decirlo. */
 export const MINIMO = 3;
 
-/** Las frases de la comunidad que valen la pena hoy (cada una con un número que no es de nadie). */
-export function frasesComunidad(n: NumerosComunidad): string[] {
-  const out: string[] = [];
-  if (n.leyeron >= MINIMO) {
-    const cap = n.capitulo && n.capitulo.n >= 2 ? `, ${n.capitulo.n} de ellas ${n.capitulo.nombre} ${n.capitulo.capitulo}` : '';
-    out.push(`Hoy ${n.leyeron} personas leyeron la Biblia en Zarza${cap}.`);
-  }
-  if (n.devocionales >= MINIMO) out.push(`${n.devocionales} personas ya hicieron el devocional de hoy.`);
-  if (n.oraron >= MINIMO) out.push(`Esta semana la comunidad oró ${n.oraron} veces por otros.`);
+/**
+ * Las cifras de la comunidad que valen la pena hoy, cortas (Mike, 2026-12-15: «demasiado texto»): un número grande y
+ * dos o tres palabras. Ninguna es de nadie y ninguna sale con menos de 3.
+ */
+export function cifrasComunidad(n: NumerosComunidad): { valor: number; texto: string }[] {
+  const out: { valor: number; texto: string }[] = [];
+  if (n.leyeron >= MINIMO) out.push({ valor: n.leyeron, texto: 'leyeron hoy' });
+  if (n.devocionales >= MINIMO) out.push({ valor: n.devocionales, texto: 'devocionales hoy' });
+  if (n.oraron >= MINIMO) out.push({ valor: n.oraron, texto: 'oraciones esta semana' });
   return out;
 }
 
 /** Lo que solo ve quien compartió: a cuántas personas les habló esta semana. */
 export const fraseAyudaste = (personas: number) =>
-  personas <= 0 ? null : personas === 1 ? 'Esta semana lo que compartiste le habló a una persona.' : `Esta semana lo que compartiste le habló a ${personas} personas.`;
+  personas <= 0 ? null : personas === 1 ? 'Lo que compartiste le habló a una persona' : `Lo que compartiste le habló a ${personas} personas`;

@@ -48,6 +48,7 @@ import { useRacha } from '@/lib/racha';
 import { useServicio } from '@/lib/servicioUso';
 import { RachaChip } from '@/components/Racha';
 import { seasonTint } from '@/lib/retos';
+import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { ganadosRecientes, sellosPara, siguienteSello, useSellos } from '@/lib/sellos';
 import { diaDeHoy, semanaActiva, siguiente, useSemanas } from '@/lib/semanas';
 import { chapterHref, verseHref } from '@/lib/routes';
@@ -388,6 +389,7 @@ function Today() {
             </Text>
             <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]}>{upcoming.def.title}</Text>
             <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85 }}>{upcoming.def.description}</Text>
+            <RetoJuntos def={upcoming.def.id} color={upcomingTint.accent} />
             <View style={[styles.retoButton, { backgroundColor: upcomingTint.accent }]}>
               <Text style={{ color: upcomingTint.soft, fontWeight: '700' }}>Ver el reto ›</Text>
             </View>
@@ -714,3 +716,10 @@ const styles = StyleSheet.create({
   instalar: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', marginTop: 16, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
   version: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center', marginTop: 8, paddingVertical: 6, paddingHorizontal: 12 },
 });
+
+/** «128 personas están en este reto» en la tarjeta del reto de temporada (solo desde 3). */
+function RetoJuntos({ def, color }: { def: string; color: string }) {
+  const frase = fraseEnPlan(useEnPlan(def), true);
+  if (!frase) return null;
+  return <Text style={{ color, fontWeight: '700', fontSize: 14, marginTop: 8 }} testID="reto-juntos">{frase}</Text>;
+}

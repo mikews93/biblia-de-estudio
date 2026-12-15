@@ -70,6 +70,12 @@ for (let i = 0; i < 9; i++) {
   await api('meGusta', { id: pregunta, reaccion: 'ore' }, x.llave);
 }
 
+// Personas en el reto de Adviento (cuentas con una lectura reciente del plan).
+psql(`create sequence if not exists datos_seq; create table if not exists datos (usuario_id uuid not null, almacen text not null, clave text not null, valor jsonb, t bigint not null, seq bigint not null default nextval('datos_seq'), primary key (usuario_id, almacen, clave))`);
+for (const p of [ana, tomas, caro, yo, nuevo]) {
+  psql(`insert into datos (usuario_id, almacen, clave, valor, t) values ('${p.usuario.id}', 'planes', 'adviento-2026', '{\"def\":\"adviento\"}', 1), ('${p.usuario.id}', 'planes', 'adviento-2026/d/3', to_jsonb(to_char(now(), 'YYYY-MM-DD')), 1) on conflict do nothing`);
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const nuevoCtx = async (c, { tema = 'claro', desktop = false } = {}) => {
   const scheme = { colorScheme: tema === 'oscuro' ? 'dark' : 'light', locale: 'es-CO' };
@@ -99,6 +105,15 @@ for (const tema of ['claro', 'oscuro']) {
   await wait(4500);
   await alCentro(p, 'comunidad-hoy');
   await p.screenshot({ path: `${OUT}/1-hoy-${tema}.png` });
+  if (tema === 'claro') {
+    await alCentro(p, 'reto-juntos');
+    await p.evaluate(() => {
+      const el = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 50 && getComputedStyle(d).overflowY !== 'visible');
+      (el ?? document.scrollingElement).scrollBy(0, -260);
+    });
+    await wait(600);
+    await p.screenshot({ path: `${OUT}/7-reto-juntos.png` });
+  }
   await ctx.close();
 
   // Muro con amigos: vida sin números y respuesta destacada.

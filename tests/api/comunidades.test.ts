@@ -784,5 +784,10 @@ describe.skipIf(!DB_URL)('/api/comunidades: videos de Zarza con reacciones y com
     await call('latido', { libro: 'jhn', capitulo: 3, token: 'aaaaaaaa11', salir: true });
     expect((await call('latido', { libro: 'jhn', capitulo: 3, token: 'bbbbbbbb22' })).json.otros).toBe(0);
     expect((await call('latido', { libro: 'JHN; drop', capitulo: 3, token: 'x' })).status).toBe(400);
+
+    // Cuántos van en cada plan: sin cuenta, solo planes con 3 o más personas.
+    const planes = await call('enPlanes', {});
+    expect(planes.status).toBe(200);
+    expect(Object.values(planes.json.planes).every((n) => (n as number) >= 3)).toBe(true);
   });
 });
