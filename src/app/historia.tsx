@@ -889,10 +889,10 @@ function PasoCadena({ paso, refLabel, onRef }: { paso: Paso; refLabel: (ref: str
       </View>
       {!!paso.aviso && <Text style={{ color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 8, fontStyle: 'italic' }}>{paso.aviso}</Text>}
       <Pressable
-        onPress={() => navigate(() => router.push('/desde-adan?ver=cadena' as never), 'forward')}
+        onPress={() => navigate(() => router.push('/desde-adan' as never), 'forward')}
         style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }, pressed && { opacity: 0.7 }]}
       >
-        <Text style={{ color: colors.text, fontSize: 13.5, fontWeight: '700' }}>Toda la cuenta, de Adán a Jesús</Text>
+        <Text style={{ color: colors.text, fontSize: 13.5, fontWeight: '700' }}>Las vidas desde Adán</Text>
         <ChevronRightIcon color={colors.text} size={16} />
       </Pressable>
     </View>
