@@ -181,10 +181,15 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
     await expect(page.getByText('Capítulo leído')).toBeVisible();
   };
   const lectura = pb.getByTestId('cerca-leyo');
+  // «Cerca de ti» empieza en una línea: se abre al tocarla.
+  const abrirCerca = async () => {
+    await pb.getByTestId('cerca-linea').click();
+    await expect(pb.getByText('Cerca de ti')).toBeVisible();
+  };
 
   await terminar(pa, 3);
   await pb.goto('/comunidades');
-  await expect(pb.getByText('Cerca de ti')).toBeVisible();
+  await abrirCerca();
   await expect(lectura).toHaveAccessibleName('Ana Lectora leyó Juan 3');
   // Ya no se publica en el muro.
   await expect(pb.getByText('Ana Lectora leyó hoy')).toHaveCount(0);
@@ -201,7 +206,7 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
   await expect(pa.getByRole('switch')).not.toBeChecked();
   await terminar(pa, 4);
   await pb.reload();
-  await expect(pb.getByText('Cerca de ti')).toBeVisible();
+  await abrirCerca();
   await expect(lectura).toHaveCount(0);
 
   // Al volver a encenderlo, se ven todos los capítulos de hoy.
@@ -211,22 +216,26 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
   await cambio;
   await terminar(pa, 5);
   await pb.reload();
+  await abrirCerca();
   await expect(lectura).toHaveAccessibleName('Ana Lectora leyó Juan 3, 4 y 5');
 
-  // La charla de Juan 5 se abre después de leerlo (primero lo tuyo).
+  // La charla de Juan 5 se abre después de leerlo (primero lo tuyo). Es abierta a quien lo leyó: el texto lleva la hora
+  // para no confundirse con el de otra prueba que leyó el mismo capítulo.
+  const betesda = `Me impresionó el paralítico de Betesda ${Date.now()}`;
   await pa.goto('/comunidades/charla/jhn/5');
-  await pa.getByLabel('Tu mensaje').fill('Me impresionó el paralítico de Betesda');
+  await pa.getByLabel('Tu mensaje').fill(betesda);
   await pa.getByRole('button', { name: 'Enviar', exact: true }).click();
-  await expect(pa.getByText('Me impresionó el paralítico de Betesda')).toBeVisible();
+  await expect(pa.getByText(betesda)).toBeVisible();
   await pb.goto('/comunidades/charla/jhn/5');
   await expect(pb.getByText('Primero léelo tú')).toBeVisible();
-  await expect(pb.getByText(/Hay 1 mensaje de tus amigos/)).toBeVisible();
+  await expect(pb.getByText(/Hay \d+ mensajes? de quienes lo leyeron/)).toBeVisible();
   await terminar(pb, 5);
   await pb.goto('/comunidades');
+  await abrirCerca();
   await expect(pb.getByTestId('cerca-juntos')).toContainText('Juan 5');
   await pb.getByTestId('cerca-juntos').click();
   await expect(pb).toHaveURL(/\/comunidades\/charla\/jhn\/5$/);
-  await expect(pb.getByText('Me impresionó el paralítico de Betesda')).toBeVisible();
+  await expect(pb.getByText(betesda)).toBeVisible();
 
   await pa.context().close();
   await pb.context().close();

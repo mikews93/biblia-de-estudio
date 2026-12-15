@@ -105,8 +105,8 @@ export type Red = {
   amigos: PersonaBreve[];
   recibidas: PersonaBreve[];
   enviadas: PersonaBreve[];
-  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos. */
-  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' })[];
+  /** Primero tus amigos de Facebook que ya usan Zarza (origen 'facebook'), luego gente de tus grupos y quienes leen lo mismo. */
+  sugerencias: (PersonaBreve & { grupo: string; origen?: 'facebook' | 'grupo' | 'lectura' })[];
   /** Las personas que bloqueaste (servidores viejos no la envían). */
   bloqueadas?: PersonaBreve[];
   /** Versículos que te enviaron y aún no abriste. */

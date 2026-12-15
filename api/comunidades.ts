@@ -802,7 +802,7 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE, jovene
             group by 1 order by count(*) desc limit 1))
         from me_gusta g where g.publicacion_id = p.id and g.usuario_id <> ${me} having count(*) > 0) as presencia,
       -- Una respuesta a la vista bajo la publicación: la última de un amigo, si no la última visible.
-      (select json_build_object('autor', split_part(a.nombre, ' ', 1), 'texto', left(c.texto, 160), 'amigo', c.usuario_id in (${friendIds(sql, me)}))
+      (select json_build_object('id', a.id, 'autor', split_part(a.nombre, ' ', 1), 'texto', left(c.texto, 160), 'amigo', c.usuario_id in (${friendIds(sql, me)}))
         from comentarios c join usuarios a on a.id = c.usuario_id
         where c.publicacion_id = p.id and c.usuario_id <> p.usuario_id and ${comentarioVisible(sql, me, jovenes)}
           and not ${blocked(sql, me, sql`c.usuario_id`)}
@@ -1878,6 +1878,27 @@ const actions: Record<string, Handler> = {
           or exists (select 1 from amigos_externos x join cuentas_externas mine on mine.usuario_id = ${user.id} and mine.proveedor = 'facebook'
             where x.usuario_id = u.id and x.proveedor = 'facebook' and x.cuenta_id = mine.cuenta_id))
       limit 50`;
+    // Gente que lee lo mismo que tú (Mike, 2026-12-15: «¿cómo conocerían gente?»): quienes comparten sus lecturas y leyeron
+    // en 14 días los mismos capítulos que tú; primero con quien más coincides. Nunca a quienes cuidan Zarza.
+    const fueraCuidan = cuidadores();
+    const deLecturas = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; libro: string; capitulo: number; n: number }[]>`
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, x.libro, x.capitulo, x.n
+      from (
+        select o.usuario_id, count(distinct (o.libro, o.capitulo))::int as n, max(o.libro) as libro,
+          (array_agg(o.capitulo order by o.dia desc))[1] as capitulo
+        from lecturas m join lecturas o on o.libro = m.libro and o.capitulo = m.capitulo and o.usuario_id <> m.usuario_id
+        where m.usuario_id = ${user.id} and m.dia > current_date - 14 and o.dia > current_date - 14
+        group by o.usuario_id
+      ) x join usuarios u on u.id = x.usuario_id
+      where u.compartir_lecturas and ${compartir} and not ${blocked(sql, user.id, sql`u.id`)}
+        and (u.correo is null or not (lower(u.correo) = any(${fueraCuidan}::text[])))
+        and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
+      order by x.n desc, u.id limit 8`.catch(() => []);
+    const todosLibros = deLecturas.length ? await books() : [];
+    const lectores = deLecturas.map(({ libro, capitulo, n, ...p }) => {
+      const nombre = todosLibros.find((b) => b.id === libro)?.name ?? libro;
+      return { ...p, grupo: n > 1 ? `Leyó ${n} capítulos como tú` : `También leyó ${nombre} ${capitulo}`, origen: 'lectura' };
+    });
     const bloqueadas = await sql`
       select u.id, u.nombre, u.foto from bloqueos b join usuarios u on u.id = b.a where b.de = ${user.id} order by u.nombre`;
     const pick = (estado: string) =>
@@ -1899,7 +1920,11 @@ const actions: Record<string, Handler> = {
       recibidas: pick('recibida'),
       enviadas: pick('enviada'),
       // Primero los de Facebook (gente que ya conoces), después los de tus grupos.
-      sugerencias: [...deFacebook, ...sugerencias.filter((g) => !deFacebook.some((f) => f.id === g.id)).map((g) => ({ ...g, origen: 'grupo' }))],
+      sugerencias: [
+        ...deFacebook,
+        ...sugerencias.filter((g) => !deFacebook.some((f) => f.id === g.id)).map((g) => ({ ...g, origen: 'grupo' })),
+        ...lectores.filter((l) => !deFacebook.some((f) => f.id === l.id) && !sugerencias.some((g) => g.id === l.id)),
+      ],
     };
   },
 
@@ -2133,12 +2158,14 @@ const actions: Record<string, Handler> = {
     };
   },
 
-  // La charla de un capítulo: solo se abre a quien ya lo leyó, y muestra lo que escribieron sus amigos.
+  // La charla de un capítulo: solo se abre a quien ya lo leyó. Desde 2026-12-15 (Mike: «¿cómo conocerían gente?») es
+  // abierta: se ve lo que escribió cualquiera que lo leyó, salvo bloqueos; en el Modo Jóvenes sigue siendo solo de amigos.
   async charla({ sql, body, request }) {
     const user = await auth(sql, request);
     const book = await bookOf(body.libro);
     const chapter = int(body.capitulo, 'Capítulo', 1, book.chapters);
     const amigos = friendIds(sql, user.id);
+    const abierta = body.jovenes !== true;
     const [leido] = await sql`select 1 from lecturas where usuario_id = ${user.id} and libro = ${book.id} and capitulo = ${chapter} limit 1`;
     const lectores = await sql<{ id: string; nombre: string; foto: string | null }[]>`
       select distinct u.id, u.nombre, u.foto from lecturas l join usuarios u on u.id = l.usuario_id
@@ -2148,14 +2175,15 @@ const actions: Record<string, Handler> = {
     const [{ n }] = await sql<{ n: number }[]>`
       select count(*)::int as n from charlas c where c.libro = ${book.id} and c.capitulo = ${chapter}
         and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
-        and (c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}`;
+        and (${abierta} or c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}`;
     const mensajes = leido
       ? await sql`
           select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto",
-            ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", c.usuario_id = ${user.id} as mio
+            ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", c.usuario_id = ${user.id} as mio,
+            c.usuario_id in (${amigos}) as amigo
           from charlas c join usuarios u on u.id = c.usuario_id
           where c.libro = ${book.id} and c.capitulo = ${chapter} and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
-            and (c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}
+            and (${abierta} or c.usuario_id = ${user.id} or c.usuario_id in (${amigos})) and not ${blocked(sql, user.id, sql`c.usuario_id`)}
           order by c.creado limit 200`
       : [];
     return { libroNombre: book.name, leido: Boolean(leido), lectores, total: n, mensajes };
@@ -2166,7 +2194,7 @@ const actions: Record<string, Handler> = {
     const book = await bookOf(body.libro);
     const chapter = int(body.capitulo, 'Capítulo', 1, book.chapters);
     const [leido] = await sql`select 1 from lecturas where usuario_id = ${user.id} and libro = ${book.id} and capitulo = ${chapter} limit 1`;
-    if (!leido) throw new Fail('Primero lee el capítulo: después ves lo que escribieron tus amigos.', 403);
+    if (!leido) throw new Fail('Primero lee el capítulo: después ves lo que escribieron quienes lo leyeron.', 403);
     const texto = text(body.texto, MAX_CHARLA, 'lo que quieres decir');
     await tooMany(sql, 'charlas', user.id, COMMENTS_PER_HOUR);
     const [row] = await sql<{ id: string }[]>`

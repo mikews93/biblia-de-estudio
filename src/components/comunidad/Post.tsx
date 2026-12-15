@@ -228,7 +228,14 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
       {!detail && post.respuesta && (
         <Pressable onPress={openPost} accessibilityRole="link" style={[styles.respuesta, { backgroundColor: colors.accentSoft }]} testID="respuesta-destacada">
           <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }} numberOfLines={2}>
-            <Text style={{ fontWeight: '700' }}>{post.respuesta.autor}: </Text>
+            <Text
+              style={{ fontWeight: '700' }}
+              onPress={post.respuesta.id ? () => go(`/comunidades/persona/${post.respuesta!.id}`) : undefined}
+              accessibilityRole={post.respuesta.id ? 'link' : undefined}
+              testID="respuesta-autor"
+            >
+              {post.respuesta.autor}:{' '}
+            </Text>
             {post.respuesta.texto}
           </Text>
           {post.comentarios > 1 && (

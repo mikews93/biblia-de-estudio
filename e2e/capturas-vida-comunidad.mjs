@@ -121,6 +121,7 @@ for (const tema of ['claro', 'oscuro']) {
   await p.goto(`${BASE}/comunidades`);
   await p.getByTestId('linea-vida').first().waitFor({ timeout: 30_000 });
   await wait(4500);
+  await p.screenshot({ path: `${OUT}/8-comunidad-arriba-${tema}.png` });
   await p.evaluate(() => (window.__subir = -330));
   await alCentro(p, 'linea-vida');
   await p.screenshot({ path: `${OUT}/2-muro-${tema}.png` });

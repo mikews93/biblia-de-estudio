@@ -14,7 +14,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 /**
- * La charla de un capítulo entre amigos que lo leyeron (doc «Comunidad sana en Zarza», idea 2). Como en BeReal, lo que
+ * La charla de un capítulo entre quienes lo leyeron (abierta desde 2026-12-15; en el Modo Jóvenes solo amigos) (doc «Comunidad sana en Zarza», idea 2). Como en BeReal, lo que
  * escribieron se ve después de leerlo: la conversación es sobre el texto completo, no sobre un versículo suelto. Dura
  * una semana.
  */
@@ -93,8 +93,8 @@ export default function CharlaCapitulo() {
           </Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
             {charla.total
-              ? `Hay ${charla.total} ${charla.total === 1 ? 'mensaje' : 'mensajes'} de tus amigos. Los verás al terminar el capítulo, para conversar sobre todo el texto.`
-              : 'Cuando lo termines podrás conversar con tus amigos sobre lo que leyeron.'}
+              ? `Hay ${charla.total} ${charla.total === 1 ? 'mensaje' : 'mensajes'} de quienes lo leyeron. Los verás al terminar el capítulo, para conversar sobre todo el texto.`
+              : 'Cuando lo termines podrás conversar con quienes lo leyeron.'}
           </Text>
           <Button label={`Leer ${titulo}`} icon={OpenBookIcon} onPress={() => go(chapterHref(libro, cap))} style={{ alignSelf: 'stretch' }} />
         </Card>
@@ -115,7 +115,11 @@ export default function CharlaCapitulo() {
                       m.mio ? { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft } : { backgroundColor: colors.surface, borderColor: colors.border },
                     ]}
                   >
-                    {!m.mio && <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{m.autor.split(' ')[0]}</Text>}
+                    {!m.mio && (
+                      <Pressable onPress={() => go(`/comunidades/persona/${m.autorId}`)} accessibilityRole="link" testID="charla-autor">
+                        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{m.autor.split(' ')[0]}</Text>
+                      </Pressable>
+                    )}
                     <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{m.texto}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, marginTop: 3 }}>
                       <Text style={{ color: colors.muted, fontSize: 11 }}>{ago(m.creado)}</Text>
@@ -142,7 +146,7 @@ export default function CharlaCapitulo() {
               />
               {pausa ?? <Button label="Enviar" onPress={enviar} busy={busy} disabled={!texto.trim()} />}
               <ErrorText>{error}</ErrorText>
-              <Text style={{ color: colors.muted, fontSize: 12 }}>Lo ven tus amigos que leyeron este capítulo. Dura una semana.</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>Lo ven quienes leyeron este capítulo. Dura una semana.</Text>
             </View>
           )}
         </>

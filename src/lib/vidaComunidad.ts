@@ -6,7 +6,7 @@ type R = 'amen' | 'ore' | 'mehablo' | 'megusta';
 
 export type AmigoReaccion = { nombre: string; reaccion: R };
 export type Presencia = { ultima: string; varias: boolean; reaccion: R | null };
-export type Respuesta = { autor: string; texto: string; amigo: boolean };
+export type Respuesta = { id?: string; autor: string; texto: string; amigo: boolean };
 
 const VERBO: Record<R, [uno: string, varios: string]> = {
   amen: ['dijo Amén', 'dijeron Amén'],

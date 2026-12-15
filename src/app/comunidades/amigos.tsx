@@ -48,7 +48,8 @@ export default function Amigos() {
 
   const url = red ? friendUrl(red.codigo) : '';
   const deFacebook = red?.sugerencias.filter((p) => p.origen === 'facebook') ?? [];
-  const deGrupos = red?.sugerencias.filter((p) => p.origen !== 'facebook') ?? [];
+  const deGrupos = red?.sugerencias.filter((p) => p.origen === 'grupo' || !p.origen) ?? [];
+  const deLecturas = red?.sugerencias.filter((p) => p.origen === 'lectura') ?? [];
   // Facebook está oculto en iPhone hasta tener Sign in with Apple (PR #80).
   const sinFacebook = !!red?.facebookAmigos && Platform.OS !== 'ios' && !usuario.cuentas?.some((c) => c.proveedor === 'facebook');
   const message = `Agrégame como amigo para leer la Biblia juntos: ${url}`;
@@ -170,6 +171,13 @@ export default function Amigos() {
             <>
               <SectionTitle>De tus grupos</SectionTitle>
               {deGrupos.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
+            </>
+          )}
+
+          {deLecturas.length > 0 && (
+            <>
+              <SectionTitle>Leen lo mismo que tú</SectionTitle>
+              {deLecturas.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
             </>
           )}
 
