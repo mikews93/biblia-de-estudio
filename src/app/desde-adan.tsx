@@ -286,8 +286,8 @@ export default function DesdeAdan() {
         style={({ pressed }) => [styles.volver, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Ver en la línea de tiempo</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Lo que vino después, siglo a siglo, junto a la historia del mundo</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>La cuenta sigue en la línea de tiempo</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>De Abraham a Jesús, cada salto con su versículo, junto a la historia del mundo</Text>
         </View>
         <ChevronRightIcon color={colors.muted} size={18} />
       </Pressable>

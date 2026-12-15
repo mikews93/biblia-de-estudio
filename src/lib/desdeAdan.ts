@@ -172,3 +172,202 @@ export const NOTA_ABRAHAM =
   'El año de Abraham sigue Génesis 11:26 (Taré tenía 70 años). Muchos leen que Taré tenía 130, por Génesis 11:32, 12:4 y Hechos 7:4: entonces Abraham y los que le siguen nacen 60 años después, y aun así Sem y Heber lo sobreviven.';
 export const FUENTE_ANNO =
   'Años contados desde la creación de Adán con las cifras del texto hebreo masorético (Génesis 5 y 11), el que traduce la RV1909. La Septuaginta griega da cifras más largas a varios padres, así que estos años no son fechas de calendario: muestran quién vivió a la vez que quién según el texto.';
+
+// ---------------------------------------------------------------- La cadena de años, de Adán a Jesús
+//
+// Los saltos que da el texto, uno tras otro, hasta el templo de Salomón. Desde ahí la cuenta sigue con las fechas de
+// la historia (Asiria, Babilonia, Persia, Roma), las mismas de la línea de tiempo (src/lib/historia.ts). El templo se
+// empezó en el 966 a.C. (Thiele) y en el año 3148 desde Adán: con ese ancla cada año a.C. tiene su año desde Adán.
+
+/** Año desde Adán en que se empezó el templo (1 Reyes 6:1) y su año en la historia. */
+const ANCLA_ADAN = 3148;
+const ANCLA_AC = -966;
+
+/** Año a.C. (negativo) o d.C. de la línea de tiempo → año desde Adán, según la cadena (no hay año 0). */
+export const añoDesdeAdan = (año: number) => ANCLA_ADAN + (año - ANCLA_AC) - (año > 0 ? 1 : 0);
+/** Año desde Adán → año a.C. (negativo) o d.C. */
+export const añoHistoria = (adan: number) => {
+  const y = adan - ANCLA_ADAN + ANCLA_AC;
+  return y >= 0 ? y + 1 : y;
+};
+/** Desde qué año de la línea de tiempo tiene sentido contar desde Adán: el nacimiento de Abraham. */
+export const PRIMER_AÑO_CON_ADAN = añoHistoria(1948);
+
+export type Cita = { ref: string; dice: string };
+export type Paso = {
+  id: string;
+  titulo: string;
+  /** Año desde Adán. */
+  adan: number;
+  /** Cómo se llega desde el paso anterior. */
+  salto: string;
+  citas: Cita[];
+  /** Donde la cuenta se discute. */
+  aviso?: string;
+  /** Época de la línea de tiempo (src/lib/historia.ts). */
+  periodo?: string;
+  /** Desde aquí el año sale de la historia y no de sumar el texto. */
+  historia?: boolean;
+};
+
+const REYES_JUDA: [string, number, Cita][] = [
+  ['Roboam', 17, { ref: '1ki.14.21', dice: 'diecisiete años reinó' }],
+  ['Abías', 3, { ref: '1ki.15.2', dice: 'tres años' }],
+  ['Asa', 41, { ref: '1ki.15.10', dice: 'cuarenta y un años' }],
+  ['Josafat', 25, { ref: '1ki.22.42', dice: 'reinó veinticinco años' }],
+  ['Joram', 8, { ref: '2ki.8.17', dice: 'ocho años reinó' }],
+  ['Ocozías', 1, { ref: '2ki.8.26', dice: 'reinó un año' }],
+  ['Atalía', 6, { ref: '2ki.11.3', dice: 'seis años' }],
+  ['Joás', 40, { ref: '2ki.12.1', dice: 'reinó cuarenta años' }],
+  ['Amasías', 29, { ref: '2ki.14.2', dice: 'veintinueve años reinó' }],
+  ['Uzías', 52, { ref: '2ki.15.2', dice: 'cincuenta y dos años reinó' }],
+  ['Jotam', 16, { ref: '2ki.15.33', dice: 'reinó dieciséis años' }],
+  ['Acaz', 16, { ref: '2ki.16.2', dice: 'dieciséis años' }],
+  ['Ezequías', 29, { ref: '2ki.18.2', dice: 'veintinueve años' }],
+  ['Manasés', 55, { ref: '2ki.21.1', dice: 'cincuenta y cinco años' }],
+  ['Amón', 2, { ref: '2ki.21.19', dice: 'reinó dos años' }],
+  ['Josías', 31, { ref: '2ki.22.1', dice: 'treinta y un años' }],
+  ['Joacaz', 0.25, { ref: '2ki.23.31', dice: 'tres meses' }],
+  ['Joacim', 11, { ref: '2ki.23.36', dice: 'once años reinó' }],
+  ['Joaquín', 0.25, { ref: '2ki.24.8', dice: 'tres meses' }],
+  ['Sedequías', 11, { ref: '2ki.24.18', dice: 'once años' }],
+];
+export const SUMA_REYES = REYES_JUDA.reduce((s, [, n]) => s + n, 0);
+export const reyesDeJuda = () => REYES_JUDA.map(([nombre, años, cita]) => ({ nombre, años, cita }));
+
+const fmt = (n: number) => n.toLocaleString('es');
+
+export function cadenaDesdeAdan(vidas: Vida[]): Paso[] {
+  const v = Object.fromEntries(vidas.map((x) => [x.id, x]));
+  const llamado = v.abraham.nace + 75;
+  const egipto = v.jacob.nace + 130;
+  const exodo = egipto + 430;
+  const templo = exodo + 480;
+  const division = templo + 36;
+  const caida = añoDesdeAdan(-586);
+  const ciro = añoDesdeAdan(-538);
+  const nace = añoDesdeAdan(-5);
+  const cruz = añoDesdeAdan(30);
+  const pasos: Paso[] = [
+    {
+      id: 'adan',
+      titulo: 'Dios crea a Adán',
+      adan: 0,
+      salto: 'Aquí empieza la cuenta.',
+      citas: [{ ref: 'gen.5.1', dice: 'Adam' }],
+      periodo: 'origenes',
+    },
+    {
+      id: 'diluvio',
+      titulo: 'El diluvio',
+      adan: DILUVIO,
+      salto: `${fmt(DILUVIO)} años: la edad de cada padre de Génesis 5 al tener al hijo, más los 600 años de Noé.`,
+      citas: [{ ref: 'gen.7.6', dice: 'seiscientos años' }],
+      periodo: 'origenes',
+    },
+    {
+      id: 'abraham',
+      titulo: 'Nace Abraham',
+      adan: v.abraham.nace,
+      salto: `+${v.abraham.nace - DILUVIO} años: Sem tuvo a Arfaxad dos años después del diluvio, y de ahí las edades de Génesis 11 hasta Taré.`,
+      citas: [
+        { ref: 'gen.11.10', dice: 'dos años después del diluvio' },
+        { ref: 'gen.11.26', dice: 'setenta años' },
+      ],
+      aviso: NOTA_ABRAHAM,
+    },
+    {
+      id: 'llamado',
+      titulo: 'Abraham sale de Harán',
+      adan: llamado,
+      salto: '+75 años: la edad de Abraham al salir.',
+      citas: [{ ref: 'gen.12.4', dice: 'setenta y cinco años' }],
+      periodo: 'abraham',
+    },
+    {
+      id: 'egipto',
+      titulo: 'Jacob baja a Egipto',
+      adan: egipto,
+      salto: `+${egipto - llamado} años: 25 hasta que nace Isaac (Abraham tenía 100), 60 hasta Jacob y 130 de Jacob ante el faraón.`,
+      citas: [
+        { ref: 'gen.21.5', dice: 'cien años' },
+        { ref: 'gen.25.26', dice: 'sesenta años' },
+        { ref: 'gen.47.9', dice: 'ciento treinta años' },
+      ],
+      periodo: 'jose',
+    },
+    {
+      id: 'exodo',
+      titulo: 'Israel sale de Egipto',
+      adan: exodo,
+      salto: '+430 años en Egipto.',
+      citas: [{ ref: 'exo.12.40', dice: 'cuatrocientos treinta años' }],
+      aviso:
+        'Gálatas 3:17 cuenta 430 años desde la promesa a Abraham, y la Septuaginta dice «en Egipto y en Canaán»: con esa lectura el éxodo llega 215 años antes y la estancia en Egipto es de 215.',
+      periodo: 'exodo',
+    },
+    {
+      id: 'templo',
+      titulo: 'Salomón empieza el templo',
+      adan: templo,
+      salto: '+480 años desde la salida de Egipto, en el cuarto año de Salomón.',
+      citas: [{ ref: '1ki.6.1', dice: 'cuatrocientos ochenta' }],
+      aviso:
+        'Si se suman uno tras otro los años de los jueces dan más de 480: varios gobernaron a la vez en distintas regiones. Pablo habla de «como cuatrocientos cincuenta años» (Hechos 13:20), contados de otra manera.',
+      periodo: 'salomon',
+    },
+    {
+      id: 'division',
+      titulo: 'El reino se divide',
+      adan: division,
+      salto: '+36 años: Salomón reinó 40, y el templo empezó en el cuarto.',
+      citas: [{ ref: '1ki.11.42', dice: 'cuarenta años' }],
+      periodo: 'division',
+    },
+    {
+      id: 'caida',
+      titulo: 'Babilonia destruye Jerusalén',
+      adan: caida,
+      salto: `+${caida - division} años de reyes en Judá, de Roboam a Sedequías.`,
+      citas: [{ ref: '2ki.25.9', dice: 'quemó la casa de Jehová' }],
+      aviso: `Sumados uno tras otro, los reinados de Judá dan ${fmt(SUMA_REYES)} años. Las fechas de Asiria y Babilonia dan ${caida - division}: varios reyes reinaron junto a su padre y el libro cuenta esos años dos veces. Desde aquí la cuenta sigue con las fechas de la historia.`,
+      periodo: 'caida',
+      historia: true,
+    },
+    {
+      id: 'ciro',
+      titulo: 'Ciro deja volver a los judíos',
+      adan: ciro,
+      salto: `+${ciro - caida} años de exilio. Los 70 años de Jeremías se cuentan desde la primera deportación, en el 605 a.C. (Daniel 1:1).`,
+      citas: [
+        { ref: 'jer.25.11', dice: 'setenta años' },
+        { ref: 'ezr.1.1', dice: 'Ciro' },
+      ],
+      periodo: 'regreso',
+      historia: true,
+    },
+    {
+      id: 'jesus',
+      titulo: 'Nace Jesús',
+      adan: nace,
+      salto: `+${nace - ciro} años, unos 400 de ellos sin profetas después de Malaquías. Jesús nació antes de morir Herodes (4 a.C.).`,
+      citas: [{ ref: 'mat.2.1', dice: 'Herodes' }],
+      periodo: 'nacimiento',
+      historia: true,
+    },
+    {
+      id: 'cruz',
+      titulo: 'Muerte y resurrección de Jesús',
+      adan: cruz,
+      salto: `+${cruz - nace} años: comenzó su ministerio «como de treinta años».`,
+      citas: [{ ref: 'luk.3.23', dice: 'treinta años' }],
+      aviso: 'Muchos fechan la cruz en el año 30 d.C.; otros en el 33.',
+      periodo: 'pasion',
+      historia: true,
+    },
+  ];
+  return pasos;
+}
+
+/** El paso de la cadena que corresponde a una época de la línea de tiempo. */
+export const pasoDelPeriodo = (pasos: Paso[], periodo: string) => pasos.find((p) => p.periodo === periodo && p.id !== 'adan');

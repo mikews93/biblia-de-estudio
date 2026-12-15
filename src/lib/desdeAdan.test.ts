@@ -1,7 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { coinciden, contemporaneos, hallazgosDesdeAdan, vidasDesdeAdan } from './desdeAdan';
+import {
+  SUMA_REYES,
+  añoDesdeAdan,
+  añoHistoria,
+  cadenaDesdeAdan,
+  coinciden,
+  contemporaneos,
+  hallazgosDesdeAdan,
+  reyesDeJuda,
+  vidasDesdeAdan,
+} from './desdeAdan';
 import type { Edades, Persona } from './patrones';
 
 // Las cifras de pipeline/descubrir.py (la tabla EDADES), sin depender de que se hayan generado los datos.
@@ -42,5 +52,35 @@ describe('vidas desde Adán', () => {
     const h = hallazgosDesdeAdan(vidas);
     expect(h.find((x) => x.id === 'sem-abraham')?.titulo).toBe('Sem vivió 35 años más que Abraham');
     expect(h.find((x) => x.id === 'noe-abraham')?.titulo).toBe('Abraham tenía 58 años cuando murió Noé');
+  });
+});
+
+describe('cadena de Adán a Jesús', () => {
+  const vidas = vidasDesdeAdan(edades());
+  const pasos = cadenaDesdeAdan(vidas);
+  const p = Object.fromEntries(pasos.map((x) => [x.id, x]));
+
+  it('suma los saltos del texto y empalma con la historia en el templo', () => {
+    expect([p.llamado.adan, p.egipto.adan, p.exodo.adan, p.templo.adan]).toEqual([2023, 2238, 2668, 3148]);
+    expect(añoHistoria(p.exodo.adan)).toBe(-1446);
+    expect(añoHistoria(p.llamado.adan)).toBe(-2091);
+    expect(añoDesdeAdan(-966)).toBe(3148);
+    expect(añoHistoria(añoDesdeAdan(30))).toBe(30);
+    expect(añoHistoria(añoDesdeAdan(-5))).toBe(-5);
+    expect(SUMA_REYES).toBe(393.5);
+    expect(pasos.map((x) => x.adan)).toEqual([...pasos.map((x) => x.adan)].sort((a, b) => a - b));
+  });
+
+  // Con los datos de la app (npm run data): cada cita dice lo que la cadena le hace decir.
+  const texto = (ref: string) => {
+    const [b, c, v] = ref.split('.');
+    const f = `public/data/text/rv1909/${b}/${c}.json`;
+    if (!existsSync(f)) return null;
+    return (JSON.parse(readFileSync(f, 'utf-8')) as [number, string][]).find(([n]) => n === Number(v))?.[1] ?? '';
+  };
+  const citas = [...pasos.flatMap((x) => x.citas), ...reyesDeJuda().map((r) => r.cita)];
+  it.skipIf(texto('gen.1.1') === null)('cada cita dice su cifra en la RV1909', () => {
+    const mal = citas.filter((c) => !texto(c.ref)!.toLowerCase().includes(c.dice.toLowerCase()));
+    expect(mal).toEqual([]);
   });
 });

@@ -17,7 +17,7 @@ import {
 
 import { HallazgoFila } from '@/components/Hallazgo';
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
-import { Book, formatRef, getBooks } from '@/lib/data';
+import { Book, formatRef, getBooks, load } from '@/lib/data';
 import { hallazgosDelPeriodo } from '@/lib/patrones';
 import {
   ERAS,
@@ -41,6 +41,8 @@ import {
 import IconoHistoria from '@/components/IconoHistoria';
 import { Ligadura, Rama } from '@/components/Rama';
 import { iconoEvento, iconoPeriodo } from '@/lib/iconos';
+import { type Paso, PRIMER_AÑO_CON_ADAN, añoDesdeAdan, añoHistoria, cadenaDesdeAdan, pasoDelPeriodo, vidasDesdeAdan } from '@/lib/desdeAdan';
+import type { Edades } from '@/lib/patrones';
 import { HILOS, Hilo, TEMAS, hilosEn, periodoPaso, promesaHref } from '@/lib/promesas';
 import { FIN, INICIO, anchoTexto, apilar, crearEscala, etiquetaMarca, filasEn } from '@/lib/lineaTiempo';
 import { chapterHref, verseHref } from '@/lib/routes';
@@ -66,7 +68,7 @@ const NOMBRE_CARRIL: Partial<Record<Region, string>> = { Levante: 'Fenicia, Siri
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2.2];
 const MARGEN_IZQ = 20;
 const MARGEN_DER = 60;
-const EJE = 30;
+const EJE = 76;
 const ROTULO = 4;
 const CORRIENTE = 22;
 const FILA = 28;
@@ -82,6 +84,8 @@ const corto = (t: string) => t.replace(/^Cuando se escribi(?:ó|eron) (?:las )?(
 type Sel = { kind: 'periodo'; p: Periodo } | { kind: 'evento'; e: Evento };
 const fin = (e: Evento) => e.hasta ?? e.desde;
 const ORIGENES = PERIODOS.origenes;
+/** Las marcas de la segunda regla del eje: cada 500 años desde Adán. */
+const MARCAS_ADAN = [2000, 2500, 3000, 3500, 4000];
 /** Nacimiento y muerte (años desde Adán) de Adán a Noé, para dibujarlas en miniatura dentro de «Los orígenes». */
 const VIDAS_MINI: [number, number][] = [
   [0, 930], [130, 1042], [235, 1140], [325, 1235], [395, 1290], [460, 1422], [622, 987], [687, 1656], [874, 1651], [1056, 2006],
@@ -92,12 +96,12 @@ const CON_VIDAS: Record<string, string> = { origenes: 'matusalen', abraham: 'sem
 const margenRotulo = (nombre: string) => anchoTexto(nombre, 10.5) * 1.3 + 44;
 
 export default function Historia() {
-  const params = useLocalSearchParams<{ libro?: string; cap?: string }>();
+  const params = useLocalSearchParams<{ libro?: string; cap?: string; periodo?: string }>();
   const colors = useColors();
   const { width: pantalla } = useWindowDimensions();
   const [books, setBooks] = useState<Book[]>([]);
   const ancho2 = pantalla >= 700;
-  const actual = params.libro ? periodoDe(params.libro, Number(params.cap) || 1) : undefined;
+  const actual = params.periodo ? PERIODOS[params.periodo] : params.libro ? periodoDe(params.libro, Number(params.cap) || 1) : undefined;
   const [sel, setSel] = useState<Sel | undefined>(actual ? { kind: 'periodo', p: actual } : undefined);
   const [zoom, setZoom] = useState(pantalla < 600 ? 1 : 2);
   const [vista, setVista] = useState({ w: 0, h: 0 });
@@ -114,8 +118,10 @@ export default function Historia() {
   const inicial = useRef(false);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const [pasos, setPasos] = useState<Paso[]>([]);
   useEffect(() => {
     getBooks().then(setBooks, () => {});
+    load<Edades>('descubrir/edades.json').then((d) => setPasos(cadenaDesdeAdan(vidasDesdeAdan(d))), () => {});
   }, []);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
@@ -367,6 +373,45 @@ export default function Historia() {
                   style={[styles.banda, { left: X(selDesde), width: Math.max(2, X(selHasta) - X(selDesde)), backgroundColor: `${colors.accent}30` }]}
                 />
               )}
+              {/* Segunda regla: los años desde Adán, según la cadena de Génesis a 1 Reyes 6:1 (src/lib/desdeAdan.ts) */}
+              {MARCAS_ADAN.filter((am) => añoHistoria(am) >= Math.max(PRIMER_AÑO_CON_ADAN, INICIO) && añoHistoria(am) <= FIN).map((am) => (
+                <View key={`am${am}`} pointerEvents="none" style={[styles.marcaAdan, { left: X(añoHistoria(am)) }]}>
+                  <View style={{ width: 1, height: 5, backgroundColor: colors.warm }} />
+                  <Text style={[styles.marcaAdanTxt, { color: colors.warm }]}>{am.toLocaleString('es')} desde Adán</Text>
+                </View>
+              ))}
+              {/* La cuenta desde Adán: un arco por cada salto del texto (o de la historia), con su cifra y su versículo */}
+              {pasos.map((paso, i) => {
+                const antes = pasos[i - 1];
+                if (!antes || antes.adan < 1948) return null;
+                const a = X(añoHistoria(antes.adan));
+                const b = X(añoHistoria(paso.adan));
+                const w = b - a;
+                if (w < 6) return null;
+                const años = paso.adan - antes.adan;
+                const largo = `${años} años · ${refLabel(paso.citas[0].ref)}`;
+                const texto = anchoTexto(largo, 10.5) + 8 < w ? largo : anchoTexto(`${años}`, 10.5) + 4 < w ? `${años}` : '';
+                const periodo = PERIODOS[paso.periodo ?? 'abraham'];
+                const on = sel?.kind === 'periodo' && sel.p === periodo;
+                const color = paso.historia ? colors.muted : colors.warm;
+                return (
+                  <Pressable
+                    key={`salto-${paso.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${años} años hasta ${paso.titulo}`}
+                    onPress={() => periodo && elegir({ kind: 'periodo', p: periodo })}
+                    style={[styles.salto, { left: a, width: w }]}
+                  >
+                    <Animated.Text
+                      numberOfLines={1}
+                      style={[styles.saltoTxt, { color, backgroundColor: colors.background }, on && { fontWeight: '800' }, deslizante(a - MARGEN_IZQ, w, anchoTexto(texto, 10.5) + 18, 0)]}
+                    >
+                      {texto}
+                    </Animated.Text>
+                    <View style={[styles.saltoArco, { borderColor: color }, on && { borderWidth: 2.5, borderBottomWidth: 0 }, paso.historia && { borderStyle: 'dashed' }]} />
+                  </Pressable>
+                );
+              })}
               {escala.marcas.map((y) => (
                 <View key={y} style={[styles.marca, { left: X(y) }]}>
                   <View style={{ width: 1, height: 6, backgroundColor: colors.muted }} />
@@ -647,6 +692,7 @@ export default function Historia() {
           >
             <Detalle
               sel={sel}
+              pasos={pasos}
               actual={actual}
               refLabel={refLabel}
               onRef={openRef}
@@ -681,6 +727,7 @@ function Flecha({ lado, onPress }: { lado: 'izq' | 'der'; onPress: () => void })
 
 function Detalle({
   sel,
+  pasos,
   actual,
   titulo,
   refLabel,
@@ -689,6 +736,7 @@ function Detalle({
   onCerrar,
 }: {
   sel: Sel;
+  pasos: Paso[];
   actual?: Periodo;
   titulo: string;
   refLabel: (ref: string) => string;
@@ -741,7 +789,12 @@ function Detalle({
         </Pressable>
       </View>
       <Text style={[styles.detalleTitulo, { color: colors.text }]}>{titulo}</Text>
-      <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{fecha}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
+        {fecha}
+        {sel.kind === 'periodo' && !sel.p.sinFecha && sel.p.desde >= PRIMER_AÑO_CON_ADAN && (
+          <Text style={{ color: colors.warm, fontWeight: '700' }}>{`  ·  año ${añoDesdeAdan(sel.p.desde).toLocaleString('es')} desde Adán`}</Text>
+        )}
+      </Text>
       {!!texto && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 8 }}>{texto}</Text>}
       {!!ref && (
         <Pressable onPress={() => onRef(ref)} style={[styles.leer, { backgroundColor: colors.accent }]}>
@@ -763,6 +816,9 @@ function Detalle({
           </View>
           <ChevronRightIcon color={colors.warm} size={18} />
         </Pressable>
+      )}
+      {sel.kind === 'periodo' && sel.p.id !== 'origenes' && pasoDelPeriodo(pasos, sel.p.id) && (
+        <PasoCadena paso={pasoDelPeriodo(pasos, sel.p.id)!} refLabel={refLabel} onRef={onRef} />
       )}
       {sel.kind === 'periodo' &&
         hallazgosDelPeriodo(sel.p.id).map((h) => (
@@ -817,6 +873,32 @@ function Detalle({
   );
 }
 
+/** Cómo se llega a esta época contando desde Adán, con sus versículos (src/lib/desdeAdan.ts). */
+function PasoCadena({ paso, refLabel, onRef }: { paso: Paso; refLabel: (ref: string) => string; onRef: (ref: string) => void }) {
+  const colors = useColors();
+  return (
+    <View style={[styles.paso, { borderColor: colors.border, backgroundColor: colors.background }]}>
+      <Text style={[styles.relacion, { color: colors.warm, marginTop: 0, marginBottom: 4 }]}>CONTANDO DESDE ADÁN</Text>
+      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>{paso.salto}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+        {paso.citas.map((c) => (
+          <Pressable key={c.ref} onPress={() => onRef(c.ref)} style={({ pressed }) => [styles.citaChip, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}>
+            <Text style={{ color: colors.text, fontSize: 12.5, fontWeight: '600' }}>{refLabel(c.ref)} ›</Text>
+          </Pressable>
+        ))}
+      </View>
+      {!!paso.aviso && <Text style={{ color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 8, fontStyle: 'italic' }}>{paso.aviso}</Text>}
+      <Pressable
+        onPress={() => navigate(() => router.push('/desde-adan' as never), 'forward')}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }, pressed && { opacity: 0.7 }]}
+      >
+        <Text style={{ color: colors.text, fontSize: 13.5, fontWeight: '700' }}>Las vidas desde Adán</Text>
+        <ChevronRightIcon color={colors.text} size={16} />
+      </Pressable>
+    </View>
+  );
+}
+
 /** 'mat.24.2' → ['mat', 24, 2]. */
 const refCapVers = (ref: string): [string, number, number] => {
   const [b, c, v] = ref.split('.');
@@ -836,6 +918,11 @@ const styles = StyleSheet.create({
   eraChip: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   eje: { height: EJE, borderBottomWidth: StyleSheet.hairlineWidth },
   marca: { position: 'absolute', top: 0, alignItems: 'flex-start' },
+  salto: { position: 'absolute', top: 22, height: 34, justifyContent: 'flex-end', alignItems: 'flex-start', overflow: 'hidden' },
+  saltoTxt: { fontSize: 10.5, fontWeight: '700', marginBottom: -4, marginLeft: 10, paddingHorizontal: 4, zIndex: 1, fontVariant: ['tabular-nums'] },
+  saltoArco: { alignSelf: 'stretch', height: 9, borderWidth: 1.5, borderBottomWidth: 0, borderTopLeftRadius: 7, borderTopRightRadius: 7, marginHorizontal: 1 },
+  marcaAdan: { position: 'absolute', bottom: 0, alignItems: 'flex-start', flexDirection: 'column-reverse' },
+  marcaAdanTxt: { fontSize: 10, fontStyle: 'italic', fontWeight: '600', marginLeft: -2, marginBottom: 1 },
   marcaTxt: { fontSize: 11, marginTop: 3, marginLeft: -2, fontVariant: ['tabular-nums'] },
   banda: { position: 'absolute', top: 0, bottom: 0 },
   columna: { position: 'absolute', top: 0, bottom: 0 },
@@ -931,6 +1018,8 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   cerrar: { paddingLeft: 12 },
   detalleTitulo: { fontSize: 20, fontFamily: serif, fontWeight: '600', marginTop: 4 },
+  paso: { borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 12 },
+  citaChip: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   vidas: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12, gap: 8 },
   leer: { alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginTop: 12 },
   relacion: { fontSize: 10.5, fontWeight: '800', letterSpacing: 1.2, marginTop: 16, marginBottom: 8 },
