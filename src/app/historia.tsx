@@ -82,6 +82,12 @@ const corto = (t: string) => t.replace(/^Cuando se escribi(?:ó|eron) (?:las )?(
 type Sel = { kind: 'periodo'; p: Periodo } | { kind: 'evento'; e: Evento };
 const fin = (e: Evento) => e.hasta ?? e.desde;
 const ORIGENES = PERIODOS.origenes;
+/** Nacimiento y muerte (años desde Adán) de Adán a Noé, para dibujarlas en miniatura dentro de «Los orígenes». */
+const VIDAS_MINI: [number, number][] = [
+  [0, 930], [130, 1042], [235, 1140], [325, 1235], [395, 1290], [460, 1422], [622, 987], [687, 1656], [874, 1651], [1056, 2006],
+];
+/** Las etapas que se ven mejor en «Desde Adán»: sus personajes están en la gráfica de vidas. */
+const CON_VIDAS: Record<string, string> = { origenes: 'matusalen', abraham: 'sem', 'isaac-jacob': 'heber', jose: 'jose' };
 /** Ancho del nombre de un carril (mayúsculas espaciadas) más su punto y su margen. */
 const margenRotulo = (nombre: string) => anchoTexto(nombre, 10.5) * 1.3 + 44;
 
@@ -476,9 +482,20 @@ export default function Historia() {
                   },
                 ]}
               >
-                <Animated.Text numberOfLines={2} style={[styles.origenesTxt, { color: colors.text }, deslizante(escala.x(ORIGENES.desde), X(ORIGENES.hasta) - X(ORIGENES.desde) - 8, 130)]}>
+                {/* Las vidas de Adán a Noé, en miniatura: se abren en /desde-adan */}
+                {VIDAS_MINI.map(([nace, muere], i) => {
+                  const w = X(ORIGENES.hasta) - X(ORIGENES.desde) - 8;
+                  return (
+                    <View
+                      key={i}
+                      pointerEvents="none"
+                      style={{ position: 'absolute', left: (nace / 2006) * w, width: ((muere - nace) / 2006) * w, top: 6 + i * 4.4, height: 2.6, borderRadius: 2, backgroundColor: `${colors.warm}55` }}
+                    />
+                  );
+                })}
+                <Animated.Text numberOfLines={2} style={[styles.origenesTxt, { color: colors.text }, deslizante(escala.x(ORIGENES.desde), X(ORIGENES.hasta) - X(ORIGENES.desde) - 8, 150)]}>
                   Génesis 1–11{'\n'}
-                  <Text style={{ color: colors.muted, fontStyle: 'italic', fontSize: 12 }}>sin fechas en la historia</Text>
+                  <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '700' }}>Vidas de Adán a Noé ›</Text>
                 </Animated.Text>
               </Pressable>
               {plano.biblia.colocados.map(({ item: p, x, w, fila }) => {
@@ -733,6 +750,20 @@ function Detalle({
           </Text>
         </Pressable>
       )}
+      {sel.kind === 'periodo' && CON_VIDAS[sel.p.id] && (
+        <Pressable
+          onPress={() => navigate(() => router.push(`/desde-adan?p=${CON_VIDAS[sel.p.id]}` as never), 'forward')}
+          style={({ pressed }) => [styles.vidas, { borderColor: colors.warm, backgroundColor: colors.warmSoft }, pressed && { opacity: 0.75 }]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>Vidas que se cruzan, desde Adán</Text>
+            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 2 }}>
+              {sel.p.id === 'origenes' ? 'Quién alcanzó a conocer a quién, de Adán a José' : 'Con quién de los primeros padres coincidió'}
+            </Text>
+          </View>
+          <ChevronRightIcon color={colors.warm} size={18} />
+        </Pressable>
+      )}
       {sel.kind === 'periodo' &&
         hallazgosDelPeriodo(sel.p.id).map((h) => (
           <View key={h.id} style={{ marginTop: 12 }}>
@@ -900,6 +931,7 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   cerrar: { paddingLeft: 12 },
   detalleTitulo: { fontSize: 20, fontFamily: serif, fontWeight: '600', marginTop: 4 },
+  vidas: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12, gap: 8 },
   leer: { alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginTop: 12 },
   relacion: { fontSize: 10.5, fontWeight: '800', letterSpacing: 1.2, marginTop: 16, marginBottom: 8 },
   rel: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, maxWidth: 260 },
