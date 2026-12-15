@@ -164,12 +164,15 @@ const alFinal = async (p) => {
   await wait(600);
 };
 
+// Ana le pasó el reto a Lucía con su enlace (?por=): la portada dice quién la retó.
+const codigoAna = (await api('retoVer', { codigo }, ana.llave)).reto.miCodigo;
 for (const tema of ['claro', 'oscuro']) {
-  // Lucía empieza de cero en cada tema.
+  // Lucía empieza de cero en cada tema. Dos amigos y tres personas más lo hicieron porque ella se lo pasó.
   psql(`delete from reto_respuestas where reto = '${codigo}' and usuario_id = '${yo.usuario.id}'`);
+  psql(`update reto_respuestas set invitado_por = '${yo.usuario.id}' where reto = '${codigo}' and terminado is not null and (usuario_id is null or usuario_id in ('${tomas.usuario.id}', '${caro.usuario.id}'))`);
   const { ctx, p } = await nuevoCtx(yo, { tema });
   p.on('pageerror', (e) => console.log('error:', e.message));
-  await p.goto(`${BASE}/r/${codigo}`);
+  await p.goto(`${BASE}/r/${codigo}?por=${codigoAna}`);
   await p.getByTestId('reto-empezar').waitFor({ timeout: 30_000 }).catch(async (e) => {
     console.log(p.url(), (await p.locator('body').innerText()).slice(0, 800));
     throw e;
@@ -217,8 +220,8 @@ for (const tema of ['claro', 'oscuro']) {
   await wait(1200);
   await alCentro(p, 'reto-tarea', -20);
   await shot(p, `5b-tarea-momento-${tema}`);
-  await alCentro(p, 'reto-amigo', -360);
-  await shot(p, `5c-meta-amigo-${tema}`);
+  await alCentro(p, 'reto-retar', -200);
+  await shot(p, `5c-retar-${tema}`);
   if (tema === 'claro') {
     await p.getByTestId('reto-amigo').click();
     await p.getByText('Invitar', { exact: true }).first().waitFor({ timeout: 15_000 });

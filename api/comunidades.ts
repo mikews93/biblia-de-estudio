@@ -2292,6 +2292,7 @@ Object.assign(
     auth,
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
+    codigoDe: friendCode,
   }),
 );
 // «Círculo de solteros» (api/_circulo.ts): sus acciones empiezan por «circulo» (y las de /cuidar, por «cuidar»).

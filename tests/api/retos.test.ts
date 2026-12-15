@@ -190,5 +190,30 @@ describe.skipIf(!DB_URL)('retos de preguntas', () => {
     expect(await avisoRepasoReto(sql, beto.id)).toBeNull();
     // Quien ya lo terminó no recibe otra invitación.
     expect((await call('retoInvitar', { codigo, amigo: beto.id }, ana.llave)).json).toMatchObject({ yaLoHizo: true });
+    // Beto entró por la invitación de Ana: cuenta como hecho por ella, con su nombre porque son amigos.
+    const va = (await call('retoVer', { codigo }, ana.llave)).json.reto;
+    expect(va.porMi).toEqual({ total: 1, amigos: [beto.nombre.split(' ')[0]] });
+  });
+
+  it('retar con el enlace: quién me retó, cuántos lo hicieron por mí y nunca uno mismo', async () => {
+    const pastor = await persona('Pastor');
+    const ana = await persona('Ana');
+    const { codigo } = (await call('retoCrear', { tipo: 'mensaje', titulo: 'Berea', preguntas: PREGUNTAS, dias: 7 }, pastor.llave)).json;
+    const yo = (await call('retoVer', { codigo }, ana.llave)).json.reto;
+    expect(yo.miCodigo).toMatch(/^[A-Z0-9]+$/);
+    expect(yo.retador).toBeNull();
+    // Con mi propio código no me reto a mí misma.
+    expect((await call('retoVer', { codigo, por: yo.miCodigo }, ana.llave)).json.reto.retador).toBeNull();
+
+    // Sin cuenta, por el enlace de Ana: ve que Ana lo retó; al terminar cuenta para ella, sin nombre (no son amigos).
+    const participante = randomUUID();
+    const v = (await call('retoVer', { codigo, por: yo.miCodigo, participante })).json.reto;
+    expect(v.retador).toBe(ana.nombre.split(' ')[0]);
+    for (let i = 0; i < 3; i++) await call('retoResponder', { codigo, pregunta: i, opcion: 0, participante, ...(i === 0 && { por: yo.miCodigo }) });
+    expect((await call('retoVer', { codigo, participante })).json.reto.retador).toBe(ana.nombre.split(' ')[0]);
+    await call('retoAbierta', { codigo, texto: 'Leer más', participante });
+    expect((await call('retoVer', { codigo }, ana.llave)).json.reto.porMi).toEqual({ total: 1, amigos: [] });
+    // La tarjeta trae mi código para retar sin entrar.
+    expect((await call('retosParaMi', {}, ana.llave)).json.miCodigo).toBe(yo.miCodigo);
   });
 });

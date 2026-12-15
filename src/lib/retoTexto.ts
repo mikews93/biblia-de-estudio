@@ -58,6 +58,12 @@ export type RetoVista = {
   muro: RespuestaMuro[] | null;
   /** Cuántos se sumaron a la tarea, si son 3 o más. */
   sumados: number | null;
+  /** Quién me pasó el reto (su enlace o su invitación), por su primer nombre. */
+  retador?: string | null;
+  /** Cuántos lo terminaron por mí (solo lo veo yo) y cuáles de ellos son mis amigos (máx. 3). */
+  porMi?: { total: number; amigos: string[] } | null;
+  /** Mi código: va en el enlace que comparto (?por=) para que me avise quién lo hizo por mí. */
+  miCodigo?: string | null;
 };
 
 /** Lo que ve quien lo creó en «Cómo va». */

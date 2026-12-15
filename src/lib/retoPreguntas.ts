@@ -12,13 +12,16 @@ import { type Mensaje, tituloDe } from './taller';
 
 const conTelefono = async (body: Record<string, unknown> = {}) => ({ participante: await participanteId(), ...body });
 
-export const verReto = async (codigo: string) => (await api<{ reto: RetoVista }>('retoVer', await conTelefono({ codigo }))).reto;
+/** `por`: el código de quien me pasó el enlace (?por=), para decirme quién me retó y avisarle cuando lo termine. */
+export const verReto = async (codigo: string, por?: string) =>
+  (await api<{ reto: RetoVista }>('retoVer', await conTelefono({ codigo, ...(por && { por }) }))).reto;
 
 export const retosParaMi = async () =>
-  api<{ retos: RetoBreve[]; pendiente?: { libro: string; capitulo: number } }>('retosParaMi', await conTelefono());
+  api<{ retos: RetoBreve[]; pendiente?: { libro: string; capitulo: number }; miCodigo?: string | null }>('retosParaMi', await conTelefono());
 
-export const responderReto = async (codigo: string, pregunta: number, opcion: number) =>
-  (await api<{ resultado: ResultadoPregunta }>('retoResponder', await conTelefono({ codigo, pregunta, opcion }))).resultado;
+export const responderReto = async (codigo: string, pregunta: number, opcion: number, por?: string) =>
+  (await api<{ resultado: ResultadoPregunta }>('retoResponder', await conTelefono({ codigo, pregunta, opcion, ...(por && { por }) })))
+    .resultado;
 
 export const abiertaReto = async (codigo: string, texto: string, anonima: boolean) =>
   (await api<{ reto: RetoVista }>('retoAbierta', await conTelefono({ codigo, texto, anonima }))).reto;
@@ -60,8 +63,14 @@ export const crearReto = (d: DatosReto) =>
   api<{ codigo?: string; pendiente?: { libro: string; capitulo: number } }>('retoCrear', d as Record<string, unknown>);
 
 /** zarzabiblia.com/r/CODIGO: el enlace para compartir y el QR. */
-export const enlaceReto = (codigo: string) => `${origenCompartir()}/r/${codigo}`;
+export const enlaceReto = (codigo: string, por?: string | null) => `${origenCompartir()}/r/${codigo}${por ? `?por=${por}` : ''}`;
 export const enlaceRetoCorto = (codigo: string) => enlaceReto(codigo).replace(/^https?:\/\//, '');
+
+/** El mensaje para retar a alguien (WhatsApp, etc.). `preguntas` cuenta también la abierta. */
+export function mensajeReto(r: { titulo: string; tipo: string; pasaje: string | null; preguntas: number }, url: string) {
+  const que = r.tipo === 'semana' ? `el reto de la semana en Zarza${r.pasaje ? ` (${r.pasaje})` : ''}` : `este reto en Zarza: «${r.titulo}»`;
+  return `Te reto a hacer ${que}. Son ${r.preguntas} preguntas y al final vemos lo que respondió todo el mundo. ¿Lo hacemos? ${url}`;
+}
 
 /** Las preguntas del reto de un mensaje del Taller: el mismo repaso que la IA prepara para un evento. */
 export function preguntasDelMensaje(m: Mensaje, books: Book[], vez = 0) {

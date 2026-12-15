@@ -11,7 +11,7 @@ import { useAccount } from '@/lib/comunidad';
 import { lanzarConfeti } from '@/lib/confeti';
 import { type Book, getBooks, getChapter } from '@/lib/data';
 import { leerCita } from '@/lib/eventos';
-import { abiertaReto, enlaceReto, invitarAlReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
+import { abiertaReto, enlaceReto, invitarAlReto, mensajeReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
 import {
   type ResultadoPregunta,
   type RetoVista,
@@ -58,7 +58,7 @@ function salir() {
  * Un reto de preguntas, de principio a fin: la portada, una pregunta a la vez (al responder, la correcta, el versículo,
  * lo que eligió la iglesia y un mensaje que anima), la pregunta abierta con su muro y el final con la tarea.
  */
-export default function RetoFlujo({ codigo, repaso = false }: { codigo: string; repaso?: boolean }) {
+export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: string; repaso?: boolean; por?: string }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [reto, setReto] = useState<RetoVista | null>(null);
@@ -70,7 +70,7 @@ export default function RetoFlujo({ codigo, repaso = false }: { codigo: string; 
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
-    verReto(codigo)
+    verReto(codigo, por)
       .then((r) => {
         setReto(r);
         // Desde el aviso de mitad de semana: el repaso de quien ya lo terminó.
@@ -79,7 +79,7 @@ export default function RetoFlujo({ codigo, repaso = false }: { codigo: string; 
         setI(p.i);
       })
       .catch((e: Error) => setError(e.message));
-  }, [codigo, repaso]);
+  }, [codigo, repaso, por]);
 
   if (error)
     return (
@@ -115,6 +115,7 @@ export default function RetoFlujo({ codigo, repaso = false }: { codigo: string; 
               key={i}
               reto={reto}
               i={i}
+              por={por}
               colors={colors}
               books={books}
               onRespondida={(res) => {
@@ -209,6 +210,12 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
             <Text style={{ color: colors.muted, fontSize: 13 }}>{reto.terminado ? 'Este reto terminó' : quedan(reto.hasta)}</Text>
           </View>
           <Pergamino colors={colors} />
+          {reto.retador && !reto.yo.terminado ? (
+            <View style={[styles.retador, { backgroundColor: colors.surface }]} testID="reto-retador">
+              <PeopleIcon color={colors.warm} size={16} />
+              <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>{reto.retador} te retó a hacerlo</Text>
+            </View>
+          ) : null}
           <Text style={[styles.kicker, { color: colors.warm }]}>{kicker(reto)}</Text>
           <Text style={[styles.tituloGrande, { color: colors.text }]} accessibilityRole="header">
             {reto.titulo}
@@ -259,9 +266,11 @@ function Pregunta({
   onRespondida,
   onSiguiente,
   ultimaLabel,
+  por,
 }: {
   reto: RetoVista;
   i: number;
+  por?: string;
   colors: Colors;
   books: Book[];
   onRespondida: (r: ResultadoPregunta) => void;
@@ -280,7 +289,7 @@ function Pregunta({
     setEnviando(n);
     setError(null);
     try {
-      onRespondida(await responderReto(reto.codigo, i, n));
+      onRespondida(await responderReto(reto.codigo, i, n, por));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -563,12 +572,26 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
       </View>
 
       {!reto.terminado && (
-        <View style={[styles.amigo, { backgroundColor: colors.warmSoft }]}>
-          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, fontWeight: '700' }}>Hazlo con un amigo</Text>
-          <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>
-            Con alguien al lado es más fácil seguir: la Palabra se conversa mejor de a dos.
+        <View style={[styles.amigo, { backgroundColor: colors.warmSoft }]} testID="reto-retar">
+          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 21, fontWeight: '700' }}>
+            {reto.tipo === 'semana' ? 'Reta a alguien esta semana' : 'Reta a alguien'}
           </Text>
-          <Boton colors={colors} label={usuario ? 'Elegir a un amigo' : 'Enviarle el reto'} icon={<PeopleIcon color={colors.background} size={18} />} onPress={invitar} testID="reto-amigo" />
+          <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>
+            Mándale el reto por WhatsApp o a un amigo de Zarza. Con alguien al lado es más fácil seguir: la Palabra se conversa mejor de a dos.
+          </Text>
+          {reto.porMi && reto.porMi.total > 0 ? (
+            <View style={[styles.porMi, { backgroundColor: colors.surface }]} testID="reto-por-mi">
+              <Text style={{ color: colors.warm, fontFamily: serif, fontSize: 26, fontWeight: '700' }}>{reto.porMi.total}</Text>
+              <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>
+                {reto.porMi.total === 1 ? 'persona lo hizo' : 'personas lo hicieron'} porque se lo pasaste
+                {reto.porMi.amigos.length ? `: ${unirNombres(reto.porMi.amigos)}` : ''}. Solo tú ves esto.
+              </Text>
+            </View>
+          ) : null}
+          <Boton colors={colors} label="Enviar el reto" icon={<ShareIcon color={colors.background} size={18} />} onPress={() => compartirReto(reto)} testID="reto-compartir" />
+          {usuario ? (
+            <Boton colors={colors} kind="outline" label="Elegir a un amigo de Zarza" icon={<PeopleIcon color={colors.text} size={18} />} onPress={invitar} testID="reto-amigo" />
+          ) : null}
         </View>
       )}
       <Boton colors={colors} kind="outline" label="Listo" onPress={salir} />
@@ -577,9 +600,11 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
   );
 }
 
+const unirNombres = (n: string[]) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : (n[0] ?? ''));
+
 const compartirReto = async (reto: RetoVista) => {
-  const url = enlaceReto(reto.codigo);
-  const message = `¿Hacemos juntos este reto? «${reto.titulo}»: ${reto.preguntas.length + 1} preguntas en Zarza, y al final vemos lo que respondimos todos. ${url}`;
+  const url = enlaceReto(reto.codigo, reto.miCodigo);
+  const message = mensajeReto({ ...reto, preguntas: reto.preguntas.length + 1 }, url);
   try {
     await Share.share(Platform.OS === 'ios' ? { message, url } : { message });
   } catch {
@@ -945,6 +970,8 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 20 },
   hoja: { borderRadius: 24, padding: 20, gap: 12, width: '100%', maxWidth: 460, alignSelf: 'center' },
   filaAmigo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  retador: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+  porMi: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 },
   invitarBtn: { borderRadius: 18, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
   boton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 28, borderWidth: 1, minHeight: 52, paddingHorizontal: 18 },
 });

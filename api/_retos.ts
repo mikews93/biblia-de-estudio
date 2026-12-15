@@ -88,6 +88,8 @@ create table if not exists reto_respuestas (
 create index if not exists reto_respuestas_usuario on reto_respuestas (usuario_id) where usuario_id is not null;
 alter table reto_respuestas add column if not exists momento text;
 alter table reto_respuestas add column if not exists repasado boolean not null default false;
+-- Quién le pasó el reto (su enlace con ?por=CODIGO, o «Hazlo con un amigo»): para avisarle y contarle cuántos lo hicieron por él.
+alter table reto_respuestas add column if not exists invitado_por uuid references usuarios on delete set null;
 create table if not exists reto_invitaciones (
   reto text not null references retos on delete cascade,
   de uuid not null references usuarios on delete cascade,
@@ -106,6 +108,8 @@ type Helpers = {
   /** La cuenta de quien pide, o null si no hay sesión (el reto se hace sin cuenta). */
   quien: (sql: Sql, request: Request) => Promise<Yo | null>;
   fail: (message: string, status?: number) => Error;
+  /** El código de amistad de una cuenta (se crea la primera vez): va en el enlace del reto que comparte. */
+  codigoDe: (sql: Sql, userId: string) => Promise<string>;
 };
 
 type Fila = {
@@ -135,6 +139,7 @@ type Mia = {
   sumado: boolean;
   momento: string | null;
   terminado: Date | null;
+  invitado_por: string | null;
 };
 
 const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+\n/g, '\n').trim().slice(0, max) : '');
@@ -191,7 +196,7 @@ async function fila(sql: Sql, codigo: unknown, fail: Helpers['fail']) {
 
 async function mia(sql: Sql, reto: string, quien: string) {
   const [m] = await sql<Mia[]>`
-    select id::text, elecciones, aciertos, abierta, sumado, momento, terminado from reto_respuestas where reto = ${reto} and quien = ${quien}`;
+    select id::text, elecciones, aciertos, abierta, sumado, momento, terminado, invitado_por from reto_respuestas where reto = ${reto} and quien = ${quien}`;
   return m ?? null;
 }
 
@@ -265,8 +270,37 @@ async function sumados(sql: Sql, r: Fila) {
   return colectivo(s.n);
 }
 
-async function vista(sql: Sql, r: Fila, yo: Yo | null, quien: string): Promise<RetoVista> {
+/** Quién me retó: por el código de su enlace (antes de empezar) o el que quedó guardado al empezar. */
+async function retadorDe(sql: Sql, m: Mia | null, por: unknown, yo: Yo | null) {
+  const codigo = typeof por === 'string' ? por.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  const [u] = m?.invitado_por
+    ? await sql<{ id: string; nombre: string }[]>`select id, nombre from usuarios where id = ${m.invitado_por}`
+    : codigo
+      ? await sql<{ id: string; nombre: string }[]>`select id, nombre from usuarios where codigo = ${codigo}`
+      : [];
+  return u && u.id !== yo?.id ? u : null;
+}
+
+/** Cuántos terminaron el reto por mí (solo lo veo yo) y los nombres de los que son mis amigos (máx. 3). */
+async function porMi(sql: Sql, r: Fila, yo: Yo | null) {
+  if (!yo) return null;
+  const filas = await sql<{ nombre: string | null }[]>`
+    select case when x.usuario_id in (${amigosDe(sql, yo.id)}) then u.nombre end as nombre
+    from reto_respuestas x left join usuarios u on u.id = x.usuario_id
+    where x.reto = ${r.codigo} and x.invitado_por = ${yo.id} and x.terminado is not null
+    order by x.terminado desc`;
+  return { total: filas.length, amigos: filas.flatMap((f) => (f.nombre ? [nombreCorto(f.nombre)] : [])).slice(0, 3) };
+}
+
+async function vista(
+  sql: Sql,
+  r: Fila,
+  yo: Yo | null,
+  quien: string,
+  extra: { por?: unknown; codigoDe?: Helpers['codigoDe'] } = {},
+): Promise<RetoVista> {
   const m = await mia(sql, r.codigo, quien);
+  const retador = await retadorDe(sql, m, extra.por, yo);
   const elecciones = m?.elecciones ?? [];
   const resultados = await Promise.all(
     r.preguntas.map(async (_, i) => (i < elecciones.length ? resultado(r, i, elecciones[i], await votosDe(sql, r, i)) : null)),
@@ -290,6 +324,9 @@ async function vista(sql: Sql, r: Fila, yo: Yo | null, quien: string): Promise<R
     yo: { resultados, abierta: m?.abierta ?? null, sumado: !!m?.sumado, momento: momentoDe(m?.momento), terminado: !!m?.terminado },
     muro: m?.abierta || mio ? (await muro(sql, r, yo, quien)).map(({ id, nombre, texto: t, mia: x }): RespuestaMuro => ({ id, nombre, texto: t, mia: x })) : null,
     sumados: await sumados(sql, r),
+    retador: retador ? nombreCorto(retador.nombre) : null,
+    porMi: await porMi(sql, r, yo),
+    miCodigo: yo && extra.codigoDe ? await extra.codigoDe(sql, yo.id).catch(() => null) : null,
   };
 }
 
@@ -410,14 +447,14 @@ export async function avisoRepasoReto(sql: Sql, userId: string): Promise<Aviso |
   }
 }
 
-export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
+export function retosActions({ auth, quien: quienEs, fail, codigoDe }: Helpers) {
   return {
     /** Un reto: lo que ve la persona según su avance. Sin cuenta, con el id del teléfono. */
     async retoVer({ sql, body, request }: Ctx) {
       const yo = await quienEs(sql, request);
       const q = quienDe(yo, body, fail);
       const r = await fila(sql, body.codigo, fail);
-      return { reto: await vista(sql, r, yo, q) };
+      return { reto: await vista(sql, r, yo, q, { por: body.por, codigoDe }) };
     },
 
     /** Los retos abiertos que me tocan: el de la semana, los de mis grupos, los que empecé y los míos. */
@@ -440,6 +477,8 @@ export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
         ) order by (r.tipo = 'semana'), r.creado desc limit 6`;
       return {
         retos: await Promise.all(filas.map((r) => breve(sql, r, yo, q))),
+        // Para retar desde la tarjeta: el enlace lleva mi código y así me avisa cuando alguien lo hace por mí.
+        miCodigo: yo ? await codigoDe(sql, yo.id).catch(() => null) : null,
         ...('pendiente' in semana && { pendiente: semana.pendiente }),
       };
     },
@@ -454,9 +493,23 @@ export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
       const opcion = Number(body.opcion);
       if (!Number.isInteger(i) || i < 0 || i >= r.preguntas.length) throw fail('Pregunta no válida');
       if (!Number.isInteger(opcion) || opcion < 0 || opcion >= r.preguntas[i].opciones.length) throw fail('Opción no válida');
-      await sql`
-        insert into reto_respuestas (reto, quien, usuario_id) values (${r.codigo}, ${q}, ${yo?.id ?? null})
-        on conflict (reto, quien) do nothing`;
+      if (i === 0) {
+        // Al empezar queda quién me lo pasó: su enlace (?por=) o, si no, el amigo que me invitó con un aviso.
+        const retador = await retadorDe(sql, null, body.por, yo);
+        const [invito] =
+          retador || !yo
+            ? []
+            : await sql<{ de: string }[]>`
+                select de from reto_invitaciones where reto = ${r.codigo} and para = ${yo.id} order by creado limit 1`;
+        await sql`
+          insert into reto_respuestas (reto, quien, usuario_id, invitado_por)
+          values (${r.codigo}, ${q}, ${yo?.id ?? null}, ${retador?.id ?? invito?.de ?? null})
+          on conflict (reto, quien) do update set invitado_por = coalesce(reto_respuestas.invitado_por, excluded.invitado_por)`;
+      } else {
+        await sql`
+          insert into reto_respuestas (reto, quien, usuario_id) values (${r.codigo}, ${q}, ${yo?.id ?? null})
+          on conflict (reto, quien) do nothing`;
+      }
       const acierto = opcion === r.preguntas[i].correcta ? 1 : 0;
       // Solo la siguiente que falta: lo respondido no se cambia (y responder dos veces devuelve lo mismo).
       const [x] = await sql<{ elecciones: number[] }[]>`
@@ -483,7 +536,20 @@ export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
       await sql`
         update reto_respuestas set abierta = ${t}, anonima = ${anonima}, terminado = coalesce(terminado, now())
         where reto = ${r.codigo} and quien = ${q}`;
-      return { reto: await vista(sql, r, yo, q) };
+      // La primera vez que lo termina, le aviso a quien se lo pasó (una vez por persona) con cuántos van por él.
+      if (m && !m.terminado && m.invitado_por && m.invitado_por !== yo?.id) {
+        const [{ n }] = await sql<{ n: number }[]>`
+          select count(*)::int as n from reto_respuestas where reto = ${r.codigo} and invitado_por = ${m.invitado_por} and terminado is not null`;
+        // Su nombre solo si son amigos (como en todo Zarza); si no, «Alguien».
+        const [amigo] = yo && !anonima ? await sql`select 1 where ${m.invitado_por}::uuid in (${amigosDe(sql, yo.id)})` : [];
+        await notifyUser(sql, m.invitado_por, {
+          title: `${yo && amigo ? nombreCorto(yo.nombre) : 'Alguien'} hizo el reto que le pasaste`,
+          body: n > 1 ? `«${r.titulo}»: ya van ${n} personas que lo hicieron por ti.` : `«${r.titulo}»: entra a ver lo que respondió la comunidad.`,
+          url: `/r/${r.codigo}`,
+          tag: `reto-por-ti-${r.codigo}`,
+        }).catch(() => {});
+      }
+      return { reto: await vista(sql, r, yo, q, { codigoDe }) };
     },
 
     /** «Me sumo» a la tarea de la semana (o ya no). */
