@@ -14,6 +14,9 @@
 // el programador debe llamar cada minuto (cada 15 minutos puede llegar hasta 15 minutos tarde).
 
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import postgres from 'postgres';
 
 import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
@@ -21,6 +24,7 @@ import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../
 import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
 import { enRiesgo, FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
+import { correoVueltaAutomatico } from './_correoVuelta';
 import { avisoSemana, esDomingo } from './_semana';
 import { migrar } from './_esquema';
 // Sus avisos y errores también quedan en los registros de Quilate (30 días).
@@ -67,6 +71,11 @@ class Fail extends Error {
  * minuto del programador no toca la base, y Neon puede dormirse (src/lib/avisosAgenda.ts). Cualquier cambio de avisos
  * que pase por esta instancia la borra; los que pasen por otra se ven a más tardar en REVISAR_CADA minutos.
  */
+// Los nombres de los libros, para el «Seguir con Juan 3» del correo de regreso.
+const DATA_DIR = process.env.DATA_DIR ?? join(process.cwd(), 'dist', 'data');
+let librosCache: Promise<{ id: string; name: string }[]> | null = null;
+const libros = () => (librosCache ??= readFile(join(DATA_DIR, 'books.json'), 'utf8').then((raw) => JSON.parse(raw) as { id: string; name: string }[]));
+
 let nadaHasta = 0;
 
 /** Para las pruebas, que cambian la base por detrás: la próxima ronda vuelve a mirarla. */
@@ -390,9 +399,14 @@ const actions: Record<string, Action> = {
         }),
       );
     }
+    // El correo de regreso sale solo, una vez al día, en la primera ronda desde las 10 a. m. de Colombia.
+    const correos = await correoVueltaAutomatico(sql, libros).catch((err) => {
+      console.error('correo de regreso automático', err);
+      return null;
+    });
     // Hasta el próximo aviso (o REVISAR_CADA minutos) las llamadas del programador no despiertan la base.
     nadaHasta = proximoAviso(subs, now, now.getTime() + REVISAR_CADA * 60_000);
-    return { enviados, despertados, rachas, revisados: subs.length, proximo: new Date(nadaHasta).toISOString() };
+    return { enviados, despertados, rachas, revisados: subs.length, correos: correos?.enviados ?? 0, proximo: new Date(nadaHasta).toISOString() };
   },
 };
 
