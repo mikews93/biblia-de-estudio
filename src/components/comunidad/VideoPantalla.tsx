@@ -177,7 +177,7 @@ export default memo(function VideoPantalla({
 
         {alFinal && !hoja ? (
           <View style={styles.cierre} testID="video-pregunta">
-            <Text style={styles.cierreTexto}>{preguntaDelVideo(post.texto, post.id)}</Text>
+            <Text style={styles.cierreTexto}>{preguntaDelVideo(post.id)}</Text>
             <View style={styles.cierreBotones}>
               <Pressable
                 onPress={() => (usuario ? setHoja('comentarios') : entrar())}

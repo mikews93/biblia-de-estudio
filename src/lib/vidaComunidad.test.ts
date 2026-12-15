@@ -27,12 +27,9 @@ describe('lineaVida', () => {
 });
 
 describe('preguntaDelVideo', () => {
-  it('usa la pregunta del texto si la trae', () => {
-    expect(preguntaDelVideo('Dios no se cansa. ¿Y tú, a quién perdonas hoy? Comenta.', 'a')).toBe('¿Y tú, a quién perdonas hoy?');
-  });
-  it('si no, una fija por video', () => {
-    const p = preguntaDelVideo('Sin pregunta.', 'abc');
+  it('una de la lista, siempre la misma para el mismo video', () => {
+    const p = preguntaDelVideo('abc');
     expect(p.startsWith('¿')).toBe(true);
-    expect(preguntaDelVideo(null, 'abc')).toBe(p);
+    expect(preguntaDelVideo('abc')).toBe(p);
   });
 });

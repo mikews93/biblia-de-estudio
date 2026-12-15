@@ -54,7 +54,7 @@ export function lineaVida(amigos: AmigoReaccion[] | null | undefined, presencia:
   return `Alguien ${VERBO[r][0]}${cuando ? ` ${cuando}` : ''}`;
 }
 
-/** Preguntas para cerrar un video de Zarza que no trae la suya: abren la conversación sin pedir un número. */
+/** Preguntas para cerrar un video de Zarza: abren la conversación sin pedir un número (aprobadas por Mike). */
 const PREGUNTAS_CIERRE = [
   '¿Qué te habló de este video?',
   '¿A quién le mandarías esto hoy?',
@@ -64,12 +64,10 @@ const PREGUNTAS_CIERRE = [
 ];
 
 /**
- * La pregunta con la que termina un video de Zarza (Mike, 2026-12-15): si el texto del video ya trae una pregunta, esa;
- * si no, una de la lista, siempre la misma para el mismo video.
+ * La pregunta con la que termina un video de Zarza (Mike, 2026-12-15): siempre una de la lista, la misma para el mismo
+ * video. Mike prefirió estas a sacar la pregunta del texto del video.
  */
-export function preguntaDelVideo(texto: string | null | undefined, id: string): string {
-  const propias = (texto ?? '').match(/¿[^?¿]{6,140}\?/g);
-  if (propias?.length) return propias[propias.length - 1];
+export function preguntaDelVideo(id: string): string {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return PREGUNTAS_CIERRE[h % PREGUNTAS_CIERRE.length];

@@ -136,7 +136,7 @@ for (const tema of ['claro', 'oscuro']) {
 
 // Un video de Zarza que termina con su pregunta.
 {
-  psql(`insert into zarza_medios (tipo, urls, texto, formato) values ('video', '[\"/fotos-prueba/zarza/demo/prueba.webm\"]', 'Jésed: el amor que no suelta. ¿A quién te ha sostenido Dios por medio de otro?', 'historia')`);
+  psql(`insert into zarza_medios (tipo, urls, texto, formato) values ('video', '[\"/fotos-prueba/zarza/demo/prueba.webm\"]', 'Jésed: el amor que no suelta.', 'historia')`);
   const medio = psql(`select id from zarza_medios order by creado desc limit 1`);
   const { ctx, p } = await nuevoCtx(yo);
   await p.goto(`${BASE}/video/${medio}`);
