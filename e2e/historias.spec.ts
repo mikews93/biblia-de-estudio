@@ -31,7 +31,7 @@ test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar qued
   await conSesion(page, yo);
   await page.goto('/comunidades');
   const entrada = page.getByTestId('entrada-deslizar');
-  await expect(entrada.getByText('2 nuevas')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('deslizar-nuevas')).toHaveText('2', { timeout: 15_000 });
   await entrada.click();
   await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();
   // Sin barras ni «1/2».
@@ -48,7 +48,7 @@ test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar qued
   await expect(page.getByTestId('deslizar-zarza').first()).toBeInViewport();
   await page.keyboard.press('ArrowUp');
   await page.getByTestId('deslizar-puente').getByText('Volver a Comunidad').click();
-  await expect(entrada.getByText('Al día')).toBeVisible();
+  await expect(page.getByTestId('deslizar-nuevas')).toHaveCount(0);
 
   await entrada.click();
   await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();

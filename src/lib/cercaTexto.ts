@@ -49,6 +49,8 @@ export type Semana = {
   capitulosAmigos: number;
   /** Mensajes de amigos en las charlas de capítulos que ella también leyó. */
   charlas: number;
+  /** Personas distintas a las que le habló lo que compartió (reaccionaron o respondieron). Solo lo ve ella. */
+  ayudaste?: number;
 };
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
@@ -60,14 +62,16 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 export function resumenSemana(s: Semana): { title: string; body: string; url: string; tag: string } | null {
   const partes: string[] = [];
   if (s.oraron) partes.push(`${plural(s.oraron, 'persona oró', 'personas oraron')} por ti`);
-  if (s.reacciones) partes.push(`${plural(s.reacciones, 'reacción', 'reacciones')} a lo que compartiste`);
+  // Personas antes que conteos: «le habló a 4 personas» dice más que «9 reacciones».
+  if (s.ayudaste) partes.push(`lo que compartiste le habló a ${s.ayudaste === 1 ? 'una persona' : `${s.ayudaste} personas`}`);
+  else if (s.reacciones) partes.push(`${plural(s.reacciones, 'reacción', 'reacciones')} a lo que compartiste`);
   if (s.comentarios) partes.push(plural(s.comentarios, 'comentario nuevo', 'comentarios nuevos'));
   if (s.charlas) partes.push(`${plural(s.charlas, 'mensaje', 'mensajes')} sobre capítulos que leíste`);
   if (s.capitulosAmigos) partes.push(`tus amigos leyeron ${plural(s.capitulosAmigos, 'capítulo', 'capítulos')}`);
   if (!partes.length) return null;
   const texto = partes.join(' · ');
   return {
-    title: s.oraron ? 'Esta semana oraron por ti' : 'Tu semana en Comunidad',
+    title: s.oraron ? 'Esta semana oraron por ti' : s.ayudaste ? 'Lo que compartiste ayudó a alguien' : 'Tu semana en Comunidad',
     body: `${texto.charAt(0).toUpperCase()}${texto.slice(1)}.`,
     url: '/comunidades',
     tag: 'resumen-semana',

@@ -236,6 +236,17 @@ export async function apiAnonima(accion: string, body: Record<string, unknown>) 
   if (!res.ok) throw new ApiError(`Algo falló (${res.status})`, res.status);
 }
 
+/** Un pedido sin la llave de la cuenta que sí devuelve respuesta («Leyendo contigo ahora»: nadie sabe quién lee). */
+export async function apiSinCuenta<T>(accion: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(`${API}/api/comunidades`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accion, ...body }),
+  });
+  if (!res.ok) throw new ApiError(`Algo falló (${res.status})`, res.status);
+  return (await res.json()) as T;
+}
+
 /** Quien cuida Zarza no se cuenta en el uso (lo dice el servidor al cargar la cuenta). */
 export async function esCuidador() {
   await load();

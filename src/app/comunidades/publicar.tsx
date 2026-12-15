@@ -7,7 +7,7 @@ import Welcome from '@/components/comunidad/Welcome';
 import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
 import { pasoEmbudo } from '@/lib/medirComunidad';
-import { Audiencia, publish } from '@/lib/social';
+import { Audiencia, network, publish } from '@/lib/social';
 import { useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -22,6 +22,18 @@ export default function Publicar() {
   const jovenes = useSettings().settings.modo === 'jovenes';
   // Lo cercano primero: por defecto se comparte con los amigos; «Toda la comunidad» se elige a propósito.
   const [audience, setAudience] = useState<Audiencia>('amigos');
+  // Sin amigos todavía, «Mis amigos» no lo vería nadie: se propone «Toda la comunidad» (Mike, 2026-12-15).
+  const [sinAmigos, setSinAmigos] = useState(false);
+  useEffect(() => {
+    if (!usuario || jovenes) return;
+    network()
+      .then((r) => {
+        if (r.amigos.length) return;
+        setSinAmigos(true);
+        setAudience('todos');
+      })
+      .catch(() => {});
+  }, [usuario?.id, jovenes]); // eslint-disable-line react-hooks/exhaustive-deps
   const [draft, setDraft] = useState('');
   const { busy, error, run } = useAction();
   const { intentar, pausa } = usePausa();
@@ -78,6 +90,9 @@ export default function Publicar() {
               value={audience}
               onChange={setAudience}
             />
+          )}
+          {!jovenes && sinAmigos && audience === 'amigos' && (
+            <Text style={[text.small, { color: colors.warm }]}>Aún no tienes amigos en Zarza: con «Mis amigos» solo lo verías tú.</Text>
           )}
           {pausa ? <View style={{ marginTop: 10 }}>{pausa}</View> : <Button label="Publicar" onPress={send} busy={busy} disabled={!draft.trim()} style={{ marginTop: 10 }} />}
           <ErrorText>{error}</ErrorText>

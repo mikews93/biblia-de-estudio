@@ -21,6 +21,9 @@ describe('Comunidad sana', () => {
 
   it('el resumen del domingo no se manda si no pasó nada', () => {
     expect(resumenSemana({ oraron: 0, reacciones: 0, comentarios: 0, capitulosAmigos: 0, charlas: 0 })).toBeNull();
+    const ayudo = resumenSemana({ oraron: 0, reacciones: 9, comentarios: 0, capitulosAmigos: 0, charlas: 0, ayudaste: 4 })!;
+    expect(ayudo.title).toBe('Lo que compartiste ayudó a alguien');
+    expect(ayudo.body).toBe('Lo que compartiste le habló a 4 personas.');
     const r = resumenSemana({ oraron: 3, reacciones: 1, comentarios: 0, capitulosAmigos: 24, charlas: 0 })!;
     expect(r.title).toBe('Esta semana oraron por ti');
     expect(r.body).toBe('3 personas oraron por ti · 1 reacción a lo que compartiste · tus amigos leyeron 24 capítulos.');

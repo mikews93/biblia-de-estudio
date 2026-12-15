@@ -7,6 +7,7 @@ import Post from '@/components/comunidad/Post';
 import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
+import InvitarAmigosCard from '@/components/comunidad/InvitarAmigosCard';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
 import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
@@ -17,7 +18,7 @@ import { medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
-import { Audiencia, Publicacion, network, wall } from '@/lib/social';
+import { Audiencia, Publicacion, type Red, askFriend, network, wall } from '@/lib/social';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -41,6 +42,12 @@ export default function Comunidad() {
   const [versos, setVersos] = useState(0);
   const [cerca, setCerca] = useState<Cerca | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Sin amigos todavía: se ve «Todos» por defecto y una invitación a traer 2 o 3 (Mike, 2026-12-15).
+  const [sinAmigos, setSinAmigos] = useState<{ codigo: string | null } | null>(null);
+  const elegidoAMano = useRef(false);
+  const [cercaAbierta, setCercaAbierta] = useState(false);
+  const [lectores, setLectores] = useState<Red['sugerencias']>([]);
+  const [pedidos, setPedidos] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
   // Solo cuenta la última carga: si se cambia de filtro a mitad, la respuesta anterior se descarta.
   const latest = useRef(0);
@@ -72,11 +79,15 @@ export default function Comunidad() {
       network()
         .then((r) => {
           setRequests(r.recibidas.length);
+          setLectores(r.sugerencias.filter((p) => p.origen === 'lectura'));
           setVersos(r.versiculosNuevos ?? 0);
           pasoEmbudo(r.amigos.length ? 'con-amigos' : 'sin-amigos');
+          setSinAmigos(r.amigos.length ? null : { codigo: r.codigo ?? null });
+          // Sin amigos, «Amigos» sería un muro vacío: se pasa a «Todos», salvo que la persona eligiera a mano.
+          if (!r.amigos.length && !elegidoAMano.current && !jovenes) setFilter((f) => (f === 'amigos' ? 'todos' : f));
         })
         .catch(() => {});
-    }, [usuario?.id, filter, load, online, ready]),
+    }, [usuario?.id, filter, load, online, ready, jovenes]),
   );
 
   // Qué publicaciones del muro llegan a verse (la mitad en pantalla), una vez cada una, sin saber quién las ve.
@@ -85,6 +96,8 @@ export default function Comunidad() {
   const yaVistas = useRef(new Set<string>());
 
   const change = (f: Audiencia) => {
+    // Tocar el filtro que ya está no recarga nada: sin esto se quedaba cargando para siempre.
+    if (f === filter) return;
     setFilter(f);
     setPosts(null);
     capas.current.clear();
@@ -151,54 +164,102 @@ export default function Comunidad() {
         </>
       ) : (
         <>
-          {cerca ? <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} /> : null}
+          {/* Dos pestañas: el muro (aquí) y Deslizar, con el aviso de lo nuevo (Mike, 2026-12-15). */}
+          <View style={[styles.tabs, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
+            <View style={[styles.tab, { backgroundColor: colors.surface }]} accessibilityRole="tab" accessibilityState={{ selected: true }}>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>Muro</Text>
+            </View>
+            <Pressable
+              onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
+              accessibilityRole="tab"
+              testID="entrada-deslizar"
+              accessibilityLabel={nuevas ? `Deslizar, ${nuevas} nuevas` : 'Deslizar'}
+              style={({ pressed }) => [styles.tab, pressed && { opacity: 0.7 }]}
+            >
+              <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 15 }}>Deslizar</Text>
+              {posts !== null && vistas !== null && nuevas > 0 && (
+                <View style={[styles.badge, { backgroundColor: colors.warm }]} testID="deslizar-nuevas">
+                  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>{nuevas > 99 ? '99+' : nuevas}</Text>
+                </View>
+              )}
+            </Pressable>
+          </View>
 
-          <Pressable
-            onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
-            accessibilityRole="link"
-            testID="entrada-deslizar"
-            accessibilityLabel={nuevas ? `Deslizar lo de hoy, ${nuevas} nuevas` : 'Deslizar lo de hoy'}
-            style={({ pressed }) => [styles.deslizar, { backgroundColor: colors.warmSoft, borderColor: colors.warm }, pressed && { opacity: 0.8 }]}
-          >
-            <View style={styles.pila}>
-              {[1, 0].map((n) => (
-                <View
-                  key={n}
-                  style={[
-                    styles.hoja,
-                    { backgroundColor: colors.surface, borderColor: nuevas ? colors.warm : colors.border, opacity: 1 - n * 0.35, transform: [{ translateY: -n * 4 }, { scale: 1 - n * 0.1 }] },
-                  ]}
-                />
+          {/* Sin amigos, una sola tarjeta: invitar por WhatsApp o buscarlos. Con amigos, «Cerca de ti» en una línea. */}
+          {sinAmigos && !jovenes ? (
+            <InvitarAmigosCard codigo={sinAmigos.codigo} />
+          ) : cerca ? (
+            cercaAbierta ? (
+              <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} />
+            ) : (
+              <Pressable
+                onPress={() => setCercaAbierta(true)}
+                accessibilityRole="button"
+                testID="cerca-linea"
+                style={({ pressed }) => [styles.cercaLinea, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+              >
+                <View style={[styles.punto, { backgroundColor: cerca.leyeron.length || cerca.oracion.length ? colors.warm : colors.border }]} />
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Cerca de ti</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }} numberOfLines={1}>
+                  {resumenCerca(cerca)}
+                </Text>
+                <ChevronRightIcon color={colors.muted} size={16} />
+              </Pressable>
+            )
+          ) : null}
+
+          {/* Conocer gente sin competir: quienes leen lo mismo que tú. */}
+          {lectores.length > 0 && !jovenes && (
+            <View style={[styles.lectores, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="leen-lo-mismo">
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Leen lo mismo que tú</Text>
+              {lectores.slice(0, 3).map((p) => (
+                <View key={p.id} style={styles.lector}>
+                  <Pressable onPress={() => go(`/comunidades/persona/${p.id}`)} style={styles.lectorQuien} accessibilityRole="link">
+                    <Avatar name={p.nombre} foto={p.foto} size={32} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>{p.nombre}</Text>
+                      <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>{p.grupo}</Text>
+                    </View>
+                  </Pressable>
+                  {pedidos.has(p.id) ? (
+                    <Text style={{ color: colors.muted, fontSize: 13 }}>Enviada</Text>
+                  ) : (
+                    <Pressable
+                      onPress={() => {
+                        setPedidos((s) => new Set(s).add(p.id));
+                        askFriend({ usuario: p.id }).catch(() => setPedidos((s) => (s.delete(p.id), new Set(s))));
+                      }}
+                      style={[styles.agregar, { borderColor: colors.border }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Agregar a ${p.nombre}`}
+                    >
+                      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>Agregar</Text>
+                    </Pressable>
+                  )}
+                </View>
               ))}
             </View>
-            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15, flex: 1 }} numberOfLines={1}>
-              Deslizar lo de hoy
-            </Text>
-            {posts !== null && vistas !== null && (
-              <Text style={{ color: nuevas ? colors.warm : colors.muted, fontWeight: '700', fontSize: 13 }}>{nuevas ? `${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}` : 'Al día'}</Text>
-            )}
-            <ChevronRightIcon color={colors.warm} size={18} />
-          </Pressable>
+          )}
 
-          {/* Accesos en una sola fila, para que el muro se vea sin bajar. */}
+          {/* Accesos como una fila de botones pequeños, para que el muro se vea sin bajar. */}
           <View style={styles.accesos}>
             <Acceso
               label="Eventos"
               onPress={() => go('/eventos')}
-              icon={<ChurchIcon color={colors.warm} size={20} />}
+              icon={<ChurchIcon color={colors.warm} size={16} />}
               accessibilityLabel="Eventos de la iglesia"
             />
             <Acceso
               label="Para ti"
               onPress={() => go('/recibidos')}
-              icon={<HeartIcon color={colors.warm} size={20} />}
+              icon={<HeartIcon color={colors.warm} size={16} />}
               badge={versos}
               accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : 'Versículos para ti'}
             />
             <Acceso
               label="Invitar"
               onPress={() => go('/invitar')}
-              icon={<InviteIcon color={colors.warm} size={20} />}
+              icon={<InviteIcon color={colors.warm} size={16} />}
               testID="entrada-invitar"
               accessibilityLabel="Invitar amigos a Zarza"
             />
@@ -226,7 +287,10 @@ export default function Comunidad() {
                   { value: 'todos', label: 'Todos' },
                 ]}
                 value={filter}
-                onChange={change}
+                onChange={(f) => {
+                  elegidoAMano.current = true;
+                  change(f);
+                }}
               />
             )}
             <Pressable onPress={() => go('/comunidades/amigos')} hitSlop={8} style={styles.friends} accessibilityRole="link">
@@ -240,6 +304,7 @@ export default function Comunidad() {
           </View>
 
           <ErrorText>{error}</ErrorText>
+
 
           {posts === null ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
@@ -318,17 +383,15 @@ function Acceso({
       testID={testID}
       style={({ pressed }) => [styles.acceso, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
     >
-      <View style={[styles.accesoIcon, { backgroundColor: colors.warmSoft }]}>
-        {icon}
-        {badge > 0 && (
-          <View style={[styles.badge, styles.badgeIcon, { backgroundColor: colors.warm }]}>
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>{badge}</Text>
-          </View>
-        )}
-      </View>
+      {icon}
       <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
         {label}
       </Text>
+      {badge > 0 && (
+        <View style={[styles.badge, { backgroundColor: colors.warm }]}>
+          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>{badge}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -340,12 +403,23 @@ const styles = StyleSheet.create({
   seccion: { fontFamily: serif, fontSize: 20, fontWeight: '700', marginTop: 26, marginBottom: 10 },
   promesa: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginTop: 28 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  deslizar: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10 },
-  pila: { width: 20, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
-  hoja: { position: 'absolute', bottom: 0, width: 18, height: 22, borderRadius: 4, borderWidth: 1.5 },
-  accesos: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  acceso: { flex: 1, alignItems: 'center', gap: 6, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10 },
-  accesoIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  badgeIcon: { position: 'absolute', top: -4, right: -8 },
+  accesos: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
+  acceso: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 7, paddingHorizontal: 12 },
+  tabs: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4, marginBottom: 12 },
+  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 11, paddingVertical: 9 },
+  cercaLinea: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 11, paddingHorizontal: 14 },
+  punto: { width: 7, height: 7, borderRadius: 4 },
+  lectores: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10, marginTop: 10 },
+  lector: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  lectorQuien: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  agregar: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   badge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });
+
+/** «Cerca de ti» en una línea: lo más humano de hoy, sin abrir la tarjeta. */
+function resumenCerca(c: Cerca) {
+  if (c.oracion.length) return c.oracion.length === 1 ? 'Alguien de los tuyos pidió oración' : `${c.oracion.length} de los tuyos pidieron oración`;
+  if (c.leyeron.length) return c.leyeron.length === 1 ? 'Un amigo leyó hoy' : `${c.leyeron.length} amigos leyeron hoy`;
+  if (c.juntos.length) return 'Leyeron lo mismo que tú';
+  return c.semana.dias ? `Leíste con tus amigos ${c.semana.dias} de 7 días` : 'Lee hoy y tus amigos lo verán';
+}

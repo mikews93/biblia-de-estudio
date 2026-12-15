@@ -9,6 +9,7 @@ import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable
 import Appear from '@/components/Appear';
 import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
 import ChapterEnd from '@/components/ChapterEnd';
+import LeyendoContigo from '@/components/LeyendoContigo';
 import { ParteActual, TarjetaPanorama } from '@/components/Panorama';
 import { compareHref } from '@/components/Comparar';
 import NoteEditor from '@/components/NoteEditor';
@@ -823,6 +824,8 @@ export default function Reader() {
             </View>
             {/* Las versiones con licencia llevan su aviso a la vista desde que se abre el capítulo, no solo al final. */}
             <AvisoDerechos version={version?.id} colors={colors} forma="corto" />
+            {/* Nadie lee solo: cuántas personas tienen abierto este capítulo ahora mismo, sin nombres. */}
+            <LeyendoContigo key={`${bookId}/${chapter}`} libro={bookId} capitulo={chapter} colors={colors} />
             {/* El libro de un vistazo: entero al empezar el libro; después, solo en qué parte vas. */}
             {panorama && (chapter === 1 ? (
               <TarjetaPanorama panorama={panorama} nombre={book.name} colors={colors} donde="lector" />

@@ -17,6 +17,7 @@ import MedioZarza from './MedioZarza';
 import SembrarRapido from '@/components/SembrarRapido';
 import { useCitaZarza } from '@/lib/citaZarza';
 import Reacciones from './Reacciones';
+import { lineaVida } from '@/lib/vidaComunidad';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
 
 type Props = {
@@ -50,6 +51,8 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
   const openPost = () => !detail && go(`/comunidades/publicacion/${post.id}`);
 
   const oficial = !!post.autorOficial;
+  // Vida sin número: quién de tus amigos reaccionó, o «alguien oró hace 5 min» (src/lib/vidaComunidad.ts).
+  const vida = lineaVida(post.amigosReaccion, post.presencia);
 
   const more = async () => {
     if (oficial) {
@@ -222,6 +225,34 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
         </Pressable>
       )}
 
+      {!detail && post.respuesta && (
+        <Pressable onPress={openPost} accessibilityRole="link" style={[styles.respuesta, { backgroundColor: colors.accentSoft }]} testID="respuesta-destacada">
+          <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }} numberOfLines={2}>
+            <Text
+              style={{ fontWeight: '700' }}
+              onPress={post.respuesta.id ? () => go(`/comunidades/persona/${post.respuesta!.id}`) : undefined}
+              accessibilityRole={post.respuesta.id ? 'link' : undefined}
+              testID="respuesta-autor"
+            >
+              {post.respuesta.autor}:{' '}
+            </Text>
+            {post.respuesta.texto}
+          </Text>
+          {post.comentarios > 1 && (
+            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 3 }}>Ver las respuestas ›</Text>
+          )}
+        </Pressable>
+      )}
+
+      {!post.mia && vida && (
+        <View style={styles.vida} testID="linea-vida">
+          <View style={[styles.punto, { backgroundColor: colors.warm }]} />
+          <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }} numberOfLines={1}>
+            {vida}
+          </Text>
+        </View>
+      )}
+
       <View style={[styles.foot, { borderColor: colors.border }]}>
         <Reacciones
           post={post}
@@ -252,6 +283,9 @@ const styles = StyleSheet.create({
   question: { fontFamily: serif, fontSize: 19, lineHeight: 27, fontWeight: '600' },
   quote: { borderLeftWidth: 3, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10 },
   quoteText: { fontFamily: serif, fontSize: 16, lineHeight: 24 },
+  respuesta: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
+  vida: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  punto: { width: 6, height: 6, borderRadius: 3 },
   foot: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
   footItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   botones: { flexDirection: 'row', gap: 10 },
