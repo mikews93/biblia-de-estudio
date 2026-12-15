@@ -28,7 +28,8 @@ const pastor = await cuenta('Pastor Andrés Gómez');
 const ana = await cuenta('Ana Restrepo');
 const tomas = await cuenta('Tomás Gil');
 const yo = await cuenta('Lucía Mesa');
-for (const amigo of [ana, tomas]) {
+const caro = await cuenta('Carolina Ruiz');
+for (const amigo of [ana, tomas, caro]) {
   await api('pedirAmistad', { usuario: amigo.usuario.id }, yo.llave);
   await api('responderAmistad', { usuario: yo.usuario.id, aceptar: true }, amigo.llave);
 }
@@ -222,7 +223,9 @@ for (const tema of ['claro', 'oscuro']) {
     await p.getByTestId('reto-amigo').click();
     await p.getByText('Invitar', { exact: true }).first().waitFor({ timeout: 15_000 });
     await p.getByRole('button', { name: /Invitar a Ana/ }).click();
+    await p.getByRole('button', { name: /Invitar a Carolina/ }).click();
     await p.getByText('Invitado', { exact: true }).waitFor();
+    await p.getByText('Ya lo hizo', { exact: true }).waitFor();
     await wait(500);
     await shot(p, '5d-elegir-amigo');
     await p.getByText('Cerrar', { exact: true }).click();
