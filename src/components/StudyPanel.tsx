@@ -64,6 +64,8 @@ type Props = {
   onClose: () => void;
   /** Modo con el que se abre; si no, el último que eligió la persona. */
   enfoque?: Enfoque;
+  /** La pregunta «Para pensar hoy» de Hoy: va al final del devocional del día en vez de cargar la portada. */
+  pensar?: string;
 };
 
 const SUGGESTIONS = ['Explícamelo más sencillo', '¿Cómo lo aplico hoy?', '¿Qué aportan los pasajes relacionados?'];
@@ -77,7 +79,7 @@ const FOLLOW_PAUSE = 1200;
  * dispositivo (src/lib/misPreguntas.ts). Al seguir un enlace la ventana se oculta y, al volver atrás,
  * reaparece donde estaba.
  */
-export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDado, word, onClose, enfoque: initial }: Props) {
+export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDado, word, onClose, enfoque: initial, pensar }: Props) {
   const teclado = useTecladoPanel();
   const colors = useColors();
   // Abierto en un versículo, se puede pasar al estudio de todo el capítulo (y volver): es otro estudio guardado.
@@ -511,6 +513,12 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                   onStep={() => scroll.current?.scrollTo({ y: 0, animated: true })}
                 />
               ) : null}
+              {mode === 'devocional' && !!pensar && (
+                <View style={[styles.pensar, { borderColor: colors.border }]} testID="devocional-pensar">
+                  <Text style={[styles.kicker, { color: colors.muted }]}>PARA PENSAR HOY</Text>
+                  <Text style={{ color: colors.text, fontSize: 17, lineHeight: 25, marginTop: 6, fontFamily: serif, fontStyle: 'italic' }}>{pensar}</Text>
+                </View>
+              )}
               {mode === 'devocional' && signals}
               {mode === 'devocional' && mine}
               {mode === 'devocional' && turns.length > 1 && problem}
@@ -741,6 +749,7 @@ function ModeSwitch({ mode, onChange, colors }: { mode: Enfoque; onChange: (m: E
 }
 
 const styles = StyleSheet.create({
+  pensar: { marginTop: 20, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth },
   aSermon: { flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 16, marginTop: 22 },
   aSermonIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   aSermonTitle: { fontFamily: serif, fontSize: 18, lineHeight: 24 },

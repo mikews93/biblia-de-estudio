@@ -1,16 +1,17 @@
 import { tocar } from '@/lib/toques';
 import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
 import Bienvenida from '@/components/Bienvenida';
 import PlanIcon from '@/components/PlanIcon';
-import Sello from '@/components/Sello';
 import Accesos from '@/components/hoy/Accesos';
 import CieloHoy, { horaDelDia, type Hora } from '@/components/hoy/CieloHoy';
 import {
   BellIcon,
+  LecternIcon,
   HeartIcon,
   MicIcon,
   OpenBookIcon,
@@ -21,12 +22,13 @@ import {
   ChevronRightIcon,
   FlameIcon,
   type IconProps,
-  PhoneDownloadIcon,
+  RepeatIcon,
 } from '@/components/icons';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
 import ParaTiHoy from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
-import PlanCard from '@/components/PlanCard';
+import HoyEnZarza from '@/components/hoy/HoyEnZarza';
+import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
 import SermonDelDia from '@/components/hoy/SermonDelDia';
@@ -34,13 +36,11 @@ import { Avatar } from '@/components/comunidad/ui';
 import { InvitacionCuenta, NubeEstado, useEstadoNube } from '@/components/Sincronia';
 import StudyPanel from '@/components/StudyPanel';
 import VerseImage from '@/components/VerseImage';
-import { dispositivo, OFRECER_APK } from '@/lib/apk';
 import { debeVerBienvenida } from '@/lib/bienvenida';
 import { useAccount } from '@/lib/comunidad';
 import { Book, Version, getBooks, getChapter, getVersions } from '@/lib/data';
 import { cerrarInvitacion, soporte, useAvisos } from '@/lib/avisos';
 import { greeting, greetingName, questionOfTheDay, verseOfTheDay } from '@/lib/daily';
-import { Ruta } from '@/components/SemanaSermon';
 import { palabraDeLaSemana, palabraHref } from '@/lib/palabras';
 import { PLANS, dateKey, nextSeason, usePlans, useWords } from '@/lib/planes';
 import { WEEKLY_GOAL, useProgress, weekDays } from '@/lib/progress';
@@ -49,7 +49,7 @@ import { useServicio } from '@/lib/servicioUso';
 import { RachaChip } from '@/components/Racha';
 import { seasonTint } from '@/lib/retos';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
-import { ganadosRecientes, sellosPara, siguienteSello, useSellos } from '@/lib/sellos';
+import { ganadosRecientes, sellosPara, useSellos } from '@/lib/sellos';
 import { diaDeHoy, semanaActiva, siguiente, useSemanas } from '@/lib/semanas';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { dueCards, useCards } from '@/lib/tarjetas';
@@ -106,6 +106,8 @@ function Today() {
   const [estudio, setEstudio] = useState(false);
   const daily = verseOfTheDay();
   const avisos = useAvisos();
+  // En el computador o la tableta acostada, Hoy va en dos columnas.
+  const ancho = useWindowDimensions().width >= 1024;
   const [canNotify, setCanNotify] = useState(false);
 
   useEffect(() => {
@@ -151,8 +153,36 @@ function Today() {
   const upcomingTint = upcoming ? seasonTint(upcoming.def.season!, colors) : null;
 
 
+  // La invitación del día y los accesos: debajo de todo en el teléfono; en pantallas anchas, en la columna izquierda,
+  // para que las dos columnas queden parejas.
+  const abajo = (
+    <>
+          {/* Una sola invitación a la vez: la primera que tenga algo que decir hoy. */}
+          <UnaALaVez>
+            <InvitacionCuenta key="cuenta" chapters={chaptersRead} />
+            {canNotify && avisos.ready && !avisos.endpoint && !avisos.invitacionVista && <InvitacionAvisosHoy key="avisos" colors={colors} />}
+            <InvitacionSembrar key="sembrar" chaptersRead={chaptersRead} colors={colors} />
+          </UnaALaVez>
+
+          {/* Accesos: lo que cada persona más usa, sin repetir la barra de abajo ni lo que ya está en Hoy. */}
+          <Appear delay={160}>
+            <Accesos
+              colors={colors}
+              funciones={accesos}
+              // «Estudiar con IA» abre el estudio del capítulo que se está leyendo, no solo la lectura.
+              abrir={(f) => {
+                tocar('hoy', 'acceso');
+                if (f.id === 'estudiar') setEstudio(true);
+                else navigate(() => router.push(f.href as never), 'forward');
+              }}
+              todo={() => navigate(() => router.push('/todo' as never), 'forward')}
+            />
+          </Appear>
+    </>
+  );
+
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, ancho && styles.contentAncho]}>
       <Stack.Screen options={{ headerShown: false, title: 'Hoy' }} />
 
       <Appear>
@@ -197,6 +227,7 @@ function Today() {
             <NubeEstado />
           </Pressable>
         </View>
+        <SemanaTira week={week} dias={daysThisWeek} colors={colors} />
       </Appear>
 
       <Appear delay={20}>
@@ -236,265 +267,131 @@ function Today() {
         </View>
       </Appear>
 
-      {/* El versículo del día es la portada de Hoy: la luz de la hora detrás y el devocional como acción principal. */}
-      <Appear delay={60}>
-        <View style={[styles.hero, { borderColor: colors.border, backgroundColor: colors.surface }]} testID="hoy-versiculo">
-          <CieloHoy colors={colors} hora={hora} />
-          <View style={styles.heroHead}>
-            <Text style={[styles.kicker, { color: colors.warm }]}>Versículo del día</Text>
-            <Text style={[styles.heroHora, { color: colors.muted }]}>{HORA_TEXTO[hora]}</Text>
-          </View>
-          <Text style={[styles.verse, { color: colors.text, fontFamily: serif }]}>{verseText ? `«${verseText}»` : ' '}</Text>
-          <View style={styles.refRow}>
-            <View style={[styles.refLine, { backgroundColor: colors.warm }]} />
-            <Text style={[styles.ref, { color: colors.text }]}>{dailyRef}</Text>
-          </View>
-          {books.length > 0 && (
-            <Pressable
-              onPress={() => {
-              tocar('hoy', 'devocional');
-              setDevotional(true);
-            }}
-              style={({ pressed }) => [
-                styles.devotional,
-                racha.hoyHecho ? { backgroundColor: colors.accentSoft } : { backgroundColor: colors.warm },
-                pressed && styles.pressed,
-              ]}
-              accessibilityRole="button"
-            >
-              <View style={styles.devotionalLabel}>
-                <HeartIcon color={racha.hoyHecho ? colors.text : colors.background} size={18} strokeWidth={2} />
-                <Text style={{ color: racha.hoyHecho ? colors.text : colors.background, fontWeight: '700', fontSize: 15 }}>
-                  {racha.hoyHecho ? 'Devocional de hoy hecho' : 'Haz el devocional de hoy'}
-                </Text>
+      {/* Lo delicado de «Para ti» (No estás solo, ¿Cómo sigues?) va en el camino, nunca escondido en el carrusel. */}
+      {books.length > 0 && <ParaTiHoy books={books} comun={daily} colors={colors} parte="ayuda" />}
+
+      {/* Hoy en tres partes (Mike, 2026-12-15: «no tan cargado»): la portada, lo que la persona dejó a medias y lo que hay
+          para descubrir hoy. En pantallas anchas, lo segundo a la izquierda y lo tercero a la derecha. */}
+      <View style={ancho ? styles.columnas : styles.pila}>
+        <View style={ancho ? styles.izquierda : styles.pila}>
+          {/* El versículo del día es la portada de Hoy: la luz de la hora detrás y el devocional como acción principal. */}
+          <Appear delay={60}>
+            <View style={[styles.hero, { borderColor: colors.border, backgroundColor: colors.surface }]} testID="hoy-versiculo">
+              <CieloHoy colors={colors} hora={hora} />
+              <View style={styles.heroHead}>
+                <Text style={[styles.kicker, { color: colors.warm }]}>Versículo del día</Text>
+                <Text style={[styles.heroHora, { color: colors.muted }]}>{HORA_TEXTO[hora]}</Text>
               </View>
-              {racha.actual > 0 ? (
-                <RachaChip dias={racha.actual} hecha={racha.hoyHecho} colors={colors} claro={!racha.hoyHecho} />
-              ) : (
-                <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8 }}>10 min</Text>
-              )}
-            </Pressable>
-          )}
-          <View style={styles.row}>
-            <SmallButton
-              label="Leer el capítulo"
-              icon={OpenBookIcon}
-              colors={colors}
-              onPress={() => {
-              tocar('hoy', 'versiculo');
-              navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward');
-            }}
-            />
-            {verseText && <SmallButton label="Compartir" icon={ShareIcon} colors={colors} onPress={() => {
-              tocar('hoy', 'compartir');
-              setSharing(true);
-            }} />}
-          </View>
-          <View style={[styles.question, { borderColor: colors.border }]}>
-            <Text style={[styles.kicker, { color: colors.muted, fontSize: 11 }]}>Para pensar hoy</Text>
-            <Text style={{ color: colors.text, fontSize: 17, lineHeight: 25, marginTop: 6, fontFamily: serif, fontStyle: 'italic' }}>
-              {questionOfTheDay()}
-            </Text>
-          </View>
-        </View>
-      </Appear>
-
-      {/* Seguir leyendo: una fila tranquila con el avance del libro, para que no compita con el versículo. */}
-      <Appear delay={80}>
-        <Pressable
-          onPress={() => {
-              tocar('hoy', 'seguir-leyendo');
-              navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
-            }}
-          style={({ pressed }) => [styles.card, styles.continue, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel={`${last ? 'Seguir leyendo' : 'Empieza aquí'}: ${name(continueTo.book)} ${continueTo.chapter}`}
-        >
-          <View style={[styles.continueIcon, { backgroundColor: colors.accentSoft }]}>
-            <OpenBookIcon color={colors.text} size={24} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.kicker, { color: colors.muted, fontSize: 11 }]}>{last ? 'Seguir leyendo' : 'Empieza aquí'}</Text>
-            <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
-              {name(continueTo.book)} {continueTo.chapter}
-            </Text>
-            {libroActual && (
-              <View style={styles.bookProgress}>
-                <View style={[styles.bar, { backgroundColor: colors.accentSoft }]}>
-                  <View style={[styles.barFill, { backgroundColor: colors.text, width: `${Math.max(4, Math.round((continueTo.chapter / libroActual.chapters) * 100))}%` }]} />
-                </View>
-                <Text style={{ color: colors.muted, fontSize: 12 }}>
-                  Cap. {continueTo.chapter} de {libroActual.chapters}
-                </Text>
-              </View>
-            )}
-          </View>
-          <View style={[styles.continueGo, { backgroundColor: colors.text }]}>
-            <ArrowRightIcon color={colors.background} size={20} />
-          </View>
-        </Pressable>
-      </Appear>
-
-      {/* Sin envoltorio: si «Para ti» no tiene nada hoy, no deja un hueco. */}
-      {books.length > 0 && <ParaTiHoy books={books} comun={daily} colors={colors} />}
-
-      <ComunidadHoyCard colors={colors} conCuenta={!!usuario} />
-
-      {semana && <SemanaCard semana={semana} colors={colors} />}
-
-      {activePlans.map((p, i) => (
-        <Appear key={p.id} delay={100 + i * 20}>
-          <PlanCard plan={p} books={books} words={words} colors={colors} />
-        </Appear>
-      ))}
-
-      {due > 0 && (
-        <Appear delay={105}>
-          <Pressable
-            onPress={() => {
-              tocar('hoy', 'repaso');
-              navigate(() => router.push('/repaso' as never), 'forward');
-            }}
-            style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.kicker, { color: colors.warm }]}>Repaso de hoy</Text>
-            <Text style={{ color: colors.text, fontSize: 17, marginTop: 6 }}>
-              {due} {due === 1 ? 'tarjeta te espera' : 'tarjetas te esperan'} para no olvidar lo que estudiaste.
-            </Text>
-            <Text style={{ color: colors.text, fontWeight: '700', marginTop: 10 }}>Repasar ›</Text>
-          </Pressable>
-        </Appear>
-      )}
-
-      {upcoming && upcomingTint && (
-        <Appear delay={110}>
-          <Pressable
-            onPress={() => {
-              tocar('hoy', 'plan');
-              navigate(() => router.push(`/planes/${upcoming.def.id}`), 'forward');
-            }}
-            style={({ pressed }) => [styles.card, styles.reto, { backgroundColor: upcomingTint.soft, borderColor: upcomingTint.soft }, pressed && styles.pressed]}
-            accessibilityRole="button"
-          >
-            <View style={styles.retoGlyph} aria-hidden>
-              <PlanIcon icono={upcoming.def.icono} color={upcomingTint.accent} size={150} strokeWidth={1.2} />
-            </View>
-            <Text style={[styles.kicker, { color: upcomingTint.accent }]}>
-              {upcoming.season.running
-                ? `Reto de ${upcomingTint.name} · en curso`
-                : upcoming.season.daysToStart === 1
-                  ? `Reto de ${upcomingTint.name} · empieza mañana`
-                  : `Reto de ${upcomingTint.name} · empieza en ${upcoming.season.daysToStart} días`}
-            </Text>
-            <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]}>{upcoming.def.title}</Text>
-            <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85 }}>{upcoming.def.description}</Text>
-            <RetoJuntos def={upcoming.def.id} color={upcomingTint.accent} />
-            <View style={[styles.retoButton, { backgroundColor: upcomingTint.accent }]}>
-              <Text style={{ color: upcomingTint.soft, fontWeight: '700' }}>Ver el reto ›</Text>
-            </View>
-          </Pressable>
-        </Appear>
-      )}
-
-      {/* Las invitaciones van sin envoltorio animado: cuando no toca ninguna, no dejan espacio vacío entre tarjetas. */}
-      <InvitacionCuenta chapters={chaptersRead} />
-      <InvitacionSembrar chaptersRead={chaptersRead} colors={colors} />
-
-      {canNotify && avisos.ready && !avisos.endpoint && !avisos.invitacionVista && (
-        <Appear delay={115}>
-          <View style={[styles.card, styles.invite, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="invitacion-avisos">
-            <View style={[styles.inviteIcon, { backgroundColor: colors.accentSoft }]}>
-              <BellIcon color={colors.text} size={22} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>¿Te recordamos leer cada día?</Text>
-              <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
-                Elige una hora y te avisamos con tu lectura, tus tarjetas y el día del desafío.
-              </Text>
-              <View style={[styles.row, { marginTop: 12 }]}>
+              <Text style={[styles.verse, { color: colors.text, fontFamily: serif }]}>{verseText ? `«${verseText}»` : ' '}</Text>
+              <View style={styles.refRow}>
+                <View style={[styles.refLine, { backgroundColor: colors.warm }]} />
+                <Text style={[styles.ref, { color: colors.text, flex: 1 }]}>{dailyRef}</Text>
                 <SmallButton
-                  label="Elegir hora"
+                  label="Leer"
+                  a11y="Leer el capítulo"
+                  icon={OpenBookIcon}
                   colors={colors}
-                  onPress={() => navigate(() => router.push('/notificaciones' as never), 'forward')}
+                  onPress={() => {
+                    tocar('hoy', 'versiculo');
+                    navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward');
+                  }}
                 />
-                <Pressable onPress={cerrarInvitacion} style={styles.small} accessibilityRole="button">
-                  <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Ahora no</Text>
+                {verseText && (
+                  <SmallButton
+                    label="Compartir"
+                    icon={ShareIcon}
+                    colors={colors}
+                    onPress={() => {
+                      tocar('hoy', 'compartir');
+                      setSharing(true);
+                    }}
+                  />
+                )}
+              </View>
+              {books.length > 0 && (
+                <Pressable
+                  onPress={() => {
+                    tocar('hoy', 'devocional');
+                    setDevotional(true);
+                  }}
+                  style={({ pressed }) => [
+                    styles.devotional,
+                    racha.hoyHecho ? { backgroundColor: colors.accentSoft } : { backgroundColor: colors.warm },
+                    pressed && styles.pressed,
+                  ]}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.devotionalLabel}>
+                    <HeartIcon color={racha.hoyHecho ? colors.text : colors.background} size={18} strokeWidth={2} />
+                    <Text style={{ color: racha.hoyHecho ? colors.text : colors.background, fontWeight: '700', fontSize: 15 }}>
+                      {racha.hoyHecho ? 'Devocional de hoy hecho' : 'Haz el devocional de hoy'}
+                    </Text>
+                  </View>
+                  {racha.actual > 0 ? (
+                    <RachaChip dias={racha.actual} hecha={racha.hoyHecho} colors={colors} claro={!racha.hoyHecho} />
+                  ) : (
+                    <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8 }}>10 min</Text>
+                  )}
                 </Pressable>
-              </View>
+              )}
             </View>
-          </View>
-        </Appear>
-      )}
+          </Appear>
 
-      {/* Tu camino: la semana y los sellos en una sola tarjeta. */}
-      <Appear delay={120}>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: 6 }]}>
-          <View style={styles.cardHead}>
-            <Text style={[styles.kicker, { color: colors.muted }]}>Tu semana</Text>
-            {daysThisWeek >= WEEKLY_GOAL && <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '700' }}>Meta cumplida</Text>}
-          </View>
-          <View style={styles.week}>
-            {week.map((d, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.day,
-                  { borderColor: d.isToday ? colors.warm : colors.border },
-                  d.read && { backgroundColor: colors.text, borderColor: d.isToday ? colors.warm : colors.text },
-                ]}
-                accessibilityLabel={`${d.label}${d.read ? ', leído' : ''}${d.isToday ? ', hoy' : ''}`}
-              >
-                <Text style={{ color: d.read ? colors.background : d.isToday ? colors.warm : colors.muted, fontSize: 12, fontWeight: '700' }}>{d.label}</Text>
-              </View>
-            ))}
-          </View>
-          <View style={[styles.bar, { backgroundColor: colors.accentSoft, marginTop: 14 }]}>
-            <View style={[styles.barFill, { backgroundColor: colors.warm, width: `${Math.min(100, Math.round((daysThisWeek / WEEKLY_GOAL) * 100))}%` }]} />
-          </View>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>
-            {daysThisWeek >= WEEKLY_GOAL
-              ? `¡Meta cumplida! ${daysThisWeek} días con la Palabra esta semana.`
-              : `${daysThisWeek} de ${WEEKLY_GOAL} días esta semana · ${chaptersRead} capítulos leídos en total`}
-          </Text>
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SellosFila colors={colors} />
+          <Appear delay={80}>
+            <SigueDondeIbas colors={colors}>
+              <FilaHoy
+                key="leer"
+                colors={colors}
+                icono={<OpenBookIcon color={colors.text} size={24} />}
+                kicker={last ? 'Seguir leyendo' : 'Empieza aquí'}
+                titulo={`${name(continueTo.book)} ${continueTo.chapter}`}
+                detalle={libroActual ? `Cap. ${continueTo.chapter} de ${libroActual.chapters}` : undefined}
+                avance={libroActual ? continueTo.chapter / libroActual.chapters : undefined}
+                onPress={() => {
+                  tocar('hoy', 'seguir-leyendo');
+                  navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
+                }}
+                label={`${last ? 'Seguir leyendo' : 'Empieza aquí'}: ${name(continueTo.book)} ${continueTo.chapter}`}
+                testID="hoy-seguir-leyendo"
+                destacada
+              />
+              {semana && <SemanaFila key="semana" semana={semana} colors={colors} />}
+              {activePlans.map((p) => (
+                <PlanFila key={p.id} plan={p} books={books} words={words} colors={colors} />
+              ))}
+              {due > 0 && (
+                <FilaHoy
+                  key="repaso"
+                  colors={colors}
+                  icono={<RepeatIcon color={colors.text} size={20} />}
+                  kicker="Repaso de hoy"
+                  titulo={due === 1 ? '1 tarjeta te espera' : `${due} tarjetas te esperan`}
+                  detalle="Para no olvidar lo que estudiaste"
+                  onPress={() => {
+                    tocar('hoy', 'repaso');
+                    navigate(() => router.push('/repaso' as never), 'forward');
+                  }}
+                  label={`Repaso de hoy: ${due} ${due === 1 ? 'tarjeta' : 'tarjetas'}`}
+                />
+              )}
+            </SigueDondeIbas>
+          </Appear>
+          {ancho && abajo}
         </View>
-      </Appear>
 
-      <Appear delay={140}>
-        <PalabraSemana colors={colors} />
-      </Appear>
+        <View style={ancho ? styles.derecha : styles.pila}>
+          <HoyEnZarza colors={colors} columna={ancho}>
+            {books.length > 0 && <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" />}
+            <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} />
+            {upcoming && upcomingTint && <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} />}
+            <PalabraSemana key="palabra" colors={colors} />
+            {books.length > 0 && <SermonDelDia key="sermon" books={books} colors={colors} />}
+          </HoyEnZarza>
 
-      {/* Sin envoltorio animado: sin conexión no hay sermón y no deja hueco. */}
-      {books.length > 0 && <SermonDelDia books={books} colors={colors} />}
+          {!ancho && abajo}
+        </View>
+      </View>
 
-      {/* Accesos: lo que cada persona más usa, sin repetir la barra de abajo ni lo que ya está en Hoy. */}
-      <Appear delay={160}>
-        <Accesos
-          colors={colors}
-          funciones={accesos}
-          // «Estudiar con IA» abre el estudio del capítulo que se está leyendo, no solo la lectura.
-          abrir={(f) => {
-            tocar('hoy', 'acceso');
-            if (f.id === 'estudiar') setEstudio(true);
-            else navigate(() => router.push(f.href as never), 'forward');
-          }}
-          todo={() => navigate(() => router.push('/todo' as never), 'forward')}
-        />
-      </Appear>
-
-      {OFRECER_APK && dispositivo() !== 'iphone' && (
-        <Pressable
-          onPress={() => navigate(() => router.push('/instalar' as never), 'forward')}
-          accessibilityRole="link"
-          testID="hoy-instalar"
-          style={({ pressed }) => [styles.instalar, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
-        >
-          <PhoneDownloadIcon color={colors.accent} size={16} />
-          <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>Descarga la app de Android</Text>
-        </Pressable>
-      )}
       <Pressable
         onPress={() => navigate(() => router.push('/acerca' as never), 'forward')}
         accessibilityRole="link"
@@ -511,6 +408,7 @@ function Today() {
           chapter={daily.chapter}
           verse={daily.verse}
           enfoque="devocional"
+          pensar={questionOfTheDay()}
           onClose={() => setDevotional(false)}
         />
       )}
@@ -540,12 +438,13 @@ const HORA_TEXTO: Record<Hora, string> = { manana: 'Para empezar el día', tarde
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function SmallButton({ label, icon: Icon, colors, onPress }: { label: string; icon?: (p: IconProps) => React.ReactNode; colors: C; onPress: () => void }) {
+function SmallButton({ label, a11y, icon: Icon, colors, onPress }: { label: string; a11y?: string; icon?: (p: IconProps) => React.ReactNode; colors: C; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.small, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
       accessibilityRole="button"
+      accessibilityLabel={a11y ?? label}
     >
       {Icon && <Icon color={colors.text} size={16} />}
       <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{label}</Text>
@@ -553,83 +452,175 @@ function SmallButton({ label, icon: Icon, colors, onPress }: { label: string; ic
   );
 }
 
-/** La semana del sermón en curso: el día que toca y el camino de los cinco días. */
-function SemanaCard({ semana, colors }: { semana: NonNullable<ReturnType<typeof semanaActiva>>; colors: C }) {
+/** La semana del sermón en curso como fila de «Sigue donde ibas»: el día que toca. */
+function SemanaFila({ semana, colors, primera }: { semana: NonNullable<ReturnType<typeof semanaActiva>>; colors: C; primera?: boolean }) {
   const sig = siguiente(semana)!;
   const hoy = diaDeHoy(semana);
+  const titulo = `Día ${sig + 1} · ${semana.dias[sig].titulo}`;
   return (
-    <Appear delay={90}>
-      <Pressable
-        onPress={() => {
-              tocar('hoy', 'semana');
-              navigate(() => router.push(`/semana/${semana.id}/${sig + 1}` as never), 'forward');
-            }}
-        style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
-        accessibilityRole="button"
-      >
-        <Text style={[styles.kicker, { color: colors.warm }]}>Del sermón · {semana.referencia}</Text>
-        <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]} numberOfLines={2}>
-          Día {sig + 1} · {semana.dias[sig].titulo}
-        </Text>
-        {!!semana.dias[sig].domingo && (
-          <Text style={{ color: colors.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 15, lineHeight: 22, marginTop: 6 }} numberOfLines={2}>
-            «{semana.dias[sig].domingo}»
-          </Text>
-        )}
-        <View style={{ marginTop: 16 }}>
-          <Ruta semana={semana} colors={colors} size={26} />
-        </View>
-        <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 14 }}>
-          {sig === hoy ? 'Hacer el día de hoy' : `Seguir con el día ${sig + 1}`} · 10 min ›
-        </Text>
-      </Pressable>
-    </Appear>
+    <FilaHoy
+      colors={colors}
+      primera={primera}
+      icono={<LecternIcon color={colors.text} size={22} />}
+      kicker={`Del sermón · ${semana.referencia}`}
+      titulo={titulo}
+      detalle={`${sig === hoy ? 'El día de hoy' : `Sigue con el día ${sig + 1}`} · 10 min`}
+      avance={sig / semana.dias.length}
+      acento={colors.warm}
+      onPress={() => {
+        tocar('hoy', 'semana');
+        navigate(() => router.push(`/semana/${semana.id}/${sig + 1}` as never), 'forward');
+      }}
+      label={`Del sermón · ${semana.referencia}. ${titulo}`}
+      testID="hoy-semana-sermon"
+    />
   );
 }
 
-/** Mis sellos dentro de «Tu semana»: los últimos ganados y el que está más cerca, sin presionar. */
-function SellosFila({ colors }: { colors: C }) {
+/**
+ * Tu semana en una tira bajo el saludo (antes una tarjeta entera): los días leídos y los sellos, a un toque de
+ * Mis sellos.
+ */
+function SemanaTira({ week, dias, colors }: { week: ReturnType<typeof weekDays>; dias: number; colors: C }) {
   const estado = useSellos();
   const lista = sellosPara();
-  const ganados = ganadosRecientes(estado, lista);
-  const proximo = siguienteSello(estado, lista);
-  const muestra = ganados.length ? ganados.slice(0, 3) : lista.filter((s) => s.id === 'palabras-10');
+  const ganados = ganadosRecientes(estado, lista).length;
+  const meta = dias >= WEEKLY_GOAL;
+  const texto = `${meta ? '¡Meta cumplida!' : `${dias} de ${WEEKLY_GOAL} días`}${ganados ? ` · ${ganados} ${ganados === 1 ? 'sello' : 'sellos'}` : ''}`;
   return (
     <Pressable
       onPress={() => {
-              tocar('hoy', 'sellos');
-              navigate(() => router.push('/sellos' as never), 'forward');
-            }}
-      style={({ pressed }) => [styles.sellos, pressed && { opacity: 0.7 }]}
+        tocar('hoy', 'sellos');
+        navigate(() => router.push('/sellos' as never), 'forward');
+      }}
+      style={({ pressed }) => [styles.tira, pressed && { opacity: 0.6 }]}
       accessibilityRole="button"
-      testID="tarjeta-sellos"
+      accessibilityLabel={`Tu semana: ${texto}. Ver Mis sellos`}
+      testID="hoy-semana"
     >
-      <View style={styles.sellosPila} aria-hidden>
-        {muestra.map((s, i) => (
-          <View key={s.id} style={{ marginLeft: i ? -22 : 0, zIndex: 3 - i }}>
-            <Sello dibujo={s.dibujo} colors={colors} ganado={!!ganados.length} parte={ganados.length ? 1 : (proximo?.parte ?? 0)} size={i ? 40 : 46} />
+      <View style={styles.tiraDias}>
+        {week.map((d, i) => (
+          <View
+            key={i}
+            style={[
+              styles.tiraDia,
+              { borderColor: d.isToday ? colors.warm : colors.border },
+              d.read && { backgroundColor: colors.text, borderColor: d.isToday ? colors.warm : colors.text },
+            ]}
+          >
+            <Text style={{ color: d.read ? colors.background : d.isToday ? colors.warm : colors.muted, fontSize: 10, fontWeight: '700' }}>{d.label}</Text>
           </View>
         ))}
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>
-          {ganados.length ? `Mis sellos · ${ganados.length} de ${lista.length}` : 'Mis sellos'}
-        </Text>
-        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
-          {proximo
-            ? `Más cerca: ${proximo.sello.titulo} (${proximo.n} de ${proximo.meta})`
-            : ganados.length
-              ? `El último: ${ganados[0].titulo}`
-              : 'Cada sello celebra lo que vives con la Palabra.'}
-        </Text>
-      </View>
-      <ChevronRightIcon color={colors.muted} size={18} />
+      <Text style={{ flex: 1, color: meta ? colors.warm : colors.muted, fontSize: 13, fontWeight: meta ? '700' : '500' }} numberOfLines={1}>
+        {texto}
+      </Text>
+      <ChevronRightIcon color={colors.muted} size={16} />
     </Pressable>
   );
 }
 
+/** El próximo reto de temporada (Adviento, Cuaresma…) mientras la persona aún no se unió: va en «Hoy en Zarza». */
+function RetoTemporada({
+  upcoming,
+  tint,
+  colors,
+  estilo,
+}: {
+  upcoming: { def: (typeof PLANS)[number]; season: NonNullable<ReturnType<typeof nextSeason>> };
+  tint: ReturnType<typeof seasonTint>;
+  colors: C;
+  estilo?: object;
+}) {
+  return (
+    <Pressable
+      onPress={() => {
+        tocar('hoy', 'plan');
+        navigate(() => router.push(`/planes/${upcoming.def.id}`), 'forward');
+      }}
+      style={({ pressed }) => [styles.card, styles.reto, { backgroundColor: tint.soft, borderColor: tint.soft }, estilo, pressed && styles.pressed]}
+      accessibilityRole="button"
+    >
+      <View style={styles.retoGlyph} aria-hidden>
+        <PlanIcon icono={upcoming.def.icono} color={tint.accent} size={150} strokeWidth={1.2} />
+      </View>
+      <Text style={[styles.kicker, { color: tint.accent }]}>
+        {upcoming.season.running
+          ? `Reto de ${tint.name} · en curso`
+          : upcoming.season.daysToStart === 1
+            ? `Reto de ${tint.name} · empieza mañana`
+            : `Reto de ${tint.name} · empieza en ${upcoming.season.daysToStart} días`}
+      </Text>
+      <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]}>{upcoming.def.title}</Text>
+      <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85, flexGrow: 1 }}>{upcoming.def.description}</Text>
+      <RetoJuntos def={upcoming.def.id} color={tint.accent} />
+      <View style={[styles.retoButton, { backgroundColor: tint.accent }]}>
+        <Text style={{ color: tint.soft, fontWeight: '700' }}>Ver el reto ›</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** La invitación a elegir la hora del aviso diario, en una línea. */
+function InvitacionAvisosHoy({ colors }: { colors: C }) {
+  return (
+    <View style={[styles.invitacion, { backgroundColor: colors.accentSoft }]} testID="invitacion-avisos">
+      <BellIcon color={colors.text} size={20} />
+      <Text style={{ flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' }}>¿Te recordamos leer cada día?</Text>
+      <Pressable
+        onPress={() => {
+          tocar('hoy', 'notificaciones');
+          navigate(() => router.push('/notificaciones' as never), 'forward');
+        }}
+        style={({ pressed }) => [styles.invitacionBoton, { backgroundColor: colors.text }, pressed && styles.pressed]}
+        accessibilityRole="button"
+      >
+        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13 }}>Elegir hora</Text>
+      </Pressable>
+      <Pressable onPress={cerrarInvitacion} hitSlop={8} style={styles.invitacionCerrar} accessibilityRole="button" accessibilityLabel="Ahora no">
+        <Text style={{ color: colors.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * De varias invitaciones (avisos, cuenta, sembrar), solo la primera que hoy tenga algo que decir. Cada una decide sola
+ * si sale; las demás se dibujan fuera de la vista solo para saber si traen algo.
+ */
+function UnaALaVez({ children }: { children: ReactNode }) {
+  const hijos = Children.toArray(children).filter(isValidElement) as ReactElement[];
+  const [llenas, setLlenas] = useState<Record<string, boolean>>({});
+  const primera = hijos.find((h) => llenas[String(h.key)]);
+  // Las que van después de la elegida ni se dibujan: no hace falta medirlas y así no quedan en la página.
+  const candidatas = primera ? hijos.slice(0, hijos.indexOf(primera) + 1) : hijos;
+  return (
+    <View style={!primera && styles.fuera} pointerEvents={primera ? 'auto' : 'none'}>
+      {candidatas.map((h) => {
+        const k = String(h.key);
+        const visible = h === primera;
+        return (
+          <View
+            key={k}
+            style={!visible && styles.fuera}
+            pointerEvents={visible ? 'auto' : 'none'}
+            accessibilityElementsHidden={!visible}
+            importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+            onLayout={(e) => {
+              const llena = e.nativeEvent.layout.height > 1;
+              setLlenas((m) => (m[k] === llena ? m : { ...m, [k]: llena }));
+            }}
+          >
+            {cloneElement(h)}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** La palabra de la semana de «La historia de una palabra»: la misma para todos de lunes a domingo. */
-function PalabraSemana({ colors }: { colors: C }) {
+function PalabraSemana({ colors, estilo }: { colors: C; estilo?: object }) {
   const p = palabraDeLaSemana();
   return (
     <Pressable
@@ -637,7 +628,7 @@ function PalabraSemana({ colors }: { colors: C }) {
               tocar('hoy', 'palabra');
               navigate(() => router.push(palabraHref(p.id) as never), 'forward');
             }}
-      style={({ pressed }) => [styles.card, styles.palabra, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, styles.palabra, { backgroundColor: colors.surface, borderColor: colors.border }, estilo, pressed && styles.pressed]}
       accessibilityRole="link"
       accessibilityLabel={`Palabra de la semana: ${p.nombre}. ${p.resumen}`}
     >
@@ -658,6 +649,18 @@ function PalabraSemana({ colors }: { colors: C }) {
 
 const styles = StyleSheet.create({
   content: { padding: 20, paddingTop: 44, paddingBottom: 64, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  contentAncho: { maxWidth: 1120, paddingHorizontal: 40 },
+  pila: { gap: 16 },
+  columnas: { flexDirection: 'row', gap: 24, alignItems: 'flex-start' },
+  izquierda: { flex: 1.25, gap: 16, minWidth: 0 },
+  derecha: { flex: 1, gap: 16, minWidth: 0 },
+  tira: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, minHeight: 32 },
+  tiraDias: { flexDirection: 'row', gap: 4 },
+  tiraDia: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  invitacion: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 8 },
+  invitacionBoton: { borderRadius: 18, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' },
+  invitacionCerrar: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  fuera: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bell: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   invite: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },

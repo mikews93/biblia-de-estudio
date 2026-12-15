@@ -66,8 +66,9 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
 
   // En Hoy el reto aparece con su pregunta y lo siguiente por leer
   await page.goto('/');
-  await expect(v(page.getByText('Reto de Adviento'))).toBeVisible();
-  await expect(v(page.getByText(/^Génesis 3 · \d+ min$/))).toBeVisible();
+  const fila = v(page.getByTestId(/^hoy-plan-adviento-/));
+  await expect(fila).toContainText('Reto de Adviento');
+  await expect(fila).toContainText('Hoy: Génesis 3');
 
   // En Planes, la tarjeta del reto dice que te uniste
   await page.goto('/planes');

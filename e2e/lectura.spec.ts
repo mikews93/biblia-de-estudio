@@ -294,7 +294,8 @@ test('los ajustes de lectura (tema, tamaño y versículo por línea) se aplican 
 
 test('marcar capítulos como leídos actualiza la semana y el total en Hoy', async ({ page }) => {
   await page.goto('/');
-  await expect(texto(page, '0 de 5 días esta semana · 0 capítulos leídos en total')).toBeVisible();
+  // La tira de la semana bajo el saludo
+  await expect(visible(page.getByTestId('hoy-semana'))).toContainText('0 de 5 días');
 
   await page.goto('/rut/1');
   await terminarCapitulo(page);
@@ -311,11 +312,11 @@ test('marcar capítulos como leídos actualiza la semana y el total en Hoy', asy
   await expect(texto(page, '1 de 5 días esta semana')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Hoy' }).click();
-  await expect(texto(page, '1 de 5 días esta semana · 2 capítulos leídos en total')).toBeVisible();
+  await expect(visible(page.getByTestId('hoy-semana'))).toContainText('1 de 5 días');
 
   // Se guarda en el dispositivo
   await page.reload();
-  await expect(texto(page, '1 de 5 días esta semana · 2 capítulos leídos en total')).toBeVisible();
+  await expect(visible(page.getByTestId('hoy-semana'))).toContainText('1 de 5 días');
   await page.goto('/rut/1');
   await expect(texto(page, 'Capítulo leído')).toBeVisible();
   await expect(texto(page, '2 de 4 capítulos de Rut')).toBeVisible();
