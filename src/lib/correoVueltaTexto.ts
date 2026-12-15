@@ -128,17 +128,17 @@ export function correoVuelta(d: DatosCorreo) {
   const boton = (texto: string, enlace: string, fondo: string, color: string, borde = fondo) =>
     `<a href="${esc(enlace)}" style="display:inline-block;background:${fondo};color:${color};border:2px solid ${borde};text-decoration:none;font-family:${SANS};font-weight:700;font-size:16px;padding:15px 30px;border-radius:30px">${esc(texto)}</a>`;
 
+  // Cada tarjeta es la celda misma (no una tabla dentro): así las dos de una fila miden lo mismo en todos los correos.
   const mosaico = (glifo: string, titulo: string, cuerpo: string, enlace: string, accion: string) =>
-    `<td class="col" width="50%" valign="top" style="padding:0 6px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.grafito}" style="background:${C.grafito};border-radius:16px"><tr><td style="padding:20px 18px">
+    `<td class="col" width="48%" valign="top" bgcolor="${C.grafito}" style="background:${C.grafito};border-radius:16px;padding:20px 18px">
 <div style="width:44px;height:44px;line-height:44px;text-align:center;border-radius:22px;background:${C.noche};color:${C.ambar};font-family:${SERIF};font-size:19px;font-weight:700">${glifo}</div>
 <div style="padding:14px 0 6px;font-family:${SERIF};font-size:18px;line-height:23px;font-weight:700;color:#ffffff">${esc(titulo)}</div>
 <div style="font-family:${SANS};font-size:14px;line-height:21px;color:${C.humo};padding-bottom:14px">${esc(cuerpo)}</div>
 <a href="${esc(enlace)}" style="font-family:${SANS};font-size:14px;font-weight:700;color:${C.ambar};text-decoration:none">${esc(accion)} →</a>
-</td></tr></table></td>`;
+</td>`;
 
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
-<style>@media (max-width:520px){.col{display:block!important;width:100%!important;padding:0 0 12px!important}.hero h1{font-size:27px!important;line-height:33px!important}}</style></head>
+<style>@media (max-width:520px){.col{display:block!important;width:auto!important}.hueco{display:block!important;width:auto!important;height:12px!important}.hero h1{font-size:27px!important;line-height:33px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.fondo};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.fondo}"><tr><td align="center" style="padding:28px 12px">
@@ -157,8 +157,9 @@ ${sigue}
 <tr><td align="center" style="padding:0 32px 34px;font-family:${SANS};font-size:13px;color:${C.gris}">Son 2 minutos. Gratis y sin anuncios.</td></tr>
 <tr><td style="padding:0 32px"><div style="border-top:1px solid ${C.borde};font-size:0;line-height:0">&nbsp;</div></td></tr>
 <tr><td style="padding:28px 32px 14px;font-family:${SANS};font-size:11px;font-weight:700;letter-spacing:2px;color:${C.ambarOscuro}">Y CUANDO TENGAS UN RATO</td></tr>
-<tr><td style="padding:0 26px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<tr><td style="padding:0 32px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 ${mosaico('▶', 'La Biblia como pódcast', 'Dos voces conversan sobre el capítulo con su contexto y las fuentes. Para el carro o la cocina.', podcast.enlace, podcast.boton)}
+<td class="hueco" width="4%" style="font-size:0;line-height:0">&nbsp;</td>
 ${mosaico('α א', 'La historia de una palabra', 'Toca una palabra y ves la original, lo que significa y dónde más aparece.', palabras, 'Explorar palabras')}
 </tr></table></td></tr>
 <tr><td align="center" style="padding:20px 32px 10px">${boton(seguir.texto, seguir.enlace, '#ffffff', C.noche, C.noche)}</td></tr>
