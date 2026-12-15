@@ -125,7 +125,7 @@ export function NubeEstado() {
 }
 
 /** Tarjeta del perfil: qué se guarda en la cuenta y cuándo se sincronizó. */
-export function ProgresoCuenta() {
+export function ProgresoCuenta({ compacto }: { compacto?: boolean } = {}) {
   const colors = useColors();
   const { estado, error, ultima } = useSincronia();
   const progress = useProgress();
@@ -165,6 +165,43 @@ export function ProgresoCuenta() {
         : ultima && !girando
           ? `Sincronizado ${ago(new Date(ultima).toISOString())}`
           : 'Tu progreso viaja contigo a todos tus dispositivos.';
+
+  const refrescar = (
+    <Pressable
+      onPress={() => sincronizar()}
+      disabled={girando}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel="Sincronizar ahora"
+      style={({ pressed }) => [compacto ? styles.refreshChico : styles.refresh, { borderColor: colors.border }, pressed && styles.pressed]}
+    >
+      {girando ? <ActivityIndicator size="small" color={colors.accent} /> : <RefreshIcon color={colors.accent} size={compacto ? 15 : 18} />}
+    </Pressable>
+  );
+
+  // En el perfil, dentro de la portada: los números y una línea con el estado.
+  if (compacto)
+    return (
+      <View style={{ gap: 12 }} testID="progreso-cuenta">
+        <View style={styles.statsChicos}>
+          {stats.map((s, i) => (
+            <View key={s.label} style={[styles.stat, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
+              <Text style={[styles.numberChico, { color: colors.text }]}>{s.n}</Text>
+              <Text style={[styles.statLabel, { color: colors.muted }]}>{s.label}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.estadoFila}>
+          <EstadoIcono estado={estado} colors={colors} size={17} />
+          <Text style={{ flex: 1, color: colors.muted, fontSize: 13, lineHeight: 18 }} accessibilityLiveRegion="polite" numberOfLines={2}>
+            <Text style={{ color: colors.text, fontWeight: '700' }}>{t.titulo}</Text>
+            {` · ${detalle}`}
+            {extra.length ? ` · ${extra.join(', ')}` : ''}
+          </Text>
+          {refrescar}
+        </View>
+      </View>
+    );
 
   return (
     <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="progreso-cuenta">
@@ -290,6 +327,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   emblem: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: serif, fontSize: 18, fontWeight: '700' },
+  refreshChico: { width: 30, height: 30, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  statsChicos: { flexDirection: 'row' },
+  numberChico: { fontFamily: serif, fontSize: 22, fontWeight: '700' },
+  estadoFila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   refresh: { width: 38, height: 38, borderRadius: 19, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 6 },
