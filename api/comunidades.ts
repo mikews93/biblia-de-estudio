@@ -26,6 +26,7 @@ import { nonceAppleValido, nuevoNonceApple, revocarApple, tokenDeCodigoApple, ve
 import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
+import { CORREO_VUELTA_SCHEMA, correoVueltaActions } from './_correoVuelta';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
 import { ZARZA_SCHEMA, asegurarAvisoSembrar, asegurarPublicacionesMedios, filtroZarza, hoyBogota, sembrarZarza, zarzaActions } from './_zarza';
 import { ERRORES_SCHEMA, erroresActions } from './_errores';
@@ -413,7 +414,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -2253,6 +2254,8 @@ Object.assign(actions, parejaActions({ auth, fail: (message, status) => new Fail
 // «Zarza para Iglesias» (api/_iglesias.ts) y «Cuidar Zarza» (api/_cuidar.ts), con la misma cuenta.
 Object.assign(actions, iglesiaActions({ auth, fail: (message, status) => new Fail(message, status) }));
 Object.assign(actions, cuidarActions({ auth, fail: (message, status) => new Fail(message, status), books }));
+// El correo de regreso (api/_correoVuelta.ts): lo envía quien cuida desde /cuidar; la baja va sin cuenta.
+Object.assign(actions, correoVueltaActions({ auth, fail: (message, status) => new Fail(message, status), books }));
 // «Publicaciones de Zarza» (api/_zarza.ts): los videos e imágenes de las redes que se suben desde /cuidar.
 Object.assign(actions, zarzaActions({ auth, fail: (message, status) => new Fail(message, status), verso: versoZarza }));
 // «Fallos de la app» (api/_errores.ts): «errorApp» llega sin cuenta; verlos en /cuidar pide ser cuidador.

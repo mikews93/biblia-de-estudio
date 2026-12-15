@@ -12,6 +12,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 
+import { botonDeAviso } from './avisosTexto';
 import { despertarMessage, Despertador, DIAS } from './despertarTexto';
 
 /** El tipo de los avisos de la racha (src/lib/rachaAviso.native.ts). */
@@ -140,7 +141,7 @@ export function useAbrirAlarma() {
     const url = data?.url;
     if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
       // El aviso de la racha se cuenta en src/lib/rachaAviso.native.ts.
-      if (data?.tipo !== TIPO_RACHA) tocar('aviso', url.startsWith('/despertar') ? 'despertador' : 'abrir');
+      if (data?.tipo !== TIPO_RACHA) tocar('aviso', botonDeAviso(url));
       router.push(url as never);
     }
   }, [ultima]);

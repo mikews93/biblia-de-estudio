@@ -30,6 +30,7 @@ describe('buildEstado', () => {
       today: '2026-10-18',
     });
     expect(estado).toEqual({
+      abierta: '2026-10-18',
       leido: '2026-10-17',
       lectura: { titulo: 'Juan 3', url: '/juan/3' },
       tarjetas: ['2026-10-18', '2026-10-20'],

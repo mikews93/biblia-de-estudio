@@ -15,7 +15,7 @@ import {
 // La política de privacidad que piden las tiendas (App Store y Google Play), también en
 // https://zarzabiblia.com/privacidad. Si cambia lo que la app guarda o a quién lo envía, hay que cambiarla aquí
 // y en las fichas de las tiendas (etiquetas de privacidad y «Seguridad de los datos»).
-const ACTUALIZADA = '12 de noviembre de 2026';
+const ACTUALIZADA = '15 de diciembre de 2026';
 
 const PARTES: Parte[] = [
   {
@@ -36,6 +36,7 @@ const PARTES: Parte[] = [
       'Guardamos tu nombre, tu correo y tu contraseña cifrada. La foto, la biografía, la iglesia y la ciudad son opcionales.',
       'Si entras con Google, Apple o Facebook, recibimos tu nombre, tu correo, tu foto de perfil (Apple no la da) y un identificador de esa cuenta. Nada más: no vemos tu contraseña ni publicamos nada en tu nombre.',
       'Tu progreso, notas, diario, oraciones y «Mis preguntas» se guardan en tu cuenta para verlos en tus otros dispositivos. Son privados: nadie más los ve.',
+      'Si llevas un tiempo sin volver, podemos escribirte a tu correo con algo de la Biblia que quizás no viste, como mucho una vez al mes. Lo envía Resend, nuestro proveedor de correo, y en cada correo hay un enlace para no recibir más.',
     ],
   },
   {
