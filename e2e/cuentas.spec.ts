@@ -37,7 +37,8 @@ test('crear la cuenta desde /registro deja la sesión abierta aunque se recargue
   await page.reload();
   await expect(composer(page)).toBeVisible();
   await page.goto('/cuenta');
-  await expect(page.getByText(`Entras con ${correo}.`)).toBeVisible();
+  await expect(page.getByTestId('como-entras')).toContainText(correo);
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page.getByRole('textbox').first()).toHaveValue('Rut Moabita');
 });
 
@@ -95,6 +96,7 @@ test('cerrar sesión y volver a entrar, con aviso si la contraseña no es la cor
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(composer(page)).toBeVisible();
   await page.goto('/cuenta');
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page.getByRole('textbox').first()).toHaveValue('Ana Profetisa');
 });
 
@@ -105,6 +107,7 @@ test('el nombre nuevo se guarda en la cuenta y se ve al entrar desde otro dispos
   await expect(composer(page)).toBeVisible();
 
   await page.goto('/cuenta');
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   const nombre = page.getByRole('textbox').first();
   await expect(nombre).toHaveValue('Saulo');
   const guardar = page.getByRole('button', { name: 'Guardar cambios' });
@@ -120,6 +123,7 @@ test('el nombre nuevo se guarda en la cuenta y se ve al entrar desde otro dispos
   await entrar(page2, correo, CLAVE);
   await expect(page2.getByText('Comparte algo o pregúntales a tus amigos…')).toBeVisible();
   await page2.goto('/cuenta');
+  await page2.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page2.getByRole('textbox').first()).toHaveValue('Pablo de Tarso');
   await otro.close();
 });
