@@ -1,3 +1,4 @@
+import { lineaVida } from '@/lib/vidaComunidad';
 import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -547,6 +548,13 @@ const Pantalla = memo(function Pantalla({
               Leer {post.libroNombre} {capitulo} completo
             </Text>
           </Pressable>
+        ) : null}
+
+        {/* Vida sin número: quién de tus amigos reaccionó, o «alguien oró hace 5 min» (src/lib/vidaComunidad.ts). */}
+        {!post.mia && lineaVida(post.amigosReaccion, post.presencia) ? (
+          <Text style={{ color: colors.muted, fontSize: 13.5, textAlign: 'center' }} numberOfLines={1} testID="deslizar-vida">
+            {lineaVida(post.amigosReaccion, post.presencia)}
+          </Text>
         ) : null}
 
         {/* Los versículos del banco de Zarza no son publicaciones: sin reacciones ni comentarios. */}

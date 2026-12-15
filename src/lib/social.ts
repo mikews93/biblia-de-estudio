@@ -1,6 +1,7 @@
 // Cliente de la pestaña Comunidad: amigos, el muro de publicaciones, «me gusta» y comentarios.
 // Usa la misma cuenta y la misma función que los grupos (src/lib/comunidad.ts).
 
+import type { AmigoReaccion, Presencia, Respuesta } from './vidaComunidad';
 import { HighlightColor } from './highlights';
 import type { DatosImagen } from './compartir';
 import { api, type TipoGrupo } from './comunidad';
@@ -61,6 +62,12 @@ export type Publicacion = {
   /** Cuántos reaccionaron de cada forma; solo llega en mis publicaciones. */
   reacciones?: Partial<Record<Reaccion | 'megusta', number>> | null;
   comentarios: number;
+  /** Qué amigos reaccionaron (nombre de pila), los últimos 3: «Ana y Tomás dijeron Amén» (src/lib/vidaComunidad.ts). */
+  amigosReaccion?: AmigoReaccion[] | null;
+  /** De todos los demás, sin número: si hubo varias reacciones, la más común y cuándo fue la última. */
+  presencia?: Presencia | null;
+  /** Una respuesta a la vista bajo la publicación (la última de un amigo, si no la última). */
+  respuesta?: Respuesta | null;
 };
 
 /** Reacciones con sentido del deslizar: en vez de un «me gusta» vacío. */

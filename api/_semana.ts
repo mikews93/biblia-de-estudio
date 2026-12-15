@@ -34,6 +34,12 @@ export async function avisoSemana(sql: Sql, userId: string): Promise<Aviso | nul
         (select count(*)::int from comentarios c join publicaciones p on p.id = c.publicacion_id
           where p.usuario_id = ${userId} and c.usuario_id <> ${userId}
             and c.creado > now() - interval '7 days' and ${noBloqueado('c.usuario_id')}) as comentarios,
+        (select count(distinct x.u)::int from (
+          select g.usuario_id as u from me_gusta g join publicaciones p on p.id = g.publicacion_id
+            where p.usuario_id = ${userId} and g.creado > now() - interval '7 days'
+          union select c.usuario_id from comentarios c join publicaciones p on p.id = c.publicacion_id
+            where p.usuario_id = ${userId} and c.creado > now() - interval '7 days'
+        ) x where x.u <> ${userId} and ${noBloqueado('x.u')}) as ayudaste,
         (select count(*)::int from lecturas l join usuarios u on u.id = l.usuario_id
           where u.compartir_lecturas and l.dia > current_date - 7 and l.usuario_id in (
             select case when de = ${userId} then para else de end from amistades

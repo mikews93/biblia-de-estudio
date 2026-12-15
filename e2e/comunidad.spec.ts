@@ -113,7 +113,7 @@ test('dos amigos: enlace de amistad, aceptar, publicar, me gusta y comentarios',
   await expect(pa.getByText('«Gracias por compartirlo»')).toBeVisible();
   await expect(pa.getByText('Beto Marcos', { exact: true }).last()).toBeVisible();
   await pa.getByText('Borrar', { exact: true }).click();
-  await expect(pa.getByText('¡Amén, Ana! Romanos 10:17')).toHaveCount(0);
+  await expect(pa.getByText('¡Amén, Ana! Romanos 10:17').filter({ visible: true })).toHaveCount(0);
   await expect(pa.getByText('Sé el primero en comentar')).toBeVisible();
 
   await pa.getByLabel('Borrar publicación').filter({ visible: true }).click();

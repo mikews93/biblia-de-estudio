@@ -8,7 +8,7 @@ export const TOQUES = {
   /** La barra del capítulo en el lector y sus hojas «Escuchar» y «Más». */
   capitulo: [
     'estudiar', 'escuchar', 'mas', 'dramatizado', 'completa', 'lectura', 'podcast', 'interlineal', 'original',
-    'recorrido', 'conexiones', 'mapa', 'tarjetas',
+    'recorrido', 'conexiones', 'mapa', 'tarjetas', 'leyendo-contigo',
   ],
   /** El panel que sale al tocar un versículo. */
   versiculo: [
@@ -18,7 +18,7 @@ export const TOQUES = {
   /** Lo que se toca en Hoy. */
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
-    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil',
+    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza',
   ],
   /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */
   buscar: ['cita', 'rapida', 'ia', 'pregunta', 'resultado', 'voz', 'sin-resultados'],

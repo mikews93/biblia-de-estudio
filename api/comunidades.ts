@@ -34,7 +34,7 @@ import { PAREJA_SCHEMA, parejaActions } from './_pareja';
 import { type Aviso, notifyUser, PUSH_SCHEMA } from './_push';
 import { conClaude } from './_quilate';
 import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
-import { esCuidador } from './_senales';
+import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
@@ -43,6 +43,7 @@ import { planById } from '../src/lib/planesCatalogo';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
+import { HOY_SQL } from './_dia';
 import { esRobot } from '../src/lib/usoClaves';
 import { clavesDelLote, contarLote, contarUso, dentroDeApp, diaDelLote } from './_uso';
 
@@ -263,6 +264,14 @@ create table if not exists me_gusta (
 alter table me_gusta add column if not exists reaccion text;
 -- «Oré por ti» con una línea: unas palabras que solo lee quien publicó (src/lib/cercaTexto.ts).
 alter table me_gusta add column if not exists nota text;
+-- «Leyendo contigo ahora» (Mike, 2026-12-15): quién tiene abierto un capítulo, por un número al azar de esa visita,
+-- sin cuenta ni aparato. Se borra a los 10 minutos.
+create table if not exists presencia (
+  clave text not null,
+  token text not null,
+  t timestamptz not null default now(),
+  primary key (clave, token)
+);
 create table if not exists comentarios (
   id uuid primary key default gen_random_uuid(),
   publicacion_id uuid not null references publicaciones on delete cascade,
@@ -780,7 +789,24 @@ async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE, jovene
         select json_object_agg(r, n) from (
           select coalesce(g.reaccion, 'megusta') as r, count(*)::int as n from me_gusta g where g.publicacion_id = p.id group by 1) x
       ) end as reacciones,
-      (select count(*)::int from comentarios c where c.publicacion_id = p.id and ${comentarioVisible(sql, me, jovenes)}) as comentarios
+      (select count(*)::int from comentarios c where c.publicacion_id = p.id and ${comentarioVisible(sql, me, jovenes)}) as comentarios,
+      -- Vida sin marcador (Mike, 2026-12-15): qué amigos reaccionaron (con nombre), y de los demás solo «alguien» o
+      -- «varias personas» y cuándo fue la última, nunca el número.
+      (select json_agg(x) from (
+        select split_part(a.nombre, ' ', 1) as nombre, coalesce(g.reaccion, 'megusta') as reaccion from me_gusta g
+        join usuarios a on a.id = g.usuario_id
+        where g.publicacion_id = p.id and g.usuario_id <> ${me} and g.usuario_id in (${friendIds(sql, me)})
+        order by g.creado desc limit 3) x) as "amigosReaccion",
+      (select json_build_object('ultima', max(g.creado), 'varias', count(*) > 1,
+          'reaccion', (select coalesce(h.reaccion, 'megusta') from me_gusta h where h.publicacion_id = p.id and h.usuario_id <> ${me}
+            group by 1 order by count(*) desc limit 1))
+        from me_gusta g where g.publicacion_id = p.id and g.usuario_id <> ${me} having count(*) > 0) as presencia,
+      -- Una respuesta a la vista bajo la publicación: la última de un amigo, si no la última visible.
+      (select json_build_object('autor', split_part(a.nombre, ' ', 1), 'texto', left(c.texto, 160), 'amigo', c.usuario_id in (${friendIds(sql, me)}))
+        from comentarios c join usuarios a on a.id = c.usuario_id
+        where c.publicacion_id = p.id and c.usuario_id <> p.usuario_id and ${comentarioVisible(sql, me, jovenes)}
+          and not ${blocked(sql, me, sql`c.usuario_id`)}
+        order by (c.usuario_id in (${friendIds(sql, me)})) desc, c.creado desc limit 1) as respuesta
     from publicaciones p join usuarios u on u.id = p.usuario_id
     where ${visible(sql, me)} and ${where}
     order by p.actualizado desc limit ${limit}`;
@@ -1588,6 +1614,89 @@ const actions: Record<string, Handler> = {
    * Un video (o carrusel) de Zarza para zarzabiblia.com/video/<id>, el enlace que se comparte en WhatsApp y las redes.
    * Se ve sin cuenta; con cuenta llega también su publicación, para reaccionar y comentar.
    */
+  /**
+   * Hoy en Comunidad, para la tarjeta de Hoy (Mike, 2026-12-15): la pregunta de Zarza más reciente para responder de
+   * un toque, y números de toda la comunidad que no son de nadie («hoy 34 personas leyeron», «esta semana oraron 120
+   * veces»). Con cuenta, además, a cuántas personas les habló lo que compartió (solo lo ve ella). Sin cuenta también
+   * responde, sin la pregunta (para verla hay que entrar).
+   */
+  async comunidadHoy({ sql, body, request }) {
+    const user = await auth(sql, request).catch(() => null);
+    const fuera = cuidadores();
+    const gente = sql`select id from usuarios where correo is null or not (lower(correo) = any(${fuera}::text[]))`;
+    const hoy = sql.unsafe(HOY_SQL);
+    let zarza: Json | null = null;
+    if (user && process.env.ZARZA_OFICIAL !== '0') {
+      await sembrarZarza(sql, versoZarza).catch((err) => console.error('zarza', err));
+      [zarza] = await posts(
+        sql,
+        user.id,
+        sql`p.usuario_id = ${ZARZA_ID} and p.tipo = 'pregunta' and p.clave like 'zarza:%' and p.creado > now() - interval '7 days'`,
+        1,
+        body.jovenes === true,
+      ).catch(() => []);
+    }
+    const uno = async <T>(q: () => Promise<T[]>): Promise<T | null> => (await q().catch(() => []))[0] ?? null;
+    const leyeron = await uno(() => sql<{ cuentas: number; aparatos: number }[]>`
+      select (select count(distinct usuario_id)::int from lecturas where dia = ${hoy} and usuario_id in (${gente})) as cuentas,
+        (select coalesce(sum(n), 0)::int from uso_diario where dia = ${hoy} and clave = 'funcion:leer-capitulo') as aparatos`);
+    const capitulo = await uno(() => sql<{ libro: string; capitulo: number; n: number }[]>`
+      select libro, capitulo, count(distinct usuario_id)::int as n from lecturas
+      where dia = ${hoy} and usuario_id in (${gente}) group by 1, 2 order by 3 desc, 1, 2 limit 1`);
+    const oraron = await uno(() => sql<{ n: number }[]>`
+      select ((select count(*) from me_gusta where reaccion = 'ore' and creado > now() - interval '7 days' and usuario_id in (${gente}))
+        + (select count(*) from orando where creado > now() - interval '7 days' and usuario_id in (${gente})))::int as n`);
+    const devocionales = await uno(() => sql<{ n: number }[]>`
+      select count(distinct usuario_id)::int as n from datos
+      where almacen = 'actividad' and split_part(clave, '|', 1) = to_char(${hoy}, 'YYYY-MM-DD')
+        and split_part(clave, '|', 2) = 'devocional' and usuario_id in (${gente})`);
+    // Lo mío: personas distintas que reaccionaron o respondieron a lo que compartí esta semana (no se publica).
+    const mia = user
+      ? await uno(() => sql<{ personas: number }[]>`
+          select count(distinct x.u)::int as personas from (
+            select g.usuario_id as u from me_gusta g join publicaciones p on p.id = g.publicacion_id
+              where p.usuario_id = ${user.id} and g.creado > now() - interval '7 days'
+            union select c.usuario_id from comentarios c join publicaciones p on p.id = c.publicacion_id
+              where p.usuario_id = ${user.id} and c.creado > now() - interval '7 days'
+          ) x where x.u <> ${user.id}`)
+      : null;
+    const all = await books();
+    return {
+      zarza: zarza ?? null,
+      numeros: {
+        leyeron: Math.max(leyeron?.cuentas ?? 0, leyeron?.aparatos ?? 0),
+        capitulo: capitulo && capitulo.n > 1 ? { ...capitulo, nombre: all.find((b) => b.id === capitulo.libro)?.name ?? capitulo.libro } : null,
+        oraron: oraron?.n ?? 0,
+        devocionales: devocionales?.n ?? 0,
+      },
+      ayudaste: mia?.personas ?? 0,
+    };
+  },
+
+  /**
+   * «Leyendo contigo ahora»: el capítulo abierto avisa cada minuto y medio con un número al azar de esa visita (sin
+   * cuenta ni aparato) y recibe cuántas otras visitas lo tienen abierto en los últimos 3 minutos.
+   */
+  async latido({ sql, body }) {
+    const libro = typeof body.libro === 'string' && /^[a-z0-9]{2,4}$/.test(body.libro) ? body.libro : null;
+    const capitulo = Number(body.capitulo);
+    const token = typeof body.token === 'string' && /^[a-z0-9]{8,32}$/.test(body.token) ? body.token : null;
+    if (!libro || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150 || !token) throw new Fail('Pedido no válido');
+    const clave = `${libro}.${capitulo}`;
+    if (body.salir === true) {
+      await sql`delete from presencia where clave = ${clave} and token = ${token}`;
+      return { otros: 0 };
+    }
+    await sql`
+      insert into presencia (clave, token, t) values (${clave}, ${token}, now())
+      on conflict (clave, token) do update set t = now()`;
+    // De vez en cuando se limpia lo viejo (uno de cada 20 latidos).
+    if (Math.random() < 0.05) await sql`delete from presencia where t < now() - interval '10 minutes'`;
+    const [{ otros }] = await sql<{ otros: number }[]>`
+      select count(*)::int as otros from presencia where clave = ${clave} and token <> ${token} and t > now() - interval '3 minutes'`;
+    return { otros };
+  },
+
   async videoZarza({ sql, body, request }) {
     const id = uuid(body.id);
     const [m] = await sql<{ id: string; tipo: string; urls: string[]; texto: string | null; formato: string }[]>`

@@ -7,6 +7,7 @@ import Post from '@/components/comunidad/Post';
 import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
+import InvitarAmigosCard from '@/components/comunidad/InvitarAmigosCard';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
 import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
@@ -41,6 +42,9 @@ export default function Comunidad() {
   const [versos, setVersos] = useState(0);
   const [cerca, setCerca] = useState<Cerca | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Sin amigos todavía: se ve «Todos» por defecto y una invitación a traer 2 o 3 (Mike, 2026-12-15).
+  const [sinAmigos, setSinAmigos] = useState<{ codigo: string | null } | null>(null);
+  const elegidoAMano = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   // Solo cuenta la última carga: si se cambia de filtro a mitad, la respuesta anterior se descarta.
   const latest = useRef(0);
@@ -74,9 +78,12 @@ export default function Comunidad() {
           setRequests(r.recibidas.length);
           setVersos(r.versiculosNuevos ?? 0);
           pasoEmbudo(r.amigos.length ? 'con-amigos' : 'sin-amigos');
+          setSinAmigos(r.amigos.length ? null : { codigo: r.codigo ?? null });
+          // Sin amigos, «Amigos» sería un muro vacío: se pasa a «Todos», salvo que la persona eligiera a mano.
+          if (!r.amigos.length && !elegidoAMano.current && !jovenes) setFilter((f) => (f === 'amigos' ? 'todos' : f));
         })
         .catch(() => {});
-    }, [usuario?.id, filter, load, online, ready]),
+    }, [usuario?.id, filter, load, online, ready, jovenes]),
   );
 
   // Qué publicaciones del muro llegan a verse (la mitad en pantalla), una vez cada una, sin saber quién las ve.
@@ -85,6 +92,8 @@ export default function Comunidad() {
   const yaVistas = useRef(new Set<string>());
 
   const change = (f: Audiencia) => {
+    // Tocar el filtro que ya está no recarga nada: sin esto se quedaba cargando para siempre.
+    if (f === filter) return;
     setFilter(f);
     setPosts(null);
     capas.current.clear();
@@ -151,7 +160,12 @@ export default function Comunidad() {
         </>
       ) : (
         <>
-          {cerca ? <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} /> : null}
+          {/* Sin amigos, una sola tarjeta: invitar por WhatsApp o buscarlos (en vez de «Tu círculo empieza…»). */}
+          {sinAmigos && !jovenes ? (
+            <InvitarAmigosCard codigo={sinAmigos.codigo} />
+          ) : cerca ? (
+            <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} />
+          ) : null}
 
           <Pressable
             onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
@@ -226,7 +240,10 @@ export default function Comunidad() {
                   { value: 'todos', label: 'Todos' },
                 ]}
                 value={filter}
-                onChange={change}
+                onChange={(f) => {
+                  elegidoAMano.current = true;
+                  change(f);
+                }}
               />
             )}
             <Pressable onPress={() => go('/comunidades/amigos')} hitSlop={8} style={styles.friends} accessibilityRole="link">
@@ -240,6 +257,7 @@ export default function Comunidad() {
           </View>
 
           <ErrorText>{error}</ErrorText>
+
 
           {posts === null ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />

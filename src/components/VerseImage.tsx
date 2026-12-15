@@ -32,7 +32,7 @@ import { DEDICATORIAS, FONDOS, Fondo, LETRAS, Letra, fondoPorNombre, idsUnicos, 
 import { Lamina, compartirLaminas, drawLaminas, hayFondo, laminasIniciales, nuevaLamina } from '@/lib/laminas';
 import { huella } from '@/lib/sellos';
 import { highlightOf } from '@/lib/highlights';
-import { Audiencia, publish } from '@/lib/social';
+import { Audiencia, network, publish } from '@/lib/social';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { enVersion } from '@/lib/enVersion';
 import { navigate } from '@/lib/transition';
@@ -498,6 +498,14 @@ function PublishToCommunity({
   const [open, setOpen] = useState(false);
   const [as, setAs] = useState<'imagen' | 'resaltado'>('imagen');
   const [audience, setAudience] = useState<Audiencia>('amigos');
+  // Sin amigos todavía, «Amigos» no lo vería nadie: se propone «Toda la comunidad» (salvo en el Modo Jóvenes).
+  const jovenesModo = useSettings().settings.modo === 'jovenes';
+  useEffect(() => {
+    if (!usuario || jovenesModo) return;
+    network()
+      .then((r) => !r.amigos.length && setAudience('todos'))
+      .catch(() => {});
+  }, [usuario?.id, jovenesModo]); // eslint-disable-line react-hooks/exhaustive-deps
   const [comment, setComment] = useState('');
   const [state, setState] = useState<'listo' | 'enviando' | 'publicado' | string>('listo');
 
