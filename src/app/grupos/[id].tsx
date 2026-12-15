@@ -198,6 +198,18 @@ export default function GroupScreen() {
         passage={reading?.estado === 'activo' && firstChapter ? { book: reading.libro, chapter: firstChapter } : undefined}
       />
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigate(() => router.push(`/reto/nuevo?grupo=${group.id}` as never), 'forward')}
+        style={({ pressed }) => [styles.retoFila, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.85 }]}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Reto de preguntas para el grupo</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Sobre un capítulo, para hacerlo en la semana. Sin puntajes.</Text>
+        </View>
+        <ChevronRightIcon color={colors.text} size={18} />
+      </Pressable>
+
       {/* Meta compartida de la semana: compañía, no competencia */}
       <SectionTitle>Semana en compañía</SectionTitle>
       <Meter value={group.semana.dias} max={group.semana.meta} colors={colors} />
@@ -407,6 +419,7 @@ function RetoReading({
 }
 
 const styles = StyleSheet.create({
+  retoFila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14, marginTop: 14 },
   stripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
   retoButton: { borderRadius: 24, paddingVertical: 12, alignItems: 'center', marginTop: 12 },

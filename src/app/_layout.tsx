@@ -165,6 +165,10 @@ function AppStack() {
           <Stack.Screen name="comunidades/privacidad" options={{ title: 'Tu privacidad' }} />
           <Stack.Screen name="amigo/[codigo]" options={{ title: 'Amistad' }} />
           <Stack.Screen name="i/[codigo]" options={{ title: 'Invitación' }} />
+          <Stack.Screen name="r/[codigo]" options={{ headerShown: false }} />
+          <Stack.Screen name="reto/[codigo]/index" options={{ headerShown: false, title: 'Reto de preguntas' }} />
+          <Stack.Screen name="reto/[codigo]/como-va" options={{ title: 'Cómo va el reto' }} />
+          <Stack.Screen name="reto/nuevo" options={{ title: 'Nuevo reto' }} />
           <Stack.Screen name="invitar" options={{ title: 'Invitar amigos' }} />
           <Stack.Screen name="grupos/index" options={{ title: 'Planes en grupo' }} />
           <Stack.Screen name="grupos/[id]" options={{ title: '' }} />

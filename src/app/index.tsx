@@ -26,6 +26,7 @@ import {
 import InvitacionSembrar from '@/components/InvitacionSembrar';
 import ParaTiHoy from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
+import RetosCard from '@/components/reto/RetosCard';
 import PlanCard from '@/components/PlanCard';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
@@ -339,6 +340,8 @@ function Today() {
       {books.length > 0 && <ParaTiHoy books={books} comun={daily} colors={colors} />}
 
       <ComunidadHoyCard colors={colors} conCuenta={!!usuario} />
+
+      <RetosCard colors={colors} conCuenta={!!usuario} donde="hoy" />
 
       {semana && <SemanaCard semana={semana} colors={colors} />}
 

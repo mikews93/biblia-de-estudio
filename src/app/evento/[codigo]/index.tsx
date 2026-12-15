@@ -7,6 +7,7 @@ import { Avatar, Button, Card, ErrorText, Field, IconText, text, useAction } fro
 import { InteraccionEvento, LanzarInteraccion } from '@/components/evento/Interaccion';
 import { CitaDesplegable, EstadoPill, LiveDot, useEventoEnVivo } from '@/components/evento/piezas';
 import ParaLlevar from '@/components/ParaLlevar';
+import RetoDelEvento from '@/components/reto/RetoDelEvento';
 import { BellIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CommentIcon, HourglassIcon, LiveIcon, MegaphoneIcon, PencilIcon, ScreenIcon, ShareIcon } from '@/components/icons';
 import { Tramos, useTic } from '@/components/vivo/Guion';
 import { LIVE_RED } from '@/components/vivo/piezas';
@@ -146,6 +147,7 @@ export default function EventoScreen() {
           </Aviso>
         )}
         {terminado && guardado && <Terminado s={guardado} pasaje={pasaje} colors={colors} />}
+        <RetoDelEvento evento={codigo} visible={terminado || (puntos.length > 0 && evento.punto >= puntos.length - 1)} />
         {terminado && (
           <ParaLlevar titulo={evento.titulo} pasaje={evento.pasaje} citas={puntos.flatMap((p) => p.citas)} books={books} colors={colors} para="escuchar" />
         )}

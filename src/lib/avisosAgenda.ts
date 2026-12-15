@@ -7,6 +7,7 @@
 import { enSilencio, isDue, localNow } from './avisosTexto';
 import { despertarDue } from './despertarTexto';
 import { EstadoRacha, rachaDue, rachasDe } from './rachaTexto';
+import { VENTANA_MOMENTO } from './retoTexto';
 
 /** Cada cuánto se vuelve a mirar la base aunque la agenda diga que no toca nada (cambios hechos en otra instancia). */
 export const REVISAR_CADA = 3 * 60;
@@ -30,11 +31,21 @@ export type FilaAgenda = {
   pospuesto: Date | string | null;
   silencio_desde: number | null;
   silencio_hasta: number | null;
+  /** El minuto local en que toca el recordatorio de la tarea de un reto, si la persona eligió una hora (api/_retos.ts). */
+  tarea_minuto?: number | null;
 };
+
+/** ¿Toca ahora el recordatorio de la tarea del reto? Desde su minuto y durante VENTANA_MOMENTO, fuera del silencio. */
+export function tareaToca(s: FilaAgenda, local: { minutos: number }) {
+  const m = s.tarea_minuto;
+  if (m === null || m === undefined) return false;
+  return local.minutos >= m && local.minutos < m + VENTANA_MOMENTO && !enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta);
+}
 
 /** ¿Le toca algo a esta suscripción en este instante? Las mismas reglas que usa la ronda de envío. */
 export function algoToca(s: FilaAgenda, now: Date) {
   if (despertarDue(s, now).due) return true;
+  if (s.tarea_minuto != null && tareaToca(s, localNow(s.zona, now))) return true;
   if (s.racha) {
     const local = localNow(s.zona, now);
     if (!enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) && rachaToca(s, local)) return true;

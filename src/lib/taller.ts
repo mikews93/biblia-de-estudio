@@ -77,6 +77,8 @@ export type Mensaje = {
   ocasiones?: Ocasion[];
   /** Si la IA escribió el borrador (el Taller con borrador, src/lib/borrador.ts): cuándo. */
   ia?: string;
+  /** El reto de preguntas del mensaje (src/lib/retoPreguntas.ts): su código, zarzabiblia.com/r/CODIGO. */
+  reto?: string;
   /** El repaso hablado para practicar el mensaje (modo «practicar»), y con qué versión del texto se hizo. */
   practicar?: { texto: string; huella: string };
 };

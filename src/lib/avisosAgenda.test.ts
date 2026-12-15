@@ -55,4 +55,10 @@ describe('proximoAviso', () => {
     proximoAviso(muchas, ahora, tresHoras);
     expect(performance.now() - t0).toBeLessThan(5000);
   });
+
+  it('despierta a la hora de la tarea del reto, fuera del silencio', () => {
+    const conTarea = { ...base, lectura: false, tarea_minuto: 7 * 60 };
+    expect(new Date(proximoAviso([conTarea], ahora, tresHoras)).toISOString()).toBe('2026-11-13T12:00:00.000Z');
+    expect(proximoAviso([{ ...conTarea, silencio_desde: 6 * 60, silencio_hasta: 10 * 60 }], ahora, tresHoras)).toBe(tresHoras);
+  });
 });
