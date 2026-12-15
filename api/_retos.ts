@@ -534,6 +534,7 @@ export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
           r.preguntas.map(async (q, i) => ({ texto: q.texto, opciones: q.opciones, correcta: q.correcta, votos: await votosDe(sql, r, i) })),
         ),
         muro: await muro(sql, r, yo, `u:${yo.id}`, true),
+        original: { preguntas: r.preguntas, abierta: r.abierta, tarea: r.tarea },
       };
       return { reto: await vista(sql, r, yo, `u:${yo.id}`), comoVa: como };
     },

@@ -67,6 +67,8 @@ export type ComoVa = {
   /** Por pregunta: el texto, sus opciones, la correcta y los votos. */
   preguntas: { texto: string; opciones: string[]; correcta: number; votos: number[] }[];
   muro: (RespuestaMuro & { oculta: boolean; anonima: boolean })[];
+  /** Lo que escribió quien lo creó, tal cual, para cambiarlo. */
+  original: { preguntas: PreguntaRepaso[]; abierta: string | null; tarea: string | null };
 };
 
 /** Lo que sale en Comunidad y Hoy: los retos abiertos que me tocan. */

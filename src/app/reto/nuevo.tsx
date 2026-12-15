@@ -8,7 +8,7 @@ import { CheckIcon, RefreshIcon, SparkIcon, TrashIcon } from '@/components/icons
 import { useAccount } from '@/lib/comunidad';
 import { type Book, getBooks } from '@/lib/data';
 import type { PreguntaRepaso } from '@/lib/repaso';
-import { crearReto, preguntasDelMensaje, prepararRepasoCapitulo } from '@/lib/retoPreguntas';
+import { comoVaReto, crearReto, preguntasDelMensaje, prepararRepasoCapitulo } from '@/lib/retoPreguntas';
 import { MAX_ABIERTA, MAX_PREGUNTAS_RETO, MAX_TAREA, MIN_PREGUNTAS_RETO, abiertaDe, tareaDe } from '@/lib/retoTexto';
 import { actualizarMensaje, parsePasaje, pasajeLabel, tituloDe, useTaller } from '@/lib/taller';
 import { type Colors, serif, useColors } from '@/lib/theme';
@@ -73,14 +73,31 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
   const [editando, setEditando] = useState<number | null>(null);
   const { busy, error, run } = useAction();
 
-  useEffect(() => {
+  const otras = () => {
     setCargando(true);
     setErrorIA(null);
-    preguntasDelMensaje(m, books, vez)
-      .then((qs) => setPreguntas(qs.slice(0, MAX_PREGUNTAS_RETO)))
-      .catch((e: Error) => setErrorIA(e.message))
-      .finally(() => setCargando(false));
-  }, [m, books, vez]);
+    setVez((v) => v + 1);
+  };
+  // Al cambiar un reto ya publicado se parte de lo que tiene; «Otras preguntas» (vez > 0) pide preguntas nuevas.
+  const existente = m.reto && vez === 0 ? m.reto : null;
+  useEffect(() => {
+    let vivo = true;
+    const pedir = existente
+      ? comoVaReto(existente).then(({ comoVa: { original } }) => {
+          if (!vivo) return original.preguntas;
+          if (original.abierta) setAbierta(original.abierta);
+          if (original.tarea) setTarea(original.tarea);
+          return original.preguntas;
+        })
+      : preguntasDelMensaje(m, books, vez);
+    pedir
+      .then((qs) => vivo && setPreguntas(qs.slice(0, MAX_PREGUNTAS_RETO)))
+      .catch((e: Error) => vivo && setErrorIA(e.message))
+      .finally(() => vivo && setCargando(false));
+    return () => {
+      vivo = false;
+    };
+  }, [m.id, existente, books, vez]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cambiar = (i: number, patch: Partial<PreguntaRepaso>) => setPreguntas((qs) => qs && qs.map((q, n) => (n === i ? { ...q, ...patch } : q)));
   const publicar = () =>
@@ -117,7 +134,7 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
       <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.entre}>
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{preguntas ? `${preguntas.length} preguntas` : 'Preguntas'}</Text>
-          <Pressable onPress={() => setVez((v) => v + 1)} disabled={cargando} accessibilityRole="button" hitSlop={8} style={styles.fila}>
+          <Pressable onPress={otras} disabled={cargando} accessibilityRole="button" hitSlop={8} style={styles.fila}>
             <RefreshIcon color={colors.warm} size={16} />
             <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>Otras preguntas</Text>
           </Pressable>
@@ -130,7 +147,7 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
         ) : errorIA ? (
           <View style={{ gap: 10, paddingVertical: 10 }}>
             <Text style={{ color: colors.text, fontSize: 14 }}>{errorIA}</Text>
-            <Button label="Intentar otra vez" kind="outline" onPress={() => setVez((v) => v + 1)} />
+            <Button label="Intentar otra vez" kind="outline" onPress={otras} />
           </View>
         ) : (
           preguntas?.map((q, i) =>
