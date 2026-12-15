@@ -68,7 +68,7 @@ const NOMBRE_CARRIL: Partial<Record<Region, string>> = { Levante: 'Fenicia, Siri
 const ZOOMS = [0.5, 0.75, 1, 1.5, 2.2];
 const MARGEN_IZQ = 20;
 const MARGEN_DER = 60;
-const EJE = 44;
+const EJE = 76;
 const ROTULO = 4;
 const CORRIENTE = 22;
 const FILA = 28;
@@ -380,6 +380,38 @@ export default function Historia() {
                   <Text style={[styles.marcaAdanTxt, { color: colors.warm }]}>{am.toLocaleString('es')} desde Adán</Text>
                 </View>
               ))}
+              {/* La cuenta desde Adán: un arco por cada salto del texto (o de la historia), con su cifra y su versículo */}
+              {pasos.map((paso, i) => {
+                const antes = pasos[i - 1];
+                if (!antes || antes.adan < 1948) return null;
+                const a = X(añoHistoria(antes.adan));
+                const b = X(añoHistoria(paso.adan));
+                const w = b - a;
+                if (w < 6) return null;
+                const años = paso.adan - antes.adan;
+                const largo = `${años} años · ${refLabel(paso.citas[0].ref)}`;
+                const texto = anchoTexto(largo, 10.5) + 8 < w ? largo : anchoTexto(`${años}`, 10.5) + 4 < w ? `${años}` : '';
+                const periodo = PERIODOS[paso.periodo ?? 'abraham'];
+                const on = sel?.kind === 'periodo' && sel.p === periodo;
+                const color = paso.historia ? colors.muted : colors.warm;
+                return (
+                  <Pressable
+                    key={`salto-${paso.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${años} años hasta ${paso.titulo}`}
+                    onPress={() => periodo && elegir({ kind: 'periodo', p: periodo })}
+                    style={[styles.salto, { left: a, width: w }]}
+                  >
+                    <Animated.Text
+                      numberOfLines={1}
+                      style={[styles.saltoTxt, { color, backgroundColor: colors.background }, on && { fontWeight: '800' }, deslizante(a - MARGEN_IZQ, w, anchoTexto(texto, 10.5) + 18, 0)]}
+                    >
+                      {texto}
+                    </Animated.Text>
+                    <View style={[styles.saltoArco, { borderColor: color }, on && { borderWidth: 2.5, borderBottomWidth: 0 }, paso.historia && { borderStyle: 'dashed' }]} />
+                  </Pressable>
+                );
+              })}
               {escala.marcas.map((y) => (
                 <View key={y} style={[styles.marca, { left: X(y) }]}>
                   <View style={{ width: 1, height: 6, backgroundColor: colors.muted }} />
@@ -886,6 +918,9 @@ const styles = StyleSheet.create({
   eraChip: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   eje: { height: EJE, borderBottomWidth: StyleSheet.hairlineWidth },
   marca: { position: 'absolute', top: 0, alignItems: 'flex-start' },
+  salto: { position: 'absolute', top: 22, height: 34, justifyContent: 'flex-end', alignItems: 'flex-start', overflow: 'hidden' },
+  saltoTxt: { fontSize: 10.5, fontWeight: '700', marginBottom: -4, marginLeft: 10, paddingHorizontal: 4, zIndex: 1, fontVariant: ['tabular-nums'] },
+  saltoArco: { alignSelf: 'stretch', height: 9, borderWidth: 1.5, borderBottomWidth: 0, borderTopLeftRadius: 7, borderTopRightRadius: 7, marginHorizontal: 1 },
   marcaAdan: { position: 'absolute', bottom: 0, alignItems: 'flex-start', flexDirection: 'column-reverse' },
   marcaAdanTxt: { fontSize: 10, fontStyle: 'italic', fontWeight: '600', marginLeft: -2, marginBottom: 1 },
   marcaTxt: { fontSize: 11, marginTop: 3, marginLeft: -2, fontVariant: ['tabular-nums'] },
