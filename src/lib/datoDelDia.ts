@@ -25,3 +25,19 @@ export function datoDelDia(fecha: string, salto = 0): Dato {
 }
 
 export const cuantosDatos = () => DATOS.length;
+
+export type PalabraDia = { clave: string; titulo: string; palabra: string; translit: string; significa: string; url: string };
+
+type ConBloques = { titulo: string; bloques: { tipo: string; palabra?: string; translit?: string; significa?: string }[] };
+
+/** Los estudios que traen una palabra en griego o hebreo, para el aviso «Una palabra». */
+const PALABRAS: PalabraDia[] = Object.entries(datos as unknown as Record<string, ConBloques>).flatMap(([clave, e]) => {
+  const b = NO_EN_AVISO.has(clave) ? undefined : e.bloques.find((x) => x.tipo === 'palabra' && x.palabra && x.significa);
+  return b ? [{ clave, titulo: e.titulo, palabra: b.palabra!, translit: b.translit ?? '', significa: b.significa!, url: `/estudio/${clave}` }] : [];
+});
+
+/** La palabra original del día: la misma para todos y cambia cada día. */
+export function palabraDelDia(fecha: string): PalabraDia {
+  const n = numeroDia(fecha);
+  return PALABRAS[((n % PALABRAS.length) + PALABRAS.length) % PALABRAS.length];
+}

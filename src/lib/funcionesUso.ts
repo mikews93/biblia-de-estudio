@@ -86,6 +86,8 @@ export const NOMBRE_BOTON: Record<string, string> = {
   'aviso:despertador': 'Despertador',
   'aviso:dato': 'Aviso del dato del día',
   'aviso:vuelta': 'Aviso a quien se alejó',
+  'aviso:podcast': 'Aviso del pódcast',
+  'aviso:palabra': 'Aviso de una palabra original',
   'bienvenida:ver': 'La vio',
   'bienvenida:meta': 'Llegó a «¿Qué buscas?»',
   'bienvenida:letra': 'Llegó a la letra',

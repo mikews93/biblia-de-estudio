@@ -55,7 +55,8 @@ test.describe('Notificaciones', () => {
     await pushSimulado(page);
     await page.goto('/notificaciones');
     await expect(v(page.getByText('Un recordatorio amable'))).toBeVisible();
-    await expect(v(page.getByTestId('vista-previa'))).toContainText('Tu lectura de hoy');
+    // El aviso de mañana va rotando (lectura, dato, pódcast, palabra original): aquí solo importa que se vea uno.
+    await expect(v(page.getByTestId('vista-previa'))).toContainText(/\S{3}/);
 
     // Antes de activarlas ya se puede elegir la hora
     await v(page.getByRole('radio', { name: /Antes de dormir/ })).click();

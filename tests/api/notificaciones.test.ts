@@ -295,6 +295,36 @@ describe.skipIf(!DB_URL)('/api/notificaciones con Postgres', () => {
     expect(row.estado).toEqual({});
   });
 
+  it('nunca más de dos avisos al día: el recordatorio y el de la racha a su hora no llegan los dos', async () => {
+    const zona = Array.from({ length: 27 }, (_, i) => i - 12)
+      .map((n) => (n === 0 ? 'UTC' : `Etc/GMT${n > 0 ? '+' : '-'}${Math.abs(n)}`))
+      .find((z) => {
+        const m = localNow(z).minutos;
+        return m >= 20 * 60 && m < 22 * 60 - 2;
+      })!;
+    const hoy = localNow(zona).fecha;
+    const ahora = localNow(zona).minutos;
+    const estado = { abierta: hoy, lectura: { titulo: 'Juan 4', url: '/juan/4' }, rachas: [{ dias: 12, vence: hoy, tipo: 'lectura' }] };
+    const avisos = { lectura: true, tarjetas: false, reto: false, racha: true };
+    // A su hora llegan a la vez el de la racha y el recordatorio: solo sale el de la racha.
+    const ambos = nuevaSuscripcion(base);
+    await call('guardar', { suscripcion: ambos, zona, hora: ahora - 1, avisos, estado });
+    await sql`update suscripciones set enviado = null where endpoint = ${ambos.endpoint}`;
+    // El recordatorio ya llegó hoy: el de la racha a su hora sobra.
+    const yaAvisado = nuevaSuscripcion(base);
+    await call('guardar', { suscripcion: yaAvisado, zona, hora: ahora - 1, avisos, estado });
+    await sql`update suscripciones set diario_enviado = ${hoy}::date, racha_habitual = true where endpoint = ${yaAvisado.endpoint}`;
+    await enviar();
+    expect(deliveredTo(ambos.id).map((e) => e.aviso?.tag)).toEqual(['racha']);
+    expect(deliveredTo(yaAvisado.id)).toHaveLength(0);
+    // Antes de dormir, el último de la racha sí llega: dos en total.
+    await sql`update suscripciones set racha_final = ${ahora - 1} where endpoint in (${ambos.endpoint}, ${yaAvisado.endpoint})`;
+    await enviar();
+    await enviar();
+    expect(deliveredTo(ambos.id)).toHaveLength(2);
+    expect(deliveredTo(yaAvisado.id)).toHaveLength(1);
+  });
+
   it('«10 minutos más» lo vuelve a mandar; apagar el despertador lo quita', async () => {
     const sub = nuevaSuscripcion(base);
     await call('guardar', { suscripcion: sub, zona: 'UTC', avisos: { lectura: false, tarjetas: false, reto: false }, despertar: { hora: 0, dias: 127 } });

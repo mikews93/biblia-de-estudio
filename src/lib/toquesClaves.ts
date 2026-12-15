@@ -25,7 +25,7 @@ export const TOQUES = {
   /** El estudio con IA: con qué enfoque se abre y si después se pregunta algo más. */
   estudio: ['profundo', 'devocional', 'palabra', 'pregunta', 'fuente'],
   /** Abrir la app tocando un aviso (push, racha o despertador). */
-  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta'],
+  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra'],
   /** La bienvenida del primer día: dónde se queda la gente. */
   bienvenida: ['ver', 'meta', 'letra', 'saltar', 'terminar'],
 } as const;

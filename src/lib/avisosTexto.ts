@@ -1,7 +1,7 @@
 // Qué dice el recordatorio diario y cuándo toca enviarlo. Sin dependencias: lo usan el servidor
 // (api/notificaciones.ts, que lo envía) y la app (la vista previa en la pantalla de notificaciones).
 
-import { datoDelDia, numeroDia } from './datoDelDia';
+import { datoDelDia, numeroDia, palabraDelDia } from './datoDelDia';
 import type { EstadoRacha } from './rachaTexto';
 
 export type Aviso = {
@@ -60,7 +60,7 @@ export function avisoVuelta(dias: number, hoy: string, lectura?: EstadoAvisos['l
   const dato = datoDelDia(hoy, 7);
   const cierre =
     dias < 7
-      ? 'Te lo guardamos para cuando tengas un momento.'
+      ? 'Te lo guardamos. Para no llenarte de avisos, desde hoy te escribimos menos.'
       : dias < 14
         ? `Tu lugar sigue aquí${lectura ? `: ${lectura.titulo}` : ''}.`
         : 'Sin prisa. Cuando quieras, aquí estamos.';
@@ -78,11 +78,48 @@ export function avisoDato(hoy: string, lectura?: EstadoAvisos['lectura']): Aviso
   };
 }
 
+/** El capítulo pendiente como pódcast: dos voces que lo conversan. */
+export function avisoPodcast(lectura: NonNullable<EstadoAvisos['lectura']>): Aviso {
+  return {
+    title: `Escucha ${lectura.titulo}`,
+    body: 'Dos voces conversan sobre el capítulo, con su contexto. Para el camino o la cocina.',
+    url: `/podcast${lectura.url}?aviso=podcast`,
+    tag: 'diario',
+  };
+}
+
+/** Una palabra en griego o hebreo que cambia cómo se lee un pasaje. */
+export function avisoPalabra(hoy: string): Aviso {
+  const p = palabraDelDia(hoy);
+  return {
+    title: `${p.palabra} · ${p.translit}`,
+    body: `${p.significa} ${p.titulo}`,
+    url: `${p.url}?aviso=palabra`,
+    tag: 'diario',
+  };
+}
+
+/** Los títulos del recordatorio de lectura, para que no diga lo mismo cada vez. */
+const TITULOS_LECTURA = ['Tu lectura de hoy', 'Un rato con la Palabra', '¿Seguimos leyendo?'];
+
+/**
+ * Qué clase de aviso diario toca hoy. Van rotando para que no sea el mismo cada día (el mismo mensaje repetido se
+ * deja de mirar): la lectura, el dato que casi nadie nota, el capítulo como pódcast y una palabra original.
+ */
+export type TipoDiario = 'lectura' | 'dato' | 'podcast' | 'palabra';
+export const ROTACION: TipoDiario[] = ['lectura', 'dato', 'podcast', 'lectura', 'palabra', 'dato'];
+
+export function tipoDiario(hoy: string, conLectura: boolean): TipoDiario {
+  const n = numeroDia(hoy);
+  const t = ROTACION[((n % ROTACION.length) + ROTACION.length) % ROTACION.length];
+  return t === 'podcast' && !conLectura ? 'palabra' : t;
+}
+
 /** Qué aviso abrió la app, para contarlo (src/lib/toquesClaves.ts): el dato del día, el de vuelta, o cualquier otro. */
-export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'despertador' | 'abrir' {
+export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'despertador' | 'abrir' {
   if (url.startsWith('/despertar')) return 'despertador';
-  const m = /[?&]aviso=(dato|vuelta)\b/.exec(url);
-  return m ? (m[1] as 'dato' | 'vuelta') : 'abrir';
+  const m = /[?&]aviso=(dato|vuelta|podcast|palabra)\b/.exec(url);
+  return m ? (m[1] as 'dato' | 'vuelta' | 'podcast' | 'palabra') : 'abrir';
 }
 
 /** El recordatorio de un día, o null si no hay nada que decir (ya leyó y no tiene tarjetas ni reto). */
@@ -107,11 +144,15 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
     };
   }
   if (prefs.lectura && estado.leido !== hoy) {
-    // Un día sí y otro no, el dato del día en vez de «Tu lectura de hoy»: el mismo aviso cada día se deja de mirar.
-    if (estado.abierta && numeroDia(hoy) % 2 === 0 && !cards) return avisoDato(hoy, estado.lectura);
+    // Con las apps nuevas (que dicen cuándo se abrió Zarza), el aviso va rotando; con tarjetas, siempre el de lectura.
+    const tipo = estado.abierta && !cards ? tipoDiario(hoy, !!estado.lectura) : 'lectura';
+    if (tipo === 'dato') return avisoDato(hoy, estado.lectura);
+    if (tipo === 'podcast' && estado.lectura) return avisoPodcast(estado.lectura);
+    if (tipo === 'palabra') return avisoPalabra(hoy);
+    const titulo = estado.abierta ? TITULOS_LECTURA[Math.floor(numeroDia(hoy) / ROTACION.length) % TITULOS_LECTURA.length] : TITULOS_LECTURA[0];
     const first = estado.lectura ? `${estado.lectura.titulo} te espera.` : 'Unos minutos con la Palabra hacen bien al alma.';
     const second = cards ? `También tienes ${cards}.` : estado.lectura ? 'Unos minutos con la Palabra hacen bien al alma.' : '¿Abrimos la Biblia?';
-    return { title: 'Tu lectura de hoy', body: `${first} ${second}`, url: estado.lectura?.url ?? '/', tag: 'diario' };
+    return { title: titulo, body: `${first} ${second}`, url: estado.lectura?.url ?? '/', tag: 'diario' };
   }
   if (due) {
     return {
