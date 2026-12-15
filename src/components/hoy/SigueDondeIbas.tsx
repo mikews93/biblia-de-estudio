@@ -69,10 +69,14 @@ type FilaProps = {
   primera?: boolean;
   /** La fila principal (seguir leyendo): título grande y la flecha oscura de siempre. */
   destacada?: boolean;
+  /** Una acción propia de la fila, sin entrar (p. ej. «Reta a alguien» en el reto de la semana). */
+  accion?: { label: string; onPress: () => void; testID?: string; icono?: ReactNode };
+  /** Fondo cálido para lo que espera a la persona (un reto sin hacer). */
+  calida?: boolean;
 };
 
 /** Una fila de «Sigue donde ibas»: ícono, qué es, el título en serif, una línea de detalle y, si hay, el avance. */
-export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento, onPress, label, testID, primera, destacada }: FilaProps) {
+export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento, onPress, label, testID, primera, destacada, accion, calida }: FilaProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -81,7 +85,7 @@ export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento
       accessibilityLabel={label}
       testID={testID}
     >
-      <View style={[s.icono, destacada && s.iconoGrande, { backgroundColor: colors.accentSoft }]}>{icono}</View>
+      <View style={[s.icono, destacada && s.iconoGrande, { backgroundColor: calida ? colors.warmSoft : colors.accentSoft }]}>{icono}</View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: acento ?? colors.muted, fontSize: 12, fontWeight: '600' }} numberOfLines={1}>
           {kicker}
@@ -98,6 +102,17 @@ export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento
           <View style={[s.barra, { backgroundColor: colors.accentSoft }]}>
             <View style={[s.lleno, { backgroundColor: acento ?? colors.text, width: `${Math.max(4, Math.min(100, Math.round(avance * 100)))}%` }]} />
           </View>
+        )}
+        {accion && (
+          <Pressable
+            onPress={accion.onPress}
+            style={({ pressed }) => [s.accion, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            testID={accion.testID}
+          >
+            {accion.icono}
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{accion.label}</Text>
+          </Pressable>
         )}
       </View>
       {destacada ? (
@@ -160,6 +175,7 @@ const s = StyleSheet.create({
   titulo: { fontSize: 18, lineHeight: 24 },
   tituloGrande: { fontSize: 22, lineHeight: 28 },
   iconoGrande: { width: 48, height: 48, borderRadius: 16 },
+  accion: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: 16, paddingHorizontal: 12, minHeight: 34, marginTop: 8 },
   ir: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   barra: { height: 4, borderRadius: 2, marginTop: 7, overflow: 'hidden' },
   lleno: { height: 4, borderRadius: 2 },

@@ -18,7 +18,7 @@ export const TOQUES = {
   /** Lo que se toca en Hoy. */
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
-    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza',
+    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'reto', 'reto-retar',
   ],
   /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */
   buscar: ['cita', 'rapida', 'ia', 'pregunta', 'resultado', 'voz', 'sin-resultados'],

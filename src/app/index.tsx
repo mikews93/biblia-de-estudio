@@ -11,6 +11,7 @@ import Accesos from '@/components/hoy/Accesos';
 import CieloHoy, { horaDelDia, type Hora } from '@/components/hoy/CieloHoy';
 import {
   BellIcon,
+  CheckIcon,
   LecternIcon,
   HeartIcon,
   MicIcon,
@@ -29,6 +30,8 @@ import ParaTiHoy from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
 import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
+import { kickerReto, retarA, useRetosParaMi } from '@/components/reto/RetosCard';
+import { lineaPresencia } from '@/lib/retoTexto';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
 import SermonDelDia from '@/components/hoy/SermonDelDia';
@@ -106,6 +109,10 @@ function Today() {
   const [estudio, setEstudio] = useState(false);
   const daily = verseOfTheDay();
   const avisos = useAvisos();
+  // Los retos de preguntas (PR #418): el que falta por hacer y la tarea a la que me sumé, como filas de «Sigue donde ibas».
+  const { retos, miCodigo } = useRetosParaMi(!!usuario);
+  const reto = retos?.length ? [...retos].sort((a, b) => Number(a.hecho) - Number(b.hecho))[0] : null;
+  const tarea = retos?.find((r) => r.tarea) ?? null;
   // En el computador o la tableta acostada, Hoy va en dos columnas.
   const ancho = useWindowDimensions().width >= 1024;
   const [canNotify, setCanNotify] = useState(false);
@@ -355,6 +362,55 @@ function Today() {
                 testID="hoy-seguir-leyendo"
                 destacada
               />
+              {reto && (
+                <FilaHoy
+                  key="reto"
+                  colors={colors}
+                  calida={!reto.hecho}
+                  icono={reto.hecho ? <CheckIcon color={colors.warm} size={20} /> : <Text style={[styles.retoSigno, { color: colors.warm, fontFamily: serif }]}>?</Text>}
+                  kicker={kickerReto(reto)}
+                  acento={colors.warm}
+                  titulo={reto.titulo}
+                  detalle={
+                    lineaPresencia(reto.presencia) ||
+                    [reto.pasaje === reto.titulo ? null : reto.pasaje, `${reto.preguntas} preguntas`, reto.hecho ? 'hecho' : null].filter(Boolean).join(' · ')
+                  }
+                  onPress={() => {
+                    tocar('hoy', 'reto');
+                    navigate(() => router.push(`/reto/${reto.codigo}` as never), 'forward');
+                  }}
+                  accion={
+                    reto.tipo === 'semana'
+                      ? {
+                          label: 'Reta a alguien',
+                          icono: <ShareIcon color={colors.warm} size={14} />,
+                          testID: 'reto-retar-hoy',
+                          onPress: () => {
+                            tocar('hoy', 'reto-retar');
+                            retarA(reto, miCodigo);
+                          },
+                        }
+                      : undefined
+                  }
+                  label={`${kickerReto(reto)}: ${reto.titulo}`}
+                  testID="retos-hoy"
+                />
+              )}
+              {tarea?.tarea && (
+                <FilaHoy
+                  key="tarea"
+                  colors={colors}
+                  icono={<CheckIcon color={colors.text} size={20} />}
+                  kicker="Te sumaste · esta semana"
+                  titulo={tarea.tarea}
+                  onPress={() => {
+                    tocar('hoy', 'reto');
+                    navigate(() => router.push(`/reto/${tarea.codigo}` as never), 'forward');
+                  }}
+                  label={`Te sumaste esta semana: ${tarea.tarea}`}
+                  testID="reto-tarea-hoy"
+                />
+              )}
               {semana && <SemanaFila key="semana" semana={semana} colors={colors} />}
               {activePlans.map((p) => (
                 <PlanFila key={p.id} plan={p} books={books} words={words} colors={colors} />
@@ -660,6 +716,7 @@ const styles = StyleSheet.create({
   invitacion: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, paddingVertical: 10, paddingLeft: 16, paddingRight: 8 },
   invitacionBoton: { borderRadius: 18, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center' },
   invitacionCerrar: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  retoSigno: { fontSize: 22, fontWeight: '700' },
   fuera: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bell: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
