@@ -6,7 +6,7 @@ import { askStudy } from './estudio';
 import { type Book } from './data';
 import { type Evento, contenidoDe, participanteId, repasoDelMensaje } from './eventos';
 import type { PreguntaRepaso } from './repaso';
-import type { ComoVa, ResultadoPregunta, RetoBreve, RetoVista } from './retoTexto';
+import type { ComoVa, Momento, ResultadoPregunta, RetoBreve, RetoVista } from './retoTexto';
 import { origenCompartir } from './sitio';
 import { type Mensaje, tituloDe } from './taller';
 
@@ -23,8 +23,14 @@ export const responderReto = async (codigo: string, pregunta: number, opcion: nu
 export const abiertaReto = async (codigo: string, texto: string, anonima: boolean) =>
   (await api<{ reto: RetoVista }>('retoAbierta', await conTelefono({ codigo, texto, anonima }))).reto;
 
-export const sumarseReto = async (codigo: string, sumado = true) =>
-  api<{ sumados: number | null; sumado: boolean }>('retoSumarse', await conTelefono({ codigo, sumado }));
+export const sumarseReto = async (codigo: string, sumado = true, momento?: Momento | null) =>
+  api<{ sumados: number | null; sumado: boolean; momento: Momento | null }>(
+    'retoSumarse',
+    await conTelefono({ codigo, sumado, ...(momento !== undefined && { momento }) }),
+  );
+
+/** «Hazlo con un amigo»: le llega un aviso a ese amigo. */
+export const invitarAlReto = (codigo: string, amigo: string) => api<{ invitado: boolean; yaLoHizo: boolean }>('retoInvitar', { codigo, amigo });
 
 export const retoDeEvento = async (evento: string) =>
   (await api<{ reto: { codigo: string; titulo: string; preguntas: number } | null }>('retoDeEvento', { evento })).reto;

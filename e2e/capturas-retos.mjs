@@ -192,6 +192,16 @@ for (const tema of ['claro', 'oscuro']) {
     await wait(300);
   }
   await p.getByTestId('reto-siguiente').click();
+  // De memoria: completar el versículo.
+  await p.getByTestId('reto-palabra').waitFor({ timeout: 15_000 });
+  await wait(400);
+  if (tema === 'claro') await shot(p, '4a-versiculo');
+  await p.getByTestId('reto-palabra').fill('tesalonica');
+  await p.getByTestId('reto-revisar').click();
+  await p.getByTestId('reto-palabra-resultado').waitFor();
+  await wait(500);
+  await shot(p, `4b-versiculo-${tema}`);
+  await p.getByTestId('reto-seguir').click();
   await p.getByTestId('reto-abierta').waitFor();
   await p.getByTestId('reto-abierta').fill('Leer Hechos 17 con mi esposo en la noche.');
   await wait(400);
@@ -200,8 +210,39 @@ for (const tema of ['claro', 'oscuro']) {
   await p.getByTestId('reto-final').waitFor();
   await wait(2500);
   await shot(p, `5-final-${tema}`);
+  await p.getByTestId('reto-sumarme').click();
+  await p.getByTestId('reto-momento').waitFor();
+  await p.getByText('En la mañana', { exact: true }).click();
+  await wait(1200);
+  await alCentro(p, 'reto-tarea', -20);
+  await shot(p, `5b-tarea-momento-${tema}`);
+  await alCentro(p, 'reto-amigo', -360);
+  await shot(p, `5c-meta-amigo-${tema}`);
+  if (tema === 'claro') {
+    await p.getByTestId('reto-amigo').click();
+    await p.getByText('Invitar', { exact: true }).first().waitFor({ timeout: 15_000 });
+    await p.getByRole('button', { name: /Invitar a Ana/ }).click();
+    await p.getByText('Invitado', { exact: true }).waitFor();
+    await wait(500);
+    await shot(p, '5d-elegir-amigo');
+    await p.getByText('Cerrar', { exact: true }).click();
+  }
   await alCentro(p, 'reto-muro', -120);
   await shot(p, `6-muro-${tema}`);
+  await ctx.close();
+}
+
+// El repaso de mitad de semana (desde el aviso), en los dos temas.
+for (const tema of ['claro', 'oscuro']) {
+  const { ctx, p } = await nuevoCtx(yo, { tema });
+  await p.goto(`${BASE}/reto/${codigo}?repaso=1`);
+  await p.getByTestId('reto-repaso-opcion-1').waitFor({ timeout: 30_000 });
+  await wait(800);
+  if (tema === 'claro') await shot(p, '6a-repaso');
+  await p.getByTestId('reto-repaso-opcion-1').click();
+  await p.getByTestId('reto-repaso-siguiente').waitFor();
+  await wait(600);
+  await shot(p, `6b-repaso-${tema}`);
   await ctx.close();
 }
 

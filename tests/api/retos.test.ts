@@ -152,4 +152,43 @@ describe.skipIf(!DB_URL)('retos de preguntas', () => {
     const v = await call('retoVer', { codigo: r.json.codigo }, b.llave);
     expect(v.json.reto).toMatchObject({ tipo: 'grupo', de: 'Célula de prueba', tarea: expect.stringContaining('Marcos 7') });
   });
+
+  it('cuándo hará la tarea, invitar a un amigo y los avisos de la tarea y del repaso', async () => {
+    const { avisoRepasoReto, avisoTareaReto, tareasConMomento } = await import('../../api/_retos');
+    const pastor = await persona('Pastor');
+    const ana = await persona('Ana');
+    const beto = await persona('Beto');
+    const extrano = await persona('Extraño');
+    await sql`insert into amistades (de, para, aceptada) values (${ana.id}, ${beto.id}, true) on conflict do nothing`;
+    const { codigo } = (await call('retoCrear', { tipo: 'mensaje', titulo: 'Berea', preguntas: PREGUNTAS, tarea: 'Leer cada día', dias: 7 }, pastor.llave)).json;
+
+    // Me sumo y elijo la mañana; volver a sumarse sin «momento» no lo borra.
+    expect((await call('retoSumarse', { codigo, momento: 'manana' }, ana.llave)).json).toMatchObject({ sumado: true, momento: 'manana' });
+    await call('retoSumarse', { codigo }, ana.llave);
+    expect((await call('retoVer', { codigo }, ana.llave)).json.reto.yo.momento).toBe('manana');
+
+    // Invitar: solo a amigos, una vez.
+    expect((await call('retoInvitar', { codigo, amigo: extrano.id }, ana.llave)).status).toBe(403);
+    expect((await call('retoInvitar', { codigo, amigo: beto.id }, ana.llave)).json).toMatchObject({ invitado: true, yaLoHizo: false });
+    const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from reto_invitaciones where reto = ${codigo}`;
+    expect(n).toBe(1);
+
+    // A mitad del reto: el recordatorio de la mañana (no el del aviso diario), una sola vez.
+    await sql`update retos set creado = now() - interval '4 days', hasta = now() + interval '3 days' where codigo = ${codigo}`;
+    expect((await tareasConMomento(sql)).get(ana.id)).toBe(7 * 60);
+    expect(await avisoTareaReto(sql, ana.id)).toBeNull();
+    expect((await avisoTareaReto(sql, ana.id, 'manana'))?.title).toBe('Tu tarea de esta mañana · Berea');
+    expect(await avisoTareaReto(sql, ana.id, 'manana')).toBeNull();
+    expect((await tareasConMomento(sql)).has(ana.id)).toBe(false);
+
+    // El repaso: dos días después de terminar, una vez.
+    for (let i = 0; i < 3; i++) await call('retoResponder', { codigo, pregunta: i, opcion: 1 }, beto.llave);
+    await call('retoAbierta', { codigo, texto: 'Orar', anonima: false }, beto.llave);
+    expect(await avisoRepasoReto(sql, beto.id)).toBeNull();
+    await sql`update reto_respuestas set terminado = now() - interval '3 days' where reto = ${codigo} and usuario_id = ${beto.id}`;
+    expect((await avisoRepasoReto(sql, beto.id))?.url).toBe(`/reto/${codigo}?repaso=1`);
+    expect(await avisoRepasoReto(sql, beto.id)).toBeNull();
+    // Quien ya lo terminó no recibe otra invitación.
+    expect((await call('retoInvitar', { codigo, amigo: beto.id }, ana.llave)).json).toMatchObject({ yaLoHizo: true });
+  });
 });

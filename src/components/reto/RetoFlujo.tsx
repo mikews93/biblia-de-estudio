@@ -1,32 +1,41 @@
 import { router } from 'expo-router';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LockIcon, PeopleIcon, ShareIcon } from '@/components/icons';
+import { Avatar } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
 import { lanzarConfeti } from '@/lib/confeti';
-import { type Book, getBooks } from '@/lib/data';
+import { type Book, getBooks, getChapter } from '@/lib/data';
 import { leerCita } from '@/lib/eventos';
-import { abiertaReto, enlaceReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
+import { abiertaReto, enlaceReto, invitarAlReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
 import {
   type ResultadoPregunta,
   type RetoVista,
+  type Momento,
+  aciertaPalabra,
   fraseVotos,
+  huecoDelVersiculo,
   lineaPresencia,
   lineaReciente,
   MAX_ABIERTA,
+  MOMENTOS,
   mensajeFinal,
+  metaColectiva,
   porcentajes,
+  preguntasDeRepaso,
   quedan,
 } from '@/lib/retoTexto';
+import { network } from '@/lib/social';
 import { verseHref } from '@/lib/routes';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Paso = 'portada' | 'pregunta' | 'abierta' | 'final';
+type Paso = 'portada' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
+type Verso = { cita: string; antes: string; despues: string; palabra: string };
 const LETRAS = ['A', 'B', 'C', 'D'];
 
 /** Dónde retomar: lo que falta por responder. */
@@ -49,7 +58,7 @@ function salir() {
  * Un reto de preguntas, de principio a fin: la portada, una pregunta a la vez (al responder, la correcta, el versículo,
  * lo que eligió la iglesia y un mensaje que anima), la pregunta abierta con su muro y el final con la tarea.
  */
-export default function RetoFlujo({ codigo }: { codigo: string }) {
+export default function RetoFlujo({ codigo, repaso = false }: { codigo: string; repaso?: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [reto, setReto] = useState<RetoVista | null>(null);
@@ -57,18 +66,20 @@ export default function RetoFlujo({ codigo }: { codigo: string }) {
   const [paso, setPaso] = useState<Paso>('portada');
   const [i, setI] = useState(0);
   const [books, setBooks] = useState<Book[]>([]);
+  const verso = useVerso(reto, books);
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
     verReto(codigo)
       .then((r) => {
         setReto(r);
-        const p = pasoDe(r);
+        // Desde el aviso de mitad de semana: el repaso de quien ya lo terminó.
+        const p = repaso && r.yo.terminado ? { paso: 'repaso' as Paso, i: 0 } : pasoDe(r);
         setPaso(p.paso);
         setI(p.i);
       })
       .catch((e: Error) => setError(e.message));
-  }, [codigo]);
+  }, [codigo, repaso]);
 
   if (error)
     return (
@@ -85,7 +96,8 @@ export default function RetoFlujo({ codigo }: { codigo: string }) {
       </View>
     );
 
-  const total = reto.preguntas.length + 1;
+  // Las de opción múltiple, la de completar el versículo (si el pasaje da para eso) y la abierta.
+  const total = reto.preguntas.length + (verso ? 2 : 1);
   const actualizar = (r: RetoVista) => setReto(r);
 
   return (
@@ -94,7 +106,10 @@ export default function RetoFlujo({ codigo }: { codigo: string }) {
         <Portada reto={reto} colors={colors} top={insets.top} onEmpezar={() => (setPaso('pregunta'), setI(0))} />
       ) : (
         <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
-          {paso !== 'final' && <Avance colors={colors} hechas={paso === 'abierta' ? total : i + 1} total={total} />}
+          {paso !== 'final' && paso !== 'repaso' && (
+            <Avance colors={colors} hechas={paso === 'abierta' ? total : paso === 'versiculo' ? total - 1 : i + 1} total={total} />
+          )}
+          {paso === 'repaso' && <Repaso reto={reto} verso={verso} colors={colors} books={books} onVer={() => setPaso('final')} />}
           {paso === 'pregunta' && (
             <Pregunta
               key={i}
@@ -107,9 +122,11 @@ export default function RetoFlujo({ codigo }: { codigo: string }) {
                 resultados[i] = res;
                 actualizar({ ...reto, yo: { ...reto.yo, resultados } });
               }}
-              onSiguiente={() => (i + 1 < reto.preguntas.length ? setI(i + 1) : setPaso('abierta'))}
+              onSiguiente={() => (i + 1 < reto.preguntas.length ? setI(i + 1) : setPaso(verso ? 'versiculo' : 'abierta'))}
+              ultimaLabel={verso ? 'Una más: de memoria' : undefined}
             />
           )}
+          {paso === 'versiculo' && verso && <Completar verso={verso} colors={colors} siguiente="Última: una pregunta para ti" onListo={() => setPaso('abierta')} />}
           {paso === 'abierta' && (
             <Abierta
               reto={reto}
@@ -216,6 +233,7 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
             <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>{[presencia && `${presencia}.`, reciente && `${reciente}.`].filter(Boolean).join(' ')}</Text>
           </View>
         )}
+        <MetaIglesia reto={reto} colors={colors} />
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>Tu resultado lo ves solo tú. Aquí nadie compite: hacemos el repaso juntos.</Text>
         <View style={{ marginTop: 'auto', gap: 10 }}>
           {reto.mio && (
@@ -240,6 +258,7 @@ function Pregunta({
   books,
   onRespondida,
   onSiguiente,
+  ultimaLabel,
 }: {
   reto: RetoVista;
   i: number;
@@ -247,6 +266,7 @@ function Pregunta({
   books: Book[];
   onRespondida: (r: ResultadoPregunta) => void;
   onSiguiente: () => void;
+  ultimaLabel?: string;
 }) {
   const q = reto.preguntas[i];
   const res = reto.yo.resultados[i];
@@ -340,7 +360,7 @@ function Pregunta({
               </Pressable>
             )}
           </View>
-          <Boton colors={colors} label={ultima ? 'Última: una pregunta para ti' : 'Siguiente pregunta'} onPress={onSiguiente} testID="reto-siguiente" />
+          <Boton colors={colors} label={ultima ? (ultimaLabel ?? 'Última: una pregunta para ti') : 'Siguiente pregunta'} onPress={onSiguiente} testID="reto-siguiente" />
         </Appear>
       ) : (
         <View style={styles.pista}>
@@ -421,32 +441,25 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
   const { usuario } = useAccount();
   const [todas, setTodas] = useState(false);
   const [sumando, setSumando] = useState(false);
+  const [amigos, setAmigos] = useState(false);
   const aciertos = reto.yo.resultados.filter((r) => r && r.elegida === r.correcta).length;
   const muro = reto.muro ?? [];
   const otras = muro.filter((m) => !m.mia);
   const mia = muro.find((m) => m.mia);
   const visibles = todas ? otras : otras.slice(0, 3);
 
-  const sumarse = async () => {
+  const sumarse = async (momento?: Momento) => {
     setSumando(true);
     try {
-      const r = await sumarseReto(reto.codigo, !reto.yo.sumado);
-      onCambio({ ...reto, sumados: r.sumados, yo: { ...reto.yo, sumado: r.sumado } });
+      const r = await sumarseReto(reto.codigo, momento ? true : !reto.yo.sumado, momento);
+      onCambio({ ...reto, sumados: r.sumados, yo: { ...reto.yo, sumado: r.sumado, momento: r.momento ?? null } });
     } catch {
       /* sin red: se queda como estaba */
     } finally {
       setSumando(false);
     }
   };
-  const invitar = async () => {
-    const url = enlaceReto(reto.codigo);
-    const message = `Hice el reto «${reto.titulo}» en Zarza. ¿Te animas? Son ${reto.preguntas.length + 1} preguntas y al final ves lo que respondimos todos. ${url}`;
-    try {
-      await Share.share(Platform.OS === 'ios' ? { message, url } : { message });
-    } catch {
-      /* cancelado */
-    }
-  };
+  const invitar = () => (usuario ? setAmigos(true) : compartirReto(reto));
 
   return (
     <Appear style={{ gap: 16 }}>
@@ -475,7 +488,7 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
           <Text style={{ color: colors.background, fontFamily: serif, fontSize: 20, lineHeight: 27, fontWeight: '600' }}>{reto.tarea}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <Pressable
-              onPress={sumarse}
+              onPress={() => sumarse()}
               disabled={sumando}
               accessibilityRole="button"
               accessibilityState={{ selected: reto.yo.sumado }}
@@ -488,12 +501,38 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
             {reto.sumados !== null && <Text style={{ color: colors.background, opacity: 0.85, fontSize: 14 }}>{reto.sumados} personas ya se sumaron</Text>}
           </View>
           {reto.yo.sumado && (
-            <Text style={{ color: colors.background, opacity: 0.7, fontSize: 13, lineHeight: 18 }}>
-              {usuario ? 'Te la recordamos a mitad de semana.' : 'Con una cuenta y los avisos encendidos, te la recordamos a mitad de semana.'}
-            </Text>
+            <View style={{ gap: 10 }} testID="reto-momento">
+              <Text style={{ color: colors.background, fontSize: 14, fontWeight: '700' }}>¿Cuándo la vas a hacer?</Text>
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
+                {MOMENTOS.map((m) => {
+                  const sel = reto.yo.momento === m.id;
+                  return (
+                    <Pressable
+                      key={m.id}
+                      onPress={() => sumarse(m.id)}
+                      disabled={sumando}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: sel }}
+                      style={[styles.chipMomento, { backgroundColor: sel ? colors.warm : 'transparent', borderColor: sel ? colors.warm : colors.background }]}
+                    >
+                      <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14, opacity: sel ? 1 : 0.85 }}>{m.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={{ color: colors.background, opacity: 0.7, fontSize: 13, lineHeight: 18 }}>
+                {!usuario
+                  ? 'Con una cuenta y los avisos encendidos, te la recordamos a esa hora.'
+                  : reto.yo.momento
+                    ? `Te la recordamos ${MOMENTOS.find((m) => m.id === reto.yo.momento)?.frase} a mitad de semana. Decir cuándo ayuda a cumplirla.`
+                    : 'Decir cuándo ayuda a cumplirla. Te la recordamos a esa hora.'}
+              </Text>
+            </View>
           )}
         </View>
       )}
+
+      <MetaIglesia reto={reto} colors={colors} />
 
       <View style={[styles.muro, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-muro">
         <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>
@@ -523,11 +562,300 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
         )}
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Boton colors={colors} kind="suave" label="Invitar a alguien" icon={<ShareIcon color={colors.text} size={18} />} onPress={invitar} style={{ flex: 1 }} />
-        <Boton colors={colors} kind="outline" label="Listo" onPress={salir} style={{ flex: 1 }} />
-      </View>
+      {!reto.terminado && (
+        <View style={[styles.amigo, { backgroundColor: colors.warmSoft }]}>
+          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, fontWeight: '700' }}>Hazlo con un amigo</Text>
+          <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>
+            Con alguien al lado es más fácil seguir: la Palabra se conversa mejor de a dos.
+          </Text>
+          <Boton colors={colors} label={usuario ? 'Elegir a un amigo' : 'Enviarle el reto'} icon={<PeopleIcon color={colors.background} size={18} />} onPress={invitar} testID="reto-amigo" />
+        </View>
+      )}
+      <Boton colors={colors} kind="outline" label="Listo" onPress={salir} />
+      {amigos && <ElegirAmigo reto={reto} colors={colors} onCerrar={() => setAmigos(false)} />}
     </Appear>
+  );
+}
+
+const compartirReto = async (reto: RetoVista) => {
+  const url = enlaceReto(reto.codigo);
+  const message = `¿Hacemos juntos este reto? «${reto.titulo}»: ${reto.preguntas.length + 1} preguntas en Zarza, y al final vemos lo que respondimos todos. ${url}`;
+  try {
+    await Share.share(Platform.OS === 'ios' ? { message, url } : { message });
+  } catch {
+    /* cancelado */
+  }
+};
+
+/** El versículo para completar de memoria: el de la primera cita de las preguntas, en RV1909. */
+function useVerso(reto: RetoVista | null, books: Book[]) {
+  const [verso, setVerso] = useState<Verso | null>(null);
+  const cita = reto?.preguntas.map((q) => q.cita).find(Boolean) ?? null;
+  useEffect(() => {
+    if (!cita || !books.length) return;
+    const c = leerCita(cita, books);
+    if (!c) return;
+    let vivo = true;
+    getChapter(c.book, c.chapter)
+      .then((vs) => {
+        const v = vs.find(([n]) => n === (c.from ?? 1));
+        const h = v ? huecoDelVersiculo(v[1]) : null;
+        if (vivo && h) setVerso({ cita: c.from && c.from !== c.to ? cita.replace(/[-–]\d+$/, '') : cita, ...h });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [cita, books]);
+  return verso;
+}
+
+/** Completar el versículo de memoria: recordar sin opciones fija más que elegir entre cuatro. */
+function Completar({ verso, colors, siguiente, onListo }: { verso: Verso; colors: Colors; siguiente: string; onListo: () => void }) {
+  const [escrito, setEscrito] = useState('');
+  const [visto, setVisto] = useState<null | boolean>(null);
+  const revisar = (rendirse = false) => setVisto(rendirse ? false : aciertaPalabra(escrito, verso.palabra));
+  return (
+    <Appear style={{ gap: 14 }}>
+      <Text style={[styles.kicker, { color: colors.warm }]}>De memoria</Text>
+      <Text style={[styles.preguntaChica, { color: colors.text }]} accessibilityRole="header">
+        Completa el versículo
+      </Text>
+      <View style={[styles.versiculo, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-versiculo">
+        <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 29 }}>
+          «{verso.antes}
+          <Text style={{ color: visto === null ? colors.muted : colors.warm, fontWeight: '700', textDecorationLine: visto === null ? undefined : 'underline' }}>
+            {visto === null ? '______' : verso.palabra}
+          </Text>
+          {verso.despues}»
+        </Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>{verso.cita} · RV1909</Text>
+      </View>
+      {visto === null ? (
+        <>
+          <TextInput
+            value={escrito}
+            onChangeText={setEscrito}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="La palabra que falta"
+            placeholderTextColor={colors.muted}
+            accessibilityLabel="La palabra que falta"
+            onSubmitEditing={() => escrito.trim() && revisar()}
+            returnKeyType="done"
+            testID="reto-palabra"
+            style={[styles.palabra, { color: colors.text, backgroundColor: colors.surface, borderColor: escrito ? colors.warm : colors.border }]}
+          />
+          <Boton colors={colors} label="Revisar" onPress={() => revisar()} disabled={!escrito.trim()} testID="reto-revisar" />
+          <Pressable onPress={() => revisar(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
+            <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>No me acuerdo</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Appear style={{ gap: 14 }}>
+          <View style={[styles.explica, { backgroundColor: colors.warmSoft }]} testID="reto-palabra-resultado">
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 24 }}>
+              {visto ? '¡Eso es! La tenías guardada.' : `Era «${verso.palabra}».`}
+            </Text>
+            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
+              {visto ? 'Recordar sin ayuda es lo que más la fija en la memoria.' : 'Intentar recordarla ya la fija: la próxima vez saldrá sola.'}
+            </Text>
+          </View>
+          <Boton colors={colors} label={siguiente} onPress={onListo} testID="reto-seguir" />
+        </Appear>
+      )}
+    </Appear>
+  );
+}
+
+/**
+ * El repaso de mitad de semana (desde el aviso): dos preguntas otra vez, primero las que se fallaron, y el versículo de
+ * memoria. No cambia el resultado ni cuenta para nadie: es solo para recordar.
+ */
+function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso: Verso | null; colors: Colors; books: Book[]; onVer: () => void }) {
+  const indices = useMemo(() => preguntasDeRepaso(reto.yo.resultados), [reto]);
+  const [paso, setPaso] = useState(0);
+  const [elegida, setElegida] = useState<number | null>(null);
+  const enVerso = paso === indices.length && verso;
+  const listo = paso >= indices.length + (verso ? 1 : 0);
+  const n = indices[paso];
+  const q = n !== undefined ? reto.preguntas[n] : null;
+  const res = n !== undefined ? reto.yo.resultados[n] : null;
+  const siguiente = () => {
+    setElegida(null);
+    setPaso(paso + 1);
+  };
+  const abrirCita = (cita: string) => {
+    const c = leerCita(cita, books);
+    if (c) navigate(() => router.push(verseHref(c.book, c.chapter, c.from ?? 1) as never), 'forward');
+  };
+
+  return (
+    <View style={{ gap: 16 }}>
+      <View style={styles.avance}>
+        <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel="Salir del repaso" style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <CloseIcon color={colors.text} size={18} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.kicker, { color: colors.warm }]}>Repaso de mitad de semana</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>
+            {reto.titulo}
+          </Text>
+        </View>
+      </View>
+      {listo ? (
+        <Appear style={{ gap: 14, alignItems: 'center', paddingTop: 10 }}>
+          <Svg width={72} height={72} viewBox="0 0 84 84" accessibilityLabel="Repaso hecho">
+            <Circle cx={42} cy={42} r={38} fill={colors.warmSoft} stroke={colors.warm} strokeWidth={2} />
+            <Path d="m28 43 9 9 19-20" stroke={colors.warm} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </Svg>
+          <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>Repaso hecho</Text>
+          <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23, textAlign: 'center' }}>
+            Volver a recordar días después es lo que hace que la Palabra se quede contigo.
+          </Text>
+          <Boton colors={colors} label="Ver lo que respondieron" onPress={onVer} style={{ alignSelf: 'stretch' }} testID="reto-repaso-ver" />
+          <Boton colors={colors} kind="outline" label="Listo" onPress={salir} style={{ alignSelf: 'stretch' }} />
+        </Appear>
+      ) : enVerso ? (
+        <Completar key="verso" verso={verso} colors={colors} siguiente="Terminar el repaso" onListo={siguiente} />
+      ) : q && res ? (
+        <Appear key={n} style={{ gap: 12 }}>
+          <Text style={[styles.kicker, { color: colors.warm }]}>¿Te acuerdas? · {paso + 1} de {indices.length + (verso ? 1 : 0)}</Text>
+          <Text style={[styles.pregunta, { color: colors.text }]} accessibilityRole="header">
+            {q.texto}
+          </Text>
+          {q.opciones.map((o, k) => {
+            const correcta = elegida !== null && k === res.correcta;
+            const mia = elegida === k;
+            return (
+              <Pressable
+                key={k}
+                onPress={() => elegida === null && setElegida(k)}
+                disabled={elegida !== null}
+                accessibilityRole="button"
+                testID={`reto-repaso-opcion-${k}`}
+                style={[styles.opcion, { backgroundColor: correcta ? colors.warmSoft : colors.surface, borderColor: correcta ? colors.warm : mia ? colors.text : colors.border }]}
+              >
+                <View style={[styles.letra, correcta ? { backgroundColor: colors.warm, borderColor: colors.warm } : { borderColor: colors.border }]}>
+                  {correcta ? <CheckIcon color={colors.background} size={16} strokeWidth={3} /> : <Text style={{ color: colors.text, fontWeight: '700' }}>{LETRAS[k]}</Text>}
+                </View>
+                <Text style={{ flex: 1, color: colors.text, fontSize: 16, lineHeight: 22 }}>{o}</Text>
+              </Pressable>
+            );
+          })}
+          {elegida !== null && (
+            <Appear style={{ gap: 12 }}>
+              <View style={[styles.explica, { backgroundColor: colors.warmSoft }]}>
+                <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 24 }}>
+                  {elegida === res.correcta
+                    ? res.elegida === res.correcta
+                      ? 'La recordaste. Ya es tuya.'
+                      : 'Esta vez sí. Así se aprende: volviendo.'
+                    : `Era la ${LETRAS[res.correcta]}. Ahora sí se queda.`}
+                </Text>
+                {res.solucion && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>{res.solucion}</Text>}
+                {res.cita && (
+                  <Pressable onPress={() => abrirCita(res.cita!)} accessibilityRole="link" hitSlop={8}>
+                    <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>{res.cita} · Leer el pasaje</Text>
+                  </Pressable>
+                )}
+              </View>
+              <Boton colors={colors} label={paso + 1 < indices.length ? 'Siguiente' : verso ? 'Una de memoria' : 'Terminar el repaso'} onPress={siguiente} testID="reto-repaso-siguiente" />
+            </Appear>
+          )}
+        </Appear>
+      ) : null}
+    </View>
+  );
+}
+
+/** La meta de toda la iglesia (o la comunidad, o el grupo): cuántos lo terminaron rumbo al siguiente número redondo. */
+function MetaIglesia({ reto, colors }: { reto: RetoVista; colors: Colors }) {
+  const m = metaColectiva(reto.presencia.total);
+  if (!m) return null;
+  const quien = reto.tipo === 'semana' ? 'La comunidad' : reto.tipo === 'grupo' ? 'El grupo' : 'La iglesia';
+  return (
+    <View style={[styles.meta, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-meta">
+      <View style={styles.filaEntre}>
+        <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>
+          {quien} va en {m.total} de {m.meta}
+        </Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>Meta de todos</Text>
+      </View>
+      <View style={[styles.metaBarra, { backgroundColor: colors.accentSoft }]}>
+        <View style={[styles.metaRelleno, { width: `${Math.round((m.total / m.meta) * 100)}%`, backgroundColor: colors.warm }]} />
+      </View>
+      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>
+        {m.meta - m.total === 1 ? 'Falta una persona.' : `Faltan ${m.meta - m.total}.`} Cada quien que lo hace suma para todos.
+      </Text>
+    </View>
+  );
+}
+
+/** Elegir a quién invitar entre los amigos (les llega un aviso), o enviar el enlace a otra persona. */
+function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colors; onCerrar: () => void }) {
+  const [amigos, setAmigos] = useState<{ id: string; nombre: string; foto: string | null }[] | null>(null);
+  const [estado, setEstado] = useState<Record<string, 'enviando' | 'invitado' | 'hecho'>>({});
+  useEffect(() => {
+    network()
+      .then((r) => setAmigos(r.amigos))
+      .catch(() => setAmigos([]));
+  }, []);
+  const invitar = async (id: string) => {
+    setEstado((e) => ({ ...e, [id]: 'enviando' }));
+    try {
+      const r = await invitarAlReto(reto.codigo, id);
+      setEstado((e) => ({ ...e, [id]: r.yaLoHizo ? 'hecho' : 'invitado' }));
+    } catch {
+      setEstado((e) => {
+        const { [id]: _, ...resto } = e;
+        return resto;
+      });
+    }
+  };
+  return (
+    <Modal transparent animationType="fade" visible onRequestClose={onCerrar}>
+      <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel="Cerrar">
+        <Pressable style={[styles.hoja, { backgroundColor: colors.background }]} onPress={() => {}}>
+          <Text style={[styles.titulo, { color: colors.text, fontSize: 22 }]}>Hazlo con un amigo</Text>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>Le llega un aviso con el reto. Nadie ve el resultado del otro.</Text>
+          {amigos === null ? (
+            <ActivityIndicator color={colors.accent} style={{ marginVertical: 20 }} />
+          ) : amigos.length === 0 ? (
+            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>Aún no tienes amigos en Zarza. Envíale el enlace a alguien.</Text>
+          ) : (
+            <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 4 }}>
+              {amigos.map((a) => {
+                const e = estado[a.id];
+                return (
+                  <View key={a.id} style={[styles.filaAmigo, { borderColor: colors.border }]}>
+                    <Avatar name={a.nombre} foto={a.foto} size={36} />
+                    <Text style={{ flex: 1, color: colors.text, fontSize: 15, fontWeight: '600' }} numberOfLines={1}>
+                      {a.nombre}
+                    </Text>
+                    {e === 'invitado' || e === 'hecho' ? (
+                      <Text style={{ color: colors.muted, fontSize: 13 }}>{e === 'hecho' ? 'Ya lo hizo' : 'Invitado'}</Text>
+                    ) : (
+                      <Pressable
+                        onPress={() => invitar(a.id)}
+                        disabled={e === 'enviando'}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Invitar a ${a.nombre}`}
+                        style={[styles.invitarBtn, { backgroundColor: colors.accent }]}
+                      >
+                        {e === 'enviando' ? <ActivityIndicator size="small" color={colors.background} /> : <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>Invitar</Text>}
+                      </Pressable>
+                    )}
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )}
+          <Boton colors={colors} kind="suave" label="Enviar el enlace a otra persona" icon={<ShareIcon color={colors.text} size={18} />} onPress={() => compartirReto(reto)} />
+          <Boton colors={colors} kind="outline" label="Cerrar" onPress={onCerrar} />
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -607,5 +935,16 @@ const styles = StyleSheet.create({
   muro: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 10 },
   respuesta: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, gap: 3 },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  chipMomento: { borderRadius: 20, borderWidth: 1.5, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  amigo: { borderRadius: 22, padding: 18, gap: 10 },
+  versiculo: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 10 },
+  palabra: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, minHeight: 52, fontSize: 18 },
+  meta: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
+  metaBarra: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  metaRelleno: { height: 8, borderRadius: 4 },
+  fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 20 },
+  hoja: { borderRadius: 24, padding: 20, gap: 12, width: '100%', maxWidth: 460, alignSelf: 'center' },
+  filaAmigo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  invitarBtn: { borderRadius: 18, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
   boton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 28, borderWidth: 1, minHeight: 52, paddingHorizontal: 18 },
 });

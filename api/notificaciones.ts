@@ -18,11 +18,12 @@ import postgres from 'postgres';
 
 import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
 import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../src/lib/despertarTexto';
-import { proximoAviso, rachaToca, REVISAR_CADA } from '../src/lib/avisosAgenda';
+import { proximoAviso, rachaToca, REVISAR_CADA, tareaToca } from '../src/lib/avisosAgenda';
+import { MOMENTOS } from '../src/lib/retoTexto';
 import { enRiesgo, FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
 import { avisoSemana, esDomingo } from './_semana';
-import { avisoTareaReto } from './_retos';
+import { avisoRepasoReto, avisoTareaReto, tareasConMomento } from './_retos';
 import { migrar } from './_esquema';
 // Sus avisos y errores también quedan en los registros de Quilate (30 días).
 import './_quilate';
@@ -53,6 +54,7 @@ type Fila = Suscripcion & {
   silencio_hasta: number | null;
   usuario_id: string | null;
   comunidad: boolean;
+  tarea_minuto?: number | null;
 };
 
 class Fail extends Error {
@@ -326,6 +328,9 @@ const actions: Record<string, Action> = {
         racha_enviado::text as racha_enviado, racha_habitual, racha_final, racha_final_enviado::text as racha_final_enviado, diario_enviado::text as diario_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
         silencio_desde, silencio_hasta, usuario_id, comunidad
       from suscripciones where lectura or tarjetas or reto or racha or despertar is not null or pospuesto is not null`;
+    // Quien eligió a qué hora hará la tarea de un reto: ese recordatorio va a esa hora (y la agenda despierta la base).
+    const tareas = await tareasConMomento(sql);
+    for (const s of subs) s.tarea_minuto = s.usuario_id && s.comunidad ? (tareas.get(s.usuario_id) ?? null) : null;
     const now = new Date();
     const keys = await vapid(sql);
     let enviados = 0;
@@ -368,6 +373,13 @@ const actions: Record<string, Action> = {
             const [r] = aviso ? await sendMany(sql, [s], aviso) : [];
             if (r === 'ok') rachas++;
           }
+          // La tarea del reto, a la hora que eligió (una vez por reto; en otro dispositivo ya no queda nada que mandar).
+          if (s.usuario_id && tareaToca(s, local)) {
+            const momento = MOMENTOS.find((m) => m.minuto === s.tarea_minuto)?.id ?? null;
+            s.tarea_minuto = null;
+            const aviso = momento ? await avisoTareaReto(sql, s.usuario_id, momento) : null;
+            if (aviso) await sendMany(sql, [s], aviso);
+          }
           if (!(s.lectura || s.tarjetas || s.reto)) return;
           const { due, fecha } = isDue(s, now);
           if (!due) return;
@@ -384,8 +396,10 @@ const actions: Record<string, Action> = {
             if (semana) await sendMany(sql, [s], semana);
           }
           // A mitad de un reto, a quien se sumó a su tarea: el recordatorio de hoy es la tarea (uno en vez de dos).
+          // Si no, dos días después de terminar un reto, el repaso: dos de sus preguntas otra vez.
           const tarea = s.usuario_id && s.comunidad ? await avisoTareaReto(sql, s.usuario_id) : null;
-          const aviso = tarea ?? dailyMessage(s.estado ?? {}, s, fecha);
+          const repaso = !tarea && s.usuario_id && s.comunidad ? await avisoRepasoReto(sql, s.usuario_id) : null;
+          const aviso = tarea ?? repaso ?? dailyMessage(s.estado ?? {}, s, fecha);
           if (!aviso) return;
           await sql`update suscripciones set diario_enviado = ${fecha} where endpoint = ${s.endpoint}`;
           const [r] = await sendMany(sql, [s], aviso);

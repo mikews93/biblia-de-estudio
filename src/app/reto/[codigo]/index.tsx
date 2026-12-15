@@ -5,11 +5,11 @@ import { limpiarCodigoReto } from '@/lib/retoTexto';
 
 /** Un reto de preguntas (src/components/reto/RetoFlujo.tsx). El enlace corto es zarzabiblia.com/r/CODIGO. */
 export default function RetoPantalla() {
-  const { codigo } = useLocalSearchParams<{ codigo: string }>();
+  const { codigo, repaso } = useLocalSearchParams<{ codigo: string; repaso?: string }>();
   return (
     <>
       <Stack.Screen options={{ headerShown: false, title: 'Reto de preguntas' }} />
-      <RetoFlujo codigo={limpiarCodigoReto(codigo ?? '')} />
+      <RetoFlujo codigo={limpiarCodigoReto(codigo ?? '')} repaso={repaso === '1'} />
     </>
   );
 }

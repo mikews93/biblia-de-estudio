@@ -35,6 +35,9 @@ import {
   abiertaDe,
   colectivo,
   limpiarPreguntas,
+  MOMENTOS,
+  type Momento,
+  momentoDe,
   mensajePregunta,
   retoSemana,
   sinRespuesta,
@@ -76,11 +79,22 @@ create table if not exists reto_respuestas (
   oculta boolean not null default false,
   sumado boolean not null default false,
   recordado boolean not null default false,
+  momento text,
+  repasado boolean not null default false,
   terminado timestamptz,
   creado timestamptz not null default now(),
   primary key (reto, quien)
 );
 create index if not exists reto_respuestas_usuario on reto_respuestas (usuario_id) where usuario_id is not null;
+alter table reto_respuestas add column if not exists momento text;
+alter table reto_respuestas add column if not exists repasado boolean not null default false;
+create table if not exists reto_invitaciones (
+  reto text not null references retos on delete cascade,
+  de uuid not null references usuarios on delete cascade,
+  para uuid not null references usuarios on delete cascade,
+  creado timestamptz not null default now(),
+  primary key (reto, de, para)
+);
 `;
 
 type Sql = ReturnType<typeof postgres>;
@@ -119,6 +133,7 @@ type Mia = {
   aciertos: number;
   abierta: string | null;
   sumado: boolean;
+  momento: string | null;
   terminado: Date | null;
 };
 
@@ -176,7 +191,7 @@ async function fila(sql: Sql, codigo: unknown, fail: Helpers['fail']) {
 
 async function mia(sql: Sql, reto: string, quien: string) {
   const [m] = await sql<Mia[]>`
-    select id::text, elecciones, aciertos, abierta, sumado, terminado from reto_respuestas where reto = ${reto} and quien = ${quien}`;
+    select id::text, elecciones, aciertos, abierta, sumado, momento, terminado from reto_respuestas where reto = ${reto} and quien = ${quien}`;
   return m ?? null;
 }
 
@@ -272,7 +287,7 @@ async function vista(sql: Sql, r: Fila, yo: Yo | null, quien: string): Promise<R
     terminado: new Date(r.hasta).getTime() < Date.now(),
     mio,
     presencia: await presencia(sql, r, yo, quien),
-    yo: { resultados, abierta: m?.abierta ?? null, sumado: !!m?.sumado, terminado: !!m?.terminado },
+    yo: { resultados, abierta: m?.abierta ?? null, sumado: !!m?.sumado, momento: momentoDe(m?.momento), terminado: !!m?.terminado },
     muro: m?.abierta || mio ? (await muro(sql, r, yo, quien)).map(({ id, nombre, texto: t, mia: x }): RespuestaMuro => ({ id, nombre, texto: t, mia: x })) : null,
     sumados: await sumados(sql, r),
   };
@@ -320,28 +335,78 @@ async function avisarGrupos(sql: Sql, r: Fila, yo: Yo, grupos: string[]) {
  * El recordatorio de la tarea a mitad del reto, para quien se sumó con cuenta (api/notificaciones.ts, con el aviso
  * diario). Se manda una vez por reto.
  */
-export async function avisoTareaReto(sql: Sql, userId: string): Promise<Aviso | null> {
+export async function avisoTareaReto(sql: Sql, userId: string, momento: Momento | null = null): Promise<Aviso | null> {
+  // Con «momento», el recordatorio de quien eligió esa hora; sin él, el de quien no eligió (sale con el aviso diario).
+  const cuando = momento ? sql`= ${momento}` : sql`is null`;
   try {
     const [t] = await sql<{ reto: string; titulo: string; tarea: string }[]>`
       update reto_respuestas x set recordado = true
       from retos r
       where x.reto = r.codigo and x.usuario_id = ${userId} and x.sumado and not x.recordado and r.tarea is not null
+        and x.momento ${cuando}
         and now() < r.hasta and now() >= r.creado + (r.hasta - r.creado) / 2
         and x.ctid = (
           select y.ctid from reto_respuestas y join retos z on z.codigo = y.reto
-          where y.usuario_id = ${userId} and y.sumado and not y.recordado and z.tarea is not null
+          where y.usuario_id = ${userId} and y.sumado and not y.recordado and z.tarea is not null and y.momento ${cuando}
             and now() < z.hasta and now() >= z.creado + (z.hasta - z.creado) / 2
           order by z.hasta limit 1)
       returning r.codigo as reto, r.titulo, r.tarea`;
     if (!t) return null;
+    const hoy = MOMENTOS.find((m) => m.id === momento)?.hoy;
     return {
-      title: `Tu tarea de la semana · ${t.titulo}`,
+      title: hoy ? `Tu tarea de ${hoy} · ${t.titulo}` : `Tu tarea de la semana · ${t.titulo}`,
       body: t.tarea.length > 140 ? `${t.tarea.slice(0, 139)}…` : t.tarea,
       url: `/r/${t.reto}`,
       tag: `reto-tarea-${t.reto}`,
     };
   } catch {
     return null; // sin las tablas de los retos (una base nueva), no hay nada que recordar
+  }
+}
+
+/**
+ * Quién tiene pendiente el recordatorio de su tarea a una hora elegida (ya va por la mitad del reto): usuario → minuto
+ * local del recordatorio. Lo usa la agenda de api/notificaciones.ts para despertar la base solo a esa hora.
+ */
+export async function tareasConMomento(sql: Sql): Promise<Map<string, number>> {
+  try {
+    const rows = await sql<{ usuario_id: string; momento: Momento }[]>`
+      select distinct on (x.usuario_id) x.usuario_id, x.momento from reto_respuestas x join retos r on r.codigo = x.reto
+      where x.usuario_id is not null and x.sumado and not x.recordado and x.momento is not null and r.tarea is not null
+        and now() < r.hasta and now() >= r.creado + (r.hasta - r.creado) / 2
+      order by x.usuario_id, r.hasta`;
+    return new Map(rows.map((r) => [r.usuario_id, MOMENTOS.find((m) => m.id === r.momento)?.minuto ?? 0]));
+  } catch {
+    return new Map(); // sin las tablas de los retos
+  }
+}
+
+/**
+ * El repaso de mitad de semana: dos días después de terminar un reto, dos de sus preguntas otra vez (recordar días
+ * después fija lo aprendido). Sale en lugar del aviso diario, una vez por reto, mientras el reto siga abierto.
+ */
+export async function avisoRepasoReto(sql: Sql, userId: string): Promise<Aviso | null> {
+  try {
+    const [t] = await sql<{ reto: string; titulo: string; tipo: TipoReto }[]>`
+      update reto_respuestas x set repasado = true
+      from retos r
+      where x.reto = r.codigo and x.usuario_id = ${userId} and not x.repasado and x.terminado is not null
+        and x.terminado <= now() - interval '2 days' and now() < r.hasta
+        and x.ctid = (
+          select y.ctid from reto_respuestas y join retos z on z.codigo = y.reto
+          where y.usuario_id = ${userId} and not y.repasado and y.terminado is not null
+            and y.terminado <= now() - interval '2 days' and now() < z.hasta
+          order by y.terminado desc limit 1)
+      returning r.codigo as reto, r.titulo, r.tipo`;
+    if (!t) return null;
+    return {
+      title: `Repaso · ${t.titulo}`,
+      body: t.tipo === 'mensaje' ? '¿Te acuerdas? Dos preguntas del mensaje, en un minuto.' : '¿Te acuerdas? Dos preguntas del capítulo, en un minuto.',
+      url: `/reto/${t.reto}?repaso=1`,
+      tag: `reto-repaso-${t.reto}`,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -427,10 +492,40 @@ export function retosActions({ auth, quien: quienEs, fail }: Helpers) {
       const q = quienDe(yo, body, fail);
       const r = await fila(sql, body.codigo, fail);
       if (!r.tarea) throw fail('Este reto no tiene tarea');
+      const sumado = body.sumado !== false;
+      // Cuándo la hará (mañana, mediodía o noche): el recordatorio llega a esa hora. Sin «momento», se queda el que tenía.
+      const momento = sumado ? momentoDe(body.momento) : null;
       await sql`
-        insert into reto_respuestas (reto, quien, usuario_id, sumado) values (${r.codigo}, ${q}, ${yo?.id ?? null}, ${body.sumado !== false})
-        on conflict (reto, quien) do update set sumado = excluded.sumado`;
-      return { sumados: await sumados(sql, r), sumado: body.sumado !== false };
+        insert into reto_respuestas (reto, quien, usuario_id, sumado, momento) values (${r.codigo}, ${q}, ${yo?.id ?? null}, ${sumado}, ${momento})
+        on conflict (reto, quien) do update set sumado = excluded.sumado,
+          momento = ${'momento' in body || !sumado ? sql`excluded.momento` : sql`reto_respuestas.momento`}`;
+      return { sumados: await sumados(sql, r), sumado, momento };
+    },
+
+    /**
+     * «Hazlo con un amigo»: le llega un aviso a un amigo (con amistad aceptada) para hacer el mismo reto. Una vez por
+     * reto y amigo, y nunca a quien ya lo terminó.
+     */
+    async retoInvitar({ sql, body, request }: Ctx) {
+      const yo = await auth(sql, request);
+      const r = await fila(sql, body.codigo, fail);
+      abierto(r, fail);
+      const para = typeof body.amigo === 'string' ? body.amigo : '';
+      const [amigo] = await sql<{ id: string }[]>`
+        select u.id from usuarios u where u.id::text = ${para} and u.id in (${amigosDe(sql, yo.id)})`;
+      if (!amigo) throw fail('Solo puedes invitar a tus amigos', 403);
+      const [ya] = await sql`select 1 from reto_respuestas where reto = ${r.codigo} and usuario_id = ${amigo.id} and terminado is not null`;
+      if (ya) return { invitado: false, yaLoHizo: true };
+      const [nueva] = await sql`
+        insert into reto_invitaciones (reto, de, para) values (${r.codigo}, ${yo.id}, ${amigo.id}) on conflict do nothing returning 1`;
+      if (nueva)
+        await notifyUser(sql, amigo.id, {
+          title: `${nombreCorto(yo.nombre)} te invita a un reto`,
+          body: `«${r.titulo}»: ${r.preguntas.length + 1} preguntas para hacer juntos esta semana.`,
+          url: `/r/${r.codigo}`,
+          tag: `reto-invita-${r.codigo}`,
+        }).catch(() => {});
+      return { invitado: true, yaLoHizo: false };
     },
 
     /** El reto del mensaje de un evento (la congregación lo ve al final, sin cuenta). */

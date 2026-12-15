@@ -50,6 +50,8 @@ export type RetoVista = {
     resultados: (ResultadoPregunta | null)[];
     abierta: string | null;
     sumado: boolean;
+    /** Cuándo dijo que hará la tarea (el recordatorio llega a esa hora). */
+    momento: Momento | null;
     terminado: boolean;
   };
   /** Solo después de mi respuesta abierta (o si es mío). */
@@ -313,3 +315,86 @@ export const LETRAS_RETO = 'ABCDEFGHJKMNPQRSTUVWXY23456789';
 /** La pregunta abierta y la tarea del reto de la semana y de los de grupo, si quien lo crea no escribe otras. */
 export const abiertaDe = (pasaje: string) => `¿Qué te llevas de ${pasaje} para esta semana?`;
 export const tareaDe = (pasaje: string) => `Lee ${pasaje} otra vez esta semana y compártelo con alguien.`;
+
+/** Cuándo hará la tarea quien se suma: el recordatorio llega a esa hora (minutos desde medianoche, hora local). */
+export type Momento = 'manana' | 'mediodia' | 'noche';
+export const MOMENTOS: { id: Momento; label: string; frase: string; hoy: string; minuto: number }[] = [
+  { id: 'manana', label: 'En la mañana', frase: 'en la mañana', hoy: 'esta mañana', minuto: 7 * 60 },
+  { id: 'mediodia', label: 'Al mediodía', frase: 'al mediodía', hoy: 'este mediodía', minuto: 12 * 60 + 30 },
+  { id: 'noche', label: 'En la noche', frase: 'en la noche', hoy: 'esta noche', minuto: 20 * 60 },
+];
+export const momentoDe = (v: unknown): Momento | null => (MOMENTOS.some((m) => m.id === v) ? (v as Momento) : null);
+/** El recordatorio de la tarea puede salir desde su minuto y hasta dos horas después (si la ronda llega tarde). */
+export const VENTANA_MOMENTO = 120;
+
+/**
+ * La meta de toda la iglesia (o la comunidad, o el grupo): el siguiente número redondo por encima de los que ya lo
+ * terminaron. Se ve solo desde MIN_COLECTIVO, como los demás números colectivos.
+ */
+export function metaColectiva(total: number | null) {
+  if (total === null || total < MIN_COLECTIVO) return null;
+  const metas = [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000];
+  const meta = metas.find((m) => m > total) ?? Math.ceil((total + 1) / 500) * 500;
+  return { total, meta };
+}
+
+/** Sin tildes ni mayúsculas ni signos, para comparar una palabra escrita de memoria. */
+export const normalizar = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-zñ0-9]/g, '');
+
+const COMUNES = new Set(
+  'aquel aquella aquellos aquellas entonces porque cuando donde estos estas ellos ellas nosotros vosotros todos todas sobre entre hasta desde tambien despues antes mientras siendo habia habian dijo dijeron diciendo vuestro vuestra nuestro nuestra'.split(' '),
+);
+
+/**
+ * La palabra que se completa de memoria en un versículo: la más larga que no sea de las comunes (así suele ser la que
+ * lleva el sentido). Devuelve el texto con el hueco y la palabra, o null si el versículo no da para eso.
+ */
+export function huecoDelVersiculo(texto: string) {
+  const limpio = texto.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const palabras = limpio.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) ?? [];
+  let mejor = '';
+  for (const w of palabras) if (w.length > mejor.length && w.length >= 5 && !COMUNES.has(normalizar(w))) mejor = w;
+  if (!mejor) return null;
+  const i = limpio.search(new RegExp(`(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])${mejor}(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])`));
+  const inicio = i === 0 && limpio.startsWith(mejor) ? 0 : i + 1;
+  return { antes: limpio.slice(0, inicio), despues: limpio.slice(inicio + mejor.length), palabra: mejor };
+}
+
+/** ¿Lo que escribió es la palabra? Sin tildes, y perdona una letra de más o de menos en palabras largas. */
+export function aciertaPalabra(escrito: string, palabra: string) {
+  const a = normalizar(escrito);
+  const b = normalizar(palabra);
+  if (!a) return false;
+  if (a === b) return true;
+  if (b.length < 7 || Math.abs(a.length - b.length) > 1) return false;
+  // Una sola diferencia (Levenshtein 1).
+  let i = 0;
+  let j = 0;
+  let dif = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++dif > 1) return false;
+    if (a.length >= b.length) i++;
+    if (a.length <= b.length) j++;
+  }
+  return dif + (a.length - i) + (b.length - j) <= 1;
+}
+
+/** Las preguntas del repaso de mitad de semana: primero las que fallé, luego las demás; dos. */
+export function preguntasDeRepaso(resultados: (ResultadoPregunta | null)[], n = 2) {
+  const idx = resultados.map((r, i) => ({ r, i })).filter((x) => x.r);
+  const falladas = idx.filter((x) => x.r!.elegida !== x.r!.correcta).map((x) => x.i);
+  const bien = idx.filter((x) => x.r!.elegida === x.r!.correcta).map((x) => x.i);
+  // Las acertadas, desde la mitad: no siempre las primeras.
+  const mitad = Math.floor(bien.length / 2);
+  return [...falladas, ...bien.slice(mitad), ...bien.slice(0, mitad)].slice(0, n).sort((a, b) => a - b);
+}
