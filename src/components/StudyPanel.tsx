@@ -1,3 +1,4 @@
+import { tocar } from '@/lib/toques';
 import { router, useIsFocused } from 'expo-router';
 import { ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import {
@@ -98,7 +99,8 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   // Cuántos abren el devocional guiado (una vez al día por teléfono, sin saber quién).
   useEffect(() => {
     if (mode === 'devocional') void import('../lib/medir').then((m) => m.contar('funcion:devocional-abrir')).catch(() => {});
-  }, [mode]);
+    tocar('estudio', word ? 'palabra' : mode);
+  }, [mode, word]);
   // La música de ambiente sigue al seguir un enlace (el panel no se desmonta) y se apaga al cerrar el estudio.
   useAmbienteEnPantalla();
   const [question, setQuestion] = useState('');
@@ -177,6 +179,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   const ask = (q: string) => {
     const text = q.trim();
     if (!text || busy) return;
+    tocar('estudio', 'pregunta');
     setQuestion('');
     setPeek(null);
     setClearing(false);
@@ -192,6 +195,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
 
   // Seguir un enlace no cierra el estudio: se oculta (focused) y al volver atrás sigue donde estaba.
   const open = (ref: string) => {
+    tocar('estudio', 'fuente');
     navigate(() => router.push(hrefDeCita(ref) as never), 'forward');
   };
 

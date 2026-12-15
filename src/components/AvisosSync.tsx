@@ -1,3 +1,4 @@
+import { tocar } from '@/lib/toques';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -74,12 +75,22 @@ export default function AvisosSync() {
     revisar().catch(() => {});
   }, []);
 
+  // Al tocar un aviso con la app cerrada, el service worker la abre con «?de=aviso» (public/sw.js): se cuenta.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof location === 'undefined') return;
+    const q = new URLSearchParams(location.search);
+    if (q.get('de') === 'aviso') tocar('aviso', location.pathname.startsWith('/despertar') ? 'despertador' : 'abrir');
+  }, []);
+
   // Al tocar un aviso con la app abierta, el service worker pide abrir su pantalla.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
     const onMessage = (e: MessageEvent) => {
       const url = e.data?.tipo === 'abrir' && typeof e.data.url === 'string' ? e.data.url : null;
-      if (url?.startsWith('/') && !url.startsWith('//')) navigate(() => router.push(url as never), 'forward');
+      if (url?.startsWith('/') && !url.startsWith('//')) {
+        tocar('aviso', url.startsWith('/despertar') ? 'despertador' : 'abrir');
+        navigate(() => router.push(url as never), 'forward');
+      }
     };
     navigator.serviceWorker.addEventListener('message', onMessage);
     return () => navigator.serviceWorker.removeEventListener('message', onMessage);

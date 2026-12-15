@@ -5,12 +5,14 @@ import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet
 import Appear from '@/components/Appear';
 import CirculosIglesia from '@/components/circulo/CirculosIglesia';
 import { confirm } from '@/components/comunidad/confirm';
+import FuncionesCuidar from '@/components/cuidar/FuncionesCuidar';
 import ComunidadCuidar from '@/components/cuidar/ComunidadCuidar';
 import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
 import {
+  ChartIcon,
   CheckIcon,
   ChevronDownIcon,
   ChurchIcon,
@@ -60,8 +62,8 @@ import { MOTIVOS } from '@/lib/senales';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'comunidad' | 'redes' | 'audio';
-const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'comunidad', 'redes', 'audio'];
+type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'uso' | 'comunidad' | 'redes' | 'audio';
+const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'uso', 'comunidad', 'redes', 'audio'];
 
 /**
  * «Cuidar Zarza»: lo que revisan quienes cuidan la app (CUIDADORES en Vercel). Los avisos de «Algo suena raro», las
@@ -131,6 +133,7 @@ export default function Cuidar() {
     // Lo que espera a alguien: postulaciones nuevas e iglesias que se pausaron solas.
     { value: 'iglesias', label: 'Iglesias', icon: ChurchIcon, n: data.postulaciones.length + data.iglesias.filter((i) => i.pausa).length },
     { value: 'fallos', label: 'Fallos', icon: FlameIcon, n: errores.filter((e) => !e.resuelto).length + reportes.filter((r) => !r.resuelto).length },
+    { value: 'uso', label: 'Uso', icon: ChartIcon, n: 0 },
     { value: 'comunidad', label: 'Comunidad', icon: HeartIcon, n: 0 },
     { value: 'redes', label: 'Redes', icon: PlayIcon, n: 0 },
     { value: 'audio', label: 'Audio', icon: WavesIcon, n: 0 },
@@ -211,6 +214,8 @@ export default function Cuidar() {
           )}
         </>
       )}
+
+      {tab === 'uso' && <FuncionesCuidar colors={colors} />}
 
       {tab === 'comunidad' && <ComunidadCuidar colors={colors} />}
 

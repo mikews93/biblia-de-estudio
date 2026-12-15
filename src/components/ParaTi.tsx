@@ -1,3 +1,4 @@
+import { tocar } from '@/lib/toques';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -63,7 +64,10 @@ export default function ParaTiHoy({ books, comun, colors }: { books: Book[]; com
                 return (
                   <Pressable
                     key={s.plan}
-                    onPress={() => navigate(() => router.push(`/planes/${s.plan}`), 'forward')}
+                    onPress={() => {
+                tocar('hoy', 'para-ti');
+                navigate(() => router.push(`/planes/${s.plan}`), 'forward');
+              }}
                     style={({ pressed }) => [styles.plan, pressed && styles.pressed]}
                     accessibilityRole="button"
                     accessibilityLabel={`${def.title}. ${s.porque}`}
@@ -142,7 +146,10 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
       <View style={styles.row}>
         {peticion ? (
           <Pressable
-            onPress={unir}
+            onPress={() => {
+              tocar('hoy', 'para-ti');
+              unir();
+            }}
             disabled={unido || !texto}
             style={({ pressed }) => [styles.small, { backgroundColor: unido ? colors.accentSoft : colors.accent }, pressed && styles.pressed]}
             accessibilityRole="button"
@@ -154,13 +161,21 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
             </Text>
           </Pressable>
         ) : (
-          <Pressable onPress={orar} style={({ pressed }) => [styles.small, { backgroundColor: colors.accent }, pressed && styles.pressed]} accessibilityRole="button">
+          <Pressable
+            onPress={() => {
+              tocar('hoy', 'para-ti');
+              orar();
+            }}
+            style={({ pressed }) => [styles.small, { backgroundColor: colors.accent }, pressed && styles.pressed]} accessibilityRole="button">
             <PrayIcon color={colors.surface} size={15} strokeWidth={2} />
             <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>Llevarlo a la oración</Text>
           </Pressable>
         )}
         <Pressable
-          onPress={() => navigate(() => router.push(verseHref(book, chapter, verse)), 'forward')}
+          onPress={() => {
+                tocar('hoy', 'para-ti');
+                navigate(() => router.push(verseHref(book, chapter, verse)), 'forward');
+              }}
           style={({ pressed }) => [styles.small, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
           accessibilityRole="button"
         >

@@ -18,14 +18,20 @@ export type ChapterTool = {
 
 export type ToolGroup = { key: 'escuchar' | 'original' | 'explorar'; title: string; tools: ChapterTool[] };
 
-type Props = { groups: ToolGroup[]; onStudy: () => void; colors: Colors };
+type Props = {
+  groups: ToolGroup[];
+  onStudy: () => void;
+  /** Al abrir la hoja de escuchar o la de «Más» (para contar el toque). */
+  onSheet?: (hoja: 'escuchar' | 'mas') => void;
+  colors: Colors;
+};
 
 /**
  * La barra de herramientas del capítulo, bajo la cabecera del lector: Estudiar con IA, Escuchar, Pódcast, Interlineal
  * y Más. Lo de escuchar (lectura, dramatizado, en el idioma original) se elige en una hoja; lo demás (mapa, mapa mental,
  * tarjetas) va en «Más». Se aparta con la cabecera al bajar leyendo.
  */
-export default function ChapterTools({ groups, onStudy, colors }: Props) {
+export default function ChapterTools({ groups, onStudy, onSheet, colors }: Props) {
   const [sheet, setSheet] = useState<'escuchar' | 'mas' | null>(null);
   const all = groups.flatMap((g) => g.tools);
   const podcast = all.find((t) => t.key === 'podcast');
@@ -40,11 +46,18 @@ export default function ChapterTools({ groups, onStudy, colors }: Props) {
       label: 'Escuchar',
       hint: listen.length > 1 ? 'Escuchar el capítulo: dramatizado, escucha completa, lectura o idioma original' : 'Escuchar la lectura del capítulo',
       icon: (c) => <ListenIcon color={c} size={21} />,
-      onPress: () => (listen.length > 1 ? setSheet('escuchar') : listen[0]?.onPress()),
+      onPress: () => {
+        onSheet?.('escuchar');
+        if (listen.length > 1) setSheet('escuchar');
+        else listen[0]?.onPress();
+      },
     },
     ...(podcast ? [podcast] : []),
     ...(interlinear ? [interlinear] : []),
-    ...(more.length ? [{ key: 'mas', label: 'Más', hint: 'Más herramientas del capítulo', icon: (c: string) => <GridIcon color={c} size={20} />, onPress: () => setSheet('mas') }] : []),
+    ...(more.length ? [{ key: 'mas', label: 'Más', hint: 'Más herramientas del capítulo', icon: (c: string) => <GridIcon color={c} size={20} />, onPress: () => {
+      onSheet?.('mas');
+      setSheet('mas');
+    } }] : []),
   ];
 
   return (

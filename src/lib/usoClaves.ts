@@ -5,6 +5,7 @@
 // Cada clave se cuenta una sola vez por aparato y por día (o por semana o mes en las de apertura), así la suma de un
 // día es «cuántas personas», no «cuántas veces», sin guardar quién es quién. Ver docs/uso-anonimo.md.
 
+import { claveToqueValida } from './toquesClaves';
 import { claveComunidadValida } from './comunidadClaves';
 import { BOOK_SLUGS } from './routes';
 import { catalogo } from './todo';
@@ -63,6 +64,8 @@ export function claveDeUsoValida(clave: unknown): clave is string {
   if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave)) return true;
   // Comunidad: qué pasa con cada clase de publicación, el embudo y cada video de Rvela (src/lib/comunidadClaves.ts).
   if (claveComunidadValida(clave)) return true;
+  // Botones de adentro de cada pantalla (src/lib/toquesClaves.ts).
+  if (claveToqueValida(clave)) return true;
   const [tipo, nombre, ...resto] = clave.split(':');
   if (resto.length || !nombre) return false;
   if (tipo === 'pantalla') return SET_PANTALLAS.has(nombre);

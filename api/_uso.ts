@@ -117,5 +117,20 @@ export async function usoReciente(sql: Sql, dias = 7) {
     from uso_diario where dia > ${hoy} - ${dias}::int group by clave order by n desc`;
 }
 
+/**
+ * Cada clave en los últimos `dias` contra los `dias` de antes, y el primer día con datos: para /cuidar → Uso
+ * (qué pantallas, funciones y botones se usan y cuáles no). Las `medio:` (una por video) se dejan fuera.
+ */
+export async function usoPorClave(sql: Sql, dias: number) {
+  await (listo ??= migrar(sql, USO_SCHEMA));
+  const hoy = sql.unsafe(HOY_SQL);
+  const filas = await sql<{ clave: string; n: number; antes: number }[]>`
+    select clave, coalesce(sum(n) filter (where dia > ${hoy} - ${dias}::int), 0)::int as n,
+      coalesce(sum(n) filter (where dia <= ${hoy} - ${dias}::int), 0)::int as antes
+    from uso_diario where dia > ${hoy} - ${dias * 2}::int and clave not like 'medio:%' group by clave`;
+  const [{ desde }] = await sql<{ desde: string | null }[]>`select to_char(min(dia), 'YYYY-MM-DD') as desde from uso_diario`;
+  return { dias, desde, filas };
+}
+
 /** Navegador integrado de Instagram, Facebook o TikTok: Google no deja entrar desde ahí. */
 export const dentroDeApp = (ua: string | null) => Boolean(ua && /instagram|FBAN|FBAV|FB_IAB|musical_ly|bytedance/i.test(ua));

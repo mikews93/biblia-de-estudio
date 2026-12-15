@@ -5,6 +5,7 @@
 // - Iglesias anfitrionas (api/_iglesias.ts): revisar las postulaciones (aprobar o rechazar), darlas de alta a mano,
 //   pausarlas, reanudar las que se pausaron solas y cambiar sus preguntas al día.
 // - Comunidad (cuidarComunidad): qué publicaciones se ven y cuáles mueven a reaccionar o comentar, sin saber quién.
+// - Funciones (cuidarFunciones): qué pantallas, funciones y botones se usan, para decidir qué reacomodar o quitar.
 // - Uso (cuidarUso): cuánta gente usa Zarza, solo con totales. No guarda nada nuevo de nadie: cuenta lo que ya está
 //   en la base (cuentas, capítulos leídos, progreso sincronizado, preguntas a la IA) y deja fuera a quienes cuidan.
 //
@@ -21,7 +22,7 @@ import { notifyUser } from './_push';
 import { conClaude } from './_quilate';
 import { PREGUNTAS_SCHEMA } from './_preguntas';
 import { cuidadores, esCuidador, SENALES_SCHEMA } from './_senales';
-import { usoReciente } from './_uso';
+import { usoPorClave, usoReciente } from './_uso';
 
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
@@ -282,6 +283,12 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
       await cuidador(sql, request);
       const dias = body.dias === 7 ? 7 : 30;
       return comunidadUso(sql, dias);
+    },
+
+    /** Qué pantallas, funciones y botones se usan (uso_diario, sin saber quién): /cuidar → Uso. */
+    async cuidarFunciones({ sql, body, request }) {
+      await cuidador(sql, request);
+      return usoPorClave(sql, body.dias === 7 ? 7 : 30);
     },
 
     async cuidarPasaje({ sql, body, request }) {
