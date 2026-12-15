@@ -80,7 +80,7 @@ const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 export function correoVuelta(d: DatosCorreo) {
   const n = primerNombre(d.nombre);
   const e = estudioDelCorreo(d.hoy);
-  const etiqueta = e.serie === 'Pregunta incómoda' ? 'UNA PREGUNTA QUE MUCHOS HACEN' : 'CASI NADIE LO NOTA';
+  const etiqueta = e.serie === 'Pregunta incómoda' || e.serie === 'Preguntas sobre Jesús' ? 'UNA PREGUNTA QUE MUCHOS HACEN' : 'CASI NADIE LO NOTA';
   const estudio = desde(`/estudio/${e.clave}`);
   const podcast = { enlace: desde(d.lectura ? `/podcast${d.lectura.url}` : '/podcast/juan/3'), boton: d.lectura ? `Escuchar ${d.lectura.titulo}` : 'Escuchar Juan 3' };
   const palabras = desde('/palabras');

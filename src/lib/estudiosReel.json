@@ -5386,5 +5386,1095 @@
         }
       ]
     }
+  },
+  "nombre": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Qué significa el nombre de Jesús?",
+    "intro": "Es el nombre más pronunciado de la historia, y casi nadie sabe que es una frase completa. El ángel explicó por qué se llamaría así.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "Ἰησοῦς",
+        "translit": "Iēsoûs",
+        "strong": "G2424",
+        "significa": "Forma griega del hebreo Yehoshúa (Josué): «Jehová es salvación».",
+        "cuerpo": "En hebreo se decía Yehoshúa o Yeshúa, el mismo nombre de Josué, el que hizo entrar a Israel en la tierra prometida. Une el nombre de Dios con el verbo salvar. Por eso el ángel le dijo a José que lo llamara Jesús, porque él salvaría a su pueblo de sus pecados.",
+        "refs": [
+          "mat.1.21",
+          "heb.4.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y «Cristo»",
+        "titulo": "Cristo no es su apellido",
+        "cuerpo": "Cristo es la palabra griega para Mesías: el Ungido, el rey que Dios había prometido. Cuando Andrés le dice a su hermano «hemos hallado al Mesías», está diciendo «hemos hallado al Cristo». Jesucristo quiere decir: Jesús es el Rey prometido.",
+        "refs": [
+          "jhn.1.41",
+          "mat.16.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Un nombre sobre todo nombre",
+        "cuerpo": "Pedro dijo que no hay otro nombre bajo el cielo en que podamos ser salvos, y Pablo que ante ese nombre se doblará toda rodilla. Cada vez que lo dices, repites su promesa: Dios salva.",
+        "refs": [
+          "act.4.12",
+          "php.2.9-php.2.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Sabías que cada vez que dices «Jesús» estás diciendo «Dios salva»?",
+          "¿De qué necesitas que te salve hoy?",
+          "Si su nombre es su misión, ¿qué dice tu nombre de cómo vives?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas Ἰησοῦς en el interlineal griego, ves su significado y todos los versículos donde aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 1:21",
+          "ref": "mat.1.21"
+        },
+        {
+          "etiqueta": "Dónde más aparece Iēsoûs",
+          "ruta": "/concordancia/G2424"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de Ἰησοῦς (G2424)",
+        "detalle": "Léxico griego y todos los versículos donde aparece.",
+        "ruta": "/concordancia/G2424"
+      },
+      {
+        "titulo": "Comentarios de Mateo 1:21",
+        "detalle": "Por qué el ángel le pone ese nombre.",
+        "ref": "mat.1.21"
+      },
+      {
+        "titulo": "Comentarios de Hechos 4:12",
+        "detalle": "No hay otro nombre en que podamos ser salvos.",
+        "ref": "act.4.12"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20el%20nombre%20de%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el nombre de Jesús: el anuncio a José, el nombre que salva y el nombre sobre todo nombre.",
+      "dias": [
+        {
+          "cap": "mat.1",
+          "titulo": "Llamarás su nombre Jesús",
+          "pregunta": "El ángel explica el nombre antes de que el niño nazca. ¿Qué te dice que Dios anuncie su misión desde el principio?"
+        },
+        {
+          "cap": "act.4",
+          "titulo": "No hay otro nombre",
+          "pregunta": "Pedro y Juan sanan en el nombre de Jesús y los amenazan por eso. ¿Por qué ese nombre incomoda tanto?"
+        },
+        {
+          "cap": "php.2",
+          "titulo": "Un nombre sobre todo nombre",
+          "pregunta": "El nombre más alto lo recibe el que más se humilló. ¿Qué te enseña eso sobre la grandeza?"
+        }
+      ]
+    }
+  },
+  "hora": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A qué hora murió Jesús?",
+    "intro": "Los evangelios dan la hora con un detalle que sorprende: lo crucificaron de mañana, se oscureció a mediodía y murió a media tarde.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "De la hora tercera a la hora novena",
+        "cuerpo": "Los judíos contaban las horas desde la salida del sol. Marcos dice que lo crucificaron a la hora tercera, cerca de las nueve de la mañana. Desde la hora sexta, mediodía, hubo tinieblas sobre toda la tierra hasta la hora novena, cerca de las tres de la tarde. A esa hora Jesús clamó a gran voz y entregó el espíritu.",
+        "refs": [
+          "mrk.15.25",
+          "mat.27.45-mat.27.46",
+          "luk.23.44-luk.23.46"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Otro detalle",
+        "titulo": "La hora de la oración",
+        "cuerpo": "La hora novena era la hora de la oración en el templo: a esa hora subían Pedro y Juan a orar en Hechos 3. Mientras en el templo se oraba, el velo se rasgó de arriba abajo y el camino a Dios quedó abierto.",
+        "refs": [
+          "act.3.1",
+          "mat.27.51"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Y la hora sexta de Juan?",
+        "titulo": "Dos maneras de contar",
+        "cuerpo": "Juan dice que Pilato presentó a Jesús «como a la hora de sexta». Muchos comentaristas explican que Juan cuenta las horas como los romanos, desde la medianoche, así que serían las seis de la mañana, antes de la crucifixión. Otros dicen que todos dan horas aproximadas. Ninguno cambia lo esencial: murió esa tarde, el día de la preparación de la Pascua.",
+        "refs": [
+          "jhn.19.14",
+          "jhn.19.31"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice que Jesús muriera a la hora en que el pueblo oraba?",
+          "Tres horas de oscuridad a pleno día: ¿qué crees que quería mostrar Dios?",
+          "Si el velo se rasgó a esa hora, ¿qué te impide acercarte hoy a Dios?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Marcos 15 con el griego, las referencias cruzadas y los comentarios, versículo por versículo.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Marcos 15:25",
+          "ref": "mrk.15.25"
+        },
+        {
+          "etiqueta": "Preguntar: ¿a qué hora murió Jesús?",
+          "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20hora%20muri%C3%B3%20Jes%C3%BAs%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Marcos 15:25",
+        "detalle": "La hora tercera y cómo contaban las horas los judíos.",
+        "ref": "mrk.15.25"
+      },
+      {
+        "titulo": "Comentarios de Juan 19:14",
+        "detalle": "La hora sexta de Juan y las dos maneras de contar.",
+        "ref": "jhn.19.14"
+      },
+      {
+        "titulo": "Spurgeon: «El clamor más triste desde la cruz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2803"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20hora%20muri%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con las horas de la cruz: la crucifixión, las tinieblas y el velo rasgado.",
+      "dias": [
+        {
+          "cap": "mrk.15",
+          "titulo": "Era la hora tercera",
+          "pregunta": "Marcos anota las horas como quien no quiere que olvidemos nada. ¿Qué detalle de este capítulo te detiene?"
+        },
+        {
+          "cap": "luk.23",
+          "titulo": "En tus manos encomiendo mi espíritu",
+          "pregunta": "Jesús muere orando un salmo. ¿Qué palabras quisieras tener en la boca en tu última hora?",
+          "sermon": "spurgeon-1881"
+        },
+        {
+          "cap": "heb.10",
+          "titulo": "Un camino nuevo y vivo",
+          "pregunta": "El velo rasgado es una puerta abierta. ¿Cómo vas a usar hoy ese acceso a Dios?"
+        }
+      ]
+    }
+  },
+  "resucito": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Qué día y a qué hora resucitó Jesús?",
+    "intro": "Nadie vio el momento exacto. Lo que los evangelios cuentan es quién llegó primero, a qué hora y qué encontró.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "El primer día de la semana, muy de mañana",
+        "cuerpo": "Los cuatro evangelios coinciden: las mujeres fueron al sepulcro el primer día de la semana, nuestro domingo, muy temprano. Juan dice que todavía estaba oscuro; Marcos, que ya salía el sol. Cuando llegaron, la piedra estaba removida y el sepulcro, vacío. Marcos lo resume así: resucitó por la mañana, el primer día de la semana.",
+        "refs": [
+          "mat.28.1",
+          "mrk.16.2",
+          "jhn.20.1",
+          "mrk.16.9"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "¿Y los tres días y tres noches?",
+        "posturas": [
+          {
+            "titulo": "Se contaba cada parte del día como un día",
+            "cuerpo": "Es la explicación de la mayoría: viernes, sábado y domingo, contando cualquier parte del día como un día entero, como se hacía entonces. En Ester, «tres días» de ayuno terminan «al tercer día». Por eso Jesús también dijo que resucitaría «al tercer día».",
+            "refs": [
+              "mat.12.40",
+              "mat.16.21",
+              "est.4.16",
+              "est.5.1"
+            ]
+          },
+          {
+            "titulo": "Pudo morir antes del viernes",
+            "cuerpo": "Algunos creen que fue crucificado el jueves o el miércoles, porque esa semana hubo un sábado especial de Pascua además del sábado normal. Así cuentan tres noches completas. Las dos posturas creen igual en la tumba vacía.",
+            "refs": [
+              "jhn.19.31"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Por eso la iglesia se reúne el domingo",
+        "cuerpo": "Desde el principio los creyentes se reunían el primer día de la semana para partir el pan y apartar sus ofrendas. Cada domingo es una pequeña Pascua: celebramos que la tumba está vacía.",
+        "refs": [
+          "act.20.7",
+          "1co.16.2",
+          "rev.1.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué cambia en tu domingo saber que celebra la resurrección?",
+          "Las mujeres fueron con especias para un muerto. ¿Buscas a Jesús como a alguien vivo?",
+          "¿Qué «piedra» te preocupa que Dios ya haya removido?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer los cuatro relatos de la resurrección uno junto al otro y ver qué detalle aporta cada uno.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 20:1",
+          "ref": "jhn.20.1"
+        },
+        {
+          "etiqueta": "Preguntar: ¿cómo son tres días y tres noches?",
+          "ruta": "/preguntar?q=%C2%BFC%C3%B3mo%20se%20cuentan%20los%20tres%20d%C3%ADas%20y%20tres%20noches%20de%20Jes%C3%BAs%20en%20la%20tumba%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 12:40",
+        "detalle": "La señal de Jonás y la forma de contar los días.",
+        "ref": "mat.12.40"
+      },
+      {
+        "titulo": "Comentarios de Juan 20:1",
+        "detalle": "María Magdalena llega cuando aún estaba oscuro.",
+        "ref": "jhn.20.1"
+      },
+      {
+        "titulo": "Spurgeon: «Ha resucitado el Señor verdaderamente»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1106"
+      },
+      {
+        "titulo": "Maclaren: «Más que Jonás»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-a-greater-than-jonas"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20d%C3%ADa%20resucit%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la mañana de la resurrección, contada por Mateo, Juan y Pablo.",
+      "dias": [
+        {
+          "cap": "mat.28",
+          "titulo": "No está aquí, porque ha resucitado",
+          "pregunta": "El ángel invita a ver el lugar vacío. ¿Qué te hace falta ver para creer de verdad?"
+        },
+        {
+          "cap": "jhn.20",
+          "titulo": "Siendo aún oscuro",
+          "pregunta": "María busca a Jesús en la oscuridad y él la llama por su nombre. ¿Cuándo te ha encontrado Dios así?",
+          "sermon": "spurgeon-1106"
+        },
+        {
+          "cap": "1co.15",
+          "titulo": "Primicias de los que durmieron",
+          "pregunta": "Pablo dice que sin resurrección nuestra fe es vana. ¿Qué cambia en tu vida porque Jesús vive?"
+        }
+      ]
+    }
+  },
+  "edad": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A qué edad murió Jesús?",
+    "intro": "Todos decimos 33 años, pero la Biblia no da la cifra. Se calcula con dos pistas que dejan Lucas y Juan.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Primera pista",
+        "titulo": "Como de treinta años al empezar",
+        "cuerpo": "Lucas dice que Jesús, al comenzar su ministerio, era como de treinta años. No da la edad exacta: «como de» significa más o menos.",
+        "refs": [
+          "luk.3.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Segunda pista",
+        "titulo": "Tres Pascuas en Juan",
+        "cuerpo": "Juan menciona por lo menos tres Pascuas durante el ministerio de Jesús: en el capítulo 2, en el 6 y la de su muerte. Eso da unos tres años de ministerio. Treinta más tres: de ahí sale el famoso 33. Muchos estudiosos lo ponen entre los 33 y los 36, porque Herodes murió poco después de que Jesús naciera.",
+        "refs": [
+          "jhn.2.13",
+          "jhn.6.4",
+          "jhn.11.55"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Una vida corta y completa",
+        "cuerpo": "Jesús murió joven, pero pudo decir «consumado es». No le faltó nada por hacer. La medida de una vida no es cuánto dura, sino si hace la obra que el Padre le dio.",
+        "refs": [
+          "jhn.17.4",
+          "jhn.19.30"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice que la obra más grande de la historia se hiciera en solo tres años?",
+          "Si tu vida terminara hoy, ¿podrías decir que acabaste lo que Dios te dio?",
+          "¿Qué estás dejando para «cuando tengas tiempo»?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver en la línea de tiempo la vida de Jesús y los reyes de su época.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Lucas 3:23",
+          "ref": "luk.3.23"
+        },
+        {
+          "etiqueta": "Ver la línea de tiempo",
+          "ruta": "/historia"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Lucas 3:23",
+        "detalle": "«Como de treinta años» y lo que significa.",
+        "ref": "luk.3.23"
+      },
+      {
+        "titulo": "Comentarios de Juan 2:13",
+        "detalle": "La primera Pascua del ministerio de Jesús.",
+        "ref": "jhn.2.13"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20edad%20muri%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la vida corta y completa de Jesús.",
+      "dias": [
+        {
+          "cap": "luk.3",
+          "titulo": "Como de treinta años",
+          "pregunta": "Jesús esperó treinta años para empezar. ¿Qué te enseña eso sobre los tiempos de Dios?"
+        },
+        {
+          "cap": "jhn.17",
+          "titulo": "He acabado la obra",
+          "pregunta": "Jesús ora sabiendo que va a morir y dice que acabó su obra. ¿Cuál es la obra que Dios te dio a ti?"
+        },
+        {
+          "cap": "psa.90",
+          "titulo": "Enséñanos a contar nuestros días",
+          "pregunta": "Moisés pide aprender a contar los días. ¿Cómo cambiaría tu semana si los contaras así?"
+        }
+      ]
+    }
+  },
+  "monedas": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por cuántas monedas vendieron a Jesús?",
+    "intro": "Treinta piezas de plata. La cifra no es casual: era el precio de un esclavo, y un profeta la había escrito siglos antes.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἀργύριον",
+        "translit": "argýrion",
+        "strong": "G0694",
+        "significa": "Plata; monedas de plata.",
+        "cuerpo": "Judas preguntó a los príncipes de los sacerdotes cuánto le darían, y le señalaron treinta piezas de plata. Probablemente eran siclos de plata, el dinero del templo.",
+        "refs": [
+          "mat.26.14-mat.26.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "De dónde sale la cifra",
+        "titulo": "El precio de un esclavo",
+        "cuerpo": "En la ley de Moisés, si un buey mataba a un esclavo, el dueño pagaba treinta siclos de plata. Eso valía Jesús para ellos. Y Zacarías, cinco siglos antes, había escrito que pesarían por el pastor de Israel treinta piezas de plata, y que terminarían echadas al alfarero en la casa de Jehová.",
+        "refs": [
+          "exo.21.32",
+          "zec.11.12-zec.11.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que pasó con el dinero",
+        "titulo": "El campo del alfarero",
+        "cuerpo": "Judas devolvió las monedas y las arrojó en el templo. Los sacerdotes no quisieron ponerlas en la ofrenda porque era precio de sangre, y compraron con ellas el campo del alfarero para sepultar extranjeros. Así se cumplió lo escrito.",
+        "refs": [
+          "mat.27.3-mat.27.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿En cuánto valoras tú a Jesús?",
+          "Los sacerdotes tuvieron escrúpulos con el dinero, pero no con condenar a un inocente. ¿Dónde ves esa misma contradicción hoy?",
+          "Jesús, vendido como esclavo, pagó para hacernos libres. ¿Qué te dice eso de tu valor?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza ves cómo se conectan Mateo 27 y Zacarías 11 en las referencias cruzadas, con el griego y el hebreo.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 26:15",
+          "ref": "mat.26.15"
+        },
+        {
+          "etiqueta": "Abrir Zacarías 11:12",
+          "ref": "zec.11.12"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de ἀργύριον (G0694)",
+        "detalle": "Léxico griego y dónde aparece la palabra.",
+        "ruta": "/concordancia/G0694"
+      },
+      {
+        "titulo": "Comentarios de Mateo 26:15",
+        "detalle": "El trato de Judas con los sacerdotes.",
+        "ref": "mat.26.15"
+      },
+      {
+        "titulo": "Comentarios de Zacarías 11:12",
+        "detalle": "Las treinta piezas de plata en el profeta.",
+        "ref": "zec.11.12"
+      },
+      {
+        "titulo": "Comentarios de Éxodo 21:32",
+        "detalle": "El precio de un esclavo en la ley.",
+        "ref": "exo.21.32"
+      },
+      {
+        "titulo": "Spurgeon: «La traición»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-494"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con las treinta piezas de plata: la profecía, el trato y el final del dinero.",
+      "dias": [
+        {
+          "cap": "zec.11",
+          "titulo": "Treinta piezas de plata",
+          "pregunta": "Dios llama a esa suma «hermoso precio» con ironía. ¿Qué te dice del valor que le damos a Dios?"
+        },
+        {
+          "cap": "mat.26",
+          "titulo": "¿Qué me queréis dar?",
+          "pregunta": "La misma noche una mujer derrama un perfume carísimo y Judas vende a Jesús. ¿Con cuál de los dos te pareces más?"
+        },
+        {
+          "cap": "mat.27",
+          "titulo": "Precio de sangre",
+          "pregunta": "El dinero terminó comprando un cementerio para extranjeros. ¿Cómo puede Dios usar incluso lo que se hizo mal?"
+        }
+      ]
+    }
+  },
+  "judas": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por qué Judas traicionó a Jesús?",
+    "intro": "Caminó tres años con él, vio sus milagros y aun así lo entregó. La Biblia no deja una sola razón, sino varias que se juntaron.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "El amor al dinero",
+        "cuerpo": "Juan cuenta que Judas tenía la bolsa del grupo y era ladrón: sacaba de lo que echaban en ella. Cuando fue a los sacerdotes, su primera pregunta fue cuánto le darían.",
+        "refs": [
+          "jhn.12.6",
+          "mat.26.14-mat.26.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Algo más profundo",
+        "titulo": "Entró Satanás en Judas",
+        "cuerpo": "Lucas y Juan dicen que Satanás entró en Judas. No le quita la culpa: Judas ya había abierto la puerta. Y todo sucedió como estaba escrito en el Salmo 41: el que comía mi pan levantó contra mí el calcañar.",
+        "refs": [
+          "luk.22.3",
+          "jhn.13.27",
+          "psa.41.9",
+          "jhn.13.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Remordimiento no es arrepentimiento",
+        "cuerpo": "Esa misma noche Pedro negó a Jesús y Judas lo entregó. Los dos lloraron su pecado. Judas sintió remordimiento y se quitó la vida; Pedro se arrepintió, volvió y fue restaurado. La diferencia no fue el tamaño del pecado, sino a quién acudieron después. Algunos suponen que Judas esperaba un Mesías político, pero eso la Biblia no lo dice.",
+        "refs": [
+          "mat.27.3-mat.27.5",
+          "luk.22.61-luk.22.62",
+          "2co.7.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Judas estuvo cerca de Jesús y no lo conoció. ¿Se puede estar en la iglesia y no conocerlo?",
+          "¿Qué «bolsa» pequeña podría estar abriendo la puerta a algo más grande en tu vida?",
+          "Cuando fallas, ¿huyes como Judas o vuelves como Pedro?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con los versículos y lo que dicen los comentarios clásicos.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿por qué Judas traicionó a Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20Judas%20traicion%C3%B3%20a%20Jes%C3%BAs%3F"
+        },
+        {
+          "etiqueta": "Abrir Juan 13:27",
+          "ref": "jhn.13.27"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 12:6",
+        "detalle": "Judas tenía la bolsa y era ladrón.",
+        "ref": "jhn.12.6"
+      },
+      {
+        "titulo": "Comentarios de Juan 13:27",
+        "detalle": "«Lo que haces, hazlo más presto».",
+        "ref": "jhn.13.27"
+      },
+      {
+        "titulo": "Comentarios de Mateo 27:3",
+        "detalle": "El remordimiento de Judas.",
+        "ref": "mat.27.3"
+      },
+      {
+        "titulo": "Maclaren: «La despedida de Judas»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-dismissal-of-judas"
+      },
+      {
+        "titulo": "Spurgeon: «La traición»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-494"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20Judas%20traicion%C3%B3%20a%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con Judas y Pedro: dos caídas la misma noche y dos finales distintos.",
+      "dias": [
+        {
+          "cap": "jhn.13",
+          "titulo": "Y era de noche",
+          "pregunta": "Jesús le lava los pies a Judas sabiendo lo que hará. ¿Qué te dice eso del amor de Jesús?",
+          "sermon": "maclaren-the-dismissal-of-judas"
+        },
+        {
+          "cap": "mat.27",
+          "titulo": "He pecado entregando la sangre inocente",
+          "pregunta": "Judas confiesa su pecado a los sacerdotes, pero no a Jesús. ¿A quién le cuentas tú tus caídas?"
+        },
+        {
+          "cap": "jhn.21",
+          "titulo": "Simón, ¿me amas?",
+          "pregunta": "Jesús restaura a Pedro con tres preguntas. ¿Qué pregunta te está haciendo hoy a ti?"
+        }
+      ]
+    }
+  },
+  "cruz": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por qué crucificaron a Jesús?",
+    "intro": "Hay dos respuestas y las dos son verdad: lo que decían los hombres que lo condenaron, y lo que Dios estaba haciendo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que decían los hombres",
+        "titulo": "Blasfemia, rebelión y envidia",
+        "cuerpo": "El concilio judío lo condenó por blasfemia, porque dijo ser el Cristo, el Hijo de Dios. Ante Pilato lo acusaron de hacerse rey y de rebelarse contra César, que era lo que Roma castigaba con la cruz. Y Pilato sabía que lo habían entregado por envidia.",
+        "refs": [
+          "mrk.14.61-mrk.14.64",
+          "luk.23.2",
+          "jhn.19.12",
+          "mat.27.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que Dios estaba haciendo",
+        "titulo": "Herido por nuestras rebeliones",
+        "cuerpo": "Pedro dijo que Jesús fue entregado por el determinado consejo de Dios. Isaías lo había visto siglos antes: herido fue por nuestras rebeliones. Y Jesús mismo dijo que nadie le quitaba la vida, sino que él la ponía de sí mismo.",
+        "refs": [
+          "act.2.23",
+          "isa.53.5",
+          "jhn.10.17-jhn.10.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Por qué una cruz?",
+        "titulo": "Hecho maldición por nosotros",
+        "cuerpo": "La ley decía que el colgado en un madero era maldito. Pablo lo explica: Cristo nos redimió de la maldición de la ley hecho por nosotros maldición. Y Jesús había anunciado que sería levantado de la tierra para atraer a todos a sí mismo.",
+        "refs": [
+          "deu.21.23",
+          "gal.3.13",
+          "jhn.12.32-jhn.12.33"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Te ves en la multitud que pidió la cruz o al pie de ella?",
+          "Si Jesús puso su vida por voluntad propia, ¿qué te dice de cuánto te ama?",
+          "¿Qué maldición o culpa necesitas dejar en la cruz hoy?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Isaías 53 junto a los evangelios y ver cada referencia cruzada a la cruz.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Isaías 53:5",
+          "ref": "isa.53.5"
+        },
+        {
+          "etiqueta": "Preguntar: ¿por qué crucificaron a Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20crucificaron%20a%20Jes%C3%BAs%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Marcos 14:61",
+        "detalle": "La acusación de blasfemia ante el concilio.",
+        "ref": "mrk.14.61"
+      },
+      {
+        "titulo": "Comentarios de Isaías 53:5",
+        "detalle": "El siervo herido por nuestras rebeliones.",
+        "ref": "isa.53.5"
+      },
+      {
+        "titulo": "Comentarios de Gálatas 3:13",
+        "detalle": "Hecho maldición por nosotros.",
+        "ref": "gal.3.13"
+      },
+      {
+        "titulo": "Spurgeon: «Pilato y nosotros, culpables de la muerte del Salvador»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1648"
+      },
+      {
+        "titulo": "Spurgeon: «Cristo crucificado»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-7"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20crucificaron%20a%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la cruz: el juicio, la profecía y lo que significa para ti.",
+      "dias": [
+        {
+          "cap": "jhn.19",
+          "titulo": "He aquí el hombre",
+          "pregunta": "Pilato no halla culpa en él y aun así lo entrega. ¿Dónde ves hoy a gente que sabe lo correcto y no lo hace?",
+          "sermon": "spurgeon-1648"
+        },
+        {
+          "cap": "isa.53",
+          "titulo": "Herido por nuestras rebeliones",
+          "pregunta": "Isaías habla en plural: nuestras rebeliones, nuestros pecados. ¿Puedes leerlo poniendo tu nombre?"
+        },
+        {
+          "cap": "gal.3",
+          "titulo": "Hecho maldición por nosotros",
+          "pregunta": "Cristo tomó la maldición que nos tocaba. ¿Qué cambia en ti saber que ya no estás bajo condena?"
+        }
+      ]
+    }
+  },
+  "bautizo": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Quién bautizó a Jesús, y por qué se bautizó si no tenía pecado?",
+    "intro": "Fue Juan el Bautista, en el río Jordán. Lo curioso es que Juan no quería hacerlo, y Jesús le explicó por qué sí.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "βαπτίζω",
+        "translit": "baptízō",
+        "strong": "G0907",
+        "significa": "Sumergir, lavar sumergiendo.",
+        "cuerpo": "Jesús vino de Galilea al Jordán para ser bautizado por Juan. Juan se lo quería impedir: yo necesito ser bautizado por ti, ¿y tú vienes a mí? Jesús le respondió que así convenía cumplir toda justicia.",
+        "refs": [
+          "mat.3.13-mat.3.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Por qué se bautizó?",
+        "titulo": "No por sus pecados, sino por los nuestros",
+        "cuerpo": "Jesús no tenía pecado. Al bautizarse se puso en la fila de los pecadores, igual que después cargaría con nuestros pecados en la cruz. Era el comienzo público de su obra: el que no conoció pecado se hizo pecado por nosotros.",
+        "refs": [
+          "heb.4.15",
+          "2co.5.21",
+          "isa.53.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que se vio ese día",
+        "titulo": "El Padre, el Hijo y el Espíritu",
+        "cuerpo": "Al salir del agua los cielos se abrieron, el Espíritu descendió como paloma y la voz del Padre dijo: este es mi Hijo amado, en el cual tengo contentamiento. Lucas añade que Jesús tenía como treinta años.",
+        "refs": [
+          "mat.3.16-mat.3.17",
+          "luk.3.21-luk.3.23"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús se puso en la fila de los pecadores. ¿Qué te dice eso de cómo te recibe a ti?",
+          "El Padre dijo «tengo contentamiento» antes de que Jesús hiciera un solo milagro. ¿Crees que Dios te ama antes de lo que haces?",
+          "Si ya te bautizaste, ¿qué significó para ti? Si no, ¿qué te detiene?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza ves dónde queda el Jordán en el mapa de Mateo 3 y tocas βαπτίζω en el interlineal griego.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 3:13",
+          "ref": "mat.3.13"
+        },
+        {
+          "etiqueta": "Ver el mapa de Mateo 3",
+          "ruta": "/mapa/mateo/3"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de βαπτίζω (G0907)",
+        "detalle": "Léxico griego y todos los versículos donde aparece.",
+        "ruta": "/concordancia/G0907"
+      },
+      {
+        "titulo": "Comentarios de Mateo 3:15",
+        "detalle": "Cumplir toda justicia.",
+        "ref": "mat.3.15"
+      },
+      {
+        "titulo": "Maclaren: «El bautismo de Jesús»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-baptism-of-jesus"
+      },
+      {
+        "titulo": "Spurgeon: «Lecciones del bautismo de Cristo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3298"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20se%20bautiz%C3%B3%20Jes%C3%BAs%20si%20no%20ten%C3%ADa%20pecado%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el bautismo de Jesús y lo que significa el nuestro.",
+      "dias": [
+        {
+          "cap": "mat.3",
+          "titulo": "Así nos conviene cumplir toda justicia",
+          "pregunta": "Juan se sentía indigno y Jesús lo animó. ¿En qué te sientes indigno de servir a Dios?",
+          "sermon": "maclaren-the-baptism-of-jesus"
+        },
+        {
+          "cap": "jhn.1",
+          "titulo": "He aquí el Cordero de Dios",
+          "pregunta": "Juan señala a Jesús y dos discípulos lo siguen. ¿A quién le has señalado tú a Jesús?"
+        },
+        {
+          "cap": "rom.6",
+          "titulo": "Sepultados con él",
+          "pregunta": "Pablo dice que el bautismo es morir y resucitar con Cristo. ¿Qué parte de tu vida vieja necesitas dejar sepultada?"
+        }
+      ]
+    }
+  },
+  "ladrones": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A quiénes crucificaron con Jesús?",
+    "intro": "A dos malhechores, uno a cada lado. Uno de ellos protagonizó la conversión más rápida de la Biblia.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "λῃστής",
+        "translit": "lēstḗs",
+        "strong": "G3027",
+        "significa": "Salteador, bandido; también se usaba para rebeldes armados.",
+        "cuerpo": "Mateo y Marcos los llaman con esta palabra, la misma que Juan usa para Barrabás. Probablemente no eran rateros comunes, sino bandidos violentos. Así se cumplió lo que Isaías escribió: fue contado con los perversos.",
+        "refs": [
+          "mat.27.38",
+          "jhn.18.40",
+          "isa.53.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que pasó en la cruz",
+        "titulo": "Uno se burló y el otro creyó",
+        "cuerpo": "Al principio los dos lo injuriaban. Pero uno cambió: reprendió al otro, reconoció que ellos sufrían justamente y que Jesús no había hecho nada malo, y le pidió: acuérdate de mí cuando vinieres a tu reino. Jesús le respondió: hoy estarás conmigo en el paraíso.",
+        "refs": [
+          "mat.27.44",
+          "luk.23.39-luk.23.43"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Y sus nombres?",
+        "titulo": "Dimas y Gestas no están en la Biblia",
+        "cuerpo": "Los nombres Dimas y Gestas vienen de un escrito apócrifo posterior, el llamado Evangelio de Nicodemo. La Biblia no dice cómo se llamaban. Lo que sí dice es que uno de ellos fue salvo sin bautismo, sin obras y sin tiempo, solo por confiar en Jesús.",
+        "refs": [
+          "luk.23.42-luk.23.43",
+          "eph.2.8-eph.2.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Con cuál de los dos ladrones te identificas hoy?",
+          "El ladrón no tenía nada que ofrecer. ¿Crees que Dios te recibe igual?",
+          "¿Hay alguien que te parezca «demasiado tarde» para Jesús?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Lucas 23 con el griego, los comentarios y sermones clásicos sobre el ladrón que creyó.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Lucas 23:42",
+          "ref": "luk.23.42"
+        },
+        {
+          "etiqueta": "Dónde más aparece lēstḗs",
+          "ruta": "/concordancia/G3027"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de λῃστής (G3027)",
+        "detalle": "Léxico griego y dónde aparece la palabra.",
+        "ruta": "/concordancia/G3027"
+      },
+      {
+        "titulo": "Comentarios de Lucas 23:43",
+        "detalle": "«Hoy estarás conmigo en el paraíso».",
+        "ref": "luk.23.43"
+      },
+      {
+        "titulo": "Spurgeon: «El ladrón moribundo bajo una nueva luz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1881"
+      },
+      {
+        "titulo": "Maclaren: «El ladrón moribundo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-dying-thief"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQui%C3%A9nes%20fueron%20crucificados%20con%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el ladrón que creyó: la cruz, la profecía y la gracia.",
+      "dias": [
+        {
+          "cap": "luk.23",
+          "titulo": "Hoy estarás conmigo",
+          "pregunta": "El ladrón pidió poco y recibió todo. ¿Qué le pedirías tú a Jesús si fuera tu última oportunidad?",
+          "sermon": "spurgeon-1881"
+        },
+        {
+          "cap": "isa.53",
+          "titulo": "Fue contado con los perversos",
+          "pregunta": "Jesús murió entre criminales a propósito. ¿Qué te dice de a quiénes vino a buscar?"
+        },
+        {
+          "cap": "eph.2",
+          "titulo": "Por gracia sois salvos",
+          "pregunta": "El ladrón no pudo hacer ninguna obra. ¿En qué estás confiando tú para ser salvo?"
+        }
+      ]
+    }
+  },
+  "apostoles": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Cómo murieron los apóstoles de Jesús?",
+    "intro": "La Biblia solo cuenta la muerte de dos de ellos. Lo demás viene de escritores cristianos antiguos, y conviene separar una cosa de la otra.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice la Biblia",
+        "titulo": "Santiago, el primero; Judas, el que se perdió",
+        "cuerpo": "Herodes Agripa mató a cuchillo a Santiago, el hermano de Juan: fue el primer apóstol mártir. Judas Iscariote, después de entregar a Jesús, se ahorcó. Y Jesús le anunció a Pedro con qué muerte iba a glorificar a Dios: extenderías tus manos y te ceñirá otro.",
+        "refs": [
+          "act.12.1-act.12.2",
+          "mat.27.5",
+          "jhn.21.18-jhn.21.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que cuentan los escritores antiguos",
+        "titulo": "Pedro, Pablo y Juan",
+        "cuerpo": "Eusebio de Cesarea, el primer historiador de la iglesia (siglo IV), recoge que Pedro fue crucificado en Roma cabeza abajo, porque así lo pidió, y que Pablo fue decapitado en Roma en tiempos de Nerón. Ireneo de Lyon, discípulo de un discípulo de Juan, dice que Juan vivió hasta muy anciano en Éfeso, hasta los tiempos del emperador Trajano. De los demás apóstoles hay tradiciones distintas que no se pueden confirmar.",
+        "refs": [
+          "2ti.4.6-2ti.4.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Nadie muere por algo que sabe que es mentira",
+        "cuerpo": "Los apóstoles vieron al Señor resucitado y no se callaron, aunque les costó la cárcel y la vida. Mucha gente muere por algo que cree verdad; nadie entrega la vida por algo que sabe que inventó. Su testimonio es una de las pruebas más fuertes de la resurrección.",
+        "refs": [
+          "act.4.19-act.4.20",
+          "1co.15.3-1co.15.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué estarías dispuesto a perder por seguir a Jesús?",
+          "Jesús le dijo a Pedro cómo moriría y luego le dijo «sígueme». ¿Qué te dice eso de confiar en él con tu futuro?",
+          "¿Por qué crees que los apóstoles no se callaron?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Hechos con el mapa de los viajes y ver en la línea de tiempo dónde quedan los apóstoles.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Hechos 12:2",
+          "ref": "act.12.2"
+        },
+        {
+          "etiqueta": "Abrir Juan 21:18",
+          "ref": "jhn.21.18"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Hechos 12:2",
+        "detalle": "La muerte de Santiago, el primer apóstol mártir.",
+        "ref": "act.12.2"
+      },
+      {
+        "titulo": "Comentarios de Juan 21:18",
+        "detalle": "Jesús anuncia la muerte de Pedro.",
+        "ref": "jhn.21.18"
+      },
+      {
+        "titulo": "Eusebio de Cesarea, Historia eclesiástica II.25 y III.1",
+        "detalle": "La muerte de Pablo y de Pedro en Roma, según los escritores que Eusebio cita."
+      },
+      {
+        "titulo": "Ireneo de Lyon, Contra las herejías III.3.4",
+        "detalle": "Juan permaneció en Éfeso hasta los tiempos de Trajano."
+      },
+      {
+        "titulo": "Spurgeon: «La restauración de Pedro»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2034"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los apóstoles: la promesa a Pedro, el primer mártir y el valor de no callar.",
+      "dias": [
+        {
+          "cap": "jhn.21",
+          "titulo": "Sígueme tú",
+          "pregunta": "Jesús le dice a Pedro cómo morirá y luego: sígueme. ¿Puedes seguirlo sin saber todo lo que viene?",
+          "sermon": "spurgeon-2034"
+        },
+        {
+          "cap": "act.12",
+          "titulo": "Mató a cuchillo a Jacobo",
+          "pregunta": "Santiago muere y Pedro es librado en el mismo capítulo. ¿Cómo confías en Dios cuando no entiendes sus caminos?"
+        },
+        {
+          "cap": "act.4",
+          "titulo": "No podemos dejar de decir",
+          "pregunta": "Pedro y Juan no se callan aunque los amenacen. ¿Qué te hace callar a ti?"
+        }
+      ]
+    }
   }
 }
