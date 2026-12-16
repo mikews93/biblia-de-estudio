@@ -8,6 +8,7 @@ import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
 import InvitarAmigosCard from '@/components/comunidad/InvitarAmigosCard';
+import RetosCard from '@/components/reto/RetosCard';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
 import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
@@ -207,6 +208,9 @@ export default function Comunidad() {
               </Pressable>
             )
           ) : null}
+
+          {/* Retos de preguntas abiertos: el de la semana, el del mensaje, el del grupo. */}
+          {!jovenes && <RetosCard colors={colors} conCuenta={!!usuario} donde="comunidad" />}
 
           {/* Conocer gente sin competir: quienes leen lo mismo que tú. */}
           {lectores.length > 0 && !jovenes && (

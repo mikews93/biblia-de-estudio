@@ -229,8 +229,9 @@ test.describe('Herramientas del capítulo con IA', () => {
     await expect(v(page.getByRole('button', { name: 'En repaso' }))).toBeVisible();
 
     await page.goto('/');
-    await expect(v(page.getByText('1 tarjeta te espera para no olvidar lo que estudiaste.'))).toBeVisible();
-    await v(page.getByText('Repasar ›')).click();
+    // En «Sigue donde ibas», una fila del repaso
+    await expect(v(page.getByText('1 tarjeta te espera'))).toBeVisible();
+    await v(page.getByRole('button', { name: 'Repaso de hoy: 1 tarjeta' })).click();
     await expect(page).toHaveURL(/\/repaso$/);
     await expect(v(page.getByText('MEMORIZAR · Juan 3:16'))).toBeVisible();
     await v(page.getByText('Dilo de memoria y toca para comprobar')).click();

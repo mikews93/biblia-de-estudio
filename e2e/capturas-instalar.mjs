@@ -48,10 +48,7 @@ for (const [pref, opts] of casos) {
     await p.getByTestId('acerca-instalar').waitFor();
     await p.waitForTimeout(900);
     await p.screenshot({ path: `${out}/m-4-acerca.png` });
-    await p.goto('http://localhost:8081/');
-    await p.getByTestId('hoy-instalar').evaluate((e) => e.scrollIntoView({ block: 'center' }));
-    await p.waitForTimeout(900);
-    await p.screenshot({ path: `${out}/m-5-hoy.png` });
+    // Hoy ya no lleva su enlace (2026-12-15): lo ofrecen la franja de abajo y «Todo en Zarza».
     await p.goto('http://localhost:8081/todo');
     await p.getByPlaceholder(/busca/i).fill('apk').catch(() => {});
     await p.waitForTimeout(900);

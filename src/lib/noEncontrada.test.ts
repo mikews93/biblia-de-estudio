@@ -46,6 +46,6 @@ it('PANTALLAS sigue a src/app', () => {
   const app = path.resolve(__dirname, '../app');
   const enDisco = readdirSync(app)
     .map((f) => f.replace(/\.tsx$/, ''))
-    .filter((f) => !/^[[_+]/.test(f) && !['index', 'i', 'amigo', 'unirse', 'evento', 'ficha', 'mapa', 'mapa-mental', 'podcast', 'recorrido', 'tarjetas', 'comparar', 'cuidar', 'despertar'].includes(f));
+    .filter((f) => !/^[[_+]/.test(f) && !['index', 'i', 'amigo', 'unirse', 'evento', 'ficha', 'mapa', 'mapa-mental', 'podcast', 'recorrido', 'tarjetas', 'comparar', 'cuidar', 'despertar', 'r', 'reto'].includes(f));
   expect([...PANTALLAS].sort()).toEqual(enDisco.sort());
 });

@@ -121,9 +121,8 @@ test.describe('Planes de lectura', () => {
     // Hoy muestra el día siguiente del plan, también tras recargar
     await page.goto('/');
     await page.reload();
-    await expect(v(page.getByText(`1 de ${dias} día`))).toBeVisible();
-    await expect(v(page.getByText('DÍA 2', { exact: true }))).toBeVisible();
-    await expect(v(page.getByText(/^Marcos 2 · \d+ min$/))).toBeVisible();
+    // En «Sigue donde ibas», la fila del plan con lo que toca hoy
+    await expect(v(page.getByTestId('hoy-plan-marcos'))).toContainText(`Hoy: Marcos 2 · día 2 de ${dias}`);
 
     // En el plan: un día con la Palabra y el día 1 marcado
     await page.goto('/planes');

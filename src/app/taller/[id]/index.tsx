@@ -21,6 +21,7 @@ import {
 import BuscarPasaje from '@/components/taller/BuscarPasaje';
 import DocumentoVista from '@/components/taller/DocumentoVista';
 import PublicarEvento from '@/components/evento/Publicar';
+import RetoDelMensaje from '@/components/reto/RetoDelMensaje';
 import { DinamicaDeParte } from '@/components/taller/Dinamicas';
 import TallerIA, { Modo, Paso } from '@/components/taller/TallerIA';
 import { api, useAccount } from '@/lib/comunidad';
@@ -689,6 +690,8 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
       </Text>
 
       <PublicarEvento m={m} books={books} />
+
+      <RetoDelMensaje m={m} />
 
       {encuentro && (
         <>

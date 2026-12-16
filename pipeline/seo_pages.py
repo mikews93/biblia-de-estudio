@@ -136,6 +136,62 @@ def estudio_pages(shell, dist, site, data, names):
     return urls
 
 
+def personajes_page(shell, dist, site, data):
+    """dist/personajes/index.html: los personajes de la Biblia; primero los que tienen «Lecciones de su vida».
+
+    Devuelve [(url de la ficha, nombre)] de los que tienen lecciones, para llms.txt.
+    """
+    archivo = data / "fichas" / "personajes.json"
+    if not archivo.exists():
+        return []
+    filas = json.loads(archivo.read_text(encoding="utf-8"))
+    con = [r for r in filas if r[5]]
+    resto = [r for r in filas if not r[5]]
+
+    def item(r, preguntar):
+        nombre = r[1].split(" (")[0]
+        texto = f"¿Quién fue {nombre}?" if preguntar else nombre
+        return f'<li><a href="/ficha/{r[0]}">{html.escape(texto)}</a> {html.escape(r[3])}</li>'
+
+    body = (
+        "<h1>Personajes de la Biblia: quién fue quién</h1>"
+        "<p>Quién fue cada persona de la Biblia, su familia, dónde vivió y en qué versículos aparece. En los principales, "
+        "también sus virtudes, sus caídas y lo que enseña su vida, cada cosa con su versículo de la Reina-Valera 1909.</p>"
+        "<h2>Con lecciones de su vida</h2><ul>" + "".join(item(r, True) for r in con) + "</ul>"
+        "<h2>Más personajes</h2><ul>" + "".join(item(r, False) for r in resto) + "</ul>"
+        "<p><small>Datos de STEPBible TIPNR (CC BY 4.0); lecciones escritas por Zarza.</small></p>"
+    )
+    url = f"{site}/personajes"
+    ld = [
+        {
+            "@context": "https://schema.org", "@type": "CollectionPage", "name": "Personajes de la Biblia", "url": url,
+            "inLanguage": "es",
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "url": f"{site}/ficha/{r[0]}", "name": r[1]}
+                    for i, r in enumerate(con)
+                ],
+            },
+        },
+    ]
+    extra = (
+        f'<meta property="og:image" content="{site}/logo512.png" />\n    '
+        '<meta property="og:site_name" content="Zarza" />\n    '
+        f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n    '
+    )
+    out = dist / "personajes" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        page(shell, title="Personajes de la Biblia: quién fue quién · Zarza",
+             description="Quién fue cada persona de la Biblia: Abraham, Rut, David, Ester, Pedro y más de 260. Sus "
+             "virtudes, sus caídas y lo que enseña su vida, con versículos.",
+             url=url, body=body, extra=extra),
+        encoding="utf-8",
+    )
+    return [(f"{site}/ficha/{r[0]}", r[1].split(" (")[0]) for r in con]
+
+
 def sitemaps(dist, site, data, books, names, principales):
     """sitemap.xml es un índice; cada parte, en /sitemaps/, tiene menos de 50.000 direcciones.
 
@@ -258,6 +314,9 @@ def main():
 
     estudios = estudio_pages(shell, dist, site, data, names)
     urls += [u for u, _ in estudios]
+    personajes = personajes_page(shell, dist, site, data)
+    if personajes:
+        urls.append(f"{site}/personajes")
     # llms.txt (llmstxt.org): lo que es Zarza y dónde está cada cosa, para los asistentes de IA que buscan en la web
     (dist / "llms.txt").write_text(
         "# Zarza · Biblia de estudio\n\n"
@@ -269,11 +328,14 @@ def main():
         "griego o hebreo palabra por palabra, referencias cruzadas y comentarios clásicos en español\n"
         f"- Palabras griegas y hebreas: {site}/concordancia/<Strong> (por ejemplo {site}/concordancia/G0026, ἀγάπη): "
         "significado, cómo se traduce y todos los versículos\n"
-        f"- Personas y lugares de la Biblia: {site}/ficha/<id> (por ejemplo {site}/ficha/h1732, David)\n"
+        f"- Personajes de la Biblia, quién fue quién: {site}/personajes\n"
+        f"- Personas y lugares de la Biblia: {site}/ficha/<id> (por ejemplo {site}/ficha/h1732, David): quién fue, su "
+        "familia, dónde aparece y, en los principales, sus virtudes, sus caídas y qué enseña su vida con versículos\n"
         f"- Diccionario bíblico en español: {site}/diccionario/<id>\n"
         f"- Lugares de cada capítulo con coordenadas: {site}/mapa/<libro>/<capítulo> (por ejemplo {site}/mapa/hechos/13)\n"
         f"- App para Android: {site}/play\n\n"
-        "## Estudios\n\n" + "".join(f"- [{t}]({u})\n" for u, t in estudios),
+        "## Estudios\n\n" + "".join(f"- [{t}]({u})\n" for u, t in estudios)
+        + ("\n## Personajes\n\n" + "".join(f"- [¿Quién fue {n} en la Biblia?]({u})\n" for u, n in personajes) if personajes else ""),
         encoding="utf-8",
     )
 

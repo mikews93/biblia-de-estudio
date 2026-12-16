@@ -28,7 +28,23 @@ const AYUDA_DIAS = 7;
  * elegidos en el teléfono (src/lib/paraTi.ts). En la cara de Hoy nunca se nombra el tema: alguien puede estar mirando
  * la pantalla. El porqué está a un toque.
  */
-export default function ParaTiHoy({ books, comun, colors }: { books: Book[]; comun: Ref; colors: Colors }) {
+export default function ParaTiHoy({
+  books,
+  comun,
+  colors,
+  parte = 'todo',
+  estilo,
+}: {
+  books: Book[];
+  comun: Ref;
+  colors: Colors;
+  /**
+   * En Hoy van separadas (2026-12-15): «ayuda» (No estás solo, ¿Cómo sigues?) en el camino de la pantalla, donde no se
+   * puede pasar por alto, y «tarjeta» (el versículo y los planes) en el carrusel «Hoy en Zarza».
+   */
+  parte?: 'todo' | 'ayuda' | 'tarjeta';
+  estilo?: object;
+}) {
   const { settings, update } = useSettings();
   const ajustes = settings.paraTi;
   const oraciones = useOraciones();
@@ -48,12 +64,13 @@ export default function ParaTiHoy({ books, comun, colors }: { books: Book[]; com
   // Fragmento y no una vista: cada pieza ocupa su lugar en Hoy y, si hoy no hay nada, no queda un hueco.
   return (
     <>
-      {r.riesgo && !vistaAyuda && <NoEstasSolo colors={colors} onListo={() => cambiar({ ayudaVista: todayKey() })} />}
-      {ajustes.activo && ajustes.acompanar !== false && <ComoSigues oraciones={oraciones} ocultos={ajustes.ocultos} colors={colors} />}
-      {hayAlgo && (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="para-ti">
+      {parte !== 'tarjeta' && r.riesgo && !vistaAyuda && <NoEstasSolo colors={colors} onListo={() => cambiar({ ayudaVista: todayKey() })} />}
+      {parte !== 'tarjeta' && ajustes.activo && ajustes.acompanar !== false && <ComoSigues oraciones={oraciones} ocultos={ajustes.ocultos} colors={colors} />}
+      {parte !== 'ayuda' && hayAlgo && (
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo]} testID="para-ti">
           {r.versiculo && <Versiculo key={r.versiculo.palabra.ref.join('.')} r={r} books={books} colors={colors} />}
-          {r.planes.length > 0 && (
+          {/* En el carrusel de Hoy, con versículo basta: los planes alargaban la tarjeta (siguen en «¿Por qué veo esto?» y Planes). */}
+          {r.planes.length > 0 && !(parte === 'tarjeta' && r.versiculo) && (
             <View style={r.versiculo ? [styles.planes, { borderColor: colors.border }] : undefined}>
               <Text style={[styles.kicker, { color: r.versiculo ? colors.muted : colors.warm }]}>
                 {r.planes.some((p) => p.tema) ? 'Un plan que te puede ayudar' : 'Un siguiente paso'}

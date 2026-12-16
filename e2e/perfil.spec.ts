@@ -16,6 +16,8 @@ test('el perfil se abre desde Hoy, con la foto cuando la hay', async ({ page, re
   await conSesion(page, ana);
   await page.goto('/');
   await page.getByRole('button', { name: 'Tu perfil' }).click();
+  // El formulario se abre con «Editar perfil», para que el perfil no sea una pared de campos.
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
 });
 
@@ -23,6 +25,7 @@ test('editar el perfil: lo que escribes lo ve otra persona en tu perfil', async 
   const ana = await cuentaNueva(request, 'Ana Profetisa');
   await conSesion(page, ana);
   await page.goto('/cuenta');
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
 
   const guardar = page.getByRole('button', { name: 'Guardar cambios' });
   await expect(guardar).toBeDisabled();
@@ -50,6 +53,7 @@ test('poner una foto, verla en la comunidad y quitarla', async ({ page, request 
   const ana = await cuentaNueva(request, 'Lidia');
   await conSesion(page, ana);
   await page.goto('/cuenta');
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
 
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Poner foto', exact: true }).click();
@@ -63,6 +67,7 @@ test('poner una foto, verla en la comunidad y quitarla', async ({ page, request 
   await expect(page.locator('img[src*="/fotos-prueba/"]').first()).toBeVisible();
 
   await page.goto('/cuenta');
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await page.getByRole('button', { name: 'Quitar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Poner foto', exact: true })).toBeVisible();
   await expect(page.locator('img[src*="/fotos-prueba/"]')).toHaveCount(0);
@@ -81,6 +86,7 @@ test('entrar con Facebook crea la cuenta con su nombre y su foto', async ({ page
   await expect(page.getByText('Comparte algo o pregúntales a tus amigos…')).toBeVisible();
   await page.goto('/cuenta');
   await expect(page.getByText(`Conectado como ${nombre}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page.getByRole('textbox').first()).toHaveValue(nombre);
   await expect(page.locator('img[src*="/fotos-prueba/"]').first()).toBeVisible();
 });

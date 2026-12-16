@@ -118,6 +118,29 @@ describe.skipIf(!DB_URL)('/api/comunidades: correo de regreso', () => {
     expect(lotes[0][0].subject.startsWith('[Prueba]')).toBe(true);
   });
 
+  it('sale solo una vez al día desde las 10, y a quien no vuelve se le escribe como mucho tres veces', async () => {
+    const { correoVueltaAutomatico, MAX_SIN_RESPUESTA } = await import('../../api/_correoVuelta');
+    const libros = async () => [{ id: 'jhn', name: 'Juan' }];
+    await sql`delete from ajustes where clave = 'correo_vuelta_dia'`;
+    const lejana = await cuenta('Lejana', undefined, 200);
+    // Antes de las 10 no sale nada.
+    expect(await correoVueltaAutomatico(sql, libros, 9)).toBeNull();
+    expect(lotes).toHaveLength(0);
+    const r = await correoVueltaAutomatico(sql, libros, 11);
+    expect(r?.error).toBe(false);
+    expect(lotes.flat().map((c) => c.to[0])).toContain(lejana.correo);
+    // La segunda ronda del día ya no envía.
+    lotes = [];
+    expect(await correoVueltaAutomatico(sql, libros, 15)).toBeNull();
+    expect(lotes).toHaveLength(0);
+    // Ya recibió tres sin volver: aunque pase el mes, no se le escribe más.
+    await sql`update correos_vuelta set enviado = now() - interval '200 days' where usuario_id = ${lejana.usuario.id}`;
+    await sql`insert into correos_vuelta (usuario_id, enviado) select ${lejana.usuario.id}, now() - make_interval(days => d) from generate_series(60, ${30 * MAX_SIN_RESPUESTA}, 30) d`;
+    await sql`update ajustes set valor = '' where clave = 'correo_vuelta_dia'`;
+    await correoVueltaAutomatico(sql, libros, 11);
+    expect(lotes.flat().map((c) => c.to[0])).not.toContain(lejana.correo);
+  });
+
   it('la baja va con el enlace firmado, sin cuenta, y se puede deshacer', async () => {
     const eva = await cuenta('Eva');
     const { firmaBaja } = await import('../../api/_correoVuelta');

@@ -9,7 +9,7 @@ import { type Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 /** «Una palabra de…» en Hoy: el sermón clásico del día, de un predicador distinto cada día (sermones/dia.json). */
-export default function SermonDelDia({ books, colors }: { books: Book[]; colors: Colors }) {
+export default function SermonDelDia({ books, colors, estilo }: { books: Book[]; colors: Colors; estilo?: object }) {
   const [s, setS] = useState<SermonInfo | null>(null);
   const marcas = useMarcas();
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function SermonDelDia({ books, colors }: { books: Book[]; colors:
   return (
     <Pressable
       onPress={() => navigate(() => router.push(`/sermones/${s.id}` as never), 'forward')}
-      style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo, pressed && { opacity: 0.85 }]}
       accessibilityRole="link"
       accessibilityLabel={`Una palabra de ${p?.nombre}: ${titulo}, sobre ${pasajeDe(s, libro)}`}
     >

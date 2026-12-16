@@ -1,6 +1,6 @@
 import { Stack, router } from 'expo-router';
-import { ReactNode, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Children, isValidElement, ReactNode, useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import { ProgresoCuenta } from '@/components/Sincronia';
@@ -9,14 +9,14 @@ import Welcome from '@/components/comunidad/Welcome';
 import { confirm } from '@/components/comunidad/confirm';
 import { Avatar, Button, Chips, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
 import { ProviderLogo } from '@/components/comunidad/ProviderButtons';
-import { BellIcon, CameraIcon, ChevronRightIcon, ChurchIcon, DocumentIcon, FlagIcon, FlameIcon, KeyIcon, LampIcon, LockIcon, PeopleIcon, PinIcon } from '@/components/icons';
+import { BellIcon, CameraIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ChurchIcon, DocumentIcon, FlagIcon, FlameIcon, KeyIcon, LampIcon, LockIcon, PencilIcon, PeopleIcon, PinIcon } from '@/components/icons';
 import { deleteAccount, protectAccount, signOut, updateUser, useAccount } from '@/lib/comunidad';
 import { firstName, greeting } from '@/lib/daily';
 import { useRacha } from '@/lib/racha';
 import { MAX_APODO, MAX_BIO, MAX_PLACE, pickPhoto, removePhoto, saveProfile } from '@/lib/perfil';
 import { desconectar, entrarCon, NOMBRE, Proveedor, proveedoresDisponibles, useViajePendiente } from '@/lib/proveedores';
 import { useServicio } from '@/lib/servicioUso';
-import { HAY_APORTE_IGLESIAS, HAY_SOSTENER } from '@/lib/sostener';
+import { HAY_SOSTENER } from '@/lib/sostener';
 import { ETAPAS, type Etapa } from '@/lib/circulo';
 import { cambiarEtapa } from '@/lib/circuloApi';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
@@ -47,6 +47,9 @@ export default function AccountScreen() {
   const extAction = useAction();
   const loginAction = useAction();
   const deleteAction = useAction();
+  const [editando, setEditando] = useState(false);
+  const [clave, setClave] = useState(false);
+  const ancho = useWindowDimensions().width >= 1024;
 
   const flash = (msg: string) => {
     setSaved(msg);
@@ -100,7 +103,12 @@ export default function AccountScreen() {
   const save = () =>
     profileAction
       .run(() => saveProfile({ nombre: name, bio, iglesia: church, ciudad: city, apodo: nick }))
-      .then((ok) => ok && flash('Perfil guardado'));
+      .then((ok) => {
+        if (ok) {
+          setEditando(false);
+          flash('Perfil guardado');
+        }
+      });
 
   const changeEtapa = (v: Etapa | 'nada') =>
     etapaAction
@@ -157,346 +165,128 @@ export default function AccountScreen() {
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
 
-  return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Tu perfil' }} />
-
-      <Appear>
-        <View style={[styles.hero, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={[styles.cover, { backgroundColor: colors.accentSoft }]} />
-          <View style={styles.photoWrap}>
-            <Pressable
-              onPress={choosePhoto}
-              disabled={photoAction.busy}
-              accessibilityRole="button"
-              accessibilityLabel={usuario.foto ? 'Cambiar la foto' : 'Poner una foto'}
-              style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.surface }]}
-            >
-              <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={104} filled />
-              {photoAction.busy && (
-                <View style={[styles.photoBusy, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
-                  <ActivityIndicator color="#fff" />
+  const pie = (
+    <>
+      <Appear delay={120}>
+        <Lista colors={colors} titulo="Cómo entras" testID="como-entras">
+          {filas.map((p) => {
+            const c = conectada(p);
+            return (
+              <View key={p} style={styles.fila}>
+                <View style={[styles.serviceLogo, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                  <ProviderLogo proveedor={p} size={18} color={colors.text} />
                 </View>
-              )}
-              <View style={[styles.camera, { backgroundColor: colors.accent, borderColor: colors.surface }]}>
-                <CameraIcon color={colors.surface} size={17} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.filaTitulo, { color: colors.text }]}>{NOMBRE[p]}</Text>
+                  <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
+                    {c ? (c.nombre ? `Conectado como ${c.nombre}` : 'Conectado') : 'Sin conectar'}
+                  </Text>
+                </View>
+                {c ? (
+                  <Button label="Desconectar" kind="quiet" onPress={() => disconnect(p)} busy={extAction.busy && viaje === p} style={styles.small} />
+                ) : (
+                  <Button
+                    label="Conectar"
+                    kind="outline"
+                    onPress={() => connect(p)}
+                    busy={extAction.busy && viaje === p}
+                    disabled={!proveedores.includes(p)}
+                    style={styles.small}
+                  />
+                )}
               </View>
-            </Pressable>
-          </View>
-          <Text style={[styles.name, { color: colors.text }]}>{usuario.nombre}</Text>
-          {place ? <Text style={[styles.place, { color: colors.muted }]}>{place}</Text> : null}
-          {usuario.bio ? <Text style={[styles.bio, { color: colors.text }]}>{usuario.bio}</Text> : null}
-          <View style={styles.heroLinks}>
-            <Pressable onPress={choosePhoto} hitSlop={6} accessibilityRole="button">
-              <Text style={[styles.link, { color: colors.accent }]}>{usuario.foto ? 'Cambiar foto' : 'Poner foto'}</Text>
-            </Pressable>
-            {usuario.foto ? (
-              <>
-                <Text style={{ color: colors.border }}>·</Text>
-                <Pressable onPress={dropPhoto} hitSlop={6} accessibilityRole="button">
-                  <Text style={[styles.link, { color: colors.muted }]}>Quitar</Text>
-                </Pressable>
-              </>
-            ) : null}
-            <Text style={{ color: colors.border }}>·</Text>
-            <Pressable onPress={() => go(`/comunidades/persona/${usuario.id}`)} hitSlop={6} accessibilityRole="link">
-              <Text style={[styles.link, { color: colors.accent }]}>Ver cómo te ven</Text>
-            </Pressable>
-          </View>
-          <ErrorText>{photoAction.error}</ErrorText>
-        </View>
-      </Appear>
-
-      <Appear delay={40}>
-        <ProgresoCuenta />
-      </Appear>
-
-      <Appear delay={50}>
-        <MisGrupos />
-      </Appear>
-
-      <Appear delay={60}>
-        <Section colors={colors} title="Sobre ti" hint="Lo ven tus amigos, tus grupos y la comunidad.">
-          <Field label="Tu nombre" value={name} onChangeText={setName} maxLength={40} autoComplete="name" />
+            );
+          })}
           <View>
-            <Field
-              label="Cómo te saludamos"
-              value={nick}
-              onChangeText={setNick}
-              maxLength={MAX_APODO}
-              autoComplete="nickname"
-              placeholder={firstName(name) || 'Tu apodo'}
+            <Pressable
+              onPress={() => setClave(!clave)}
+              accessibilityRole="button"
+              aria-expanded={clave}
+              accessibilityLabel="Correo y contraseña"
+              style={({ pressed }) => [styles.fila, pressed && styles.pressed]}
+            >
+              <View style={[styles.serviceLogo, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                <KeyIcon color={colors.text} size={18} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[styles.filaTitulo, { color: colors.text }]}>Correo y contraseña</Text>
+                <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
+                  {hasPassword ? usuario.correo : usuario.correo ? `${usuario.correo} · sin contraseña` : 'Para entrar desde otro dispositivo'}
+                </Text>
+              </View>
+              {clave ? <ChevronUpIcon color={colors.muted} size={18} /> : <ChevronDownIcon color={colors.muted} size={18} />}
+            </Pressable>
+            {clave && (
+              <View style={styles.desplegado}>
+                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
+                  {hasPassword
+                    ? 'Puedes cambiar el correo o la contraseña.'
+                    : 'Elige una contraseña para abrir tu cuenta en otro teléfono o en el navegador.'}
+                </Text>
+                <Field label="Correo" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+                <Field
+                  label={hasPassword ? 'Contraseña nueva' : 'Contraseña'}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry
+                  autoComplete="new-password"
+                  placeholder="Al menos 8 caracteres"
+                />
+                <Button
+                  label="Guardar correo y contraseña"
+                  kind="outline"
+                  onPress={() =>
+                    loginAction.run(() => protectAccount(email, password)).then((ok) => {
+                      if (ok) {
+                        setPassword('');
+                        setClave(false);
+                        flash('Listo: ya puedes entrar desde otro dispositivo');
+                      }
+                    })
+                  }
+                  busy={loginAction.busy}
+                  disabled={!email.trim() || password.length < 8}
+                />
+                <ErrorText>{loginAction.error}</ErrorText>
+              </View>
+            )}
+          </View>
+          <ErrorText>{extAction.error}</ErrorText>
+        </Lista>
+      </Appear>
+
+      <Appear delay={160}>
+        <Lista colors={colors} titulo="Tu Zarza">
+          <Fila colors={colors} Icon={BellIcon} titulo="Notificaciones" detalle="Recordatorio diario y avisos de tus amigos" onPress={() => go('/notificaciones')} />
+          <Fila
+            colors={colors}
+            Icon={ChurchIcon}
+            titulo={anfitriona ? anfitriona.nombre : 'Iglesia anfitriona'}
+            detalle={anfitriona ? `Anfitriona · ${anfitriona.lampara} preguntas al día` : 'Entra con el código de tu iglesia'}
+            onPress={() => go('/iglesia')}
+          />
+          {modo !== 'jovenes' && (
+            <Fila colors={colors} Icon={PeopleIcon} titulo="Círculo de solteros" detalle="Solteros de tu iglesia, con la Palabra" onPress={() => go('/circulo')} />
+          )}
+          {cuidador && <Fila colors={colors} Icon={FlagIcon} titulo="Cuidar Zarza" detalle="Avisos, preguntas e iglesias" onPress={() => go('/cuidar')} />}
+          {HAY_SOSTENER && (
+            <Fila
+              colors={colors}
+              Icon={LampIcon}
+              titulo="Sostén Zarza"
+              detalle="Mantén la app gratis para otros"
+              onPress={() => go('/sostener')}
             />
-            <Text style={[styles.counter, styles.preview, { color: colors.muted }]}>
-              En Hoy: «{greeting()}, {nick.trim() || firstName(name) || 'amigo'}»
-            </Text>
-          </View>
-          <View>
-            <Field
-              label="Unas líneas sobre ti"
-              value={bio}
-              onChangeText={setBio}
-              maxLength={MAX_BIO}
-              multiline
-              placeholder="Por ejemplo: aprendiendo a leer la Biblia con mi familia"
-            />
-            <Text style={[styles.counter, { color: bio.length > MAX_BIO - 20 ? colors.accent : colors.muted }]}>
-              {bio.length}/{MAX_BIO}
-            </Text>
-          </View>
-          <View style={styles.pair}>
-            <View style={styles.pairItem}>
-              <IconLabel colors={colors} Icon={ChurchIcon} label="Tu iglesia" />
-              <Field value={church} onChangeText={setChurch} maxLength={MAX_PLACE} placeholder="Opcional" />
-            </View>
-            <View style={styles.pairItem}>
-              <IconLabel colors={colors} Icon={PinIcon} label="Tu ciudad" />
-              <Field value={city} onChangeText={setCity} maxLength={MAX_PLACE} placeholder="Opcional" autoComplete="address-line2" />
-            </View>
-          </View>
-          <Button label="Guardar cambios" onPress={save} busy={profileAction.busy} disabled={!dirty || !name.trim()} />
-          <ErrorText>{profileAction.error}</ErrorText>
-        </Section>
+          )}
+        </Lista>
       </Appear>
 
-      {modo !== 'jovenes' && (
-        <Appear delay={90}>
-          <Section colors={colors} title="Tu etapa" hint="Solo la ven las personas de tu círculo de solteros, si entras a uno.">
-            <Chips options={ETAPAS_PERFIL} value={usuario.etapa ?? 'nada'} onChange={changeEtapa} />
-            <ErrorText>{etapaAction.error}</ErrorText>
-          </Section>
-        </Appear>
-      )}
-
-      {filas.length > 0 && (
-        <Appear delay={100}>
-          <Section colors={colors} title="Entrar con un toque" hint="Conecta tus cuentas para entrar en cualquier dispositivo sin escribir la contraseña.">
-            <View style={[styles.services, { borderColor: colors.border }]}>
-              {filas.map((p, i) => {
-                const c = conectada(p);
-                return (
-                  <View key={p} style={[styles.service, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
-                    <View style={[styles.serviceLogo, { backgroundColor: colors.background, borderColor: colors.border }]}>
-                      <ProviderLogo proveedor={p} size={20} color={colors.text} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{NOMBRE[p]}</Text>
-                      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }} numberOfLines={2}>
-                        {c ? (c.nombre ? `Conectado como ${c.nombre}` : 'Conectado') : 'Sin conectar'}
-                      </Text>
-                    </View>
-                    {c ? (
-                      <Button label="Desconectar" kind="quiet" onPress={() => disconnect(p)} busy={extAction.busy && viaje === p} />
-                    ) : (
-                      <Button
-                        label="Conectar"
-                        kind="outline"
-                        onPress={() => connect(p)}
-                        busy={extAction.busy && viaje === p}
-                        disabled={!proveedores.includes(p)}
-                        style={styles.small}
-                      />
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-            <ErrorText>{extAction.error}</ErrorText>
-          </Section>
-        </Appear>
-      )}
-
-      <Appear delay={140}>
-        <Section
-          colors={colors}
-          title="Entrar desde otro dispositivo"
-          Icon={KeyIcon}
-          hint={
-            hasPassword
-              ? `Entras con ${usuario.correo}. Puedes cambiar el correo o la contraseña.`
-              : usuario.correo
-                ? `Tu correo es ${usuario.correo}. Elige una contraseña para entrar también con ella.`
-                : 'Añade un correo y una contraseña para abrir tu cuenta en otro teléfono o en el navegador.'
-          }
-        >
-          <Field
-            label="Correo"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-          />
-          <Field
-            label={hasPassword ? 'Contraseña nueva' : 'Contraseña'}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="new-password"
-            placeholder="Al menos 8 caracteres"
-          />
-          <Button
-            label="Guardar correo y contraseña"
-            kind="outline"
-            onPress={() =>
-              loginAction.run(() => protectAccount(email, password)).then((ok) => {
-                if (ok) {
-                  setPassword('');
-                  flash('Listo: ya puedes entrar desde otro dispositivo');
-                }
-              })
-            }
-            busy={loginAction.busy}
-            disabled={!email.trim() || password.length < 8}
-          />
-          <ErrorText>{loginAction.error}</ErrorText>
-        </Section>
-      </Appear>
-
-      <Appear delay={180}>
-        <Pressable
-          onPress={() => go('/notificaciones')}
-          accessibilityRole="link"
-          style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-            <BellIcon color={colors.accent} size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Notificaciones</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Recordatorio diario y avisos de tus amigos</Text>
-          </View>
-          <ChevronRightIcon color={colors.muted} size={20} />
-        </Pressable>
-      </Appear>
-
-      <Appear delay={195}>
-        <Pressable
-          onPress={() => go('/iglesia')}
-          accessibilityRole="link"
-          style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-            <ChurchIcon color={colors.accent} size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{anfitriona ? anfitriona.nombre : 'Iglesia anfitriona'}</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
-              {anfitriona
-                ? `Tu iglesia anfitriona · ${anfitriona.lampara} preguntas al día`
-                : 'Si tu iglesia sostiene Zarza, entra con su código'}
-            </Text>
-          </View>
-          <ChevronRightIcon color={colors.muted} size={20} />
-        </Pressable>
-      </Appear>
-
-      {modo !== 'jovenes' && (
-        <Appear delay={197}>
-          <Pressable
-            onPress={() => go('/circulo')}
-            accessibilityRole="link"
-            style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-          >
-            <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-              <PeopleIcon color={colors.accent} size={20} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Círculo de solteros</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Conoce a solteros de tu iglesia, con la Palabra en el centro</Text>
-            </View>
-            <ChevronRightIcon color={colors.muted} size={20} />
-          </Pressable>
-        </Appear>
-      )}
-
-      {cuidador && (
-        <Appear delay={198}>
-          <Pressable
-            onPress={() => go('/cuidar')}
-            accessibilityRole="link"
-            style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-          >
-            <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-              <FlagIcon color={colors.accent} size={20} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Cuidar Zarza</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Avisos, preguntas frecuentes e iglesias anfitrionas</Text>
-            </View>
-            <ChevronRightIcon color={colors.muted} size={20} />
-          </Pressable>
-        </Appear>
-      )}
-
-      {HAY_SOSTENER && (
-        <Appear delay={200}>
-          <Pressable
-            onPress={() => go('/sostener')}
-            accessibilityRole="link"
-            style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-          >
-            <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-              <LampIcon color={colors.accent} size={20} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Sostén Zarza</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{HAY_APORTE_IGLESIAS ? 'Mantén la app gratis para otros, tú o tu iglesia' : 'Mantén la app gratis para otros'}</Text>
-            </View>
-            <ChevronRightIcon color={colors.muted} size={20} />
-          </Pressable>
-        </Appear>
-      )}
-
-      <Appear delay={210}>
-        <Pressable
-          onPress={() => go('/privacidad')}
-          accessibilityRole="link"
-          style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-            <LockIcon color={colors.accent} size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Privacidad</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Qué guardamos, a quién lo enviamos y cómo borrarlo</Text>
-          </View>
-          <ChevronRightIcon color={colors.muted} size={20} />
-        </Pressable>
-      </Appear>
-
-      <Appear delay={230}>
-        <Pressable
-          onPress={() => go('/terminos')}
-          accessibilityRole="link"
-          style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-            <DocumentIcon color={colors.accent} size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Términos</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Las reglas para usar Zarza, en palabras sencillas</Text>
-          </View>
-          <ChevronRightIcon color={colors.muted} size={20} />
-        </Pressable>
-      </Appear>
-
-      <Appear delay={240}>
-        <Pressable
-          onPress={() => go('/acerca')}
-          accessibilityRole="link"
-          style={[styles.row, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>
-            <FlameIcon color={colors.accent} size={20} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Acerca de Zarza</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Versión {etiqueta(version)} · datos para reportar un fallo</Text>
-          </View>
-          <ChevronRightIcon color={colors.muted} size={20} />
-        </Pressable>
+      <Appear delay={200}>
+        <Lista colors={colors}>
+          <Fila colors={colors} Icon={LockIcon} titulo="Privacidad" detalle="Qué guardamos y cómo borrarlo" onPress={() => go('/privacidad')} quieta />
+          <Fila colors={colors} Icon={DocumentIcon} titulo="Términos" detalle="Las reglas, en palabras sencillas" onPress={() => go('/terminos')} quieta />
+          <Fila colors={colors} Icon={FlameIcon} titulo="Acerca de Zarza" detalle={`Versión ${etiqueta(version)} · reportar un fallo`} onPress={() => go('/acerca')} quieta />
+        </Lista>
       </Appear>
 
       <View style={styles.session}>
@@ -504,6 +294,144 @@ export default function AccountScreen() {
         <Button label="Borrar mi cuenta" kind="quiet" onPress={remove} busy={deleteAction.busy} />
       </View>
       <ErrorText>{deleteAction.error}</ErrorText>
+    </>
+  );
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, ancho && styles.pageAncho]} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: 'Tu perfil' }} />
+
+      <View style={ancho ? styles.columnas : styles.pila}>
+        <View style={ancho ? styles.izquierda : styles.pila}>
+          <Appear>
+            <View style={[styles.hero, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={[styles.cover, { backgroundColor: colors.accentSoft }]} />
+              <View style={styles.photoWrap}>
+                <Pressable
+                  onPress={choosePhoto}
+                  disabled={photoAction.busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={usuario.foto ? 'Cambiar la foto' : 'Poner una foto'}
+                  style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.surface }]}
+                >
+                  <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={104} filled />
+                  {photoAction.busy && (
+                    <View style={[styles.photoBusy, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
+                      <ActivityIndicator color="#fff" />
+                    </View>
+                  )}
+                  <View style={[styles.camera, { backgroundColor: colors.accent, borderColor: colors.surface }]}>
+                    <CameraIcon color={colors.surface} size={17} />
+                  </View>
+                </Pressable>
+              </View>
+              <Text style={[styles.name, { color: colors.text }]}>{usuario.nombre}</Text>
+              {place ? <Text style={[styles.place, { color: colors.muted }]}>{place}</Text> : null}
+              {usuario.bio ? <Text style={[styles.bio, { color: colors.text }]}>{usuario.bio}</Text> : null}
+              <View style={styles.heroBotones}>
+                <Pressable
+                  onPress={() => setEditando(!editando)}
+                  accessibilityRole="button"
+                  aria-expanded={editando}
+                  style={({ pressed }) => [styles.pildora, { backgroundColor: editando ? colors.accentSoft : colors.text }, pressed && styles.pressed]}
+                >
+                  <PencilIcon color={editando ? colors.text : colors.background} size={15} />
+                  <Text style={[styles.pildoraTexto, { color: editando ? colors.text : colors.background }]}>Editar perfil</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => go(`/comunidades/persona/${usuario.id}`)}
+                  accessibilityRole="link"
+                  style={({ pressed }) => [styles.pildora, { borderWidth: 1, borderColor: colors.border }, pressed && styles.pressed]}
+                >
+                  <Text style={[styles.pildoraTexto, { color: colors.text }]}>Ver cómo te ven</Text>
+                </Pressable>
+              </View>
+              <ErrorText>{photoAction.error}</ErrorText>
+              <View style={[styles.heroProgreso, { borderTopColor: colors.border }]}>
+                <ProgresoCuenta compacto />
+              </View>
+            </View>
+          </Appear>
+
+          {editando && (
+            <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="editar-perfil">
+              <View style={styles.cardHead}>
+                <Text style={[styles.cardTitle, { color: colors.text, flex: 1 }]}>Editar perfil</Text>
+                <View style={styles.fotoLinks}>
+                  <Pressable onPress={choosePhoto} hitSlop={6} accessibilityRole="button">
+                    <Text style={[styles.link, { color: colors.accent }]}>{usuario.foto ? 'Cambiar foto' : 'Poner foto'}</Text>
+                  </Pressable>
+                  {usuario.foto ? (
+                    <>
+                      <Text style={{ color: colors.border }}>·</Text>
+                      <Pressable onPress={dropPhoto} hitSlop={6} accessibilityRole="button">
+                        <Text style={[styles.link, { color: colors.muted }]}>Quitar</Text>
+                      </Pressable>
+                    </>
+                  ) : null}
+                </View>
+              </View>
+              <Text style={[text.body, { color: colors.muted, marginTop: -6 }]}>Lo ven tus amigos, tus grupos y la comunidad.</Text>
+              <Field label="Tu nombre" value={name} onChangeText={setName} maxLength={40} autoComplete="name" />
+              <View>
+                <Field
+                  label="Cómo te saludamos"
+                  value={nick}
+                  onChangeText={setNick}
+                  maxLength={MAX_APODO}
+                  autoComplete="nickname"
+                  placeholder={firstName(name) || 'Tu apodo'}
+                />
+                <Text style={[styles.counter, styles.preview, { color: colors.muted }]}>
+                  En Hoy: «{greeting()}, {nick.trim() || firstName(name) || 'amigo'}»
+                </Text>
+              </View>
+              <View>
+                <Field
+                  label="Unas líneas sobre ti"
+                  value={bio}
+                  onChangeText={setBio}
+                  maxLength={MAX_BIO}
+                  multiline
+                  placeholder="Por ejemplo: aprendiendo a leer la Biblia con mi familia"
+                />
+                <Text style={[styles.counter, { color: bio.length > MAX_BIO - 20 ? colors.accent : colors.muted }]}>
+                  {bio.length}/{MAX_BIO}
+                </Text>
+              </View>
+              <View style={styles.pair}>
+                <View style={styles.pairItem}>
+                  <IconLabel colors={colors} Icon={ChurchIcon} label="Tu iglesia" />
+                  <Field value={church} onChangeText={setChurch} maxLength={MAX_PLACE} placeholder="Opcional" />
+                </View>
+                <View style={styles.pairItem}>
+                  <IconLabel colors={colors} Icon={PinIcon} label="Tu ciudad" />
+                  <Field value={city} onChangeText={setCity} maxLength={MAX_PLACE} placeholder="Opcional" autoComplete="address-line2" />
+                </View>
+              </View>
+              {modo !== 'jovenes' && (
+                <View style={{ gap: 8 }}>
+                  <Text style={[styles.label, { color: colors.muted }]}>Tu etapa</Text>
+                  <Chips options={ETAPAS_PERFIL} value={usuario.etapa ?? 'nada'} onChange={changeEtapa} />
+                  <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>Solo la ven las personas de tu círculo de solteros, si entras a uno.</Text>
+                  <ErrorText>{etapaAction.error}</ErrorText>
+                </View>
+              )}
+              <View style={styles.editarBotones}>
+                <Button label="Listo" kind="quiet" onPress={() => setEditando(false)} />
+                <Button label="Guardar cambios" onPress={save} busy={profileAction.busy} disabled={!dirty || !name.trim()} style={{ flexGrow: 1 }} />
+              </View>
+              <ErrorText>{profileAction.error}</ErrorText>
+            </View>
+          )}
+
+          <Appear delay={60}>
+            <MisGrupos compacto />
+          </Appear>
+
+        </View>
+        {ancho ? <View style={styles.derecha}>{pie}</View> : pie}
+      </View>
 
       {saved && (
         <View pointerEvents="none" style={styles.toastWrap}>
@@ -516,28 +444,52 @@ export default function AccountScreen() {
   );
 }
 
-function Section({
+/** Una tarjeta con filas separadas por una línea fina, con un título pequeño encima (opcional). */
+function Lista({ colors, titulo, testID, children }: { colors: Colors; titulo?: string; testID?: string; children: ReactNode }) {
+  const hijos = Children.toArray(children).filter(isValidElement);
+  return (
+    <View style={{ gap: 8 }} testID={testID}>
+      {titulo && <Text style={[styles.label, { color: colors.muted, paddingHorizontal: 6 }]}>{titulo}</Text>}
+      <View style={[styles.lista, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        {hijos.map((h, i) => (
+          <View key={h.key ?? i} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
+            {h}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Fila({
   colors,
-  title,
-  hint,
   Icon,
-  children,
+  titulo,
+  detalle,
+  onPress,
+  quieta,
 }: {
   colors: Colors;
-  title: string;
-  hint?: string;
-  Icon?: (p: { color: string; size?: number }) => ReactNode;
-  children: ReactNode;
+  Icon: (p: { color: string; size?: number }) => ReactNode;
+  titulo: string;
+  detalle: string;
+  onPress: () => void;
+  /** Las de información: el ícono sin fondo de color. */
+  quieta?: boolean;
 }) {
   return (
-    <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={styles.cardHead}>
-        {Icon && <Icon color={colors.accent} size={20} />}
-        <Text style={[styles.cardTitle, { color: colors.text }]}>{title}</Text>
+    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={titulo} style={({ pressed }) => [styles.fila, pressed && styles.pressed]}>
+      <View style={[styles.rowIcon, { backgroundColor: quieta ? colors.background : colors.accentSoft }]}>
+        <Icon color={quieta ? colors.muted : colors.accent} size={18} />
       </View>
-      {hint && <Text style={[text.body, { color: colors.muted, marginTop: -6 }]}>{hint}</Text>}
-      {children}
-    </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[styles.filaTitulo, { color: colors.text }]}>{titulo}</Text>
+        <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
+          {detalle}
+        </Text>
+      </View>
+      <ChevronRightIcon color={colors.muted} size={18} />
+    </Pressable>
   );
 }
 
@@ -561,7 +513,7 @@ const shadow = (colors: Colors) =>
 const styles = StyleSheet.create({
   page: { padding: 16, paddingBottom: 64, maxWidth: 600, width: '100%', alignSelf: 'center', gap: 16 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  hero: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', alignItems: 'center', paddingBottom: 20 },
+  hero: { borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', alignItems: 'center', paddingBottom: 16 },
   cover: { alignSelf: 'stretch', height: 84 },
   photoWrap: { marginTop: -56 },
   photo: { borderRadius: 60, borderWidth: 4 },
@@ -589,7 +541,23 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 440,
   },
-  heroLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 14, paddingHorizontal: 16 },
+  heroBotones: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16, paddingHorizontal: 16 },
+  pildora: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 999, paddingHorizontal: 16, minHeight: 40 },
+  pildoraTexto: { fontWeight: '700', fontSize: 14 },
+  heroProgreso: { alignSelf: 'stretch', borderTopWidth: StyleSheet.hairlineWidth, marginTop: 18, paddingTop: 14, paddingHorizontal: 18 },
+  fotoLinks: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  editarBotones: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  pageAncho: { maxWidth: 1040 },
+  pila: { gap: 16 },
+  columnas: { flexDirection: 'row', alignItems: 'flex-start', gap: 20 },
+  izquierda: { flex: 1.1, gap: 16 },
+  derecha: { flex: 1, gap: 16 },
+  lista: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 },
+  filaTitulo: { fontWeight: '700', fontSize: 15 },
+  filaDetalle: { fontSize: 13, marginTop: 2 },
+  desplegado: { paddingHorizontal: 14, paddingBottom: 16, gap: 12 },
+  pressed: { opacity: 0.75 },
   link: { fontWeight: '700', fontSize: 14 },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 14 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -603,16 +571,16 @@ const styles = StyleSheet.create({
   services: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: -4 },
   service: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   serviceLogo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
   small: { paddingVertical: 8, paddingHorizontal: 16, minHeight: 38 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
-  rowIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   session: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   toastWrap: {
     position: Platform.OS === 'web' ? ('fixed' as 'absolute') : 'absolute',

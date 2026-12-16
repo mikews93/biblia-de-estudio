@@ -19,6 +19,7 @@ import { codigoLegible, interactuarEvento, leerCita, moverEvento, useMisEventos 
 import { FichaOriginal, type Hallazgo, conOriginales, useOriginales } from '@/components/Originales';
 import { sinCitaRepetida } from '@/lib/originales';
 import { notaPropia, preguntasDeParte, trozosConCitas } from '@/lib/presentador';
+import RetoEnPantalla from '@/components/reto/RetoEnPantalla';
 import { anunciosDe, enPasaje, ideaCentral, pasajeLabel, tituloDe, useTaller } from '@/lib/taller';
 import { sans, serif, useColors, useSettings } from '@/lib/theme';
 import { usePantallaEncendida } from '@/lib/pantalla';
@@ -110,8 +111,10 @@ export default function PresentarScreen() {
   const sections = m.secciones;
   // Los anuncios, si los hay, son la última pantalla: después de la última parte.
   const anuncios = anunciosDe(m);
-  const total = sections.length + (anuncios.length ? 1 : 0);
-  const enAnuncios = anuncios.length > 0 && index === sections.length;
+  // …y el reto de preguntas del mensaje, si se creó, sale en esa misma pantalla con su QR.
+  const hayFinal = anuncios.length > 0 || !!m.reto;
+  const total = sections.length + (hayFinal ? 1 : 0);
+  const enAnuncios = hayFinal && index === sections.length;
   const s = index >= 0 && !enAnuncios ? sections[index] : null;
   const go = (n: number) => {
     const next = Math.max(-1, Math.min(total - 1, n));
@@ -180,7 +183,7 @@ export default function PresentarScreen() {
       </View>
 
       <View style={styles.tramos}>
-        <Tramos partes={anuncios.length ? [...sections, { minutos: 0 }] : sections} parte={index} enLaParte={inSection} alto={4} />
+        <Tramos partes={hayFinal ? [...sections, { minutos: 0 }] : sections} parte={index} enLaParte={inSection} alto={4} />
       </View>
 
       {evento && (
@@ -350,7 +353,7 @@ export default function PresentarScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.counter, { color: colors.muted }]}>AL TERMINAR</Text>
-                <Text style={[styles.title, { color: colors.accent, marginTop: 2 }]}>Anuncios</Text>
+                <Text style={[styles.title, { color: colors.accent, marginTop: 2 }]}>{anuncios.length ? 'Anuncios' : 'Para esta semana'}</Text>
               </View>
             </View>
             <View style={{ marginTop: 18, gap: 12 }}>
@@ -361,7 +364,8 @@ export default function PresentarScreen() {
                 </View>
               ))}
             </View>
-            {evento && enVivo && index >= evento.puntos.length && (
+            {m.reto ? <RetoEnPantalla codigo={m.reto} size={size} /> : null}
+            {anuncios.length > 0 && evento && enVivo && index >= evento.puntos.length && (
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 16 }}>
                 La congregación no ve los anuncios porque el evento se publicó antes de escribirlos. Vuelve a publicarlo desde «Presentarlo en vivo» para que les lleguen.
               </Text>
@@ -398,7 +402,7 @@ export default function PresentarScreen() {
           style={[styles.navBtn, { alignItems: 'flex-end' }, index >= total - 1 && { opacity: 0.3 }]}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{anuncios.length && index === sections.length - 1 ? 'Anuncios' : 'Siguiente'}</Text>
+            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{hayFinal && index === sections.length - 1 ? (anuncios.length ? 'Anuncios' : 'El reto') : 'Siguiente'}</Text>
             <ChevronRightIcon color={colors.text} size={18} strokeWidth={2} />
           </View>
         </Pressable>

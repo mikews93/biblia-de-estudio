@@ -18,7 +18,7 @@ import { lineaVida } from '@/lib/vidaComunidad';
  * Zarza para responder sin salir de Hoy, frases de toda la comunidad que no son de nadie y, solo para quien compartió,
  * a cuántas personas les habló. Si hoy no hay nada que decir, no ocupa lugar.
  */
-export default function ComunidadHoyCard({ colors, conCuenta }: { colors: Colors; conCuenta: boolean }) {
+export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors: Colors; conCuenta: boolean; estilo?: object }) {
   const [d, setD] = useState<ComunidadHoy | null>(null);
   const [texto, setTexto] = useState('');
   const [enviada, setEnviada] = useState(false);
@@ -61,7 +61,7 @@ export default function ComunidadHoyCard({ colors, conCuenta }: { colors: Colors
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="comunidad-hoy">
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo]} testID="comunidad-hoy">
       <Text style={[styles.kicker, { color: colors.warm }]}>Hoy en la comunidad</Text>
 
       {z && (

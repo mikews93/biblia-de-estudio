@@ -5386,5 +5386,2349 @@
         }
       ]
     }
+  },
+  "nombre": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Qué significa el nombre de Jesús?",
+    "intro": "Es el nombre más pronunciado de la historia, y casi nadie sabe que es una frase completa. El ángel explicó por qué se llamaría así.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "Ἰησοῦς",
+        "translit": "Iēsoûs",
+        "strong": "G2424",
+        "significa": "Forma griega del hebreo Yehoshúa (Josué): «Jehová es salvación».",
+        "cuerpo": "En hebreo se decía Yehoshúa o Yeshúa, el mismo nombre de Josué, el que hizo entrar a Israel en la tierra prometida. Une el nombre de Dios con el verbo salvar. Por eso el ángel le dijo a José que lo llamara Jesús, porque él salvaría a su pueblo de sus pecados.",
+        "refs": [
+          "mat.1.21",
+          "heb.4.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y «Cristo»",
+        "titulo": "Cristo no es su apellido",
+        "cuerpo": "Cristo es la palabra griega para Mesías: el Ungido, el rey que Dios había prometido. Cuando Andrés le dice a su hermano «hemos hallado al Mesías», está diciendo «hemos hallado al Cristo». Jesucristo quiere decir: Jesús es el Rey prometido.",
+        "refs": [
+          "jhn.1.41",
+          "mat.16.16"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Un nombre sobre todo nombre",
+        "cuerpo": "Pedro dijo que no hay otro nombre bajo el cielo en que podamos ser salvos, y Pablo que ante ese nombre se doblará toda rodilla. Cada vez que lo dices, repites su promesa: Dios salva.",
+        "refs": [
+          "act.4.12",
+          "php.2.9-php.2.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Sabías que cada vez que dices «Jesús» estás diciendo «Dios salva»?",
+          "¿De qué necesitas que te salve hoy?",
+          "Si su nombre es su misión, ¿qué dice tu nombre de cómo vives?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tocas Ἰησοῦς en el interlineal griego, ves su significado y todos los versículos donde aparece.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 1:21",
+          "ref": "mat.1.21"
+        },
+        {
+          "etiqueta": "Dónde más aparece Iēsoûs",
+          "ruta": "/concordancia/G2424"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de Ἰησοῦς (G2424)",
+        "detalle": "Léxico griego y todos los versículos donde aparece.",
+        "ruta": "/concordancia/G2424"
+      },
+      {
+        "titulo": "Comentarios de Mateo 1:21",
+        "detalle": "Por qué el ángel le pone ese nombre.",
+        "ref": "mat.1.21"
+      },
+      {
+        "titulo": "Comentarios de Hechos 4:12",
+        "detalle": "No hay otro nombre en que podamos ser salvos.",
+        "ref": "act.4.12"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20el%20nombre%20de%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el nombre de Jesús: el anuncio a José, el nombre que salva y el nombre sobre todo nombre.",
+      "dias": [
+        {
+          "cap": "mat.1",
+          "titulo": "Llamarás su nombre Jesús",
+          "pregunta": "El ángel explica el nombre antes de que el niño nazca. ¿Qué te dice que Dios anuncie su misión desde el principio?"
+        },
+        {
+          "cap": "act.4",
+          "titulo": "No hay otro nombre",
+          "pregunta": "Pedro y Juan sanan en el nombre de Jesús y los amenazan por eso. ¿Por qué ese nombre incomoda tanto?"
+        },
+        {
+          "cap": "php.2",
+          "titulo": "Un nombre sobre todo nombre",
+          "pregunta": "El nombre más alto lo recibe el que más se humilló. ¿Qué te enseña eso sobre la grandeza?"
+        }
+      ]
+    }
+  },
+  "hora": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A qué hora murió Jesús?",
+    "intro": "Los evangelios dan la hora con un detalle que sorprende: lo crucificaron de mañana, se oscureció a mediodía y murió a media tarde.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "De la hora tercera a la hora novena",
+        "cuerpo": "Los judíos contaban las horas desde la salida del sol. Marcos dice que lo crucificaron a la hora tercera, cerca de las nueve de la mañana. Desde la hora sexta, mediodía, hubo tinieblas sobre toda la tierra hasta la hora novena, cerca de las tres de la tarde. A esa hora Jesús clamó a gran voz y entregó el espíritu.",
+        "refs": [
+          "mrk.15.25",
+          "mat.27.45-mat.27.46",
+          "luk.23.44-luk.23.46"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Otro detalle",
+        "titulo": "La hora de la oración",
+        "cuerpo": "La hora novena era la hora de la oración en el templo: a esa hora subían Pedro y Juan a orar en Hechos 3. Mientras en el templo se oraba, el velo se rasgó de arriba abajo y el camino a Dios quedó abierto.",
+        "refs": [
+          "act.3.1",
+          "mat.27.51"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Y la hora sexta de Juan?",
+        "titulo": "Dos maneras de contar",
+        "cuerpo": "Juan dice que Pilato presentó a Jesús «como a la hora de sexta». Muchos comentaristas explican que Juan cuenta las horas como los romanos, desde la medianoche, así que serían las seis de la mañana, antes de la crucifixión. Otros dicen que todos dan horas aproximadas. Ninguno cambia lo esencial: murió esa tarde, el día de la preparación de la Pascua.",
+        "refs": [
+          "jhn.19.14",
+          "jhn.19.31"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice que Jesús muriera a la hora en que el pueblo oraba?",
+          "Tres horas de oscuridad a pleno día: ¿qué crees que quería mostrar Dios?",
+          "Si el velo se rasgó a esa hora, ¿qué te impide acercarte hoy a Dios?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Marcos 15 con el griego, las referencias cruzadas y los comentarios, versículo por versículo.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Marcos 15:25",
+          "ref": "mrk.15.25"
+        },
+        {
+          "etiqueta": "Preguntar: ¿a qué hora murió Jesús?",
+          "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20hora%20muri%C3%B3%20Jes%C3%BAs%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Marcos 15:25",
+        "detalle": "La hora tercera y cómo contaban las horas los judíos.",
+        "ref": "mrk.15.25"
+      },
+      {
+        "titulo": "Comentarios de Juan 19:14",
+        "detalle": "La hora sexta de Juan y las dos maneras de contar.",
+        "ref": "jhn.19.14"
+      },
+      {
+        "titulo": "Spurgeon: «El clamor más triste desde la cruz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2803"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20hora%20muri%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con las horas de la cruz: la crucifixión, las tinieblas y el velo rasgado.",
+      "dias": [
+        {
+          "cap": "mrk.15",
+          "titulo": "Era la hora tercera",
+          "pregunta": "Marcos anota las horas como quien no quiere que olvidemos nada. ¿Qué detalle de este capítulo te detiene?"
+        },
+        {
+          "cap": "luk.23",
+          "titulo": "En tus manos encomiendo mi espíritu",
+          "pregunta": "Jesús muere orando un salmo. ¿Qué palabras quisieras tener en la boca en tu última hora?",
+          "sermon": "spurgeon-1881"
+        },
+        {
+          "cap": "heb.10",
+          "titulo": "Un camino nuevo y vivo",
+          "pregunta": "El velo rasgado es una puerta abierta. ¿Cómo vas a usar hoy ese acceso a Dios?"
+        }
+      ]
+    }
+  },
+  "resucito": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Qué día y a qué hora resucitó Jesús?",
+    "intro": "Nadie vio el momento exacto. Lo que los evangelios cuentan es quién llegó primero, a qué hora y qué encontró.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "El primer día de la semana, muy de mañana",
+        "cuerpo": "Los cuatro evangelios coinciden: las mujeres fueron al sepulcro el primer día de la semana, nuestro domingo, muy temprano. Juan dice que todavía estaba oscuro; Marcos, que ya salía el sol. Cuando llegaron, la piedra estaba removida y el sepulcro, vacío. Marcos lo resume así: resucitó por la mañana, el primer día de la semana.",
+        "refs": [
+          "mat.28.1",
+          "mrk.16.2",
+          "jhn.20.1",
+          "mrk.16.9"
+        ]
+      },
+      {
+        "tipo": "posturas",
+        "kicker": "¿Y los tres días y tres noches?",
+        "posturas": [
+          {
+            "titulo": "Se contaba cada parte del día como un día",
+            "cuerpo": "Es la explicación de la mayoría: viernes, sábado y domingo, contando cualquier parte del día como un día entero, como se hacía entonces. En Ester, «tres días» de ayuno terminan «al tercer día». Por eso Jesús también dijo que resucitaría «al tercer día».",
+            "refs": [
+              "mat.12.40",
+              "mat.16.21",
+              "est.4.16",
+              "est.5.1"
+            ]
+          },
+          {
+            "titulo": "Pudo morir antes del viernes",
+            "cuerpo": "Algunos creen que fue crucificado el jueves o el miércoles, porque esa semana hubo un sábado especial de Pascua además del sábado normal. Así cuentan tres noches completas. Las dos posturas creen igual en la tumba vacía.",
+            "refs": [
+              "jhn.19.31"
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Por eso la iglesia se reúne el domingo",
+        "cuerpo": "Desde el principio los creyentes se reunían el primer día de la semana para partir el pan y apartar sus ofrendas. Cada domingo es una pequeña Pascua: celebramos que la tumba está vacía.",
+        "refs": [
+          "act.20.7",
+          "1co.16.2",
+          "rev.1.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué cambia en tu domingo saber que celebra la resurrección?",
+          "Las mujeres fueron con especias para un muerto. ¿Buscas a Jesús como a alguien vivo?",
+          "¿Qué «piedra» te preocupa que Dios ya haya removido?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer los cuatro relatos de la resurrección uno junto al otro y ver qué detalle aporta cada uno.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 20:1",
+          "ref": "jhn.20.1"
+        },
+        {
+          "etiqueta": "Preguntar: ¿cómo son tres días y tres noches?",
+          "ruta": "/preguntar?q=%C2%BFC%C3%B3mo%20se%20cuentan%20los%20tres%20d%C3%ADas%20y%20tres%20noches%20de%20Jes%C3%BAs%20en%20la%20tumba%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Mateo 12:40",
+        "detalle": "La señal de Jonás y la forma de contar los días.",
+        "ref": "mat.12.40"
+      },
+      {
+        "titulo": "Comentarios de Juan 20:1",
+        "detalle": "María Magdalena llega cuando aún estaba oscuro.",
+        "ref": "jhn.20.1"
+      },
+      {
+        "titulo": "Spurgeon: «Ha resucitado el Señor verdaderamente»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1106"
+      },
+      {
+        "titulo": "Maclaren: «Más que Jonás»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-a-greater-than-jonas"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20d%C3%ADa%20resucit%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la mañana de la resurrección, contada por Mateo, Juan y Pablo.",
+      "dias": [
+        {
+          "cap": "mat.28",
+          "titulo": "No está aquí, porque ha resucitado",
+          "pregunta": "El ángel invita a ver el lugar vacío. ¿Qué te hace falta ver para creer de verdad?"
+        },
+        {
+          "cap": "jhn.20",
+          "titulo": "Siendo aún oscuro",
+          "pregunta": "María busca a Jesús en la oscuridad y él la llama por su nombre. ¿Cuándo te ha encontrado Dios así?",
+          "sermon": "spurgeon-1106"
+        },
+        {
+          "cap": "1co.15",
+          "titulo": "Primicias de los que durmieron",
+          "pregunta": "Pablo dice que sin resurrección nuestra fe es vana. ¿Qué cambia en tu vida porque Jesús vive?"
+        }
+      ]
+    }
+  },
+  "edad": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A qué edad murió Jesús?",
+    "intro": "Todos decimos 33 años, pero la Biblia no da la cifra. Se calcula con dos pistas que dejan Lucas y Juan.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Primera pista",
+        "titulo": "Como de treinta años al empezar",
+        "cuerpo": "Lucas dice que Jesús, al comenzar su ministerio, era como de treinta años. No da la edad exacta: «como de» significa más o menos.",
+        "refs": [
+          "luk.3.23"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Segunda pista",
+        "titulo": "Tres Pascuas en Juan",
+        "cuerpo": "Juan menciona por lo menos tres Pascuas durante el ministerio de Jesús: en el capítulo 2, en el 6 y la de su muerte. Eso da unos tres años de ministerio. Treinta más tres: de ahí sale el famoso 33. Muchos estudiosos lo ponen entre los 33 y los 36, porque Herodes murió poco después de que Jesús naciera.",
+        "refs": [
+          "jhn.2.13",
+          "jhn.6.4",
+          "jhn.11.55"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Una vida corta y completa",
+        "cuerpo": "Jesús murió joven, pero pudo decir «consumado es». No le faltó nada por hacer. La medida de una vida no es cuánto dura, sino si hace la obra que el Padre le dio.",
+        "refs": [
+          "jhn.17.4",
+          "jhn.19.30"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te dice que la obra más grande de la historia se hiciera en solo tres años?",
+          "Si tu vida terminara hoy, ¿podrías decir que acabaste lo que Dios te dio?",
+          "¿Qué estás dejando para «cuando tengas tiempo»?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver en la línea de tiempo la vida de Jesús y los reyes de su época.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Lucas 3:23",
+          "ref": "luk.3.23"
+        },
+        {
+          "etiqueta": "Ver la línea de tiempo",
+          "ruta": "/historia"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Lucas 3:23",
+        "detalle": "«Como de treinta años» y lo que significa.",
+        "ref": "luk.3.23"
+      },
+      {
+        "titulo": "Comentarios de Juan 2:13",
+        "detalle": "La primera Pascua del ministerio de Jesús.",
+        "ref": "jhn.2.13"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFA%20qu%C3%A9%20edad%20muri%C3%B3%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la vida corta y completa de Jesús.",
+      "dias": [
+        {
+          "cap": "luk.3",
+          "titulo": "Como de treinta años",
+          "pregunta": "Jesús esperó treinta años para empezar. ¿Qué te enseña eso sobre los tiempos de Dios?"
+        },
+        {
+          "cap": "jhn.17",
+          "titulo": "He acabado la obra",
+          "pregunta": "Jesús ora sabiendo que va a morir y dice que acabó su obra. ¿Cuál es la obra que Dios te dio a ti?"
+        },
+        {
+          "cap": "psa.90",
+          "titulo": "Enséñanos a contar nuestros días",
+          "pregunta": "Moisés pide aprender a contar los días. ¿Cómo cambiaría tu semana si los contaras así?"
+        }
+      ]
+    }
+  },
+  "monedas": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por cuántas monedas vendieron a Jesús?",
+    "intro": "Treinta piezas de plata. La cifra no es casual: era el precio de un esclavo, y un profeta la había escrito siglos antes.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἀργύριον",
+        "translit": "argýrion",
+        "strong": "G0694",
+        "significa": "Plata; monedas de plata.",
+        "cuerpo": "Judas preguntó a los príncipes de los sacerdotes cuánto le darían, y le señalaron treinta piezas de plata. Probablemente eran siclos de plata, el dinero del templo.",
+        "refs": [
+          "mat.26.14-mat.26.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "De dónde sale la cifra",
+        "titulo": "El precio de un esclavo",
+        "cuerpo": "En la ley de Moisés, si un buey mataba a un esclavo, el dueño pagaba treinta siclos de plata. Eso valía Jesús para ellos. Y Zacarías, cinco siglos antes, había escrito que pesarían por el pastor de Israel treinta piezas de plata, y que terminarían echadas al alfarero en la casa de Jehová.",
+        "refs": [
+          "exo.21.32",
+          "zec.11.12-zec.11.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que pasó con el dinero",
+        "titulo": "El campo del alfarero",
+        "cuerpo": "Judas devolvió las monedas y las arrojó en el templo. Los sacerdotes no quisieron ponerlas en la ofrenda porque era precio de sangre, y compraron con ellas el campo del alfarero para sepultar extranjeros. Así se cumplió lo escrito.",
+        "refs": [
+          "mat.27.3-mat.27.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿En cuánto valoras tú a Jesús?",
+          "Los sacerdotes tuvieron escrúpulos con el dinero, pero no con condenar a un inocente. ¿Dónde ves esa misma contradicción hoy?",
+          "Jesús, vendido como esclavo, pagó para hacernos libres. ¿Qué te dice eso de tu valor?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza ves cómo se conectan Mateo 27 y Zacarías 11 en las referencias cruzadas, con el griego y el hebreo.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 26:15",
+          "ref": "mat.26.15"
+        },
+        {
+          "etiqueta": "Abrir Zacarías 11:12",
+          "ref": "zec.11.12"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de ἀργύριον (G0694)",
+        "detalle": "Léxico griego y dónde aparece la palabra.",
+        "ruta": "/concordancia/G0694"
+      },
+      {
+        "titulo": "Comentarios de Mateo 26:15",
+        "detalle": "El trato de Judas con los sacerdotes.",
+        "ref": "mat.26.15"
+      },
+      {
+        "titulo": "Comentarios de Zacarías 11:12",
+        "detalle": "Las treinta piezas de plata en el profeta.",
+        "ref": "zec.11.12"
+      },
+      {
+        "titulo": "Comentarios de Éxodo 21:32",
+        "detalle": "El precio de un esclavo en la ley.",
+        "ref": "exo.21.32"
+      },
+      {
+        "titulo": "Spurgeon: «La traición»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-494"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con las treinta piezas de plata: la profecía, el trato y el final del dinero.",
+      "dias": [
+        {
+          "cap": "zec.11",
+          "titulo": "Treinta piezas de plata",
+          "pregunta": "Dios llama a esa suma «hermoso precio» con ironía. ¿Qué te dice del valor que le damos a Dios?"
+        },
+        {
+          "cap": "mat.26",
+          "titulo": "¿Qué me queréis dar?",
+          "pregunta": "La misma noche una mujer derrama un perfume carísimo y Judas vende a Jesús. ¿Con cuál de los dos te pareces más?"
+        },
+        {
+          "cap": "mat.27",
+          "titulo": "Precio de sangre",
+          "pregunta": "El dinero terminó comprando un cementerio para extranjeros. ¿Cómo puede Dios usar incluso lo que se hizo mal?"
+        }
+      ]
+    }
+  },
+  "judas": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por qué Judas traicionó a Jesús?",
+    "intro": "Caminó tres años con él, vio sus milagros y aun así lo entregó. La Biblia no deja una sola razón, sino varias que se juntaron.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "El amor al dinero",
+        "cuerpo": "Juan cuenta que Judas tenía la bolsa del grupo y era ladrón: sacaba de lo que echaban en ella. Cuando fue a los sacerdotes, su primera pregunta fue cuánto le darían.",
+        "refs": [
+          "jhn.12.6",
+          "mat.26.14-mat.26.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Algo más profundo",
+        "titulo": "Entró Satanás en Judas",
+        "cuerpo": "Lucas y Juan dicen que Satanás entró en Judas. No le quita la culpa: Judas ya había abierto la puerta. Y todo sucedió como estaba escrito en el Salmo 41: el que comía mi pan levantó contra mí el calcañar.",
+        "refs": [
+          "luk.22.3",
+          "jhn.13.27",
+          "psa.41.9",
+          "jhn.13.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Remordimiento no es arrepentimiento",
+        "cuerpo": "Esa misma noche Pedro negó a Jesús y Judas lo entregó. Los dos lloraron su pecado. Judas sintió remordimiento y se quitó la vida; Pedro se arrepintió, volvió y fue restaurado. La diferencia no fue el tamaño del pecado, sino a quién acudieron después. Algunos suponen que Judas esperaba un Mesías político, pero eso la Biblia no lo dice.",
+        "refs": [
+          "mat.27.3-mat.27.5",
+          "luk.22.61-luk.22.62",
+          "2co.7.10"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Judas estuvo cerca de Jesús y no lo conoció. ¿Se puede estar en la iglesia y no conocerlo?",
+          "¿Qué «bolsa» pequeña podría estar abriendo la puerta a algo más grande en tu vida?",
+          "Cuando fallas, ¿huyes como Judas o vuelves como Pedro?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "Pregúntaselo a la Biblia en Zarza: te responde con los versículos y lo que dicen los comentarios clásicos.",
+      "acciones": [
+        {
+          "etiqueta": "Preguntar: ¿por qué Judas traicionó a Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20Judas%20traicion%C3%B3%20a%20Jes%C3%BAs%3F"
+        },
+        {
+          "etiqueta": "Abrir Juan 13:27",
+          "ref": "jhn.13.27"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 12:6",
+        "detalle": "Judas tenía la bolsa y era ladrón.",
+        "ref": "jhn.12.6"
+      },
+      {
+        "titulo": "Comentarios de Juan 13:27",
+        "detalle": "«Lo que haces, hazlo más presto».",
+        "ref": "jhn.13.27"
+      },
+      {
+        "titulo": "Comentarios de Mateo 27:3",
+        "detalle": "El remordimiento de Judas.",
+        "ref": "mat.27.3"
+      },
+      {
+        "titulo": "Maclaren: «La despedida de Judas»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-dismissal-of-judas"
+      },
+      {
+        "titulo": "Spurgeon: «La traición»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-494"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20Judas%20traicion%C3%B3%20a%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con Judas y Pedro: dos caídas la misma noche y dos finales distintos.",
+      "dias": [
+        {
+          "cap": "jhn.13",
+          "titulo": "Y era de noche",
+          "pregunta": "Jesús le lava los pies a Judas sabiendo lo que hará. ¿Qué te dice eso del amor de Jesús?",
+          "sermon": "maclaren-the-dismissal-of-judas"
+        },
+        {
+          "cap": "mat.27",
+          "titulo": "He pecado entregando la sangre inocente",
+          "pregunta": "Judas confiesa su pecado a los sacerdotes, pero no a Jesús. ¿A quién le cuentas tú tus caídas?"
+        },
+        {
+          "cap": "jhn.21",
+          "titulo": "Simón, ¿me amas?",
+          "pregunta": "Jesús restaura a Pedro con tres preguntas. ¿Qué pregunta te está haciendo hoy a ti?"
+        }
+      ]
+    }
+  },
+  "cruz": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Por qué crucificaron a Jesús?",
+    "intro": "Hay dos respuestas y las dos son verdad: lo que decían los hombres que lo condenaron, y lo que Dios estaba haciendo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que decían los hombres",
+        "titulo": "Blasfemia, rebelión y envidia",
+        "cuerpo": "El concilio judío lo condenó por blasfemia, porque dijo ser el Cristo, el Hijo de Dios. Ante Pilato lo acusaron de hacerse rey y de rebelarse contra César, que era lo que Roma castigaba con la cruz. Y Pilato sabía que lo habían entregado por envidia.",
+        "refs": [
+          "mrk.14.61-mrk.14.64",
+          "luk.23.2",
+          "jhn.19.12",
+          "mat.27.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que Dios estaba haciendo",
+        "titulo": "Herido por nuestras rebeliones",
+        "cuerpo": "Pedro dijo que Jesús fue entregado por el determinado consejo de Dios. Isaías lo había visto siglos antes: herido fue por nuestras rebeliones. Y Jesús mismo dijo que nadie le quitaba la vida, sino que él la ponía de sí mismo.",
+        "refs": [
+          "act.2.23",
+          "isa.53.5",
+          "jhn.10.17-jhn.10.18"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Por qué una cruz?",
+        "titulo": "Hecho maldición por nosotros",
+        "cuerpo": "La ley decía que el colgado en un madero era maldito. Pablo lo explica: Cristo nos redimió de la maldición de la ley hecho por nosotros maldición. Y Jesús había anunciado que sería levantado de la tierra para atraer a todos a sí mismo.",
+        "refs": [
+          "deu.21.23",
+          "gal.3.13",
+          "jhn.12.32-jhn.12.33"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Te ves en la multitud que pidió la cruz o al pie de ella?",
+          "Si Jesús puso su vida por voluntad propia, ¿qué te dice de cuánto te ama?",
+          "¿Qué maldición o culpa necesitas dejar en la cruz hoy?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Isaías 53 junto a los evangelios y ver cada referencia cruzada a la cruz.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Isaías 53:5",
+          "ref": "isa.53.5"
+        },
+        {
+          "etiqueta": "Preguntar: ¿por qué crucificaron a Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20crucificaron%20a%20Jes%C3%BAs%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Marcos 14:61",
+        "detalle": "La acusación de blasfemia ante el concilio.",
+        "ref": "mrk.14.61"
+      },
+      {
+        "titulo": "Comentarios de Isaías 53:5",
+        "detalle": "El siervo herido por nuestras rebeliones.",
+        "ref": "isa.53.5"
+      },
+      {
+        "titulo": "Comentarios de Gálatas 3:13",
+        "detalle": "Hecho maldición por nosotros.",
+        "ref": "gal.3.13"
+      },
+      {
+        "titulo": "Spurgeon: «Pilato y nosotros, culpables de la muerte del Salvador»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1648"
+      },
+      {
+        "titulo": "Spurgeon: «Cristo crucificado»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-7"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20crucificaron%20a%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la cruz: el juicio, la profecía y lo que significa para ti.",
+      "dias": [
+        {
+          "cap": "jhn.19",
+          "titulo": "He aquí el hombre",
+          "pregunta": "Pilato no halla culpa en él y aun así lo entrega. ¿Dónde ves hoy a gente que sabe lo correcto y no lo hace?",
+          "sermon": "spurgeon-1648"
+        },
+        {
+          "cap": "isa.53",
+          "titulo": "Herido por nuestras rebeliones",
+          "pregunta": "Isaías habla en plural: nuestras rebeliones, nuestros pecados. ¿Puedes leerlo poniendo tu nombre?"
+        },
+        {
+          "cap": "gal.3",
+          "titulo": "Hecho maldición por nosotros",
+          "pregunta": "Cristo tomó la maldición que nos tocaba. ¿Qué cambia en ti saber que ya no estás bajo condena?"
+        }
+      ]
+    }
+  },
+  "bautizo": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Quién bautizó a Jesús, y por qué se bautizó si no tenía pecado?",
+    "intro": "Fue Juan el Bautista, en el río Jordán. Lo curioso es que Juan no quería hacerlo, y Jesús le explicó por qué sí.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "βαπτίζω",
+        "translit": "baptízō",
+        "strong": "G0907",
+        "significa": "Sumergir, lavar sumergiendo.",
+        "cuerpo": "Jesús vino de Galilea al Jordán para ser bautizado por Juan. Juan se lo quería impedir: yo necesito ser bautizado por ti, ¿y tú vienes a mí? Jesús le respondió que así convenía cumplir toda justicia.",
+        "refs": [
+          "mat.3.13-mat.3.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Por qué se bautizó?",
+        "titulo": "No por sus pecados, sino por los nuestros",
+        "cuerpo": "Jesús no tenía pecado. Al bautizarse se puso en la fila de los pecadores, igual que después cargaría con nuestros pecados en la cruz. Era el comienzo público de su obra: el que no conoció pecado se hizo pecado por nosotros.",
+        "refs": [
+          "heb.4.15",
+          "2co.5.21",
+          "isa.53.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que se vio ese día",
+        "titulo": "El Padre, el Hijo y el Espíritu",
+        "cuerpo": "Al salir del agua los cielos se abrieron, el Espíritu descendió como paloma y la voz del Padre dijo: este es mi Hijo amado, en el cual tengo contentamiento. Lucas añade que Jesús tenía como treinta años.",
+        "refs": [
+          "mat.3.16-mat.3.17",
+          "luk.3.21-luk.3.23"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús se puso en la fila de los pecadores. ¿Qué te dice eso de cómo te recibe a ti?",
+          "El Padre dijo «tengo contentamiento» antes de que Jesús hiciera un solo milagro. ¿Crees que Dios te ama antes de lo que haces?",
+          "Si ya te bautizaste, ¿qué significó para ti? Si no, ¿qué te detiene?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza ves dónde queda el Jordán en el mapa de Mateo 3 y tocas βαπτίζω en el interlineal griego.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Mateo 3:13",
+          "ref": "mat.3.13"
+        },
+        {
+          "etiqueta": "Ver el mapa de Mateo 3",
+          "ruta": "/mapa/mateo/3"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de βαπτίζω (G0907)",
+        "detalle": "Léxico griego y todos los versículos donde aparece.",
+        "ruta": "/concordancia/G0907"
+      },
+      {
+        "titulo": "Comentarios de Mateo 3:15",
+        "detalle": "Cumplir toda justicia.",
+        "ref": "mat.3.15"
+      },
+      {
+        "titulo": "Maclaren: «El bautismo de Jesús»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-baptism-of-jesus"
+      },
+      {
+        "titulo": "Spurgeon: «Lecciones del bautismo de Cristo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3298"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20se%20bautiz%C3%B3%20Jes%C3%BAs%20si%20no%20ten%C3%ADa%20pecado%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el bautismo de Jesús y lo que significa el nuestro.",
+      "dias": [
+        {
+          "cap": "mat.3",
+          "titulo": "Así nos conviene cumplir toda justicia",
+          "pregunta": "Juan se sentía indigno y Jesús lo animó. ¿En qué te sientes indigno de servir a Dios?",
+          "sermon": "maclaren-the-baptism-of-jesus"
+        },
+        {
+          "cap": "jhn.1",
+          "titulo": "He aquí el Cordero de Dios",
+          "pregunta": "Juan señala a Jesús y dos discípulos lo siguen. ¿A quién le has señalado tú a Jesús?"
+        },
+        {
+          "cap": "rom.6",
+          "titulo": "Sepultados con él",
+          "pregunta": "Pablo dice que el bautismo es morir y resucitar con Cristo. ¿Qué parte de tu vida vieja necesitas dejar sepultada?"
+        }
+      ]
+    }
+  },
+  "ladrones": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿A quiénes crucificaron con Jesús?",
+    "intro": "A dos malhechores, uno a cada lado. Uno de ellos protagonizó la conversión más rápida de la Biblia.",
+    "bloques": [
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "λῃστής",
+        "translit": "lēstḗs",
+        "strong": "G3027",
+        "significa": "Salteador, bandido; también se usaba para rebeldes armados.",
+        "cuerpo": "Mateo y Marcos los llaman con esta palabra, la misma que Juan usa para Barrabás. Probablemente no eran rateros comunes, sino bandidos violentos. Así se cumplió lo que Isaías escribió: fue contado con los perversos.",
+        "refs": [
+          "mat.27.38",
+          "jhn.18.40",
+          "isa.53.12"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que pasó en la cruz",
+        "titulo": "Uno se burló y el otro creyó",
+        "cuerpo": "Al principio los dos lo injuriaban. Pero uno cambió: reprendió al otro, reconoció que ellos sufrían justamente y que Jesús no había hecho nada malo, y le pidió: acuérdate de mí cuando vinieres a tu reino. Jesús le respondió: hoy estarás conmigo en el paraíso.",
+        "refs": [
+          "mat.27.44",
+          "luk.23.39-luk.23.43"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "¿Y sus nombres?",
+        "titulo": "Dimas y Gestas no están en la Biblia",
+        "cuerpo": "Los nombres Dimas y Gestas vienen de un escrito apócrifo posterior, el llamado Evangelio de Nicodemo. La Biblia no dice cómo se llamaban. Lo que sí dice es que uno de ellos fue salvo sin bautismo, sin obras y sin tiempo, solo por confiar en Jesús.",
+        "refs": [
+          "luk.23.42-luk.23.43",
+          "eph.2.8-eph.2.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Con cuál de los dos ladrones te identificas hoy?",
+          "El ladrón no tenía nada que ofrecer. ¿Crees que Dios te recibe igual?",
+          "¿Hay alguien que te parezca «demasiado tarde» para Jesús?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Lucas 23 con el griego, los comentarios y sermones clásicos sobre el ladrón que creyó.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Lucas 23:42",
+          "ref": "luk.23.42"
+        },
+        {
+          "etiqueta": "Dónde más aparece lēstḗs",
+          "ruta": "/concordancia/G3027"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Concordancia de λῃστής (G3027)",
+        "detalle": "Léxico griego y dónde aparece la palabra.",
+        "ruta": "/concordancia/G3027"
+      },
+      {
+        "titulo": "Comentarios de Lucas 23:43",
+        "detalle": "«Hoy estarás conmigo en el paraíso».",
+        "ref": "luk.23.43"
+      },
+      {
+        "titulo": "Spurgeon: «El ladrón moribundo bajo una nueva luz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1881"
+      },
+      {
+        "titulo": "Maclaren: «El ladrón moribundo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-dying-thief"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQui%C3%A9nes%20fueron%20crucificados%20con%20Jes%C3%BAs%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el ladrón que creyó: la cruz, la profecía y la gracia.",
+      "dias": [
+        {
+          "cap": "luk.23",
+          "titulo": "Hoy estarás conmigo",
+          "pregunta": "El ladrón pidió poco y recibió todo. ¿Qué le pedirías tú a Jesús si fuera tu última oportunidad?",
+          "sermon": "spurgeon-1881"
+        },
+        {
+          "cap": "isa.53",
+          "titulo": "Fue contado con los perversos",
+          "pregunta": "Jesús murió entre criminales a propósito. ¿Qué te dice de a quiénes vino a buscar?"
+        },
+        {
+          "cap": "eph.2",
+          "titulo": "Por gracia sois salvos",
+          "pregunta": "El ladrón no pudo hacer ninguna obra. ¿En qué estás confiando tú para ser salvo?"
+        }
+      ]
+    }
+  },
+  "apostoles": {
+    "serie": "Preguntas sobre Jesús",
+    "titulo": "¿Cómo murieron los apóstoles de Jesús?",
+    "intro": "La Biblia solo cuenta la muerte de dos de ellos. Lo demás viene de escritores cristianos antiguos, y conviene separar una cosa de la otra.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice la Biblia",
+        "titulo": "Santiago, el primero; Judas, el que se perdió",
+        "cuerpo": "Herodes Agripa mató a cuchillo a Santiago, el hermano de Juan: fue el primer apóstol mártir. Judas Iscariote, después de entregar a Jesús, se ahorcó. Y Jesús le anunció a Pedro con qué muerte iba a glorificar a Dios: extenderías tus manos y te ceñirá otro.",
+        "refs": [
+          "act.12.1-act.12.2",
+          "mat.27.5",
+          "jhn.21.18-jhn.21.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que cuentan los escritores antiguos",
+        "titulo": "Pedro, Pablo y Juan",
+        "cuerpo": "Eusebio de Cesarea, el primer historiador de la iglesia (siglo IV), recoge que Pedro fue crucificado en Roma cabeza abajo, porque así lo pidió, y que Pablo fue decapitado en Roma en tiempos de Nerón. Ireneo de Lyon, discípulo de un discípulo de Juan, dice que Juan vivió hasta muy anciano en Éfeso, hasta los tiempos del emperador Trajano. De los demás apóstoles hay tradiciones distintas que no se pueden confirmar.",
+        "refs": [
+          "2ti.4.6-2ti.4.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que nos dice a nosotros",
+        "titulo": "Nadie muere por algo que sabe que es mentira",
+        "cuerpo": "Los apóstoles vieron al Señor resucitado y no se callaron, aunque les costó la cárcel y la vida. Mucha gente muere por algo que cree verdad; nadie entrega la vida por algo que sabe que inventó. Su testimonio es una de las pruebas más fuertes de la resurrección.",
+        "refs": [
+          "act.4.19-act.4.20",
+          "1co.15.3-1co.15.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué estarías dispuesto a perder por seguir a Jesús?",
+          "Jesús le dijo a Pedro cómo moriría y luego le dijo «sígueme». ¿Qué te dice eso de confiar en él con tu futuro?",
+          "¿Por qué crees que los apóstoles no se callaron?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer Hechos con el mapa de los viajes y ver en la línea de tiempo dónde quedan los apóstoles.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Hechos 12:2",
+          "ref": "act.12.2"
+        },
+        {
+          "etiqueta": "Abrir Juan 21:18",
+          "ref": "jhn.21.18"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Hechos 12:2",
+        "detalle": "La muerte de Santiago, el primer apóstol mártir.",
+        "ref": "act.12.2"
+      },
+      {
+        "titulo": "Comentarios de Juan 21:18",
+        "detalle": "Jesús anuncia la muerte de Pedro.",
+        "ref": "jhn.21.18"
+      },
+      {
+        "titulo": "Eusebio de Cesarea, Historia eclesiástica II.25 y III.1",
+        "detalle": "La muerte de Pablo y de Pedro en Roma, según los escritores que Eusebio cita."
+      },
+      {
+        "titulo": "Ireneo de Lyon, Contra las herejías III.3.4",
+        "detalle": "Juan permaneció en Éfeso hasta los tiempos de Trajano."
+      },
+      {
+        "titulo": "Spurgeon: «La restauración de Pedro»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2034"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los apóstoles: la promesa a Pedro, el primer mártir y el valor de no callar.",
+      "dias": [
+        {
+          "cap": "jhn.21",
+          "titulo": "Sígueme tú",
+          "pregunta": "Jesús le dice a Pedro cómo morirá y luego: sígueme. ¿Puedes seguirlo sin saber todo lo que viene?",
+          "sermon": "spurgeon-2034"
+        },
+        {
+          "cap": "act.12",
+          "titulo": "Mató a cuchillo a Jacobo",
+          "pregunta": "Santiago muere y Pedro es librado en el mismo capítulo. ¿Cómo confías en Dios cuando no entiendes sus caminos?"
+        },
+        {
+          "cap": "act.4",
+          "titulo": "No podemos dejar de decir",
+          "pregunta": "Pedro y Juan no se callan aunque los amenacen. ¿Qué te hace callar a ti?"
+        }
+      ]
+    }
+  },
+  "corto": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más corto de la Biblia?",
+    "intro": "Todos dicen que es «Jesús lloró». En la Reina-Valera hay dos más cortos, pero ninguno dice tanto en tan poco.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Contando letras",
+        "titulo": "«No matarás.»",
+        "cuerpo": "En la Reina-Valera 1909, el versículo con menos letras es Éxodo 20:13: «No matarás.» Son dos palabras, y se repite igual en Deuteronomio 5:17. Muy cerca están «No hurtarás.» y «Orad sin cesar.».",
+        "refs": [
+          "exo.20.13",
+          "deu.5.17",
+          "1th.5.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más famoso",
+        "titulo": "«Y lloró Jesús.»",
+        "cuerpo": "Juan 11:35 se hizo famoso como el más corto porque en inglés son dos palabras: «Jesus wept». Jesús estaba ante la tumba de su amigo Lázaro y sabía que lo iba a resucitar en unos minutos, y aun así lloró con los que lloraban. Los judíos dijeron: «Mirad cómo le amaba».",
+        "refs": [
+          "jhn.11.35",
+          "jhn.11.36",
+          "rom.12.15"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἐδάκρυσεν",
+        "translit": "edákrysen",
+        "strong": "G1145",
+        "significa": "Derramó lágrimas, lloró en silencio.",
+        "cuerpo": "Para María y los judíos Juan usa otra palabra, la del llanto en voz alta del luto. Para Jesús usa esta: lágrimas que caen. En griego el versículo más corto del Nuevo Testamento es otro: «Estad siempre gozosos», en 1 Tesalonicenses 5:16.",
+        "refs": [
+          "jhn.11.33",
+          "1th.5.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús sabía el final feliz y aun así lloró. ¿Qué te dice eso de cómo ve Dios tu dolor?",
+          "¿Por qué crees que Dios dijo «No matarás» en dos palabras, sin explicaciones?",
+          "¿Qué versículo corto podrías aprenderte hoy y llevar contigo toda la semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Juan 11 con el griego palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 11:35",
+          "ref": "jhn.11.35"
+        },
+        {
+          "etiqueta": "Preguntar: ¿por qué lloró Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20llor%C3%B3%20Jes%C3%BAs%20ante%20la%20tumba%20de%20L%C3%A1zaro%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 11:35",
+        "detalle": "Por qué lloró Jesús si iba a resucitar a Lázaro.",
+        "ref": "jhn.11.35"
+      },
+      {
+        "titulo": "Spurgeon: «Y lloró Jesús»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2091"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con versículos cortos que dicen mucho: el llanto de Jesús, el mandamiento y la alegría.",
+      "dias": [
+        {
+          "cap": "jhn.11",
+          "titulo": "Y lloró Jesús",
+          "pregunta": "Jesús llora con Marta y María antes de resucitar a Lázaro. ¿Con quién necesitas llorar tú esta semana?",
+          "sermon": "spurgeon-2091"
+        },
+        {
+          "cap": "exo.20",
+          "titulo": "No matarás",
+          "pregunta": "Diez palabras que siguen en pie. ¿Cuál te cuesta más guardar hoy?"
+        },
+        {
+          "cap": "1th.5",
+          "titulo": "Estad siempre gozosos",
+          "pregunta": "Gozosos, orando, dando gracias: ¿cuál de las tres te falta hoy?"
+        }
+      ]
+    }
+  },
+  "largo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más largo de la Biblia?",
+    "intro": "Es Ester 8:9: un decreto que salvó a todo un pueblo, escrito en cada idioma del imperio para que nadie se quedara sin entenderlo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Ochenta palabras",
+        "cuerpo": "En la Reina-Valera 1909, Ester 8:9 tiene unas ochenta palabras. Cuenta que llamaron a los escribanos del rey y escribieron lo que mandó Mardoqueo a los judíos y a los gobernantes de las ciento veintisiete provincias, desde la India hasta Etiopía, a cada pueblo en su lengua.",
+        "refs": [
+          "est.8.9"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué es tan largo",
+        "titulo": "Un decreto para todos",
+        "cuerpo": "Amán había logrado un decreto para matar a todos los judíos, y una ley del rey no se podía revocar. La salida fue otro decreto que les permitía defenderse. El versículo es largo porque quiere dejar claro que la noticia llegó a todos, en todos los idiomas, con correos a caballo.",
+        "refs": [
+          "est.3.13",
+          "est.8.8",
+          "est.8.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie nota",
+        "titulo": "Dios no se nombra, pero está",
+        "cuerpo": "Ester es el único libro de la Biblia que no menciona a Dios por nombre. Aun así, todo encaja: una reina en el lugar justo, un rey que no puede dormir y una noticia que corre hasta el último rincón. Mardoqueo le dijo a Ester: «¿Y quién sabe si para esta hora te han hecho llegar al reino?».",
+        "refs": [
+          "est.4.14",
+          "est.6.1"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El decreto se escribió en cada idioma para que todos entendieran. ¿A quién le falta oír la buena noticia en su propio idioma?",
+          "¿Dónde ves la mano de Dios en tu vida, aunque nadie la nombre?",
+          "Ester no podía borrar el primer decreto, pero sí escribir otro. ¿Qué te dice eso del evangelio?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Ester con la línea de tiempo, los mapas del imperio persa y las fichas de cada personaje.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Ester 8:9",
+          "ref": "est.8.9"
+        },
+        {
+          "etiqueta": "¿Quién fue Ester?",
+          "ruta": "/personajes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Ester 8:9",
+        "detalle": "El segundo decreto y los correos del rey.",
+        "ref": "est.8.9"
+      },
+      {
+        "titulo": "Spurgeon: «La providencia vista en el libro de Ester»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1201"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20largo%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días en Ester: el decreto de muerte, la valentía de la reina y el decreto que salvó.",
+      "dias": [
+        {
+          "cap": "est.3",
+          "titulo": "El decreto de Amán",
+          "pregunta": "Un hombre herido en su orgullo quiere destruir a un pueblo entero. ¿Qué hace el orgullo cuando no se le pone freno?"
+        },
+        {
+          "cap": "est.4",
+          "titulo": "Para esta hora",
+          "pregunta": "Mardoqueo le dice a Ester que quizá llegó al reino para este momento. ¿Para qué te ha puesto Dios donde estás?",
+          "sermon": "spurgeon-1777"
+        },
+        {
+          "cap": "est.8",
+          "titulo": "A cada pueblo en su lengua",
+          "pregunta": "La buena noticia corre a caballo por todo el imperio. ¿A quién se la vas a llevar tú?",
+          "sermon": "spurgeon-1201"
+        }
+      ]
+    }
+  },
+  "capitulo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el capítulo más corto y el más largo de la Biblia?",
+    "intro": "Están uno al lado del otro: el Salmo 117 tiene dos versículos y el Salmo 119 tiene ciento setenta y seis. Y el más corto es justo el del centro de la Biblia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El más corto",
+        "titulo": "Salmo 117: dos versículos",
+        "cuerpo": "«Alabad a Jehová, naciones todas; pueblos todos, alabadle. Porque ha engrandecido sobre nosotros su misericordia; y la verdad de Jehová es para siempre». Un salmo de Israel que invita a todas las naciones. Pablo lo cita para mostrar que el evangelio era también para los gentiles.",
+        "refs": [
+          "psa.117.1-psa.117.2",
+          "rom.15.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El del centro",
+        "titulo": "El capítulo 595 de 1.189",
+        "cuerpo": "La Biblia tiene 1.189 capítulos. Si los cuentas en orden, el número 595, el del medio, es el Salmo 117. Circula también que el versículo central es Salmo 118:8, pero con los 31.102 versículos el centro cae entre Salmo 103:1 y 103:2: «Bendice, alma mía, a Jehová».",
+        "refs": [
+          "psa.103.1-psa.103.2",
+          "psa.118.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más largo",
+        "titulo": "Salmo 119: ciento setenta y seis versículos",
+        "cuerpo": "Es un acróstico: veintidós estrofas, una por cada letra del alfabeto hebreo, de ocho versículos cada una. Casi todos sus versículos hablan de la palabra de Dios con un nombre distinto: ley, testimonios, mandamientos, estatutos, juicios, dichos.",
+        "refs": [
+          "psa.119.105",
+          "psa.119.11",
+          "psa.119.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El capítulo más corto invita a todas las naciones. ¿Qué te dice eso del corazón de Dios?",
+          "El más largo es un canto a la palabra de Dios. ¿Qué lugar tiene hoy la Biblia en tu día?",
+          "Si escribieras un salmo de dos versículos, ¿qué le dirías a Dios?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees los Salmos con el hebreo palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir el Salmo 117",
+          "ref": "psa.117.1"
+        },
+        {
+          "etiqueta": "Abrir el Salmo 119",
+          "ref": "psa.119.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios del Salmo 117",
+        "detalle": "El salmo de las naciones.",
+        "ref": "psa.117.1"
+      },
+      {
+        "titulo": "Comentarios del Salmo 119:105",
+        "detalle": "Lámpara es a mis pies tu palabra.",
+        "ref": "psa.119.105"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20cap%C3%ADtulo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los salmos del récord: el más corto, el del centro y el más largo.",
+      "dias": [
+        {
+          "cap": "psa.117",
+          "titulo": "Naciones todas",
+          "pregunta": "Dos versículos para todo el mundo. ¿Por quién de otra nación o cultura puedes orar hoy?"
+        },
+        {
+          "cap": "psa.103",
+          "titulo": "Bendice, alma mía",
+          "pregunta": "David se habla a sí mismo para no olvidar los beneficios de Dios. ¿Cuál vas a recordar hoy?"
+        },
+        {
+          "cap": "psa.119",
+          "titulo": "Lámpara es a mis pies",
+          "pregunta": "Lee despacio aunque sea una estrofa de ocho versículos. ¿Qué frase quieres guardar en tu corazón?",
+          "sermon": "spurgeon-3197"
+        }
+      ]
+    }
+  },
+  "libros": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuántos libros tiene la Biblia?",
+    "intro": "Sesenta y seis: treinta y nueve en el Antiguo Testamento y veintisiete en el Nuevo. Una biblioteca entera que cuenta una sola historia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Las cifras",
+        "titulo": "66 libros, 1.189 capítulos, 31.102 versículos",
+        "cuerpo": "El Antiguo Testamento tiene 39 libros y el Nuevo 27. El libro más largo es Salmos, con 150 capítulos y 2.461 versículos. El más corto es 2 Juan, con 13 versículos. En la Reina-Valera 1909 son unas 700 mil palabras.",
+        "refs": [
+          "psa.150.6",
+          "2jn.1.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué 66 y no 73",
+        "titulo": "Lo que tenían los judíos",
+        "cuerpo": "Las Biblias católicas añaden siete libros, los deuterocanónicos, como Tobías o Macabeos. Los evangélicos siguen el canon hebreo, el que tenían los judíos en tiempos de Jesús: Pablo dice que a ellos les fue confiada la palabra de Dios. Jesús mismo habló de la ley de Moisés, los profetas y los salmos.",
+        "refs": [
+          "rom.3.2",
+          "luk.24.44"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que la une",
+        "titulo": "Muchos libros, una historia",
+        "cuerpo": "La escribieron unos cuarenta autores en unos mil quinientos años: pastores, reyes, pescadores, un médico. Aun así, Jesús dijo que las Escrituras dan testimonio de él, y Pablo que toda la Escritura es inspirada por Dios.",
+        "refs": [
+          "jhn.5.39",
+          "2ti.3.16",
+          "luk.24.27"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cuántos de los 66 libros has leído completos?",
+          "Si toda la Biblia habla de Jesús, ¿dónde lo encuentras en el libro que estás leyendo ahora?",
+          "¿Qué libro corto podrías leer completo esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tienes los 66 libros en varias versiones, con el hebreo y el griego, la línea de tiempo y planes para leerlos todos.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir 2 Juan",
+          "ref": "2jn.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «La Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-15"
+      },
+      {
+        "titulo": "Comentarios de 2 Timoteo 3:16",
+        "detalle": "Toda la Escritura es inspirada por Dios.",
+        "ref": "2ti.3.16"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1ntos%20libros%20tiene%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la Biblia hablando de sí misma: el libro más corto, la Escritura inspirada y Jesús en todas las Escrituras.",
+      "dias": [
+        {
+          "cap": "2jn.1",
+          "titulo": "El libro más corto",
+          "pregunta": "Trece versículos sobre la verdad y el amor. ¿Cuál de los dos te cuesta más vivir?"
+        },
+        {
+          "cap": "2ti.3",
+          "titulo": "Toda la Escritura",
+          "pregunta": "La Escritura enseña, redarguye, corrige e instruye. ¿Cuál de esas cuatro necesitas hoy?",
+          "sermon": "spurgeon-15"
+        },
+        {
+          "cap": "luk.24",
+          "titulo": "Lo que de él decían",
+          "pregunta": "Jesús explica cómo todas las Escrituras hablan de él. ¿Dónde lo has visto tú en el Antiguo Testamento?"
+        }
+      ]
+    }
+  },
+  "empezar": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Por dónde empezar a leer la Biblia?",
+    "intro": "No por Génesis 1 de corrido hasta Apocalipsis. Empieza por Jesús: un evangelio corto, y después el resto tiene sentido.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Primero",
+        "titulo": "Un evangelio",
+        "cuerpo": "Marcos es el evangelio más corto: dieciséis capítulos, se lee en una semana. Juan dice para qué escribió el suyo: para que creáis que Jesús es el Cristo, y para que creyendo tengáis vida en su nombre. Empezar por Jesús es empezar por el centro.",
+        "refs": [
+          "mrk.1.1",
+          "jhn.20.31"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Después",
+        "titulo": "El principio y los salmos",
+        "cuerpo": "Con un evangelio leído, Génesis cuenta cómo empezó todo y por qué hacía falta un Salvador. Los Salmos y Proverbios se leen poco a poco, uno al día: enseñan a orar y a vivir. Luego Hechos y las cartas muestran cómo vivía la iglesia.",
+        "refs": [
+          "gen.1.1",
+          "psa.1.1-psa.1.2",
+          "act.2.42"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo leer",
+        "titulo": "Poco, cada día, con una pregunta",
+        "cuerpo": "Mejor un capítulo cada día que diez una vez al mes. Pregunta qué dice de Dios, qué dice de ti y qué vas a hacer con lo que leíste. Los de Berea escudriñaban cada día las Escrituras, y Josué recibió el mandato de meditar en ellas de día y de noche.",
+        "refs": [
+          "act.17.11",
+          "jos.1.8",
+          "psa.119.105"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te ha impedido leer la Biblia hasta ahora?",
+          "¿A qué hora del día podrías leer un capítulo sin prisa?",
+          "¿Con quién podrías leer el mismo evangelio y comentarlo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes seguir un plan, escuchar el capítulo, ver las palabras del original y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Empezar por Marcos 1",
+          "ref": "mrk.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Cómo leer la Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1503"
+      },
+      {
+        "titulo": "Whitefield: «El deber de escudriñar las Escrituras»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/whitefield-37"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20d%C3%B3nde%20empezar%20a%20leer%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días para empezar: Jesús, el principio de todo y cómo leer.",
+      "dias": [
+        {
+          "cap": "mrk.1",
+          "titulo": "Principio del evangelio",
+          "pregunta": "Marcos va directo a Jesús. ¿Qué te llama la atención de él en este primer capítulo?"
+        },
+        {
+          "cap": "gen.1",
+          "titulo": "En el principio",
+          "pregunta": "Dios crea y ve que es bueno. ¿Qué te dice esto de cómo te ve a ti?"
+        },
+        {
+          "cap": "psa.1",
+          "titulo": "En su ley medita de día y de noche",
+          "pregunta": "El salmo compara al que medita con un árbol junto al agua. ¿Qué cambiaría en ti con un capítulo al día?",
+          "sermon": "spurgeon-1503"
+        }
+      ]
+    }
+  },
+  "levita": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué era un levita en la Biblia?",
+    "intro": "Un levita era un descendiente de Leví, uno de los doce hijos de Jacob. Dios apartó a esa tribu para servir en el tabernáculo y no le dio tierra: Él mismo era su herencia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El nombre",
+        "titulo": "Leví, «unido»",
+        "cuerpo": "Lea le puso Leví a su tercer hijo porque esperaba que por fin su marido se uniera a ella. De ese hijo salió la tribu que Dios uniría a su servicio.",
+        "refs": [
+          "gen.29.34"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué esa tribu",
+        "titulo": "Los que se pusieron del lado de Dios",
+        "cuerpo": "Cuando el pueblo adoró el becerro de oro, Moisés preguntó quién era de Jehová, y se juntaron con él todos los hijos de Leví. Después Dios tomó a los levitas para sí en lugar de los primogénitos de Israel.",
+        "refs": [
+          "exo.32.26",
+          "num.3.12",
+          "num.8.14"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué hacían",
+        "titulo": "Llevar, servir, enseñar y alabar",
+        "cuerpo": "Llevaban el arca y armaban el tabernáculo, enseñaban la ley al pueblo y alababan a Dios cada mañana y cada tarde. Solo los hijos de Aarón, que también era levita, eran sacerdotes; los demás levitas los ayudaban en el servicio.",
+        "refs": [
+          "deu.10.8",
+          "deu.33.10",
+          "1ch.23.30",
+          "num.8.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Sin tierra",
+        "titulo": "Jehová es su heredad",
+        "cuerpo": "Cuando Israel repartió la tierra, Leví no recibió una región: vivía en cuarenta y ocho ciudades repartidas entre las tribus y del diezmo que daba el pueblo. Su herencia no era un campo, era Dios.",
+        "refs": [
+          "deu.10.9",
+          "num.18.21",
+          "num.35.7"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "לֵוִי",
+        "translit": "leví",
+        "strong": "H3881",
+        "significa": "Levita: uno de la tribu de Leví.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega aparece solo tres veces: los levitas que fueron a preguntarle a Juan quién era, el levita de la parábola que pasó de largo junto al herido, y Bernabé, «Hijo de consolación», que era levita.",
+        "refs": [
+          "jhn.1.19",
+          "luk.10.32",
+          "act.4.36"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y hoy",
+        "titulo": "Un sacerdocio nuevo",
+        "cuerpo": "Hebreos dice que el sacerdocio levítico no podía hacer perfecto a nadie, y que Jesús es sacerdote de otro orden, el de Melquisedec. Por él, Pedro llama a todos los creyentes «real sacerdocio»: ya no una tribu, sino un pueblo entero que sirve a Dios.",
+        "refs": [
+          "heb.7.11",
+          "1pe.2.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El levita de la parábola sabía servir en el templo pero pasó de largo. ¿Dónde te puede pasar lo mismo?",
+          "¿Qué significaría para ti que Dios sea tu herencia, más que lo que tienes?",
+          "Si eres parte del «real sacerdocio», ¿a quién puedes servir esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer la ficha de Leví, ver cada vez que aparece la palabra en hebreo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "¿Quién fue Leví?",
+          "ruta": "/ficha/h3878"
+        },
+        {
+          "etiqueta": "Leer Números 3",
+          "ref": "num.3.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Un nuevo orden de sacerdotes y levitas»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-992"
+      },
+      {
+        "titulo": "Spurgeon: «El sacerdocio de los creyentes»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3266"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20era%20un%20levita%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los levitas: por qué Dios los escogió, su herencia y el sacerdocio de Jesús.",
+      "dias": [
+        {
+          "cap": "num.3",
+          "titulo": "Serán míos los levitas",
+          "pregunta": "Dios toma a los levitas en lugar de los primogénitos. ¿Qué te dice eso de cómo te escoge a ti?"
+        },
+        {
+          "cap": "deu.10",
+          "titulo": "Jehová es su heredad",
+          "pregunta": "Leví no tuvo tierra, tuvo a Dios. ¿Qué cosa te cuesta dejar de ver como tu herencia?"
+        },
+        {
+          "cap": "heb.7",
+          "titulo": "Un sacerdote para siempre",
+          "pregunta": "Jesús es sacerdote que vive siempre para interceder. ¿Qué le llevarías hoy?",
+          "sermon": "spurgeon-3266"
+        }
+      ]
+    }
+  },
+  "codo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuánto mide un codo en la Biblia?",
+    "intro": "Un codo era la medida del brazo, del codo a la punta del dedo del medio: unos 45 centímetros. Con él se midieron el arca de Noé, el tabernáculo y el templo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "La medida",
+        "titulo": "Del codo a la punta de los dedos",
+        "cuerpo": "No había metro. Se medía con el cuerpo: el palmo, el dedo y el codo, que era el más usado. Deuteronomio habla del «codo de un hombre», la medida común, de unos 45 centímetros.",
+        "refs": [
+          "deu.3.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En números de hoy",
+        "titulo": "Lo que medían",
+        "cuerpo": "El arca de Noé tenía 300 codos de largo, 50 de ancho y 30 de alto: unos 135 metros por 22 por 13. El arca del pacto, en cambio, medía dos codos y medio por uno y medio: más o menos un metro de largo. La estatua de oro de Nabucodonosor tenía 60 codos de alto, unos 27 metros.",
+        "refs": [
+          "gen.6.15",
+          "exo.25.10",
+          "dan.3.1"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Goliat",
+        "titulo": "Seis codos y un palmo",
+        "cuerpo": "El texto hebreo dice que Goliat medía seis codos y un palmo: casi tres metros. Algunos manuscritos antiguos dicen cuatro codos y un palmo, unos dos metros. En los dos casos, mucho más alto que cualquier soldado de Israel.",
+        "refs": [
+          "1sa.17.4"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Dos codos",
+        "titulo": "El común y el del templo",
+        "cuerpo": "Ezequiel mide el templo de su visión con un codo más largo, de «codo y palmo»: unos 52 centímetros. Era el codo real, que se usaba para las construcciones importantes.",
+        "refs": [
+          "ezk.40.5"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "אַמָּה",
+        "translit": "ammá",
+        "strong": "H0520",
+        "significa": "Antebrazo; la medida del codo a la punta de los dedos.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega es pēchys. Jesús la usa cuando pregunta quién puede añadir un codo a su estatura por preocuparse; como «estatura» también puede significar edad, algunas versiones traducen «añadir una hora a su vida». Y en Apocalipsis el muro de la nueva Jerusalén mide 144 codos.",
+        "refs": [
+          "mat.6.27",
+          "rev.21.17"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Dios dio medidas exactas para el arca y el tabernáculo. ¿Qué te dice eso de su cuidado por los detalles?",
+          "Jesús dice que preocuparse no añade ni un codo. ¿Qué preocupación podrías entregarle hoy?",
+          "¿Qué cosa grande, como Goliat, te parece imposible de enfrentar ahora?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver en el original cada vez que aparece la palabra codo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Génesis 6",
+          "ref": "gen.6.1"
+        },
+        {
+          "etiqueta": "Leer Mateo 6:25",
+          "ref": "mat.6.25"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Sin congoja»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1692"
+      },
+      {
+        "titulo": "Maclaren: «La ansiedad»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-anxious-care"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1nto%20mide%20un%20codo%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el codo: el arca de Noé, el arca del pacto y la ansiedad que no añade nada.",
+      "dias": [
+        {
+          "cap": "gen.6",
+          "titulo": "Trescientos codos",
+          "pregunta": "Noé construyó con las medidas que Dios le dio. ¿En qué te está pidiendo Dios que confíes en sus instrucciones?"
+        },
+        {
+          "cap": "exo.25",
+          "titulo": "Un arca de dos codos y medio",
+          "pregunta": "Dios pidió un lugar pequeño para encontrarse con su pueblo. ¿Dónde te encuentras tú con Él cada día?"
+        },
+        {
+          "cap": "mat.6",
+          "titulo": "Añadir un codo",
+          "pregunta": "Jesús te invita a buscar primero el reino. ¿Qué cambiaría en tu semana si lo hicieras?",
+          "sermon": "maclaren-anxious-care"
+        }
+      ]
+    }
+  },
+  "sexta": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué es la hora sexta en la Biblia?",
+    "intro": "Es el mediodía. Los judíos contaban las horas del día desde la salida del sol, cerca de las seis de la mañana: la hora tercera eran las nueve, la sexta el mediodía y la novena las tres de la tarde.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Cómo contaban",
+        "titulo": "Doce horas de luz",
+        "cuerpo": "Jesús pregunta: ¿no tiene el día doce horas? Se contaban desde que salía el sol hasta que se ponía. En la parábola de los obreros, el dueño sale a contratar a la hora tercera, a la sexta, a la novena y a la undécima, la última hora de trabajo.",
+        "refs": [
+          "jhn.11.9",
+          "mat.20.3",
+          "mat.20.5",
+          "mat.20.6"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Junto al pozo",
+        "titulo": "A mediodía, con calor",
+        "cuerpo": "Jesús, cansado del camino, se sentó junto al pozo de Jacob «como a la hora de sexta». A esa hora, con el sol más fuerte, llegó una mujer sola a sacar agua. Jesús la esperaba allí.",
+        "refs": [
+          "jhn.4.6",
+          "jhn.4.7"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una hora para orar",
+        "titulo": "Mañana, mediodía y tarde",
+        "cuerpo": "Pedro subió a la azotea a orar cerca de la hora sexta, y allí Dios le mostró que el evangelio era también para los gentiles. David oraba tarde, mañana y mediodía, y Daniel se arrodillaba tres veces al día.",
+        "refs": [
+          "act.10.9",
+          "psa.55.17",
+          "dan.6.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En la cruz",
+        "titulo": "Tinieblas a mediodía",
+        "cuerpo": "Cuando Jesús estaba en la cruz, desde la hora sexta hasta la novena hubo tinieblas sobre toda la tierra: a la hora en que más luz debía haber, se hizo oscuro.",
+        "refs": [
+          "mrk.15.33",
+          "luk.23.44"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἕκτος",
+        "translit": "héktos",
+        "strong": "G1623",
+        "significa": "Sexto.",
+        "cuerpo": "Es el número ordinal: la sexta hora, el sexto mes. Lucas la usa también para contar que al sexto mes del embarazo de Elisabet el ángel Gabriel fue enviado a María.",
+        "refs": [
+          "jhn.19.14",
+          "luk.1.26"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús esperó a la samaritana a la hora en que nadie salía. ¿Dónde te ha buscado Dios cuando estabas solo?",
+          "¿En qué momento de tu día podrías detenerte a orar, como Pedro a mediodía?",
+          "El que llegó a la hora undécima recibió lo mismo. ¿Qué te dice eso de la gracia?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer cómo se contaban las horas el día de la cruz y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "¿A qué hora murió Jesús?",
+          "ruta": "/estudio/hora"
+        },
+        {
+          "etiqueta": "Leer Juan 4",
+          "ref": "jhn.4.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Jesús sentado junto al pozo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2570"
+      },
+      {
+        "titulo": "Maclaren: «Del alba al mediodía»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-from-dawn-to-noon"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20es%20la%20hora%20sexta%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la hora sexta: el pozo, la azotea y la cruz.",
+      "dias": [
+        {
+          "cap": "jhn.4",
+          "titulo": "Como a la hora de sexta",
+          "pregunta": "Jesús le pidió agua a quien nadie le hablaba. ¿A quién podrías acercarte tú?",
+          "sermon": "spurgeon-2570"
+        },
+        {
+          "cap": "act.10",
+          "titulo": "Pedro ora a mediodía",
+          "pregunta": "Dios le habló a Pedro en un rato de oración en medio del día. ¿Cuándo podrías hacer tú esa pausa?"
+        },
+        {
+          "cap": "mrk.15",
+          "titulo": "Tinieblas hasta la hora novena",
+          "pregunta": "Jesús pasó la oscuridad por ti. ¿Qué te dice eso en tu momento más oscuro?"
+        }
+      ]
+    }
+  },
+  "incienso": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué significa el incienso en la Biblia?",
+    "intro": "El incienso era una mezcla de especias que se quemaba en un altar de oro cada mañana y cada tarde. Su humo, que sube, es una imagen de la oración que llega a Dios.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El altar de oro",
+        "titulo": "Mañana y tarde",
+        "cuerpo": "Dios mandó hacer un altar pequeño para quemar el incienso, delante del velo. Aarón lo quemaba cada mañana al arreglar las lámparas y cada tarde al encenderlas: nunca se apagaba el olor delante de Dios. La Reina-Valera lo llama «sahumerio» o «perfume».",
+        "refs": [
+          "exo.30.1",
+          "exo.30.7",
+          "exo.30.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una receta santa",
+        "titulo": "Solo para Dios",
+        "cuerpo": "La mezcla llevaba estacte, uña olorosa, gálbano e incienso puro en partes iguales, y nadie podía hacer otra igual para sí. Cuando Nadab y Abiú ofrecieron un fuego que Dios no había mandado, murieron; y el rey Uzías se volvió leproso por quemar incienso, que solo le tocaba a los sacerdotes.",
+        "refs": [
+          "exo.30.34",
+          "exo.30.37",
+          "lev.10.1",
+          "2ch.26.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Entre los muertos y los vivos",
+        "titulo": "El incienso que detuvo la plaga",
+        "cuerpo": "Cuando una plaga empezó a matar al pueblo, Aarón corrió con el incensario en medio de la gente y se puso entre los muertos y los vivos, y la mortandad cesó. En el Día de la Expiación, la nube de incienso cubría el propiciatorio para que el sumo sacerdote no muriera.",
+        "refs": [
+          "num.16.47",
+          "num.16.48",
+          "lev.16.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La oración",
+        "titulo": "Que suba como incienso",
+        "cuerpo": "David pide que su oración suba delante de Dios como un perfume. Mientras Zacarías ponía el incienso en el templo, el pueblo oraba afuera. Y en Apocalipsis el humo del incienso sube delante de Dios con las oraciones de los santos: ninguna se pierde.",
+        "refs": [
+          "psa.141.2",
+          "luk.1.10",
+          "rev.8.3",
+          "rev.8.4"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "קְטֹרֶת",
+        "translit": "qetóret",
+        "strong": "H7004",
+        "significa": "Humo perfumado: lo que se quema y sube con buen olor.",
+        "cuerpo": "El incienso que los magos le llevaron a Jesús es otra palabra, líbanos: la resina blanca de un árbol, la misma que entraba en la receta del templo. Pablo dice que Cristo se entregó por nosotros como sacrificio a Dios en olor suave.",
+        "refs": [
+          "mat.2.11",
+          "eph.5.2"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Tus oraciones suben delante de Dios como incienso. ¿Cuál quieres que suba hoy?",
+          "Aarón se puso entre los muertos y los vivos. ¿Por quién podrías interceder esta semana?",
+          "El incienso se quemaba mañana y tarde. ¿Cómo sería tu día con oración al empezar y al terminar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver la palabra en hebreo cada vez que aparece y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Éxodo 30",
+          "ref": "exo.30.1"
+        },
+        {
+          "etiqueta": "Leer el Salmo 141",
+          "ref": "psa.141.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Maclaren: «El altar del incienso»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-altar-of-incense"
+      },
+      {
+        "titulo": "Maclaren: «El incienso de la oración»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-incense-of-prayer"
+      },
+      {
+        "titulo": "Spurgeon: «Incienso y luz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1710"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20el%20incienso%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el incienso: el altar de oro, el Día de la Expiación y las oraciones que suben.",
+      "dias": [
+        {
+          "cap": "exo.30",
+          "titulo": "El altar del perfume",
+          "pregunta": "El incienso se quemaba cada mañana y cada tarde. ¿Qué lugar tiene la oración en tu día?",
+          "sermon": "maclaren-the-altar-of-incense"
+        },
+        {
+          "cap": "lev.16",
+          "titulo": "La nube que cubre",
+          "pregunta": "El sumo sacerdote entraba cubierto por la nube del incienso. ¿Qué te dice eso de cómo te acercas tú a Dios por Jesús?"
+        },
+        {
+          "cap": "rev.8",
+          "titulo": "Con las oraciones de los santos",
+          "pregunta": "Ninguna oración se pierde delante de Dios. ¿Cuál has dejado de hacer porque creíste que no servía?",
+          "sermon": "maclaren-the-incense-of-prayer"
+        }
+      ]
+    }
+  },
+  "shaddai": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué significa El Shaddai?",
+    "intro": "Es uno de los nombres de Dios en hebreo. La Reina-Valera lo traduce «Dios Todopoderoso» u «Omnipotente». Con ese nombre se presentó a Abraham cuando le prometió algo imposible.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "A Abraham",
+        "titulo": "Yo soy el Dios Todopoderoso",
+        "cuerpo": "Abraham tenía noventa y nueve años y no tenía el hijo prometido. Entonces Dios se le apareció y le dijo: Yo soy El Shaddai, el Dios Todopoderoso. Con ese mismo nombre bendijo después a Isaac y a Jacob.",
+        "refs": [
+          "gen.17.1",
+          "gen.28.3",
+          "gen.35.11",
+          "exo.6.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué quiere decir",
+        "titulo": "Un nombre que no se explica del todo",
+        "cuerpo": "Nadie sabe con certeza de dónde viene la palabra. Unos la relacionan con «montaña», como un Dios firme e inmenso; otros con «pecho», porque en Génesis 49:25 el Omnipotente bendice con bendiciones del seno; otros con la idea de «el que basta». Lo seguro es cómo la entendió la traducción griega antigua: muchas veces la puso como «Todopoderoso».",
+        "refs": [
+          "gen.49.25"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En el dolor",
+        "titulo": "Noemí y Job",
+        "cuerpo": "Shaddai aparece 48 veces, y 31 de ellas en Job. Job y Noemí le hablan al Todopoderoso desde el dolor, con preguntas y quejas sinceras. Noemí dice que el Todopoderoso la llenó de amargura, y aun así Dios no la había dejado: la historia termina con un nieto en sus brazos.",
+        "refs": [
+          "rut.1.20",
+          "rut.1.21",
+          "rut.4.16",
+          "job.5.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Un refugio",
+        "titulo": "A la sombra del Omnipotente",
+        "cuerpo": "El Salmo 91 empieza con ese nombre: el que habita al abrigo del Altísimo morará bajo la sombra del Omnipotente. El Dios que puede todo es también el que cubre.",
+        "refs": [
+          "psa.91.1"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "שַׁדַּי",
+        "translit": "shaddái",
+        "strong": "H7706",
+        "significa": "El Todopoderoso, el Omnipotente: un nombre de Dios.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega es pantokrátor, «el que todo lo gobierna». Aparece diez veces: una en 2 Corintios y nueve en Apocalipsis, donde Jesús dice que es el Alfa y la Omega, el Todopoderoso.",
+        "refs": [
+          "2co.6.18",
+          "rev.1.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Dios se presentó como Todopoderoso cuando Abraham ya no podía. ¿Dónde necesitas oír ese nombre hoy?",
+          "Noemí y Job le hablaron a Dios con honestidad en su dolor. ¿Qué le dirías tú?",
+          "¿Qué cambia en tu manera de orar saber que el que todo lo puede también te cubre?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver las 48 veces que aparece Shaddai en el hebreo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Génesis 17",
+          "ref": "gen.17.1"
+        },
+        {
+          "etiqueta": "Leer el Salmo 91",
+          "ref": "psa.91.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Deleitarse en el Omnipotente»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1839"
+      },
+      {
+        "titulo": "Spurgeon: «El guerrero todopoderoso»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3292"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20El%20Shaddai%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con El Shaddai: la promesa a Abraham, el dolor de Noemí y la sombra del Omnipotente.",
+      "dias": [
+        {
+          "cap": "gen.17",
+          "titulo": "Yo soy el Dios Todopoderoso",
+          "pregunta": "Dios le pidió a Abraham que anduviera delante de Él. ¿Qué paso de confianza te está pidiendo a ti?"
+        },
+        {
+          "cap": "rut.1",
+          "titulo": "Llamadme Mara",
+          "pregunta": "Noemí no escondió su amargura. ¿Qué dolor te cuesta decirle a Dios?"
+        },
+        {
+          "cap": "psa.91",
+          "titulo": "Bajo la sombra del Omnipotente",
+          "pregunta": "¿Qué te da miedo hoy, y qué te dice este salmo sobre eso?",
+          "sermon": "spurgeon-1839"
+        }
+      ]
+    }
+  },
+  "ayuno": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué es el ayuno en la Biblia y cómo se hace?",
+    "intro": "Ayunar es dejar de comer por un tiempo para buscar a Dios. La Biblia no lo presenta como una dieta ni como una manera de ganarse algo, sino como humillarse y orar.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Por qué ayunaban",
+        "titulo": "Arrepentirse, pedir ayuda, decidir",
+        "cuerpo": "Nínive ayunó cuando creyó la advertencia de Jonás. Ester pidió tres días de ayuno antes de presentarse al rey sin ser llamada. Esdras ayunó para pedir protección en el camino, y la iglesia de Antioquía ayunaba y oraba cuando el Espíritu les dijo que apartaran a Bernabé y a Saulo.",
+        "refs": [
+          "jon.3.5",
+          "est.4.16",
+          "ezr.8.21",
+          "act.13.2",
+          "act.13.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que enseñó Jesús",
+        "titulo": "En secreto",
+        "cuerpo": "Jesús no dice «si ayunáis» sino «cuando ayunáis». Pide hacerlo sin mostrarlo: lavarse la cara y que solo el Padre lo vea. Y dijo que, cuando el esposo les fuera quitado, sus discípulos ayunarían.",
+        "refs": [
+          "mat.6.16",
+          "mat.6.17",
+          "mat.6.18",
+          "mat.9.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El ayuno que Dios quiere",
+        "titulo": "No solo dejar la comida",
+        "cuerpo": "El pueblo se quejaba de que ayunaba y Dios no hacía caso. Isaías responde: el ayuno que Dios escoge es soltar al oprimido y compartir el pan con el que tiene hambre. Joel pide rasgar el corazón y no los vestidos.",
+        "refs": [
+          "isa.58.3",
+          "isa.58.6",
+          "isa.58.7",
+          "jol.2.12",
+          "jol.2.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo se hacía",
+        "titulo": "Total, parcial, corto o largo",
+        "cuerpo": "Ester no comió ni bebió tres días. Daniel no comió manjares, carne ni vino durante tres semanas. Lo más común era un día, hasta la tarde. Si vas a empezar, una comida basta: usa ese tiempo para orar. Si tienes diabetes, estás embarazada o tienes otra condición de salud, habla antes con tu médico.",
+        "refs": [
+          "est.4.16",
+          "dan.10.3",
+          "jdg.20.26"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "צוֹם",
+        "translit": "tsom",
+        "strong": "H6685",
+        "significa": "Ayuno: no comer, como señal de humillarse delante de Dios.",
+        "cuerpo": "Aparece 26 veces. En la ley solo un día era de ayuno para todos, el Día de la Expiación, cuando se pedía afligir el alma; por eso Hechos lo llama sencillamente «el ayuno». En griego la palabra es nēsteía.",
+        "refs": [
+          "lev.16.29",
+          "act.27.9",
+          "luk.18.12"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Para qué quisieras buscar a Dios con más intensidad en este tiempo?",
+          "Jesús pide ayunar en secreto. ¿Qué cosa haces a veces para que te vean?",
+          "Isaías une el ayuno con compartir el pan. ¿A quién podrías ayudar con lo que dejas de gastar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver la palabra en hebreo y en griego cada vez que aparece y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Mateo 6:16",
+          "ref": "mat.6.16"
+        },
+        {
+          "etiqueta": "Leer Isaías 58",
+          "ref": "isa.58.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Maclaren: «El ayuno»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-fasting"
+      },
+      {
+        "titulo": "Spurgeon: «Ayunos tristes convertidos en fiestas alegres»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2248"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20es%20el%20ayuno%20en%20la%20Biblia%20y%20c%C3%B3mo%20se%20hace%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el ayuno: lo que enseñó Jesús, el ayuno que Dios quiere y el ayuno de Ester.",
+      "dias": [
+        {
+          "cap": "mat.6",
+          "titulo": "Cuando ayunáis",
+          "pregunta": "Jesús pide orar, dar y ayunar en secreto. ¿Cuál de las tres te cuesta más?",
+          "sermon": "maclaren-fasting"
+        },
+        {
+          "cap": "isa.58",
+          "titulo": "El ayuno que yo escogí",
+          "pregunta": "¿Qué injusticia cercana podrías ayudar a soltar esta semana?"
+        },
+        {
+          "cap": "est.4",
+          "titulo": "Ayunad por mí",
+          "pregunta": "Ester pidió que otros ayunaran con ella antes de un paso difícil. ¿Con quién podrías orar por lo que viene?"
+        }
+      ]
+    }
   }
 }

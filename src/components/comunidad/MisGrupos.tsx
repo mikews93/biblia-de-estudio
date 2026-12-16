@@ -23,7 +23,8 @@ export const GroupTypeIcon = ({ tipo, ...p }: IconProps & { tipo: TipoGrupo }) =
   return <Icon {...p} />;
 };
 
-export default function MisGrupos() {
+/** «compacto» (en el perfil): sin la explicación, y crear o unirse como píldoras junto al título. */
+export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
   const colors = useColors();
   const { grupos } = useAccount();
   const [open, setOpen] = useState<string | null>(null);
@@ -42,16 +43,24 @@ export default function MisGrupos() {
     <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="mis-grupos">
       <View style={styles.head}>
         <PeopleIcon color={colors.accent} size={20} />
-        <Text style={[styles.title, { color: colors.text }]}>Mis grupos</Text>
+        <Text style={[styles.title, compacto && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }, { color: colors.text }]}>Mis grupos</Text>
         {grupos && grupos.length > 0 && (
           <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
             <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>{grupos.length}</Text>
           </View>
         )}
+        {compacto && (
+          <View style={[styles.pildoras, { marginLeft: 'auto' }]}>
+            <Pildora icon={PlusIcon} label="Crear" a11y="Crear un grupo" onPress={() => go('/grupos/nuevo')} colors={colors} />
+            <Pildora label="Unirme" a11y="Unirme con un código" onPress={() => setJoining(!joining)} colors={colors} activa={joining} />
+          </View>
+        )}
       </View>
-      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: -4 }}>
-        Toca un grupo para abrirlo, silenciar sus avisos o darte de baja.
-      </Text>
+      {!compacto && (
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: -4 }}>
+          Toca un grupo para abrirlo, silenciar sus avisos o darte de baja.
+        </Text>
+      )}
 
       {grupos === null ? (
         <ActivityIndicator color={colors.accent} style={{ marginVertical: 12 }} />
@@ -79,12 +88,14 @@ export default function MisGrupos() {
         </View>
       )}
 
+      {!compacto && (
       <View style={styles.actions}>
         <Button label="Crear un grupo" icon={PlusIcon} onPress={() => go('/grupos/nuevo')} style={{ flexGrow: 1, flexBasis: 180 }} />
         {!joining && (
           <Button label="Unirme con un código" kind="outline" onPress={() => setJoining(true)} style={{ flexGrow: 1, flexBasis: 180 }} />
         )}
       </View>
+      )}
       {joining && (
         <View style={styles.joinRow}>
           <View style={{ flex: 1 }}>
@@ -102,6 +113,34 @@ export default function MisGrupos() {
         </View>
       )}
     </View>
+  );
+}
+
+function Pildora({
+  icon: Icon,
+  label,
+  a11y,
+  onPress,
+  colors,
+  activa,
+}: {
+  icon?: (p: IconProps) => React.ReactNode;
+  label: string;
+  a11y: string;
+  onPress: () => void;
+  colors: Colors;
+  activa?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      style={({ pressed }) => [styles.pildora, { backgroundColor: activa ? colors.accentSoft : colors.background, borderColor: colors.border }, pressed && { opacity: 0.7 }]}
+    >
+      {Icon && <Icon color={colors.text} size={14} strokeWidth={2.2} />}
+      <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -218,6 +257,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontFamily: serif, fontSize: 19, fontWeight: '700', flex: 1 },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
+  pildoras: { flexDirection: 'row', gap: 6, marginLeft: 4 },
+  pildora: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, minHeight: 32 },
   empty: { borderRadius: 16, padding: 18, alignItems: 'center' },
   list: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12 },
