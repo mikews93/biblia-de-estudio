@@ -15,7 +15,12 @@ describe('pipeline/personajes', () => {
     it(f, () => {
       expect(f).toMatch(/^[gh]\d{4}[a-z]?\.json$/);
       const d = JSON.parse(readFileSync(join(DIR, f), 'utf8')) as Record<string, unknown>;
-      for (const k of Object.keys(d)) expect(['comun', ...CLAVES]).toContain(k);
+      for (const k of Object.keys(d)) expect(['comun', 'aspecto', ...CLAVES]).toContain(k);
+      if ('aspecto' in d) {
+        const [t, ref] = d.aspecto as [string, string];
+        expect(t).toMatch(/[.»]$/);
+        expect(ref).toMatch(REF);
+      }
       if ('comun' in d) expect(typeof d.comun).toBe('string');
       expect((d.aprender as unknown[]).length).toBeGreaterThan(0);
       const vistos = new Set<string>();

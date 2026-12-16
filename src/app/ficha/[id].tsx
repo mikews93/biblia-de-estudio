@@ -8,6 +8,7 @@ import Appear from '@/components/Appear';
 import ImagenCommons from '@/components/ImagenCommons';
 import { Rich } from '@/components/Commentary';
 import { Icono } from '@/components/FichaChips';
+import Retrato from '@/components/Retrato';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, TreeIcon } from '@/components/icons';
 import PlaceMap from '@/components/PlaceMap';
 import { Book, Place, formatRef, getBooks, parseRef } from '@/lib/data';
@@ -128,7 +129,7 @@ export default function FichaScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, wide && styles.contentWide]}>
       <Stack.Screen options={{ title: ficha.nombre.split(' (')[0] }} />
-      <Hero ficha={ficha} colors={colors} wide={wide} />
+      <Hero ficha={ficha} colors={colors} wide={wide} books={books} onRef={openRef} />
       {wide ? (
         <View style={styles.columns}>
           <View style={{ flex: 1.15 }}>
@@ -159,7 +160,7 @@ export default function FichaScreen() {
 
 const toPlace = (l: LugarRef): Place => ({ ...l, name: l.nombre, en: '', type: '', alt: [], verses: [] });
 
-function Hero({ ficha, colors, wide }: { ficha: Ficha; colors: Colors; wide: boolean }) {
+function Hero({ ficha, colors, wide, books, onRef }: { ficha: Ficha; colors: Colors; wide: boolean; books: Book[]; onRef: (ref: string) => void }) {
   const lugar = ficha.tipo === 'l';
   const kicker = lugar ? (ficha.clase ?? 'Lugar') : ficha.tipo === 'g' ? 'Pueblo' : ficha.rol ?? (ficha.tipo === 'f' ? 'Mujer de la Biblia' : 'Personaje');
   const [nombre, aparte] = ficha.nombre.split(' (');
@@ -172,7 +173,11 @@ function Hero({ ficha, colors, wide }: { ficha: Ficha; colors: Colors; wide: boo
     <Appear>
       {ficha.foto && <Foto foto={ficha.foto} nombre={nombre} colors={colors} height={wide ? 320 : 210} />}
       <View style={styles.hero}>
-        <Icono tipo={ficha.tipo} nombre={nombre} colors={colors} size={64} />
+        {ficha.retrato ? (
+          <Retrato id={ficha.id} tipo={ficha.tipo} nombre={nombre} colors={colors} size={wide ? 128 : 96} />
+        ) : (
+          <Icono tipo={ficha.tipo} nombre={nombre} colors={colors} size={64} />
+        )}
         <View style={{ flex: 1 }}>
           <Text style={[styles.kicker, { color: colors.accent }]}>{kicker.toUpperCase()}</Text>
           <Text style={[styles.title, { color: colors.text }]}>
@@ -196,6 +201,7 @@ function Hero({ ficha, colors, wide }: { ficha: Ficha; colors: Colors; wide: boo
           ))}
         </View>
       )}
+      {(ficha.aspecto || ficha.retrato) && <Aspecto ficha={ficha} books={books} colors={colors} onRef={onRef} />}
       <View style={styles.stats}>
         <Stat value={ficha.menciones} label={ficha.menciones === 1 ? 'versículo' : 'versículos'} colors={colors} />
         <Stat value={libros} label={libros === 1 ? 'libro' : 'libros'} colors={colors} />
@@ -206,6 +212,37 @@ function Hero({ ficha, colors, wide }: { ficha: Ficha; colors: Colors; wide: boo
         )}
       </View>
     </Appear>
+  );
+}
+
+/** «Así lo describe la Biblia», y si el retrato es imaginado, que se sepa. */
+function Aspecto({ ficha, books, colors, onRef }: { ficha: Ficha; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
+  const a = ficha.aspecto;
+  return (
+    <View style={[styles.aspecto, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+      <Text style={[styles.leccionTitulo, { color: colors.accent }]}>{a ? 'ASÍ LO DESCRIBE LA BIBLIA' : 'SU RETRATO'}</Text>
+      {a ? (
+        <>
+          <Text style={[styles.leccionTexto, { color: colors.text, marginTop: 4 }]}>{a.t}</Text>
+          <Pressable
+            onPress={() => onRef(a.ref)}
+            style={({ pressed }) => [styles.leccionCita, pressed && styles.pressed]}
+            accessibilityRole="link"
+            accessibilityLabel={`Leer ${books.length ? formatRef(a.ref, books) : a.ref}`}
+          >
+            <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 14, lineHeight: 20 }} numberOfLines={3}>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontFamily: undefined, fontSize: 13 }}>{books.length ? formatRef(a.ref, books) : a.ref}</Text>
+              {'  '}«{a.v}»
+            </Text>
+          </Pressable>
+        </>
+      ) : null}
+      {ficha.retrato && (
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 6 }}>
+          {a ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.' : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.'}
+        </Text>
+      )}
+    </View>
   );
 }
 
@@ -661,6 +698,7 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, lineHeight: 18, marginBottom: 10 },
   sub: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 12, marginBottom: 8 },
   leccionGrupo: { marginTop: 14 },
+  aspecto: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginTop: 14 },
   leccionTitulo: { fontSize: 12, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
   leccion: { flexDirection: 'row', gap: 10, marginTop: 10 },
   leccionPunto: { width: 6, height: 6, borderRadius: 3, marginTop: 9 },

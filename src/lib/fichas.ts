@@ -51,6 +51,10 @@ export type Ficha = {
   cerca?: LugarRef[];
   /** «Lecciones de su vida», escritas a mano (pipeline/personajes): solo de las personas con historia. */
   lecciones?: Lecciones;
+  /** «Así lo describe la Biblia»: lo que el texto dice de su aspecto, con su versículo. */
+  aspecto?: Leccion;
+  /** Tiene retrato en acuarela en public/retratos/<id>.webp. */
+  retrato?: boolean;
 };
 
 /** t: la lección · ref: el versículo que la respalda · v: su texto en la RV1909 */
@@ -62,8 +66,8 @@ export const LECCIONES: { clave: keyof Lecciones; titulo: string }[] = [
   { clave: 'aprender', titulo: 'Qué aprender' },
 ];
 
-/** [id, nombre, tipo, breve, menciones, 1 si tiene lecciones]: los de /personajes, los que tienen lecciones primero */
-export type PersonajeRow = [string, string, Tipo, string, number, 0 | 1];
+/** [id, nombre, tipo, breve, menciones, 1 si tiene lecciones, 1 si tiene retrato]: los de /personajes, los que tienen lecciones primero */
+export type PersonajeRow = [string, string, Tipo, string, number, 0 | 1, (0 | 1)?];
 export const getPersonajes = () => load<PersonajeRow[]>('fichas/personajes.json');
 
 /** «¿Quién fue David en la Biblia?» (María, madre de Jesús → «¿Quién fue María, madre de Jesús…?») */

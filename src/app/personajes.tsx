@@ -7,6 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import Appear from '@/components/Appear';
 import { Icono } from '@/components/FichaChips';
 import { ChevronRightIcon, SearchIcon } from '@/components/icons';
+import Retrato from '@/components/Retrato';
 import { FUENTE_FICHAS, IndiceRow, PersonajeRow, Tipo, buscarFichas, fichaHref, getIndice, getPersonajes } from '@/lib/fichas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -165,7 +166,7 @@ function Tarjeta({ r, colors, ancho, onPress }: { r: PersonajeRow; colors: Color
         (pressed || hovered) && { borderColor: colors.accent },
       ]}
     >
-      <Icono tipo={r[2]} nombre={nombre} colors={colors} size={44} />
+      {r[6] ? <Retrato id={r[0]} tipo={r[2]} nombre={nombre} colors={colors} size={60} /> : <Icono tipo={r[2]} nombre={nombre} colors={colors} size={44} />}
       <View style={{ flex: 1 }}>
         <Text style={[styles.tarjetaNombre, { color: colors.text }]} numberOfLines={1}>
           {nombre}

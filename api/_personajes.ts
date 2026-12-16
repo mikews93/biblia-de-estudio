@@ -30,6 +30,7 @@ export type FichaDatos = {
   cerca?: Ref[];
   /** «Lecciones de su vida» escritas a mano por Zarza (pipeline/personajes), cada una con su versículo. */
   lecciones?: Partial<Record<'virtudes' | 'caidas' | 'aprender', { t: string; ref: string }[]>>;
+  aspecto?: { t: string; ref: string };
 };
 /** [id, nombre, tipo, versículos, formas del nombre en la RV1909] */
 export type CapituloRow = [string, string, Tipo, number[], string[]];
@@ -92,6 +93,7 @@ export function datosDe(f: FichaDatos, etiqueta: (ref: string) => string = (r) =
   if (f.habitantes?.length) out.push(`Habitantes nombrados: ${nombres(f.habitantes)}.`);
   if (f.personas?.length) out.push(`Personas ligadas a este lugar: ${f.personas.slice(0, 8).map((p) => `${p.nombre} (${p.n})`).join(', ')}.`);
   if (f.cerca?.length) out.push(`Cerca de: ${nombres(f.cerca, 5)}.`);
+  if (f.aspecto) out.push(`Cómo lo describe la Biblia: ${f.aspecto.t.replace(/\.$/, '')} (${etiqueta(f.aspecto.ref)}).`);
   // Una línea por grupo, para que la IA pueda citar cada lección con su versículo
   for (const k of ['virtudes', 'caidas', 'aprender'] as const) {
     const ls = f.lecciones?.[k];

@@ -118,6 +118,8 @@ COMUN = {"h1555": "Goliat", "h1339": "Betsabé", "h0121g": "Adán", "h5416h": "N
 PERSONAJES = Path(__file__).resolve().parent / "personajes"
 PERSONAJES_MIN = 10  # menciones para salir en /personajes sin lecciones
 LECCIONES = ("virtudes", "caidas", "aprender")
+# Retratos en acuarela (pipeline/personajes/retratos): public/retratos/<id>.webp. Jesús no lleva rostro.
+RETRATOS = Path(__file__).resolve().parent.parent / "public" / "retratos"
 
 
 def leer_personajes():
@@ -554,11 +556,21 @@ def main():
                         raise SystemExit(f"personajes/{fic['id']}.json: la cita {ref} no existe")
                     items.append({"t": t, "ref": ref, "v": verso})
                 ficha["lecciones"][k] = items
+        if extra.get("aspecto"):
+            # «Así lo describe la Biblia»: lo que el texto dice de su aspecto, con su versículo
+            t, ref = extra["aspecto"]
+            b, c, v = ref.split("-")[0].split(".")
+            verso = text.get((b, int(c), int(v)))
+            if not verso:
+                raise SystemExit(f"personajes/{fic['id']}.json: la cita {ref} no existe")
+            ficha["aspecto"] = {"t": t, "ref": ref, "v": verso}
+        if (RETRATOS / f"{fic['id']}.webp").exists():
+            ficha["retrato"] = True
         ficha["breve"] = breve = BRIEF_FIXES.get(fic["id"], breve)
         write(out, f"fichas/f/{fic['id']}.json", ficha)
         index.append([fic["id"], nombre, fic["tipo"], breve, len(refs), ficha["otros"]])
         if fic["tipo"] in ("m", "f") and ("lecciones" in ficha or len(refs) >= PERSONAJES_MIN):
-            hub.append([fic["id"], nombre, fic["tipo"], breve, len(refs), 1 if "lecciones" in ficha else 0])
+            hub.append([fic["id"], nombre, fic["tipo"], breve, len(refs), 1 if "lecciones" in ficha else 0, 1 if ficha.get("retrato") else 0])
         for (b, c), vs in group_chapters(refs).items():
             forms = sorted(f for f in fic["forms"] if any(f in text.get((b, c, v), "") for v in vs))
             chapters[(b, c)].append([fic["id"], fic["nombre"], fic["tipo"], vs, forms])

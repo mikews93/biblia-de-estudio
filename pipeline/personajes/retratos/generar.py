@@ -3,10 +3,11 @@ Cloudflare AI Gateway que las ilustraciones del Espacio Niños (pipeline/ilustra
 retrato (decisión de Mike).
 
 Cada persona de retratos.json se describe con lo que dice la Biblia de su aspecto (si dice algo) y con su época y su
-tierra. Deja candidatas en candidatas/<id>-<modelo>.webp (no se vuelven a pedir las que ya existen). La elegida se
-guarda en public/personajes/<id>.webp a 640 px.
+tierra. Con el modelo elegido (nano, el estilo de acuarela) los guarda en public/retratos/<id>.webp a 640 px; con
+--probar deja candidatas de los dos modelos en candidatas/<id>-<modelo>.webp para comparar. No se vuelven a pedir los
+que ya existen. Después, `npm run data` marca en las fichas cuáles tienen retrato.
 
-Necesita CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_AI_API_TOKEN. Uso: python3 generar.py [id ...]
+Necesita CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_AI_API_TOKEN. Uso: python3 generar.py [--probar] [id ...]
 """
 import json
 import sys
@@ -21,22 +22,27 @@ MODELOS = {
     'flux': ('black-forest-labs/flux-2-pro-preview', {'width': 1024, 'height': 1024}),
 }
 ilus.ANCHO = 640
-SALIDA = AQUI / 'candidatas'
+ELEGIDO = 'nano'
+CANDIDATAS = AQUI / 'candidatas'
+RETRATOS = AQUI.parent.parent.parent / 'public' / 'retratos'
 
 
 def main():
     if not ilus.CUENTA or not ilus.TOKEN:
         sys.exit('Faltan CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_AI_API_TOKEN')
     cfg = json.loads((AQUI / 'retratos.json').read_text())
-    ids = sys.argv[1:] or list(cfg['personas'])
-    SALIDA.mkdir(exist_ok=True)
+    args = sys.argv[1:]
+    probar = '--probar' in args
+    ids = [a for a in args if not a.startswith('--')] or list(cfg['personas'])
+    modelos = MODELOS if probar else {ELEGIDO: MODELOS[ELEGIDO]}
+    (CANDIDATAS if probar else RETRATOS).mkdir(exist_ok=True)
     fallos = 0
     for id_ in ids:
         if id_ == 'g2424g':
             continue  # sin retrato de Jesús
         prompt = f'{cfg["estilo"]}\n\nPerson: {cfg["personas"][id_]}'
-        for nombre, (modelo, encuadre) in MODELOS.items():
-            destino = SALIDA / f'{id_}-{nombre}.webp'
+        for nombre, (modelo, encuadre) in modelos.items():
+            destino = CANDIDATAS / f'{id_}-{nombre}.webp' if probar else RETRATOS / f'{id_}.webp'
             if destino.exists():
                 continue
             try:
