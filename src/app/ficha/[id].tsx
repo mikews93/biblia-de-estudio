@@ -345,16 +345,16 @@ function Fundido({ colors, hacia, fuerte }: { colors: Colors; hacia: 'abajo' | '
     <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
       <Defs>
         <SvgGradient id={`fundido-${hacia}`} x1="0" y1="0" x2={abajo ? '0' : '1'} y2={abajo ? '1' : '0'}>
-          <Stop offset="0" stopColor={colors.background} stopOpacity={fuerte ? '0.9' : '0'} />
-          <Stop offset={fuerte ? '0.14' : '0.01'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset="0" stopColor={colors.background} stopOpacity={fuerte ? '1' : '0'} />
+          <Stop offset={fuerte ? '0.26' : '0.01'} stopColor={colors.background} stopOpacity="0" />
           <Stop offset={abajo ? '0.45' : '0.6'} stopColor={colors.background} stopOpacity="0" />
           <Stop offset={abajo ? '0.8' : '0.92'} stopColor={colors.background} stopOpacity="0.85" />
           <Stop offset="1" stopColor={colors.background} stopOpacity="1" />
         </SvgGradient>
         <SvgGradient id={`fundido-${hacia}-b`} x1="0" y1="0" x2={abajo ? '1' : '0'} y2={abajo ? '0' : '1'}>
           <Stop offset="0" stopColor={colors.background} stopOpacity={fuerte ? '1' : '0.5'} />
-          <Stop offset={fuerte ? '0.16' : '0.08'} stopColor={colors.background} stopOpacity="0" />
-          <Stop offset={fuerte ? '0.84' : '0.92'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset={fuerte ? '0.28' : '0.08'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset={fuerte ? '0.72' : '0.92'} stopColor={colors.background} stopOpacity="0" />
           <Stop offset="1" stopColor={colors.background} stopOpacity={fuerte ? '1' : '0.5'} />
         </SvgGradient>
       </Defs>
@@ -696,6 +696,7 @@ function EraStrip({ desde, hasta, colors }: { desde: number; hasta: number; colo
 
 function Familia({ ficha, colors, onOpen, onTree }: { ficha: Ficha; colors: Colors; onOpen: (r: FichaRef) => void; onTree: (href: string) => void }) {
   const f = ficha.familia;
+  const libro = useContext(Libro);
   if (!f) return null;
   const groups: [string, FichaRef[]][] = [
     ['Padres', f.padres],
@@ -729,12 +730,16 @@ function Familia({ ficha, colors, onOpen, onTree }: { ficha: Ficha; colors: Colo
               <Text style={[styles.sub, { color: colors.muted }]}>
                 {(title === 'Esposas' && people.length === 1 ? 'Esposa' : title).toUpperCase()}
               </Text>
-              <Chips
-                people={people}
-                colors={colors}
-                onOpen={onOpen}
-                note={(p) => (ficha.id === JESUS && title === 'Padres' && p.tipo === 'm' ? 'padre legal' : undefined)}
-              />
+              {libro ? (
+                <Nombres people={people} colors={colors} onOpen={onOpen} />
+              ) : (
+                <Chips
+                  people={people}
+                  colors={colors}
+                  onOpen={onOpen}
+                  note={(p) => (ficha.id === JESUS && title === 'Padres' && p.tipo === 'm' ? 'padre legal' : undefined)}
+                />
+              )}
             </View>
           ),
       )}
@@ -743,11 +748,41 @@ function Familia({ ficha, colors, onOpen, onTree }: { ficha: Ficha; colors: Colo
 }
 
 function Gente({ title, hint, people, colors, onOpen }: { title: string; hint?: string; people?: FichaRef[]; colors: Colors; onOpen: (r: FichaRef) => void }) {
+  const libro = useContext(Libro);
   if (!people?.length) return null;
   return (
     <Section title={title} hint={hint} colors={colors}>
-      <Chips people={people} colors={colors} onOpen={onOpen} />
+      {libro ? <Nombres people={people} colors={colors} onOpen={onOpen} /> : <Chips people={people} colors={colors} onOpen={onOpen} />}
     </Section>
+  );
+}
+
+/** En la ficha de libro, los nombres van en una línea como en un índice: los primeros y «y N más» para ver el resto. */
+function Nombres({ people, colors, onOpen }: { people: FichaRef[]; colors: Colors; onOpen: (r: FichaRef) => void }) {
+  const [todos, setTodos] = useState(false);
+  const TOPE = 6;
+  const vistos = todos ? people : people.slice(0, TOPE);
+  const resto = people.length - vistos.length;
+  return (
+    <Text style={{ fontFamily: serif, fontSize: 18, lineHeight: 30, color: colors.muted, marginTop: 2 }}>
+      {vistos.map((p, i) => (
+        <Text key={p.id}>
+          {i > 0 ? (i === vistos.length - 1 && !resto ? ' y ' : ', ') : ''}
+          <Text
+            onPress={() => onOpen(p)}
+            accessibilityRole="link"
+            style={{ color: colors.text, textDecorationLine: 'underline', textDecorationColor: colors.border }}
+          >
+            {p.nombre.split(' (')[0]}
+          </Text>
+        </Text>
+      ))}
+      {resto > 0 && (
+        <Text onPress={() => setTodos(true)} accessibilityRole="button" style={{ color: colors.warm, fontWeight: '700' }}>
+          {`  y ${resto} más`}
+        </Text>
+      )}
+    </Text>
   );
 }
 
