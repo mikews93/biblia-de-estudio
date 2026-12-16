@@ -16,6 +16,7 @@ from pathlib import Path
 AQUI = Path(__file__).parent
 sys.path.insert(0, str(AQUI.parent.parent / 'ilustraciones'))
 import generar as ilus  # noqa: E402
+import miniaturas  # noqa: E402
 
 MODELOS = {
     'nano': ('google/nano-banana-2', {'aspect_ratio': '1:1'}),
@@ -51,6 +52,8 @@ def main():
             except Exception as err:
                 fallos += 1
                 print(f'::warning::{id_} con {nombre}: {err}', flush=True)
+    if not probar:
+        print(f'{miniaturas.hacer()} miniaturas hechas', flush=True)
     if fallos:
         print(f'{fallos} retratos no se generaron')
 
