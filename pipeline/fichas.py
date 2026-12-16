@@ -105,7 +105,7 @@ NATIONS = {
 # Nombres que el parecido elige mal (el plural del pueblo en vez del país)
 NAME_FIXES = {"h0758i": "Siria"}
 # Descripción breve propia
-BRIEF_FIXES = {"g2424g": "El Cristo, nacido de María"}
+BRIEF_FIXES = {"g2424g": "El Cristo, nacido de María", "h1807": "Mujer del valle de Sorec, amada por Sansón"}
 # Versículos clave elegidos a mano cuando el artículo no cita ninguno
 KEY_FIXES = {"g2424g": ["isa.7.14", "mat.1.21", "jhn.1.14", "jhn.3.16", "1co.15.3-1co.15.4", "act.1.11"]}
 
