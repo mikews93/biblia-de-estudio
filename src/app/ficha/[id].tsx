@@ -111,15 +111,7 @@ export default function FichaScreen() {
       {!lugar && <Familia ficha={ficha} colors={colors} onOpen={open} onTree={go} />}
       {!lugar && !!ficha.lugares?.length && (
         <Section title="Lugares de su historia" colors={colors} hint="Los que más se nombran con esta persona. Toca uno para ver su ficha.">
-          <PlaceMap
-            places={ficha.lugares.map(toPlace)}
-            colors={colors}
-            height={260}
-            onOpen={(pid) => {
-              const l = ficha.lugares!.find((x) => x.id === pid);
-              if (l) open(l);
-            }}
-          />
+          <LugaresMapa ficha={ficha} colors={colors} onOpen={open} />
         </Section>
       )}
       {lugar && <Gente title="Fundado por" people={ficha.fundador} colors={colors} onOpen={open} />}
@@ -181,6 +173,23 @@ export default function FichaScreen() {
 }
 
 const toPlace = (l: LugarRef): Place => ({ ...l, name: l.nombre, en: '', type: '', alt: [], verses: [] });
+
+/** Los lugares con la misma identidad entre pintadas: si no, el mapa se recalculaba entero cada vez que la ficha se
+ * volvía a pintar (al medir sus secciones, al cargar los libros…). */
+function LugaresMapa({ ficha, colors, onOpen }: { ficha: Ficha; colors: Colors; onOpen: (r: { id: string; nombre: string }) => void }) {
+  const places = useMemo(() => (ficha.lugares ?? []).map(toPlace), [ficha]);
+  return (
+    <PlaceMap
+      places={places}
+      colors={colors}
+      height={260}
+      onOpen={(pid) => {
+        const l = ficha.lugares?.find((x) => x.id === pid);
+        if (l) onOpen(l);
+      }}
+    />
+  );
+}
 
 /** Antetítulo, nombre y la línea breve sin repetir lo que ya dice el antetítulo («Rey, hijo de Isaí» -> «Hijo de Isaí»). */
 function cabecera(ficha: Ficha) {
@@ -814,6 +823,7 @@ function MapaLugar({ ficha, colors, onOpen }: { ficha: Ficha; colors: Colors; on
     const near = (ficha.cerca ?? []).filter((c) => Math.hypot(c.lon - self.lon, c.lat - self.lat) < 1.4).map(toPlace);
     return [self, ...near.filter((p) => p.id !== self.id)];
   }, [ficha]);
+  const foco = useMemo(() => [ficha.id], [ficha.id]);
   if (!ficha.mapa) {
     return (
       <Section title="Dónde estaba" colors={colors}>
@@ -831,7 +841,7 @@ function MapaLugar({ ficha, colors, onOpen }: { ficha: Ficha; colors: Colors; on
         places={places}
         colors={colors}
         height={280}
-        focusIds={[ficha.id]}
+        focusIds={foco}
         onOpen={(pid) => {
           const p = places.find((x) => x.id === pid);
           if (p) onOpen({ id: pid, nombre: p.name });
