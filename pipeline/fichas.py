@@ -109,6 +109,24 @@ BRIEF_FIXES = {"g2424g": "El Cristo, nacido de María"}
 # Versículos clave elegidos a mano cuando el artículo no cita ninguno
 KEY_FIXES = {"g2424g": ["isa.7.14", "mat.1.21", "jhn.1.14", "jhn.3.16", "1co.15.3-1co.15.4", "act.1.11"]}
 
+# Nombre de hoy cuando el de la RV1909 se ve raro o no es el que la gente busca (Acab y no Achâb). El de la RV1909
+# queda entre los otros nombres. Los de pipeline/personajes/<id>.json («comun») también cuentan.
+COMUN = {"h1555": "Goliat", "h1339": "Betsabé", "h0121g": "Adán", "h5416h": "Natán", "h4813g": "María (Miriam)",
+         "g3137g": "María, madre de Jesús", "g3137j": "María de Betania", "g4736": "Esteban", "h2585h": "Enoc",
+         "h5019": "Nabucodonosor", "h0256h": "Acab", "h3122g": "Jonadab"}
+# «Lecciones de su vida» (virtudes, caídas y consecuencias, qué aprender), escritas a mano con cada cita comprobada
+PERSONAJES = Path(__file__).resolve().parent / "personajes"
+PERSONAJES_MIN = 10  # menciones para salir en /personajes sin lecciones
+LECCIONES = ("virtudes", "caidas", "aprender")
+
+
+def leer_personajes():
+    out = {}
+    for f in sorted(PERSONAJES.glob("*.json")):
+        out[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+    return out
+
+
 # Decisiones de TIPNR que la app no muestra: la tribu de María (TIPNR la pone en Leví por Elisabet, Lucas 1:36)
 HIDE_TRIBE = {"G3137G"}
 
@@ -412,7 +430,8 @@ def main():
         return None
 
     # Segunda pasada: la ficha completa
-    index, chapters, gen_map, ob_map = [], defaultdict(list), {}, {}
+    index, chapters, gen_map, ob_map, hub = [], defaultdict(list), {}, {}, []
+    personajes = leer_personajes()
     for key, fic in fichas.items():
         rec, head = fic["rec"], fic["rec"]["head"]
         en, art_refs = article(rec)
@@ -438,9 +457,14 @@ def main():
         citas = defaultdict(lambda: defaultdict(list))
         for b, c, v in refs:
             citas[b][c].append(v)
+        extra = personajes.get(fic["id"], {})
+        nombre = extra.get("comun") or COMUN.get(fic["id"]) or fic["nombre"]
+        otros = {f for f in fic["forms"] if f != nombre.split(" (")[0]}
+        if nombre != fic["nombre"]:
+            otros.add(fic["nombre"].split(" (")[0])
         ficha = {
-            "id": fic["id"], "nombre": fic["nombre"], "tipo": fic["tipo"],
-            "otros": sorted(f for f in fic["forms"] if f != fic["nombre"].split(" (")[0]),
+            "id": fic["id"], "nombre": nombre, "tipo": fic["tipo"],
+            "otros": sorted(otros - {nombre}),
             "original": original_forms(rec),
             "citas": [[b, [[c, vs] for c, vs in chs.items()]] for b, chs in citas.items()],
             "menciones": len(refs), "claves": claves,
@@ -519,15 +543,34 @@ def main():
             breve = ficha["clase"] + (f" en {area.split(' de ', 1)[1]}" if area else f" cerca de {aprox}" if aprox else "")
             if not options:
                 ficha["sinMapa"] = True
+        if any(extra.get(k) for k in LECCIONES):
+            ficha["lecciones"] = {}
+            for k in LECCIONES:
+                items = []
+                for t, ref in extra.get(k, []):
+                    b, c, v = ref.split("-")[0].split(".")
+                    verso = text.get((b, int(c), int(v)))
+                    if not verso:
+                        raise SystemExit(f"personajes/{fic['id']}.json: la cita {ref} no existe")
+                    items.append({"t": t, "ref": ref, "v": verso})
+                ficha["lecciones"][k] = items
         ficha["breve"] = breve = BRIEF_FIXES.get(fic["id"], breve)
         write(out, f"fichas/f/{fic['id']}.json", ficha)
-        index.append([fic["id"], fic["nombre"], fic["tipo"], breve, len(refs), ficha["otros"]])
+        index.append([fic["id"], nombre, fic["tipo"], breve, len(refs), ficha["otros"]])
+        if fic["tipo"] in ("m", "f") and ("lecciones" in ficha or len(refs) >= PERSONAJES_MIN):
+            hub.append([fic["id"], nombre, fic["tipo"], breve, len(refs), 1 if "lecciones" in ficha else 0])
         for (b, c), vs in group_chapters(refs).items():
             forms = sorted(f for f in fic["forms"] if any(f in text.get((b, c, v), "") for v in vs))
             chapters[(b, c)].append([fic["id"], fic["nombre"], fic["tipo"], vs, forms])
 
     index.sort(key=lambda r: (-r[4], r[1]))
     write(out, "fichas/indice.json", index)
+    # /personajes: los que tienen lecciones primero, después los más nombrados
+    hub.sort(key=lambda r: (-r[5], -r[4], r[1]))
+    write(out, "fichas/personajes.json", hub)
+    sin = set(personajes) - {r[0] for r in hub if r[5]}
+    if sin:
+        raise SystemExit(f"pipeline/personajes: ids que no son personas de TIPNR: {sorted(sin)}")
     for (b, c), rows in chapters.items():
         rows.sort(key=lambda r: (r[3][0], -len(r[3])))
         write(out, f"fichas/cap/{b}/{c}.json", rows)

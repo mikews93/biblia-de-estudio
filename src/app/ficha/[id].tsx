@@ -13,6 +13,8 @@ import PlaceMap from '@/components/PlaceMap';
 import { Book, Place, formatRef, getBooks, parseRef } from '@/lib/data';
 import {
   FUENTE_FICHAS,
+  LECCIONES,
+  type Lecciones,
   Ficha,
   FichaRef,
   LugarRef,
@@ -92,6 +94,7 @@ export default function FichaScreen() {
       ))}
     </Section>
   );
+  const lecciones = ficha.lecciones && <LeccionesVida ficha={ficha} lecciones={ficha.lecciones} books={books} colors={colors} onRef={openRef} />;
   const apariciones = <Apariciones ficha={ficha} books={books} colors={colors} onVerse={openRef} />;
   const contexto = (
     <>
@@ -130,6 +133,7 @@ export default function FichaScreen() {
         <View style={styles.columns}>
           <View style={{ flex: 1.15 }}>
             {descripcion}
+            {lecciones}
             {claves}
             {apariciones}
           </View>
@@ -138,6 +142,7 @@ export default function FichaScreen() {
       ) : (
         <>
           {descripcion}
+          {lecciones}
           {claves}
           {contexto}
           {apariciones}
@@ -316,6 +321,41 @@ function DescripcionCuerpo({
         </View>
       )}
       <Text style={[styles.credit, { color: colors.muted }]}>Descripción de STEPBible (Tyndale House), traducida con IA.</Text>
+    </Section>
+  );
+}
+
+/** Virtudes, caídas y consecuencias y qué aprender, cada una con el versículo que la respalda. */
+function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Ficha; lecciones: Lecciones; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
+  const nombre = ficha.nombre.split(' (')[0].split(',')[0];
+  return (
+    <Section title="Lecciones de su vida" hint={`Lo bueno y lo malo de ${nombre}, con el versículo que lo cuenta. Toca la cita para leerla.`} colors={colors}>
+      {LECCIONES.filter(({ clave }) => lecciones[clave].length > 0).map(({ clave, titulo }) => (
+        <View key={clave} style={styles.leccionGrupo}>
+          <Text style={[styles.leccionTitulo, { color: clave === 'caidas' ? colors.muted : colors.accent }]}>{titulo.toUpperCase()}</Text>
+          {lecciones[clave].map((l) => (
+            <View key={l.t} style={styles.leccion}>
+              <View style={[styles.leccionPunto, { backgroundColor: clave === 'caidas' ? colors.muted : colors.accent }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.leccionTexto, { color: colors.text }]}>{l.t}</Text>
+                <Pressable
+                  onPress={() => onRef(l.ref)}
+                  style={({ pressed }) => [styles.leccionCita, pressed && styles.pressed]}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Leer ${books.length ? formatRef(l.ref, books) : l.ref}`}
+                >
+                  <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 14, lineHeight: 20 }} numberOfLines={2}>
+                    <Text style={{ color: colors.accent, fontWeight: '700', fontFamily: undefined, fontSize: 13 }}>
+                      {books.length ? formatRef(l.ref, books) : l.ref}
+                    </Text>
+                    {'  '}«{l.v}»
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ))}
+        </View>
+      ))}
     </Section>
   );
 }
@@ -620,6 +660,12 @@ const styles = StyleSheet.create({
   h2: { fontSize: 20, fontFamily: serif, fontWeight: '600', flexShrink: 1 },
   hint: { fontSize: 13, lineHeight: 18, marginBottom: 10 },
   sub: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 12, marginBottom: 8 },
+  leccionGrupo: { marginTop: 14 },
+  leccionTitulo: { fontSize: 12, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
+  leccion: { flexDirection: 'row', gap: 10, marginTop: 10 },
+  leccionPunto: { width: 6, height: 6, borderRadius: 3, marginTop: 9 },
+  leccionTexto: { fontSize: 16, lineHeight: 23 },
+  leccionCita: { marginTop: 3, alignSelf: 'flex-start' },
   verse: { borderLeftWidth: 2, paddingLeft: 12, paddingVertical: 6, marginTop: 8 },
   verseText: { fontFamily: serif, fontSize: 16, lineHeight: 24, marginTop: 2 },
   translating: { flexDirection: 'row', alignItems: 'center', paddingTop: 10 },

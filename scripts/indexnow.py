@@ -1,6 +1,6 @@
 """Avisa a IndexNow (Bing y los demás) de las páginas de zarzabiblia.com. Lo corre .github/workflows/indexnow.yml.
 
-Sin TODAS=true manda la portada, /llms.txt y cada estudio de src/lib/estudiosReel.json. Con TODAS=true lee el índice
+Sin TODAS=true manda la portada, /llms.txt, /personajes, cada estudio de src/lib/estudiosReel.json y las fichas con lecciones. Con TODAS=true lee el índice
 del sitemap y manda todas sus direcciones en tandas de 10.000 (el máximo de IndexNow por pedido).
 La llave es el nombre del único public/<32 hex>.txt.
 """
@@ -36,7 +36,9 @@ def del_sitemap() -> list[str]:
 
 def basicas() -> list[str]:
     estudios = json.loads((RAIZ / "src/lib/estudiosReel.json").read_text(encoding="utf-8"))
-    return [f"{SITIO}/", f"{SITIO}/llms.txt"] + [f"{SITIO}/estudio/{p}" for p in estudios]
+    personajes = sorted(f.stem for f in (RAIZ / "pipeline" / "personajes").glob("*.json"))
+    return ([f"{SITIO}/", f"{SITIO}/llms.txt", f"{SITIO}/personajes"] + [f"{SITIO}/estudio/{p}" for p in estudios]
+            + [f"{SITIO}/ficha/{p}" for p in personajes])
 
 
 def avisar(urls: list[str], clave: str) -> None:
