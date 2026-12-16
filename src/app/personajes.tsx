@@ -2,7 +2,7 @@
 // aprender, pipeline/personajes), después las más nombradas; el buscador encuentra a cualquiera de las 3.000 fichas.
 import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
 import { Icono } from '@/components/FichaChips';
@@ -49,111 +49,148 @@ export default function PersonajesScreen() {
 
   const abrir = (r: { 0: string; 1: string }) => navigate(() => router.push(fichaHref({ id: r[0], nombre: r[1] }) as never), 'forward');
 
+  // Todo va en una lista virtual: con cientos de retratos montados a la vez la app de Android se ponía lenta
+  // (2026-12-16). Solo se pintan las filas cerca de la pantalla.
+  const items = useMemo<Item[]>(() => {
+    const out: Item[] = [];
+    if (error) return [{ k: 'msg', key: 'error', t: 'No se pudieron cargar los personajes. Revisa la conexión.' }];
+    if (q.trim().length > 0) {
+      if (q.trim().length < 2) out.push({ k: 'msg', key: 'corta', t: 'Escribe al menos dos letras.' });
+      else if (!indice) out.push({ k: 'spin', key: 'spin' });
+      else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: `No hay nadie con «${q.trim()}».` });
+      else resultados.forEach((r, i) => out.push({ k: 'fila', key: r[0], r, n: undefined, primera: i === 0 }));
+      return out;
+    }
+    if (!lista) return [{ k: 'spin', key: 'spin' }];
+    if (conLecciones.length) {
+      out.push({ k: 'sec', key: 'sec-lecciones', t: `Con lecciones de su vida · ${conLecciones.length}` });
+      for (let i = 0; i < conLecciones.length; i += columnas) {
+        out.push({ k: 'tarjetas', key: `t-${conLecciones[i][0]}`, rs: conLecciones.slice(i, i + columnas) });
+      }
+    }
+    if (otros.length) {
+      out.push({ k: 'sec', key: 'sec-otros', t: 'Más personajes', aparte: conLecciones.length > 0 });
+      otros.slice(0, mostrar).forEach((r) => out.push({ k: 'fila', key: r[0], r, n: r[4] }));
+      if (otros.length > mostrar) out.push({ k: 'mas', key: 'mas', n: otros.length - mostrar });
+    }
+    return out;
+  }, [error, q, indice, resultados, lista, conLecciones, otros, mostrar, columnas]);
+
+  const pintar = ({ item }: { item: Item }) => {
+    switch (item.k) {
+      case 'msg':
+        return <Text style={[styles.vacio, { color: colors.muted }]}>{item.t}</Text>;
+      case 'spin':
+        return <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} />;
+      case 'sec':
+        return <Text style={[styles.seccion, { color: colors.muted }, item.aparte && { marginTop: 30 }]}>{item.t}</Text>;
+      case 'tarjetas':
+        return (
+          <View style={styles.grid}>
+            {item.rs.map((r) => (
+              <Tarjeta key={r[0]} r={r} colors={colors} onPress={() => abrir(r)} />
+            ))}
+            {/* Huecos para que la última fila no estire sus tarjetas */}
+            {Array.from({ length: columnas - item.rs.length }, (_, i) => (
+              <View key={`hueco-${i}`} style={{ flex: 1 }} />
+            ))}
+          </View>
+        );
+      case 'fila':
+        return (
+          <View style={item.primera && { marginTop: 18 }}>
+            <Fila id={item.r[0]} nombre={item.r[1]} tipo={item.r[2]} breve={item.r[3]} n={item.n} colors={colors} onPress={() => abrir(item.r)} />
+          </View>
+        );
+      case 'mas':
+        return (
+          <Pressable
+            onPress={() => setMostrar((m) => m + PAGINA)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.mas, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={{ color: colors.text, fontWeight: '700' }}>Ver más ({item.n})</Text>
+          </Pressable>
+        );
+    }
+  };
+
+  const cabecera = (
+    <Appear>
+      <Text style={[styles.overline, { color: colors.warm }]}>Quién fue quién</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Personajes de la Biblia</Text>
+      <Text style={[styles.intro, { color: colors.muted }]}>
+        Quién fue cada uno, su familia, dónde vivió y dónde aparece. En los principales, también sus virtudes, sus caídas
+        y lo que enseña su vida, con el versículo que lo cuenta.
+      </Text>
+      <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <SearchIcon color={colors.muted} />
+        <TextInput
+          value={q}
+          onChangeText={(t) => {
+            setQ(t);
+            setMostrar(PAGINA);
+          }}
+          placeholder="Busca: Rut, Nicodemo, Jezabel…"
+          placeholderTextColor={colors.muted}
+          style={[styles.input, { color: colors.text }]}
+          autoCorrect={false}
+          returnKeyType="search"
+          accessibilityLabel="Buscar un personaje"
+        />
+      </View>
+      <View style={styles.filtros} accessibilityRole="tablist">
+        {FILTROS.map(([f, t]) => (
+          <Pressable
+            key={f}
+            onPress={() => setFiltro(f)}
+            accessibilityRole="tab"
+            aria-selected={filtro === f}
+            style={({ pressed }) => [
+              styles.filtro,
+              { borderColor: colors.border },
+              filtro === f && { backgroundColor: colors.text, borderColor: colors.text },
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Text style={{ color: filtro === f ? colors.background : colors.text, fontWeight: '700', fontSize: 14 }}>{t}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Appear>
+  );
+
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, columnas > 1 && { maxWidth: 1040 }]}
-      keyboardShouldPersistTaps="handled"
-    >
+    <>
       <Stack.Screen options={{ title: 'Personajes de la Biblia' }} />
-      <Appear>
-        <Text style={[styles.overline, { color: colors.warm }]}>Quién fue quién</Text>
-        <Text style={[styles.title, { color: colors.text }]}>Personajes de la Biblia</Text>
-        <Text style={[styles.intro, { color: colors.muted }]}>
-          Quién fue cada uno, su familia, dónde vivió y dónde aparece. En los principales, también sus virtudes, sus caídas
-          y lo que enseña su vida, con el versículo que lo cuenta.
-        </Text>
-        <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <SearchIcon color={colors.muted} />
-          <TextInput
-            value={q}
-            onChangeText={(t) => {
-              setQ(t);
-              setMostrar(PAGINA);
-            }}
-            placeholder="Busca: Rut, Nicodemo, Jezabel…"
-            placeholderTextColor={colors.muted}
-            style={[styles.input, { color: colors.text }]}
-            autoCorrect={false}
-            returnKeyType="search"
-            accessibilityLabel="Buscar un personaje"
-          />
-        </View>
-        <View style={styles.filtros} accessibilityRole="tablist">
-          {FILTROS.map(([f, t]) => (
-            <Pressable
-              key={f}
-              onPress={() => setFiltro(f)}
-              accessibilityRole="tab"
-              aria-selected={filtro === f}
-              style={({ pressed }) => [
-                styles.filtro,
-                { borderColor: colors.border },
-                filtro === f && { backgroundColor: colors.text, borderColor: colors.text },
-                pressed && { opacity: 0.7 },
-              ]}
-            >
-              <Text style={{ color: filtro === f ? colors.background : colors.text, fontWeight: '700', fontSize: 14 }}>{t}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </Appear>
-
-      {!lista && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} />}
-      {error && <Text style={[styles.vacio, { color: colors.muted }]}>No se pudieron cargar los personajes. Revisa la conexión.</Text>}
-
-      {q.trim().length > 0 ? (
-        <View style={{ marginTop: 18 }}>
-          {q.trim().length < 2 ? (
-            <Text style={[styles.vacio, { color: colors.muted }]}>Escribe al menos dos letras.</Text>
-          ) : !indice ? (
-            <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />
-          ) : resultados.length ? (
-            resultados.map((r) => <Fila key={r[0]} id={r[0]} nombre={r[1]} tipo={r[2]} breve={r[3]} colors={colors} onPress={() => abrir(r)} />)
-          ) : (
-            <Text style={[styles.vacio, { color: colors.muted }]}>No hay nadie con «{q.trim()}».</Text>
-          )}
-        </View>
-      ) : (
-        lista && (
-          <>
-            {conLecciones.length > 0 && (
-              <>
-                <Text style={[styles.seccion, { color: colors.muted }]}>Con lecciones de su vida · {conLecciones.length}</Text>
-                <View style={styles.grid}>
-                  {conLecciones.map((r) => (
-                    <Tarjeta key={r[0]} r={r} colors={colors} ancho={columnas} onPress={() => abrir(r)} />
-                  ))}
-                </View>
-              </>
-            )}
-            {otros.length > 0 && (
-              <>
-                <Text style={[styles.seccion, { color: colors.muted, marginTop: 30 }]}>Más personajes</Text>
-                {otros.slice(0, mostrar).map((r) => (
-                  <Fila key={r[0]} id={r[0]} nombre={r[1]} tipo={r[2]} breve={r[3]} n={r[4]} colors={colors} onPress={() => abrir(r)} />
-                ))}
-                {otros.length > mostrar && (
-                  <Pressable
-                    onPress={() => setMostrar(mostrar + PAGINA)}
-                    accessibilityRole="button"
-                    style={({ pressed }) => [styles.mas, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
-                  >
-                    <Text style={{ color: colors.text, fontWeight: '700' }}>Ver más ({otros.length - mostrar})</Text>
-                  </Pressable>
-                )}
-              </>
-            )}
-          </>
-        )
-      )}
-
-      <Text style={[styles.credit, { color: colors.muted }]}>{FUENTE_FICHAS} Lecciones escritas por Zarza con la Reina-Valera 1909.</Text>
-    </ScrollView>
+      <FlatList
+        data={items}
+        renderItem={pintar}
+        keyExtractor={(it) => it.key}
+        ListHeaderComponent={cabecera}
+        ListFooterComponent={<Text style={[styles.credit, { color: colors.muted }]}>{FUENTE_FICHAS} Lecciones escritas por Zarza con la Reina-Valera 1909.</Text>}
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={[styles.content, columnas > 1 && { maxWidth: 1040 }]}
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={12}
+        maxToRenderPerBatch={8}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === 'android'}
+      />
+    </>
   );
 }
 
-function Tarjeta({ r, colors, ancho, onPress }: { r: PersonajeRow; colors: Colors; ancho: number; onPress: () => void }) {
+type Fila3 = { 0: string; 1: string; 2: Tipo; 3: string };
+type Item =
+  | { k: 'msg'; key: string; t: string }
+  | { k: 'spin'; key: string }
+  | { k: 'sec'; key: string; t: string; aparte?: boolean }
+  | { k: 'tarjetas'; key: string; rs: PersonajeRow[] }
+  | { k: 'fila'; key: string; r: Fila3; n?: number; primera?: boolean }
+  | { k: 'mas'; key: string; n: number };
+
+function Tarjeta({ r, colors, onPress }: { r: PersonajeRow; colors: Colors; onPress: () => void }) {
   const [nombre] = r[1].split(' (');
   return (
     <Pressable
@@ -162,7 +199,7 @@ function Tarjeta({ r, colors, ancho, onPress }: { r: PersonajeRow; colors: Color
       accessibilityLabel={`${nombre}: ${r[3]}`}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.tarjeta,
-        { width: ancho === 1 ? '100%' : ancho === 2 ? '48.8%' : '32.4%', borderColor: colors.border, backgroundColor: colors.surface },
+        { borderColor: colors.border, backgroundColor: colors.surface },
         (pressed || hovered) && { borderColor: colors.accent },
       ]}
     >
@@ -214,8 +251,8 @@ const styles = StyleSheet.create({
   filtros: { flexDirection: 'row', gap: 8, marginTop: 14 },
   filtro: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
   seccion: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 26, marginBottom: 10 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tarjeta: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14 },
+  grid: { flexDirection: 'row', gap: 10, marginBottom: 10 },
+  tarjeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14 },
   tarjetaNombre: { fontFamily: serif, fontSize: 18, fontWeight: '600' },
   fila: {
     flexDirection: 'row',
