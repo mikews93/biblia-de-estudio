@@ -6476,5 +6476,1259 @@
         }
       ]
     }
+  },
+  "corto": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más corto de la Biblia?",
+    "intro": "Todos dicen que es «Jesús lloró». En la Reina-Valera hay dos más cortos, pero ninguno dice tanto en tan poco.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Contando letras",
+        "titulo": "«No matarás.»",
+        "cuerpo": "En la Reina-Valera 1909, el versículo con menos letras es Éxodo 20:13: «No matarás.» Son dos palabras, y se repite igual en Deuteronomio 5:17. Muy cerca están «No hurtarás.» y «Orad sin cesar.».",
+        "refs": [
+          "exo.20.13",
+          "deu.5.17",
+          "1th.5.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más famoso",
+        "titulo": "«Y lloró Jesús.»",
+        "cuerpo": "Juan 11:35 se hizo famoso como el más corto porque en inglés son dos palabras: «Jesus wept». Jesús estaba ante la tumba de su amigo Lázaro y sabía que lo iba a resucitar en unos minutos, y aun así lloró con los que lloraban. Los judíos dijeron: «Mirad cómo le amaba».",
+        "refs": [
+          "jhn.11.35",
+          "jhn.11.36",
+          "rom.12.15"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἐδάκρυσεν",
+        "translit": "edákrysen",
+        "strong": "G1145",
+        "significa": "Derramó lágrimas, lloró en silencio.",
+        "cuerpo": "Para María y los judíos Juan usa otra palabra, la del llanto en voz alta del luto. Para Jesús usa esta: lágrimas que caen. En griego el versículo más corto del Nuevo Testamento es otro: «Estad siempre gozosos», en 1 Tesalonicenses 5:16.",
+        "refs": [
+          "jhn.11.33",
+          "1th.5.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús sabía el final feliz y aun así lloró. ¿Qué te dice eso de cómo ve Dios tu dolor?",
+          "¿Por qué crees que Dios dijo «No matarás» en dos palabras, sin explicaciones?",
+          "¿Qué versículo corto podrías aprenderte hoy y llevar contigo toda la semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Juan 11 con el griego palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 11:35",
+          "ref": "jhn.11.35"
+        },
+        {
+          "etiqueta": "Preguntar: ¿por qué lloró Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20llor%C3%B3%20Jes%C3%BAs%20ante%20la%20tumba%20de%20L%C3%A1zaro%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 11:35",
+        "detalle": "Por qué lloró Jesús si iba a resucitar a Lázaro.",
+        "ref": "jhn.11.35"
+      },
+      {
+        "titulo": "Spurgeon: «Y lloró Jesús»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2091"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con versículos cortos que dicen mucho: el llanto de Jesús, el mandamiento y la alegría.",
+      "dias": [
+        {
+          "cap": "jhn.11",
+          "titulo": "Y lloró Jesús",
+          "pregunta": "Jesús llora con Marta y María antes de resucitar a Lázaro. ¿Con quién necesitas llorar tú esta semana?",
+          "sermon": "spurgeon-2091"
+        },
+        {
+          "cap": "exo.20",
+          "titulo": "No matarás",
+          "pregunta": "Diez palabras que siguen en pie. ¿Cuál te cuesta más guardar hoy?"
+        },
+        {
+          "cap": "1th.5",
+          "titulo": "Estad siempre gozosos",
+          "pregunta": "Gozosos, orando, dando gracias: ¿cuál de las tres te falta hoy?"
+        }
+      ]
+    }
+  },
+  "largo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más largo de la Biblia?",
+    "intro": "Es Ester 8:9: un decreto que salvó a todo un pueblo, escrito en cada idioma del imperio para que nadie se quedara sin entenderlo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Ochenta palabras",
+        "cuerpo": "En la Reina-Valera 1909, Ester 8:9 tiene unas ochenta palabras. Cuenta que llamaron a los escribanos del rey y escribieron lo que mandó Mardoqueo a los judíos y a los gobernantes de las ciento veintisiete provincias, desde la India hasta Etiopía, a cada pueblo en su lengua.",
+        "refs": [
+          "est.8.9"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué es tan largo",
+        "titulo": "Un decreto para todos",
+        "cuerpo": "Amán había logrado un decreto para matar a todos los judíos, y una ley del rey no se podía revocar. La salida fue otro decreto que les permitía defenderse. El versículo es largo porque quiere dejar claro que la noticia llegó a todos, en todos los idiomas, con correos a caballo.",
+        "refs": [
+          "est.3.13",
+          "est.8.8",
+          "est.8.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie nota",
+        "titulo": "Dios no se nombra, pero está",
+        "cuerpo": "Ester es el único libro de la Biblia que no menciona a Dios por nombre. Aun así, todo encaja: una reina en el lugar justo, un rey que no puede dormir y una noticia que corre hasta el último rincón. Mardoqueo le dijo a Ester: «¿Y quién sabe si para esta hora te han hecho llegar al reino?».",
+        "refs": [
+          "est.4.14",
+          "est.6.1"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El decreto se escribió en cada idioma para que todos entendieran. ¿A quién le falta oír la buena noticia en su propio idioma?",
+          "¿Dónde ves la mano de Dios en tu vida, aunque nadie la nombre?",
+          "Ester no podía borrar el primer decreto, pero sí escribir otro. ¿Qué te dice eso del evangelio?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Ester con la línea de tiempo, los mapas del imperio persa y las fichas de cada personaje.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Ester 8:9",
+          "ref": "est.8.9"
+        },
+        {
+          "etiqueta": "¿Quién fue Ester?",
+          "ruta": "/personajes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Ester 8:9",
+        "detalle": "El segundo decreto y los correos del rey.",
+        "ref": "est.8.9"
+      },
+      {
+        "titulo": "Spurgeon: «La providencia vista en el libro de Ester»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1201"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20largo%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días en Ester: el decreto de muerte, la valentía de la reina y el decreto que salvó.",
+      "dias": [
+        {
+          "cap": "est.3",
+          "titulo": "El decreto de Amán",
+          "pregunta": "Un hombre herido en su orgullo quiere destruir a un pueblo entero. ¿Qué hace el orgullo cuando no se le pone freno?"
+        },
+        {
+          "cap": "est.4",
+          "titulo": "Para esta hora",
+          "pregunta": "Mardoqueo le dice a Ester que quizá llegó al reino para este momento. ¿Para qué te ha puesto Dios donde estás?",
+          "sermon": "spurgeon-1777"
+        },
+        {
+          "cap": "est.8",
+          "titulo": "A cada pueblo en su lengua",
+          "pregunta": "La buena noticia corre a caballo por todo el imperio. ¿A quién se la vas a llevar tú?",
+          "sermon": "spurgeon-1201"
+        }
+      ]
+    }
+  },
+  "capitulo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el capítulo más corto y el más largo de la Biblia?",
+    "intro": "Están uno al lado del otro: el Salmo 117 tiene dos versículos y el Salmo 119 tiene ciento setenta y seis. Y el más corto es justo el del centro de la Biblia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El más corto",
+        "titulo": "Salmo 117: dos versículos",
+        "cuerpo": "«Alabad a Jehová, naciones todas; pueblos todos, alabadle. Porque ha engrandecido sobre nosotros su misericordia; y la verdad de Jehová es para siempre». Un salmo de Israel que invita a todas las naciones. Pablo lo cita para mostrar que el evangelio era también para los gentiles.",
+        "refs": [
+          "psa.117.1-psa.117.2",
+          "rom.15.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El del centro",
+        "titulo": "El capítulo 595 de 1.189",
+        "cuerpo": "La Biblia tiene 1.189 capítulos. Si los cuentas en orden, el número 595, el del medio, es el Salmo 117. Circula también que el versículo central es Salmo 118:8, pero con los 31.102 versículos el centro cae entre Salmo 103:1 y 103:2: «Bendice, alma mía, a Jehová».",
+        "refs": [
+          "psa.103.1-psa.103.2",
+          "psa.118.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más largo",
+        "titulo": "Salmo 119: ciento setenta y seis versículos",
+        "cuerpo": "Es un acróstico: veintidós estrofas, una por cada letra del alfabeto hebreo, de ocho versículos cada una. Casi todos sus versículos hablan de la palabra de Dios con un nombre distinto: ley, testimonios, mandamientos, estatutos, juicios, dichos.",
+        "refs": [
+          "psa.119.105",
+          "psa.119.11",
+          "psa.119.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El capítulo más corto invita a todas las naciones. ¿Qué te dice eso del corazón de Dios?",
+          "El más largo es un canto a la palabra de Dios. ¿Qué lugar tiene hoy la Biblia en tu día?",
+          "Si escribieras un salmo de dos versículos, ¿qué le dirías a Dios?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees los Salmos con el hebreo palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir el Salmo 117",
+          "ref": "psa.117.1"
+        },
+        {
+          "etiqueta": "Abrir el Salmo 119",
+          "ref": "psa.119.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios del Salmo 117",
+        "detalle": "El salmo de las naciones.",
+        "ref": "psa.117.1"
+      },
+      {
+        "titulo": "Comentarios del Salmo 119:105",
+        "detalle": "Lámpara es a mis pies tu palabra.",
+        "ref": "psa.119.105"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20cap%C3%ADtulo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los salmos del récord: el más corto, el del centro y el más largo.",
+      "dias": [
+        {
+          "cap": "psa.117",
+          "titulo": "Naciones todas",
+          "pregunta": "Dos versículos para todo el mundo. ¿Por quién de otra nación o cultura puedes orar hoy?"
+        },
+        {
+          "cap": "psa.103",
+          "titulo": "Bendice, alma mía",
+          "pregunta": "David se habla a sí mismo para no olvidar los beneficios de Dios. ¿Cuál vas a recordar hoy?"
+        },
+        {
+          "cap": "psa.119",
+          "titulo": "Lámpara es a mis pies",
+          "pregunta": "Lee despacio aunque sea una estrofa de ocho versículos. ¿Qué frase quieres guardar en tu corazón?",
+          "sermon": "spurgeon-3197"
+        }
+      ]
+    }
+  },
+  "libros": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuántos libros tiene la Biblia?",
+    "intro": "Sesenta y seis: treinta y nueve en el Antiguo Testamento y veintisiete en el Nuevo. Una biblioteca entera que cuenta una sola historia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Las cifras",
+        "titulo": "66 libros, 1.189 capítulos, 31.102 versículos",
+        "cuerpo": "El Antiguo Testamento tiene 39 libros y el Nuevo 27. El libro más largo es Salmos, con 150 capítulos y 2.461 versículos. El más corto es 2 Juan, con 13 versículos. En la Reina-Valera 1909 son unas 700 mil palabras.",
+        "refs": [
+          "psa.150.6",
+          "2jn.1.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué 66 y no 73",
+        "titulo": "Lo que tenían los judíos",
+        "cuerpo": "Las Biblias católicas añaden siete libros, los deuterocanónicos, como Tobías o Macabeos. Los evangélicos siguen el canon hebreo, el que tenían los judíos en tiempos de Jesús: Pablo dice que a ellos les fue confiada la palabra de Dios. Jesús mismo habló de la ley de Moisés, los profetas y los salmos.",
+        "refs": [
+          "rom.3.2",
+          "luk.24.44"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que la une",
+        "titulo": "Muchos libros, una historia",
+        "cuerpo": "La escribieron unos cuarenta autores en unos mil quinientos años: pastores, reyes, pescadores, un médico. Aun así, Jesús dijo que las Escrituras dan testimonio de él, y Pablo que toda la Escritura es inspirada por Dios.",
+        "refs": [
+          "jhn.5.39",
+          "2ti.3.16",
+          "luk.24.27"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cuántos de los 66 libros has leído completos?",
+          "Si toda la Biblia habla de Jesús, ¿dónde lo encuentras en el libro que estás leyendo ahora?",
+          "¿Qué libro corto podrías leer completo esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tienes los 66 libros en varias versiones, con el hebreo y el griego, la línea de tiempo y planes para leerlos todos.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir 2 Juan",
+          "ref": "2jn.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «La Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-15"
+      },
+      {
+        "titulo": "Comentarios de 2 Timoteo 3:16",
+        "detalle": "Toda la Escritura es inspirada por Dios.",
+        "ref": "2ti.3.16"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1ntos%20libros%20tiene%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la Biblia hablando de sí misma: el libro más corto, la Escritura inspirada y Jesús en todas las Escrituras.",
+      "dias": [
+        {
+          "cap": "2jn.1",
+          "titulo": "El libro más corto",
+          "pregunta": "Trece versículos sobre la verdad y el amor. ¿Cuál de los dos te cuesta más vivir?"
+        },
+        {
+          "cap": "2ti.3",
+          "titulo": "Toda la Escritura",
+          "pregunta": "La Escritura enseña, redarguye, corrige e instruye. ¿Cuál de esas cuatro necesitas hoy?",
+          "sermon": "spurgeon-15"
+        },
+        {
+          "cap": "luk.24",
+          "titulo": "Lo que de él decían",
+          "pregunta": "Jesús explica cómo todas las Escrituras hablan de él. ¿Dónde lo has visto tú en el Antiguo Testamento?"
+        }
+      ]
+    }
+  },
+  "empezar": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Por dónde empezar a leer la Biblia?",
+    "intro": "No por Génesis 1 de corrido hasta Apocalipsis. Empieza por Jesús: un evangelio corto, y después el resto tiene sentido.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Primero",
+        "titulo": "Un evangelio",
+        "cuerpo": "Marcos es el evangelio más corto: dieciséis capítulos, se lee en una semana. Juan dice para qué escribió el suyo: para que creáis que Jesús es el Cristo, y para que creyendo tengáis vida en su nombre. Empezar por Jesús es empezar por el centro.",
+        "refs": [
+          "mrk.1.1",
+          "jhn.20.31"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Después",
+        "titulo": "El principio y los salmos",
+        "cuerpo": "Con un evangelio leído, Génesis cuenta cómo empezó todo y por qué hacía falta un Salvador. Los Salmos y Proverbios se leen poco a poco, uno al día: enseñan a orar y a vivir. Luego Hechos y las cartas muestran cómo vivía la iglesia.",
+        "refs": [
+          "gen.1.1",
+          "psa.1.1-psa.1.2",
+          "act.2.42"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo leer",
+        "titulo": "Poco, cada día, con una pregunta",
+        "cuerpo": "Mejor un capítulo cada día que diez una vez al mes. Pregunta qué dice de Dios, qué dice de ti y qué vas a hacer con lo que leíste. Los de Berea escudriñaban cada día las Escrituras, y Josué recibió el mandato de meditar en ellas de día y de noche.",
+        "refs": [
+          "act.17.11",
+          "jos.1.8",
+          "psa.119.105"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te ha impedido leer la Biblia hasta ahora?",
+          "¿A qué hora del día podrías leer un capítulo sin prisa?",
+          "¿Con quién podrías leer el mismo evangelio y comentarlo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes seguir un plan, escuchar el capítulo, ver las palabras del original y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Empezar por Marcos 1",
+          "ref": "mrk.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Cómo leer la Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1503"
+      },
+      {
+        "titulo": "Whitefield: «El deber de escudriñar las Escrituras»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/whitefield-37"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20d%C3%B3nde%20empezar%20a%20leer%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días para empezar: Jesús, el principio de todo y cómo leer.",
+      "dias": [
+        {
+          "cap": "mrk.1",
+          "titulo": "Principio del evangelio",
+          "pregunta": "Marcos va directo a Jesús. ¿Qué te llama la atención de él en este primer capítulo?"
+        },
+        {
+          "cap": "gen.1",
+          "titulo": "En el principio",
+          "pregunta": "Dios crea y ve que es bueno. ¿Qué te dice esto de cómo te ve a ti?"
+        },
+        {
+          "cap": "psa.1",
+          "titulo": "En su ley medita de día y de noche",
+          "pregunta": "El salmo compara al que medita con un árbol junto al agua. ¿Qué cambiaría en ti con un capítulo al día?",
+          "sermon": "spurgeon-1503"
+        }
+      ]
+    }
+  },
+  "levita": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué era un levita en la Biblia?",
+    "intro": "Un levita era un descendiente de Leví, uno de los doce hijos de Jacob. Dios apartó a esa tribu para servir en el tabernáculo y no le dio tierra: Él mismo era su herencia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El nombre",
+        "titulo": "Leví, «unido»",
+        "cuerpo": "Lea le puso Leví a su tercer hijo porque esperaba que por fin su marido se uniera a ella. De ese hijo salió la tribu que Dios uniría a su servicio.",
+        "refs": [
+          "gen.29.34"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué esa tribu",
+        "titulo": "Los que se pusieron del lado de Dios",
+        "cuerpo": "Cuando el pueblo adoró el becerro de oro, Moisés preguntó quién era de Jehová, y se juntaron con él todos los hijos de Leví. Después Dios tomó a los levitas para sí en lugar de los primogénitos de Israel.",
+        "refs": [
+          "exo.32.26",
+          "num.3.12",
+          "num.8.14"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué hacían",
+        "titulo": "Llevar, servir, enseñar y alabar",
+        "cuerpo": "Llevaban el arca y armaban el tabernáculo, enseñaban la ley al pueblo y alababan a Dios cada mañana y cada tarde. Solo los hijos de Aarón, que también era levita, eran sacerdotes; los demás levitas los ayudaban en el servicio.",
+        "refs": [
+          "deu.10.8",
+          "deu.33.10",
+          "1ch.23.30",
+          "num.8.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Sin tierra",
+        "titulo": "Jehová es su heredad",
+        "cuerpo": "Cuando Israel repartió la tierra, Leví no recibió una región: vivía en cuarenta y ocho ciudades repartidas entre las tribus y del diezmo que daba el pueblo. Su herencia no era un campo, era Dios.",
+        "refs": [
+          "deu.10.9",
+          "num.18.21",
+          "num.35.7"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "לֵוִי",
+        "translit": "leví",
+        "strong": "H3881",
+        "significa": "Levita: uno de la tribu de Leví.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega aparece solo tres veces: los levitas que fueron a preguntarle a Juan quién era, el levita de la parábola que pasó de largo junto al herido, y Bernabé, «Hijo de consolación», que era levita.",
+        "refs": [
+          "jhn.1.19",
+          "luk.10.32",
+          "act.4.36"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Y hoy",
+        "titulo": "Un sacerdocio nuevo",
+        "cuerpo": "Hebreos dice que el sacerdocio levítico no podía hacer perfecto a nadie, y que Jesús es sacerdote de otro orden, el de Melquisedec. Por él, Pedro llama a todos los creyentes «real sacerdocio»: ya no una tribu, sino un pueblo entero que sirve a Dios.",
+        "refs": [
+          "heb.7.11",
+          "1pe.2.9"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El levita de la parábola sabía servir en el templo pero pasó de largo. ¿Dónde te puede pasar lo mismo?",
+          "¿Qué significaría para ti que Dios sea tu herencia, más que lo que tienes?",
+          "Si eres parte del «real sacerdocio», ¿a quién puedes servir esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer la ficha de Leví, ver cada vez que aparece la palabra en hebreo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "¿Quién fue Leví?",
+          "ruta": "/ficha/h3878"
+        },
+        {
+          "etiqueta": "Leer Números 3",
+          "ref": "num.3.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Un nuevo orden de sacerdotes y levitas»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-992"
+      },
+      {
+        "titulo": "Spurgeon: «El sacerdocio de los creyentes»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3266"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20era%20un%20levita%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los levitas: por qué Dios los escogió, su herencia y el sacerdocio de Jesús.",
+      "dias": [
+        {
+          "cap": "num.3",
+          "titulo": "Serán míos los levitas",
+          "pregunta": "Dios toma a los levitas en lugar de los primogénitos. ¿Qué te dice eso de cómo te escoge a ti?"
+        },
+        {
+          "cap": "deu.10",
+          "titulo": "Jehová es su heredad",
+          "pregunta": "Leví no tuvo tierra, tuvo a Dios. ¿Qué cosa te cuesta dejar de ver como tu herencia?"
+        },
+        {
+          "cap": "heb.7",
+          "titulo": "Un sacerdote para siempre",
+          "pregunta": "Jesús es sacerdote que vive siempre para interceder. ¿Qué le llevarías hoy?",
+          "sermon": "spurgeon-3266"
+        }
+      ]
+    }
+  },
+  "codo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuánto mide un codo en la Biblia?",
+    "intro": "Un codo era la medida del brazo, del codo a la punta del dedo del medio: unos 45 centímetros. Con él se midieron el arca de Noé, el tabernáculo y el templo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "La medida",
+        "titulo": "Del codo a la punta de los dedos",
+        "cuerpo": "No había metro. Se medía con el cuerpo: el palmo, el dedo y el codo, que era el más usado. Deuteronomio habla del «codo de un hombre», la medida común, de unos 45 centímetros.",
+        "refs": [
+          "deu.3.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En números de hoy",
+        "titulo": "Lo que medían",
+        "cuerpo": "El arca de Noé tenía 300 codos de largo, 50 de ancho y 30 de alto: unos 135 metros por 22 por 13. El arca del pacto, en cambio, medía dos codos y medio por uno y medio: más o menos un metro de largo. La estatua de oro de Nabucodonosor tenía 60 codos de alto, unos 27 metros.",
+        "refs": [
+          "gen.6.15",
+          "exo.25.10",
+          "dan.3.1"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Goliat",
+        "titulo": "Seis codos y un palmo",
+        "cuerpo": "El texto hebreo dice que Goliat medía seis codos y un palmo: casi tres metros. Algunos manuscritos antiguos dicen cuatro codos y un palmo, unos dos metros. En los dos casos, mucho más alto que cualquier soldado de Israel.",
+        "refs": [
+          "1sa.17.4"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Dos codos",
+        "titulo": "El común y el del templo",
+        "cuerpo": "Ezequiel mide el templo de su visión con un codo más largo, de «codo y palmo»: unos 52 centímetros. Era el codo real, que se usaba para las construcciones importantes.",
+        "refs": [
+          "ezk.40.5"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "אַמָּה",
+        "translit": "ammá",
+        "strong": "H0520",
+        "significa": "Antebrazo; la medida del codo a la punta de los dedos.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega es pēchys. Jesús la usa cuando pregunta quién puede añadir un codo a su estatura por preocuparse; como «estatura» también puede significar edad, algunas versiones traducen «añadir una hora a su vida». Y en Apocalipsis el muro de la nueva Jerusalén mide 144 codos.",
+        "refs": [
+          "mat.6.27",
+          "rev.21.17"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Dios dio medidas exactas para el arca y el tabernáculo. ¿Qué te dice eso de su cuidado por los detalles?",
+          "Jesús dice que preocuparse no añade ni un codo. ¿Qué preocupación podrías entregarle hoy?",
+          "¿Qué cosa grande, como Goliat, te parece imposible de enfrentar ahora?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver en el original cada vez que aparece la palabra codo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Génesis 6",
+          "ref": "gen.6.1"
+        },
+        {
+          "etiqueta": "Leer Mateo 6:25",
+          "ref": "mat.6.25"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Sin congoja»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1692"
+      },
+      {
+        "titulo": "Maclaren: «La ansiedad»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-anxious-care"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1nto%20mide%20un%20codo%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el codo: el arca de Noé, el arca del pacto y la ansiedad que no añade nada.",
+      "dias": [
+        {
+          "cap": "gen.6",
+          "titulo": "Trescientos codos",
+          "pregunta": "Noé construyó con las medidas que Dios le dio. ¿En qué te está pidiendo Dios que confíes en sus instrucciones?"
+        },
+        {
+          "cap": "exo.25",
+          "titulo": "Un arca de dos codos y medio",
+          "pregunta": "Dios pidió un lugar pequeño para encontrarse con su pueblo. ¿Dónde te encuentras tú con Él cada día?"
+        },
+        {
+          "cap": "mat.6",
+          "titulo": "Añadir un codo",
+          "pregunta": "Jesús te invita a buscar primero el reino. ¿Qué cambiaría en tu semana si lo hicieras?",
+          "sermon": "maclaren-anxious-care"
+        }
+      ]
+    }
+  },
+  "sexta": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué es la hora sexta en la Biblia?",
+    "intro": "Es el mediodía. Los judíos contaban las horas del día desde la salida del sol, cerca de las seis de la mañana: la hora tercera eran las nueve, la sexta el mediodía y la novena las tres de la tarde.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Cómo contaban",
+        "titulo": "Doce horas de luz",
+        "cuerpo": "Jesús pregunta: ¿no tiene el día doce horas? Se contaban desde que salía el sol hasta que se ponía. En la parábola de los obreros, el dueño sale a contratar a la hora tercera, a la sexta, a la novena y a la undécima, la última hora de trabajo.",
+        "refs": [
+          "jhn.11.9",
+          "mat.20.3",
+          "mat.20.5",
+          "mat.20.6"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Junto al pozo",
+        "titulo": "A mediodía, con calor",
+        "cuerpo": "Jesús, cansado del camino, se sentó junto al pozo de Jacob «como a la hora de sexta». A esa hora, con el sol más fuerte, llegó una mujer sola a sacar agua. Jesús la esperaba allí.",
+        "refs": [
+          "jhn.4.6",
+          "jhn.4.7"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una hora para orar",
+        "titulo": "Mañana, mediodía y tarde",
+        "cuerpo": "Pedro subió a la azotea a orar cerca de la hora sexta, y allí Dios le mostró que el evangelio era también para los gentiles. David oraba tarde, mañana y mediodía, y Daniel se arrodillaba tres veces al día.",
+        "refs": [
+          "act.10.9",
+          "psa.55.17",
+          "dan.6.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En la cruz",
+        "titulo": "Tinieblas a mediodía",
+        "cuerpo": "Cuando Jesús estaba en la cruz, desde la hora sexta hasta la novena hubo tinieblas sobre toda la tierra: a la hora en que más luz debía haber, se hizo oscuro.",
+        "refs": [
+          "mrk.15.33",
+          "luk.23.44"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἕκτος",
+        "translit": "héktos",
+        "strong": "G1623",
+        "significa": "Sexto.",
+        "cuerpo": "Es el número ordinal: la sexta hora, el sexto mes. Lucas la usa también para contar que al sexto mes del embarazo de Elisabet el ángel Gabriel fue enviado a María.",
+        "refs": [
+          "jhn.19.14",
+          "luk.1.26"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús esperó a la samaritana a la hora en que nadie salía. ¿Dónde te ha buscado Dios cuando estabas solo?",
+          "¿En qué momento de tu día podrías detenerte a orar, como Pedro a mediodía?",
+          "El que llegó a la hora undécima recibió lo mismo. ¿Qué te dice eso de la gracia?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes leer cómo se contaban las horas el día de la cruz y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "¿A qué hora murió Jesús?",
+          "ruta": "/estudio/hora"
+        },
+        {
+          "etiqueta": "Leer Juan 4",
+          "ref": "jhn.4.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Jesús sentado junto al pozo»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2570"
+      },
+      {
+        "titulo": "Maclaren: «Del alba al mediodía»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-from-dawn-to-noon"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20es%20la%20hora%20sexta%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la hora sexta: el pozo, la azotea y la cruz.",
+      "dias": [
+        {
+          "cap": "jhn.4",
+          "titulo": "Como a la hora de sexta",
+          "pregunta": "Jesús le pidió agua a quien nadie le hablaba. ¿A quién podrías acercarte tú?",
+          "sermon": "spurgeon-2570"
+        },
+        {
+          "cap": "act.10",
+          "titulo": "Pedro ora a mediodía",
+          "pregunta": "Dios le habló a Pedro en un rato de oración en medio del día. ¿Cuándo podrías hacer tú esa pausa?"
+        },
+        {
+          "cap": "mrk.15",
+          "titulo": "Tinieblas hasta la hora novena",
+          "pregunta": "Jesús pasó la oscuridad por ti. ¿Qué te dice eso en tu momento más oscuro?"
+        }
+      ]
+    }
+  },
+  "incienso": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué significa el incienso en la Biblia?",
+    "intro": "El incienso era una mezcla de especias que se quemaba en un altar de oro cada mañana y cada tarde. Su humo, que sube, es una imagen de la oración que llega a Dios.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El altar de oro",
+        "titulo": "Mañana y tarde",
+        "cuerpo": "Dios mandó hacer un altar pequeño para quemar el incienso, delante del velo. Aarón lo quemaba cada mañana al arreglar las lámparas y cada tarde al encenderlas: nunca se apagaba el olor delante de Dios. La Reina-Valera lo llama «sahumerio» o «perfume».",
+        "refs": [
+          "exo.30.1",
+          "exo.30.7",
+          "exo.30.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Una receta santa",
+        "titulo": "Solo para Dios",
+        "cuerpo": "La mezcla llevaba estacte, uña olorosa, gálbano e incienso puro en partes iguales, y nadie podía hacer otra igual para sí. Cuando Nadab y Abiú ofrecieron un fuego que Dios no había mandado, murieron; y el rey Uzías se volvió leproso por quemar incienso, que solo le tocaba a los sacerdotes.",
+        "refs": [
+          "exo.30.34",
+          "exo.30.37",
+          "lev.10.1",
+          "2ch.26.19"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Entre los muertos y los vivos",
+        "titulo": "El incienso que detuvo la plaga",
+        "cuerpo": "Cuando una plaga empezó a matar al pueblo, Aarón corrió con el incensario en medio de la gente y se puso entre los muertos y los vivos, y la mortandad cesó. En el Día de la Expiación, la nube de incienso cubría el propiciatorio para que el sumo sacerdote no muriera.",
+        "refs": [
+          "num.16.47",
+          "num.16.48",
+          "lev.16.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "La oración",
+        "titulo": "Que suba como incienso",
+        "cuerpo": "David pide que su oración suba delante de Dios como un perfume. Mientras Zacarías ponía el incienso en el templo, el pueblo oraba afuera. Y en Apocalipsis el humo del incienso sube delante de Dios con las oraciones de los santos: ninguna se pierde.",
+        "refs": [
+          "psa.141.2",
+          "luk.1.10",
+          "rev.8.3",
+          "rev.8.4"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "קְטֹרֶת",
+        "translit": "qetóret",
+        "strong": "H7004",
+        "significa": "Humo perfumado: lo que se quema y sube con buen olor.",
+        "cuerpo": "El incienso que los magos le llevaron a Jesús es otra palabra, líbanos: la resina blanca de un árbol, la misma que entraba en la receta del templo. Pablo dice que Cristo se entregó por nosotros como sacrificio a Dios en olor suave.",
+        "refs": [
+          "mat.2.11",
+          "eph.5.2"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Tus oraciones suben delante de Dios como incienso. ¿Cuál quieres que suba hoy?",
+          "Aarón se puso entre los muertos y los vivos. ¿Por quién podrías interceder esta semana?",
+          "El incienso se quemaba mañana y tarde. ¿Cómo sería tu día con oración al empezar y al terminar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver la palabra en hebreo cada vez que aparece y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Éxodo 30",
+          "ref": "exo.30.1"
+        },
+        {
+          "etiqueta": "Leer el Salmo 141",
+          "ref": "psa.141.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Maclaren: «El altar del incienso»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-altar-of-incense"
+      },
+      {
+        "titulo": "Maclaren: «El incienso de la oración»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-the-incense-of-prayer"
+      },
+      {
+        "titulo": "Spurgeon: «Incienso y luz»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1710"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20el%20incienso%20en%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el incienso: el altar de oro, el Día de la Expiación y las oraciones que suben.",
+      "dias": [
+        {
+          "cap": "exo.30",
+          "titulo": "El altar del perfume",
+          "pregunta": "El incienso se quemaba cada mañana y cada tarde. ¿Qué lugar tiene la oración en tu día?",
+          "sermon": "maclaren-the-altar-of-incense"
+        },
+        {
+          "cap": "lev.16",
+          "titulo": "La nube que cubre",
+          "pregunta": "El sumo sacerdote entraba cubierto por la nube del incienso. ¿Qué te dice eso de cómo te acercas tú a Dios por Jesús?"
+        },
+        {
+          "cap": "rev.8",
+          "titulo": "Con las oraciones de los santos",
+          "pregunta": "Ninguna oración se pierde delante de Dios. ¿Cuál has dejado de hacer porque creíste que no servía?",
+          "sermon": "maclaren-the-incense-of-prayer"
+        }
+      ]
+    }
+  },
+  "shaddai": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué significa El Shaddai?",
+    "intro": "Es uno de los nombres de Dios en hebreo. La Reina-Valera lo traduce «Dios Todopoderoso» u «Omnipotente». Con ese nombre se presentó a Abraham cuando le prometió algo imposible.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "A Abraham",
+        "titulo": "Yo soy el Dios Todopoderoso",
+        "cuerpo": "Abraham tenía noventa y nueve años y no tenía el hijo prometido. Entonces Dios se le apareció y le dijo: Yo soy El Shaddai, el Dios Todopoderoso. Con ese mismo nombre bendijo después a Isaac y a Jacob.",
+        "refs": [
+          "gen.17.1",
+          "gen.28.3",
+          "gen.35.11",
+          "exo.6.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Qué quiere decir",
+        "titulo": "Un nombre que no se explica del todo",
+        "cuerpo": "Nadie sabe con certeza de dónde viene la palabra. Unos la relacionan con «montaña», como un Dios firme e inmenso; otros con «pecho», porque en Génesis 49:25 el Omnipotente bendice con bendiciones del seno; otros con la idea de «el que basta». Lo seguro es cómo la entendió la traducción griega antigua: muchas veces la puso como «Todopoderoso».",
+        "refs": [
+          "gen.49.25"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "En el dolor",
+        "titulo": "Noemí y Job",
+        "cuerpo": "Shaddai aparece 48 veces, y 31 de ellas en Job. Job y Noemí le hablan al Todopoderoso desde el dolor, con preguntas y quejas sinceras. Noemí dice que el Todopoderoso la llenó de amargura, y aun así Dios no la había dejado: la historia termina con un nieto en sus brazos.",
+        "refs": [
+          "rut.1.20",
+          "rut.1.21",
+          "rut.4.16",
+          "job.5.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Un refugio",
+        "titulo": "A la sombra del Omnipotente",
+        "cuerpo": "El Salmo 91 empieza con ese nombre: el que habita al abrigo del Altísimo morará bajo la sombra del Omnipotente. El Dios que puede todo es también el que cubre.",
+        "refs": [
+          "psa.91.1"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "שַׁדַּי",
+        "translit": "shaddái",
+        "strong": "H7706",
+        "significa": "El Todopoderoso, el Omnipotente: un nombre de Dios.",
+        "cuerpo": "En el Nuevo Testamento la palabra griega es pantokrátor, «el que todo lo gobierna». Aparece diez veces: una en 2 Corintios y nueve en Apocalipsis, donde Jesús dice que es el Alfa y la Omega, el Todopoderoso.",
+        "refs": [
+          "2co.6.18",
+          "rev.1.8"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Dios se presentó como Todopoderoso cuando Abraham ya no podía. ¿Dónde necesitas oír ese nombre hoy?",
+          "Noemí y Job le hablaron a Dios con honestidad en su dolor. ¿Qué le dirías tú?",
+          "¿Qué cambia en tu manera de orar saber que el que todo lo puede también te cubre?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver las 48 veces que aparece Shaddai en el hebreo y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Génesis 17",
+          "ref": "gen.17.1"
+        },
+        {
+          "etiqueta": "Leer el Salmo 91",
+          "ref": "psa.91.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Deleitarse en el Omnipotente»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1839"
+      },
+      {
+        "titulo": "Spurgeon: «El guerrero todopoderoso»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-3292"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20significa%20El%20Shaddai%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con El Shaddai: la promesa a Abraham, el dolor de Noemí y la sombra del Omnipotente.",
+      "dias": [
+        {
+          "cap": "gen.17",
+          "titulo": "Yo soy el Dios Todopoderoso",
+          "pregunta": "Dios le pidió a Abraham que anduviera delante de Él. ¿Qué paso de confianza te está pidiendo a ti?"
+        },
+        {
+          "cap": "rut.1",
+          "titulo": "Llamadme Mara",
+          "pregunta": "Noemí no escondió su amargura. ¿Qué dolor te cuesta decirle a Dios?"
+        },
+        {
+          "cap": "psa.91",
+          "titulo": "Bajo la sombra del Omnipotente",
+          "pregunta": "¿Qué te da miedo hoy, y qué te dice este salmo sobre eso?",
+          "sermon": "spurgeon-1839"
+        }
+      ]
+    }
+  },
+  "ayuno": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Qué es el ayuno en la Biblia y cómo se hace?",
+    "intro": "Ayunar es dejar de comer por un tiempo para buscar a Dios. La Biblia no lo presenta como una dieta ni como una manera de ganarse algo, sino como humillarse y orar.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Por qué ayunaban",
+        "titulo": "Arrepentirse, pedir ayuda, decidir",
+        "cuerpo": "Nínive ayunó cuando creyó la advertencia de Jonás. Ester pidió tres días de ayuno antes de presentarse al rey sin ser llamada. Esdras ayunó para pedir protección en el camino, y la iglesia de Antioquía ayunaba y oraba cuando el Espíritu les dijo que apartaran a Bernabé y a Saulo.",
+        "refs": [
+          "jon.3.5",
+          "est.4.16",
+          "ezr.8.21",
+          "act.13.2",
+          "act.13.3"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que enseñó Jesús",
+        "titulo": "En secreto",
+        "cuerpo": "Jesús no dice «si ayunáis» sino «cuando ayunáis». Pide hacerlo sin mostrarlo: lavarse la cara y que solo el Padre lo vea. Y dijo que, cuando el esposo les fuera quitado, sus discípulos ayunarían.",
+        "refs": [
+          "mat.6.16",
+          "mat.6.17",
+          "mat.6.18",
+          "mat.9.15"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El ayuno que Dios quiere",
+        "titulo": "No solo dejar la comida",
+        "cuerpo": "El pueblo se quejaba de que ayunaba y Dios no hacía caso. Isaías responde: el ayuno que Dios escoge es soltar al oprimido y compartir el pan con el que tiene hambre. Joel pide rasgar el corazón y no los vestidos.",
+        "refs": [
+          "isa.58.3",
+          "isa.58.6",
+          "isa.58.7",
+          "jol.2.12",
+          "jol.2.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo se hacía",
+        "titulo": "Total, parcial, corto o largo",
+        "cuerpo": "Ester no comió ni bebió tres días. Daniel no comió manjares, carne ni vino durante tres semanas. Lo más común era un día, hasta la tarde. Si vas a empezar, una comida basta: usa ese tiempo para orar. Si tienes diabetes, estás embarazada o tienes otra condición de salud, habla antes con tu médico.",
+        "refs": [
+          "est.4.16",
+          "dan.10.3",
+          "jdg.20.26"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "צוֹם",
+        "translit": "tsom",
+        "strong": "H6685",
+        "significa": "Ayuno: no comer, como señal de humillarse delante de Dios.",
+        "cuerpo": "Aparece 26 veces. En la ley solo un día era de ayuno para todos, el Día de la Expiación, cuando se pedía afligir el alma; por eso Hechos lo llama sencillamente «el ayuno». En griego la palabra es nēsteía.",
+        "refs": [
+          "lev.16.29",
+          "act.27.9",
+          "luk.18.12"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Para qué quisieras buscar a Dios con más intensidad en este tiempo?",
+          "Jesús pide ayunar en secreto. ¿Qué cosa haces a veces para que te vean?",
+          "Isaías une el ayuno con compartir el pan. ¿A quién podrías ayudar con lo que dejas de gastar?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes ver la palabra en hebreo y en griego cada vez que aparece y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Leer Mateo 6:16",
+          "ref": "mat.6.16"
+        },
+        {
+          "etiqueta": "Leer Isaías 58",
+          "ref": "isa.58.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Maclaren: «El ayuno»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/maclaren-fasting"
+      },
+      {
+        "titulo": "Spurgeon: «Ayunos tristes convertidos en fiestas alegres»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2248"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFQu%C3%A9%20es%20el%20ayuno%20en%20la%20Biblia%20y%20c%C3%B3mo%20se%20hace%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con el ayuno: lo que enseñó Jesús, el ayuno que Dios quiere y el ayuno de Ester.",
+      "dias": [
+        {
+          "cap": "mat.6",
+          "titulo": "Cuando ayunáis",
+          "pregunta": "Jesús pide orar, dar y ayunar en secreto. ¿Cuál de las tres te cuesta más?",
+          "sermon": "maclaren-fasting"
+        },
+        {
+          "cap": "isa.58",
+          "titulo": "El ayuno que yo escogí",
+          "pregunta": "¿Qué injusticia cercana podrías ayudar a soltar esta semana?"
+        },
+        {
+          "cap": "est.4",
+          "titulo": "Ayunad por mí",
+          "pregunta": "Ester pidió que otros ayunaran con ella antes de un paso difícil. ¿Con quién podrías orar por lo que viene?"
+        }
+      ]
+    }
   }
 }
