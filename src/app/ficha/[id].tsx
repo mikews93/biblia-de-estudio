@@ -1,7 +1,7 @@
 // /ficha/h1732-david: ficha de una persona o un lugar de la Biblia (STEPBible TIPNR): quién fue, su familia, cuándo
 // vivió, dónde, sus versículos clave y en qué libros aparece. Junta las genealogías, los mapas y la línea de tiempo.
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -135,8 +135,10 @@ export default function FichaScreen() {
   );
 
   return (
+    <Libro.Provider value={!!ficha.retrato}>
     <ScrollView ref={scroll} style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, wide && styles.contentWide]}>
-      <Stack.Screen options={{ title: ficha.nombre.split(' (')[0] }} />
+      {/* Con retrato el nombre ya está en grande en la lámina: la barra no lo repite */}
+      <Stack.Screen options={{ title: ficha.nombre.split(' (')[0], headerTitle: ficha.retrato ? '' : undefined, headerTransparent: !!ficha.retrato, headerShadowVisible: !ficha.retrato, ...(ficha.retrato ? { headerStyle: { backgroundColor: 'transparent' } } : {}) }} />
       {ficha.retrato ? (
         <Portada ficha={ficha} colors={colors} wide={wide} ancho={ancho} books={books} onRef={openRef} />
       ) : (
@@ -174,6 +176,7 @@ export default function FichaScreen() {
         {ficha.mapa || ficha.lugares?.length ? ' Ubicaciones: OpenBible.info (CC BY 4.0).' : ''}
       </Text>
     </ScrollView>
+    </Libro.Provider>
   );
 }
 
@@ -250,19 +253,24 @@ const SECCIONES = [
 function Indice({ secciones, colors, onIr }: { secciones: typeof SECCIONES; colors: Colors; onIr: (clave: string) => void }) {
   if (secciones.length < 2) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.indice} style={{ marginTop: 18, marginHorizontal: -16 }}>
-      {secciones.map((x) => (
-        <Pressable
-          key={x.clave}
-          onPress={() => onIr(x.clave)}
-          style={({ pressed }) => [styles.indicePill, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel={`Ir a ${x.titulo}`}
-        >
-          <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{x.titulo}</Text>
-        </Pressable>
-      ))}
-    </ScrollView>
+    <View style={[styles.indiceLibro, { borderColor: colors.border }]}>
+      <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 2, marginBottom: 6 }}>EN ESTA PÁGINA</Text>
+      <View style={styles.indiceFila}>
+        {secciones.map((x, n) => (
+          <Pressable
+            key={x.clave}
+            onPress={() => onIr(x.clave)}
+            hitSlop={6}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={`Ir a ${x.titulo}`}
+          >
+            <Text style={{ color: colors.warm, fontFamily: serif, fontSize: 13 }}>{['I', 'II', 'III', 'IV', 'V'][n]}</Text>
+            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, textDecorationLine: 'underline', textDecorationColor: colors.border }}>{x.titulo}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -292,7 +300,7 @@ function Portada({ ficha, colors, wide, ancho, books, onRef }: { ficha: Ficha; c
         <View style={styles.nombresOriginales}>
           {ficha.original.map(([o]) => (
             <Text key={o} style={{ color: colors.greek, fontSize: 21, lineHeight: 30 }}>
-              {o}
+              {o.split(',')[0].trim()}
             </Text>
           ))}
           {otros.map((o) => (
@@ -408,11 +416,15 @@ function Stat({ value, text, label, colors }: { value?: number; text?: string; l
   );
 }
 
+/** En la ficha con retrato (la lámina de libro) las secciones son capítulos de página, no tarjetas. */
+const Libro = createContext(false);
+
 function Section({ title, hint, colors, children, right }: { title: string; hint?: string; colors: Colors; children: ReactNode; right?: ReactNode }) {
+  const libro = useContext(Libro);
   return (
-    <Appear style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+    <Appear style={libro ? [styles.capitulo, { borderColor: colors.text }] : [styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
       <View style={styles.sectionHead}>
-        <Text style={[styles.h2, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.h2, { color: colors.text }, libro && styles.h2Libro]}>{title}</Text>
         {right}
       </View>
       {!!hint && <Text style={[styles.hint, { color: colors.muted }]}>{hint}</Text>}
@@ -515,13 +527,15 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
   return (
     <Appear style={{ marginTop: 36 }}>
       <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>LECCIONES DE SU VIDA</Text>
-      <Text style={[styles.tituloCamino, { color: colors.text }]}>Luces y sombras de {nombre}</Text>
+      <Text style={[styles.tituloCamino, { color: colors.text }]}>{lecciones.caidas.length ? `Luces y sombras de ${nombre}` : `El camino de ${nombre}`}</Text>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>En el orden en que lo cuenta la Biblia. Toca la cita para leerla.</Text>
       <View style={{ marginTop: 22 }}>
         {camino.map((l, i) => {
           const virtud = l.clase === 'virtud';
           const tono = virtud ? colors.warm : sombra(colors);
           const ultimo = i === camino.length - 1;
+          // Dos lecciones del mismo versículo: el texto se lee una sola vez
+          const repetido = i > 0 && camino[i - 1].ref === l.ref;
           return (
             <View key={l.t} style={styles.paso}>
               <View style={styles.riel}>
@@ -536,6 +550,7 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
                   <Text style={{ color: colors.muted }}>{'   '}{cita(l.ref).toUpperCase()}</Text>
                 </Text>
                 <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 27, marginTop: 4 }}>{l.t}</Text>
+                {!repetido && (
                 <Pressable
                   onPress={() => onRef(l.ref)}
                   accessibilityRole="link"
@@ -546,6 +561,7 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
                     «{l.v}»
                   </Text>
                 </Pressable>
+                )}
               </View>
             </View>
           );
@@ -869,6 +885,10 @@ const styles = StyleSheet.create({
   namePill: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 16, marginBottom: 4 },
   stat: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center' },
+  indiceLibro: { marginTop: 34, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
+  indiceFila: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 10 },
+  capitulo: { borderTopWidth: 1.5, paddingTop: 14, marginTop: 40 },
+  h2Libro: { fontSize: 26, fontWeight: '700', letterSpacing: -0.3 },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 16, marginTop: 16 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 },
   h2: { fontSize: 20, fontFamily: serif, fontWeight: '600', flexShrink: 1 },
