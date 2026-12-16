@@ -6476,5 +6476,500 @@
         }
       ]
     }
+  },
+  "corto": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más corto de la Biblia?",
+    "intro": "Todos dicen que es «Jesús lloró». En la Reina-Valera hay dos más cortos, pero ninguno dice tanto en tan poco.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Contando letras",
+        "titulo": "«No matarás.»",
+        "cuerpo": "En la Reina-Valera 1909, el versículo con menos letras es Éxodo 20:13: «No matarás.» Son dos palabras, y se repite igual en Deuteronomio 5:17. Muy cerca están «No hurtarás.» y «Orad sin cesar.».",
+        "refs": [
+          "exo.20.13",
+          "deu.5.17",
+          "1th.5.17"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más famoso",
+        "titulo": "«Y lloró Jesús.»",
+        "cuerpo": "Juan 11:35 se hizo famoso como el más corto porque en inglés son dos palabras: «Jesus wept». Jesús estaba ante la tumba de su amigo Lázaro y sabía que lo iba a resucitar en unos minutos, y aun así lloró con los que lloraban. Los judíos dijeron: «Mirad cómo le amaba».",
+        "refs": [
+          "jhn.11.35",
+          "jhn.11.36",
+          "rom.12.15"
+        ]
+      },
+      {
+        "tipo": "palabra",
+        "kicker": "La palabra original",
+        "palabra": "ἐδάκρυσεν",
+        "translit": "edákrysen",
+        "strong": "G1145",
+        "significa": "Derramó lágrimas, lloró en silencio.",
+        "cuerpo": "Para María y los judíos Juan usa otra palabra, la del llanto en voz alta del luto. Para Jesús usa esta: lágrimas que caen. En griego el versículo más corto del Nuevo Testamento es otro: «Estad siempre gozosos», en 1 Tesalonicenses 5:16.",
+        "refs": [
+          "jhn.11.33",
+          "1th.5.16"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "Jesús sabía el final feliz y aun así lloró. ¿Qué te dice eso de cómo ve Dios tu dolor?",
+          "¿Por qué crees que Dios dijo «No matarás» en dos palabras, sin explicaciones?",
+          "¿Qué versículo corto podrías aprenderte hoy y llevar contigo toda la semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Juan 11 con el griego palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Juan 11:35",
+          "ref": "jhn.11.35"
+        },
+        {
+          "etiqueta": "Preguntar: ¿por qué lloró Jesús?",
+          "ruta": "/preguntar?q=%C2%BFPor%20qu%C3%A9%20llor%C3%B3%20Jes%C3%BAs%20ante%20la%20tumba%20de%20L%C3%A1zaro%3F"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Juan 11:35",
+        "detalle": "Por qué lloró Jesús si iba a resucitar a Lázaro.",
+        "ref": "jhn.11.35"
+      },
+      {
+        "titulo": "Spurgeon: «Y lloró Jesús»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-2091"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con versículos cortos que dicen mucho: el llanto de Jesús, el mandamiento y la alegría.",
+      "dias": [
+        {
+          "cap": "jhn.11",
+          "titulo": "Y lloró Jesús",
+          "pregunta": "Jesús llora con Marta y María antes de resucitar a Lázaro. ¿Con quién necesitas llorar tú esta semana?",
+          "sermon": "spurgeon-2091"
+        },
+        {
+          "cap": "exo.20",
+          "titulo": "No matarás",
+          "pregunta": "Diez palabras que siguen en pie. ¿Cuál te cuesta más guardar hoy?"
+        },
+        {
+          "cap": "1th.5",
+          "titulo": "Estad siempre gozosos",
+          "pregunta": "Gozosos, orando, dando gracias: ¿cuál de las tres te falta hoy?"
+        }
+      ]
+    }
+  },
+  "largo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el versículo más largo de la Biblia?",
+    "intro": "Es Ester 8:9: un decreto que salvó a todo un pueblo, escrito en cada idioma del imperio para que nadie se quedara sin entenderlo.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Lo que dice el texto",
+        "titulo": "Ochenta palabras",
+        "cuerpo": "En la Reina-Valera 1909, Ester 8:9 tiene unas ochenta palabras. Cuenta que llamaron a los escribanos del rey y escribieron lo que mandó Mardoqueo a los judíos y a los gobernantes de las ciento veintisiete provincias, desde la India hasta Etiopía, a cada pueblo en su lengua.",
+        "refs": [
+          "est.8.9"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué es tan largo",
+        "titulo": "Un decreto para todos",
+        "cuerpo": "Amán había logrado un decreto para matar a todos los judíos, y una ley del rey no se podía revocar. La salida fue otro decreto que les permitía defenderse. El versículo es largo porque quiere dejar claro que la noticia llegó a todos, en todos los idiomas, con correos a caballo.",
+        "refs": [
+          "est.3.13",
+          "est.8.8",
+          "est.8.10"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que casi nadie nota",
+        "titulo": "Dios no se nombra, pero está",
+        "cuerpo": "Ester es el único libro de la Biblia que no menciona a Dios por nombre. Aun así, todo encaja: una reina en el lugar justo, un rey que no puede dormir y una noticia que corre hasta el último rincón. Mardoqueo le dijo a Ester: «¿Y quién sabe si para esta hora te han hecho llegar al reino?».",
+        "refs": [
+          "est.4.14",
+          "est.6.1"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El decreto se escribió en cada idioma para que todos entendieran. ¿A quién le falta oír la buena noticia en su propio idioma?",
+          "¿Dónde ves la mano de Dios en tu vida, aunque nadie la nombre?",
+          "Ester no podía borrar el primer decreto, pero sí escribir otro. ¿Qué te dice eso del evangelio?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees Ester con la línea de tiempo, los mapas del imperio persa y las fichas de cada personaje.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir Ester 8:9",
+          "ref": "est.8.9"
+        },
+        {
+          "etiqueta": "¿Quién fue Ester?",
+          "ruta": "/personajes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios de Ester 8:9",
+        "detalle": "El segundo decreto y los correos del rey.",
+        "ref": "est.8.9"
+      },
+      {
+        "titulo": "Spurgeon: «La providencia vista en el libro de Ester»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1201"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20vers%C3%ADculo%20m%C3%A1s%20largo%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días en Ester: el decreto de muerte, la valentía de la reina y el decreto que salvó.",
+      "dias": [
+        {
+          "cap": "est.3",
+          "titulo": "El decreto de Amán",
+          "pregunta": "Un hombre herido en su orgullo quiere destruir a un pueblo entero. ¿Qué hace el orgullo cuando no se le pone freno?"
+        },
+        {
+          "cap": "est.4",
+          "titulo": "Para esta hora",
+          "pregunta": "Mardoqueo le dice a Ester que quizá llegó al reino para este momento. ¿Para qué te ha puesto Dios donde estás?",
+          "sermon": "spurgeon-1777"
+        },
+        {
+          "cap": "est.8",
+          "titulo": "A cada pueblo en su lengua",
+          "pregunta": "La buena noticia corre a caballo por todo el imperio. ¿A quién se la vas a llevar tú?",
+          "sermon": "spurgeon-1201"
+        }
+      ]
+    }
+  },
+  "capitulo": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuál es el capítulo más corto y el más largo de la Biblia?",
+    "intro": "Están uno al lado del otro: el Salmo 117 tiene dos versículos y el Salmo 119 tiene ciento setenta y seis. Y el más corto es justo el del centro de la Biblia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "El más corto",
+        "titulo": "Salmo 117: dos versículos",
+        "cuerpo": "«Alabad a Jehová, naciones todas; pueblos todos, alabadle. Porque ha engrandecido sobre nosotros su misericordia; y la verdad de Jehová es para siempre». Un salmo de Israel que invita a todas las naciones. Pablo lo cita para mostrar que el evangelio era también para los gentiles.",
+        "refs": [
+          "psa.117.1-psa.117.2",
+          "rom.15.11"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El del centro",
+        "titulo": "El capítulo 595 de 1.189",
+        "cuerpo": "La Biblia tiene 1.189 capítulos. Si los cuentas en orden, el número 595, el del medio, es el Salmo 117. Circula también que el versículo central es Salmo 118:8, pero con los 31.102 versículos el centro cae entre Salmo 103:1 y 103:2: «Bendice, alma mía, a Jehová».",
+        "refs": [
+          "psa.103.1-psa.103.2",
+          "psa.118.8"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "El más largo",
+        "titulo": "Salmo 119: ciento setenta y seis versículos",
+        "cuerpo": "Es un acróstico: veintidós estrofas, una por cada letra del alfabeto hebreo, de ocho versículos cada una. Casi todos sus versículos hablan de la palabra de Dios con un nombre distinto: ley, testimonios, mandamientos, estatutos, juicios, dichos.",
+        "refs": [
+          "psa.119.105",
+          "psa.119.11",
+          "psa.119.18"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "El capítulo más corto invita a todas las naciones. ¿Qué te dice eso del corazón de Dios?",
+          "El más largo es un canto a la palabra de Dios. ¿Qué lugar tiene hoy la Biblia en tu día?",
+          "Si escribieras un salmo de dos versículos, ¿qué le dirías a Dios?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza lees los Salmos con el hebreo palabra por palabra, las referencias cruzadas y los comentarios.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir el Salmo 117",
+          "ref": "psa.117.1"
+        },
+        {
+          "etiqueta": "Abrir el Salmo 119",
+          "ref": "psa.119.1"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Comentarios del Salmo 117",
+        "detalle": "El salmo de las naciones.",
+        "ref": "psa.117.1"
+      },
+      {
+        "titulo": "Comentarios del Salmo 119:105",
+        "detalle": "Lámpara es a mis pies tu palabra.",
+        "ref": "psa.119.105"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1l%20es%20el%20cap%C3%ADtulo%20m%C3%A1s%20corto%20de%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con los salmos del récord: el más corto, el del centro y el más largo.",
+      "dias": [
+        {
+          "cap": "psa.117",
+          "titulo": "Naciones todas",
+          "pregunta": "Dos versículos para todo el mundo. ¿Por quién de otra nación o cultura puedes orar hoy?"
+        },
+        {
+          "cap": "psa.103",
+          "titulo": "Bendice, alma mía",
+          "pregunta": "David se habla a sí mismo para no olvidar los beneficios de Dios. ¿Cuál vas a recordar hoy?"
+        },
+        {
+          "cap": "psa.119",
+          "titulo": "Lámpara es a mis pies",
+          "pregunta": "Lee despacio aunque sea una estrofa de ocho versículos. ¿Qué frase quieres guardar en tu corazón?",
+          "sermon": "spurgeon-3197"
+        }
+      ]
+    }
+  },
+  "libros": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Cuántos libros tiene la Biblia?",
+    "intro": "Sesenta y seis: treinta y nueve en el Antiguo Testamento y veintisiete en el Nuevo. Una biblioteca entera que cuenta una sola historia.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Las cifras",
+        "titulo": "66 libros, 1.189 capítulos, 31.102 versículos",
+        "cuerpo": "El Antiguo Testamento tiene 39 libros y el Nuevo 27. El libro más largo es Salmos, con 150 capítulos y 2.461 versículos. El más corto es 2 Juan, con 13 versículos. En la Reina-Valera 1909 son unas 700 mil palabras.",
+        "refs": [
+          "psa.150.6",
+          "2jn.1.13"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Por qué 66 y no 73",
+        "titulo": "Lo que tenían los judíos",
+        "cuerpo": "Las Biblias católicas añaden siete libros, los deuterocanónicos, como Tobías o Macabeos. Los evangélicos siguen el canon hebreo, el que tenían los judíos en tiempos de Jesús: Pablo dice que a ellos les fue confiada la palabra de Dios. Jesús mismo habló de la ley de Moisés, los profetas y los salmos.",
+        "refs": [
+          "rom.3.2",
+          "luk.24.44"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Lo que la une",
+        "titulo": "Muchos libros, una historia",
+        "cuerpo": "La escribieron unos cuarenta autores en unos mil quinientos años: pastores, reyes, pescadores, un médico. Aun así, Jesús dijo que las Escrituras dan testimonio de él, y Pablo que toda la Escritura es inspirada por Dios.",
+        "refs": [
+          "jhn.5.39",
+          "2ti.3.16",
+          "luk.24.27"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Cuántos de los 66 libros has leído completos?",
+          "Si toda la Biblia habla de Jesús, ¿dónde lo encuentras en el libro que estás leyendo ahora?",
+          "¿Qué libro corto podrías leer completo esta semana?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza tienes los 66 libros en varias versiones, con el hebreo y el griego, la línea de tiempo y planes para leerlos todos.",
+      "acciones": [
+        {
+          "etiqueta": "Abrir 2 Juan",
+          "ref": "2jn.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «La Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-15"
+      },
+      {
+        "titulo": "Comentarios de 2 Timoteo 3:16",
+        "detalle": "Toda la Escritura es inspirada por Dios.",
+        "ref": "2ti.3.16"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFCu%C3%A1ntos%20libros%20tiene%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días con la Biblia hablando de sí misma: el libro más corto, la Escritura inspirada y Jesús en todas las Escrituras.",
+      "dias": [
+        {
+          "cap": "2jn.1",
+          "titulo": "El libro más corto",
+          "pregunta": "Trece versículos sobre la verdad y el amor. ¿Cuál de los dos te cuesta más vivir?"
+        },
+        {
+          "cap": "2ti.3",
+          "titulo": "Toda la Escritura",
+          "pregunta": "La Escritura enseña, redarguye, corrige e instruye. ¿Cuál de esas cuatro necesitas hoy?",
+          "sermon": "spurgeon-15"
+        },
+        {
+          "cap": "luk.24",
+          "titulo": "Lo que de él decían",
+          "pregunta": "Jesús explica cómo todas las Escrituras hablan de él. ¿Dónde lo has visto tú en el Antiguo Testamento?"
+        }
+      ]
+    }
+  },
+  "empezar": {
+    "serie": "Preguntas sobre la Biblia",
+    "titulo": "¿Por dónde empezar a leer la Biblia?",
+    "intro": "No por Génesis 1 de corrido hasta Apocalipsis. Empieza por Jesús: un evangelio corto, y después el resto tiene sentido.",
+    "bloques": [
+      {
+        "tipo": "texto",
+        "kicker": "Primero",
+        "titulo": "Un evangelio",
+        "cuerpo": "Marcos es el evangelio más corto: dieciséis capítulos, se lee en una semana. Juan dice para qué escribió el suyo: para que creáis que Jesús es el Cristo, y para que creyendo tengáis vida en su nombre. Empezar por Jesús es empezar por el centro.",
+        "refs": [
+          "mrk.1.1",
+          "jhn.20.31"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Después",
+        "titulo": "El principio y los salmos",
+        "cuerpo": "Con un evangelio leído, Génesis cuenta cómo empezó todo y por qué hacía falta un Salvador. Los Salmos y Proverbios se leen poco a poco, uno al día: enseñan a orar y a vivir. Luego Hechos y las cartas muestran cómo vivía la iglesia.",
+        "refs": [
+          "gen.1.1",
+          "psa.1.1-psa.1.2",
+          "act.2.42"
+        ]
+      },
+      {
+        "tipo": "texto",
+        "kicker": "Cómo leer",
+        "titulo": "Poco, cada día, con una pregunta",
+        "cuerpo": "Mejor un capítulo cada día que diez una vez al mes. Pregunta qué dice de Dios, qué dice de ti y qué vas a hacer con lo que leíste. Los de Berea escudriñaban cada día las Escrituras, y Josué recibió el mandato de meditar en ellas de día y de noche.",
+        "refs": [
+          "act.17.11",
+          "jos.1.8",
+          "psa.119.105"
+        ]
+      },
+      {
+        "tipo": "preguntas",
+        "kicker": "Para pensar",
+        "items": [
+          "¿Qué te ha impedido leer la Biblia hasta ahora?",
+          "¿A qué hora del día podrías leer un capítulo sin prisa?",
+          "¿Con quién podrías leer el mismo evangelio y comentarlo?"
+        ]
+      }
+    ],
+    "zarza": {
+      "texto": "En Zarza puedes seguir un plan, escuchar el capítulo, ver las palabras del original y preguntar lo que no entiendas.",
+      "acciones": [
+        {
+          "etiqueta": "Empezar por Marcos 1",
+          "ref": "mrk.1.1"
+        },
+        {
+          "etiqueta": "Ver los planes de lectura",
+          "ruta": "/planes"
+        }
+      ]
+    },
+    "fuentes": [
+      {
+        "titulo": "Spurgeon: «Cómo leer la Biblia»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/spurgeon-1503"
+      },
+      {
+        "titulo": "Whitefield: «El deber de escudriñar las Escrituras»",
+        "detalle": "Sermón clásico traducido en Zarza.",
+        "ruta": "/sermones/whitefield-37"
+      },
+      {
+        "titulo": "Pregúntale a la Biblia",
+        "detalle": "La respuesta de Zarza con sus versículos.",
+        "ruta": "/preguntar?q=%C2%BFPor%20d%C3%B3nde%20empezar%20a%20leer%20la%20Biblia%3F"
+      }
+    ],
+    "plan": {
+      "descripcion": "Tres días para empezar: Jesús, el principio de todo y cómo leer.",
+      "dias": [
+        {
+          "cap": "mrk.1",
+          "titulo": "Principio del evangelio",
+          "pregunta": "Marcos va directo a Jesús. ¿Qué te llama la atención de él en este primer capítulo?"
+        },
+        {
+          "cap": "gen.1",
+          "titulo": "En el principio",
+          "pregunta": "Dios crea y ve que es bueno. ¿Qué te dice esto de cómo te ve a ti?"
+        },
+        {
+          "cap": "psa.1",
+          "titulo": "En su ley medita de día y de noche",
+          "pregunta": "El salmo compara al que medita con un árbol junto al agua. ¿Qué cambiaría en ti con un capítulo al día?",
+          "sermon": "spurgeon-1503"
+        }
+      ]
+    }
   }
 }
