@@ -167,7 +167,7 @@ export class Biblia {
 // ---------------------------------------------------------------- Personajes, lugares y momento histórico
 
 export const AVISO_FICHAS =
-  'Datos de las fichas de personas y lugares de la app y de su línea de tiempo. La descripción de cada ficha (en inglés o ya traducida) la escribió un equipo de STEPBible: explícala en español con tus palabras, cita cada dato y no afirmes nada que no esté aquí o en el texto. Antes de citar un pasaje que aparece en la descripción, léelo.';
+  'Datos de las fichas de personas y lugares de la app y de su línea de tiempo. La descripción de cada ficha (en inglés o ya traducida) la escribió un equipo de STEPBible; las virtudes, caídas y lecciones de los personajes principales las escribió Zarza, cada una con su versículo: explícalas en español con tus palabras, cita cada dato y no afirmes nada que no esté aquí o en el texto. Antes de citar un pasaje que aparece en la descripción, léelo.';
 
 /**
  * Las fichas de un pasaje (o de un nombre) y el momento histórico del capítulo, listas para darlas a la IA como
@@ -192,7 +192,7 @@ export async function fichasDe(
   const fichas = (await Promise.all(ids.map((id) => load<FichaDatos | null>(`fichas/f/${id}.json`, null)))).filter((f): f is FichaDatos => !!f);
   const out = fichas.map((f) => {
     const meta = { label: `Ficha de ${f.nombre.split(' (')[0]} (STEPBible)`, url: enlaceFicha(f), nota: 'STEPBible TIPNR · CC BY 4.0' };
-    const blocks = [...datosDe(f), ...firstWords(partes(citasDeFicha(f.es ?? f.en ?? '', (r) => biblia.label(r))), palabras)].map((text) => ({ text, meta }));
+    const blocks = [...datosDe(f, (r) => biblia.label(r)), ...firstWords(partes(citasDeFicha(f.es ?? f.en ?? '', (r) => biblia.label(r))), palabras)].map((text) => ({ text, meta }));
     return { title: `Ficha de ${f.nombre} (datos en español; la descripción, ${f.es ? 'traducida' : 'en inglés'})`, source: `ficha:${f.id}`, blocks };
   });
   const momento = c ? momentoDe(c.book.id, c.chapter) : null;

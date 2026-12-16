@@ -28,6 +28,8 @@ export type FichaDatos = {
   habitantes?: Ref[];
   personas?: Ref[];
   cerca?: Ref[];
+  /** «Lecciones de su vida» escritas a mano por Zarza (pipeline/personajes), cada una con su versículo. */
+  lecciones?: Partial<Record<'virtudes' | 'caidas' | 'aprender', { t: string; ref: string }[]>>;
 };
 /** [id, nombre, tipo, versículos, formas del nombre en la RV1909] */
 export type CapituloRow = [string, string, Tipo, number[], string[]];
@@ -58,7 +60,10 @@ const conCitas = (texto: string, label: (ref: string) => string) =>
   });
 
 /** Los datos de una ficha en líneas cortas en español: quién es, de dónde viene, su familia y sus lugares. */
-export function datosDe(f: FichaDatos): string[] {
+const LECCIONES_TITULO = { virtudes: 'Virtudes', caidas: 'Caídas y consecuencias', aprender: 'Qué enseña su vida' } as const;
+
+/** Datos de la ficha en frases cortas para la IA. etiqueta convierte «1ki.21.29» en «1 Reyes 21:29». */
+export function datosDe(f: FichaDatos, etiqueta: (ref: string) => string = (r) => r): string[] {
   const out: string[] = [];
   const tipo = f.tipo === 'l' ? f.clase || 'Lugar' : f.tipo === 'g' ? 'Pueblo o grupo' : f.tipo === 'f' ? 'Mujer' : 'Varón';
   // Sin los otros nombres: los de la RV1909 a veces salen de una alineación dudosa («Juan, también Jordán»).
@@ -87,6 +92,11 @@ export function datosDe(f: FichaDatos): string[] {
   if (f.habitantes?.length) out.push(`Habitantes nombrados: ${nombres(f.habitantes)}.`);
   if (f.personas?.length) out.push(`Personas ligadas a este lugar: ${f.personas.slice(0, 8).map((p) => `${p.nombre} (${p.n})`).join(', ')}.`);
   if (f.cerca?.length) out.push(`Cerca de: ${nombres(f.cerca, 5)}.`);
+  // Una línea por grupo, para que la IA pueda citar cada lección con su versículo
+  for (const k of ['virtudes', 'caidas', 'aprender'] as const) {
+    const ls = f.lecciones?.[k];
+    if (ls?.length) out.push(`${LECCIONES_TITULO[k]} de ${f.nombre.split(' (')[0]} (lecciones de Zarza): ${ls.map((l) => `${l.t.replace(/\.$/, '')} (${etiqueta(l.ref)})`).join('; ')}.`);
+  }
   return out;
 }
 
