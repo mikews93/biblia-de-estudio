@@ -11,10 +11,10 @@ import { Icono } from '@/components/FichaChips';
 import Retrato from '@/components/Retrato';
 import { ArrowDownIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, LampIcon, StarIcon, TreeIcon } from '@/components/icons';
 import PlaceMap from '@/components/PlaceMap';
+import Svg, { Defs, LinearGradient as SvgGradient, Rect, Stop } from 'react-native-svg';
 import { Book, Place, formatRef, getBooks, parseRef } from '@/lib/data';
 import {
   FUENTE_FICHAS,
-  LECCIONES,
   type Lecciones,
   Ficha,
   FichaRef,
@@ -266,49 +266,49 @@ function Indice({ secciones, colors, onIr }: { secciones: typeof SECCIONES; colo
   );
 }
 
-/** La portada de un personaje con retrato: el retrato grande, su nombre, cómo lo describe la Biblia y sus datos. */
+/** La portada de un personaje con retrato, como la lámina de un libro ilustrado: la acuarela a sangre que se funde
+ * con la página, el nombre encima, su nombre original y una línea de datos como la ficha de un museo. */
 function Portada({ ficha, colors, wide, ancho, books, onRef }: { ficha: Ficha; colors: Colors; wide: boolean; ancho: number; books: Book[]; onRef: (ref: string) => void }) {
   const { kicker, nombre, aparte, breve } = cabecera(ficha);
   const libros = ficha.citas.length;
-  const lado = wide ? 340 : Math.min(ancho - 32, 440);
-  const otros = ficha.otros.filter((o) => !ficha.nombre.includes(o)).slice(0, 4);
+  const otros = ficha.otros.filter((o) => !ficha.nombre.includes(o)).slice(0, 3);
   const datos = [
-    ficha.tribu && { valor: ficha.tribu.replace(/^(Tribu|Pueblo) de /, ''), etiqueta: ficha.tribu.startsWith('Tribu') ? 'tribu' : 'pueblo' },
-    { valor: ficha.menciones.toLocaleString('es'), etiqueta: ficha.menciones === 1 ? 'versículo' : 'versículos' },
-    { valor: String(libros), etiqueta: libros === 1 ? 'libro' : 'libros' },
-  ].filter(Boolean) as { valor: string; etiqueta: string }[];
+    ficha.tribu,
+    `${ficha.menciones.toLocaleString('es')} ${ficha.menciones === 1 ? 'versículo' : 'versículos'}`,
+    `${libros} ${libros === 1 ? 'libro' : 'libros'}`,
+  ].filter(Boolean) as string[];
+  const lado = wide ? 460 : Math.min(ancho, 560);
   const texto = (
-    <View style={[wide ? { flex: 1 } : { alignItems: 'center' }]}>
-      <Text style={[styles.kicker, { color: colors.warm, marginTop: wide ? 0 : 18 }]}>{kicker.toUpperCase()}
-        {ficha.epoca ? <Text style={{ color: colors.muted }}>{`  ·  ${ficha.epoca.toUpperCase()}`}</Text> : null}
+    <View style={[wide ? { flex: 1, paddingVertical: 24 } : { paddingHorizontal: 4, marginTop: -lado * 0.2 }]}>
+      <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>
+        {kicker.toUpperCase()}
+        {ficha.epoca ? <Text style={{ color: colors.muted }}>{`   ·   ${ficha.epoca.toUpperCase()}`}</Text> : null}
       </Text>
-      <Text style={[styles.portadaNombre, { color: colors.text, textAlign: wide ? 'left' : 'center', fontSize: wide ? 48 : 38, lineHeight: wide ? 54 : 44 }]}>
+      <Text style={[styles.portadaNombre, { color: colors.text, fontSize: wide ? 64 : 50, lineHeight: wide ? 68 : 54 }]}>
         {nombre}
-        {aparte ? <Text style={{ color: colors.muted, fontSize: 22 }}> ({aparte}</Text> : null}
+        {aparte ? <Text style={{ color: colors.muted, fontSize: 22, fontWeight: '400' }}> ({aparte}</Text> : null}
       </Text>
-      {!!breve && <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 22, textAlign: wide ? 'left' : 'center' }}>{breve}</Text>}
       {(ficha.original.length > 0 || otros.length > 0) && (
-        <View style={[styles.names, !wide && { justifyContent: 'center' }]}>
+        <View style={styles.nombresOriginales}>
           {ficha.original.map(([o]) => (
-            <View key={o} style={[styles.namePill, { backgroundColor: colors.accentSoft }]}>
-              <Text style={{ color: colors.greek, fontSize: 16 }}>{o}</Text>
-            </View>
+            <Text key={o} style={{ color: colors.greek, fontSize: 21, lineHeight: 30 }}>
+              {o}
+            </Text>
           ))}
           {otros.map((o) => (
-            <View key={o} style={[styles.namePill, { borderColor: colors.border, borderWidth: 1 }]}>
-              <Text style={{ color: colors.text, fontFamily: serif, fontSize: 14 }}>{o}</Text>
-            </View>
+            <Text key={o} style={{ color: colors.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 17, lineHeight: 30 }}>
+              {o}
+            </Text>
           ))}
         </View>
       )}
-      <View style={[styles.datos, { borderColor: colors.border }, !wide && { alignSelf: 'stretch' }]}>
+      {!!breve && <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 27, marginTop: 12 }}>{breve}.</Text>}
+      <View style={[styles.ficheta, { borderColor: colors.text }]}>
         {datos.map((d, i) => (
-          <View key={d.etiqueta} style={[styles.dato, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
-            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '600' }} numberOfLines={1}>
-              {d.valor}
-            </Text>
-            <Text style={{ color: colors.muted, fontSize: 11, letterSpacing: 0.5 }}>{d.etiqueta}</Text>
-          </View>
+          <Text key={d} style={{ color: colors.muted, fontSize: 11.5, fontWeight: '700', letterSpacing: 1.1 }}>
+            {i > 0 ? <Text style={{ color: colors.warm }}>{'  ✦  '}</Text> : null}
+            {d.toUpperCase()}
+          </Text>
         ))}
       </View>
       {wide && <Aspecto ficha={ficha} books={books} colors={colors} onRef={onRef} />}
@@ -316,44 +316,66 @@ function Portada({ ficha, colors, wide, ancho, books, onRef }: { ficha: Ficha; c
   );
   return (
     <Appear>
-      <View style={[wide && { flexDirection: 'row', gap: 36, alignItems: 'center' }, { marginTop: 8 }]}>
-        <View style={[styles.marco, { width: lado, height: lado, backgroundColor: colors.surface, borderColor: colors.border, shadowColor: isDark(colors) ? '#000' : '#5b4a33' }, !wide && { alignSelf: 'center' }]}>
-          <Retrato id={ficha.id} tipo={ficha.tipo} nombre={nombre} colors={colors} size={lado - 2} radio={22} />
+      <View style={wide ? { flexDirection: 'row', gap: 48, alignItems: 'center', marginTop: 8 } : { marginHorizontal: -16, marginTop: -16 }}>
+        <View style={[{ width: lado, height: lado }, !wide && { alignSelf: 'center' }]}>
+          <Retrato id={ficha.id} tipo={ficha.tipo} nombre={nombre} colors={colors} size={lado} radio={wide ? 4 : 0} />
+          <Fundido colors={colors} hacia={wide ? 'derecha' : 'abajo'} fuerte={isDark(colors)} />
         </View>
-        {texto}
+        {!wide && <View style={{ paddingHorizontal: 16 }}>{texto}</View>}
+        {wide && texto}
       </View>
       {!wide && <Aspecto ficha={ficha} books={books} colors={colors} onRef={onRef} />}
     </Appear>
   );
 }
 
-/** «Así lo describe la Biblia», y si el retrato es imaginado, que se sepa. */
+/** El borde de la acuarela se funde con el papel de la página (abajo en el teléfono, a la derecha en escritorio). */
+function Fundido({ colors, hacia, fuerte }: { colors: Colors; hacia: 'abajo' | 'derecha'; fuerte: boolean }) {
+  // En el tema oscuro el papel claro de la acuarela se nota más: sus bordes se funden del todo con la noche
+  const abajo = hacia === 'abajo';
+  return (
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+      <Defs>
+        <SvgGradient id={`fundido-${hacia}`} x1="0" y1="0" x2={abajo ? '0' : '1'} y2={abajo ? '1' : '0'}>
+          <Stop offset="0" stopColor={colors.background} stopOpacity={fuerte ? '0.9' : '0'} />
+          <Stop offset={fuerte ? '0.14' : '0.01'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset={abajo ? '0.45' : '0.6'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset={abajo ? '0.8' : '0.92'} stopColor={colors.background} stopOpacity="0.85" />
+          <Stop offset="1" stopColor={colors.background} stopOpacity="1" />
+        </SvgGradient>
+        <SvgGradient id={`fundido-${hacia}-b`} x1="0" y1="0" x2={abajo ? '1' : '0'} y2={abajo ? '0' : '1'}>
+          <Stop offset="0" stopColor={colors.background} stopOpacity={fuerte ? '1' : '0.5'} />
+          <Stop offset={fuerte ? '0.16' : '0.08'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset={fuerte ? '0.84' : '0.92'} stopColor={colors.background} stopOpacity="0" />
+          <Stop offset="1" stopColor={colors.background} stopOpacity={fuerte ? '1' : '0.5'} />
+        </SvgGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100" height="100" fill={`url(#fundido-${hacia}-b)`} />
+      <Rect x="0" y="0" width="100" height="100" fill={`url(#fundido-${hacia})`} />
+    </Svg>
+  );
+}
+
+/** «Así lo describe la Biblia» como una cita de libro, y si el retrato es imaginado, que se sepa. */
 function Aspecto({ ficha, books, colors, onRef }: { ficha: Ficha; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
   const a = ficha.aspecto;
+  const nota = a ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.' : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.';
+  if (!a) return ficha.retrato ? <Text style={[styles.notaRetrato, { color: colors.muted }]}>{nota}</Text> : null;
+  const cita = books.length ? formatRef(a.ref, books) : a.ref;
   return (
-    <View style={[styles.aspecto, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-      <Text style={[styles.leccionTitulo, { color: colors.accent }]}>{a ? 'ASÍ LO DESCRIBE LA BIBLIA' : 'SU RETRATO'}</Text>
-      {a ? (
-        <>
-          <Text style={[styles.leccionTexto, { color: colors.text, marginTop: 4 }]}>{a.t}</Text>
-          <Pressable
-            onPress={() => onRef(a.ref)}
-            style={({ pressed }) => [styles.leccionCita, pressed && styles.pressed]}
-            accessibilityRole="link"
-            accessibilityLabel={`Leer ${books.length ? formatRef(a.ref, books) : a.ref}`}
-          >
-            <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 14, lineHeight: 20 }} numberOfLines={3}>
-              <Text style={{ color: colors.accent, fontWeight: '700', fontFamily: undefined, fontSize: 13 }}>{books.length ? formatRef(a.ref, books) : a.ref}</Text>
-              {'  '}«{a.v}»
-            </Text>
-          </Pressable>
-        </>
-      ) : null}
-      {ficha.retrato && (
-        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 6 }}>
-          {a ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.' : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.'}
-        </Text>
-      )}
+    <View style={styles.aspecto}>
+      <Text style={[styles.comillas, { color: colors.warm }]}>“</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 2 }}>ASÍ LO DESCRIBE LA BIBLIA</Text>
+        <Text style={{ color: colors.text, fontFamily: serif, fontStyle: 'italic', fontSize: 23, lineHeight: 32, marginTop: 6 }}>{a.t}</Text>
+        <Pressable onPress={() => onRef(a.ref)} accessibilityRole="link" accessibilityLabel={`Leer ${cita}`} style={({ pressed }) => [{ marginTop: 10, alignSelf: 'stretch' }, pressed && styles.pressed]}>
+          <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 14.5, lineHeight: 21 }} numberOfLines={3}>
+            <Text style={{ color: colors.warm, fontWeight: '700' }}>{cita}</Text>
+            {'  '}«{a.v}»
+          </Text>
+        </Pressable>
+        {ficha.retrato && <Text style={[styles.notaRetrato, { color: colors.muted, marginTop: 10 }]}>{nota}</Text>}
+      </View>
     </View>
   );
 }
@@ -474,50 +496,81 @@ function DescripcionCuerpo({
   );
 }
 
-const GRUPO = {
-  virtudes: { Icono: StarIcon, tono: (c: Colors) => c.warm, fondo: (c: Colors) => c.warmSoft },
-  caidas: { Icono: ArrowDownIcon, tono: (c: Colors) => c.muted, fondo: (c: Colors) => c.accentSoft },
-  aprender: { Icono: LampIcon, tono: (c: Colors) => c.accent, fondo: (c: Colors) => c.accentSoft },
-} as const;
+/** El tono de las caídas: un óxido apagado, que se lea como sombra sin gritar. */
+const sombra = (c: Colors) => (isDark(c) ? '#D9937F' : '#8E3F2C');
 
-/** Virtudes, caídas y consecuencias y qué aprender, cada una con el versículo que la respalda. */
+/** Su vida como un camino: virtudes y caídas en el orden en que las cuenta la Biblia, y al final lo que nos deja. */
 function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Ficha; lecciones: Lecciones; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
   const nombre = ficha.nombre.split(' (')[0].split(',')[0];
+  const orden = (ref: string) => {
+    const { start } = parseRef(ref);
+    const b = books.findIndex((x) => x.id === start.book);
+    return (b < 0 ? 99 : b) * 1e6 + start.chapter * 1e3 + start.verse;
+  };
+  const camino = [
+    ...lecciones.virtudes.map((l) => ({ ...l, clase: 'virtud' as const })),
+    ...lecciones.caidas.map((l) => ({ ...l, clase: 'caida' as const })),
+  ].sort((x, y) => orden(x.ref) - orden(y.ref));
+  const cita = (ref: string) => (books.length ? formatRef(ref, books) : ref);
   return (
-    <Section title="Lecciones de su vida" hint={`Lo bueno y lo malo de ${nombre}, con el versículo que lo cuenta. Toca la cita para leerla.`} colors={colors}>
-      {LECCIONES.filter(({ clave }) => lecciones[clave].length > 0).map(({ clave, titulo }) => {
-        const { Icono: Ic, tono, fondo } = GRUPO[clave];
-        return (
-          <View key={clave} style={[styles.grupo, { borderColor: colors.border, backgroundColor: colors.background }]}>
-            <View style={styles.grupoCabeza}>
-              <View style={[styles.grupoIcono, { backgroundColor: fondo(colors) }]}>
-                <Ic color={tono(colors)} size={16} {...(clave === 'virtudes' ? { filled: true } : {})} />
+    <Appear style={{ marginTop: 36 }}>
+      <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>LECCIONES DE SU VIDA</Text>
+      <Text style={[styles.tituloCamino, { color: colors.text }]}>Luces y sombras de {nombre}</Text>
+      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>En el orden en que lo cuenta la Biblia. Toca la cita para leerla.</Text>
+      <View style={{ marginTop: 22 }}>
+        {camino.map((l, i) => {
+          const virtud = l.clase === 'virtud';
+          const tono = virtud ? colors.warm : sombra(colors);
+          const ultimo = i === camino.length - 1;
+          return (
+            <View key={l.t} style={styles.paso}>
+              <View style={styles.riel}>
+                <View style={[styles.nodo, virtud ? { backgroundColor: colors.warmSoft, borderColor: tono } : { backgroundColor: colors.background, borderColor: tono }]}>
+                  {virtud ? <StarIcon color={tono} size={13} filled /> : <ArrowDownIcon color={tono} size={13} />}
+                </View>
+                {!ultimo && <View style={[styles.linea, { backgroundColor: colors.border }]} />}
               </View>
-              <Text style={[styles.grupoTitulo, { color: colors.text }]}>{titulo}</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{lecciones[clave].length}</Text>
-            </View>
-            {lecciones[clave].map((l, n) => (
-              <View key={l.t} style={[styles.leccion, n > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
-                <Text style={[styles.leccionTexto, { color: colors.text }]}>{l.t}</Text>
+              <View style={{ flex: 1, paddingBottom: ultimo ? 0 : 26 }}>
+                <Text style={{ fontSize: 11, fontWeight: '800', letterSpacing: 1.6 }}>
+                  <Text style={{ color: tono }}>{virtud ? 'VIRTUD' : 'CAÍDA'}</Text>
+                  <Text style={{ color: colors.muted }}>{'   '}{cita(l.ref).toUpperCase()}</Text>
+                </Text>
+                <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 27, marginTop: 4 }}>{l.t}</Text>
                 <Pressable
                   onPress={() => onRef(l.ref)}
-                  style={({ pressed }) => [styles.leccionCita, pressed && styles.pressed]}
                   accessibilityRole="link"
-                  accessibilityLabel={`Leer ${books.length ? formatRef(l.ref, books) : l.ref}`}
+                  accessibilityLabel={`Leer ${cita(l.ref)}`}
+                  style={({ pressed }) => [styles.versoCamino, { borderColor: tono }, pressed && styles.pressed]}
                 >
-                  <View style={[styles.citaPill, { backgroundColor: fondo(colors) }]}>
-                    <Text style={{ color: clave === 'virtudes' ? colors.warm : colors.text, fontWeight: '700', fontSize: 12 }}>{books.length ? formatRef(l.ref, books) : l.ref}</Text>
-                  </View>
-                  <Text style={{ color: colors.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 14, lineHeight: 20, marginTop: 4 }} numberOfLines={2}>
+                  <Text style={{ color: colors.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 15, lineHeight: 22 }} numberOfLines={3}>
                     «{l.v}»
                   </Text>
                 </Pressable>
               </View>
-            ))}
+            </View>
+          );
+        })}
+      </View>
+      {lecciones.aprender.length > 0 && (
+        <View style={[styles.legado, { backgroundColor: colors.warmSoft }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <LampIcon color={colors.warm} size={16} />
+            <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 2 }}>LO QUE NOS DEJA</Text>
           </View>
-        );
-      })}
-    </Section>
+          {lecciones.aprender.map((l, n) => (
+            <View key={l.t} style={[styles.legadoFila, n > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.warm + '55' }]}>
+              <Text style={[styles.legadoNum, { color: colors.warm }]}>{n + 1}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, lineHeight: 26 }}>{l.t}</Text>
+                <Pressable onPress={() => onRef(l.ref)} accessibilityRole="link" accessibilityLabel={`Leer ${cita(l.ref)}`} style={({ pressed }) => [{ marginTop: 4, alignSelf: 'flex-start' }, pressed && styles.pressed]}>
+                  <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{cita(l.ref)} →</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+    </Appear>
   );
 }
 
@@ -825,7 +878,20 @@ const styles = StyleSheet.create({
   indice: { gap: 8, paddingHorizontal: 16 },
   indicePill: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
   marco: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 1, shadowOpacity: 0.14, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
-  portadaNombre: { fontFamily: serif, fontWeight: '600', marginTop: 4, marginBottom: 4 },
+  portadaNombre: { fontFamily: serif, fontWeight: '700', marginTop: 6, letterSpacing: -0.5 },
+  nombresOriginales: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, marginTop: 6 },
+  ficheta: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1.5, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, marginTop: 18 },
+  comillas: { fontFamily: serif, fontSize: 72, lineHeight: 72, marginTop: -6, width: 34 },
+  notaRetrato: { fontSize: 12.5, lineHeight: 18 },
+  tituloCamino: { fontFamily: serif, fontSize: 30, lineHeight: 36, fontWeight: '700', marginTop: 4, letterSpacing: -0.3 },
+  paso: { flexDirection: 'row', gap: 14 },
+  riel: { width: 28, alignItems: 'center' },
+  nodo: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  linea: { width: 1.5, flex: 1, marginTop: 4, marginBottom: -2 },
+  versoCamino: { borderLeftWidth: 2, paddingLeft: 12, marginTop: 10, alignSelf: 'stretch' },
+  legado: { borderRadius: 20, padding: 20, marginTop: 28 },
+  legadoFila: { flexDirection: 'row', gap: 14, paddingVertical: 14 },
+  legadoNum: { fontFamily: serif, fontSize: 34, lineHeight: 36, fontWeight: '700', width: 26 },
   datos: { flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, marginTop: 18, paddingVertical: 10 },
   dato: { flex: 1, alignItems: 'center', paddingHorizontal: 6, gap: 2 },
   grupo: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, marginTop: 12 },
@@ -833,7 +899,7 @@ const styles = StyleSheet.create({
   grupoIcono: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   grupoTitulo: { flex: 1, fontFamily: serif, fontSize: 18, fontWeight: '600' },
   citaPill: { alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  aspecto: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, marginTop: 14 },
+  aspecto: { flexDirection: 'row', gap: 4, marginTop: 26 },
   leccionTitulo: { fontSize: 12, fontWeight: '700', letterSpacing: 1, marginBottom: 2 },
   leccion: { paddingVertical: 12 },
   leccionPunto: { width: 6, height: 6, borderRadius: 3, marginTop: 9 },
