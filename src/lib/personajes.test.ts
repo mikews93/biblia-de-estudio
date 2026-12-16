@@ -31,6 +31,25 @@ describe('personajes y lugares para la IA', () => {
     expect(lineas[3]).toContain('Moab (6)');
   });
 
+  it('da a la IA las lecciones de su vida con el versículo de cada una', () => {
+    const lineas = datosDe(
+      {
+        id: 'h0256g',
+        nombre: 'Acab',
+        tipo: 'm',
+        lecciones: {
+          virtudes: [{ t: 'Se humilló cuando Elías lo confrontó.', ref: '1ki.21.29' }],
+          caidas: [{ t: 'Se casó con Jezabel y sirvió a Baal.', ref: '1ki.16.31' }],
+          aprender: [],
+        },
+      },
+      (r) => ({ '1ki.21.29': '1 Reyes 21:29', '1ki.16.31': '1 Reyes 16:31' })[r] ?? r,
+    );
+    expect(lineas).toContain('Virtudes de Acab (lecciones de Zarza): Se humilló cuando Elías lo confrontó (1 Reyes 21:29).');
+    expect(lineas).toContain('Caídas y consecuencias de Acab (lecciones de Zarza): Se casó con Jezabel y sirvió a Baal (1 Reyes 16:31).');
+    expect(lineas.some((l) => l.startsWith('Qué enseña'))).toBe(false);
+  });
+
   it('pasa las referencias de la ficha a citas de la app y busca por cualquiera de sus nombres', () => {
     const label = (r: string) => ({ 'jhn.1.44': 'Juan 1:44', 'luk.22.54': 'Lucas 22:54', 'luk.22.62': 'Lucas 22:62' })[r] ?? r;
     expect(citasDeFicha('from Bethsaida (⟦jhn.1.44⟧), denied (⟦luk.22.54-luk.22.62⟧)', label)).toBe('from Bethsaida (Juan 1:44), denied (Lucas 22:54-62)');

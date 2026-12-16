@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { Avatar } from '@/components/Avatar';
 import FamilyTree from '@/components/FamilyTree';
+import Retrato from '@/components/Retrato';
 import { Book, formatRef, getBooks, parseRef } from '@/lib/data';
 import {
   FUENTE_GENEALOGIA,
@@ -17,7 +18,7 @@ import {
   linaje,
   personaHref,
 } from '@/lib/genealogia';
-import { fichaHref, getFichaDeGenealogia } from '@/lib/fichas';
+import { fichaHref, getFichaDeGenealogia, getPersonajes } from '@/lib/fichas';
 import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -37,11 +38,13 @@ export default function Genealogia() {
   const [error, setError] = useState(false);
   const [entero, setEntero] = useState(false);
   const [fichas, setFichas] = useState<Record<string, string>>({});
+  const [conRetrato, setConRetrato] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     getPersonas().then(setAll, () => setError(true));
     getBooks().then(setBooks, () => {});
     getFichaDeGenealogia().then(setFichas, () => {});
+    getPersonajes().then((rows) => setConRetrato(new Set(rows.filter((r) => r[6]).map((r) => r[0]))), () => {});
   }, []);
   useEffect(() => setEntero(false), [pid]);
 
@@ -55,6 +58,8 @@ export default function Genealogia() {
   if (!all) return <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />;
   if (!persona) return <Message text="No encontramos a esta persona." colors={colors} />;
 
+  // La ficha con retrato en acuarela de cada persona del árbol, si la tiene
+  const retrato = (gid: number) => (fichas[gid] && conRetrato.has(fichas[gid]) ? fichas[gid] : undefined);
   const line = linaje(persona, all);
   const shownLine = entero || line.length <= LINAJE_CORTO + 2 ? line : [...line.slice(0, LINAJE_CORTO), null, line[line.length - 1]];
   const { start } = parseRef(persona.cita);
@@ -64,17 +69,30 @@ export default function Genealogia() {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: `Familia de ${persona.nombre}` }} />
       <View style={styles.hero}>
-        <Avatar persona={persona} colors={colors} size={64} solid />
+        <View style={[styles.heroMedalla, { borderColor: colors.warm, backgroundColor: colors.background }]}>
+          {retrato(persona.id) ? (
+            <Retrato id={retrato(persona.id)!} tipo={persona.sexo === 'f' ? 'f' : 'm'} nombre={persona.nombre} colors={colors} size={92} radio={46} />
+          ) : (
+            <Avatar persona={persona} colors={colors} size={92} solid />
+          )}
+        </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>GENEALOGÍA</Text>
-          <Text style={[styles.title, { color: colors.text }]}>{persona.nombre}</Text>
-          {!!sub && <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 21 }}>{sub}</Text>}
+          <Text style={[styles.kicker, { color: colors.warm }]}>ÁRBOL FAMILIAR</Text>
+          <Text style={[styles.title, { color: colors.text }]}>La familia de {persona.nombre}</Text>
+          {!!sub && <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 17, lineHeight: 24, marginTop: 2 }}>{sub.charAt(0).toUpperCase() + sub.slice(1)}.</Text>}
         </View>
       </View>
-      <View style={styles.stats}>
-        <Stat value={persona.versiculos} label={persona.versiculos === 1 ? 'versículo' : 'versículos'} colors={colors} />
-        <Stat value={persona.hijos.length} label={persona.hijos.length === 1 ? 'hijo' : 'hijos'} colors={colors} />
-        <Stat value={line.length - 1} label="generaciones atrás" colors={colors} />
+      <View style={[styles.ficheta, { borderColor: colors.text }]}>
+        {[
+          `${persona.versiculos.toLocaleString('es')} ${persona.versiculos === 1 ? 'versículo' : 'versículos'}`,
+          `${persona.hijos.length} ${persona.hijos.length === 1 ? 'hijo' : 'hijos'}`,
+          `${line.length - 1} generaciones atrás`,
+        ].map((d, i) => (
+          <Text key={d} style={{ color: colors.muted, fontSize: 11.5, fontWeight: '700', letterSpacing: 1.1 }}>
+            {i > 0 ? <Text style={{ color: colors.warm }}>{'  ✦  '}</Text> : null}
+            {d.toUpperCase()}
+          </Text>
+        ))}
       </View>
       <View style={styles.citas}>
         <Pressable
@@ -99,7 +117,7 @@ export default function Genealogia() {
       </View>
 
       <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <FamilyTree persona={persona} all={all} colors={colors} onSelect={select} />
+        <FamilyTree persona={persona} all={all} colors={colors} onSelect={select} retrato={retrato} />
         <Text style={[styles.hint, { color: colors.muted }]}>Toca a cualquier persona para ver su familia.</Text>
       </View>
 
@@ -120,7 +138,12 @@ export default function Genealogia() {
               >
                 <View style={styles.rail}>
                   <View style={[styles.railLine, { backgroundColor: colors.border }, i === 0 && { top: 14 }, i === shownLine.length - 1 && { bottom: 14 }]} />
-  <View
+  {retrato(p.id) ? (
+                    <View style={[styles.mini, { borderColor: colors.warm, backgroundColor: colors.background }]}>
+                      <Retrato id={retrato(p.id)!} tipo="m" nombre={p.nombre} colors={colors} size={30} radio={15} />
+                    </View>
+                  ) : (
+                  <View
                     style={[
                       p.versiculos >= NOTABLE || i === 0 ? styles.dotBig : styles.dot,
                       {
@@ -129,6 +152,7 @@ export default function Genealogia() {
                       },
                     ]}
                   />
+                  )}
                 </View>
                 <Text
                   style={[
@@ -156,10 +180,10 @@ export default function Genealogia() {
         </View>
       )}
 
-      <Group title="Padres" ids={[...persona.padres, ...persona.madres]} all={all} colors={colors} onSelect={select} />
-      <Group title="Cónyuges" ids={persona.conyuges} all={all} colors={colors} onSelect={select} />
-      <Group title="Hermanos" ids={hermanosDe(persona, all)} all={all} colors={colors} onSelect={select} />
-      <Group title="Hijos" ids={persona.hijos} all={all} colors={colors} onSelect={select} />
+      <Group title="Padres" ids={[...persona.padres, ...persona.madres]} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title="Cónyuges" ids={persona.conyuges} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title="Hermanos" ids={hermanosDe(persona, all)} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title="Hijos" ids={persona.hijos} all={all} colors={colors} onSelect={select} retrato={retrato} />
 
       <Text style={[styles.source, { color: colors.muted }]}>
         {FUENTE_GENEALOGIA} Algunas personas con el mismo nombre pueden estar unidas o separadas de forma discutible.
@@ -180,12 +204,14 @@ function Group({
   all,
   colors,
   onSelect,
+  retrato,
 }: {
   title: string;
   ids: number[];
   all: Personas;
   colors: Colors;
   onSelect: (id: number) => void;
+  retrato: (id: number) => string | undefined;
 }) {
   const people = ids.map((id) => all.get(id)).filter((p): p is Persona => !!p);
   if (!people.length) return null;
@@ -205,22 +231,15 @@ function Group({
               pressed && { opacity: 0.7 },
             ]}
           >
-            <Avatar persona={p} colors={colors} size={24} />
+            {retrato(p.id) ? (
+              <Retrato id={retrato(p.id)!} tipo={p.sexo === 'f' ? 'f' : 'm'} nombre={p.nombre} colors={colors} size={28} radio={14} />
+            ) : (
+              <Avatar persona={p} colors={colors} size={28} />
+            )}
             <Text style={{ color: colors.text, fontFamily: serif, fontSize: 15 }}>{p.nombre}</Text>
           </Pressable>
         ))}
       </View>
-    </View>
-  );
-}
-
-function Stat({ value, label, colors }: { value: number; label: string; colors: Colors }) {
-  return (
-    <View style={[styles.stat, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-      <Text style={{ color: colors.text, fontFamily: serif, fontSize: 22, fontWeight: '600' }}>{value}</Text>
-      <Text style={{ color: colors.muted, fontSize: 11 }} numberOfLines={1}>
-        {label}
-      </Text>
     </View>
   );
 }
@@ -232,23 +251,24 @@ function Message({ text, colors }: { text: string; colors: Colors }) {
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 48, maxWidth: 760, width: '100%', alignSelf: 'center' },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
-  title: { fontSize: 30, fontFamily: serif, marginTop: 2 },
+  title: { fontSize: 30, lineHeight: 35, fontFamily: serif, fontWeight: '700', marginTop: 2, letterSpacing: -0.3 },
+  heroMedalla: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  ficheta: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1.5, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, marginTop: 18 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  stats: { flexDirection: 'row', gap: 8, marginTop: 18 },
-  stat: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingVertical: 10, alignItems: 'center' },
   citas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 18 },
   cita: { borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, flexGrow: 1 },
   lineCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 16, marginTop: 20 },
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, paddingVertical: 14 },
+  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, paddingVertical: 18 },
   hint: { fontSize: 12, textAlign: 'center', marginTop: 8 },
   h2: { fontSize: 20, fontFamily: serif, fontWeight: '600', marginBottom: 6 },
-  lineRow: { flexDirection: 'row', alignItems: 'center', minHeight: 36, gap: 12 },
-  rail: { width: 20, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  lineRow: { flexDirection: 'row', alignItems: 'center', minHeight: 40, gap: 12 },
+  mini: { width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  rail: { width: 34, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   railLine: { position: 'absolute', top: 0, bottom: 0, width: 2 },
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   dotBig: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
   lineName: { fontFamily: serif, fontSize: 17, flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 18, paddingLeft: 5, paddingRight: 12, paddingVertical: 5 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 20, paddingLeft: 4, paddingRight: 12, paddingVertical: 4 },
   source: { fontSize: 12, lineHeight: 17, marginTop: 32, textAlign: 'center' },
 });

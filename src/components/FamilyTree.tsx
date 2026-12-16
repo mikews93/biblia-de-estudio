@@ -2,7 +2,8 @@ import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { personaColor } from '@/components/Avatar';
+import { Avatar, personaColor } from '@/components/Avatar';
+import Retrato from '@/components/Retrato';
 
 import { Persona, Personas, hermanosDe, relacion } from '@/lib/genealogia';
 import { Colors, serif } from '@/lib/theme';
@@ -12,20 +13,27 @@ type Props = {
   all: Personas;
   colors: Colors;
   onSelect: (id: number) => void;
+  /** La ficha con retrato en acuarela de una persona, si la tiene: su medallón lleva el retrato. */
+  retrato?: (id: number) => string | undefined;
 };
 
+// Cada persona es un medallón con su nombre debajo, como en un árbol ilustrado
 const W = 104;
-const H = 48;
-const GX = 10;
-const GY = 40;
-const PAD = 8;
+const H = 112;
+const GX = 8;
+const GY = 34;
+const PAD = 10;
+/** Centro vertical de los medallones dentro de su caja (el de la persona es más grande). */
+const MC = 40;
+const M = 56;
+const MF = 80;
 /** Máximo de hermanos, cónyuges e hijos que se dibujan (menos en el teléfono); el resto aparece como «+N» y en las listas. */
 const LIMITS = { narrow: { sibs: 1, spouses: 1, kids: 3 }, wide: { sibs: 3, spouses: 2, kids: 5 } };
 
 type Node = { key: string; x: number; row: number; label: string; persona?: Persona; focus?: boolean };
 
 /** Árbol familiar centrado en una persona: abuelos, padres, hermanos, cónyuges e hijos. */
-export default function FamilyTree({ persona, all, colors, onSelect }: Props) {
+export default function FamilyTree({ persona, all, colors, onSelect, retrato }: Props) {
   const [width, setWidth] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { sibs: MAX_SIBS, spouses: MAX_SPOUSES, kids: MAX_KIDS } = width && width < 560 ? LIMITS.narrow : LIMITS.wide;
@@ -119,40 +127,40 @@ export default function FamilyTree({ persona, all, colors, onSelect }: Props) {
   const top = (row: number) => PAD + row * (H + GY);
   const cx = (n: { x: number }) => n.x + dx + W / 2;
 
-  // Líneas: matrimonio entre los padres (con un punto), tronco hasta el bus y bajada a cada hijo con esquinas redondeadas
+  // Ramas: el lazo entre esposos (con un nudo) y de ahí ramas curvas hasta cada hijo, como en un árbol dibujado
   const paths: string[] = [];
   const rings: { x: number; y: number }[] = [];
-  const R = 8;
-  const marriage = (a: number, b: number, y: number) => {
-    paths.push(`M${a + W / 2} ${y} H${b - W / 2}`);
-    rings.push({ x: (a + b) / 2, y });
+  const medalla = (n: { focus?: boolean }) => (n.focus ? MF : M);
+  const marriage = (a: Node | { x: number; focus?: boolean }, b: Node, y: number) => {
+    const ax = cx(a) + medalla(a) / 2 + 4;
+    const bx = cx(b) - medalla(b) / 2 - 4;
+    paths.push(`M${ax} ${y} H${bx}`);
+    rings.push({ x: (cx(a) + medalla(a) / 2 + cx(b) - medalla(b) / 2) / 2, y });
   };
-  const family = (couple: Node[], children: { x: number }[], row: number) => {
+  const family = (couple: Node[], children: Node[], row: number) => {
     if (!couple.length || !children.length) return;
-    const y = top(row) + H / 2;
+    const y = top(row) + MC;
     let trunk = cx(couple[0]);
+    let startY = top(row) + H - 6;
     if (couple.length > 1) {
-      marriage(cx(couple[0]), cx(couple[couple.length - 1]), y);
-      trunk = (cx(couple[0]) + cx(couple[1])) / 2;
+      marriage(couple[0], couple[couple.length - 1], y);
+      trunk = (cx(couple[0]) + medalla(couple[0]) / 2 + cx(couple[1]) - medalla(couple[1]) / 2) / 2;
+      // Del nudo baja un tronco recto entre los dos (sin cruzar sus nombres) y de ahí salen las ramas
+      startY = top(row) + H - 6;
+      paths.push(`M${trunk} ${y + 5} V${startY}`);
     }
-    const startY = couple.length > 1 ? y : top(row) + H;
-    const bus = top(row + 1) - GY / 2;
-    const end = top(row + 1);
-    children.map(cx).forEach((c) => {
-      if (Math.abs(c - trunk) < 1) return paths.push(`M${trunk} ${startY} V${end}`);
-      const dir = c > trunk ? 1 : -1;
-      const r = Math.min(R, Math.abs(c - trunk) / 2);
-      paths.push(
-        `M${trunk} ${startY} V${bus - r} Q${trunk} ${bus} ${trunk + dir * r} ${bus} ` +
-          `H${c - dir * r} Q${c} ${bus} ${c} ${bus + r} V${end}`,
-      );
+    children.forEach((c) => {
+      const end = top(row + 1) + MC - medalla(c) / 2 - 4;
+      const mid = (startY + end) / 2;
+      paths.push(`M${trunk} ${startY} C${trunk} ${mid} ${cx(c)} ${mid} ${cx(c)} ${end}`);
     });
   };
+  const focusNode = nodes.find((n) => n.focus)!;
   grandNodes.forEach((g, i) => family(g, [parentNodes[i]], rowOf.grand));
-  family(parentNodes, [...sibNodes, { x: focusX }], rowOf.parents);
-  if (spouseNodes.length) marriage(cx({ x: focusX }), cx(spouseNodes[spouseNodes.length - 1]), top(rowOf.focus) + H / 2);
+  family(parentNodes, [...sibNodes, focusNode], rowOf.parents);
+  if (spouseNodes.length) marriage(focusNode, spouseNodes[spouseNodes.length - 1], top(rowOf.focus) + MC);
   const kidTargets = [...kidNodes, ...(kids.length > MAX_KIDS ? [nodes[nodes.length - 1]] : [])];
-  family([{ key: 'f', x: focusX, row: rowOf.focus, label: '' }, ...spouseNodes.slice(0, 1)], kidTargets, rowOf.focus);
+  family([focusNode, ...spouseNodes.slice(0, 1)], kidTargets, rowOf.focus);
 
   // Si el árbol no cabe, se abre centrado en la persona
   const focusCenter = focusX + dx + W / 2;
@@ -166,50 +174,68 @@ export default function FamilyTree({ persona, all, colors, onSelect }: Props) {
         <View style={{ width: canvas, height }}>
           <Svg width={canvas} height={height} style={StyleSheet.absoluteFill}>
             {paths.map((d, i) => (
-              <Path key={i} d={d} stroke={colors.muted} strokeWidth={1.4} fill="none" opacity={0.45} />
+              <Path key={i} d={d} stroke={colors.warm} strokeWidth={1.8} strokeLinecap="round" fill="none" opacity={0.5} />
             ))}
             {rings.map((r, i) => (
-              <Circle key={`r${i}`} cx={r.x} cy={r.y} r={4} fill={colors.accent} stroke={colors.surface} strokeWidth={2} />
+              <Circle key={`r${i}`} cx={r.x} cy={r.y} r={4.5} fill={colors.warmSoft} stroke={colors.warm} strokeWidth={1.5} />
             ))}
           </Svg>
           {nodes.map((n) => {
             const box = { left: n.x + dx, top: top(n.row) };
             if (!n.persona) {
               return (
-                <View
-                  key={n.key}
-                  style={[styles.node, box, { borderColor: colors.border, borderStyle: 'dashed', backgroundColor: colors.background }]}
-                >
-                  <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{n.label}</Text>
+                <View key={n.key} style={[styles.node, box]}>
+                  <View style={[styles.mas, { width: M, height: M, borderRadius: M / 2, marginTop: MC - M / 2, borderColor: colors.warm }]}>
+                    <Text style={{ color: colors.warm, fontFamily: serif, fontSize: 17, fontWeight: '700' }}>{n.label.replace(' más', '')}</Text>
+                  </View>
+                  <Text style={[styles.label, { color: colors.muted, marginTop: 8 }]}>MÁS</Text>
                 </View>
               );
             }
             const p = n.persona;
             const tint = personaColor(p, colors);
+            const tam = n.focus ? MF : M;
+            const fid = retrato?.(p.id);
             return (
               <Pressable
                 key={n.key}
                 onPress={() => !n.focus && onSelect(p.id)}
                 disabled={n.focus}
                 accessibilityLabel={n.label ? `${n.label}: ${p.nombre}` : p.nombre}
-                style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-                  styles.node,
-                  box,
-                  n.focus
-                    ? [styles.focus, { backgroundColor: colors.accent, borderColor: colors.accent, shadowColor: colors.accent }]
-                    : { backgroundColor: colors.surface, borderColor: hovered ? tint : colors.border },
-                  pressed && { transform: [{ scale: 0.97 }] },
-                ]}
+                style={({ pressed }) => [styles.node, box, pressed && { transform: [{ scale: 0.96 }] }]}
               >
-                {!n.focus && <View style={[styles.stripe, { backgroundColor: tint }]} />}
-                {!!n.label && (
-                  <Text numberOfLines={1} style={[styles.label, { color: n.focus ? colors.surface : tint }]}>
-                    {n.label.toUpperCase()}
-                  </Text>
+                {({ hovered }: { pressed: boolean; hovered?: boolean }) => (
+                  <>
+                    <View
+                      style={[
+                        styles.medalla,
+                        {
+                          width: tam + 6,
+                          height: tam + 6,
+                          borderRadius: (tam + 6) / 2,
+                          marginTop: MC - (tam + 6) / 2,
+                          borderColor: n.focus ? colors.warm : hovered ? tint : colors.border,
+                          borderWidth: n.focus ? 2 : 1.5,
+                          backgroundColor: colors.background,
+                        },
+                      ]}
+                    >
+                      {fid ? (
+                        <Retrato id={fid} tipo={p.sexo === 'f' ? 'f' : 'm'} nombre={p.nombre} colors={colors} size={tam} radio={tam / 2} />
+                      ) : (
+                        <Avatar persona={p} colors={colors} size={tam} solid={n.focus} />
+                      )}
+                    </View>
+                    <Text numberOfLines={1} style={[styles.name, { color: colors.text, fontSize: n.focus ? 16 : 14, fontWeight: n.focus ? '700' : '600' }]}>
+                      {p.nombre}
+                    </Text>
+                    {!!n.label && (
+                      <Text numberOfLines={1} style={[styles.label, { color: tint }]}>
+                        {n.label.toUpperCase()}
+                      </Text>
+                    )}
+                  </>
                 )}
-                <Text numberOfLines={1} style={[styles.name, { color: n.focus ? colors.surface : colors.text }]}>
-                  {p.nombre}
-                </Text>
               </Pressable>
             );
           })}
@@ -220,19 +246,9 @@ export default function FamilyTree({ persona, all, colors, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  node: {
-    position: 'absolute',
-    width: W,
-    height: H,
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  focus: { shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  stripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
-  name: { fontFamily: serif, fontSize: 15, fontWeight: '600' },
-  label: { fontSize: 9, fontWeight: '700', letterSpacing: 0.8, marginBottom: 1 },
+  node: { position: 'absolute', width: W, height: H, alignItems: 'center' },
+  medalla: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  mas: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  name: { fontFamily: serif, marginTop: 6, maxWidth: W },
+  label: { fontSize: 9, fontWeight: '800', letterSpacing: 1.2, marginTop: 1 },
 });

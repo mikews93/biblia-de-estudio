@@ -1,0 +1,42 @@
+# IndexNow: avisa a Bing (y a los demás buscadores de IndexNow: Yandex, Seznam, Naver…) de las páginas de Zarza en
+# cuanto una publicación de main ya está en el aire. ChatGPT busca con Bing, así que esto acerca a Zarza a las
+# respuestas de los asistentes de IA. La llave es pública a propósito: vive en public/e4bffb4c8873a9df89415127560e0531.txt.
+#
+# Cada publicación de main manda la portada, /llms.txt y todos los estudios (/estudio/<palabra>). A mano
+# (workflow_dispatch) se puede mandar el sitemap completo, unas 58 mil direcciones en tandas de 10 mil.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      todas:
+        description: 'Mandar todas las direcciones del sitemap (no solo portada y estudios)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Esperar a que la publicación esté en el aire
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 60); do
+            commit=$(curl -fsS "https://zarzabiblia.com/version.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
+            if [ "$commit" = "$GITHUB_SHA" ]; then echo "En el aire: $commit"; exit 0; fi
+            sleep 30
+          done
+          echo "::warning::La publicación de $GITHUB_SHA no apareció en 30 minutos; se avisa igual."
+
+      - name: Avisar a IndexNow
+        env:
+          TODAS: ${{ github.event.inputs.todas }}
+        run: python3 scripts/indexnow.py

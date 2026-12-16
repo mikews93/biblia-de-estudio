@@ -31,6 +31,8 @@ export type Pagina = {
   noindex?: boolean;
   /** La imagen de la vista previa (WhatsApp, Instagram, Facebook), 1200 × 630; si no, el logo. */
   imagen?: string;
+  /** Ancho y alto de imagen, si no es 1200 × 630 (los retratos son cuadrados). */
+  imagenTam?: [number, number];
 };
 
 /** Versiones libres que se pueden publicar; el orden es el de la página. */
@@ -394,9 +396,17 @@ type Ficha = {
   rol?: string;
   tribu?: string;
   familia?: Record<string, [string, string][]> | [string, string, string][];
-  lugares?: [string, string][];
-  junto?: [string, string, number][];
+  lugares?: { id: string; nombre: string }[];
+  junto?: { id: string; nombre: string }[];
+  lecciones?: Record<'virtudes' | 'caidas' | 'aprender', { t: string; ref: string; v: string }[]>;
+  aspecto?: { t: string; ref: string; v: string };
+  retrato?: boolean;
 };
+
+const LECCIONES_TITULO = { virtudes: 'Virtudes', caidas: 'Caídas y consecuencias', aprender: 'Qué aprender' } as const;
+
+/** «¿Quién fue David en la Biblia?» */
+const preguntaQuienFue = (f: Ficha) => `¿${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${f.nombre} en la Biblia?`;
 
 export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null> {
   if (!/^[a-z]\d{4}[a-z]?$/.test(id)) return null;
@@ -405,8 +415,18 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   if (!f) return null;
   const lugar = f.tipo === 'l';
   const ruta = `/ficha/${id}`;
-  let cuerpo = `<p><small>${lugar ? 'Lugar' : 'Persona'} de la Biblia</small></p><h1>${esc(f.nombre)}</h1>`;
+  const persona = f.tipo === 'm' || f.tipo === 'f';
+  let cuerpo = lugar
+    ? `<p><small>Lugar de la Biblia</small></p><h1>${esc(f.nombre)}</h1>`
+    : `<p><small><a href="/personajes">Personajes de la Biblia</a></small></p><h1>${esc(preguntaQuienFue(f))}</h1>`;
   if (f.breve) cuerpo += `<p><strong>${esc(f.breve)}</strong></p>`;
+  if (f.retrato) cuerpo += `<p><img src="/retratos/${id}.webp" width="320" height="320" alt="Retrato en acuarela de ${esc(f.nombre)}" loading="lazy" /></p>`;
+  if (f.aspecto) {
+    const p = partirRef(f.aspecto.ref);
+    const cita = p ? `<a href="${rutaVers(p[0], p[1], p[2])}">${esc(citaTexto(ls, f.aspecto.ref))}</a>` : esc(f.aspecto.ref);
+    cuerpo += `<h2>Cómo era ${esc(f.nombre)} según la Biblia</h2><p>${esc(f.aspecto.t)} <small>(${cita}: «${esc(f.aspecto.v)}»)</small></p>`;
+  }
+  if (f.retrato) cuerpo += `<p><small>${f.aspecto ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.' : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.'}</small></p>`;
   const datos: string[] = [];
   if (f.otros?.length) datos.push(`<li>También llamado: ${esc(f.otros.join(', '))}</li>`);
   if (f.original?.length) datos.push(`<li>En el original: ${f.original.map(([o, en]) => `${esc(o)}${en ? ` (${esc(en)})` : ''}`).join(', ')}</li>`);
@@ -415,7 +435,23 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   if (f.tribu) datos.push(`<li>Tribu: ${esc(f.tribu)}</li>`);
   if (f.menciones) datos.push(`<li>Se menciona en ${f.menciones} ${f.menciones === 1 ? 'versículo' : 'versículos'}</li>`);
   if (datos.length) cuerpo += `<ul>${datos.join('')}</ul>`;
-  if (f.es) cuerpo += `<h2>Quién ${lugar ? 'es este lugar' : `fue ${esc(f.nombre)}`}</h2>${markdown(ls, f.es)}`;
+  if (f.es) cuerpo += `<h2>${lugar ? 'Qué fue este lugar' : `${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${esc(f.nombre)}`}</h2>${markdown(ls, f.es)}`;
+  const lecciones = f.lecciones;
+  if (lecciones) {
+    cuerpo += `<h2>Lecciones de la vida de ${esc(f.nombre)}</h2>`;
+    for (const k of ['virtudes', 'caidas', 'aprender'] as const) {
+      if (!lecciones[k]?.length) continue;
+      cuerpo += `<h3>${LECCIONES_TITULO[k]}</h3><ul>`;
+      cuerpo += lecciones[k]
+        .map((l) => {
+          const p = partirRef(l.ref);
+          const cita = p ? `<a href="${rutaVers(p[0], p[1], p[2])}">${esc(citaTexto(ls, l.ref))}</a>` : esc(l.ref);
+          return `<li>${esc(l.t)} <small>(${cita}: «${esc(l.v)}»)</small></li>`;
+        })
+        .join('');
+      cuerpo += '</ul>';
+    }
+  }
   if (f.claves?.length) {
     cuerpo += `<h2>Versículos clave</h2><ul>`;
     cuerpo += f.claves
@@ -437,27 +473,54 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   const relacionados = [...(f.junto ?? []).slice(0, 12), ...(f.lugares ?? []).slice(0, 8)];
   if (relacionados.length) {
     cuerpo += `<h2>${lugar ? 'Relacionado' : 'Personas y lugares relacionados'}</h2><p>`;
-    cuerpo += relacionados.map((r) => `<a href="/ficha/${esc(r[0])}">${esc(r[1])}</a>`).join(', ');
+    cuerpo += relacionados.map((r) => `<a href="/ficha/${esc(r.id)}">${esc(r.nombre)}</a>`).join(', ');
     cuerpo += '</p>';
   }
   cuerpo += `<p><small>Datos de STEPBible TIPNR (CC BY 4.0), Theographic y OpenBible.info. Descripción traducida por Zarza.</small></p>`;
   const desc = f.breve ? `${f.nombre}: ${f.breve}.` : `${f.nombre} en la Biblia.`;
+  const plano = f.es ? f.es.replace(/⟦[^⟧]*⟧|[*#]/g, '').replace(/\(\s*\)/g, '').replace(/\s+([.,;])/g, '$1').replace(/\s+/g, ' ').trim() : '';
+  // Preguntas frecuentes: quién fue (y, con lecciones, qué virtudes tuvo, en qué falló y qué enseña su vida)
+  const faq: [string, string][] = [];
+  if (!lugar && (plano || f.breve)) faq.push([preguntaQuienFue(f), recorte(`${f.breve ? `${f.breve}. ` : ''}${plano}`, 600)]);
+  if (lecciones?.virtudes?.length) faq.push([`¿Qué virtudes tuvo ${f.nombre}?`, lecciones.virtudes.map((l) => l.t).join(' ')]);
+  if (lecciones?.caidas?.length) faq.push([`¿En qué falló ${f.nombre}?`, lecciones.caidas.map((l) => l.t).join(' ')]);
+  if (lecciones?.aprender?.length) faq.push([`¿Qué nos enseña la vida de ${f.nombre}?`, lecciones.aprender.map((l) => l.t).join(' ')]);
+  if (f.aspecto) faq.push([`¿Cómo era ${f.nombre} físicamente según la Biblia?`, `${f.aspecto.t} (${citaTexto(ls, f.aspecto.ref)})`]);
   return {
-    titulo: lugar ? `${f.nombre}: dónde estaba y qué pasó allí según la Biblia` : `${f.nombre}: quién fue en la Biblia`,
-    descripcion: recorte(`${desc} ${f.es ? f.es.replace(/⟦[^⟧]*⟧|[*#]/g, '').replace(/\s+/g, ' ') : ''}`, 158),
+    ...(f.retrato ? { imagen: `/retratos/${id}.webp`, imagenTam: [640, 640] as [number, number] } : {}),
+    titulo: lugar ? `${f.nombre}: dónde estaba y qué pasó allí según la Biblia` : preguntaQuienFue(f),
+    descripcion: recorte(`${desc} ${plano}`, 158),
     ruta,
     cuerpo,
     ld: [
-      migas([
-        ['Zarza', '/'],
-        [f.nombre, ruta],
-      ]),
+      migas(
+        persona
+          ? [
+              ['Zarza', '/'],
+              ['Personajes de la Biblia', '/personajes'],
+              [f.nombre, ruta],
+            ]
+          : [
+              ['Zarza', '/'],
+              [f.nombre, ruta],
+            ],
+      ),
+      ...(faq.length
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+            },
+          ]
+        : []),
       {
         '@context': 'https://schema.org',
         '@type': lugar ? 'Place' : 'Person',
         name: f.nombre,
         alternateName: f.otros?.length ? f.otros : undefined,
         description: f.breve || undefined,
+        image: f.retrato ? `${SITIO}/retratos/${id}.webp` : undefined,
         url: SITIO + ruta,
       },
     ],
@@ -591,9 +654,9 @@ export function armar(shell: string, p: Pagina) {
     `    <meta property="og:site_name" content="Zarza" />\n` +
     (p.imagen
       ? `    <meta property="og:image" content="${SITIO}${p.imagen}" />\n` +
-        '    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n' +
+        `    <meta property="og:image:width" content="${(p.imagenTam ?? [1200, 630])[0]}" />\n    <meta property="og:image:height" content="${(p.imagenTam ?? [1200, 630])[1]}" />\n` +
         `    <meta property="og:image:alt" content="${esc(p.titulo)}" />\n` +
-        '    <meta name="twitter:card" content="summary_large_image" />\n' +
+        `    <meta name="twitter:card" content="${p.imagenTam ? 'summary' : 'summary_large_image'}" />\n` +
         `    <meta name="twitter:title" content="${esc(p.titulo)}" />\n` +
         `    <meta name="twitter:description" content="${esc(p.descripcion)}" />\n` +
         `    <meta name="twitter:image" content="${SITIO}${p.imagen}" />\n`

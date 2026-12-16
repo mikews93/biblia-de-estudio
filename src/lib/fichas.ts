@@ -49,7 +49,30 @@ export type Ficha = {
   habitantes?: FichaRef[];
   personas?: (FichaRef & { n: number })[];
   cerca?: LugarRef[];
+  /** «Lecciones de su vida», escritas a mano (pipeline/personajes): solo de las personas con historia. */
+  lecciones?: Lecciones;
+  /** «Así lo describe la Biblia»: lo que el texto dice de su aspecto, con su versículo. */
+  aspecto?: Leccion;
+  /** Tiene retrato en acuarela en public/retratos/<id>.webp. */
+  retrato?: boolean;
 };
+
+/** t: la lección · ref: el versículo que la respalda · v: su texto en la RV1909 */
+export type Leccion = { t: string; ref: string; v: string };
+export type Lecciones = { virtudes: Leccion[]; caidas: Leccion[]; aprender: Leccion[] };
+export const LECCIONES: { clave: keyof Lecciones; titulo: string }[] = [
+  { clave: 'virtudes', titulo: 'Virtudes' },
+  { clave: 'caidas', titulo: 'Caídas y consecuencias' },
+  { clave: 'aprender', titulo: 'Qué aprender' },
+];
+
+/** [id, nombre, tipo, breve, menciones, 1 si tiene lecciones, 1 si tiene retrato]: los de /personajes, los que tienen lecciones primero */
+export type PersonajeRow = [string, string, Tipo, string, number, 0 | 1, (0 | 1)?];
+export const getPersonajes = () => load<PersonajeRow[]>('fichas/personajes.json');
+
+/** «¿Quién fue David en la Biblia?» (María, madre de Jesús → «¿Quién fue María, madre de Jesús…?») */
+export const preguntaQuienFue = (nombre: string, tipo: Tipo) =>
+  `¿${tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${nombre.split(' (')[0]} en la Biblia?`;
 
 /** [id, nombre, tipo, breve, menciones, otros nombres] */
 export type IndiceRow = [string, string, Tipo, string, number, string[]];
