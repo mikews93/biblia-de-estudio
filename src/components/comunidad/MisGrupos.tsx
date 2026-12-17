@@ -44,14 +44,17 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
     <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="mis-grupos">
       <View style={styles.head}>
         <PeopleIcon color={colors.accent} size={20} />
-        <Text style={[styles.title, compacto && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }, { color: colors.text }]}>{t('Mis grupos')}</Text>
+        <Text style={[styles.title, !compacto && { flex: 1 }, { color: colors.text }]} numberOfLines={1}>{t('Mis grupos')}</Text>
         {grupos && grupos.length > 0 && (
           <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
             <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>{grupos.length}</Text>
           </View>
         )}
         {compacto && (
-          <View style={[styles.pildoras, { marginLeft: 'auto' }]}>
+          <View style={{ flex: 1 }} />
+        )}
+        {compacto && (
+          <View style={styles.pildoras}>
             <Pildora icon={PlusIcon} label={t('Crear')} a11y="Crear un grupo" onPress={() => go('/grupos/nuevo')} colors={colors} />
             <Pildora label={t('Unirme')} a11y="Unirme con un código" onPress={() => setJoining(!joining)} colors={colors} activa={joining} />
           </View>
@@ -256,7 +259,7 @@ const shadow = (colors: Colors) =>
 const styles = StyleSheet.create({
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontFamily: serif, fontSize: 19, fontWeight: '700', flex: 1 },
+  title: { fontFamily: serif, fontSize: 19, fontWeight: '700', flexShrink: 1 },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
   pildoras: { flexDirection: 'row', gap: 6, marginLeft: 4 },
   pildora: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, minHeight: 32 },
