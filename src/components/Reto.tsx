@@ -7,6 +7,7 @@ import Appear from '@/components/Appear';
 import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon } from '@/components/icons';
 import { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { confirm } from '@/components/comunidad/confirm';
 import { Button, Field, IconText, SectionTitle, text } from '@/components/comunidad/ui';
 import { shareMessage } from '@/lib/compartir';
@@ -102,9 +103,13 @@ function Hero({
   return (
     <Appear>
       <View style={[styles.hero, { backgroundColor: tint.soft }]}>
-        <View style={styles.heroGlyph} aria-hidden>
-          <PlanIcon icono={def.icono} color={tint.accent} size={200} strokeWidth={1.1} />
-        </View>
+        {tienePortada(def.id) ? (
+          <PortadaPlan id={def.id} colors={colors} style={[styles.heroPortada, { backgroundColor: tint.accent + '22' }]} testID="plan-portada" />
+        ) : (
+          <View style={styles.heroGlyph} aria-hidden>
+            <PlanIcon icono={def.icono} color={tint.accent} size={200} strokeWidth={1.1} />
+          </View>
+        )}
         <View style={[styles.badge, { backgroundColor: tint.accent }]}>
           <PlanIcon icono={def.icono} color={tint.soft} size={26} />
         </View>
@@ -643,6 +648,7 @@ function Stat({ value, label, tint, colors }: { value: number; label: string; ti
 
 const styles = StyleSheet.create({
   hero: { borderRadius: 24, padding: 22, overflow: 'hidden' },
+  heroPortada: { height: 200, marginHorizontal: -22, marginTop: -22, marginBottom: 18 },
   heroGlyph: { position: 'absolute', right: -24, top: -26, opacity: 0.1 },
   badge: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
