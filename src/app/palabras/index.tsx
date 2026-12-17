@@ -11,6 +11,7 @@ import { type Palabra, TEMAS, palabraDeLaSemana, palabraHref } from '@/lib/palab
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Hover = { pressed: boolean; hovered?: boolean };
 type Counts = Record<string, [number, number, number]>;
 
@@ -29,17 +30,16 @@ export default function Palabras() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: 'La historia de una palabra' }} />
+      <Stack.Screen options={{ title: tr('La historia de una palabra') }} />
       <ScrollView contentContainerStyle={[styles.content, { maxWidth: columns === 3 ? 1080 : 760 }]}>
         <Appear style={styles.head}>
           <View style={styles.kicker}>
             <WordJourneyIcon color={colors.accent} size={15} strokeWidth={2} />
-            <Text style={[styles.kickerText, { color: colors.accent }]}>PALABRAS DEL ORIGINAL</Text>
+            <Text style={[styles.kickerText, { color: colors.accent }]}>{tr('PALABRAS DEL ORIGINAL')}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>La historia de una palabra</Text>
+          <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('La historia de una palabra')}</Text>
           <Text style={[styles.intro, { color: colors.muted }]}>
-            Sigue una palabra del hebreo o del griego por toda la Biblia: dónde aparece, cómo se traduce y qué va mostrando de
-            un pasaje a otro.
+            {tr('Sigue una palabra del hebreo o del griego por toda la Biblia: dónde aparece, cómo se traduce y qué va mostrando de un pasaje a otro.')}
           </Text>
         </Appear>
 
@@ -47,7 +47,7 @@ export default function Palabras() {
           <Pressable
             onPress={() => open(semana.id)}
             accessibilityRole="link"
-            accessibilityLabel={`Palabra de la semana: ${semana.nombre}`}
+            accessibilityLabel={tr('Palabra de la semana: {nombre}', { nombre: semana.nombre })}
             style={({ pressed, hovered }: Hover) => [
               styles.feature,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -65,7 +65,7 @@ export default function Palabras() {
               <Journey count={counts[semana.id]?.[0]} colors={colors} />
             </View>
             <View style={[styles.featureCta, { backgroundColor: colors.accent }]}>
-              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>Seguir su historia</Text>
+              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>{tr('Seguir su historia')}</Text>
               <ChevronRightIcon color={colors.background} size={16} strokeWidth={2.2} />
             </View>
           </Pressable>
@@ -86,8 +86,7 @@ export default function Palabras() {
         </View>
 
         <Text style={[styles.credit, { color: colors.muted, borderColor: colors.border }]}>
-          Palabras, glosas y apariciones del hebreo (TAHOT) y del griego (TAGNT) de STEPBible.org, Tyndale House (CC BY 4.0),
-          con el texto de la Reina-Valera 1909.
+          {tr('Palabras, glosas y apariciones del hebreo (TAHOT) y del griego (TAGNT) de STEPBible.org, Tyndale House (CC BY 4.0), con el texto de la Reina-Valera 1909.')}
         </Text>
       </ScrollView>
     </View>

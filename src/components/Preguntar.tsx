@@ -25,6 +25,7 @@ import { Colors, isDark, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t } from '@/lib/i18n';
 export const preguntarHref = (texto: string, nivel: Nivel = 'sencillo') =>
   `/preguntar?q=${encodeURIComponent(texto)}${nivel === 'fondo' ? '&n=fondo' : ''}`;
 
@@ -58,8 +59,8 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
       <Appear>
         <Welcome
           kind="ia"
-          title="Pregúntale a la Biblia"
-          intro="Con tu cuenta gratis, Zarza investiga tu pregunta en la Biblia, los comentarios y las teologías de la app, y te responde con citas que puedes tocar. Mientras tanto, abajo tienes los pasajes que hablan de esto."
+          title={t('Pregúntale a la Biblia')}
+          intro={t('Con tu cuenta gratis, Zarza investiga tu pregunta en la Biblia, los comentarios y las teologías de la app, y te responde con citas que puedes tocar. Mientras tanto, abajo tienes los pasajes que hablan de esto.')}
           onReady={abrir}
         />
       </Appear>
@@ -77,7 +78,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
       >
         <View style={styles.head}>
           <SparkIcon color={colors.warm} size={15} />
-          <Text style={[styles.kicker, { color: colors.warm }]}>Pregunta</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Pregunta')}</Text>
         </View>
         {corto ? (
           <Markdown text={corto.replace(/^## En corto\n/, '')} colors={colors} escribiendo={escribiendoCorto} sources={respuesta?.sources} onOpenRef={openRef} />
@@ -89,7 +90,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
             <Text style={[styles.waitingText, { color: colors.muted }]}>
               {investigando && respuesta?.pasos?.length
                 ? `Leyendo ${respuesta.pasos[respuesta.pasos.length - 1].texto}…`
-                : 'Buscando la respuesta en la Biblia…'}
+                : t('Buscando la respuesta en la Biblia…')}
             </Text>
           </View>
         )}
@@ -99,10 +100,10 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
           accessibilityRole={estado?.error && !corto ? 'button' : 'link'}
         >
           <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
-            {estado?.error && !corto ? 'Intentar otra vez' : 'Ver la respuesta completa ›'}
+            {estado?.error && !corto ? t('Intentar otra vez') : t('Ver la respuesta completa ›')}
           </Text>
         </Pressable>
-        <Text style={[styles.note, { color: colors.muted }]}>Responde con la Biblia y las fuentes de la app. Puede equivocarse: revisa las citas.</Text>
+        <Text style={[styles.note, { color: colors.muted }]}>{t('Responde con la Biblia y las fuentes de la app. Puede equivocarse: revisa las citas.')}</Text>
       </View>
     </Appear>
   );
@@ -114,8 +115,8 @@ export function NivelToggle({ nivel, onChange, colors }: { nivel: Nivel; onChang
     <View style={[styles.toggle, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="tablist">
       {(
         [
-          ['sencillo', 'Sencillo'],
-          ['fondo', 'A fondo'],
+          ['sencillo', t('Sencillo')],
+          ['fondo', t('A fondo')],
         ] as const
       ).map(([id, label]) => {
         const on = id === nivel;
@@ -144,7 +145,7 @@ export function Preparadas({ colors, onPick }: { colors: Colors; onPick: (texto:
   return (
     <View style={{ gap: 12 }}>
       <View style={styles.chips}>
-        {[{ id: null, label: 'Todas' } as const, ...CATEGORIAS].map((c) => {
+        {[{ id: null, label: t('Todas') } as const, ...CATEGORIAS].map((c) => {
           const on = c.id === cat;
           return (
             <Pressable
@@ -187,7 +188,7 @@ export function Preparadas({ colors, onPick }: { colors: Colors; onPick: (texto:
           accessibilityRole="link"
           style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 2 }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Verlas por época, con quién las refutó</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Verlas por época, con quién las refutó')}</Text>
           <ChevronRightIcon color={colors.accent} size={15} />
         </Pressable>
       )}

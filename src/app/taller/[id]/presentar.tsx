@@ -24,6 +24,7 @@ import { anunciosDe, enPasaje, ideaCentral, pasajeLabel, tituloDe, useTaller } f
 import { sans, serif, useColors, useSettings } from '@/lib/theme';
 import { usePantallaEncendida } from '@/lib/pantalla';
 
+import { t as tr } from '@/lib/i18n';
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** Modo presentar: una parte a la vez con letra grande, temporizador por parte y el pasaje a un toque. */
@@ -162,10 +163,10 @@ export default function PresentarScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.top}>
-        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Salir de presentar">
+        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel={tr('Salir de presentar')}>
           <CloseIcon color={colors.muted} size={22} />
         </Pressable>
-        <Pressable onPress={() => setRunning(!running)} accessibilityLabel={running ? 'Pausar' : 'Seguir'} style={styles.timer}>
+        <Pressable onPress={() => setRunning(!running)} accessibilityLabel={running ? tr('Pausar') : tr('Seguir')} style={styles.timer}>
           <Text style={{ color: over ? '#B3412E' : colors.text, fontFamily: sans, fontSize: 16, fontVariant: ['tabular-nums'] }}>
             {s ? `${clock(inSection)}${s.minutos ? ` / ${s.minutos}:00` : ''}` : enAnuncios ? clock(inSection) : clock(elapsed)}
           </Text>
@@ -173,10 +174,10 @@ export default function PresentarScreen() {
         </Pressable>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <AmbienteBoton colors={colors} />
-          <Pressable onPress={() => setSize((n) => Math.max(16, n - 2))} hitSlop={8} accessibilityLabel="Letra más pequeña">
+          <Pressable onPress={() => setSize((n) => Math.max(16, n - 2))} hitSlop={8} accessibilityLabel={tr('Letra más pequeña')}>
             <Text style={{ color: colors.muted, fontSize: 15 }}>A−</Text>
           </Pressable>
-          <Pressable onPress={() => setSize((n) => Math.min(40, n + 2))} hitSlop={8} accessibilityLabel="Letra más grande">
+          <Pressable onPress={() => setSize((n) => Math.min(40, n + 2))} hitSlop={8} accessibilityLabel={tr('Letra más grande')}>
             <Text style={{ color: colors.muted, fontSize: 19 }}>A+</Text>
           </Pressable>
         </View>
@@ -192,7 +193,7 @@ export default function PresentarScreen() {
             <View style={[styles.eventChip, { backgroundColor: colors.warmSoft }]}>
               <LiveDot color={colors.warm} size={6} />
               <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12, letterSpacing: 0.8 }}>
-                {fallo ? 'SIN CONEXIÓN CON EL EVENTO' : `EN VIVO · ${codigoLegible(evento.codigo)}`}
+                {fallo ? tr('SIN CONEXIÓN CON EL EVENTO') : `EN VIVO · ${codigoLegible(evento.codigo)}`}
               </Text>
             </View>
           ) : (
@@ -218,7 +219,7 @@ export default function PresentarScreen() {
               {index + 1} DE {sections.length}
               {s.responsable?.trim() ? ` · GUÍA ${s.responsable.trim().toUpperCase()}` : ''}
             </Text>
-            <Text style={[styles.title, { color: colors.accent }]}>{s.titulo}</Text>
+            <Text style={[styles.title, { color: colors.accent }]}>{tr(s.titulo)}</Text>
             {d && (
               <View style={[styles.box, { backgroundColor: colors.accentSoft }]}>
                 <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>DINÁMICA · {d.minutos} MIN</Text>
@@ -233,7 +234,7 @@ export default function PresentarScreen() {
                   (mandada === clave ? (
                     <View style={[styles.mandar, { backgroundColor: colors.warmSoft }]}>
                       <CheckIcon color={colors.warm} size={15} strokeWidth={2.4} />
-                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13.5 }}>En los teléfonos de todos</Text>
+                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13.5 }}>{tr('En los teléfonos de todos')}</Text>
                     </View>
                   ) : (
                     <Pressable
@@ -242,22 +243,22 @@ export default function PresentarScreen() {
                       style={({ pressed }) => [styles.mandar, { backgroundColor: colors.warm }, pressed && { opacity: 0.8 }]}
                     >
                       <PeopleIcon color="#FFFFFF" size={16} />
-                      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Mandarla a los teléfonos</Text>
+                      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{tr('Mandarla a los teléfonos')}</Text>
                     </Pressable>
                   ))}
                 <View style={styles.cambiarFila}>
                   <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" hitSlop={6}>
-                    <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>Cambiar dinámica</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{tr('Cambiar dinámica')}</Text>
                   </Pressable>
-                  <Pressable onPress={() => quitarDinamica(m, s)} accessibilityRole="button" accessibilityLabel={`Quitar la dinámica ${d.nombre}`} hitSlop={6}>
-                    <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>Quitar</Text>
+                  <Pressable onPress={() => quitarDinamica(m, s)} accessibilityRole="button" accessibilityLabel={tr('Quitar la dinámica {nombre}', { nombre: d.nombre })} hitSlop={6}>
+                    <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{tr('Quitar')}</Text>
                   </Pressable>
                 </View>
               </View>
             )}
             {!d && (
               <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" style={[styles.anadir, { borderColor: colors.border }]}>
-                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>+ Añadir una dinámica</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{tr('+ Añadir una dinámica')}</Text>
               </Pressable>
             )}
             {eligiendo && (
@@ -280,7 +281,7 @@ export default function PresentarScreen() {
                   return nota ? (
                     // Una indicación suya entre corchetes: distinta, para no leerla en voz alta.
                     <View key={i} style={[styles.nota, { borderColor: colors.warm, backgroundColor: colors.warmSoft, marginTop: i ? letra * 0.75 : 16 }]}>
-                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>NOTA PARA TI</Text>
+                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11.5, letterSpacing: 1 }}>{tr('NOTA PARA TI')}</Text>
                       <Text style={{ color: colors.text, fontStyle: 'italic', fontSize: letra * 0.85, lineHeight: letra * 1.3, marginTop: 2 }}>{nota}</Text>
                     </View>
                   ) : (
@@ -314,7 +315,7 @@ export default function PresentarScreen() {
             )}
             {evento && enVivo && preguntas.length > 0 && (
               <View style={[styles.claves, { borderColor: colors.border }]}>
-                <Text style={[styles.counter, { color: colors.muted, marginTop: 8 }]}>TUS PREGUNTAS · QUE LA IGLESIA RESPONDA</Text>
+                <Text style={[styles.counter, { color: colors.muted, marginTop: 8 }]}>{tr('TUS PREGUNTAS · QUE LA IGLESIA RESPONDA')}</Text>
                 {preguntas.map((q) => (
                   <View
                     key={q}
@@ -327,11 +328,11 @@ export default function PresentarScreen() {
                       <Pressable
                         onPress={() => preguntar(q)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Mandar a los teléfonos: ${q}`}
+                        accessibilityLabel={tr('Mandar a los teléfonos: {q}', { q })}
                         style={({ pressed }) => [styles.mandar, { backgroundColor: colors.warm, marginTop: 0 }, pressed && { opacity: 0.8 }]}
                       >
                         <PeopleIcon color="#FFFFFF" size={15} />
-                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>Mandar</Text>
+                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{tr('Mandar')}</Text>
                       </Pressable>
                     )}
                   </View>
@@ -339,7 +340,7 @@ export default function PresentarScreen() {
               </View>
             )}
             {!s.texto.trim() && !s.paraGrupo?.trim() && !s.claves?.trim() && !d && (
-              <Text style={{ color: colors.muted, fontSize: size * 0.8, marginTop: 16 }}>{s.ayuda}</Text>
+              <Text style={{ color: colors.muted, fontSize: size * 0.8, marginTop: 16 }}>{tr(s.ayuda)}</Text>
             )}
             {index === sections.length - 1 && (
               <ParaLlevar titulo={tituloDe(m, books)} pasaje={m.pasaje} citas={sections.flatMap((x) => citasDeParte(x, books))} books={books} colors={colors} para="presentar" />
@@ -352,7 +353,7 @@ export default function PresentarScreen() {
                 <MegaphoneIcon color={colors.warm} size={size * 1.05} strokeWidth={1.8} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.counter, { color: colors.muted }]}>AL TERMINAR</Text>
+                <Text style={[styles.counter, { color: colors.muted }]}>{tr('AL TERMINAR')}</Text>
                 <Text style={[styles.title, { color: colors.accent, marginTop: 2 }]}>{anuncios.length ? 'Anuncios' : 'Para esta semana'}</Text>
               </View>
             </View>
@@ -367,7 +368,7 @@ export default function PresentarScreen() {
             {m.reto ? <RetoEnPantalla codigo={m.reto} size={size} /> : null}
             {anuncios.length > 0 && evento && enVivo && index >= evento.puntos.length && (
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 16 }}>
-                La congregación no ve los anuncios porque el evento se publicó antes de escribirlos. Vuelve a publicarlo desde «Presentarlo en vivo» para que les lleguen.
+                {tr('La congregación no ve los anuncios porque el evento se publicó antes de escribirlos. Vuelve a publicarlo desde «Presentarlo en vivo» para que les lleguen.')}
               </Text>
             )}
           </View>
@@ -380,7 +381,7 @@ export default function PresentarScreen() {
                 {ideaCentral(m)}
               </Text>
             ) : null}
-            <Text style={{ color: colors.muted, marginTop: 28 }}>Toca «Siguiente» para empezar. El temporizador marca cada parte.</Text>
+            <Text style={{ color: colors.muted, marginTop: 28 }}>{tr('Toca «Siguiente» para empezar. El temporizador marca cada parte.')}</Text>
           </View>
         )}
       </ScrollView>
@@ -388,12 +389,12 @@ export default function PresentarScreen() {
       <View style={[styles.bottom, { borderColor: colors.border }]}>
         <Pressable onPress={() => go(index - 1)} disabled={index < 0} style={[styles.navBtn, index < 0 && { opacity: 0.3 }]}>
           <IconText icon={ChevronLeftIcon} color={colors.text} size={18} gap={4}>
-            <Text style={{ color: colors.text, fontSize: 16 }}>Anterior</Text>
+            <Text style={{ color: colors.text, fontSize: 16 }}>{tr('Anterior')}</Text>
           </IconText>
         </Pressable>
         {m.pasaje && (
           <Pressable onPress={() => abrirCita(null)} style={[styles.passageBtn, { borderColor: colors.accent }]}>
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Pasaje</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Pasaje')}</Text>
           </Pressable>
         )}
         <Pressable

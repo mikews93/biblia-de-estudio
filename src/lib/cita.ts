@@ -1,7 +1,7 @@
 // Entiende citas escritas o dictadas: «1 reyes 2:5 nbla», «Jn 3,16-18», «primera de Reyes capítulo dos versículo cinco».
 // Sin dependencias de React Native.
 
-type CitaBook = { id: string; name: string; abbr: string; chapters: number };
+type CitaBook = { id: string; name: string; abbr: string; chapters: number; nombreEs?: string };
 
 /** Versión que la persona nombró. `id` es null si todavía no está en la app. */
 export type AskedVersion = { abbr: string; name: string; id: string | null };
@@ -35,7 +35,13 @@ const VERSIONS: { re: RegExp; abbr: string; name: string; id?: string }[] = [
   { re: /\bdhh\b|\bdios habla hoy\b/, abbr: 'DHH', name: 'Dios Habla Hoy' },
   { re: /\btla\b|\btraduccion en lenguaje actual\b/, abbr: 'TLA', name: 'Traducción en Lenguaje Actual' },
   { re: /\bnbv\b|\bnueva biblia viva\b/, abbr: 'NBV', name: 'Nueva Biblia Viva' },
-  { re: /\bkjv\b|\bking james\b/, abbr: 'KJV', name: 'King James' },
+  { re: /\bkjv\b|\bking james\b/, abbr: 'KJV', name: 'King James Version', id: 'kjv' },
+  { re: /\bbsb\b|\bberean\b/, abbr: 'BSB', name: 'Berean Standard Bible', id: 'bsb' },
+  { re: /\bweb\b|\bworld english\b/, abbr: 'WEB', name: 'World English Bible', id: 'web' },
+  { re: /\bblv\b|\bbiblia livre\b/, abbr: 'BLV', name: 'Bíblia Livre', id: 'blivre' },
+  { re: /\blsg\b|\b(louis )?segond\b/, abbr: 'LSG', name: 'Louis Segond 1910', id: 'lsg' },
+  { re: /\blutero\b|\bluther\b|\blutherbibel\b/, abbr: 'LUT', name: 'Lutherbibel 1912', id: 'lut' },
+  { re: /\briveduta\b|\bluzzi\b/, abbr: 'RIV', name: 'Riveduta 1927 (Luzzi)', id: 'riv' },
   { re: /\bbes\b|\b(la )?biblia en espanol sencillo\b|\bespanol sencillo\b/, abbr: 'BES', name: 'La Biblia en Español Sencillo', id: 'bes' },
   { re: /\bpdt\b|\bpalabra de dios para ti\b/, abbr: 'PDT', name: 'Palabra de Dios para ti', id: 'pdt' },
   { re: /\brv ?1865\b|\breina ?valera 1865\b|\breina ?valera mil ochocientos sesenta y cinco\b/, abbr: 'RV1865', name: 'Reina-Valera 1865', id: 'rv1865' },
@@ -190,7 +196,7 @@ function aliases(books: CitaBook[]): Alias[] {
   const list: Alias[] = [];
   for (const book of books) {
     const num = /^\d/.test(book.id) ? book.id[0] : '';
-    const keys = new Set([norm(book.name), norm(book.abbr), ...(ALIASES[book.id] ?? []).map((a) => (num ? `${num} ${a}` : a))]);
+    const keys = new Set([norm(book.name), norm(book.abbr), ...(book.nombreEs ? [norm(book.nombreEs)] : []), ...(ALIASES[book.id] ?? []).map((a) => (num ? `${num} ${a}` : a))]);
     for (const key of keys) list.push({ key: key.replace(/\s+/g, ' ').trim(), book });
   }
   aliasCache.set(books, list);

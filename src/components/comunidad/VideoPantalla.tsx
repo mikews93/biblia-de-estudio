@@ -21,6 +21,7 @@ import ComentariosHoja from './ComentariosHoja';
 import CompartirHoja from './CompartirHoja';
 import { AvatarZarza, SelloOficial } from './ui';
 
+import { t as tr } from '@/lib/i18n';
 /** Desde este ancho (computador, tableta acostada) el video va en un marco 9:16 al centro, con los botones al lado. */
 export const ANCHO_MARCO = 720;
 
@@ -109,7 +110,7 @@ export default memo(function VideoPantalla({
       {conversa ? (
         <>
           <BotonRiel
-            label="Me gusta"
+            label={tr('Me gusta')}
             on={mia === 'megusta'}
             fuera={marco}
             onPress={() => reaccionar('megusta')}
@@ -117,7 +118,7 @@ export default memo(function VideoPantalla({
             icono={(c) => <HeartIcon color={c} size={28} filled={mia === 'megusta'} />}
           />
           <BotonRiel
-            label="Amén"
+            label={tr('Amén')}
             on={mia === 'amen'}
             fuera={marco}
             onPress={() => reaccionar('amen')}
@@ -125,7 +126,7 @@ export default memo(function VideoPantalla({
             icono={(c) => <FlameIcon color={c} size={28} filled={mia === 'amen'} />}
           />
           <BotonRiel
-            label={comentarios ? String(comentarios) : 'Comentar'}
+            label={comentarios ? String(comentarios) : tr('Comentar')}
             fuera={marco}
             onPress={() => setHoja('comentarios')}
             testID="video-comentar"
@@ -134,7 +135,7 @@ export default memo(function VideoPantalla({
         </>
       ) : null}
       {url ? (
-        <BotonRiel label="Compartir" fuera={marco} onPress={() => setHoja('compartir')} testID="video-compartir" icono={(c) => <ShareIcon color={c} size={27} />} />
+        <BotonRiel label={tr('Compartir')} fuera={marco} onPress={() => setHoja('compartir')} testID="video-compartir" icono={(c) => <ShareIcon color={c} size={27} />} />
       ) : null}
     </View>
   );
@@ -189,10 +190,10 @@ export default memo(function VideoPantalla({
                 accessibilityRole="button"
                 testID="video-pregunta-responder"
               >
-                <Text style={styles.cierreResponderTexto}>Responder</Text>
+                <Text style={styles.cierreResponderTexto}>{tr('Responder')}</Text>
               </Pressable>
               <Pressable onPress={() => setAlFinal(false)} style={styles.cierreSeguir} accessibilityRole="button">
-                <Text style={styles.cierreSeguirTexto}>Seguir viendo</Text>
+                <Text style={styles.cierreSeguirTexto}>{tr('Seguir viendo')}</Text>
               </Pressable>
             </View>
           </View>
@@ -203,15 +204,15 @@ export default memo(function VideoPantalla({
         <View style={[styles.pie, { paddingBottom: (marco ? 18 : insets.bottom + 22), paddingRight: marco ? 18 : 84 }]} pointerEvents="box-none">
           <View style={styles.autor}>
             <AvatarZarza size={36} />
-            <Text style={styles.nombre}>Zarza</Text>
+            <Text style={styles.nombre}>{tr('Zarza')}</Text>
             <SelloOficial />
           </View>
           {texto ? (
-            <Pressable onPress={() => setAbierto((a) => !a)} accessibilityRole="button" accessibilityLabel={abierto ? 'Ver menos' : 'Ver todo el texto'}>
+            <Pressable onPress={() => setAbierto((a) => !a)} accessibilityRole="button" accessibilityLabel={abierto ? tr('Ver menos') : tr('Ver todo el texto')}>
               <Text style={styles.texto} numberOfLines={abierto ? 12 : 2}>
                 {texto}
               </Text>
-              {!abierto && texto.length > 90 ? <Text style={styles.mas}>más</Text> : null}
+              {!abierto && texto.length > 90 ? <Text style={styles.mas}>{tr('más')}</Text> : null}
             </Pressable>
           ) : null}
           {vida ? (
@@ -370,7 +371,7 @@ function Reproductor({
         style={StyleSheet.absoluteFill}
         onPress={tocar}
         accessibilityRole="button"
-        accessibilityLabel={pausado ? 'Reproducir' : 'Pausar'}
+        accessibilityLabel={pausado ? tr('Reproducir') : tr('Pausar')}
         testID="video-tocar"
       />
       <Sombra alto={140} />
@@ -391,7 +392,7 @@ function Reproductor({
         onPress={alternarSonido}
         hitSlop={10}
         accessibilityRole="button"
-        accessibilityLabel={sonido && !frenado ? 'Silenciar' : 'Activar el sonido'}
+        accessibilityLabel={sonido && !frenado ? tr('Silenciar') : tr('Activar el sonido')}
         testID="video-sonido"
         style={[styles.sonido, { top: arriba }]}
       >
@@ -401,7 +402,7 @@ function Reproductor({
         <View style={[styles.filaFrenado, { top: arriba + 52 }]} pointerEvents="box-none">
           <Pressable onPress={activarSonido} accessibilityRole="button" style={styles.frenado} testID="video-activar-sonido">
             <BocinaMudaIcon color="#111111" size={17} />
-            <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>Toca para activar el sonido</Text>
+            <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>{tr('Toca para activar el sonido')}</Text>
           </Pressable>
         </View>
       ) : null}

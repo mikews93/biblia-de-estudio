@@ -21,6 +21,7 @@ import {
   revisarCitas,
 } from '@/lib/verificarCitas';
 
+import { t } from '@/lib/i18n';
 const sigla = (v: string) => licensedById(v)?.abbr ?? v.toUpperCase();
 
 /** De varias revisiones de un mismo pasaje, la que más importa: un aviso antes que un «dice eso». */
@@ -108,8 +109,8 @@ export default function Fuentes({
     : problemas
       ? `${problemas === 1 ? 'Una cita' : `${problemas} citas`} para mirar de ${n}`
       : n === 1
-        ? 'Revisamos la cita con el texto de la Biblia'
-        : `Revisamos las ${n} citas con el texto de la Biblia`;
+        ? t('Revisamos la cita con el texto de la Biblia')
+        : t('Revisamos las {n} citas con el texto de la Biblia', { n });
 
   const titulo = sources.length ? 'Fuentes' : 'Citas';
   const cuantas = sources.length || sueltas.length;
@@ -185,7 +186,7 @@ export default function Fuentes({
           ))}
           {!!sueltas.length && (
             <>
-              {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>CITADAS EN EL TEXTO</Text>}
+              {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>{t('CITADAS EN EL TEXTO')}</Text>}
               {sueltas.map((r, i) => (
                 <Fila key={`c${i}`} numero="·" label={r.cita.texto} r={r} ref_={refDe(r.cita.pasaje)} colors={colors} onOpen={onOpen} />
               ))}
@@ -231,13 +232,13 @@ function Fila({
   let detalle: string | null = null;
   switch (r?.estado) {
     case 'no-existe':
-      detalle = `Este pasaje no existe: ${r.detalle}`;
+      detalle = t('Este pasaje no existe: {detalle}', { detalle: r.detalle });
       break;
     case 'otro-versiculo':
-      detalle = `Esas palabras están en el versículo ${r.verso}, no en el que se cita.`;
+      detalle = t('Esas palabras están en el versículo {verso}, no en el que se cita.', { verso: r.verso });
       break;
     case 'no-coincide':
-      detalle = `El versículo no dice eso. En la ${sigla(r.version)} dice:`;
+      detalle = t('El versículo no dice eso. En la {sigla} dice:', { sigla: sigla(r.version) });
       break;
   }
   const marca = !r ? null : mal ? (

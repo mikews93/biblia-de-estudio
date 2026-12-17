@@ -9,6 +9,7 @@ import { chrome } from '@/lib/chrome';
 import { serif, useColors } from '@/lib/theme';
 import { fixedInTransition, navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export const HEADER_HEIGHT = 52;
 /** Alto de la barra de herramientas del capítulo, bajo la fila del título. */
 export const TOOLBAR_HEIGHT = 62;
@@ -37,14 +38,14 @@ export default function ReaderHeader({ title, progress, onSettings, toolbar }: P
       >
         <Animated.View style={[styles.row, { opacity: fade }]}>
           {back && (
-            <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button" accessibilityLabel="Atrás" style={styles.iconButton}>
+            <Pressable onPress={() => router.back()} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Atrás')} style={styles.iconButton}>
               <ChevronLeftIcon color={colors.text} size={24} />
             </Pressable>
           )}
           <Pressable
             onPress={() => navigate(() => router.push('/libros'))}
             accessibilityRole="button"
-            accessibilityLabel={`${title}. Elegir libro y capítulo`}
+            accessibilityLabel={t('{title}. Elegir libro y capítulo', { title })}
             style={({ pressed }) => [styles.title, pressed && styles.pressed]}
           >
             <Text style={[styles.titleText, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
@@ -57,7 +58,7 @@ export default function ReaderHeader({ title, progress, onSettings, toolbar }: P
             <Pressable
               onPress={() => navigate(() => router.push('/buscar'), 'forward')}
               accessibilityRole="search"
-              accessibilityLabel="Buscar"
+              accessibilityLabel={t('Buscar')}
               style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
             >
               <SearchIcon color={colors.text} size={20} />
@@ -65,7 +66,7 @@ export default function ReaderHeader({ title, progress, onSettings, toolbar }: P
             <Pressable
               onPress={onSettings}
               accessibilityRole="button"
-              accessibilityLabel="Ajustes de lectura"
+              accessibilityLabel={t('Ajustes de lectura')}
               style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
             >
               <Text style={[styles.aa, { color: colors.text, fontFamily: serif }]}>Aa</Text>

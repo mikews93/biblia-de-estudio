@@ -15,6 +15,7 @@ import { todayKey } from '@/lib/temporadas';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const URL = 'https://zarzabiblia.com/hombres';
 
 /** Una semana de «Hombres de pie»: lectura, pasajes, preguntas a solas y el reto de la semana. */
@@ -25,7 +26,7 @@ export default function SemanaHombresScreen() {
   const { diario, escribir, terminar, marcarReto } = useHombresDiario();
   const [copiado, setCopiado] = useState(false);
 
-  if (!semana) return <Text style={[text.body, { color: colors.text, margin: 40 }]}>Esa semana no existe.</Text>;
+  if (!semana) return <Text style={[text.body, { color: colors.text, margin: 40 }]}>{tr('Esa semana no existe.')}</Text>;
 
   const respuestas = diario?.respuestas[semana.n] ?? [];
   const fecha = diario?.hechas[semana.n] ?? null;
@@ -76,10 +77,10 @@ export default function SemanaHombresScreen() {
 
       <Appear delay={100}>
         <View style={[styles.privado, { borderTopColor: colors.border }]}>
-          <Text style={[styles.kicker, { color: colors.muted }]}>PARA RESPONDER A SOLAS</Text>
+          <Text style={[styles.kicker, { color: colors.muted }]}>{tr('PARA RESPONDER A SOLAS')}</Text>
           <View style={[styles.fila, { marginTop: 6 }]}>
             <LockIcon color={colors.muted} size={13} />
-            <Text style={[text.small, { color: colors.muted, flex: 1 }]}>Se guarda solo en este teléfono, mientras escribes.</Text>
+            <Text style={[text.small, { color: colors.muted, flex: 1 }]}>{tr('Se guarda solo en este teléfono, mientras escribes.')}</Text>
           </View>
         </View>
         <View style={{ gap: 18, marginTop: 14 }}>
@@ -98,7 +99,7 @@ export default function SemanaHombresScreen() {
                   multiline
                   maxLength={3000}
                   editable={!!diario}
-                  placeholder="Escribe con honestidad. Nadie más lo leerá."
+                  placeholder={tr('Escribe con honestidad. Nadie más lo leerá.')}
                   accessibilityLabel={`Pregunta ${i + 1}`}
                   style={{ marginTop: 8, minHeight: 88 }}
                 />
@@ -111,11 +112,11 @@ export default function SemanaHombresScreen() {
 
       <Appear delay={130}>
         <View style={[styles.reto, { backgroundColor: colors.warmSoft, borderColor: colors.warm }]}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>EL RETO DE LA SEMANA</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('EL RETO DE LA SEMANA')}</Text>
           <Text style={[styles.retoTexto, { color: colors.text }]}>{semana.reto}</Text>
           {semana.invitar && (
             <Button
-              label={copiado ? 'Invitación copiada' : 'Invitar a un hombre'}
+              label={copiado ? tr('Invitación copiada') : tr('Invitar a un hombre')}
               icon={PeopleIcon}
               kind="outline"
               onPress={invitar}
@@ -124,7 +125,7 @@ export default function SemanaHombresScreen() {
           )}
           {semana.hijos && (
             <Button
-              label="Historias para leer con tus hijos"
+              label={tr('Historias para leer con tus hijos')}
               icon={(p) => <StarIcon {...p} />}
               kind="outline"
               onPress={() => navigate(() => router.push('/ninos' as never), 'forward')}
@@ -141,7 +142,7 @@ export default function SemanaHombresScreen() {
             <View style={[styles.box, { borderColor: reto ? colors.accent : colors.warm, backgroundColor: reto ? colors.accent : 'transparent' }]}>
               {reto && <CheckIcon color={colors.surface} size={14} strokeWidth={2.6} />}
             </View>
-            <Text style={[text.body, { color: colors.text, flex: 1 }]}>Cumplí el reto</Text>
+            <Text style={[text.body, { color: colors.text, flex: 1 }]}>{tr('Cumplí el reto')}</Text>
           </Pressable>
         </View>
       </Appear>
@@ -151,7 +152,7 @@ export default function SemanaHombresScreen() {
           <View style={[styles.hecha, { backgroundColor: colors.accentSoft }]}>
             <Text style={[styles.hechaTitulo, { color: colors.text }]}>Terminaste esta semana el {fechaCorta(fecha)}</Text>
             <Button
-              label={sigue ? `Ir a la semana ${sigue}` : 'Volver a Hombres de pie'}
+              label={sigue ? `Ir a la semana ${sigue}` : tr('Volver a Hombres de pie')}
               kind="outline"
               onPress={() => navigate(() => (sigue ? router.replace(`/hombres/${sigue}` as never) : router.back()), 'forward')}
               style={{ marginTop: 12, alignSelf: 'flex-start' }}
@@ -159,13 +160,13 @@ export default function SemanaHombresScreen() {
           </View>
         ) : abierta ? (
           <View style={{ marginTop: 22 }}>
-            <Button label="Terminé esta semana" icon={CheckIcon} onPress={() => terminar(semana.n, todayKey())} />
+            <Button label={tr('Terminé esta semana')} icon={CheckIcon} onPress={() => terminar(semana.n, todayKey())} />
             <Text style={[text.small, { color: colors.muted, marginTop: 8, textAlign: 'center' }]}>
-              Puedes terminarla aunque el reto siga en marcha. Lo que importa es que se haga vida.
+              {tr('Puedes terminarla aunque el reto siga en marcha. Lo que importa es que se haga vida.')}
             </Text>
           </View>
         ) : (
-          <Text style={[text.small, { color: colors.muted, marginTop: 22, textAlign: 'center' }]}>Primero termina las semanas anteriores.</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 22, textAlign: 'center' }]}>{tr('Primero termina las semanas anteriores.')}</Text>
         ))}
     </ScrollView>
   );

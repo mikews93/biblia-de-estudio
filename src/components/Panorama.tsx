@@ -9,6 +9,7 @@ import { panoramaHref } from '@/lib/routes';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** El tono de cada parte: el ámbar de acento con más o menos fuerza, alternando para que se distingan. */
 const TONOS = [1, 0.45, 0.75, 0.3, 0.6];
 export const tonoDe = (i: number) => TONOS[i % TONOS.length];
@@ -67,14 +68,14 @@ export function TarjetaPanorama({
         pressed && { opacity: 0.85 },
       ]}
       accessibilityRole="button"
-      accessibilityLabel={`Antes de empezar: ${nombre}, de un vistazo. ${panorama.lema} Abrir la introducción del libro`}
+      accessibilityLabel={t('Antes de empezar: {nombre}, de un vistazo. {lema} Abrir la introducción del libro', { nombre, lema: panorama.lema })}
     >
       <View style={styles.kickerFila}>
         <CompassIcon color={colors.warm} size={14} strokeWidth={2} />
         <Text style={[styles.kicker, { color: colors.warm }]}>{donde === 'plan' ? 'ANTES DEL DÍA 1' : 'ANTES DE EMPEZAR'}</Text>
       </View>
       <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>
-        {nombre}, <Text style={{ fontStyle: 'italic', color: colors.warm }}>de un vistazo</Text>
+        {nombre}, <Text style={{ fontStyle: 'italic', color: colors.warm }}>{t('de un vistazo')}</Text>
       </Text>
       <Text style={[styles.lema, { color: colors.muted }]}>{panorama.lema}</Text>
       <BarraPartes partes={panorama.partes} colors={colors} />
@@ -90,7 +91,7 @@ export function TarjetaPanorama({
       </View>
       <View style={[styles.pie, { borderColor: colors.border }]}>
         <Text style={[styles.pieTexto, { color: colors.text }]}>
-          Autor, época, cómo está armado y lo que casi nadie nota
+          {t('Autor, época, cómo está armado y lo que casi nadie nota')}
         </Text>
         <ChevronRightIcon color={colors.muted} size={16} strokeWidth={2.2} />
       </View>
@@ -107,7 +108,7 @@ export function ParteActual({ panorama, chapter, colors }: { panorama: Panorama;
       onPress={() => navigate(() => router.push(panoramaHref(panorama.book) as never), 'forward')}
       style={({ pressed }) => [styles.parteActual, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"
-      accessibilityLabel={`Parte ${i + 1} de ${panorama.partes.length}: ${parte.titulo}. Ver el libro de un vistazo`}
+      accessibilityLabel={t('Parte {i} de {length}: {titulo}. Ver el libro de un vistazo', { i: i + 1, length: panorama.partes.length, titulo: parte.titulo })}
     >
       <View style={{ width: 64 }}>
         <BarraPartes partes={panorama.partes} colors={colors} alto={4} activa={i} />

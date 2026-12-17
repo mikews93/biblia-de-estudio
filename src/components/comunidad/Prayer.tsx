@@ -11,6 +11,7 @@ import { ComponerPeticion, EnviarAnimo, MisAnimos } from './PedirOracion';
 import { Respondio, SigueVigente } from './CicloOracion';
 import { IconText, SectionTitle, text } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * Peticiones de oración del grupo. En vez de «me gusta», cada quien dice «estoy orando» y puede enviar un ánimo que
  * solo lee quien pidió: no hay comentarios a la vista de todos, para que nadie exponga su dolor (src/lib/pedirOracion.ts).
@@ -46,7 +47,7 @@ export default function Prayer({ group }: { group: string }) {
   };
 
   const remove = async (p: Peticion) => {
-    if (!(await confirm('¿Borrar esta petición?', 'Se borrará para todo el grupo, con sus ánimos.', 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar esta petición?'), t('Se borrará para todo el grupo, con sus ánimos.'), t('Borrar')))) return;
     edit(p, { borrar: true });
   };
 
@@ -57,12 +58,12 @@ export default function Prayer({ group }: { group: string }) {
     <View key={p.id} style={[styles.item, { borderColor: colors.border }]} testID="peticion-grupo">
       <Text style={[text.body, { color: colors.text }]}>{p.texto}</Text>
       <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
-        {p.mia ? (p.anonima ? 'Tú, sin tu nombre' : 'Tú') : autorVisible(p.autor)} · {ago(p.creado)}
+        {p.mia ? (p.anonima ? t('Tú, sin tu nombre') : t('Tú')) : autorVisible(p.autor)} · {ago(p.creado)}
       </Text>
 
       {p.respondida && p.testimonio ? (
         <View style={[styles.testimonio, { backgroundColor: colors.warmSoft }]}>
-          <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>DIOS RESPONDIÓ</Text>
+          <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{t('DIOS RESPONDIÓ')}</Text>
           <Text style={[text.body, { color: colors.text, marginTop: 4 }]}>{p.testimonio}</Text>
         </View>
       ) : null}
@@ -82,9 +83,9 @@ export default function Prayer({ group }: { group: string }) {
 
       {p.mia && p.vencida && !p.respondida && (
         <View style={[styles.vencida, { backgroundColor: colors.accentSoft }]}>
-          <Text style={{ color: colors.text, fontSize: 13, flex: 1 }}>Pasó un mes: tu grupo ya no la ve.</Text>
+          <Text style={{ color: colors.text, fontSize: 13, flex: 1 }}>{t('Pasó un mes: tu grupo ya no la ve.')}</Text>
           <Pressable onPress={() => edit(p, { renovar: true })} hitSlop={8} accessibilityRole="button">
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Seguir pidiendo</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{t('Seguir pidiendo')}</Text>
           </Pressable>
         </View>
       )}
@@ -98,7 +99,7 @@ export default function Prayer({ group }: { group: string }) {
             style={[styles.pray, { borderColor: colors.accent }, p.yoOrando && { backgroundColor: colors.accent }]}
           >
             <IconText icon={p.yoOrando ? CheckIcon : PrayIcon} color={p.yoOrando ? colors.surface : colors.accent} size={14} gap={5}>
-              <Text style={{ color: p.yoOrando ? colors.surface : colors.accent, fontWeight: '700', fontSize: 13 }}>Estoy orando</Text>
+              <Text style={{ color: p.yoOrando ? colors.surface : colors.accent, fontWeight: '700', fontSize: 13 }}>{t('Estoy orando')}</Text>
             </IconText>
           </Pressable>
         )}
@@ -122,7 +123,7 @@ export default function Prayer({ group }: { group: string }) {
               <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>{p.respondida ? 'Reabrir' : 'Dios respondió'}</Text>
             </Pressable>
             <Pressable onPress={() => remove(p)} hitSlop={8}>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Borrar</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Borrar')}</Text>
             </Pressable>
           </>
         )}
@@ -153,18 +154,18 @@ export default function Prayer({ group }: { group: string }) {
 
   return (
     <View style={{ gap: 10 }}>
-      <ComponerPeticion grupo={group} boton="Compartir petición" onEnviada={load} />
+      <ComponerPeticion grupo={group} boton={t('Compartir petición')} onEnviada={load} />
 
       {items === null ? (
         <ActivityIndicator color={colors.accent} />
       ) : items.length === 0 ? (
-        <Text style={[text.body, { color: colors.muted }]}>Todavía no hay peticiones. Solo las ve tu grupo.</Text>
+        <Text style={[text.body, { color: colors.muted }]}>{t('Todavía no hay peticiones. Solo las ve tu grupo.')}</Text>
       ) : (
         <>
           {open.map(row)}
           {done.length > 0 && (
             <>
-              <SectionTitle>Oraciones respondidas</SectionTitle>
+              <SectionTitle>{t('Oraciones respondidas')}</SectionTitle>
               {done.map(row)}
             </>
           )}

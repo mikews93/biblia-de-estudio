@@ -39,6 +39,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   /** Clave en el reproductor: el libro («jhn») o, para una palabra, «palabra:jesed» con capítulo 0. */
   book: string;
@@ -249,7 +250,7 @@ export default function PodcastView({
         <Text style={{ color: colors.muted, marginTop: 4 }}>
           {subtitle}
           {` · ${version.sigla}`}
-          {ready ? ` · unos ${minutes(lines)} min` : ''}
+          {ready ? tr(' · unos {minutes} min', { minutes: minutes(lines) }) : ''}
         </Text>
 
         {/* El reproductor es la barra de abajo; aquí solo se empieza. Mientras suena, la transcripción lo sigue. */}
@@ -296,7 +297,7 @@ export default function PodcastView({
                 onPress={() => ready && player.jump(i)}
                 onLayout={(e) => (positions.current[i] = e.nativeEvent.layout.y)}
                 style={[styles.line, on && { backgroundColor: colors.accentSoft }]}
-                accessibilityHint="Escuchar desde aquí"
+                accessibilityHint={tr('Escuchar desde aquí')}
               >
                 <Text style={[styles.speaker, { color: colorOf(line.speaker) }]}>{SPEAKERS[line.speaker]}</Text>
                 <Text
@@ -377,7 +378,7 @@ function Empezar({
         onPress={onEscuchar}
         disabled={!ready || loading}
         accessibilityRole="button"
-        accessibilityLabel={ready ? 'Escuchar' : 'Preparando'}
+        accessibilityLabel={ready ? tr('Escuchar') : tr('Preparando')}
         accessibilityHint={ready ? detalle : undefined}
         style={({ pressed }) => [styles.start, { backgroundColor: ready ? colors.accent : colors.border }, pressed && styles.pressed]}
       >
@@ -391,14 +392,14 @@ function Empezar({
         <View style={styles.motivo}>
           <Text style={[styles.motivoTexto, { color: colors.muted }]}>
             {grabado.motivo === 'sinCuenta'
-              ? 'Entra con tu cuenta gratuita para oírlo con voces naturales.'
+              ? tr('Entra con tu cuenta gratuita para oírlo con voces naturales.')
               : grabado.motivo === 'limite'
                 ? grabado.error
-                : 'No se pudo grabar con voces naturales.'}
+                : tr('No se pudo grabar con voces naturales.')}
           </Text>
           {!grabado.motivo && (
             <Pressable onPress={onReintentar} hitSlop={8} accessibilityRole="button">
-              <Text style={[styles.motivoEnlace, { color: colors.accent }]}>Intentar otra vez</Text>
+              <Text style={[styles.motivoEnlace, { color: colors.accent }]}>{tr('Intentar otra vez')}</Text>
             </Pressable>
           )}
           {grabado.motivo === 'limite' && grabado.sostener && <SembrarVoces que="pódcasts" hechos={grabado.hechos} colors={colors} />}

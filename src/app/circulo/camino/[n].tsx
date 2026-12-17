@@ -15,6 +15,7 @@ import { useAccount } from '@/lib/comunidad';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Una etapa del camino: lectura, pasajes y preguntas que se responden a solas y se quedan en el teléfono. */
 export default function EtapaScreen() {
   const { n } = useLocalSearchParams<{ n: string }>();
@@ -37,14 +38,14 @@ export default function EtapaScreen() {
     reload();
   }, [reload]);
 
-  if (!etapa) return <Text style={[text.body, { color: colors.text, margin: 40 }]}>Esa etapa no existe.</Text>;
+  if (!etapa) return <Text style={[text.body, { color: colors.text, margin: 40 }]}>{tr('Esa etapa no existe.')}</Text>;
 
   const respuestas = diario?.[etapa.n] ?? [];
   const completas = etapa.preguntas.every((_, i) => (respuestas[i] ?? '').trim().length > 0);
   const terminar = () => act.run(() => terminarEtapa(etapa.n)).then((ok) => ok && reload());
 
   let pie;
-  if (ready && !usuario) pie = <Welcome intro="Entra con tu cuenta para llevar tu avance." />;
+  if (ready && !usuario) pie = <Welcome intro={tr('Entra con tu cuenta para llevar tu avance.')} />;
   else if (!estado || !diario) pie = error ? <ErrorText>{error}</ErrorText> : <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />;
   else if (estado.fecha) {
     const sigue = estado.progreso.siguiente;
@@ -58,13 +59,13 @@ export default function EtapaScreen() {
         </View>
         <Text style={[text.body, { color: colors.text, marginTop: 8 }]}>
           {estado.progreso.completo
-            ? 'Terminaste el camino. Puedes volver a tus respuestas cuando quieras: siguen aquí, solo para ti.'
+            ? tr('Terminaste el camino. Puedes volver a tus respuestas cuando quieras: siguen aquí, solo para ti.')
             : sigue && !estado.progreso.abierta
-              ? `La etapa ${sigue} se abre el ${fechaCorta(estado.progreso.abreEl!)}. Mientras tanto, vuelve a leer y ora con lo que escribiste.`
-              : `La etapa ${sigue} ya te espera.`}
+              ? tr('La etapa {sigue} se abre el {fechaCorta}. Mientras tanto, vuelve a leer y ora con lo que escribiste.', { sigue, fechaCorta: fechaCorta(estado.progreso.abreEl!) })
+              : tr('La etapa {sigue} ya te espera.', { sigue })}
         </Text>
         <Button
-          label={estado.progreso.completo ? 'Volver al camino' : sigue && estado.progreso.abierta ? `Ir a la etapa ${sigue}` : 'Volver al camino'}
+          label={estado.progreso.completo ? tr('Volver al camino') : sigue && estado.progreso.abierta ? `Ir a la etapa ${sigue}` : tr('Volver al camino')}
           kind="outline"
           onPress={() =>
             navigate(
@@ -83,8 +84,8 @@ export default function EtapaScreen() {
           <LockIcon color={colors.muted} size={16} />
           <Text style={[text.body, { color: colors.text, flex: 1 }]}>
             {estado.progreso.siguiente === etapa.n && estado.progreso.abreEl
-              ? `Podrás terminar esta etapa desde el ${fechaCorta(estado.progreso.abreEl)}. Puedes ir leyendo y escribiendo.`
-              : 'Primero termina las etapas anteriores.'}
+              ? tr('Podrás terminar esta etapa desde el {fechaCorta}. Puedes ir leyendo y escribiendo.', { fechaCorta: fechaCorta(estado.progreso.abreEl) })
+              : tr('Primero termina las etapas anteriores.')}
           </Text>
         </View>
       </View>
@@ -92,9 +93,9 @@ export default function EtapaScreen() {
   } else {
     pie = (
       <View style={{ marginTop: 20 }}>
-        <Button label="Terminé esta etapa" icon={CheckIcon} onPress={terminar} busy={act.busy} disabled={!completas} />
+        <Button label={tr('Terminé esta etapa')} icon={CheckIcon} onPress={terminar} busy={act.busy} disabled={!completas} />
         <Text style={[text.small, { color: colors.muted, marginTop: 8, textAlign: 'center' }]}>
-          {completas ? 'Solo se guarda que la terminaste, no lo que escribiste.' : `Responde las ${etapa.preguntas.length} preguntas para terminarla.`}
+          {completas ? tr('Solo se guarda que la terminaste, no lo que escribiste.') : tr('Responde las {length} preguntas para terminarla.', { length: etapa.preguntas.length })}
         </Text>
         <ErrorText>{act.error}</ErrorText>
       </View>
@@ -131,10 +132,10 @@ export default function EtapaScreen() {
 
       <Appear delay={100}>
         <View style={[styles.privado, { borderTopColor: colors.border }]}>
-          <Text style={[styles.kicker, { color: colors.muted }]}>PARA RESPONDER A SOLAS</Text>
+          <Text style={[styles.kicker, { color: colors.muted }]}>{tr('PARA RESPONDER A SOLAS')}</Text>
           <View style={[styles.fila, { marginTop: 6 }]}>
             <LockIcon color={colors.muted} size={13} />
-            <Text style={[text.small, { color: colors.muted, flex: 1 }]}>Se guarda solo en este teléfono, mientras escribes.</Text>
+            <Text style={[text.small, { color: colors.muted, flex: 1 }]}>{tr('Se guarda solo en este teléfono, mientras escribes.')}</Text>
           </View>
         </View>
         <View style={{ gap: 18, marginTop: 14 }}>
@@ -153,7 +154,7 @@ export default function EtapaScreen() {
                   multiline
                   maxLength={3000}
                   editable={!!diario}
-                  placeholder="Escribe con honestidad. Nadie más lo leerá."
+                  placeholder={tr('Escribe con honestidad. Nadie más lo leerá.')}
                   accessibilityLabel={`Pregunta ${i + 1}`}
                   style={{ marginTop: 8, minHeight: 96 }}
                 />
@@ -164,9 +165,9 @@ export default function EtapaScreen() {
         </View>
         {etapa.frases && (
           <View style={{ marginTop: 26 }}>
-            <Text style={[styles.kicker, { color: colors.muted }]}>PARA DECIRLO CON GRACIA</Text>
+            <Text style={[styles.kicker, { color: colors.muted }]}>{tr('PARA DECIRLO CON GRACIA')}</Text>
             <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>
-              Que tu sí sea sí y tu no sea no (Mateo 5:37). Un no claro, amable y pronto respeta más que dar largas.
+              {tr('Que tu sí sea sí y tu no sea no (Mateo 5:37). Un no claro, amable y pronto respeta más que dar largas.')}
             </Text>
             <View style={{ gap: 10, marginTop: 12 }}>
               {etapa.frases.map((f) => (

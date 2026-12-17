@@ -26,6 +26,7 @@ import { BOOK_SLUGS, bookIdFromParam, chapterHref, verseHref } from '@/lib/route
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function Conexiones() {
   const colors = useColors();
   const oscuro = isDark(colors);
@@ -54,7 +55,7 @@ export default function Conexiones() {
           if (c >= 1 && c <= b[i].chapters) setCap(c);
         }
       },
-      (e) => setError(e instanceof Error ? e.message : 'No se pudieron cargar las conexiones.'),
+      (e) => setError(e instanceof Error ? e.message : t('No se pudieron cargar las conexiones.')),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -89,26 +90,26 @@ export default function Conexiones() {
   if (error)
     return (
       <View style={[styles.centro, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Conexiones' }} />
+        <Stack.Screen options={{ title: t('Conexiones') }} />
         <Text style={{ color: colors.muted, textAlign: 'center' }}>{error}</Text>
       </View>
     );
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Conexiones' }} />
+      <Stack.Screen options={{ title: t('Conexiones') }} />
 
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.heroHead}>
           <View style={[styles.heroIcon, { backgroundColor: colors.warmSoft }]}>
             <ArcsIcon color={colors.warm} size={24} />
           </View>
-          <Text style={[styles.kicker, { color: colors.warm }]}>REFERENCIAS CRUZADAS</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('REFERENCIAS CRUZADAS')}</Text>
         </View>
-        <Text style={[styles.title, { color: colors.text }]}>Toda la Biblia, conectada</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('Toda la Biblia, conectada')}</Text>
         <Text style={[styles.lead, { color: colors.text }]}>
           Cada arco une dos capítulos que se citan o se explican uno al otro.
-          {resumen ? ` Son ${miles(resumen.versiculos)} conexiones, de Génesis a Apocalipsis.` : ''}
+          {resumen ? t(' Son {miles} conexiones, de Génesis a Apocalipsis.', { miles: miles(resumen.versiculos) }) : ''}
         </Text>
 
         <View style={styles.grafico}>
@@ -134,15 +135,15 @@ export default function Conexiones() {
         <View style={styles.pie}>
           <LeyendaDistancia colors={colors} oscuro={oscuro} />
           <Text style={[styles.ayuda, { color: colors.muted }]}>
-            {libro == null ? 'Toca o desliza sobre la fila de libros' : 'Toca otro libro, o el mismo para ver todos'}
+            {libro == null ? t('Toca o desliza sobre la fila de libros') : t('Toca otro libro, o el mismo para ver todos')}
           </Text>
         </View>
 
         {resumen && libro == null && (
           <View style={styles.stats}>
             <Stat value={miles(resumen.versiculos)} label="conexiones" colors={colors} />
-            <Stat value={miles(resumen.pares)} label="arcos entre capítulos" colors={colors} />
-            <Stat value={miles(total)} label="capítulos" colors={colors} />
+            <Stat value={miles(resumen.pares)} label={t('arcos entre capítulos')} colors={colors} />
+            <Stat value={miles(total)} label={t('capítulos')} colors={colors} />
           </View>
         )}
       </Appear>
@@ -182,8 +183,8 @@ export default function Conexiones() {
           <PromiseIcon color={colors.text} size={20} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.enlaceTitulo, { color: colors.text }]}>Promesa y cumplimiento</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>Los hilos elegidos, uno por uno, de la promesa a Cristo</Text>
+          <Text style={[styles.enlaceTitulo, { color: colors.text }]}>{t('Promesa y cumplimiento')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>{t('Los hilos elegidos, uno por uno, de la promesa a Cristo')}</Text>
         </View>
         <ArrowRightIcon color={colors.muted} size={18} />
       </Pressable>
@@ -232,11 +233,11 @@ function Libro({ book, libro, books, resumen, filas, inicio, cap, refs, ancho, c
           ? `${miles(resumen.capitulos[inicio[libro] + cap - 1])} conexiones con ${miles(fila.length / 2)} capítulos de ${librosCap} ${librosCap === 1 ? 'libro' : 'libros'}`
           : ' '}
       </Text>
-      <Text style={[styles.h3, { color: colors.muted }]}>LAS MÁS FUERTES</Text>
+      <Text style={[styles.h3, { color: colors.muted }]}>{t('LAS MÁS FUERTES')}</Text>
       {!refs ? (
         <ActivityIndicator color={colors.muted} style={{ marginVertical: 12 }} />
       ) : fuertes.length === 0 ? (
-        <Text style={{ color: colors.muted, fontSize: 14 }}>Este capítulo no tiene referencias en el lector.</Text>
+        <Text style={{ color: colors.muted, fontSize: 14 }}>{t('Este capítulo no tiene referencias en el lector.')}</Text>
       ) : (
         fuertes.map(([v, ref]) => {
           const { start } = parseRef(ref);
@@ -298,7 +299,7 @@ function Libro({ book, libro, books, resumen, filas, inicio, cap, refs, ancho, c
           );
         })}
       </View>
-      <Text style={[styles.nota, { color: colors.muted }]}>Más intenso, más conectado.</Text>
+      <Text style={[styles.nota, { color: colors.muted }]}>{t('Más intenso, más conectado.')}</Text>
     </View>
   );
 
@@ -315,7 +316,7 @@ function Libro({ book, libro, books, resumen, filas, inicio, cap, refs, ancho, c
           onPress={onCerrar}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Ver toda la Biblia"
+          accessibilityLabel={t('Ver toda la Biblia')}
           style={({ pressed }) => [styles.cerrar, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.6 }]}
         >
           <CloseIcon color={colors.text} size={16} />
@@ -327,7 +328,7 @@ function Libro({ book, libro, books, resumen, filas, inicio, cap, refs, ancho, c
           {detalle}
           {!cap && (
             <>
-              <Text style={[styles.h3, { color: colors.muted }]}>CON QUIÉN CONVERSA MÁS</Text>
+              <Text style={[styles.h3, { color: colors.muted }]}>{t('CON QUIÉN CONVERSA MÁS')}</Text>
               {vecinos.map(([i, n]) => (
                 <Pressable
                   key={i}
@@ -370,8 +371,8 @@ function MasConectados({
   const max = lista[0]?.[1] ?? 1;
   return (
     <View>
-      <Text style={[styles.libroTitulo, { color: colors.text }]}>Los capítulos más conectados</Text>
-      <Text style={[styles.sub, { color: colors.muted, marginBottom: 10 }]}>Toca uno para ver sus arcos y sus referencias más fuertes</Text>
+      <Text style={[styles.libroTitulo, { color: colors.text }]}>{t('Los capítulos más conectados')}</Text>
+      <Text style={[styles.sub, { color: colors.muted, marginBottom: 10 }]}>{t('Toca uno para ver sus arcos y sus referencias más fuertes')}</Text>
       {lista.map(([i, n]) => {
         const { libro, chapter } = capituloEn(books, inicio, i);
         return (

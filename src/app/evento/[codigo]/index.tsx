@@ -31,6 +31,7 @@ import { huella } from '@/lib/sellos';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** El último punto, con los anuncios del mensaje (src/lib/eventos.ts contenidoDe): con megáfono en vez de número. */
 const esAnuncios = (p: { titulo: string } | undefined, i: number, total: number) => !!p && i === total - 1 && p.titulo === ANUNCIOS;
 
@@ -85,12 +86,12 @@ export default function EventoScreen() {
   if (!evento) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Evento' }} />
+        <Stack.Screen options={{ title: tr('Evento') }} />
         {error ? (
           <View style={styles.notFound}>
             <Text style={[text.title, { color: colors.text, textAlign: 'center' }]}>{error.status === 404 ? 'No encontramos el evento' : 'No se pudo abrir'}</Text>
             <Text style={[text.body, { color: colors.muted, textAlign: 'center', marginTop: 8 }]}>{error.message}</Text>
-            <Button label="Escribir otro código" kind="outline" onPress={() => router.replace('/eventos')} style={{ marginTop: 22 }} />
+            <Button label={tr('Escribir otro código')} kind="outline" onPress={() => router.replace('/eventos')} style={{ marginTop: 22 }} />
           </View>
         ) : (
           <ActivityIndicator color={colors.accent} />
@@ -126,7 +127,7 @@ export default function EventoScreen() {
           </View>
           {!!evento.idea && (
             <View style={[styles.idea, { borderColor: colors.warm }]}>
-              <Text style={[styles.ideaLabel, { color: colors.muted }]}>IDEA CENTRAL</Text>
+              <Text style={[styles.ideaLabel, { color: colors.muted }]}>{tr('IDEA CENTRAL')}</Text>
               <Text style={[styles.ideaText, { color: colors.text }]}>{evento.idea}</Text>
             </View>
           )}
@@ -142,8 +143,8 @@ export default function EventoScreen() {
         </View>
 
         {evento.estado === 'pronto' && (
-          <Aviso colors={colors} titulo="Empieza pronto">
-            Deja esta página abierta: los puntos aparecen aquí a medida que avance el mensaje. Mientras, puedes leer el pasaje.
+          <Aviso colors={colors} titulo={tr('Empieza pronto')}>
+            {tr('Deja esta página abierta: los puntos aparecen aquí a medida que avance el mensaje. Mientras, puedes leer el pasaje.')}
           </Aviso>
         )}
         {terminado && guardado && <Terminado s={guardado} pasaje={pasaje} colors={colors} />}
@@ -180,7 +181,7 @@ export default function EventoScreen() {
                   {actual && (
                     <View style={styles.nowRow}>
                       <LiveDot color={colors.warm} size={6} />
-                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11, letterSpacing: 1 }}>AHORA</Text>
+                      <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 11, letterSpacing: 1 }}>{tr('AHORA')}</Text>
                     </View>
                   )}
                   <Text style={[styles.pointTitle, { color: pasado ? colors.muted : colors.text }]}>{p.titulo}</Text>
@@ -214,25 +215,25 @@ export default function EventoScreen() {
           )}
         </View>
 
-        <Text style={[styles.section, { color: colors.muted }]}>MIS NOTAS</Text>
+        <Text style={[styles.section, { color: colors.muted }]}>{tr('MIS NOTAS')}</Text>
         <Card>
           <Nota codigo={codigo} donde="general" valor={guardado?.notas.general ?? ''} colors={colors} abierta />
         </Card>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 10 }}>
           {usuario ? (
-            'Tus notas se guardan en tu cuenta. Las encuentras en Mis eventos.'
+            tr('Tus notas se guardan en tu cuenta. Las encuentras en Mis eventos.')
           ) : (
             <>
-              Tus notas se guardan en este dispositivo.{' '}
+              {tr('Tus notas se guardan en este dispositivo.')}{' '}
               <Text onPress={() => navigate(() => router.push('/registro'), 'forward')} style={{ color: colors.accent, fontWeight: '700' }}>
-                Crea una cuenta gratis
+                {tr('Crea una cuenta gratis')}
               </Text>{' '}
               para tenerlas también en tus otros dispositivos.
             </>
           )}
         </Text>
         <Pressable onPress={() => navigate(() => router.push('/eventos'), 'forward')} hitSlop={8} style={{ marginTop: 14 }}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Mis eventos ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Mis eventos ›')}</Text>
         </Pressable>
       </ScrollView>
 
@@ -250,12 +251,12 @@ export default function EventoScreen() {
               }}
               onLongPress={() => setSeguir(!seguir)}
               accessibilityRole="button"
-              accessibilityLabel="Ir al punto actual"
+              accessibilityLabel={tr('Ir al punto actual')}
               style={[styles.followPill, { backgroundColor: colors.text }]}
             >
               <LiveDot color={colors.warm} size={6} />
               <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>
-                {esAnuncios(evento.puntos[evento.punto], evento.punto, evento.total) ? 'Anuncios' : `Punto ${evento.punto + 1} de ${evento.total}`}
+                {esAnuncios(evento.puntos[evento.punto], evento.punto, evento.total) ? tr('Anuncios') : tr('Punto {evento} de {total}', { evento: evento.punto + 1, total: evento.total })}
               </Text>
             </Pressable>
           </View>
@@ -289,11 +290,11 @@ function Terminado({ s, pasaje, colors }: { s: Seguido; pasaje: string; colors: 
   };
   return (
     <View style={[styles.aviso, { backgroundColor: colors.accentSoft }]}>
-      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>El mensaje terminó</Text>
+      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('El mensaje terminó')}</Text>
       <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
-        Aquí quedan todos los puntos y tus notas, también en Mis eventos. Puedes volver a leerlos esta semana.
+        {tr('Aquí quedan todos los puntos y tus notas, también en Mis eventos. Puedes volver a leerlos esta semana.')}
       </Text>
-      <Button label={hecho ? 'Copiado' : 'Copiar mis notas'} icon={hecho ? CheckIcon : ShareIcon} kind="outline" onPress={compartir} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+      <Button label={hecho ? tr('Copiado') : tr('Copiar mis notas')} icon={hecho ? CheckIcon : ShareIcon} kind="outline" onPress={compartir} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </View>
   );
 }
@@ -308,7 +309,7 @@ function Nota({ codigo, donde, valor, colors, abierta }: { codigo: string; donde
     return (
       <Pressable onPress={() => setPedida(true)} hitSlop={6} style={styles.noteLink} accessibilityRole="button">
         <PencilIcon color={colors.muted} size={15} />
-        <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>Escribir una nota</Text>
+        <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>{tr('Escribir una nota')}</Text>
       </Pressable>
     );
   }
@@ -317,8 +318,8 @@ function Nota({ codigo, donde, valor, colors, abierta }: { codigo: string; donde
       <Field
         value={valor}
         onChangeText={(t) => guardarNotaEvento(codigo, donde, t)}
-        placeholder={abierta ? 'Lo que Dios te habló, una oración, algo para hacer esta semana…' : 'Mi nota de este punto'}
-        accessibilityLabel={abierta ? 'Mis notas del mensaje' : 'Mi nota de este punto'}
+        placeholder={abierta ? tr('Lo que Dios te habló, una oración, algo para hacer esta semana…') : tr('Mi nota de este punto')}
+        accessibilityLabel={abierta ? tr('Mis notas del mensaje') : tr('Mi nota de este punto')}
         multiline
         autoFocus={!abierta && !valor}
         style={{ backgroundColor: colors.background, minHeight: abierta ? 120 : 80 }}
@@ -355,11 +356,11 @@ function Controles({ evento, books, onCambio, colors }: { evento: Evento; books:
               onPress={() => navigate(() => router.push(`/evento/${evento.codigo}/proyectar`), 'fade')}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Proyectar"
+              accessibilityLabel={tr('Proyectar')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
             >
               <ScreenIcon color={colors.accent} size={15} strokeWidth={2} />
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Proyectar</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Proyectar')}</Text>
             </Pressable>
           </View>
         </View>
@@ -369,7 +370,7 @@ function Controles({ evento, books, onCambio, colors }: { evento: Evento; books:
             <Pressable
               onPress={() => setInteractuar(true)}
               accessibilityRole="button"
-              accessibilityLabel="Interactuar: que la iglesia responda"
+              accessibilityLabel={tr('Interactuar: que la iglesia responda')}
               style={[styles.round, { borderColor: evento.interaccion ? colors.warm : colors.border, backgroundColor: evento.interaccion ? colors.warmSoft : 'transparent' }]}
             >
               <CommentIcon color={evento.interaccion ? colors.warm : colors.text} size={19} strokeWidth={2} />
@@ -378,14 +379,14 @@ function Controles({ evento, books, onCambio, colors }: { evento: Evento; books:
               onPress={() => mover({ punto: evento.punto - 1 })}
               disabled={busy || evento.punto < 0}
               accessibilityRole="button"
-              accessibilityLabel="Punto anterior"
+              accessibilityLabel={tr('Punto anterior')}
               style={[styles.round, { borderColor: colors.border }, evento.punto < 0 && { opacity: 0.35 }]}
             >
               <ChevronLeftIcon color={colors.text} size={20} strokeWidth={2} />
             </Pressable>
             {evento.punto < ultimo ? (
               <Button
-                label={evento.punto < 0 ? 'Mostrar el punto 1' : `Siguiente: punto ${evento.punto + 2}`}
+                label={evento.punto < 0 ? tr('Mostrar el punto 1') : tr('Siguiente: punto {evento}', { evento: evento.punto + 2 })}
                 icon={ChevronRightIcon}
                 iconAfter
                 onPress={() => mover({ punto: evento.punto + 1 })}
@@ -393,7 +394,7 @@ function Controles({ evento, books, onCambio, colors }: { evento: Evento; books:
                 style={{ flex: 1 }}
               />
             ) : (
-              <Button label="Terminar el evento" onPress={() => mover({ estado: 'terminado' })} busy={busy} style={{ flex: 1 }} />
+              <Button label={tr('Terminar el evento')} onPress={() => mover({ estado: 'terminado' })} busy={busy} style={{ flex: 1 }} />
             )}
           </View>
         ) : (
@@ -434,7 +435,7 @@ function Reloj({ evento, colors }: { evento: Evento; colors: Colors }) {
       <Tramos partes={evento.puntos} parte={evento.punto} enLaParte={enElPunto} />
       <View style={styles.relojRow}>
         <Text style={{ color: colors.text, fontFamily: serif, fontWeight: '700', fontSize: 16, flex: 1 }} numberOfLines={1}>
-          {p ? p.titulo : 'Portada'}
+          {p ? p.titulo : tr('Portada')}
         </Text>
         {p && (
           <View style={[styles.relojPill, { backgroundColor: pasado ? 'rgba(200,70,47,0.12)' : colors.accentSoft }]}>

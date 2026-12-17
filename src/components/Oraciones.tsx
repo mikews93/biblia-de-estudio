@@ -28,6 +28,7 @@ import { chapterHref, verseHref } from '@/lib/routes';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Verso = Omit<Acompana, 'added'>;
 
 const corta = (t: number) => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -52,22 +53,22 @@ export function OracionesVista() {
   return (
     <View>
       <Appear style={[styles.hero, sombra(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.kicker, { color: colors.warm }]}>MIS ORACIONES</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{tr('MIS ORACIONES')}</Text>
         <Text style={[styles.heroVerse, { color: colors.text }]}>
-          «Sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias.»
+          {tr('«Sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias.»')}
         </Text>
-        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>Filipenses 4:6</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{tr('Filipenses 4:6')}</Text>
         <View style={[styles.stats, { borderColor: colors.border }]}>
           <View style={styles.stat}>
             <Text style={[styles.number, { color: colors.text }]}>{orando.length}</Text>
-            <Text style={[styles.statLabel, { color: colors.muted }]}>en oración</Text>
+            <Text style={[styles.statLabel, { color: colors.muted }]}>{tr('en oración')}</Text>
           </View>
           <View style={[styles.stat, { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
             <Text style={[styles.number, { color: colors.warm }]}>{respondidas.length}</Text>
             <Text style={[styles.statLabel, { color: colors.muted }]}>{respondidas.length === 1 ? 'respondida' : 'respondidas'}</Text>
           </View>
         </View>
-        <Button label="Nueva petición" icon={PlusIcon} onPress={() => setEditando('nueva')} style={{ marginTop: 16 }} />
+        <Button label={tr('Nueva petición')} icon={PlusIcon} onPress={() => setEditando('nueva')} style={{ marginTop: 16 }} />
         <Pressable
           onPress={() => navigate(() => router.push('/mis-temas' as never), 'forward')}
           hitSlop={6}
@@ -76,7 +77,7 @@ export function OracionesVista() {
         >
           <LockIcon color={colors.muted} size={13} />
           <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>
-            {settings.paraTi.activo ? 'Hoy te acompaña en lo que oras · Mis temas' : 'Mis temas en Hoy'}
+            {settings.paraTi.activo ? tr('Hoy te acompaña en lo que oras · Mis temas') : tr('Mis temas en Hoy')}
           </Text>
         </Pressable>
       </Appear>
@@ -105,7 +106,7 @@ export function OracionesVista() {
       {oraciones.length === 0 ? (
         <Appear delay={80} style={[styles.empty, { borderColor: colors.border }]}>
           <PrayIcon color={colors.muted} size={34} strokeWidth={1.4} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>Escribe lo que le pides a Dios</Text>
+          <Text style={[styles.emptyTitle, { color: colors.text }]}>{tr('Escribe lo que le pides a Dios')}</Text>
           <Text style={[styles.emptyText, { color: colors.muted }]}>
             Une a cada petición los versículos que te sostienen mientras oras: desde aquí, o en el lector tocando un versículo y
             luego «Orar». Cuando llegue la respuesta, márcala; con los años verás cómo te acompañó la Palabra.
@@ -132,7 +133,7 @@ export function OracionesVista() {
 
       <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 10, justifyContent: 'center' }}>
         <Text style={{ color: colors.muted, fontSize: 12, flexShrink: 1 }}>
-          Tus oraciones son privadas: solo tú las ves, salvo lo que pidas a tu grupo.
+          {tr('Tus oraciones son privadas: solo tú las ves, salvo lo que pidas a tu grupo.')}
         </Text>
       </IconText>
 
@@ -175,9 +176,9 @@ function OracionCard({
           {r ? <CheckIcon color={colors.warm} size={16} strokeWidth={2.4} /> : <PrayIcon color={colors.accent} size={16} />}
         </View>
         <Text style={[styles.kickerSmall, { color: r ? colors.warm : colors.muted, flex: 1 }]} numberOfLines={1}>
-          {r ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}` : `ORANDO DESDE EL ${corta(o.created).toUpperCase()}`}
+          {r ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}` : tr('ORANDO DESDE EL {corta}', { corta: corta(o.created).toUpperCase() })}
         </Text>
-        <Pressable onPress={onEditar} hitSlop={10} accessibilityLabel="Editar petición" style={styles.iconBtn}>
+        <Pressable onPress={onEditar} hitSlop={10} accessibilityLabel={tr('Editar petición')} style={styles.iconBtn}>
           <PencilIcon color={colors.muted} size={17} />
         </Pressable>
       </View>
@@ -210,7 +211,7 @@ function OracionCard({
         >
           <HeartIcon color={colors.warm} size={16} />
           <Text style={{ color: colors.text, fontSize: 13, flex: 1 }}>
-            Pediste a «{o.compartida.nombre}» que ore contigo · <Text style={{ color: colors.warm, fontWeight: '700' }}>Ver ánimos ›</Text>
+            Pediste a «{o.compartida.nombre}» que ore contigo · <Text style={{ color: colors.warm, fontWeight: '700' }}>{tr('Ver ánimos ›')}</Text>
           </Text>
         </Pressable>
       )}
@@ -223,7 +224,7 @@ function OracionCard({
             accessibilityRole="button"
           >
             <IconText icon={PlusIcon} color={colors.accent} size={15}>
-              <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Versículo</Text>
+              <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{tr('Versículo')}</Text>
             </IconText>
           </Pressable>
           <Pressable
@@ -232,7 +233,7 @@ function OracionCard({
             accessibilityRole="button"
           >
             <IconText icon={CheckIcon} color={colors.warm} size={15}>
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>Dios respondió</Text>
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{tr('Dios respondió')}</Text>
             </IconText>
           </Pressable>
           {!o.compartida && (
@@ -242,7 +243,7 @@ function OracionCard({
               accessibilityRole="button"
             >
               <IconText icon={PrayIcon} color={colors.accent} size={15}>
-                <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Pedir a mi grupo</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{tr('Pedir a mi grupo')}</Text>
               </IconText>
             </Pressable>
           )}
@@ -292,14 +293,14 @@ function Hoja({ titulo, onClose, children }: { titulo: string; onClose: () => vo
   const colors = useColors();
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.wrap} pointerEvents="box-none">
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.sheetHead}>
             <IconText icon={PrayIcon} color={colors.accent} size={17} gap={8}>
               <Text style={[styles.sheetTitle, { color: colors.text }]}>{titulo}</Text>
             </IconText>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tr('Cerrar')}>
               <CloseIcon color={colors.muted} size={20} />
             </Pressable>
           </View>
@@ -337,39 +338,39 @@ export function OracionEditor({
   };
 
   return (
-    <Hoja titulo={oracion ? 'Editar petición' : 'Nueva petición'} onClose={onClose}>
+    <Hoja titulo={oracion ? tr('Editar petición') : tr('Nueva petición')} onClose={onClose}>
       {inicial?.versiculo && <VersoFila verso={inicial.versiculo} colors={colors} acento={colors.accent} />}
       <Field
-        label="¿Qué le pides a Dios?"
+        label={tr('¿Qué le pides a Dios?')}
         value={titulo}
         onChangeText={setTitulo}
-        placeholder="Por ejemplo: trabajo para papá"
+        placeholder={tr('Por ejemplo: trabajo para papá')}
         autoFocus={!oracion}
         maxLength={120}
-        accessibilityLabel="Petición"
+        accessibilityLabel={tr('Petición')}
       />
       <Field
-        label="Cuéntale más (opcional)"
+        label={tr('Cuéntale más (opcional)')}
         value={detalle}
         onChangeText={setDetalle}
-        placeholder="Lo que sientes, por quién oras, qué esperas…"
+        placeholder={tr('Lo que sientes, por quién oras, qué esperas…')}
         multiline
-        accessibilityLabel="Detalle de la petición"
+        accessibilityLabel={tr('Detalle de la petición')}
       />
       <View style={styles.buttons}>
         {oracion && (
           <Button
-            label={borrar ? 'Toca otra vez' : 'Borrar'}
+            label={borrar ? tr('Toca otra vez') : tr('Borrar')}
             kind="quiet"
             onPress={() => (borrar ? borrarOracion(oracion.id).then(onClose) : setBorrar(true))}
           />
         )}
-        {oracion?.respondida && <Button label="Seguir orando" kind="outline" onPress={() => seguirOrando(oracion.id).then(onClose)} />}
-        <Button label="Guardar" onPress={guardar} disabled={!titulo.trim()} style={{ flex: 1 }} />
+        {oracion?.respondida && <Button label={tr('Seguir orando')} kind="outline" onPress={() => seguirOrando(oracion.id).then(onClose)} />}
+        <Button label={tr('Guardar')} onPress={guardar} disabled={!titulo.trim()} style={{ flex: 1 }} />
       </View>
       {oracion && oracion.versiculos.length > 0 && (
         <View style={{ gap: 8 }}>
-          <Text style={[styles.kickerSmall, { color: colors.muted }]}>VERSÍCULOS</Text>
+          <Text style={[styles.kickerSmall, { color: colors.muted }]}>{tr('VERSÍCULOS')}</Text>
           {oracion.versiculos.map((v) => (
             <VersoFila
               key={`${v.book}.${v.chapter}.${v.verse}`}
@@ -394,19 +395,18 @@ export function PedirAlGrupo({ oracion, onClose }: { oracion: Oracion; onClose: 
   const { llave, grupos } = useAccount();
   const [enviada, setEnviada] = useState<string | null>(null);
   return (
-    <Hoja titulo="Pedir a mi grupo que ore" onClose={onClose}>
+    <Hoja titulo={tr('Pedir a mi grupo que ore')} onClose={onClose}>
       {enviada ? (
         <View style={{ gap: 12 }} testID="peticion-enviada">
-          <Text style={[styles.titulo, { color: colors.text, marginTop: 0 }]}>Tu grupo ya puede orar contigo.</Text>
+          <Text style={[styles.titulo, { color: colors.text, marginTop: 0 }]}>{tr('Tu grupo ya puede orar contigo.')}</Text>
           <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
-            Cuando alguien te envíe ánimo te llegará un aviso, y lo verás en tu petición. Pedir oración no reemplaza hablar
-            con alguien: si puedes, cuéntaselo también en persona a tu pastor o a un amigo maduro en la fe.
+            {tr('Cuando alguien te envíe ánimo te llegará un aviso, y lo verás en tu petición. Pedir oración no reemplaza hablar con alguien: si puedes, cuéntaselo también en persona a tu pastor o a un amigo maduro en la fe.')}
           </Text>
-          <Button label="Listo" onPress={onClose} />
+          <Button label={tr('Listo')} onPress={onClose} />
         </View>
       ) : !llave || !grupos?.length ? (
         grupos === null && llave ? (
-          <Text style={{ color: colors.muted }}>Cargando tus grupos…</Text>
+          <Text style={{ color: colors.muted }}>{tr('Cargando tus grupos…')}</Text>
         ) : (
           <SinGrupo cuenta={!!llave} />
         )
@@ -431,7 +431,7 @@ function RespuestaEditor({ oracion, onClose }: { oracion: Oracion; onClose: () =
   const [nota, setNota] = useState('');
   const [tiempo] = useState(() => cuantoTiempo(oracion.created, Date.now()));
   return (
-    <Hoja titulo="Dios respondió" onClose={onClose}>
+    <Hoja titulo={tr('Dios respondió')} onClose={onClose}>
       <View style={[styles.answer, { backgroundColor: colors.warmSoft, marginTop: 0 }]}>
         <Text style={[styles.kickerSmall, { color: colors.warm }]}>
           {tiempo === 'el mismo día' ? 'LA PEDISTE HOY' : `ORASTE ${tiempo.replace('después de', 'durante').toUpperCase()}`}
@@ -439,18 +439,18 @@ function RespuestaEditor({ oracion, onClose }: { oracion: Oracion; onClose: () =
         <Text style={[styles.titulo, { color: colors.text, marginTop: 4 }]}>{oracion.titulo}</Text>
       </View>
       <Field
-        label="¿Cómo respondió?"
+        label={tr('¿Cómo respondió?')}
         value={nota}
         onChangeText={setNota}
-        placeholder="Lo que pasó, lo que aprendiste, a quién se lo contaste…"
+        placeholder={tr('Lo que pasó, lo que aprendiste, a quién se lo contaste…')}
         multiline
         autoFocus
-        accessibilityLabel="Cómo respondió"
+        accessibilityLabel={tr('Cómo respondió')}
       />
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-        A veces la respuesta es un sí, a veces es «espera» o algo distinto. Escríbelo como lo vives.
+        {tr('A veces la respuesta es un sí, a veces es «espera» o algo distinto. Escríbelo como lo vives.')}
       </Text>
-      <Button label="Guardar respuesta" icon={CheckIcon} onPress={() => responder(oracion.id, nota).then(onClose)} />
+      <Button label={tr('Guardar respuesta')} icon={CheckIcon} onPress={() => responder(oracion.id, nota).then(onClose)} />
     </Hoja>
   );
 }
@@ -483,10 +483,10 @@ function AgregarVersiculo({ oracion, onClose }: { oracion: Oracion; onClose: () 
         setCargado(
           text
             ? { cita, verso: { book: valida.book, chapter: valida.chapter, verse, reference: `${book.name} ${valida.chapter}:${verse}`, text } }
-            : { cita, aviso: 'No encontramos ese versículo.' },
+            : { cita, aviso: tr('No encontramos ese versículo.') },
         );
       })
-      .catch(() => vivo && setCargado({ cita, aviso: 'No se pudo cargar el versículo. ¿Tienes conexión?' }));
+      .catch(() => vivo && setCargado({ cita, aviso: tr('No se pudo cargar el versículo. ¿Tienes conexión?') }));
     return () => {
       vivo = false;
     };
@@ -499,18 +499,18 @@ function AgregarVersiculo({ oracion, onClose }: { oracion: Oracion; onClose: () 
   const aviso = c?.problem ?? (c && !c.verse ? 'Escribe también el versículo, por ejemplo «Salmo 23:1».' : valida ? (actual?.aviso ?? null) : null);
 
   return (
-    <Hoja titulo="Un versículo para esta oración" onClose={onClose}>
+    <Hoja titulo={tr('Un versículo para esta oración')} onClose={onClose}>
       <Text style={[styles.titulo, { color: colors.text, fontSize: 18 }]}>{oracion.titulo}</Text>
-      <Field label="Cita" value={cita} onChangeText={setCita} placeholder="Salmo 23:1" autoFocus accessibilityLabel="Cita del versículo" />
+      <Field label={tr('Cita')} value={cita} onChangeText={setCita} placeholder={tr('Salmo 23:1')} autoFocus accessibilityLabel={tr('Cita del versículo')} />
       {verso ? (
         <VersoFila verso={verso} colors={colors} acento={colors.accent} />
       ) : (
         !!aviso && <Text style={{ color: colors.muted, fontSize: 13 }}>{aviso}</Text>
       )}
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-        También puedes hacerlo mientras lees: toca un versículo y elige «Orar».
+        {tr('También puedes hacerlo mientras lees: toca un versículo y elige «Orar».')}
       </Text>
-      <Button label="Unir a mi oración" icon={LinkIcon} disabled={!verso} onPress={() => verso && acompanar(oracion.id, verso).then(onClose)} />
+      <Button label={tr('Unir a mi oración')} icon={LinkIcon} disabled={!verso} onPress={() => verso && acompanar(oracion.id, verso).then(onClose)} />
     </Hoja>
   );
 }
@@ -531,7 +531,7 @@ export function OrarConVersiculo({ versiculo, onClose }: { versiculo: Verso; onC
   };
 
   return (
-    <Hoja titulo="Orar con este versículo" onClose={onClose}>
+    <Hoja titulo={tr('Orar con este versículo')} onClose={onClose}>
       <VersoFila verso={versiculo} colors={colors} acento={colors.accent} />
       {hecho ? (
         <View style={[styles.answer, { backgroundColor: colors.warmSoft, flexDirection: 'row', gap: 10, alignItems: 'center' }]}>
@@ -542,10 +542,10 @@ export function OrarConVersiculo({ versiculo, onClose }: { versiculo: Verso; onC
         </View>
       ) : (
         <>
-          <Button label="Nueva petición con este versículo" icon={PlusIcon} onPress={() => setNueva(true)} />
+          <Button label={tr('Nueva petición con este versículo')} icon={PlusIcon} onPress={() => setNueva(true)} />
           {abiertas.length > 0 && (
             <>
-              <Text style={[styles.kickerSmall, { color: colors.muted, marginTop: 6 }]}>O ÚNELO A UNA DE TUS ORACIONES</Text>
+              <Text style={[styles.kickerSmall, { color: colors.muted, marginTop: 6 }]}>{tr('O ÚNELO A UNA DE TUS ORACIONES')}</Text>
               {abiertas.map((o) => {
                 const ya = o.versiculos.some((v) => v.book === versiculo.book && v.chapter === versiculo.chapter && v.verse === versiculo.verse);
                 return (
@@ -563,7 +563,7 @@ export function OrarConVersiculo({ versiculo, onClose }: { versiculo: Verso; onC
                       </Text>
                       <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
                         {ya
-                          ? 'Ya te acompaña'
+                          ? tr('Ya te acompaña')
                           : `Desde el ${corta(o.created)} · ${o.versiculos.length} ${o.versiculos.length === 1 ? 'versículo' : 'versículos'}`}
                       </Text>
                     </View>
@@ -576,7 +576,7 @@ export function OrarConVersiculo({ versiculo, onClose }: { versiculo: Verso; onC
         </>
       )}
       <IconText icon={LockIcon} color={colors.muted} size={13}>
-        <Text style={{ color: colors.muted, fontSize: 12 }}>Tus oraciones son privadas.</Text>
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Tus oraciones son privadas.')}</Text>
       </IconText>
     </Hoja>
   );

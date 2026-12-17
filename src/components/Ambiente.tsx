@@ -6,6 +6,7 @@ import { CandleIcon, CloseIcon, type IconProps, MoonIcon, MusicIcon, SunriseIcon
 import { PISTAS, playAmbiente, saveVolumen, setVolumen, stopAmbiente, toggleAmbiente, useAmbiente } from '@/lib/ambiente';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const ICONOS: Record<string, (p: IconProps) => ReactNode> = {
   quietud: WavesIcon,
   amanecer: SunriseIcon,
@@ -32,7 +33,7 @@ export default function AmbienteBoton({ colors, label = true }: { colors: Colors
         onLongPress={toggleAmbiente}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={on ? `Música de ambiente: ${pista?.nombre}. Cambiar o apagar` : 'Poner música de ambiente'}
+        accessibilityLabel={on ? t('Música de ambiente: {nombre}. Cambiar o apagar', { nombre: pista?.nombre }) : t('Poner música de ambiente')}
         style={({ pressed }) => [
           styles.button,
           on
@@ -45,7 +46,7 @@ export default function AmbienteBoton({ colors, label = true }: { colors: Colors
         {on ? <Barras color={colors.warm} /> : <MusicIcon color={colors.muted} size={16} />}
         {label && (
           <Text style={[styles.buttonText, { color: on ? colors.warm : colors.muted }]} numberOfLines={1}>
-            {on ? pista?.nombre : 'Ambiente'}
+            {on ? pista?.nombre : t('Ambiente')}
           </Text>
         )}
       </Pressable>
@@ -113,14 +114,14 @@ export function AmbienteHoja({ colors, onClose, onElegir, onApagar, titulo = 'Pa
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar música de ambiente" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar música de ambiente')} />
       <Appear style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.head}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.kicker, { color: colors.muted }]}>Música de ambiente</Text>
+            <Text style={[styles.kicker, { color: colors.muted }]}>{t('Música de ambiente')}</Text>
             <Text style={[styles.title, { color: colors.text }]}>{titulo}</Text>
           </View>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={t('Cerrar')}>
             <CloseIcon color={colors.muted} size={20} />
           </Pressable>
         </View>
@@ -158,13 +159,13 @@ export function AmbienteHoja({ colors, onClose, onElegir, onApagar, titulo = 'Pa
         </View>
 
         <View style={[styles.volRow, { opacity: sonando ? 1 : 0.55 }]}>
-          <Text style={[styles.volLabel, { color: colors.muted }]}>Volumen</Text>
+          <Text style={[styles.volLabel, { color: colors.muted }]}>{t('Volumen')}</Text>
           <Deslizador value={volumen} onChange={setVolumen} onEnd={saveVolumen} colors={colors} />
         </View>
 
         <View style={styles.foot}>
           <Text style={[styles.note, { color: colors.muted }]}>
-            {nota ?? 'Pads suaves hechos para la app y un piano lento. Siguen mientras estudias, bajan solos si escuchas la lectura y se apagan al salir.'}
+            {nota ?? t('Pads suaves hechos para la app y un piano lento. Siguen mientras estudias, bajan solos si escuchas la lectura y se apagan al salir.')}
           </Text>
           {sonando && (
             <Pressable
@@ -172,7 +173,7 @@ export function AmbienteHoja({ colors, onClose, onElegir, onApagar, titulo = 'Pa
               accessibilityRole="button"
               style={({ pressed }) => [styles.off, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
             >
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>Apagar</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{t('Apagar')}</Text>
             </Pressable>
           )}
         </View>
@@ -211,7 +212,7 @@ function Deslizador({ value, onChange, onEnd, colors }: { value: number; onChang
       {...handlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Volumen de la música de ambiente"
+      accessibilityLabel={t('Volumen de la música de ambiente')}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {

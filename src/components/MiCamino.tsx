@@ -7,6 +7,7 @@ import type { Entrada } from '@/lib/diario';
 import { Momento, Oracion, cuantoTiempo, momentos, porAno, unDiaComoHoy } from '@/lib/oraciones';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const TIPO = { devocional: 'Devocional', peticion: 'Empecé a orar', respuesta: 'Dios respondió' } as const;
 
@@ -26,10 +27,9 @@ export default function MiCamino({ entradas, oraciones }: { entradas: Entrada[];
   if (!lista.length) {
     return (
       <Appear style={[styles.empty, { borderColor: colors.border }]}>
-        <Text style={[styles.emptyTitle, { color: colors.text }]}>Tu camino empieza hoy</Text>
+        <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('Tu camino empieza hoy')}</Text>
         <Text style={[styles.emptyText, { color: colors.muted }]}>
-          Cada devocional y cada oración quedan aquí con el versículo que te acompañó. Con los años podrás mirar atrás y ver
-          cómo Dios te habló en cada momento.
+          {t('Cada devocional y cada oración quedan aquí con el versículo que te acompañó. Con los años podrás mirar atrás y ver cómo Dios te habló en cada momento.')}
         </Text>
       </Appear>
     );
@@ -39,7 +39,7 @@ export default function MiCamino({ entradas, oraciones }: { entradas: Entrada[];
     <View>
       <Appear style={[styles.hero, sombra(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.kicker, { color: colors.warm }]}>
-          {desde ? `DESDE ${MESES[desde.getMonth()].toUpperCase()} DE ${desde.getFullYear()}` : 'MI CAMINO'}
+          {desde ? t('DESDE {MESES} DE {desde}', { MESES: MESES[desde.getMonth()].toUpperCase(), desde: desde.getFullYear() }) : t('MI CAMINO')}
         </Text>
         <Text style={[styles.heroTitle, { color: colors.text }]}>
           {versiculos === 1 ? 'Un versículo te ha acompañado' : `${versiculos} versículos te han acompañado`}

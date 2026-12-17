@@ -22,6 +22,7 @@ import { ETIQUETA } from '@/lib/estudioCompartidoTexto';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function EstudioCompartidoPantalla() {
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,7 +38,7 @@ export default function EstudioCompartidoPantalla() {
     if (!id) return;
     leerEstudioCompartido(id)
       .then(setEstudio)
-      .catch((e) => setError(e instanceof Error ? e.message : 'No se pudo abrir el estudio.'));
+      .catch((e) => setError(e instanceof Error ? e.message : tr('No se pudo abrir el estudio.')));
     guardadoPorClave(id).then((g) => setGuardado(!!g));
     esMio(id).then(setMio);
   }, [id]);
@@ -58,7 +59,7 @@ export default function EstudioCompartidoPantalla() {
       await Share.share({ message: `${estudio.titulo} · en Zarza\n${enlace}`, url: enlace, title: estudio.titulo });
     } catch {
       await Clipboard.setStringAsync(enlace);
-      setAviso('Enlace copiado');
+      setAviso(tr('Enlace copiado'));
     }
   };
   const confirmarQuitar = async () => {
@@ -67,13 +68,13 @@ export default function EstudioCompartidoPantalla() {
       setEstudio(null);
       setError('Dejaste de compartir este estudio. El enlace ya no abre.');
     } catch (e) {
-      setAviso(e instanceof Error ? e.message : 'No se pudo quitar.');
+      setAviso(e instanceof Error ? e.message : tr('No se pudo quitar.'));
     }
   };
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina} testID="estudio-compartido">
-      <Stack.Screen options={{ title: estudio ? `${estudio.titulo} · Zarza` : 'Estudio compartido' , headerTitle: '' }} />
+      <Stack.Screen options={{ title: estudio ? `${estudio.titulo} · Zarza` : tr('Estudio compartido') , headerTitle: '' }} />
       {estudio ? (
         <VistaCompartida
           lectura={{ ...estudio, fecha: estudio.creado }}
@@ -82,18 +83,18 @@ export default function EstudioCompartidoPantalla() {
             <>
               <Accion
                 icono={<BookmarkIcon color={guardado ? colors.warm : colors.text} lleno={guardado} size={17} />}
-                texto={guardado ? 'Guardado' : 'Guardar'}
+                texto={guardado ? tr('Guardado') : tr('Guardar')}
                 activa={guardado}
                 onPress={guardar}
                 colors={colors}
                 testID="guardar-compartido"
               />
-              <Accion icono={<ShareIcon color={colors.text} size={17} />} texto="Compartir" onPress={compartir} colors={colors} />
+              <Accion icono={<ShareIcon color={colors.text} size={17} />} texto={tr('Compartir')} onPress={compartir} colors={colors} />
               {mio &&
                 (quitar ? (
-                  <Accion icono={<TrashIcon color={colors.warm} size={17} />} texto="Sí, dejar de compartir" onPress={confirmarQuitar} colors={colors} activa />
+                  <Accion icono={<TrashIcon color={colors.warm} size={17} />} texto={tr('Sí, dejar de compartir')} onPress={confirmarQuitar} colors={colors} activa />
                 ) : (
-                  <Accion icono={<TrashIcon color={colors.muted} size={17} />} texto="Dejar de compartir" onPress={() => setQuitar(true)} colors={colors} />
+                  <Accion icono={<TrashIcon color={colors.muted} size={17} />} texto={tr('Dejar de compartir')} onPress={() => setQuitar(true)} colors={colors} />
                 ))}
               {aviso && <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13, alignSelf: 'center' }}>{aviso}</Text>}
             </>
@@ -107,16 +108,16 @@ export default function EstudioCompartidoPantalla() {
                 {estudio.tipo === 'pregunta' ? '¿Tienes otra pregunta?' : 'Estudia la Biblia a fondo'}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
-                Zarza responde con la Biblia, el griego y el hebreo, y comentarios clásicos, con citas que puedes revisar. Es gratis.
+                {tr('Zarza responde con la Biblia, el griego y el hebreo, y comentarios clásicos, con citas que puedes revisar. Es gratis.')}
               </Text>
               <View style={styles.botones}>
                 <Pressable onPress={() => go('/preguntar')} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]}>
                   <SearchIcon color={colors.background} size={17} />
-                  <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>Haz tu pregunta</Text>
+                  <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>{tr('Haz tu pregunta')}</Text>
                 </Pressable>
                 {!usuario && Platform.OS === 'web' && (
                   <Pressable onPress={() => go('/instalar')} accessibilityRole="button" style={[styles.boton, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }]}>
-                    <Text style={{ color: colors.text, fontWeight: '800', fontSize: 14 }}>Descargar Zarza</Text>
+                    <Text style={{ color: colors.text, fontWeight: '800', fontSize: 14 }}>{tr('Descargar Zarza')}</Text>
                   </Pressable>
                 )}
               </View>

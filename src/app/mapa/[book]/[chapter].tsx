@@ -11,6 +11,7 @@ import { bookIdFromParam, verseHref } from '@/lib/routes';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function ChapterMap() {
   const params = useLocalSearchParams<{ book: string; chapter: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -28,11 +29,11 @@ export default function ChapterMap() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: book ? `Lugares de ${book.name} ${chapter}` : 'Lugares' }} />
+      <Stack.Screen options={{ title: book ? t('Lugares de {name} {chapter}', { name: book.name, chapter }) : t('Lugares') }} />
       {!places ? (
         <ActivityIndicator color={colors.accent} />
       ) : !places.length ? (
-        <Text style={{ color: colors.muted }}>Este capítulo no nombra lugares que se puedan ubicar.</Text>
+        <Text style={{ color: colors.muted }}>{t('Este capítulo no nombra lugares que se puedan ubicar.')}</Text>
       ) : (
         <>
           <PlaceMap places={places} colors={colors} height={380} onVerse={open} />
@@ -43,8 +44,8 @@ export default function ChapterMap() {
           >
             <RouteIcon color={colors.warm} size={22} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Seguir la lectura en el mapa</Text>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>El mapa va a cada lugar mientras lees o escuchas</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Seguir la lectura en el mapa')}</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{t('El mapa va a cada lugar mientras lees o escuchas')}</Text>
             </View>
           </Pressable>
           <View style={{ marginTop: 20 }}>

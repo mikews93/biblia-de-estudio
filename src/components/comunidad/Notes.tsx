@@ -10,6 +10,7 @@ import { navigate } from '@/lib/transition';
 import { confirm } from './confirm';
 import { Button, ErrorText, Field, text, useAction } from './ui';
 
+import { t } from '@/lib/i18n';
 type Props = {
   books: Book[];
   /** Grupo del que se leen las notas; sin él, las de todos los grupos de la persona. */
@@ -56,7 +57,7 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
     });
 
   const remove = async (n: Nota) => {
-    if (!(await confirm('¿Borrar esta nota?', 'Se borrará para todo el grupo.', 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar esta nota?'), t('Se borrará para todo el grupo.'), t('Borrar')))) return;
     await api('borrarNota', { nota: n.id }).catch(() => {});
     load();
   };
@@ -68,9 +69,9 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
           {!fixed && (
             <View style={styles.refRow}>
               <Text style={[text.body, { color: colors.text }]}>{bookName(passage.book)}</Text>
-              <Field value={chapter} onChangeText={setChapter} keyboardType="number-pad" style={styles.num} accessibilityLabel="Capítulo" />
+              <Field value={chapter} onChangeText={setChapter} keyboardType="number-pad" style={styles.num} accessibilityLabel={t('Capítulo')} />
               <Text style={{ color: colors.muted }}>:</Text>
-              <Field value={verse} onChangeText={setVerse} keyboardType="number-pad" placeholder="vers." style={styles.num} accessibilityLabel="Versículo" />
+              <Field value={verse} onChangeText={setVerse} keyboardType="number-pad" placeholder={t('vers.')} style={styles.num} accessibilityLabel={t('Versículo')} />
             </View>
           )}
           <Field
@@ -78,7 +79,7 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
             onChangeText={setDraft}
             multiline
             maxLength={1000}
-            placeholder={fixed ? 'Comparte con tu grupo lo que te dice este versículo' : 'Lo que te llamó la atención'}
+            placeholder={fixed ? t('Comparte con tu grupo lo que te dice este versículo') : t('Lo que te llamó la atención')}
           />
           {writeTo.length > 1 && (
             <View style={styles.groupPick}>
@@ -92,7 +93,7 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
               ))}
             </View>
           )}
-          <Button label="Compartir nota" onPress={add} busy={busy} disabled={!draft.trim() || !Number(chapter) || !Number(verse)} />
+          <Button label={t('Compartir nota')} onPress={add} busy={busy} disabled={!draft.trim() || !Number(chapter) || !Number(verse)} />
           <ErrorText>{error}</ErrorText>
         </View>
       )}
@@ -101,7 +102,7 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
         <ActivityIndicator color={colors.accent} />
       ) : notes.length === 0 ? (
         <Text style={[text.body, { color: colors.muted }]}>
-          {fixed ? 'Nadie de tus grupos ha escrito sobre este versículo todavía.' : 'Todavía no hay notas en el grupo.'}
+          {fixed ? t('Nadie de tus grupos ha escrito sobre este versículo todavía.') : t('Todavía no hay notas en el grupo.')}
         </Text>
       ) : (
         notes.map((n) => (
@@ -126,7 +127,7 @@ export default function Notes({ books, group, writeTo, passage, fixed, onNavigat
               </Text>
               {n.mia && (
                 <Pressable onPress={() => remove(n)} hitSlop={8}>
-                  <Text style={{ color: colors.muted, fontSize: 12 }}>Borrar</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Borrar')}</Text>
                 </Pressable>
               )}
             </View>

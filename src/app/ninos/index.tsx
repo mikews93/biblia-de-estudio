@@ -14,6 +14,7 @@ import { avance, useSellos } from '@/lib/sellos';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // El camino de historias: las doce como paradas redondas con su ilustración, en zigzag. Se abren en orden; la
 // siguiente late un poco, y al final espera el sello «Amigo de la Biblia».
 const FILA = 168;
@@ -45,14 +46,14 @@ export default function CaminoNinos() {
       <Appear>
         <View style={[styles.banner, { backgroundColor: colors.warmSoft }]}>
           <Text style={[styles.kicker, { color: colors.warm }]}>{sig === null ? '¡Las escuchaste todas!' : `${hechas} de ${HISTORIAS.length} historias`}</Text>
-          <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>Camino de historias</Text>
+          <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>{tr('Camino de historias')}</Text>
           <View style={styles.bannerPie}>
             <View style={[styles.pill, { backgroundColor: colors.surface }]}>
               <StarIcon filled color={colors.warm} size={16} />
               <Text style={{ color: colors.text, fontWeight: '800' }}>{totalEstrellas(s)} estrellas</Text>
             </View>
             <Pressable onPress={() => navigate(() => router.push('/sellos'), 'forward')} style={[styles.pill, { backgroundColor: colors.surface }]} accessibilityRole="link">
-              <Text style={{ color: colors.text, fontWeight: '800' }}>Mis sellos ›</Text>
+              <Text style={{ color: colors.text, fontWeight: '800' }}>{tr('Mis sellos ›')}</Text>
             </Pressable>
           </View>
         </View>

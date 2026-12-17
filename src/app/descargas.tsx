@@ -23,6 +23,7 @@ import {
 } from '@/lib/descargas';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 type Downloads = ReturnType<typeof useDownloads>;
 type Option = { label: string; ids: string[] };
 
@@ -49,16 +50,16 @@ export default function Descargas() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Sin conexión' }} />
+      <Stack.Screen options={{ title: tr('Sin conexión') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
           <View style={[styles.emblem, { backgroundColor: colors.accentSoft }]}>
             {online ? <DownloadIcon color={colors.accent} size={28} /> : <OfflineIcon color={colors.accent} size={28} />}
           </View>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Lee sin conexión</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Lee sin conexión')}</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 460 }]}>
-            Descarga las traducciones completas que quieras. Se guardan en este dispositivo y se abren aunque no tengas internet: en el avión, en el campo o con pocos datos.
+            {tr('Descarga las traducciones completas que quieras. Se guardan en este dispositivo y se abren aunque no tengas internet: en el avión, en el campo o con pocos datos.')}
           </Text>
           <View style={styles.pills}>
             <View style={[styles.pill, { backgroundColor: colors.accentSoft }]} accessibilityLabel={online ? 'Con conexión' : 'Sin conexión'}>
@@ -67,7 +68,7 @@ export default function Descargas() {
             </View>
             <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
               <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>
-                {anything ? `${formatBytes(saved)} guardados` : 'Nada descargado aún'}
+                {anything ? `${formatBytes(saved)} guardados` : tr('Nada descargado aún')}
               </Text>
             </View>
             {d.free != null && d.free < 2e9 && (
@@ -82,9 +83,9 @@ export default function Descargas() {
       {d.ready && !d.supported && (
         <Appear delay={40}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>Este navegador no guarda descargas</Text>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Este navegador no guarda descargas')}</Text>
             <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-              Ábrela en Chrome, Safari, Edge o Firefox, o usa la app del teléfono. Los capítulos que ya leíste se pueden volver a abrir sin conexión.
+              {tr('Ábrela en Chrome, Safari, Edge o Firefox, o usa la app del teléfono. Los capítulos que ya leíste se pueden volver a abrir sin conexión.')}
             </Text>
           </View>
         </Appear>
@@ -92,7 +93,7 @@ export default function Descargas() {
 
       {d.supported && (
         <>
-          <SectionTitle>Versiones de la Biblia</SectionTitle>
+          <SectionTitle>{tr('Versiones de la Biblia')}</SectionTitle>
           {!d.ready && <ActivityIndicator color={colors.accent} />}
           {d.ready &&
             ordered.map((v, i) => (
@@ -105,7 +106,7 @@ export default function Descargas() {
                   tag={v.id === settings.version ? 'La que lees' : v.abbr}
                   subtitle={v.credit.replace(`${v.name} · `, '')}
                   quiet={v.id !== settings.version}
-                  options={[{ label: 'Descargar la traducción completa', ids: ids() }]}
+                  options={[{ label: tr('Descargar la traducción completa'), ids: ids() }]}
                 />
               </Appear>
             ))}
@@ -120,7 +121,7 @@ export default function Descargas() {
             </Text>
           )}
 
-          <SectionTitle>Para estudiar</SectionTitle>
+          <SectionTitle>{tr('Para estudiar')}</SectionTitle>
           {d.ready && (
             <>
               <Appear delay={60}>
@@ -128,13 +129,13 @@ export default function Descargas() {
                   d={d}
                   online={online}
                   pack={ORIGINAL}
-                  title="Texto original"
+                  title={tr('Texto original')}
                   tag="Interlineal"
-                  subtitle="Cada palabra en hebreo o en griego, con su significado y su forma (STEPBible, CC BY 4.0). Es lo que más ocupa."
+                  subtitle={tr('Cada palabra en hebreo o en griego, con su significado y su forma (STEPBible, CC BY 4.0). Es lo que más ocupa.')}
                   options={[
-                    { label: 'Hebreo y griego', ids: ids() },
-                    { label: 'Solo griego · NT', ids: ids('NT') },
-                    { label: 'Solo hebreo · AT', ids: ids('AT') },
+                    { label: tr('Hebreo y griego'), ids: ids() },
+                    { label: tr('Solo griego · NT'), ids: ids('NT') },
+                    { label: tr('Solo hebreo · AT'), ids: ids('AT') },
                   ]}
                 />
               </Appear>
@@ -143,10 +144,10 @@ export default function Descargas() {
                   d={d}
                   online={online}
                   pack={REFERENCIAS}
-                  title="Referencias cruzadas"
+                  title={tr('Referencias cruzadas')}
                   tag="Versículos"
-                  subtitle="Otros pasajes que hablan de lo mismo, en el panel de cada versículo (OpenBible.info, CC BY)."
-                  options={[{ label: 'Descargar', ids: ids() }]}
+                  subtitle={tr('Otros pasajes que hablan de lo mismo, en el panel de cada versículo (OpenBible.info, CC BY).')}
+                  options={[{ label: tr('Descargar'), ids: ids() }]}
                 />
               </Appear>
             </>
@@ -154,7 +155,7 @@ export default function Descargas() {
         </>
       )}
 
-      <SectionTitle>Necesitan conexión</SectionTitle>
+      <SectionTitle>{tr('Necesitan conexión')}</SectionTitle>
       <Appear delay={100}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 6 }]}>
           {NEEDS_NET.map(([title, detail], i) => (
@@ -185,7 +186,7 @@ export default function Descargas() {
           accessibilityRole="button"
         >
           <Text style={{ color: confirmAll ? '#B3412E' : colors.muted, fontWeight: '600' }}>
-            {confirmAll ? `Toca otra vez para borrar ${formatBytes(saved)}` : 'Borrar todo lo descargado'}
+            {confirmAll ? tr('Toca otra vez para borrar {formatBytes}', { formatBytes: formatBytes(saved) }) : tr('Borrar todo lo descargado')}
           </Text>
         </Pressable>
       )}
@@ -262,7 +263,7 @@ function PackCard({
               </Text>
             </Text>
             <Pressable onPress={() => cancel(pack)} hitSlop={8} accessibilityRole="button">
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Detener</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Detener')}</Text>
             </Pressable>
           </View>
         </View>
@@ -272,7 +273,7 @@ function PackCard({
         <View style={[styles.errorBox, { backgroundColor: colors.accentSoft }]}>
           <Text style={{ color: colors.text, fontSize: 13, lineHeight: 18, flex: 1 }}>{job.error}</Text>
           <Pressable onPress={() => download(pack, job.books)} disabled={!online} hitSlop={8} accessibilityRole="button">
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13, opacity: online ? 1 : 0.5 }}>Reintentar</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13, opacity: online ? 1 : 0.5 }}>{tr('Reintentar')}</Text>
           </Pressable>
         </View>
       )}
@@ -298,7 +299,7 @@ function PackCard({
         </View>
       )}
       {!job && !online && !complete && (
-        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>Conéctate a internet para descargar.</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>{tr('Conéctate a internet para descargar.')}</Text>
       )}
 
     </View>

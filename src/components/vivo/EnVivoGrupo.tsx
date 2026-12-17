@@ -12,6 +12,7 @@ import { type Sala, type SalaDelGrupo, vivoApi } from '@/lib/vivo';
 
 import { LIVE_RED, Pulse, vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 /**
  * En la pantalla del grupo: «En vivo ahora» si alguien guía una lectura (se revisa cada 15 s), o la invitación
  * a empezar una con la lectura de hoy.
@@ -54,12 +55,12 @@ export default function EnVivoGrupo({ group, books, passage }: { group: string; 
       <Pressable
         onPress={() => enter(sala.codigo)}
         accessibilityRole="button"
-        accessibilityLabel={`En vivo ahora: ${name} ${sala.estado.capitulo}. Entrar a la lectura`}
+        accessibilityLabel={tr('En vivo ahora: {name} {capitulo}. Entrar a la lectura', { name, capitulo: sala.estado.capitulo })}
         style={({ pressed }) => [styles.live, { backgroundColor: colors.surface, borderColor: LIVE_RED }, pressed && { opacity: 0.9 }]}
       >
         <View style={styles.liveHead}>
           <Pulse />
-          <Text style={[vivoText.kicker, { color: LIVE_RED }]}>EN VIVO AHORA</Text>
+          <Text style={[vivoText.kicker, { color: LIVE_RED }]}>{tr('EN VIVO AHORA')}</Text>
         </View>
         <Text style={[styles.passage, { color: colors.text }]}>
           {name} {sala.estado.capitulo}
@@ -69,7 +70,7 @@ export default function EnVivoGrupo({ group, books, passage }: { group: string; 
         </Text>
         <View style={[styles.enter, { backgroundColor: LIVE_RED }]}>
           <LiveIcon color="#FFFFFF" size={17} strokeWidth={2} />
-          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>Entrar a la lectura</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>{tr('Entrar a la lectura')}</Text>
         </View>
       </Pressable>
     );
@@ -83,21 +84,21 @@ export default function EnVivoGrupo({ group, books, passage }: { group: string; 
           <LiveIcon color={colors.warm} size={22} strokeWidth={2} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.inviteTitle, { color: colors.text }]}>Leer juntos en vivo</Text>
+          <Text style={[styles.inviteTitle, { color: colors.text }]}>{tr('Leer juntos en vivo')}</Text>
           <Text style={{ color: colors.text, opacity: 0.8, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
-            En la reunión, pasas la hoja y todos la ven en su teléfono, con las dinámicas en pantalla.
+            {tr('En la reunión, pasas la hoja y todos la ven en su teléfono, con las dinámicas en pantalla.')}
           </Text>
         </View>
       </View>
       <Button
-        label={name ? `Empezar con ${name} ${passage!.chapter}` : 'Empezar en vivo'}
+        label={name ? tr('Empezar con {name} {chapter}', { name, chapter: passage!.chapter }) : tr('Empezar en vivo')}
         icon={LiveIcon}
         onPress={start}
         busy={busy}
         style={{ marginTop: 14 }}
       />
       <Pressable accessibilityRole="button" onPress={() => navigate(() => router.push(`/vivo?grupo=${group}`), 'forward')} style={{ alignSelf: 'center', marginTop: 10 }}>
-        <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>Elegir otro pasaje</Text>
+        <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>{tr('Elegir otro pasaje')}</Text>
       </Pressable>
       <ErrorText>{error}</ErrorText>
     </View>

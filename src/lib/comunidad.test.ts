@@ -40,7 +40,7 @@ describe('cuenta', () => {
     expect(calls[1].auth).toBe('Bearer llave-1');
     expect(calls[1].body.hoy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(JSON.parse((await AsyncStorage.getItem('cuenta'))!)).toEqual({ llave: 'llave-1', usuario });
-    expect(await c.aiHeaders()).toEqual({ 'Content-Type': 'application/json', Authorization: 'Bearer llave-1' });
+    expect(await c.aiHeaders()).toEqual({ 'Content-Type': 'application/json', Authorization: 'Bearer llave-1', 'X-Idioma': 'es' });
   });
 
   it('una respuesta 401 olvida la sesión del dispositivo', async () => {

@@ -15,6 +15,7 @@ import { formatRef } from '@/lib/refs';
 import { Colors, isDark, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const OBRAS = { easton: 'Easton (1897)', smith: 'Smith (1863)', nave: 'Nave (1896)' } as const;
 
 type Estado = { id: string; explicacion?: Explicacion | null; error?: string };
@@ -54,7 +55,7 @@ export default function DiccionarioCard({
   const diccionarios = ex?.fuentes.filter((f) => f !== 'nave').map((f) => OBRAS[f]) ?? [];
   const credito = [
     diccionarios.length ? `${diccionarios.length > 1 ? 'los diccionarios bíblicos de' : 'el diccionario bíblico de'} ${diccionarios.join(' y ')}` : '',
-    ex?.fuentes.includes('nave') ? `el índice por temas de ${OBRAS.nave}` : '',
+    ex?.fuentes.includes('nave') ? t('el índice por temas de {nave}', { nave: OBRAS.nave }) : '',
   ]
     .filter(Boolean)
     .join(' y ');
@@ -72,12 +73,12 @@ export default function DiccionarioCard({
       >
         <View style={styles.head}>
           <DictionaryIcon color={colors.warm} size={15} />
-          <Text style={[styles.kicker, { color: colors.warm }]}>Del diccionario bíblico</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Del diccionario bíblico')}</Text>
         </View>
         <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{palabra.nombre}</Text>
 
         {cargando ? (
-          <View style={{ gap: 9, paddingVertical: 6 }} accessibilityLabel="Buscando en el diccionario">
+          <View style={{ gap: 9, paddingVertical: 6 }} accessibilityLabel={t('Buscando en el diccionario')}>
             {(['92%', '84%', '58%'] as const).map((w) => (
               <View key={w} style={[styles.skeleton, { backgroundColor: colors.border, width: w }]} />
             ))}
@@ -86,7 +87,7 @@ export default function DiccionarioCard({
           <View style={{ gap: 10 }}>
             <Text style={[styles.body, { color: colors.muted }]}>{actual.error}</Text>
             <Pressable onPress={() => setIntento((n) => n + 1)} hitSlop={6} accessibilityRole="button">
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Intentar otra vez</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Intentar otra vez')}</Text>
             </Pressable>
           </View>
         ) : (
@@ -146,7 +147,7 @@ export default function DiccionarioCard({
                   style={({ pressed }) => [styles.preguntar, { borderColor: colors.border }, pressed && styles.pressed]}
                   accessibilityRole="link"
                 >
-                  <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>Pregúntale a la Biblia sobre esto ›</Text>
+                  <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>{t('Pregúntale a la Biblia sobre esto ›')}</Text>
                 </Pressable>
               )}
 

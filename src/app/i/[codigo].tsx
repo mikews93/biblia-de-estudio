@@ -12,6 +12,7 @@ import { PersonaBreve, Relacion, getPerson, personByCode } from '@/lib/social';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const QUE_HAY: { icon: (p: IconProps) => React.ReactNode; title: string; body: string }[] = [
   { icon: OpenBookIcon, title: 'Lee cada día', body: 'Varias traducciones, planes de lectura y descargas para leer sin conexión.' },
   { icon: InterlinearIcon, title: 'Griego y hebreo', body: 'El texto original palabra por palabra, con su significado y concordancia.' },
@@ -75,13 +76,13 @@ export default function Invitacion() {
   if (notFound) {
     return (
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Invitación' }} />
+        <Stack.Screen options={{ title: t('Invitación') }} />
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-          <Text style={[styles.title, { color: colors.text }]}>Este enlace ya no funciona</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('Este enlace ya no funciona')}</Text>
           <Text style={[text.body, styles.center, { color: colors.muted }]}>
-            Pide a quien te lo envió que lo comparta de nuevo. Mientras, Zarza está abierta para leer, sin cuenta.
+            {t('Pide a quien te lo envió que lo comparta de nuevo. Mientras, Zarza está abierta para leer, sin cuenta.')}
           </Text>
-          <Button label="Conocer Zarza" onPress={start} style={{ alignSelf: 'stretch', marginTop: 8 }} />
+          <Button label={t('Conocer Zarza')} onPress={start} style={{ alignSelf: 'stretch', marginTop: 8 }} />
         </View>
       </ScrollView>
     );
@@ -90,7 +91,7 @@ export default function Invitacion() {
   if (!host || relacion === undefined) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Invitación' }} />
+        <Stack.Screen options={{ title: t('Invitación') }} />
         <ActivityIndicator color={colors.accent} />
       </View>
     );
@@ -101,7 +102,7 @@ export default function Invitacion() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Invitación' }} />
+      <Stack.Screen options={{ title: t('Invitación') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
@@ -114,35 +115,35 @@ export default function Invitacion() {
           <Text style={[styles.kicker, { color: colors.warm }]}>{amigos ? 'YA SON AMIGOS' : 'UNA INVITACIÓN'}</Text>
           <Text style={[styles.title, { color: colors.text }]} testID="invitacion-titulo">
             {relacion === 'yo'
-              ? 'Este es tu enlace de invitación'
+              ? t('Este es tu enlace de invitación')
               : amigos
-                ? `Tú y ${first} leen la Biblia juntos`
-                : `${host.nombre} te invita a leer la Biblia en Zarza`}
+                ? t('Tú y {first} leen la Biblia juntos', { first })
+                : t('{nombre} te invita a leer la Biblia en Zarza', { nombre: host.nombre })}
           </Text>
           <Text style={[text.body, styles.center, { color: colors.muted, maxWidth: 440 }]}>
             {relacion === 'yo'
-              ? 'Así lo verán tus amigos. Quien se una con él quedará como tu amigo.'
+              ? t('Así lo verán tus amigos. Quien se una con él quedará como tu amigo.')
               : amigos
-                ? `Verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten. ${first} ya lo sabe.`
-                : 'Una Biblia de estudio gratis, en español, sin anuncios. Para leer cada día y en compañía.'}
+                ? t('Verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten. {first} ya lo sabe.', { first })
+                : t('Una Biblia de estudio gratis, en español, sin anuncios. Para leer cada día y en compañía.')}
           </Text>
 
           <View style={styles.cta}>
             {relacion === 'yo' ? (
-              <Button label="Invitar a más amigos" onPress={() => go('/invitar')} />
+              <Button label={t('Invitar a más amigos')} onPress={() => go('/invitar')} />
             ) : amigos ? (
               <>
-                <Button label="Empezar a leer" onPress={start} />
+                <Button label={t('Empezar a leer')} onPress={start} />
                 <Button label={`Ver a ${first}`} kind="outline" onPress={() => go(`/comunidades/persona/${host.id}`)} />
               </>
             ) : usuario ? (
               <Button label={`Unirme como amigo de ${first}`} onPress={join} busy={busy} disabled={relacion === 'bloqueada'} />
             ) : (
               <>
-                <Button label="Crear cuenta gratis" onPress={() => go('/registro')} />
+                <Button label={t('Crear cuenta gratis')} onPress={() => go('/registro')} />
                 <Pressable onPress={() => go('/entrar')} hitSlop={8} accessibilityRole="button" style={styles.quiet}>
                   <Text style={{ color: colors.muted, fontSize: 14 }}>
-                    ¿Ya tienes cuenta? <Text style={{ color: colors.accent, fontWeight: '700' }}>Entra</Text>
+                    {t('¿Ya tienes cuenta?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Entra')}</Text>
                   </Text>
                 </Pressable>
               </>
@@ -153,7 +154,7 @@ export default function Invitacion() {
             <>
               <Text style={[text.small, styles.center, { color: colors.muted }]}>Con tu cuenta, tú y {first} quedan como amigos.</Text>
               <Pressable onPress={start} hitSlop={8} accessibilityRole="link" style={styles.quiet}>
-                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>O empieza a leer sin cuenta ›</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('O empieza a leer sin cuenta ›')}</Text>
               </Pressable>
             </>
           )}
@@ -163,7 +164,7 @@ export default function Invitacion() {
       {!amigos && relacion !== 'yo' && (
         <Appear delay={80}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-            <Text style={[styles.label, { color: colors.muted }]}>QUÉ ENCUENTRAS EN ZARZA</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>{t('QUÉ ENCUENTRAS EN ZARZA')}</Text>
             {QUE_HAY.map((f) => (
               <View key={f.title} style={styles.feature}>
                 <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
@@ -182,9 +183,9 @@ export default function Invitacion() {
       <Appear delay={120}>
         <Pressable onPress={() => go(verseHref('psa', 133, 1))} accessibilityRole="link" style={[styles.verse, { borderColor: colors.border }]}>
           <Text style={[styles.verseText, { color: colors.text }]}>
-            «¡Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno!»
+            {t('«¡Mirad cuán bueno y cuán delicioso es habitar los hermanos igualmente en uno!»')}
           </Text>
-          <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Salmo 133:1 · RV1909</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{t('Salmo 133:1 · RV1909')}</Text>
         </Pressable>
       </Appear>
     </ScrollView>

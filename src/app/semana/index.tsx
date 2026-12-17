@@ -9,6 +9,7 @@ import { DIAS, type Semana, fechaDia, hechos, siguiente, useSemanas } from '@/li
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Las semanas preparadas a partir de los sermones, la más reciente primero. */
 export default function Semanas() {
   const colors = useColors();
@@ -17,23 +18,22 @@ export default function Semanas() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Del sermón a tu semana' }} />
+      <Stack.Screen options={{ title: t('Del sermón a tu semana') }} />
 
       {ready && semanas.length === 0 ? (
         <Appear style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={[styles.emptyIcon, { backgroundColor: colors.accentSoft }]}>
             <LecternIcon color={colors.accent} size={30} strokeWidth={1.6} />
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>Lleva el sermón del domingo a tu semana</Text>
+          <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('Lleva el sermón del domingo a tu semana')}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
-            Escribe o dicta tus notas del sermón y prepara cinco días de devocional sobre ese pasaje, con preguntas,
-            pistas para orar y un paso para cada día.
+            {t('Escribe o dicta tus notas del sermón y prepara cinco días de devocional sobre ese pasaje, con preguntas, pistas para orar y un paso para cada día.')}
           </Text>
           <View style={{ alignSelf: 'stretch', marginTop: 22 }}>
             <Ruta colors={colors} />
           </View>
           <Pressable onPress={nueva} style={({ pressed }) => [styles.cta, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Escribir mis notas del sermón</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Escribir mis notas del sermón')}</Text>
           </Pressable>
         </Appear>
       ) : (
@@ -48,8 +48,8 @@ export default function Semanas() {
                 <PlusIcon color={colors.accent} size={18} strokeWidth={2.4} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 16 }}>Nueva semana</Text>
-                <Text style={{ color: colors.accentSoft, fontSize: 13, marginTop: 2 }}>Con las notas del último sermón</Text>
+                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 16 }}>{t('Nueva semana')}</Text>
+                <Text style={{ color: colors.accentSoft, fontSize: 13, marginTop: 2 }}>{t('Con las notas del último sermón')}</Text>
               </View>
             </Pressable>
           </Appear>
@@ -59,7 +59,7 @@ export default function Semanas() {
             </Appear>
           ))}
           <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 8, justifyContent: 'center' }}>
-            <Text style={{ color: colors.muted, fontSize: 13, flexShrink: 1 }}>Tus notas y tus semanas solo las ves tú.</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, flexShrink: 1 }}>{t('Tus notas y tus semanas solo las ves tú.')}</Text>
           </IconText>
         </>
       )}

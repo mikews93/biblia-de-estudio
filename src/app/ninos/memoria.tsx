@@ -11,6 +11,7 @@ import { celebrarNinos, memorizado, useNinos, versoDeLaSemana } from '@/lib/nino
 import { MEMORIA, trozos, type Memoria } from '@/lib/ninosHistorias';
 import { Colors, serif, useColors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 // Guardar un versículo en el corazón, en dos niveles: «Ordena» (los trozos del versículo, con el texto a la vista
 // como guía) y «De memoria» (sin la guía y con dos trozos que no son del versículo). Al decirlo de memoria se gana
 // el corazón del versículo. Tocar un trozo equivocado no castiga: solo no entra.
@@ -43,13 +44,13 @@ export default function MemoriaScreen() {
             {s.memoria[id] && (
               <View style={[styles.guardado, { backgroundColor: colors.surface }]}>
                 <HeartIcon color={colors.warm} size={14} />
-                <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12 }}>Guardado</Text>
+                <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12 }}>{tr('Guardado')}</Text>
               </View>
             )}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 10 }}>
             <Text style={[styles.texto, { color: colors.text, fontFamily: serif, flex: 1 }]}>«{verso.texto}»</Text>
-            <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label="Escuchar el versículo" />
+            <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label={tr('Escuchar el versículo')} />
           </View>
           <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15, marginTop: 8, opacity: 0.8 }}>{verso.ref}</Text>
         </View>
@@ -94,7 +95,7 @@ export default function MemoriaScreen() {
                   {m.texto}
                 </Text>
               </View>
-              {m.id === semana.id && <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '800' }}>ESTA SEMANA</Text>}
+              {m.id === semana.id && <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '800' }}>{tr('ESTA SEMANA')}</Text>}
             </Pressable>
           );
         })}
@@ -140,7 +141,7 @@ function Juego({ verso, nivel, colors, onNivel2 }: { verso: Memoria; nivel: Nive
 
       <View style={[styles.frase, { borderColor: colors.border }]}>
         {puestas.length === 0 ? (
-          <Text style={{ color: colors.muted, fontSize: 16 }}>Aquí se arma el versículo…</Text>
+          <Text style={{ color: colors.muted, fontSize: 16 }}>{tr('Aquí se arma el versículo…')}</Text>
         ) : (
           puestas.map((i) => (
             <View key={i} style={[styles.puesta, { backgroundColor: colors.warmSoft }]}>
@@ -173,7 +174,7 @@ function Juego({ verso, nivel, colors, onNivel2 }: { verso: Memoria; nivel: Nive
         </View>
       )}
 
-      {listo && nivel === 1 && <BotonGrande label="Ahora, de memoria ›" onPress={onNivel2} testID="a-nivel-2" />}
+      {listo && nivel === 1 && <BotonGrande label={tr('Ahora, de memoria ›')} onPress={onNivel2} testID="a-nivel-2" />}
       {listo && nivel === 2 && (
         <View style={[styles.hecho, { backgroundColor: colors.warmSoft }]}>
           <CheckIcon color={colors.warm} size={18} strokeWidth={2.6} />
@@ -182,12 +183,12 @@ function Juego({ verso, nivel, colors, onNivel2 }: { verso: Memoria; nivel: Nive
       )}
       {puestas.length > 0 && !listo && (
         <Pressable onPress={() => setPuestas([])} style={styles.otraVez} accessibilityRole="button">
-          <Text style={{ color: colors.muted, fontWeight: '700' }}>Empezar otra vez</Text>
+          <Text style={{ color: colors.muted, fontWeight: '700' }}>{tr('Empezar otra vez')}</Text>
         </Pressable>
       )}
       {listo && (
         <Pressable onPress={() => setPuestas([])} style={styles.otraVez} accessibilityRole="button">
-          <Text style={{ color: colors.muted, fontWeight: '700' }}>Jugar otra vez</Text>
+          <Text style={{ color: colors.muted, fontWeight: '700' }}>{tr('Jugar otra vez')}</Text>
         </Pressable>
       )}
     </View>

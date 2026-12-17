@@ -75,6 +75,57 @@ export const LICENSED: Licensed[] = [
     credit: 'New International Version · Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® · Used by permission',
     links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
   },
+  // Con licencia aceptada en YouVersion (diagnóstico 2026-12-17); el aviso que se muestra es el que da su API.
+  {
+    id: 'nasb',
+    abbr: 'NASB',
+    name: 'New American Standard Bible 2020 (inglés)',
+    yvIds: [2692],
+    credit:
+      'New American Standard Bible · Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation · Used by permission. All rights reserved',
+    links: [{ label: 'Lockman.org', url: 'https://www.lockman.org' }],
+  },
+  {
+    id: 'amp',
+    abbr: 'AMP',
+    name: 'Amplified Bible (inglés)',
+    yvIds: [1588],
+    credit: 'Amplified Bible · Copyright © 2015 by The Lockman Foundation · Used by permission. All rights reserved',
+    links: [{ label: 'Lockman.org', url: 'https://www.lockman.org' }],
+  },
+  // De Biblica en YouVersion: salen en cuanto se acepte su licencia en el portal.
+  {
+    id: 'nvipt',
+    abbr: 'NVI-PT',
+    name: 'Nova Versão Internacional (portugués)',
+    yvIds: [129],
+    credit: 'Nova Versão Internacional · NVI® © 2000, 2011, 2023 by Biblica, Inc.® · Used by permission',
+    links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
+  },
+  {
+    id: 'nbvp',
+    abbr: 'NBV-P',
+    name: 'Nova Bíblia Viva (portugués)',
+    yvIds: [1966],
+    credit: 'Nova Bíblia Viva · © 2007 by Biblica, Inc.® · Used by permission',
+    links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
+  },
+  {
+    id: 'bds',
+    abbr: 'BDS',
+    name: 'La Bible du Semeur (francés)',
+    yvIds: [21],
+    credit: 'La Bible du Semeur · © 1992, 1999, 2015 by Biblica, Inc.® · Used by permission',
+    links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
+  },
+  {
+    id: 'hfa',
+    abbr: 'HFA',
+    name: 'Hoffnung für alle (alemán)',
+    yvIds: [73],
+    credit: 'Hoffnung für alle® · © 1983, 1996, 2002, 2015 by Biblica, Inc.® · Used by permission',
+    links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
+  },
 ];
 
 /** API.Bible deja guardar menos de 500 versículos y vaciar lo guardado cada 14 días como mucho. */

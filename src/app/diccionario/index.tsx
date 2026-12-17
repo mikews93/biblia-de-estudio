@@ -12,6 +12,7 @@ import { sinAcentos } from '@/lib/preguntarTexto';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const PARA_EMPEZAR = ['Gracia', 'Pacto', 'Tabernáculo', 'Fariseos', 'Getsemaní', 'Efod', 'Sinagoga', 'Pentecostés', 'Maná', 'Jubileo'];
 const LETRAS = 'ABCDEFGHIJLMNÑOPQRSTUVYZ'.split('');
 const PAGINA = 60;
@@ -58,13 +59,12 @@ export default function DiccionarioScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Diccionario bíblico' }} />
+      <Stack.Screen options={{ title: tr('Diccionario bíblico') }} />
       <Appear>
-        <Text style={[styles.overline, { color: colors.warm }]}>Tyndale · en español</Text>
-        <Text style={[styles.title, { color: colors.text }]}>Diccionario bíblico</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{tr('Tyndale · en español')}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{tr('Diccionario bíblico')}</Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
-          Personas, lugares, costumbres, objetos y palabras clave de la Biblia, explicados por especialistas evangélicos con
-          sus versículos.
+          {tr('Personas, lugares, costumbres, objetos y palabras clave de la Biblia, explicados por especialistas evangélicos con sus versículos.')}
         </Text>
         <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <SearchIcon color={colors.muted} />
@@ -74,18 +74,18 @@ export default function DiccionarioScreen() {
               setQ(t);
               setLetra(null);
             }}
-            placeholder="Busca: gracia, efod, Getsemaní…"
+            placeholder={tr('Busca: gracia, efod, Getsemaní…')}
             placeholderTextColor={colors.muted}
             style={[styles.input, { color: colors.text }]}
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel="Buscar en el diccionario"
+            accessibilityLabel={tr('Buscar en el diccionario')}
           />
         </View>
       </Appear>
 
       {!indice && !error && <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} />}
-      {error && <Text style={[styles.vacio, { color: colors.muted }]}>No se pudo cargar el diccionario. Revisa la conexión.</Text>}
+      {error && <Text style={[styles.vacio, { color: colors.muted }]}>{tr('No se pudo cargar el diccionario. Revisa la conexión.')}</Text>}
 
       {indice && q.trim().length > 0 && (
         <View style={{ marginTop: 18 }}>
@@ -93,7 +93,7 @@ export default function DiccionarioScreen() {
             resultados.map((f) => <Fila key={f[0]} f={f} colors={colors} onPress={() => abrir(f[0])} />)
           ) : (
             <Text style={[styles.vacio, { color: colors.muted }]}>
-              {q.trim().length < 3 ? 'Escribe al menos tres letras.' : `No hay artículos con «${q.trim()}».`}
+              {q.trim().length < 3 ? tr('Escribe al menos tres letras.') : tr('No hay artículos con «{q}».', { q: q.trim() })}
             </Text>
           )}
         </View>
@@ -103,7 +103,7 @@ export default function DiccionarioScreen() {
         <>
           {!letra && empezar.length > 0 && (
             <View style={{ marginTop: 22 }}>
-              <Text style={[styles.seccion, { color: colors.muted }]}>Para empezar</Text>
+              <Text style={[styles.seccion, { color: colors.muted }]}>{tr('Para empezar')}</Text>
               <View style={styles.chips}>
                 {empezar.map((f) => (
                   <Pressable
@@ -118,7 +118,7 @@ export default function DiccionarioScreen() {
               </View>
             </View>
           )}
-          <Text style={[styles.seccion, { color: colors.muted, marginTop: 24 }]}>Por letra</Text>
+          <Text style={[styles.seccion, { color: colors.muted, marginTop: 24 }]}>{tr('Por letra')}</Text>
           <View style={styles.letras}>
             {LETRAS.map((l) => (
               <Pressable
@@ -161,7 +161,7 @@ export default function DiccionarioScreen() {
 
       <Pressable onPress={() => navigate(() => router.push('/fuentes' as never), 'forward')} accessibilityRole="link">
         <Text style={[styles.credit, { color: colors.muted }]}>
-          {DICCIONARIO_TYNDALE.credito} <Text style={{ color: colors.accent, fontWeight: '600' }}>Fuentes y créditos</Text>
+          {DICCIONARIO_TYNDALE.credito} <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Fuentes y créditos')}</Text>
         </Text>
       </Pressable>
     </ScrollView>

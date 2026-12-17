@@ -10,6 +10,7 @@ import { LINEAS_VIDA } from '@/lib/camino';
 import { emergencias, paisDe, telefonoBonito } from '@/lib/pareja';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const pais = () => {
   try {
     return paisDe(Intl.DateTimeFormat().resolvedOptions().locale) ?? '';
@@ -30,7 +31,7 @@ function LineaVida({ colors }: { colors: Colors }) {
       <Text style={[text.body, { color: colors.text }]}>{linea ? linea.linea : 'Línea de emergencias'}</Text>
       <Text style={[styles.numero, { color: colors.accent }]}>{bonito(tel)}</Text>
       {linea?.nota && <Text style={[text.small, { color: colors.muted }]}>{linea.nota}</Text>}
-      <Button label="Llamar ahora" onPress={() => llamar(tel)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+      <Button label={t('Llamar ahora')} onPress={() => llamar(tel)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
     </View>
   );
 }
@@ -42,13 +43,13 @@ export function AvisoCrisis({ tipo, colors }: { tipo: 'vida' | 'abuso'; colors: 
       <Text style={[styles.titulo, { color: colors.text }]}>{tipo === 'vida' ? 'No estás solo ni sola' : 'Eso no es tu culpa'}</Text>
       <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
         {tipo === 'vida'
-          ? 'Si estás pensando en hacerte daño, habla hoy con alguien. Hay personas listas para escucharte ahora mismo.'
-          : 'Si alguien te lastima, te amenaza o te obliga, busca ayuda para ti. Dios no quiere que vivas con miedo.'}
+          ? t('Si estás pensando en hacerte daño, habla hoy con alguien. Hay personas listas para escucharte ahora mismo.')
+          : t('Si alguien te lastima, te amenaza o te obliga, busca ayuda para ti. Dios no quiere que vivas con miedo.')}
       </Text>
       {tipo === 'vida' ? (
         <LineaVida colors={colors} />
       ) : (
-        <Button label="Ver líneas de ayuda" onPress={() => router.push('/pareja/ayuda' as never)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+        <Button label={t('Ver líneas de ayuda')} onPress={() => router.push('/pareja/ayuda' as never)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
       )}
     </View>
   );
@@ -63,20 +64,18 @@ export function HablarConAlguien({ colors }: { colors: Colors }) {
         <View style={[styles.icono, { backgroundColor: colors.accentSoft }]}>
           <HeartIcon color={colors.accent} size={16} strokeWidth={2} />
         </View>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>Quiero hablar con alguien</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>{t('Quiero hablar con alguien')}</Text>
         <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{abierto ? 'Cerrar' : 'Ver'}</Text>
       </Pressable>
       {abierto && (
         <View style={{ marginTop: 12, gap: 8 }}>
           <Text style={[text.body, { color: colors.text }]}>
-            Habla con tu pastor, un líder o un matrimonio de confianza de tu iglesia. Cuéntales que estás haciendo el camino de
-            preparación y que algo te pesa: es una buena razón para pedir una conversación.
+            {t('Habla con tu pastor, un líder o un matrimonio de confianza de tu iglesia. Cuéntales que estás haciendo el camino de preparación y que algo te pesa: es una buena razón para pedir una conversación.')}
           </Text>
           <Text style={[text.body, { color: colors.text }]}>
-            Si hay abuso, adicción, depresión o miedo que no se va, busca también a un psicólogo o consejero profesional. Pedir
-            ayuda no es falta de fe.
+            {t('Si hay abuso, adicción, depresión o miedo que no se va, busca también a un psicólogo o consejero profesional. Pedir ayuda no es falta de fe.')}
           </Text>
-          <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>Si estás en peligro o piensas en hacerte daño:</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>{t('Si estás en peligro o piensas en hacerte daño:')}</Text>
           <LineaVida colors={colors} />
         </View>
       )}

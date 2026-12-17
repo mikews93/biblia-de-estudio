@@ -24,6 +24,7 @@ import '@/lib/ninos';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function MisSellos() {
   const colors = useColors();
   const params = useLocalSearchParams<{ sello?: string }>();
@@ -42,7 +43,7 @@ export default function MisSellos() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Mis sellos' }} />
+      <Stack.Screen options={{ title: t('Mis sellos') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -54,21 +55,21 @@ export default function MisSellos() {
             ))}
           </View>
           <Text style={[styles.cuenta, { color: colors.text, fontFamily: serif }]}>
-            {ganados.length ? `${ganados.length} de ${lista.length} sellos` : 'Tu primer sello te espera'}
+            {ganados.length ? `${ganados.length} de ${lista.length} sellos` : t('Tu primer sello te espera')}
           </Text>
           <Text style={[styles.lema, { color: colors.muted }]}>
-            Cada sello celebra algo que viviste con la Palabra, no lo rápido que vas. Sin puntos ni rankings: son solo tuyos.
+            {t('Cada sello celebra algo que viviste con la Palabra, no lo rápido que vas. Sin puntos ni rankings: son solo tuyos.')}
           </Text>
           {proximo && (
             <Pressable
               onPress={() => setAbierto(proximo.sello.id)}
               style={({ pressed }) => [styles.proximo, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Más cerca: ${proximo.sello.titulo}, ${proximo.n} de ${proximo.meta}`}
+              accessibilityLabel={t('Más cerca: {titulo}, {n} de {meta}', { titulo: proximo.sello.titulo, n: proximo.n, meta: proximo.meta })}
             >
               <Sello dibujo={proximo.sello.dibujo} colors={colors} ganado={false} parte={proximo.parte} size={44} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>MÁS CERCA</Text>
+                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>{t('MÁS CERCA')}</Text>
                 <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 1 }}>{proximo.sello.titulo}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13 }}>
                   {proximo.n} de {proximo.meta} · {proximo.sello.como}
@@ -131,7 +132,7 @@ function Casilla({
       onPress={onPress}
       style={({ pressed }) => [styles.casilla, { width: ancho }, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${sello.titulo}. ${ganado ? 'Ganado' : sello.sinCuenta ? 'Por ganar' : `${a.n} de ${a.meta}`}`}
+      accessibilityLabel={`${sello.titulo}. ${ganado ? t('Ganado') : sello.sinCuenta ? t('Por ganar') : `${a.n} de ${a.meta}`}`}
       testID={`sello-${sello.id}`}
     >
       <Sello dibujo={sello.dibujo} colors={colors} ganado={ganado} parte={sello.sinCuenta ? 0 : a.parte} size={80} />
@@ -139,7 +140,7 @@ function Casilla({
         {sello.titulo}
       </Text>
       <Text style={{ color: ganado ? colors.warm : colors.muted, fontSize: 12, marginTop: 2, fontWeight: ganado ? '600' : '400' }}>
-        {ganado ? fechaCorta(a.ganado!.fecha) : sello.sinCuenta ? 'Por ganar' : `${a.n} de ${a.meta}`}
+        {ganado ? fechaCorta(a.ganado!.fecha) : sello.sinCuenta ? t('Por ganar') : `${a.n} de ${a.meta}`}
       </Text>
     </Pressable>
   );
@@ -154,14 +155,14 @@ function Detalle({ sello, estado, colors, onClose }: { sello: SelloDef; estado: 
   };
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel="Cerrar">
+      <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel={t('Cerrar')}>
         <Pressable style={[styles.hoja, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="detalle-sello">
-          <Pressable onPress={onClose} style={styles.cerrar} accessibilityRole="button" accessibilityLabel="Cerrar">
+          <Pressable onPress={onClose} style={styles.cerrar} accessibilityRole="button" accessibilityLabel={t('Cerrar')}>
             <CloseIcon color={colors.muted} size={20} />
           </Pressable>
           <Sello dibujo={sello.dibujo} colors={colors} ganado={ganado} parte={sello.sinCuenta ? 0 : a.parte} size={120} />
           <Text style={[styles.kicker, { color: ganado ? colors.warm : colors.muted }]}>
-            {ganado ? `Ganado el ${fechaLarga(a.ganado!.fecha)}` : 'Por ganar'}
+            {ganado ? t('Ganado el {fechaLarga}', { fechaLarga: fechaLarga(a.ganado!.fecha) }) : t('Por ganar')}
           </Text>
           <Text style={[styles.detalleTitulo, { color: colors.text, fontFamily: serif }]}>{sello.titulo}</Text>
           <Text style={{ color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 4 }}>{ganado ? sello.logro : sello.como}</Text>

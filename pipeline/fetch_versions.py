@@ -19,6 +19,16 @@ Fuente: archivos USFM de eBible.org (ebible.org no se puede abrir desde todos lo
 Fuente: scrollmapper/bible_databases (módulos de CrossWire, ya con la numeración de la RV).
 - rv1865: Reina-Valera 1865 con arreglos ortográficos. Dominio público.
 
+Otros idiomas, de los USFM de eBible.org (solo los 66 libros):
+- bsb: Berean Standard Bible (inglés), dominio público desde 2023.
+- kjv: King James Version 1769 (inglés), dominio público.
+- web: World English Bible (inglés), dominio público.
+- blivre: Bíblia Livre (portugués, revisión de la Almeida), © 2018 Diego Santos, Mario Sérgio y Marco Teles,
+  redistribuible.
+- lsg: Louis Segond 1910 (francés), dominio público.
+- lut: Lutherbibel 1912 (alemán), dominio público.
+- riv: Riveduta 1927 de Giovanni Luzzi (italiano), dominio público.
+
 No se incluye la Versión Biblia Libre (de Jonathan Gallagher, adventista): la app evita esas fuentes.
 """
 
@@ -44,7 +54,14 @@ EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main/"
 CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt", "bes": "corpus/spa-spabes.txt"}
 ALT_NAMES = {"nam": ["nahum"]}  # nombres de carpeta que en alguna versión no siguen la regla general
 USFM = "https://ebible.org/Scriptures/{id}_usfm.zip"
-USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt"}
+USFM_VERSIONS = {
+    "blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt",
+    # Otros idiomas (todas de dominio público salvo la Bíblia Livre, redistribuible), sin los deuterocanónicos
+    "bsb": "engbsb", "kjv": "eng-kjv2006", "web": "engwebp",
+    "blivre": "porbr2018", "lsg": "fraLSG", "lut": "deu1912", "riv": "ita1927",
+}
+# Versiones que numeran como las francesas: se pasan a la numeración de la RV1909 (to_rv_numbering)
+RENUMBER = {"lsg"}
 SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{name}.json"
 SCROLLMAPPER_VERSIONS = {"rv1865": "SpaRV1865"}
 # Códigos USFM de los 66 libros, en el orden de BOOKS
@@ -180,6 +197,43 @@ def compare(vid, bible):
         print(f"::notice::{vid}: {len(diffs)} capítulos con otra numeración: " + "; ".join(diffs[:12]))
 
 
+def to_rv_numbering(bible):
+    """Pasa a la numeración de la RV1909 (la de las referencias, el interlineal y las demás versiones) una versión que
+    numera como las francesas (Louis Segond): el título de un salmo es su versículo 1 (aquí va al principio del 1, como
+    en la RV1909) y algunos capítulos empiezan unos versículos antes o después (Éx 7:26-29 = 8:1-4, Os 2:1-2 =
+    1:10-11…). Cada tramo de capítulos seguidos con más y menos versículos que se compensan se junta y se vuelve a
+    repartir con los de la RV1909. Los capítulos que parten un versículo en dos (1 S 20, Hch 19…) quedan como están."""
+    src = json.loads((ROOT / ".cache" / "rv1909.json").read_text(encoding="utf-8"))
+    for meta, book in zip(BOOKS, src["books"]):
+        chapters = bible.get(meta[0], {})
+        target = {ch["chapter"]: len(ch["verses"]) for ch in book["chapters"]}
+        diff = {c: len(chapters.get(str(c), [])) - n for c, n in target.items()}
+        if meta[0] == "psa":
+            for c, extra in diff.items():
+                vs = chapters.get(str(c), [])
+                if 0 < extra < len(vs):
+                    first = [1, " ".join(v[1] for v in vs[: extra + 1])]
+                    chapters[str(c)] = [first] + [[v[0] - extra, *v[1:]] for v in vs[extra + 1 :]]
+            continue
+        c = 1
+        while c <= len(target):
+            if not diff[c]:
+                c += 1
+                continue
+            end, total = c, diff[c]
+            while total and end + 1 <= len(target) and diff[end + 1]:
+                end += 1
+                total += diff[end]
+            if total:
+                c = end + 1
+                continue
+            flat = [v[1] for k in range(c, end + 1) for v in chapters[str(k)]]
+            for k in range(c, end + 1):
+                chapters[str(k)], flat = [[n + 1, t] for n, t in enumerate(flat[: target[k]])], flat[target[k] :]
+            c = end + 1
+    return bible
+
+
 def save(vid, bible):
     path = ROOT / "versions" / f"{vid}.json.gz"
     # mtime=0: el mismo texto da el mismo archivo, así la acción no sube cambios vacíos
@@ -257,6 +311,8 @@ def main(only):
                 raise
             if vid == "pdt":
                 omitted_notes(bible)
+            if vid in RENUMBER:
+                to_rv_numbering(bible)
             compare(vid, bible)
             if vid in CHECK_CORPUS and check_cut(vid, bible, corpus(CHECK_CORPUS[vid])):
                 raise SystemExit(f"{vid}: quedan versículos cortados, no se guarda")

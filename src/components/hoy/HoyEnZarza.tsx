@@ -3,6 +3,7 @@ import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEve
 
 import type { Colors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 /** Lo que asoma de la tarjeta siguiente, para que se note que se desliza. */
 const ASOMA = 36;
 const GAP = 12;
@@ -39,7 +40,7 @@ export default function HoyEnZarza({ colors, columna, children }: { colors: Colo
   if (columna) {
     return (
       <View style={[s.columna, ninguna && s.oculto]} pointerEvents={ninguna ? 'none' : 'auto'} testID="hoy-en-zarza">
-        {conAlgo.length > 0 && <Text style={[s.kicker, { color: colors.muted }]}>Hoy en Zarza</Text>}
+        {conAlgo.length > 0 && <Text style={[s.kicker, { color: colors.muted }]}>{tr('Hoy en Zarza')}</Text>}
         {tarjetas.map((t) => (
           <Diapositiva key={t.key} id={String(t.key)} marcar={marcar} llena={!!llenas[String(t.key)]}>
             {t}
@@ -58,8 +59,8 @@ export default function HoyEnZarza({ colors, columna, children }: { colors: Colo
     >
       {conAlgo.length > 0 && (
         <View style={s.head}>
-          <Text style={[s.kicker, { color: colors.muted }]}>Hoy en Zarza</Text>
-          {!sola && <Text style={{ color: colors.muted, fontSize: 12 }}>Desliza →</Text>}
+          <Text style={[s.kicker, { color: colors.muted }]}>{tr('Hoy en Zarza')}</Text>
+          {!sola && <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Desliza →')}</Text>}
         </View>
       )}
       {ancho > 0 && (

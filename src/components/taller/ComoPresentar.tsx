@@ -14,6 +14,7 @@ import type { Mensaje } from '@/lib/taller';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function ComoPresentar({ m, books, onClose }: { m: Mensaje; books: Book[]; onClose: () => void }) {
   const { settings } = useSettings();
   const { abbr } = useVersion(settings.version);
@@ -34,34 +35,34 @@ export default function ComoPresentar({ m, books, onClose }: { m: Mensaje; books
     });
 
   return (
-    <Sheet title="¿Cómo lo vas a presentar?" kicker="PRESENTAR" onClose={onClose}>
+    <Sheet title={t('¿Cómo lo vas a presentar?')} kicker={t('PRESENTAR')} onClose={onClose}>
       <View style={{ gap: 10 }}>
         <Opcion
           icon={PlayIcon}
-          titulo="Yo, en pantalla completa"
-          detalle="Letra grande, una parte a la vez, con el reloj de cada parte y el pasaje a un toque."
+          titulo={t('Yo, en pantalla completa')}
+          detalle={t('Letra grande, una parte a la vez, con el reloj de cada parte y el pasaje a un toque.')}
           onPress={() => ir(`/taller/${m.id}/presentar`)}
         />
         <Opcion
           icon={ChurchIcon}
-          titulo="En la iglesia, en vivo"
-          detalle={`La congregación lo sigue en el teléfono con un código o un QR: ve el punto en que vas, abre los versículos en ${abbr} y hace las dinámicas que le mandes.`}
+          titulo={t('En la iglesia, en vivo')}
+          detalle={t('La congregación lo sigue en el teléfono con un código o un QR: ve el punto en que vas, abre los versículos en {abbr} y hace las dinámicas que le mandes.', { abbr })}
           extra={evento ? `Evento ${codigoLegible(evento.codigo)}` : undefined}
           onPress={usuario ? enLaIglesia : () => ir('/entrar')}
           busy={busy}
-          aviso={usuario ? undefined : 'Necesitas una cuenta gratuita para publicarlo.'}
+          aviso={usuario ? undefined : t('Necesitas una cuenta gratuita para publicarlo.')}
         />
         <Opcion
           icon={PeopleIcon}
-          titulo="Con mi grupo o célula"
-          detalle="Cada uno lo sigue en su teléfono. Tú llevas cada parte con su reloj: todos van a sus versículos y ven su dinámica."
+          titulo={t('Con mi grupo o célula')}
+          detalle={t('Cada uno lo sigue en su teléfono. Tú llevas cada parte con su reloj: todos van a sus versículos y ven su dinámica.')}
           onPress={() => ir(`/vivo?taller=${m.id}`)}
         />
       </View>
       <ErrorText>{error}</ErrorText>
       {usuario && (
         <Button
-          label="Elegir qué ve la congregación"
+          label={t('Elegir qué ve la congregación')}
           kind="quiet"
           onPress={() => ir(`/taller/${m.id}?paso=compartir`)}
           style={{ alignSelf: 'flex-start', marginTop: 6 }}

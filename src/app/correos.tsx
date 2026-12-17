@@ -10,6 +10,7 @@ import { apiSinCuenta } from '@/lib/comunidad';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Estado = 'cargando' | 'fuera' | 'dentro' | 'error';
 
 export default function Correos() {
@@ -41,14 +42,14 @@ export default function Correos() {
     estado === 'fuera' ? 'Listo, no te escribiremos más' : estado === 'dentro' ? 'Te seguiremos escribiendo' : estado === 'error' ? 'Este enlace no funcionó' : '';
   const cuerpo =
     estado === 'fuera'
-      ? 'Ya no recibirás correos de Zarza. Tu cuenta y todo lo que guardaste siguen igual.'
+      ? t('Ya no recibirás correos de Zarza. Tu cuenta y todo lo que guardaste siguen igual.')
       : estado === 'dentro'
-        ? 'Como mucho un correo al mes, con algo de la Biblia que quizás no viste.'
-        : 'Puede que el enlace esté incompleto. Escríbenos a soporte@zarzabiblia.com y te damos de baja a mano.';
+        ? t('Como mucho un correo al mes, con algo de la Biblia que quizás no viste.')
+        : t('Puede que el enlace esté incompleto. Escríbenos a soporte@zarzabiblia.com y te damos de baja a mano.');
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Correos de Zarza' }} />
+      <Stack.Screen options={{ title: t('Correos de Zarza') }} />
       <Appear>
         <View
           style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, !isDark(colors) && styles.sombra]}
@@ -75,7 +76,7 @@ export default function Correos() {
                 accessibilityRole="button"
                 style={[styles.boton, { backgroundColor: colors.accent }]}
               >
-                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Abrir Zarza</Text>
+                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Abrir Zarza')}</Text>
               </Pressable>
             </>
           )}

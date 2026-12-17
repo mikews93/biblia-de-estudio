@@ -16,6 +16,7 @@ import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t } from '@/lib/i18n';
 const ir = (href: string) => navigate(() => router.push(href as never), 'forward');
 
 export function ServicioTarjeta(p: { colors: Colors }) {
@@ -41,7 +42,7 @@ function Tarjeta({ colors }: { colors: Colors }) {
             pressed && { transform: [{ scale: 0.94 }] },
           ]}
           accessibilityRole={nivel ? 'button' : undefined}
-          accessibilityLabel={nivel ? `Estrella del servicio: ${nivel.titulo}` : undefined}
+          accessibilityLabel={nivel ? t('Estrella del servicio: {titulo}', { titulo: nivel.titulo }) : undefined}
           testID="servicio-estrella"
         >
           <StarIcon color={nivel ? colors.warm : colors.muted} size={34} filled={!!nivel} strokeWidth={1.6} />
@@ -54,7 +55,7 @@ function Tarjeta({ colors }: { colors: Colors }) {
           )}
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: nivel ? colors.warm : colors.muted }]}>TU SERVICIO</Text>
+          <Text style={[styles.kicker, { color: nivel ? colors.warm : colors.muted }]}>{t('TU SERVICIO')}</Text>
           <View style={styles.numero}>
             <Text style={[styles.cifra, { color: colors.text }]}>{s.total}</Text>
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{s.total === 1 ? 'vez sirviendo' : 'veces sirviendo'}</Text>
@@ -64,15 +65,15 @@ function Tarjeta({ colors }: { colors: Colors }) {
       </View>
 
       <View style={styles.partes}>
-        <Parte n={s.profundos} titulo="Estudios profundos" icon={SparkIcon} colors={colors} onPress={() => ir('/juan/3')} />
-        <Parte n={s.escritos} titulo="Mensajes preparados" icon={LecternIcon} colors={colors} onPress={() => ir('/taller')} />
-        <Parte n={s.guiados} titulo="Veces guiando" icon={LiveIcon} colors={colors} onPress={() => ir('/taller')} />
+        <Parte n={s.profundos} titulo={t('Estudios profundos')} icon={SparkIcon} colors={colors} onPress={() => ir('/juan/3')} />
+        <Parte n={s.escritos} titulo={t('Mensajes preparados')} icon={LecternIcon} colors={colors} onPress={() => ir('/taller')} />
+        <Parte n={s.guiados} titulo={t('Veces guiando')} icon={LiveIcon} colors={colors} onPress={() => ir('/taller')} />
       </View>
 
       {siguiente && (
-        <View style={styles.proxima} accessibilityLabel={`Próximo nivel: ${siguiente.titulo}, ${s.total} de ${siguiente.meta}`}>
+        <View style={styles.proxima} accessibilityLabel={t('Próximo nivel: {titulo}, {total} de {meta}', { titulo: siguiente.titulo, total: s.total, meta: siguiente.meta })}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>PRÓXIMO NIVEL</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{t('PRÓXIMO NIVEL')}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
               {s.total} de {siguiente.meta}
             </Text>
@@ -85,8 +86,7 @@ function Tarjeta({ colors }: { colors: Colors }) {
       )}
 
       <Text style={[styles.nota, { color: colors.muted }]}>
-        Cada estudio profundo, cada mensaje que terminas en el Taller y cada vez que guías a otros (un evento, una lectura en vivo o un mensaje
-        predicado) cuenta. En la comunidad, tu foto lleva una corona de estrellas.
+        {t('Cada estudio profundo, cada mensaje que terminas en el Taller y cada vez que guías a otros (un evento, una lectura en vivo o un mensaje predicado) cuenta. En la comunidad, tu foto lleva una corona de estrellas.')}
       </Text>
 
       {cielo && nivel && <Lucero nivel={nivel} cuenta={s} onClose={() => setCielo(false)} />}
@@ -148,7 +148,7 @@ function Insignias({ colors }: { colors: Colors }) {
               {s.titulo}
             </Text>
             <Text style={{ color: colors.muted, fontSize: 11, textAlign: 'center', lineHeight: 14 }} numberOfLines={2}>
-              {a.ganado ? 'Ganada' : `${a.n} de ${a.meta}`}
+              {a.ganado ? t('Ganada') : `${a.n} de ${a.meta}`}
             </Text>
           </Pressable>
         );

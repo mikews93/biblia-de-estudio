@@ -23,6 +23,7 @@ import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { compilacion, etiqueta } from '@/lib/version';
 
+import { t } from '@/lib/i18n';
 /** Tu perfil: la foto, cómo te ven los demás, las cuentas conectadas, cómo entrar y la sesión. */
 export default function AccountScreen() {
   const colors = useColors();
@@ -72,12 +73,12 @@ export default function AccountScreen() {
     proveedoresDisponibles().then(setProveedores);
   }, []);
   // Si se fue al proveedor en esta misma pestaña, o el teléfono pausó la app, al volver se termina de conectar.
-  useViajePendiente(extAction.run, () => flash('Cuenta conectada'));
+  useViajePendiente(extAction.run, () => flash(t('Cuenta conectada')));
 
   if (ready && !usuario) {
     return (
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Tu perfil' }} />
+        <Stack.Screen options={{ title: t('Tu perfil') }} />
         <Welcome />
       </ScrollView>
     );
@@ -85,7 +86,7 @@ export default function AccountScreen() {
   if (!usuario) {
     return (
       <View style={[styles.loading, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Tu perfil' }} />
+        <Stack.Screen options={{ title: t('Tu perfil') }} />
         <ActivityIndicator color={colors.accent} />
       </View>
     );
@@ -106,7 +107,7 @@ export default function AccountScreen() {
       .then((ok) => {
         if (ok) {
           setEditando(false);
-          flash('Perfil guardado');
+          flash(t('Perfil guardado'));
         }
       });
 
@@ -116,12 +117,12 @@ export default function AccountScreen() {
         const r = await cambiarEtapa(v === 'nada' ? null : v);
         updateUser({ ...usuario, etapa: r.etapa });
       })
-      .then((ok) => ok && flash('Etapa guardada'));
+      .then((ok) => ok && flash(t('Etapa guardada')));
 
-  const choosePhoto = () => photoAction.run(pickPhoto).then((ok) => ok && flash('Foto actualizada'));
+  const choosePhoto = () => photoAction.run(pickPhoto).then((ok) => ok && flash(t('Foto actualizada')));
 
   const dropPhoto = async () => {
-    if (!(await confirm('¿Quitar tu foto?', 'Se verán tus iniciales en su lugar.', 'Quitar foto'))) return;
+    if (!(await confirm(t('¿Quitar tu foto?'), t('Se verán tus iniciales en su lugar.'), t('Quitar foto')))) return;
     photoAction.run(removePhoto);
   };
 
@@ -132,32 +133,32 @@ export default function AccountScreen() {
 
   const connect = (p: Proveedor) => {
     setViaje(p);
-    extAction.run(async () => (await entrarCon(p, 'conectar')) && flash(`${NOMBRE[p]} quedó conectado`)).finally(() => setViaje(null));
+    extAction.run(async () => (await entrarCon(p, 'conectar')) && flash(t('{p} quedó conectado', { p: NOMBRE[p] }))).finally(() => setViaje(null));
   };
 
   const disconnect = async (p: Proveedor) => {
-    const msg = `Ya no podrás entrar con ${NOMBRE[p]}. Tu foto y tu nombre se quedan como están.`;
-    if (!(await confirm(`¿Desconectar ${NOMBRE[p]}?`, msg, 'Desconectar'))) return;
+    const msg = t('Ya no podrás entrar con {p}. Tu foto y tu nombre se quedan como están.', { p: NOMBRE[p] });
+    if (!(await confirm(`¿Desconectar ${NOMBRE[p]}?`, msg, t('Desconectar')))) return;
     setViaje(p);
     extAction.run(() => desconectar(p)).finally(() => setViaje(null));
   };
 
   const out = async () => {
     const msg = hasPassword
-      ? 'Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con tu correo y tu contraseña.'
+      ? t('Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con tu correo y tu contraseña.')
       : cuentas.length
-        ? `Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con ${NOMBRE[cuentas[0].proveedor]}.`
-        : 'Tu cuenta no tiene correo: si sales, no podrás volver a entrar en ella.';
-    if (!(await confirm('¿Cerrar sesión en este dispositivo?', msg, 'Cerrar sesión'))) return;
+        ? t('Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con {proveedor}.', { proveedor: NOMBRE[cuentas[0].proveedor] })
+        : t('Tu cuenta no tiene correo: si sales, no podrás volver a entrar en ella.');
+    if (!(await confirm(t('¿Cerrar sesión en este dispositivo?'), msg, t('Cerrar sesión')))) return;
     await signOut();
     navigate(() => router.replace('/comunidades'), 'back');
   };
 
   const remove = async () => {
     const ok = await confirm(
-      '¿Borrar tu cuenta?',
-      'Se borran tu nombre, tu foto, el progreso guardado en la cuenta, tus notas, tus peticiones, tus publicaciones, tus comentarios y tus amistades, y sales de todos tus grupos. No se puede deshacer.',
-      'Borrar cuenta',
+      t('¿Borrar tu cuenta?'),
+      t('Se borran tu nombre, tu foto, el progreso guardado en la cuenta, tus notas, tus peticiones, tus publicaciones, tus comentarios y tus amistades, y sales de todos tus grupos. No se puede deshacer.'),
+      t('Borrar cuenta'),
     );
     if (!ok) return;
     if (await deleteAction.run(deleteAccount)) navigate(() => router.replace('/comunidades'), 'back');
@@ -168,7 +169,7 @@ export default function AccountScreen() {
   const pie = (
     <>
       <Appear delay={120}>
-        <Lista colors={colors} titulo="Cómo entras" testID="como-entras">
+        <Lista colors={colors} titulo={t('Cómo entras')} testID="como-entras">
           {filas.map((p) => {
             const c = conectada(p);
             return (
@@ -179,14 +180,14 @@ export default function AccountScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.filaTitulo, { color: colors.text }]}>{NOMBRE[p]}</Text>
                   <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
-                    {c ? (c.nombre ? `Conectado como ${c.nombre}` : 'Conectado') : 'Sin conectar'}
+                    {c ? (c.nombre ? t('Conectado como {nombre}', { nombre: c.nombre }) : t('Conectado')) : t('Sin conectar')}
                   </Text>
                 </View>
                 {c ? (
-                  <Button label="Desconectar" kind="quiet" onPress={() => disconnect(p)} busy={extAction.busy && viaje === p} style={styles.small} />
+                  <Button label={t('Desconectar')} kind="quiet" onPress={() => disconnect(p)} busy={extAction.busy && viaje === p} style={styles.small} />
                 ) : (
                   <Button
-                    label="Conectar"
+                    label={t('Conectar')}
                     kind="outline"
                     onPress={() => connect(p)}
                     busy={extAction.busy && viaje === p}
@@ -202,16 +203,16 @@ export default function AccountScreen() {
               onPress={() => setClave(!clave)}
               accessibilityRole="button"
               aria-expanded={clave}
-              accessibilityLabel="Correo y contraseña"
+              accessibilityLabel={t('Correo y contraseña')}
               style={({ pressed }) => [styles.fila, pressed && styles.pressed]}
             >
               <View style={[styles.serviceLogo, { backgroundColor: colors.background, borderColor: colors.border }]}>
                 <KeyIcon color={colors.text} size={18} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[styles.filaTitulo, { color: colors.text }]}>Correo y contraseña</Text>
+                <Text style={[styles.filaTitulo, { color: colors.text }]}>{t('Correo y contraseña')}</Text>
                 <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
-                  {hasPassword ? usuario.correo : usuario.correo ? `${usuario.correo} · sin contraseña` : 'Para entrar desde otro dispositivo'}
+                  {hasPassword ? usuario.correo : usuario.correo ? t('{correo} · sin contraseña', { correo: usuario.correo }) : t('Para entrar desde otro dispositivo')}
                 </Text>
               </View>
               {clave ? <ChevronUpIcon color={colors.muted} size={18} /> : <ChevronDownIcon color={colors.muted} size={18} />}
@@ -220,27 +221,27 @@ export default function AccountScreen() {
               <View style={styles.desplegado}>
                 <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
                   {hasPassword
-                    ? 'Puedes cambiar el correo o la contraseña.'
-                    : 'Elige una contraseña para abrir tu cuenta en otro teléfono o en el navegador.'}
+                    ? t('Puedes cambiar el correo o la contraseña.')
+                    : t('Elige una contraseña para abrir tu cuenta en otro teléfono o en el navegador.')}
                 </Text>
-                <Field label="Correo" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+                <Field label={t('Correo')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
                 <Field
-                  label={hasPassword ? 'Contraseña nueva' : 'Contraseña'}
+                  label={hasPassword ? t('Contraseña nueva') : t('Contraseña')}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
                   autoComplete="new-password"
-                  placeholder="Al menos 8 caracteres"
+                  placeholder={t('Al menos 8 caracteres')}
                 />
                 <Button
-                  label="Guardar correo y contraseña"
+                  label={t('Guardar correo y contraseña')}
                   kind="outline"
                   onPress={() =>
                     loginAction.run(() => protectAccount(email, password)).then((ok) => {
                       if (ok) {
                         setPassword('');
                         setClave(false);
-                        flash('Listo: ya puedes entrar desde otro dispositivo');
+                        flash(t('Listo: ya puedes entrar desde otro dispositivo'));
                       }
                     })
                   }
@@ -256,25 +257,25 @@ export default function AccountScreen() {
       </Appear>
 
       <Appear delay={160}>
-        <Lista colors={colors} titulo="Tu Zarza">
-          <Fila colors={colors} Icon={BellIcon} titulo="Notificaciones" detalle="Recordatorio diario y avisos de tus amigos" onPress={() => go('/notificaciones')} />
+        <Lista colors={colors} titulo={t('Tu Zarza')}>
+          <Fila colors={colors} Icon={BellIcon} titulo={t('Notificaciones')} detalle={t('Recordatorio diario y avisos de tus amigos')} onPress={() => go('/notificaciones')} />
           <Fila
             colors={colors}
             Icon={ChurchIcon}
-            titulo={anfitriona ? anfitriona.nombre : 'Iglesia anfitriona'}
-            detalle={anfitriona ? `Anfitriona · ${anfitriona.lampara} preguntas al día` : 'Entra con el código de tu iglesia'}
+            titulo={anfitriona ? anfitriona.nombre : t('Iglesia anfitriona')}
+            detalle={anfitriona ? t('Anfitriona · {lampara} preguntas al día', { lampara: anfitriona.lampara }) : t('Entra con el código de tu iglesia')}
             onPress={() => go('/iglesia')}
           />
           {modo !== 'jovenes' && (
-            <Fila colors={colors} Icon={PeopleIcon} titulo="Círculo de solteros" detalle="Solteros de tu iglesia, con la Palabra" onPress={() => go('/circulo')} />
+            <Fila colors={colors} Icon={PeopleIcon} titulo={t('Círculo de solteros')} detalle={t('Solteros de tu iglesia, con la Palabra')} onPress={() => go('/circulo')} />
           )}
-          {cuidador && <Fila colors={colors} Icon={FlagIcon} titulo="Cuidar Zarza" detalle="Avisos, preguntas e iglesias" onPress={() => go('/cuidar')} />}
+          {cuidador && <Fila colors={colors} Icon={FlagIcon} titulo={t('Cuidar Zarza')} detalle={t('Avisos, preguntas e iglesias')} onPress={() => go('/cuidar')} />}
           {HAY_SOSTENER && (
             <Fila
               colors={colors}
               Icon={LampIcon}
-              titulo="Sostén Zarza"
-              detalle="Mantén la app gratis para otros"
+              titulo={t('Sostén Zarza')}
+              detalle={t('Mantén la app gratis para otros')}
               onPress={() => go('/sostener')}
             />
           )}
@@ -283,15 +284,15 @@ export default function AccountScreen() {
 
       <Appear delay={200}>
         <Lista colors={colors}>
-          <Fila colors={colors} Icon={LockIcon} titulo="Privacidad" detalle="Qué guardamos y cómo borrarlo" onPress={() => go('/privacidad')} quieta />
-          <Fila colors={colors} Icon={DocumentIcon} titulo="Términos" detalle="Las reglas, en palabras sencillas" onPress={() => go('/terminos')} quieta />
-          <Fila colors={colors} Icon={FlameIcon} titulo="Acerca de Zarza" detalle={`Versión ${etiqueta(version)} · reportar un fallo`} onPress={() => go('/acerca')} quieta />
+          <Fila colors={colors} Icon={LockIcon} titulo={t('Privacidad')} detalle={t('Qué guardamos y cómo borrarlo')} onPress={() => go('/privacidad')} quieta />
+          <Fila colors={colors} Icon={DocumentIcon} titulo={t('Términos')} detalle={t('Las reglas, en palabras sencillas')} onPress={() => go('/terminos')} quieta />
+          <Fila colors={colors} Icon={FlameIcon} titulo={t('Acerca de Zarza')} detalle={t('Versión {etiqueta} · reportar un fallo', { etiqueta: etiqueta(version) })} onPress={() => go('/acerca')} quieta />
         </Lista>
       </Appear>
 
       <View style={styles.session}>
-        <Button label="Cerrar sesión" kind="quiet" onPress={out} />
-        <Button label="Borrar mi cuenta" kind="quiet" onPress={remove} busy={deleteAction.busy} />
+        <Button label={t('Cerrar sesión')} kind="quiet" onPress={out} />
+        <Button label={t('Borrar mi cuenta')} kind="quiet" onPress={remove} busy={deleteAction.busy} />
       </View>
       <ErrorText>{deleteAction.error}</ErrorText>
     </>
@@ -299,7 +300,7 @@ export default function AccountScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, ancho && styles.pageAncho]} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Tu perfil' }} />
+      <Stack.Screen options={{ title: t('Tu perfil') }} />
 
       <View style={ancho ? styles.columnas : styles.pila}>
         <View style={ancho ? styles.izquierda : styles.pila}>
@@ -311,7 +312,7 @@ export default function AccountScreen() {
                   onPress={choosePhoto}
                   disabled={photoAction.busy}
                   accessibilityRole="button"
-                  accessibilityLabel={usuario.foto ? 'Cambiar la foto' : 'Poner una foto'}
+                  accessibilityLabel={usuario.foto ? t('Cambiar la foto') : t('Poner una foto')}
                   style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.surface }]}
                 >
                   <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={104} filled />
@@ -336,14 +337,14 @@ export default function AccountScreen() {
                   style={({ pressed }) => [styles.pildora, { backgroundColor: editando ? colors.accentSoft : colors.text }, pressed && styles.pressed]}
                 >
                   <PencilIcon color={editando ? colors.text : colors.background} size={15} />
-                  <Text style={[styles.pildoraTexto, { color: editando ? colors.text : colors.background }]}>Editar perfil</Text>
+                  <Text style={[styles.pildoraTexto, { color: editando ? colors.text : colors.background }]}>{t('Editar perfil')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => go(`/comunidades/persona/${usuario.id}`)}
                   accessibilityRole="link"
                   style={({ pressed }) => [styles.pildora, { borderWidth: 1, borderColor: colors.border }, pressed && styles.pressed]}
                 >
-                  <Text style={[styles.pildoraTexto, { color: colors.text }]}>Ver cómo te ven</Text>
+                  <Text style={[styles.pildoraTexto, { color: colors.text }]}>{t('Ver cómo te ven')}</Text>
                 </Pressable>
               </View>
               <ErrorText>{photoAction.error}</ErrorText>
@@ -356,7 +357,7 @@ export default function AccountScreen() {
           {editando && (
             <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="editar-perfil">
               <View style={styles.cardHead}>
-                <Text style={[styles.cardTitle, { color: colors.text, flex: 1 }]}>Editar perfil</Text>
+                <Text style={[styles.cardTitle, { color: colors.text, flex: 1 }]}>{t('Editar perfil')}</Text>
                 <View style={styles.fotoLinks}>
                   <Pressable onPress={choosePhoto} hitSlop={6} accessibilityRole="button">
                     <Text style={[styles.link, { color: colors.accent }]}>{usuario.foto ? 'Cambiar foto' : 'Poner foto'}</Text>
@@ -365,22 +366,22 @@ export default function AccountScreen() {
                     <>
                       <Text style={{ color: colors.border }}>·</Text>
                       <Pressable onPress={dropPhoto} hitSlop={6} accessibilityRole="button">
-                        <Text style={[styles.link, { color: colors.muted }]}>Quitar</Text>
+                        <Text style={[styles.link, { color: colors.muted }]}>{t('Quitar')}</Text>
                       </Pressable>
                     </>
                   ) : null}
                 </View>
               </View>
-              <Text style={[text.body, { color: colors.muted, marginTop: -6 }]}>Lo ven tus amigos, tus grupos y la comunidad.</Text>
-              <Field label="Tu nombre" value={name} onChangeText={setName} maxLength={40} autoComplete="name" />
+              <Text style={[text.body, { color: colors.muted, marginTop: -6 }]}>{t('Lo ven tus amigos, tus grupos y la comunidad.')}</Text>
+              <Field label={t('Tu nombre')} value={name} onChangeText={setName} maxLength={40} autoComplete="name" />
               <View>
                 <Field
-                  label="Cómo te saludamos"
+                  label={t('Cómo te saludamos')}
                   value={nick}
                   onChangeText={setNick}
                   maxLength={MAX_APODO}
                   autoComplete="nickname"
-                  placeholder={firstName(name) || 'Tu apodo'}
+                  placeholder={firstName(name) || t('Tu apodo')}
                 />
                 <Text style={[styles.counter, styles.preview, { color: colors.muted }]}>
                   En Hoy: «{greeting()}, {nick.trim() || firstName(name) || 'amigo'}»
@@ -388,12 +389,12 @@ export default function AccountScreen() {
               </View>
               <View>
                 <Field
-                  label="Unas líneas sobre ti"
+                  label={t('Unas líneas sobre ti')}
                   value={bio}
                   onChangeText={setBio}
                   maxLength={MAX_BIO}
                   multiline
-                  placeholder="Por ejemplo: aprendiendo a leer la Biblia con mi familia"
+                  placeholder={t('Por ejemplo: aprendiendo a leer la Biblia con mi familia')}
                 />
                 <Text style={[styles.counter, { color: bio.length > MAX_BIO - 20 ? colors.accent : colors.muted }]}>
                   {bio.length}/{MAX_BIO}
@@ -401,25 +402,25 @@ export default function AccountScreen() {
               </View>
               <View style={styles.pair}>
                 <View style={styles.pairItem}>
-                  <IconLabel colors={colors} Icon={ChurchIcon} label="Tu iglesia" />
-                  <Field value={church} onChangeText={setChurch} maxLength={MAX_PLACE} placeholder="Opcional" />
+                  <IconLabel colors={colors} Icon={ChurchIcon} label={t('Tu iglesia')} />
+                  <Field value={church} onChangeText={setChurch} maxLength={MAX_PLACE} placeholder={t('Opcional')} />
                 </View>
                 <View style={styles.pairItem}>
-                  <IconLabel colors={colors} Icon={PinIcon} label="Tu ciudad" />
-                  <Field value={city} onChangeText={setCity} maxLength={MAX_PLACE} placeholder="Opcional" autoComplete="address-line2" />
+                  <IconLabel colors={colors} Icon={PinIcon} label={t('Tu ciudad')} />
+                  <Field value={city} onChangeText={setCity} maxLength={MAX_PLACE} placeholder={t('Opcional')} autoComplete="address-line2" />
                 </View>
               </View>
               {modo !== 'jovenes' && (
                 <View style={{ gap: 8 }}>
-                  <Text style={[styles.label, { color: colors.muted }]}>Tu etapa</Text>
+                  <Text style={[styles.label, { color: colors.muted }]}>{t('Tu etapa')}</Text>
                   <Chips options={ETAPAS_PERFIL} value={usuario.etapa ?? 'nada'} onChange={changeEtapa} />
-                  <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>Solo la ven las personas de tu círculo de solteros, si entras a uno.</Text>
+                  <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>{t('Solo la ven las personas de tu círculo de solteros, si entras a uno.')}</Text>
                   <ErrorText>{etapaAction.error}</ErrorText>
                 </View>
               )}
               <View style={styles.editarBotones}>
-                <Button label="Listo" kind="quiet" onPress={() => setEditando(false)} />
-                <Button label="Guardar cambios" onPress={save} busy={profileAction.busy} disabled={!dirty || !name.trim()} style={{ flexGrow: 1 }} />
+                <Button label={t('Listo')} kind="quiet" onPress={() => setEditando(false)} />
+                <Button label={t('Guardar cambios')} onPress={save} busy={profileAction.busy} disabled={!dirty || !name.trim()} style={{ flexGrow: 1 }} />
               </View>
               <ErrorText>{profileAction.error}</ErrorText>
             </View>

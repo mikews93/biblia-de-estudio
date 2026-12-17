@@ -393,6 +393,20 @@ describe.skipIf(!DB_URL)('/api/notificaciones: la app nativa (tokens de Expo)', 
     expect(despertar).toBeNull();
   });
 
+  it('los avisos salen en el idioma de la app de ese teléfono', async () => {
+    const token = expoToken();
+    const req = request('/api/notificaciones', { accion: 'guardar', suscripcion: { endpoint: token }, zona: 'America/Bogota', hora: 450 });
+    req.headers.set('X-Idioma', 'en');
+    expect((await POST(req)).status).toBe(200);
+    const [{ idioma }] = await sql`select idioma from suscripciones where endpoint = ${token}`;
+    expect(idioma).toBe('en');
+    await call('probar', { endpoint: token });
+    expect(expoEntregas.find((m) => m.to === token)).toMatchObject({
+      title: 'Done! Notifications are working',
+      body: "We'll remind you of your reading every day at 7:30 a.m.",
+    });
+  });
+
   it('si la app se desinstaló, Expo lo dice y la suscripción se borra', async () => {
     const token = expoToken('baja');
     await call('guardar', { suscripcion: { endpoint: token } });

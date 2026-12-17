@@ -19,6 +19,7 @@ import type { TemaId } from '@/lib/temas';
 import { Colors, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Ref = { book: string; chapter: number; verse: number };
 
 /** Días que se esconde la tarjeta «No estás solo» después de «Ya tengo con quién hablar». */
@@ -74,7 +75,7 @@ export default function ParaTiHoy({
           {r.planes.length > 0 && !(parte === 'tarjeta' && r.versiculo) && (
             <View style={r.versiculo ? [styles.planes, { borderColor: colors.border }] : undefined}>
               <Text style={[styles.kicker, { color: r.versiculo ? colors.muted : colors.warm }]}>
-                {r.planes.some((p) => p.tema) ? 'Un plan que te puede ayudar' : 'Un siguiente paso'}
+                {r.planes.some((p) => p.tema) ? tr('Un plan que te puede ayudar') : tr('Un siguiente paso')}
               </Text>
               {r.planes.map((s) => {
                 const def = planDef(s.plan, books);
@@ -105,7 +106,7 @@ export default function ParaTiHoy({
           )}
           <Pressable onPress={() => setPorque(true)} hitSlop={8} style={styles.porqueLink} accessibilityRole="button">
             <LockIcon color={colors.muted} size={13} />
-            <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>¿Por qué veo esto?</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{tr('¿Por qué veo esto?')}</Text>
           </Pressable>
         </View>
       )}
@@ -175,7 +176,7 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
           >
             {unido ? <CheckIcon color={colors.accent} size={15} strokeWidth={2.4} /> : <PrayIcon color={colors.surface} size={15} strokeWidth={2} />}
             <Text style={{ color: unido ? colors.accent : colors.surface, fontWeight: '700', fontSize: 13 }}>
-              {unido ? 'Unido a tu petición' : 'Unirlo a mi petición'}
+              {unido ? tr('Unido a tu petición') : tr('Unirlo a mi petición')}
             </Text>
           </Pressable>
         ) : (
@@ -186,7 +187,7 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
             }}
             style={({ pressed }) => [styles.small, { backgroundColor: colors.accent }, pressed && styles.pressed]} accessibilityRole="button">
             <PrayIcon color={colors.surface} size={15} strokeWidth={2} />
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>Llevarlo a la oración</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>{tr('Llevarlo a la oración')}</Text>
           </Pressable>
         )}
         <Pressable
@@ -197,7 +198,7 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
           style={({ pressed }) => [styles.small, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
           accessibilityRole="button"
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Leer el capítulo</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Leer el capítulo')}</Text>
         </Pressable>
       </View>
     </>
@@ -206,10 +207,10 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
 
 const motivoTexto = (t: TemaVivo) =>
   t.motivo.tipo === 'elegido'
-    ? 'Lo elegiste en «Mis temas».'
+    ? tr('Lo elegiste en «Mis temas».')
     : t.motivo.tipo === 'respondida'
-      ? `Marcaste como respondida «${t.motivo.titulo}».`
-      : `Lo reconocimos en tu petición «${t.motivo.titulo}».`;
+      ? tr('Marcaste como respondida «{titulo}».', { titulo: t.motivo.titulo })
+      : tr('Lo reconocimos en tu petición «{titulo}».', { titulo: t.motivo.titulo });
 
 /** «¿Por qué veo esto?»: de dónde sale cada cosa, y cómo quitarla. */
 function Porque({
@@ -230,12 +231,12 @@ function Porque({
   const cuidado = r.temas.some((t) => t.tema.cuidado);
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       <View style={styles.wrap} pointerEvents="box-none">
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.sheetHead}>
-            <Text style={{ color: colors.text, fontSize: 20, fontFamily: serif, flex: 1 }}>¿Por qué veo esto?</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+            <Text style={{ color: colors.text, fontSize: 20, fontFamily: serif, flex: 1 }}>{tr('¿Por qué veo esto?')}</Text>
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tr('Cerrar')}>
               <CloseIcon color={colors.muted} size={20} />
             </Pressable>
           </View>
@@ -243,8 +244,7 @@ function Porque({
             <View style={[styles.privado, { backgroundColor: colors.accentSoft }]}>
               <LockIcon color={colors.accent} size={18} />
               <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>
-                Tu teléfono lo eligió con lo que tú escribiste y leíste. No se envía a nadie, tampoco a nosotros, y no guardamos
-                tus temas en ningún servidor. Nada de esto se usa para que pases más tiempo en la app.
+                {tr('Tu teléfono lo eligió con lo que tú escribiste y leíste. No se envía a nadie, tampoco a nosotros, y no guardamos tus temas en ningún servidor. Nada de esto se usa para que pases más tiempo en la app.')}
               </Text>
             </View>
 
@@ -261,7 +261,7 @@ function Porque({
                   accessibilityRole="button"
                   accessibilityLabel={`No mostrar ${t.tema.nombre}`}
                 >
-                  <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>No mostrar</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>{tr('No mostrar')}</Text>
                 </Pressable>
               </View>
             ))}
@@ -270,7 +270,7 @@ function Porque({
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{planDef(s.plan, books)?.title}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
-                    {s.tema ? 'Va con uno de tus temas de arriba.' : 'Por los capítulos que has leído. Solo sale si no tienes otro plan en curso.'}
+                    {s.tema ? tr('Va con uno de tus temas de arriba.') : tr('Por los capítulos que has leído. Solo sale si no tienes otro plan en curso.')}
                   </Text>
                 </View>
               </View>
@@ -278,19 +278,18 @@ function Porque({
 
             {cuidado && (
               <Text style={{ color: colors.text, fontSize: 14, lineHeight: 21 }}>
-                La Palabra consuela de verdad. Y buscar a un médico, un consejero o tu pastor también es cuidar la vida que Dios te
-                dio: no es falta de fe.
+                {tr('La Palabra consuela de verdad. Y buscar a un médico, un consejero o tu pastor también es cuidar la vida que Dios te dio: no es falta de fe.')}
               </Text>
             )}
 
             <Button
-              label="Elegir mis temas"
+              label={tr('Elegir mis temas')}
               onPress={() => {
                 onClose();
                 navigate(() => router.push('/mis-temas' as never), 'forward');
               }}
             />
-            <Button label="Apagar «Para ti»" kind="quiet" onPress={onApagar} />
+            <Button label={tr('Apagar «Para ti»')} kind="quiet" onPress={onApagar} />
           </ScrollView>
         </View>
       </View>
@@ -311,11 +310,10 @@ export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () 
 
   return (
     <View style={[styles.card, { backgroundColor: colors.warmSoft, borderColor: colors.warmSoft }]} testID="no-estas-solo">
-      <Text style={[styles.kicker, { color: colors.warm }]}>No estás solo</Text>
-      <Text style={[styles.ayudaTitulo, { color: colors.text, fontFamily: serif }]}>Tu vida vale mucho para Dios, y para nosotros.</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{tr('No estás solo')}</Text>
+      <Text style={[styles.ayudaTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Tu vida vale mucho para Dios, y para nosotros.')}</Text>
       <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 8 }}>
-        Si estás pensando en hacerte daño, habla hoy con alguien: tu pastor, una persona de confianza o una línea de ayuda.
-        Escuchan gratis y sin juzgarte.
+        {tr('Si estás pensando en hacerte daño, habla hoy con alguien: tu pastor, una persona de confianza o una línea de ayuda. Escuchan gratis y sin juzgarte.')}
       </Text>
 
       <View style={[styles.linea, { backgroundColor: colors.surface }]}>
@@ -325,14 +323,14 @@ export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () 
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 4 }}>{linea.linea}</Text>
             <Text style={{ color: colors.accent, fontSize: 30, fontFamily: serif, marginTop: 2 }}>{telefonoLegible(linea.tel)}</Text>
             {linea.nota && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>{linea.nota}</Text>}
-            <Button label={`Llamar al ${telefonoLegible(linea.tel)}`} onPress={() => llamar(linea.tel)} style={{ marginTop: 12 }} />
+            <Button label={tr('Llamar al {telefonoLegible}', { telefonoLegible: telefonoLegible(linea.tel) })} onPress={() => llamar(linea.tel)} style={{ marginTop: 12 }} />
           </>
         ) : (
           <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
-            Elige tu país para ver una línea gratuita. Si no está en la lista, busca la del ministerio de salud de tu país.
+            {tr('Elige tu país para ver una línea gratuita. Si no está en la lista, busca la del ministerio de salud de tu país.')}
           </Text>
         )}
-        <Button label={`Si estás en peligro ahora: ${emergencias}`} kind="outline" onPress={() => llamar(emergencias)} style={{ marginTop: 10 }} />
+        <Button label={tr('Si estás en peligro ahora: {emergencias}', { emergencias })} kind="outline" onPress={() => llamar(emergencias)} style={{ marginTop: 10 }} />
         <Pressable onPress={() => setEligiendo(!eligiendo)} hitSlop={6} style={{ alignSelf: 'center', marginTop: 12 }} accessibilityRole="button">
           <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>{eligiendo ? 'Cerrar la lista' : linea ? 'Otro país' : 'Elegir país'}</Text>
         </Pressable>
@@ -357,7 +355,7 @@ export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () 
 
       {onListo && (
         <Pressable onPress={onListo} hitSlop={8} style={{ alignSelf: 'center', marginTop: 14 }} accessibilityRole="button">
-          <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 14 }}>Ya tengo con quién hablar</Text>
+          <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 14 }}>{tr('Ya tengo con quién hablar')}</Text>
         </Pressable>
       )}
     </View>

@@ -9,6 +9,7 @@ import { useColors } from '@/lib/theme';
 
 import HojaAbajo from './HojaAbajo';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -41,37 +42,37 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
   const mensaje = `${texto} ${enlace}`.trim();
   const abrir = (url: string) => {
     if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
-    else Linking.openURL(url).catch(() => setAviso('No se pudo abrir esa app.'));
+    else Linking.openURL(url).catch(() => setAviso(tr('No se pudo abrir esa app.')));
   };
   const e = encodeURIComponent;
   const redes: { nombre: string; logo: React.ReactNode; ir: () => void }[] = [
     { nombre: 'WhatsApp', logo: <WhatsAppLogo />, ir: () => abrir(`https://wa.me/?text=${e(mensaje)}`) },
-    { nombre: 'Facebook', logo: <FacebookLogo size={46} />, ir: () => abrir(`https://www.facebook.com/sharer/sharer.php?u=${e(enlace)}`) },
+    { nombre: tr('Facebook'), logo: <FacebookLogo size={46} />, ir: () => abrir(tr('https://www.facebook.com/sharer/sharer.php?u={e}', { e: e(enlace) })) },
     { nombre: 'X', logo: <XLogo />, ir: () => abrir(`https://twitter.com/intent/tweet?text=${e(texto)}&url=${e(enlace)}`) },
-    { nombre: 'Telegram', logo: <TelegramLogo />, ir: () => abrir(`https://t.me/share/url?url=${e(enlace)}&text=${e(texto)}`) },
+    { nombre: tr('Telegram'), logo: <TelegramLogo />, ir: () => abrir(`https://t.me/share/url?url=${e(enlace)}&text=${e(texto)}`) },
     {
-      nombre: 'Correo',
+      nombre: tr('Correo'),
       logo: <Redondo color={colors.accentSoft}><CorreoIcono color={colors.text} /></Redondo>,
       ir: () => abrir(`mailto:?subject=${e('Un video de Zarza')}&body=${e(mensaje)}`),
     },
     {
-      nombre: 'Copiar enlace',
+      nombre: tr('Copiar enlace'),
       logo: <Redondo color={colors.accentSoft}><LinkIcon color={colors.text} size={22} /></Redondo>,
       ir: async () => {
         await Clipboard.setStringAsync(enlace);
-        setAviso('Enlace copiado');
+        setAviso(tr('Enlace copiado'));
       },
     },
     {
-      nombre: 'Más',
+      nombre: tr('Más'),
       logo: <Redondo color={colors.accentSoft}><ShareIcon color={colors.text} size={22} /></Redondo>,
       ir: async () => {
         try {
           if (Platform.OS === 'web' && !navigator.share) throw new Error('web');
-          await Share.share({ message: mensaje, url: enlace, title: 'Un video de Zarza' });
+          await Share.share({ message: mensaje, url: enlace, title: tr('Un video de Zarza') });
         } catch {
           await Clipboard.setStringAsync(enlace);
-          setAviso('Enlace copiado');
+          setAviso(tr('Enlace copiado'));
         }
       },
     },
@@ -83,16 +84,16 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
     setAviso(null);
     try {
       const r = await enviarVideo(video, nombre, mensaje, Platform.OS === 'web' ? await archivo.current : null);
-      if (r === 'descargado') setAviso('Video descargado: súbelo desde tu galería o tus archivos.');
+      if (r === 'descargado') setAviso(tr('Video descargado: súbelo desde tu galería o tus archivos.'));
     } catch {
-      setAviso('No se pudo preparar el video. Prueba con el enlace.');
+      setAviso(tr('No se pudo preparar el video. Prueba con el enlace.'));
     } finally {
       setEnviando(false);
     }
   };
 
   return (
-    <HojaAbajo visible={visible} onClose={() => (setAviso(null), onClose())} titulo="Compartir" testID="compartir-video">
+    <HojaAbajo visible={visible} onClose={() => (setAviso(null), onClose())} titulo={tr('Compartir')} testID="compartir-video">
       <View style={{ paddingHorizontal: 18, gap: 16, paddingTop: 4 }}>
         <Pressable
           onPress={enviar}
@@ -103,14 +104,14 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
         >
           {enviando ? <ActivityIndicator color={colors.background} /> : <ShareIcon color={colors.background} size={20} />}
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 15 }}>Enviar el video</Text>
+            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 15 }}>{tr('Enviar el video')}</Text>
             <Text style={{ color: colors.background, opacity: 0.85, fontSize: 12.5, marginTop: 1 }}>
-              Para Instagram, TikTok, tu estado o guardarlo
+              {tr('Para Instagram, TikTok, tu estado o guardarlo')}
             </Text>
           </View>
         </Pressable>
 
-        <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 12, letterSpacing: 0.6 }}>O MANDA EL ENLACE</Text>
+        <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 12, letterSpacing: 0.6 }}>{tr('O MANDA EL ENLACE')}</Text>
         <View style={styles.rejilla}>
           {redes.map((r) => (
             <Pressable

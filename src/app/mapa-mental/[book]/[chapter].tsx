@@ -16,6 +16,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t } from '@/lib/i18n';
 export default function MindMapScreen() {
   const params = useLocalSearchParams<{ book: string; chapter: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -38,17 +39,17 @@ export default function MindMapScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Mapa mental' }} />
+      <Stack.Screen options={{ title: t('Mapa mental') }} />
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <IconText icon={MindMapIcon} color={colors.accent} size={14}>
-            <Text style={[styles.kicker, { color: colors.accent }]}>MAPA MENTAL</Text>
+            <Text style={[styles.kicker, { color: colors.accent }]}>{t('MAPA MENTAL')}</Text>
           </IconText>
           <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{book ? `${book.name} ${chapter}` : ''}</Text>
         </View>
         {ready && (
           <View style={[styles.toggle, { borderColor: colors.border }]}>
-            {(['Mapa', 'Lista'] as const).map((l) => {
+            {([t('Mapa'), t('Lista')] as const).map((l) => {
               const on = (l === 'Lista') === asList;
               return (
                 <Pressable
@@ -70,19 +71,19 @@ export default function MindMapScreen() {
         colors={colors}
         busy={tool.busy}
         error={tool.error}
-        waiting={ready ? null : 'Ordenando las ideas del capítulo…'}
+        waiting={ready ? null : t('Ordenando las ideas del capítulo…')}
         onRetry={tool.retry}
       />
       {tool.done && !map.branches.length && !tool.error && (
         <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 24 }}>
-          No salió un mapa que se pueda dibujar. Prueba a preparar otra versión.
+          {t('No salió un mapa que se pueda dibujar. Prueba a preparar otra versión.')}
         </Text>
       )}
 
       {ready && !asList && (
         <>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 12, marginBottom: 16 }}>
-            Toca una idea para leer su versículo.
+            {t('Toca una idea para leer su versículo.')}
           </Text>
           <MindMapView map={map} colors={colors} onVerse={openVerse} />
         </>

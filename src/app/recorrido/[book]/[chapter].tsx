@@ -41,6 +41,7 @@ import { huella, huellaLugar } from '@/lib/sellos';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const clock = (s: number) => {
   const t = Math.max(0, Math.floor(s));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
@@ -204,11 +205,11 @@ export default function Recorrido() {
       <Appear style={styles.overlay} key={journey?.id ?? 'lugares'}>
         <View style={[styles.overlayCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.kicker, { color: colors.warm }]} numberOfLines={1}>
-            {journey ? `${journey.title}${stops && shown >= 0 ? `  ·  ${shown + 1} de ${stops.length}` : ''}` : `Lugares de ${title}`}
+            {journey ? `${journey.title}${stops && shown >= 0 ? `  ·  ${shown + 1} de ${stops.length}` : ''}` : tr('Lugares de {title}', { title })}
           </Text>
           <Text style={[styles.overlayName, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
             {journey
-              ? (shownStop?.name ?? 'Antes de partir')
+              ? (shownStop?.name ?? tr('Antes de partir'))
               : inVerse.length
                 ? inVerse.map((p) => p.name.replace(/ \(.*\)$/, '')).join(', ')
                 : `${places?.length ?? 0} lugares en el capítulo`}
@@ -219,7 +220,7 @@ export default function Recorrido() {
             </Text>
           ) : !journey && !inVerse.length ? (
             <Text style={[styles.overlayNote, { color: colors.muted }]} numberOfLines={2}>
-              Este versículo no nombra lugares.
+              {tr('Este versículo no nombra lugares.')}
             </Text>
           ) : null}
         </View>
@@ -238,7 +239,7 @@ export default function Recorrido() {
         <Text style={[styles.liveText, { color: following ? colors.warm : colors.muted }]} numberOfLines={1}>
           {following
             ? `${playing ? 'Siguiendo' : 'En pausa'} · ${audio.kind === 'dramatizado' ? 'audio dramatizado' : 'lectura'}`
-            : 'A tu ritmo'}
+            : tr('A tu ritmo')}
         </Text>
         <Text style={[styles.ref, { color: colors.muted }]}>
           {book ? `${book.abbr ?? book.name} ${chapter}:${verse}` : ''}
@@ -260,21 +261,21 @@ export default function Recorrido() {
         )}
       </Text>
       <View style={styles.controls}>
-        <RoundButton disabled={!canBack} onPress={() => step(-1)} colors={colors} label={stops?.length ? 'Parada anterior' : 'Lugar anterior'}>
+        <RoundButton disabled={!canBack} onPress={() => step(-1)} colors={colors} label={stops?.length ? tr('Parada anterior') : tr('Lugar anterior')}>
           <ChevronLeftIcon color={canBack ? colors.text : colors.border} size={22} />
         </RoundButton>
         <Pressable
           onPress={() => (following ? toggle() : hasDrama ? playDramatized(bookId, chapter, title) : playChapter(bookId, chapter, title))}
           style={({ pressed }) => [styles.play, { backgroundColor: colors.accent }, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel={playing ? 'Pausa' : following ? 'Seguir escuchando' : hasDrama ? 'Escuchar el capítulo dramatizado' : 'Escuchar el capítulo'}
+          accessibilityLabel={playing ? tr('Pausa') : following ? tr('Seguir escuchando') : hasDrama ? tr('Escuchar el capítulo dramatizado') : tr('Escuchar el capítulo')}
         >
           {playing ? <PauseIcon color={colors.surface} size={18} /> : <PlayIcon color={colors.surface} size={18} />}
           <Text style={[styles.playText, { color: colors.surface }]}>
-            {playing ? 'Pausa' : following ? 'Seguir' : hasDrama ? 'Escuchar dramatizado' : 'Escuchar y seguir'}
+            {playing ? tr('Pausa') : following ? tr('Seguir') : hasDrama ? tr('Escuchar dramatizado') : tr('Escuchar y seguir')}
           </Text>
         </Pressable>
-        <RoundButton disabled={!canNext} onPress={() => step(1)} colors={colors} label={stops?.length ? 'Parada siguiente' : 'Lugar siguiente'}>
+        <RoundButton disabled={!canNext} onPress={() => step(1)} colors={colors} label={stops?.length ? tr('Parada siguiente') : tr('Lugar siguiente')}>
           <ChevronRightIcon color={canNext ? colors.text : colors.border} size={22} />
         </RoundButton>
       </View>
@@ -286,14 +287,14 @@ export default function Recorrido() {
             onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
             onPress={(e) => trackWidth && total && seekChapter((e.nativeEvent.locationX / trackWidth) * total)}
             accessibilityRole="adjustable"
-            accessibilityLabel={`Posición ${clock(now)} de ${clock(total)}`}
+            accessibilityLabel={tr('Posición {clock} de {clock2}', { clock: clock(now), clock2: clock(total) })}
           >
             <View style={[styles.track, { backgroundColor: colors.border }]}>
               <View style={[styles.fill, { backgroundColor: colors.warm, width: `${total ? Math.min(1, now / total) * 100 : 0}%` }]} />
             </View>
           </Pressable>
           <Text style={[styles.time, { color: colors.muted, textAlign: 'right' }]}>{clock(total)}</Text>
-          <Pressable onPress={closeAudio} hitSlop={10} accessibilityRole="button" accessibilityLabel="Dejar de escuchar" style={styles.stop}>
+          <Pressable onPress={closeAudio} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('Dejar de escuchar')} style={styles.stop}>
             <CloseIcon color={colors.muted} size={16} />
           </Pressable>
         </View>
@@ -301,13 +302,13 @@ export default function Recorrido() {
       {!following && hasDrama && (
         <Pressable onPress={() => playChapter(bookId, chapter, title)} style={styles.alt} accessibilityRole="button">
           <ListenIcon color={colors.muted} size={15} />
-          <Text style={[styles.altText, { color: colors.muted }]}>O escucha la lectura sin dramatizar</Text>
+          <Text style={[styles.altText, { color: colors.muted }]}>{tr('O escucha la lectura sin dramatizar')}</Text>
         </Pressable>
       )}
       {following && audio.kind === 'lectura' && hasDrama && (
         <Pressable onPress={() => playDramatized(bookId, chapter, title)} style={styles.alt} accessibilityRole="button">
           <DramaIcon color={colors.muted} size={15} />
-          <Text style={[styles.altText, { color: colors.muted }]}>Cambiar al audio dramatizado</Text>
+          <Text style={[styles.altText, { color: colors.muted }]}>{tr('Cambiar al audio dramatizado')}</Text>
         </Pressable>
       )}
     </View>
@@ -319,7 +320,7 @@ export default function Recorrido() {
         <View style={styles.section}>
           <View style={styles.stats}>
             <Stat value={`${Math.max(0, shown + 1)}`} label={`de ${stops.length} paradas`} colors={colors} />
-            <Stat value={`${formatKm(km)} km`} label={`de unos ${formatKm(totalKm)} km`} colors={colors} />
+            <Stat value={`${formatKm(km)} km`} label={tr('de unos {formatKm} km', { formatKm: formatKm(totalKm) })} colors={colors} />
           </View>
           <Text style={[styles.small, { color: colors.muted }]}>Distancias en línea recta entre paradas; el camino real era más largo.</Text>
           <Text style={[styles.intro, { color: colors.text }]}>{journey.intro}</Text>
@@ -332,7 +333,7 @@ export default function Recorrido() {
           accessibilityRole="button"
         >
           <View style={{ flex: 1 }}>
-            <Text style={[styles.nextKicker, { color: colors.warm }]}>El viaje continúa</Text>
+            <Text style={[styles.nextKicker, { color: colors.warm }]}>{tr('El viaje continúa')}</Text>
             <Text style={[styles.nextTitle, { color: colors.text, fontFamily: serif }]}>
               {books.find((b) => b.id === nextChapter.book)?.name} {nextChapter.chapter} · {nextChapter.name}
             </Text>
@@ -354,12 +355,11 @@ export default function Recorrido() {
           accessibilityRole="button"
         >
           <RouteIcon color={colors.text} size={16} />
-          <Text style={[styles.linkText, { color: colors.text }]}>Todos los recorridos</Text>
+          <Text style={[styles.linkText, { color: colors.text }]}>{tr('Todos los recorridos')}</Text>
         </Pressable>
       </View>
       <Text style={[styles.credit, { color: colors.muted }]}>
-        Lugares: OpenBible.info Bible Geocoding Data (CC BY 4.0). Costas: Natural Earth. Ríos y lagos: © colaboradores de
-        OpenStreetMap (ODbL). Las ubicaciones discutidas siguen la identificación más aceptada.
+        {tr('Lugares: OpenBible.info Bible Geocoding Data (CC BY 4.0). Costas: Natural Earth. Ríos y lagos: © colaboradores de OpenStreetMap (ODbL). Las ubicaciones discutidas siguen la identificación más aceptada.')}
       </Text>
     </>
   );
@@ -368,16 +368,16 @@ export default function Recorrido() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: journey ? journey.title : title ? `${title} en el mapa` : 'En el mapa' }} />
+      <Stack.Screen options={{ title: journey ? journey.title : title ? `${title} en el mapa` : tr('En el mapa') }} />
       {empty ? (
         <View style={styles.emptyBox}>
           <RouteIcon color={colors.muted} size={36} />
           <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: serif }]}>{title} no nombra lugares</Text>
           <Text style={[styles.small, { color: colors.muted, textAlign: 'center' }]}>
-            Prueba con un recorrido: el Éxodo, Jesús en Galilea o los viajes de Pablo.
+            {tr('Prueba con un recorrido: el Éxodo, Jesús en Galilea o los viajes de Pablo.')}
           </Text>
           <Pressable onPress={() => router.replace('/recorridos' as never)} style={[styles.link, { borderColor: colors.border, marginTop: 16 }]}>
-            <Text style={[styles.linkText, { color: colors.text }]}>Ver los recorridos</Text>
+            <Text style={[styles.linkText, { color: colors.text }]}>{tr('Ver los recorridos')}</Text>
           </Pressable>
         </View>
       ) : wide ? (
@@ -439,7 +439,7 @@ function Itinerary({
         }}
         onPress={() => onStop(i)}
         accessibilityRole="button"
-        accessibilityLabel={`Parada ${i + 1}: ${st.name}, capítulo ${st.chapter} versículo ${st.verse}`}
+        accessibilityLabel={tr('Parada {i}: {name}, capítulo {chapter} versículo {verse}', { i: i + 1, name: st.name, chapter: st.chapter, verse: st.verse })}
         style={({ pressed }) => [
           vertical ? styles.row : styles.chip,
           { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : colors.surface },

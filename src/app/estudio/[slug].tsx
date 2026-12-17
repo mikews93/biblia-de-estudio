@@ -16,6 +16,7 @@ import { PREDICADORES, autorDe } from '@/lib/sermones';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const EN_LA_WEB = Platform.OS === 'web';
 
 function descargar() {
@@ -44,13 +45,13 @@ function Versiculo({ refe, books, colors }: { refe: string; books: Book[]; color
     <Pressable
       onPress={() => navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward')}
       accessibilityRole="link"
-      accessibilityLabel={`Leer ${formatRef(refe, books)} en contexto`}
+      accessibilityLabel={tr('Leer {formatRef} en contexto', { formatRef: formatRef(refe, books) })}
       style={({ pressed }) => [styles.verse, { borderLeftColor: colors.warm }, pressed && { opacity: 0.7 }]}
     >
       {texto ? <Text style={[styles.verseText, { color: colors.text }]}>«{texto.trim()}»</Text> : null}
       <View style={styles.verseRef}>
         <Text style={[text.small, { color: colors.warm, fontWeight: '700' }]}>{formatRef(refe, books)}</Text>
-        <Text style={[text.small, { color: colors.muted }]}>· RV1909 · leer en contexto</Text>
+        <Text style={[text.small, { color: colors.muted }]}>{tr('· RV1909 · leer en contexto')}</Text>
         <ArrowRightIcon color={colors.muted} size={13} />
       </View>
     </Pressable>
@@ -121,7 +122,7 @@ function Bloque({ b, books, colors }: { b: BloqueEstudio; books: Book[]; colors:
 function Fuentes({ fuentes, abrir, colors }: { fuentes: FuenteEstudio[]; abrir: (a: AccionZarza) => void; colors: Colors }) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, gap: 4 }]} testID="estudio-fuentes">
-      <Text style={[styles.kicker, { color: colors.warm, marginBottom: 6 }]}>Fuentes</Text>
+      <Text style={[styles.kicker, { color: colors.warm, marginBottom: 6 }]}>{tr('Fuentes')}</Text>
       {fuentes.map((f, i) => {
         const Icono = f.ruta?.startsWith('/sermones') ? LecternIcon : f.ruta?.startsWith('/concordancia') ? ConcordanceIcon : f.ruta?.startsWith('/preguntar') ? SearchIcon : f.ref ? CommentaryIcon : BooksIcon;
         const abre = f.ruta || f.ref ? () => abrir({ etiqueta: f.titulo, ruta: f.ruta, ref: f.ref }) : undefined;
@@ -191,10 +192,10 @@ function PlanCorto({ plan, slug, books, colors }: { plan: NonNullable<EstudioRee
         testID="estudio-plan-empezar"
         style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
       >
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Empezar el plan</Text>
+        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Empezar el plan')}</Text>
         <ArrowRightIcon color={colors.background} size={17} />
       </Pressable>
-      <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>Un capítulo al día con una pregunta para pensar. Gratis.</Text>
+      <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>{tr('Un capítulo al día con una pregunta para pensar. Gratis.')}</Text>
     </View>
   );
 }
@@ -219,7 +220,7 @@ export default function EstudioReelScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} testID="estudio-reel">
-      <Stack.Screen options={{ title: 'Estudio' }} />
+      <Stack.Screen options={{ title: tr('Estudio') }} />
       <Appear>
         <View style={styles.hero}>
           <Text style={[styles.kicker, { color: colors.warm }]}>{estudio.serie} · Estudio</Text>
@@ -253,7 +254,7 @@ export default function EstudioReelScreen() {
             !isDark(colors) && { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.06)' },
           ]}
         >
-          <Text style={[styles.kicker, { color: colors.warm }]}>Estúdialo tú mismo</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Estúdialo tú mismo')}</Text>
           <Text style={[text.body, { color: colors.text }]}>{estudio.zarza.texto}</Text>
           {EN_LA_WEB && (
             <Pressable
@@ -263,7 +264,7 @@ export default function EstudioReelScreen() {
               style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
             >
               <PhoneDownloadIcon color={colors.background} size={18} />
-              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Descarga Zarza gratis</Text>
+              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Descarga Zarza gratis')}</Text>
             </Pressable>
           )}
           {estudio.zarza.acciones.map((a) => (
@@ -283,7 +284,7 @@ export default function EstudioReelScreen() {
           ))}
           {EN_LA_WEB && (
             <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
-              Gratis, sin anuncios. También funciona aquí en la web.
+              {tr('Gratis, sin anuncios. También funciona aquí en la web.')}
             </Text>
           )}
         </View>

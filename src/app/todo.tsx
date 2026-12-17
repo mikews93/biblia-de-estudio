@@ -16,6 +16,7 @@ import { isDark, serif, useColors, useLastRead, useSettings } from '@/lib/theme'
 import { navigate } from '@/lib/transition';
 
 
+import { t } from '@/lib/i18n';
 /** Lo que tiene su propio botón fuera de «Todo en Zarza» (la barra de abajo y el buscador de Hoy). */
 const EN_SU_BOTON = new Set(['planes', 'taller', 'comunidad', 'preguntar']);
 
@@ -54,9 +55,9 @@ export default function Todo() {
       <Stack.Screen options={{ title: '' }} />
       <Appear>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-          Todo en Zarza
+          {t('Todo en Zarza')}
         </Text>
-        <Text style={[styles.lead, { color: colors.muted }]}>Cada parte de la app, ordenada por lo que quieres hacer.</Text>
+        <Text style={[styles.lead, { color: colors.muted }]}>{t('Cada parte de la app, ordenada por lo que quieres hacer.')}</Text>
       </Appear>
 
       <Appear delay={40}>
@@ -65,15 +66,15 @@ export default function Todo() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Buscar: mapa, oración, sermón…"
+            placeholder={t('Buscar: mapa, oración, sermón…')}
             placeholderTextColor={colors.muted}
             style={[styles.searchInput, { color: colors.text }]}
-            accessibilityLabel="Buscar una función"
+            accessibilityLabel={t('Buscar una función')}
             returnKeyType="search"
             autoCorrect={false}
           />
           {!!q && (
-            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Borrar la búsqueda">
+            <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Borrar la búsqueda')}>
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
           )}
@@ -83,7 +84,7 @@ export default function Todo() {
       {grupos.length === 0 && (
         <Appear style={[styles.empty, { borderColor: colors.border }]}>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, fontWeight: '700', textAlign: 'center' }}>Nada con «{q.trim()}»</Text>
-          <Text style={{ color: colors.muted, fontSize: 14.5, textAlign: 'center' }}>Prueba con otra palabra, o busca en la Biblia desde Hoy.</Text>
+          <Text style={{ color: colors.muted, fontSize: 14.5, textAlign: 'center' }}>{t('Prueba con otra palabra, o busca en la Biblia desde Hoy.')}</Text>
         </Appear>
       )}
 

@@ -14,6 +14,7 @@ import { actualizarMensaje, parsePasaje, pasajeLabel, tituloDe, useTaller } from
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const LETRAS = ['A', 'B', 'C', 'D'];
 const DIAS = [
   { value: 3, label: '3 días' },
@@ -39,9 +40,9 @@ export default function NuevoReto() {
   if (!usuario)
     return (
       <View style={[styles.pagina, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Nuevo reto' }} />
-        <Text style={[text.body, { color: colors.text }]}>Para crear un reto necesitas una cuenta. Para hacerlo, no.</Text>
-        <Button label="Entrar" onPress={() => router.push('/entrar' as never)} style={{ marginTop: 16 }} />
+        <Stack.Screen options={{ title: tr('Nuevo reto') }} />
+        <Text style={[text.body, { color: colors.text }]}>{tr('Para crear un reto necesitas una cuenta. Para hacerlo, no.')}</Text>
+        <Button label={tr('Entrar')} onPress={() => router.push('/entrar' as never)} style={{ marginTop: 16 }} />
       </View>
     );
 
@@ -52,7 +53,7 @@ export default function NuevoReto() {
   if (!m)
     return (
       <View style={[styles.pagina, { backgroundColor: colors.background }]}>
-        <Text style={[text.body, { color: colors.text }]}>No encontramos ese mensaje en este teléfono.</Text>
+        <Text style={[text.body, { color: colors.text }]}>{tr('No encontramos ese mensaje en este teléfono.')}</Text>
       </View>
     );
   return <RetoDelMensaje m={m} books={books} colors={colors} />;
@@ -123,31 +124,30 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: m.reto ? 'Cambiar el reto' : 'Reto del mensaje' }} />
+      <Stack.Screen options={{ title: m.reto ? tr('Cambiar el reto') : tr('Reto del mensaje') }} />
       <Text style={[styles.kicker, { color: colors.warm }]}>Taller · {tituloDe(m, books)}</Text>
       <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
-        Zarza arma las preguntas con tu bosquejo y las citas que usaste. Cámbialas si quieres. Tu iglesia las responde en su teléfono, sin cuenta, y al final
-        se suma a la tarea de la semana.
+        {tr('Zarza arma las preguntas con tu bosquejo y las citas que usaste. Cámbialas si quieres. Tu iglesia las responde en su teléfono, sin cuenta, y al final se suma a la tarea de la semana.')}
       </Text>
-      <Field label="Título" value={titulo} onChangeText={setTitulo} maxLength={90} />
+      <Field label={tr('Título')} value={titulo} onChangeText={setTitulo} maxLength={90} />
 
       <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.entre}>
           <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{preguntas ? `${preguntas.length} preguntas` : 'Preguntas'}</Text>
           <Pressable onPress={otras} disabled={cargando} accessibilityRole="button" hitSlop={8} style={styles.fila}>
             <RefreshIcon color={colors.warm} size={16} />
-            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>Otras preguntas</Text>
+            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>{tr('Otras preguntas')}</Text>
           </Pressable>
         </View>
         {cargando ? (
           <View style={[styles.fila, { paddingVertical: 18 }]}>
             <ActivityIndicator color={colors.warm} />
-            <Text style={{ color: colors.muted, fontSize: 14, flex: 1 }}>Zarza lee tu bosquejo y sus citas para armar las preguntas…</Text>
+            <Text style={{ color: colors.muted, fontSize: 14, flex: 1 }}>{tr('Zarza lee tu bosquejo y sus citas para armar las preguntas…')}</Text>
           </View>
         ) : errorIA ? (
           <View style={{ gap: 10, paddingVertical: 10 }}>
             <Text style={{ color: colors.text, fontSize: 14 }}>{errorIA}</Text>
-            <Button label="Intentar otra vez" kind="outline" onPress={otras} />
+            <Button label={tr('Intentar otra vez')} kind="outline" onPress={otras} />
           </View>
         ) : (
           preguntas?.map((q, i) =>
@@ -160,7 +160,7 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
                       onPress={() => cambiar(i, { correcta: n })}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: q.correcta === n }}
-                      accessibilityLabel={`La correcta es la ${LETRAS[n]}`}
+                      accessibilityLabel={tr('La correcta es la {n}', { n: LETRAS[n] })}
                       style={[styles.letra, { borderColor: q.correcta === n ? colors.warm : colors.border, backgroundColor: q.correcta === n ? colors.warm : 'transparent' }]}
                     >
                       {q.correcta === n ? <CheckIcon color={colors.background} size={15} strokeWidth={3} /> : <Text style={{ color: colors.text, fontWeight: '700' }}>{LETRAS[n]}</Text>}
@@ -170,17 +170,17 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
                     </View>
                   </View>
                 ))}
-                <Text style={{ color: colors.muted, fontSize: 12 }}>Toca la letra de la respuesta correcta.</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Toca la letra de la respuesta correcta.')}</Text>
                 <View style={styles.entre}>
                   <Pressable onPress={() => (setPreguntas((qs) => qs && qs.filter((_, n) => n !== i)), setEditando(null))} accessibilityRole="button" hitSlop={8} style={styles.fila}>
                     <TrashIcon color={colors.muted} size={16} />
-                    <Text style={{ color: colors.muted, fontSize: 14 }}>Quitar</Text>
+                    <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Quitar')}</Text>
                   </Pressable>
-                  <Button label="Listo" kind="outline" onPress={() => setEditando(null)} />
+                  <Button label={tr('Listo')} kind="outline" onPress={() => setEditando(null)} />
                 </View>
               </Appear>
             ) : (
-              <Pressable key={i} onPress={() => setEditando(i)} accessibilityRole="button" accessibilityHint="Cambiar la pregunta" style={[styles.pregunta, { borderColor: colors.border }]}>
+              <Pressable key={i} onPress={() => setEditando(i)} accessibilityRole="button" accessibilityHint={tr('Cambiar la pregunta')} style={[styles.pregunta, { borderColor: colors.border }]}>
                 <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: '600' }}>{q.texto}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
                   Correcta: <Text style={{ color: colors.warm, fontWeight: '700' }}>{q.opciones[q.correcta]}</Text>
@@ -192,19 +192,19 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
         )}
       </View>
 
-      <Field label="La pregunta para cada uno (al final)" value={abierta} onChangeText={setAbierta} multiline maxLength={MAX_ABIERTA} />
+      <Field label={tr('La pregunta para cada uno (al final)')} value={abierta} onChangeText={setAbierta} multiline maxLength={MAX_ABIERTA} />
       <Field
-        label="La tarea de la semana (opcional)"
+        label={tr('La tarea de la semana (opcional)')}
         value={tarea}
         onChangeText={setTarea}
         multiline
         maxLength={MAX_TAREA}
         placeholder={`Lee ${pasaje || 'el pasaje'} cada día hasta el domingo y anota una cosa que comprobaste`}
       />
-      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: -6 }}>Quien se sume con «Me sumo» la recibe a mitad de semana como recordatorio.</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: -6 }}>{tr('Quien se sume con «Me sumo» la recibe a mitad de semana como recordatorio.')}</Text>
 
       <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 6 }]}>
-        <Text style={[styles.subtitulo, { color: colors.text }]}>Abierto durante</Text>
+        <Text style={[styles.subtitulo, { color: colors.text }]}>{tr('Abierto durante')}</Text>
         <View style={[styles.fila, { flexWrap: 'wrap', paddingBottom: 10 }]}>
           {DIAS.map((d) => (
             <Pressable
@@ -233,8 +233,8 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
 
       {pocas && !cargando && <Text style={{ color: colors.muted, fontSize: 14 }}>El reto necesita al menos {MIN_PREGUNTAS_RETO} preguntas.</Text>}
       <ErrorText>{error}</ErrorText>
-      <Button label={m.reto ? 'Guardar los cambios' : 'Publicar el reto'} onPress={publicar} busy={busy} disabled={cargando || pocas || !titulo.trim()} />
-      <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>Al terminar de presentar aparece el QR del reto.</Text>
+      <Button label={m.reto ? tr('Guardar los cambios') : tr('Publicar el reto')} onPress={publicar} busy={busy} disabled={cargando || pocas || !titulo.trim()} />
+      <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>{tr('Al terminar de presentar aparece el QR del reto.')}</Text>
     </ScrollView>
   );
 }
@@ -269,15 +269,15 @@ function RetoDeGrupo({ grupo, nombre, books, colors }: { grupo: string; nombre?:
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Reto para el grupo' }} />
+      <Stack.Screen options={{ title: tr('Reto para el grupo') }} />
       <Text style={[styles.kicker, { color: colors.warm }]}>{nombre ?? 'Tu grupo'}</Text>
-      <Text style={[styles.titulo, { color: colors.text }]}>Un reto sobre un capítulo</Text>
+      <Text style={[styles.titulo, { color: colors.text }]}>{tr('Un reto sobre un capítulo')}</Text>
       <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
-        Zarza prepara 4 a 6 preguntas del capítulo, y una para que cada uno diga qué se lleva. Le avisamos al grupo.
+        {tr('Zarza prepara 4 a 6 preguntas del capítulo, y una para que cada uno diga qué se lleva. Le avisamos al grupo.')}
       </Text>
-      <Field label="Capítulo" value={cita} onChangeText={(t) => (setCita(t), setError(null))} placeholder="Juan 3" autoCapitalize="words" />
+      <Field label={tr('Capítulo')} value={cita} onChangeText={(t) => (setCita(t), setError(null))} placeholder={tr('Juan 3')} autoCapitalize="words" />
       {label ? <Text style={{ color: colors.warm, fontWeight: '700', marginTop: -6 }}>{label}</Text> : null}
-      <Field label="La tarea de la semana (opcional)" value={tarea} onChangeText={setTarea} multiline maxLength={MAX_TAREA} placeholder={label ? tareaDe(label) : 'Lee el capítulo otra vez esta semana'} />
+      <Field label={tr('La tarea de la semana (opcional)')} value={tarea} onChangeText={setTarea} multiline maxLength={MAX_TAREA} placeholder={label ? tareaDe(label) : tr('Lee el capítulo otra vez esta semana')} />
       <View style={[styles.fila, { flexWrap: 'wrap' }]}>
         {DIAS.map((d) => (
           <Pressable
@@ -293,7 +293,7 @@ function RetoDeGrupo({ grupo, nombre, books, colors }: { grupo: string; nombre?:
       </View>
       {label ? <Text style={{ color: colors.muted, fontSize: 13 }}>Al final cada uno responde: «{abiertaDe(label)}»</Text> : null}
       <ErrorText>{error}</ErrorText>
-      <Button label={preparando ? 'Zarza prepara las preguntas…' : 'Crear el reto'} icon={SparkIcon} onPress={crear} busy={busy} disabled={!p} />
+      <Button label={preparando ? tr('Zarza prepara las preguntas…') : tr('Crear el reto')} icon={SparkIcon} onPress={crear} busy={busy} disabled={!p} />
     </ScrollView>
   );
 }

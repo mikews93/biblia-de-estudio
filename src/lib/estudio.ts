@@ -5,6 +5,7 @@ import { aiDenied, aiHeaders, sessionKey } from './comunidad';
 import { requireConnection } from './conexion';
 import { fetchPorPartes } from './porPartes';
 import { getSettings } from './theme';
+import { idiomaActual } from './i18n';
 import { ordenarVueltas, recortarVueltas } from './turnos';
 
 // En web la función vive en el mismo dominio; en el teléfono, en la web publicada.
@@ -107,7 +108,7 @@ export type Enfoque = 'devocional' | 'profundo';
 async function palabraHeaders(): Promise<Record<string, string>> {
   requireConnection();
   const llave = await sessionKey();
-  return { 'Content-Type': 'application/json', ...(llave && { Authorization: `Bearer ${llave}` }) };
+  return { 'Content-Type': 'application/json', 'X-Idioma': idiomaActual(), ...(llave && { Authorization: `Bearer ${llave}` }) };
 }
 
 /**

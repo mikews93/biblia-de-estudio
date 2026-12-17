@@ -20,6 +20,7 @@ import { Colors, getLastRead, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { RITMO_DESPERTAR } from '@/lib/voces';
 
+import { t } from '@/lib/i18n';
 const PRESETS = [5 * 60, 5 * 60 + 30, 6 * 60, 6 * 60 + 30, 7 * 60];
 
 /** Ajustes del despertador: hora, días y qué suena. La experiencia de la mañana está en /despertar. */
@@ -61,27 +62,26 @@ export default function DespertadorScreen() {
   };
 
   const MODOS: { modo: ModoDespertar; icon: (p: IconProps) => ReactNode; title: string; detail: string }[] = [
-    { modo: 'versiculo', icon: SunIcon, title: 'El versículo del día', detail: 'Música suave y, al momento, te lo leemos en voz alta.' },
+    { modo: 'versiculo', icon: SunIcon, title: t('El versículo del día'), detail: t('Música suave y, al momento, te lo leemos en voz alta.') },
     {
       modo: 'lectura',
       icon: OpenBookIcon,
-      title: lecturaTitulo ? `Tu lectura: ${lecturaTitulo}` : 'Tu lectura del día',
-      detail: 'El capítulo que toca en tu plan o donde te quedaste, leído sobre la música.',
+      title: lecturaTitulo ? `Tu lectura: ${lecturaTitulo}` : t('Tu lectura del día'),
+      detail: t('El capítulo que toca en tu plan o donde te quedaste, leído sobre la música.'),
     },
-    { modo: 'musica', icon: BellIcon, title: 'Solo música', detail: 'Unos minutos de quietud; tú decides cuándo leer.' },
+    { modo: 'musica', icon: BellIcon, title: t('Solo música'), detail: t('Unos minutos de quietud; tú decides cuándo leer.') },
   ];
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Despertador' }} />
+      <Stack.Screen options={{ title: t('Despertador') }} />
 
       <Appear>
         <View style={styles.hero}>
           <Horizonte dark={dark} />
-          <Text style={[styles.title, { color: colors.text }]}>Despertar con la Biblia</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('Despertar con la Biblia')}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
-            A la hora que elijas, el teléfono te avisa. Al tocar el aviso amanece en la pantalla, suena música suave y
-            empiezas el día con la Palabra.
+            {t('A la hora que elijas, el teléfono te avisa. Al tocar el aviso amanece en la pantalla, suena música suave y empiezas el día con la Palabra.')}
           </Text>
         </View>
       </Appear>
@@ -94,11 +94,11 @@ export default function DespertadorScreen() {
             </Text>
             <Text style={{ color: colors.muted, marginTop: 6, lineHeight: 20 }}>
               {support === 'ios-instalar'
-                ? 'En iPhone y iPad el aviso solo llega a la app instalada (iOS 16.4 o posterior). Mira cómo en Notificaciones.'
-                : 'Prueba con Chrome, Edge, Firefox o Safari actualizados. Mientras tanto, puedes usar el enlace de abajo con una rutina del teléfono.'}
+                ? t('En iPhone y iPad el aviso solo llega a la app instalada (iOS 16.4 o posterior). Mira cómo en Notificaciones.')
+                : t('Prueba con Chrome, Edge, Firefox o Safari actualizados. Mientras tanto, puedes usar el enlace de abajo con una rutina del teléfono.')}
             </Text>
             <Button
-              label="Ir a Notificaciones"
+              label={t('Ir a Notificaciones')}
               kind="outline"
               onPress={() => navigate(() => router.push('/notificaciones'), 'forward')}
               style={{ marginTop: 12, alignSelf: 'flex-start' }}
@@ -112,10 +112,10 @@ export default function DespertadorScreen() {
           <View style={[styles.master, { backgroundColor: d.activo ? colors.accent : colors.surface, borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: d.activo ? colors.surface : colors.text, fontWeight: '700', fontSize: 16 }}>
-                {d.activo ? `Suena a las ${hora} ${parte}` : 'El despertador está apagado'}
+                {d.activo ? `Suena a las ${hora} ${parte}` : t('El despertador está apagado')}
               </Text>
               <Text style={{ color: d.activo ? colors.accentSoft : colors.muted, fontSize: 13, marginTop: 3 }}>
-                {d.activo ? diasLabel(d.dias) : 'Actívalo y elige la hora.'}
+                {d.activo ? diasLabel(d.dias) : t('Actívalo y elige la hora.')}
               </Text>
             </View>
             <Switch
@@ -125,7 +125,7 @@ export default function DespertadorScreen() {
               trackColor={{ false: colors.border, true: dark ? '#E2A868' : '#94561A' }}
               thumbColor={colors.surface}
               {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-              accessibilityLabel="Despertador"
+              accessibilityLabel={t('Despertador')}
               testID="despertador-activo"
             />
           </View>
@@ -134,11 +134,11 @@ export default function DespertadorScreen() {
             <View style={[styles.aviso, { backgroundColor: colors.accentSoft, borderColor: colors.border }]} testID="alarma-exacta">
               <BellIcon color={colors.accent} size={20} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Puede sonar unos minutos tarde</Text>
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Puede sonar unos minutos tarde')}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 3 }}>
-                  Android pide permitir «Alarmas y recordatorios» para que suene justo a su hora.
+                  {t('Android pide permitir «Alarmas y recordatorios» para que suene justo a su hora.')}
                 </Text>
-                <Button label="Permitir" kind="outline" onPress={() => void pedirAlarmaExacta()} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+                <Button label={t('Permitir')} kind="outline" onPress={() => void pedirAlarmaExacta()} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
               </View>
             </View>
           )}
@@ -146,11 +146,11 @@ export default function DespertadorScreen() {
       )}
 
       <Appear delay={80}>
-        <SectionTitle>Hora</SectionTitle>
+        <SectionTitle>{t('Hora')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.clock}>
             <RoundButton label="−" a11y="Cinco minutos antes" colors={colors} onPress={() => update({ hora: (d.hora - 5 + 1440) % 1440 })} />
-            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={`Hora del despertador: ${hora} ${parte}`}>
+            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={t('Hora del despertador: {hora} {parte}', { hora, parte })}>
               <Text style={[styles.time, { color: colors.text }]} testID="hora-despertador">
                 {hora}
               </Text>
@@ -185,10 +185,10 @@ export default function DespertadorScreen() {
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{diasLabel(d.dias)}</Text>
             <View style={{ flexDirection: 'row', gap: 14 }}>
               <Pressable onPress={() => update({ dias: TODOS_LOS_DIAS })} accessibilityRole="button" hitSlop={6}>
-                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>Todos</Text>
+                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{t('Todos')}</Text>
               </Pressable>
               <Pressable onPress={() => update({ dias: ENTRE_SEMANA })} accessibilityRole="button" hitSlop={6}>
-                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>Lun a vie</Text>
+                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{t('Lun a vie')}</Text>
               </Pressable>
             </View>
           </View>
@@ -217,7 +217,7 @@ export default function DespertadorScreen() {
       </Appear>
 
       <Appear delay={120}>
-        <SectionTitle>Qué suena al tocar el aviso</SectionTitle>
+        <SectionTitle>{t('Qué suena al tocar el aviso')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 6 }]}>
           {MODOS.map((m, i) => {
             const sel = d.modo === m.modo;
@@ -249,12 +249,12 @@ export default function DespertadorScreen() {
         </View>
         {d.modo === 'versiculo' && (
           <View style={{ marginTop: 22 }}>
-            <SectionTitle>La voz que te saluda</SectionTitle>
+            <SectionTitle>{t('La voz que te saluda')}</SectionTitle>
             <ElegirVoz papel="despertar" muestra={MUESTRA} ritmo={RITMO_DESPERTAR} testID="voz-despertar" />
           </View>
         )}
         <Button
-          label="Probar ahora"
+          label={t('Probar ahora')}
           icon={SunIcon}
           onPress={() => navigate(() => router.push(`/despertar?modo=${d.modo}` as never), 'forward')}
           style={{ marginTop: 16, alignSelf: 'center', paddingHorizontal: 28 }}
@@ -262,34 +262,31 @@ export default function DespertadorScreen() {
       </Appear>
 
       <Appear delay={160}>
-        <SectionTitle>Cómo suena</SectionTitle>
+        <SectionTitle>{t('Cómo suena')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, gap: 16 }]}>
           {ALARMA_NATIVA ? (
-            <Paso colors={colors} n={1} title="Como una alarma del teléfono">
-              Suena con su propio sonido de amanecer, a su minuto y sin internet. Al tocarla se abre Zarza con la música.
+            <Paso colors={colors} n={1} title={t('Como una alarma del teléfono')}>
+              {t('Suena con su propio sonido de amanecer, a su minuto y sin internet. Al tocarla se abre Zarza con la música.')}
             </Paso>
           ) : (
             <>
-              <Paso colors={colors} n={1} title="Llega como notificación">
-                Con el sonido de notificaciones del teléfono y una vibración larga. Se queda hasta que la toques, y puedes
-                pedir «10 minutos más».
+              <Paso colors={colors} n={1} title={t('Llega como notificación')}>
+                {t('Con el sonido de notificaciones del teléfono y una vibración larga. Se queda hasta que la toques, y puedes pedir «10 minutos más».')}
               </Paso>
-              <Paso colors={colors} n={2} title="Al tocarla, amanece">
-                Se abre Zarza, la música sube de a poco y empieza lo que elegiste. Sube el volumen de multimedia antes de
-                dormir.
+              <Paso colors={colors} n={2} title={t('Al tocarla, amanece')}>
+                {t('Se abre Zarza, la música sube de a poco y empieza lo que elegiste. Sube el volumen de multimedia antes de dormir.')}
               </Paso>
             </>
           )}
           <View style={[styles.rutina, { backgroundColor: colors.background, borderColor: colors.border }]}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>¿Ya tienes una rutina en el teléfono?</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('¿Ya tienes una rutina en el teléfono?')}</Text>
             <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 }}>
-              Si tu rutina de la mañana (Modos y rutinas de Samsung, Atajos del iPhone, Google Home) puede abrir un enlace,
-              que abra este: amanece la pantalla y la música empieza sola.
+              {t('Si tu rutina de la mañana (Modos y rutinas de Samsung, Atajos del iPhone, Google Home) puede abrir un enlace, que abra este: amanece la pantalla y la música empieza sola.')}
             </Text>
             <Pressable
               onPress={copiar}
               accessibilityRole="button"
-              accessibilityLabel="Copiar el enlace del despertador"
+              accessibilityLabel={t('Copiar el enlace del despertador')}
               style={({ pressed }) => [styles.link, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.8 }]}
               testID="copiar-enlace"
             >
@@ -304,7 +301,7 @@ export default function DespertadorScreen() {
       </Appear>
 
       <Text style={[styles.foot, { color: colors.muted }]}>
-        El despertador es aparte del recordatorio diario de lectura: puedes tener los dos, a horas distintas.
+        {t('El despertador es aparte del recordatorio diario de lectura: puedes tener los dos, a horas distintas.')}
       </Text>
     </ScrollView>
   );

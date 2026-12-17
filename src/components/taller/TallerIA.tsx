@@ -33,6 +33,7 @@ import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 import { useTecladoPanel } from '@/lib/teclado';
 
+import { t as tr } from '@/lib/i18n';
 export type Modo = TallerRequest['modo'];
 export type Paso = TallerRequest['paso'];
 
@@ -153,19 +154,19 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
   return (
     <Modal transparent animationType="slide" visible={focused} onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable style={styles.backdropTop} onPress={onClose} accessibilityLabel="Cerrar" />
+        <Pressable style={styles.backdropTop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
         <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border }]}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0, paddingBottom: teclado }}>
             <View style={[styles.header, { borderColor: colors.border }]}>
               <View style={{ flex: 1 }}>
                 <IconText icon={SparkIcon} color={colors.accent} size={13}>
-                  <Text style={[styles.kicker, { color: colors.accent }]}>ACOMPAÑANTE</Text>
+                  <Text style={[styles.kicker, { color: colors.accent }]}>{tr('ACOMPAÑANTE')}</Text>
                 </IconText>
                 <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
                   {title}
                 </Text>
               </View>
-              <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+              <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tr('Cerrar')}>
                 <CloseIcon color={colors.muted} size={22} />
               </Pressable>
             </View>
@@ -227,22 +228,22 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
               {waiting && (
                 <View style={styles.waiting}>
                   <ActivityIndicator color={colors.accent} />
-                  <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>Leyendo el pasaje y tu borrador…</Text>
+                  <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>{tr('Leyendo el pasaje y tu borrador…')}</Text>
                 </View>
               )}
               {error === NEEDS_CONNECTION ? (
                 <View style={styles.waiting}>
-                  <NeedsConnection title="La IA necesita internet" intro="Tu borrador queda guardado en este dispositivo. Cuando vuelvas a tener conexión, la IA te hará preguntas y sugerencias." />
+                  <NeedsConnection title={tr('La IA necesita internet')} intro={tr('Tu borrador queda guardado en este dispositivo. Cuando vuelvas a tener conexión, la IA te hará preguntas y sugerencias.')} />
                 </View>
               ) : error === NEEDS_ACCOUNT ? (
                 <View style={styles.waiting}>
-                  <Welcome kind="ia" title="Prepara con IA" intro="Te hace preguntas y te sugiere ideas a partir del pasaje; el mensaje lo escribes tú. Solo necesitas una cuenta gratuita." onReady={retry} />
+                  <Welcome kind="ia" title={tr('Prepara con IA')} intro={tr('Te hace preguntas y te sugiere ideas a partir del pasaje; el mensaje lo escribes tú. Solo necesitas una cuenta gratuita.')} onReady={retry} />
                 </View>
               ) : error && (
                 <View style={styles.waiting}>
                   <Text style={{ color: colors.text, textAlign: 'center' }}>{error}</Text>
                   <Pressable onPress={retry} style={[styles.retry, { borderColor: colors.accent }]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Reintentar')}</Text>
                   </Pressable>
                 </View>
               )}
@@ -259,15 +260,15 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
                 <View style={styles.waiting}>
                   <Text style={{ color: colors.text, textAlign: 'center' }}>{corregir.error}</Text>
                   <Pressable onPress={() => convs.retry('corregir')} style={[styles.retry, { borderColor: colors.accent }]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Reintentar')}</Text>
                   </Pressable>
                 </View>
               )}
               {cortada && (
                 <View style={[styles.cortada, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-                  <Text style={{ color: colors.muted, flex: 1, fontSize: 14, lineHeight: 20 }}>La respuesta se cortó antes de terminar.</Text>
+                  <Text style={{ color: colors.muted, flex: 1, fontSize: 14, lineHeight: 20 }}>{tr('La respuesta se cortó antes de terminar.')}</Text>
                   <Pressable onPress={retry} hitSlop={8} accessibilityRole="button" style={[styles.retry, { borderColor: colors.accent, marginTop: 0 }]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Continuar</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Continuar')}</Text>
                   </Pressable>
                 </View>
               )}
@@ -275,7 +276,7 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
                 <Pressable
                   onPress={deNuevo}
                   accessibilityRole="button"
-                  accessibilityHint="Vuelve a leer tu borrador como está ahora y empieza esta pestaña de nuevo"
+                  accessibilityHint={tr('Vuelve a leer tu borrador como está ahora y empieza esta pestaña de nuevo')}
                   style={({ pressed }) => [styles.again, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
                 >
                   <RefreshIcon color={colors.muted} size={15} />
@@ -285,8 +286,7 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
                 </Pressable>
               )}
               <Text style={[styles.disclaimer, { color: colors.muted }]}>
-                La IA pregunta y sugiere a partir de la Reina-Valera 1909, el hebreo y el griego de STEPBible y las referencias de
-                OpenBible.info, pero no escribe tu mensaje: la preparación y la oración son tuyas.
+                {tr('La IA pregunta y sugiere a partir de la Reina-Valera 1909, el hebreo y el griego de STEPBible y las referencias de OpenBible.info, pero no escribe tu mensaje: la preparación y la oración son tuyas.')}
               </Text>
             </ScrollView>
 
@@ -296,11 +296,11 @@ export default function TallerIA({ mensaje, paso, modo: initialModo, title, onCl
               value={question}
               onChange={setQuestion}
               onSend={() => ask(question)}
-              placeholder="Responde o pregunta algo más"
+              placeholder={tr('Responde o pregunta algo más')}
               busy={busy}
               onStop={turns.length > 1 ? () => convs.stop(modo) : undefined}
               disabled={!turns[0]?.text}
-              sendLabel="Enviar"
+              sendLabel={tr('Enviar')}
               colors={colors}
             />
           </KeyboardAvoidingView>

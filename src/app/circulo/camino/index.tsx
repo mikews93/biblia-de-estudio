@@ -12,6 +12,7 @@ import { useAccount } from '@/lib/comunidad';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const go = (href: string) => navigate(() => router.push(href as never), 'forward');
 
 type Estado = Awaited<ReturnType<typeof estadoCamino>>;
@@ -39,7 +40,7 @@ export default function CaminoScreen() {
 
   let contenido;
   if (modo === 'jovenes') contenido = null;
-  else if (ready && !usuario) contenido = <Welcome intro="Para llevar tu avance en el camino necesitas una cuenta gratuita. Lo que escribes se queda en tu teléfono." />;
+  else if (ready && !usuario) contenido = <Welcome intro={t('Para llevar tu avance en el camino necesitas una cuenta gratuita. Lo que escribes se queda en tu teléfono.')} />;
   else if (!estado)
     contenido = error ? (
       <Text style={[text.body, { color: colors.text, marginTop: 40 }]}>{error}</Text>
@@ -50,24 +51,24 @@ export default function CaminoScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Camino de preparación' }} />
+      <Stack.Screen options={{ title: t('Camino de preparación') }} />
       <Appear>
         <View style={[styles.hero, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}>
             <RouteIcon color={colors.accent} size={24} />
           </View>
-          <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>CAMINO DE PREPARACIÓN</Text>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Primero el para qué, después el con quién</Text>
+          <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>{t('CAMINO DE PREPARACIÓN')}</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{t('Primero el para qué, después el con quién')}</Text>
           <Text style={[styles.verse, { color: colors.muted }]}>
-            «Buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.» Mateo 6:33
+            {t('«Buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.» Mateo 6:33')}
           </Text>
           <Text style={[text.body, { color: colors.text, marginTop: 14 }]}>
-            Siete etapas para conocerte, sanar y tener claro tu llamado antes de buscar pareja. Sirven aunque nunca la busques.
+            {t('Siete etapas para conocerte, sanar y tener claro tu llamado antes de buscar pareja. Sirven aunque nunca la busques.')}
           </Text>
           <View style={[styles.privado, { backgroundColor: colors.accentSoft }]}>
             <LockIcon color={colors.accent} size={15} strokeWidth={2} />
             <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
-              Lo que escribes se queda en este teléfono. Nadie lo lee: ni tu iglesia, ni los líderes, ni Zarza.
+              {t('Lo que escribes se queda en este teléfono. Nadie lo lee: ni tu iglesia, ni los líderes, ni Zarza.')}
             </Text>
           </View>
         </View>
@@ -85,7 +86,7 @@ function Etapas({ estado, colors }: { estado: Estado; colors: Colors }) {
       <Appear delay={60}>
         <View style={styles.avance}>
           <Text style={[styles.kicker, { color: colors.muted }]}>
-            {prog.completo ? 'CAMINO TERMINADO' : `${prog.hechas} DE ${ETAPAS_CAMINO} ETAPAS`}
+            {prog.completo ? t('CAMINO TERMINADO') : `${prog.hechas} DE ${ETAPAS_CAMINO} ETAPAS`}
           </Text>
           <View style={{ marginTop: 8 }}>
             <Meter value={prog.hechas} max={ETAPAS_CAMINO} colors={colors} />
@@ -106,14 +107,13 @@ function Etapas({ estado, colors }: { estado: Estado; colors: Colors }) {
               <PeopleIcon color={colors.muted} size={18} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>Discernir en comunidad</Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>{t('Discernir en comunidad')}</Text>
               <Text style={[text.small, { color: colors.muted, marginTop: 4, lineHeight: 19 }]}>
-                Con el camino terminado puedes usar «Me gustaría conocerte» en el Círculo de solteros de tu iglesia, acompañado por
-                sus líderes.
+                {t('Con el camino terminado puedes usar «Me gustaría conocerte» en el Círculo de solteros de tu iglesia, acompañado por sus líderes.')}
               </Text>
             </View>
           </View>
-          <Button label="Ir al Círculo de solteros" kind={prog.completo ? 'primary' : 'outline'} onPress={() => go('/circulo')} style={{ marginTop: 14 }} />
+          <Button label={t('Ir al Círculo de solteros')} kind={prog.completo ? 'primary' : 'outline'} onPress={() => go('/circulo')} style={{ marginTop: 14 }} />
         </Card>
       </Appear>
     </>
@@ -138,12 +138,12 @@ function FilaEtapa({
   const actual = prog.siguiente === n;
   const abierta = !!fecha || (actual && prog.abierta);
   const estado = fecha
-    ? `Terminada el ${fechaCorta(fecha)}`
+    ? t('Terminada el {fechaCorta}', { fechaCorta: fechaCorta(fecha) })
     : actual
       ? prog.abierta
-        ? 'Te espera hoy'
-        : `Se abre el ${fechaCorta(prog.abreEl!)}`
-      : 'Después de la anterior';
+        ? t('Te espera hoy')
+        : t('Se abre el {fechaCorta}', { fechaCorta: fechaCorta(prog.abreEl!) })
+      : t('Después de la anterior');
   return (
     <Pressable
       onPress={() => go(`/circulo/camino/${n}`)}

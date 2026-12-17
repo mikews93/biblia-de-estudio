@@ -13,6 +13,7 @@ import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export const shortDate = (s: string) => parseDate(s).toLocaleDateString('es', { day: 'numeric', month: 'long' });
 
 /** Nombre corto de las lecturas de un día: «Juan 3», «Juan 3–4», «Salmos 1–3 · Proverbios 1». */
@@ -64,7 +65,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
         <PortadaPlan id={plan.def} colors={colors} style={[styles.portada, { backgroundColor: tint?.soft ?? colors.accentSoft }]} />
       )}
       <View style={styles.head}>
-        <Text style={[styles.kicker, { color: accent }]}>{tint ? `Reto de ${tint.name}` : 'Tu plan'}</Text>
+        <Text style={[styles.kicker, { color: accent }]}>{tint ? t('Reto de {name}', { name: tint.name }) : 'Tu plan'}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           {status.doneDays} de {days.length} {days.length === 1 ? 'día' : 'días'}
         </Text>
@@ -116,7 +117,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
           style={({ pressed }) => [styles.read, { backgroundColor: accent }, pressed && styles.pressed]}
           accessibilityRole="button"
         >
-          <Text style={{ color: tint?.soft ?? colors.surface, fontWeight: '700' }}>Leer lo de hoy</Text>
+          <Text style={{ color: tint?.soft ?? colors.surface, fontWeight: '700' }}>{t('Leer lo de hoy')}</Text>
         </Pressable>
       )}
       {sermon && !plan.finished && !waiting && (

@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { Cara } from '@/components/Retrato';
 import { CapituloRow } from '@/lib/fichas';
 import { Colors, serif } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 export { Icono } from '@/components/Icono';
 
@@ -18,7 +19,7 @@ export default function FichaChips({ rows, colors, onOpen }: { rows: CapituloRow
           onPress={() => onOpen({ id, nombre })}
           style={({ pressed }) => [styles.chip, { borderColor: colors.border, backgroundColor: colors.background }, pressed && { opacity: 0.7 }]}
           accessibilityRole="link"
-          accessibilityLabel={`Ficha de ${nombre}`}
+          accessibilityLabel={t('Ficha de {nombre}', { nombre })}
         >
           <Cara id={id} retrato={!!retrato} tipo={tipo} nombre={nombre} colors={colors} size={22} />
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 15 }}>{nombre.split(' (')[0]}</Text>

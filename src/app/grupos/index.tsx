@@ -7,6 +7,7 @@ import { useAccount } from '@/lib/comunidad';
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Planes en grupo. Mientras no exista la pantalla de planes personales, es la pestaña Planes. */
 export default function Grupos() {
   const colors = useColors();
@@ -15,16 +16,16 @@ export default function Grupos() {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen
         options={{
-          title: 'Planes en grupo',
+          title: t('Planes en grupo'),
           headerRight: () =>
             usuario ? (
               <Pressable onPress={() => navigate(() => router.push('/cuenta'), 'forward')} hitSlop={8} style={{ marginRight: 16 }}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Tu cuenta</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Tu cuenta')}</Text>
               </Pressable>
             ) : null,
         }}
       />
-      <Text style={[text.title, { color: colors.text, marginBottom: 16 }]}>Leer en grupo</Text>
+      <Text style={[text.title, { color: colors.text, marginBottom: 16 }]}>{t('Leer en grupo')}</Text>
       <GroupPlans />
     </ScrollView>
   );

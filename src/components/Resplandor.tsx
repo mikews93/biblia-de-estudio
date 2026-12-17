@@ -11,6 +11,7 @@ import type { Resplandor as Nivel } from '@/lib/resplandor';
 import { diasLabel } from '@/lib/rachaTexto';
 import { serif } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 const native = Platform.OS !== 'web';
 // Colores propios de la luz: no cambian con el tema (es de noche y arde).
 const NOCHE = '#120D0B';
@@ -101,7 +102,7 @@ export default function Resplandor({ nivel, dias, onClose }: Props) {
 
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={`${nivel.titulo}. Toca para cerrar`}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr('{titulo}. Toca para cerrar', { titulo: nivel.titulo })}>
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
@@ -201,7 +202,7 @@ export default function Resplandor({ nivel, dias, onClose }: Props) {
               <>
                 <Cifra valor={cuenta} style={[styles.cifra, { color: textoColor(ORO, ORO_HONDO) }]} />
                 <Animated.Text style={[styles.kicker, { color: textoColor(ORO, ORO_HONDO) }]}>
-                  {claro ? 'DÍAS SEGUIDOS · SIETE AÑOS' : 'DÍAS SEGUIDOS · UN AÑO'}
+                  {claro ? tr('DÍAS SEGUIDOS · SIETE AÑOS') : tr('DÍAS SEGUIDOS · UN AÑO')}
                 </Animated.Text>
               </>
             ) : (
@@ -211,7 +212,7 @@ export default function Resplandor({ nivel, dias, onClose }: Props) {
               <Animated.Text style={[styles.titulo, claro && { color: textoColor(BLANCO, TINTA) }]}>{nivel.titulo}</Animated.Text>
               <Animated.Text style={[styles.verso, claro && { color: textoColor('#F3E6CF', '#5A4320') }]}>«{nivel.versiculo.texto}»</Animated.Text>
               <Animated.Text style={[styles.ref, claro && { color: textoColor(ORO, ORO_HONDO) }]}>{nivel.versiculo.ref}</Animated.Text>
-              <Animated.Text style={[styles.cerrar, claro && { color: textoColor('#BBA88C', '#8A7350') }]}>Toca para seguir</Animated.Text>
+              <Animated.Text style={[styles.cerrar, claro && { color: textoColor('#BBA88C', '#8A7350') }]}>{tr('Toca para seguir')}</Animated.Text>
             </Animated.View>
           </View>
         </Animated.View>

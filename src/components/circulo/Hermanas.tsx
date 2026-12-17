@@ -10,6 +10,7 @@ import { ChurchIcon, CloseIcon } from '@/components/icons';
 import { type IglesiaCirculo, quitarHermana, sumarHermana } from '@/lib/circuloApi';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** Por debajo de esta parte, el grupo se siente disparejo. */
 const PAREJO = 0.4;
 
@@ -21,13 +22,13 @@ export function Balance({ hombres, mujeres, colors }: { hombres: number; mujeres
     total < 4
       ? null
       : h < PAREJO
-        ? 'Hay pocos hombres. Invítalos en persona, sobre todo a los que vienen con su familia, o suma una iglesia hermana. «Hombres de pie» es un buen primer paso para ellos.'
+        ? t('Hay pocos hombres. Invítalos en persona, sobre todo a los que vienen con su familia, o suma una iglesia hermana. «Hombres de pie» es un buen primer paso para ellos.')
         : h > 1 - PAREJO
-          ? 'Hay pocas mujeres. Suma una iglesia hermana para que el grupo sea más parejo.'
+          ? t('Hay pocas mujeres. Suma una iglesia hermana para que el grupo sea más parejo.')
           : null;
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.kicker, { color: colors.muted }]}>HOMBRES Y MUJERES</Text>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{t('HOMBRES Y MUJERES')}</Text>
       <View style={styles.cifras}>
         <Text style={[styles.cifra, { color: colors.text }]}>
           {hombres} <Text style={styles.cifraLabel}>{hombres === 1 ? 'hombre' : 'hombres'}</Text>
@@ -41,7 +42,7 @@ export function Balance({ hombres, mujeres, colors }: { hombres: number; mujeres
         {mujeres > 0 && <View style={{ flex: mujeres, backgroundColor: colors.warm }} />}
       </View>
       {consejo && <Text style={[text.small, { color: colors.text, marginTop: 10, lineHeight: 19 }]}>{consejo}</Text>}
-      <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Sin contar los pedidos. Nadie más ve estos números.</Text>
+      <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{t('Sin contar los pedidos. Nadie más ve estos números.')}</Text>
     </View>
   );
 }
@@ -71,18 +72,17 @@ export function Hermanas({
   const quitar = async (i: IglesiaCirculo) => {
     const ok = await confirm(
       `¿Quitar a ${i.nombre}?`,
-      'Quienes ya entraron desde esa iglesia se quedan en el círculo. Solo deja de recibir pedidos nuevos de ella.',
-      'Quitar',
+      t('Quienes ya entraron desde esa iglesia se quedan en el círculo. Solo deja de recibir pedidos nuevos de ella.'),
+      t('Quitar'),
     );
     if (ok && (await act.run(() => quitarHermana(circulo, i.id)))) onDone();
   };
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.kicker, { color: colors.muted }]}>IGLESIAS HERMANAS</Text>
-      <Text style={[styles.titulo, { color: colors.text }]}>Un círculo entre iglesias de tu ciudad</Text>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{t('IGLESIAS HERMANAS')}</Text>
+      <Text style={[styles.titulo, { color: colors.text }]}>{t('Un círculo entre iglesias de tu ciudad')}</Text>
       <Text style={[text.small, { color: colors.muted, marginTop: 4, lineHeight: 19 }]}>
-        Con más iglesias, el grupo es más grande y más parejo, y un «no» no cierra todas las puertas. Pide el código de Zarza al
-        pastor de la otra iglesia: sus solteros verán este círculo y podrán pedir entrar. Sus líderes pueden ayudarte a acompañar.
+        {t('Con más iglesias, el grupo es más grande y más parejo, y un «no» no cierra todas las puertas. Pide el código de Zarza al pastor de la otra iglesia: sus solteros verán este círculo y podrán pedir entrar. Sus líderes pueden ayudarte a acompañar.')}
       </Text>
       <View style={styles.chips}>
         {iglesias.map((i) => (
@@ -106,12 +106,12 @@ export function Hermanas({
             <Field
               value={codigo}
               onChangeText={setCodigo}
-              placeholder="Código de la otra iglesia"
+              placeholder={t('Código de la otra iglesia')}
               autoCapitalize="characters"
-              accessibilityLabel="Código de la otra iglesia"
+              accessibilityLabel={t('Código de la otra iglesia')}
             />
           </View>
-          <Button label="Sumar" kind="outline" onPress={sumar} busy={act.busy} disabled={codigo.trim().length < 3} />
+          <Button label={t('Sumar')} kind="outline" onPress={sumar} busy={act.busy} disabled={codigo.trim().length < 3} />
         </View>
       ) : (
         <Text style={[text.small, { color: colors.muted, marginTop: 10 }]}>Ya suma {max} iglesias hermanas, el máximo.</Text>

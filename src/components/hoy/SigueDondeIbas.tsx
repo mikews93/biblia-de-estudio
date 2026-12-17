@@ -16,6 +16,7 @@ import { navigate } from '@/lib/transition';
 import { readingsLabel } from '@/components/PlanCard';
 import { filasVisibles } from '@/lib/sigueFilas';
 
+import { t } from '@/lib/i18n';
 /**
  * «Sigue donde ibas» (Mike, 2026-12-15: Hoy menos cargado): todo lo que la persona dejó a medias en una sola tarjeta de
  * filas, en vez de una tarjeta por cosa: seguir leyendo, sus planes y retos, la semana del sermón, el repaso. Lo nuevo
@@ -29,7 +30,7 @@ export default function SigueDondeIbas({ colors, children }: { colors: Colors; c
   return (
     <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="sigue-donde-ibas">
       <View style={s.head}>
-        <Text style={[s.kicker, { color: colors.muted }]}>Sigue donde ibas</Text>
+        <Text style={[s.kicker, { color: colors.muted }]}>{t('Sigue donde ibas')}</Text>
         {filas.length > 1 && (
           <Text style={{ color: colors.muted, fontSize: 12 }}>
             {filas.length} {filas.length === 1 ? 'cosa' : 'cosas'}
@@ -144,10 +145,10 @@ export function PlanFila({ plan, books, words, colors, primera }: { plan: MyPlan
   const dia = status.next !== null ? days[status.next] : null;
   const pendiente = dia?.readings.find((i) => !plan.done[i]);
   const hoy = dia ? readingsLabel(plan, dia.readings, books) : '';
-  const kicker = tint ? `Reto de ${tint.name}` : 'Tu plan';
+  const kicker = tint ? t('Reto de {name}', { name: tint.name }) : 'Tu plan';
   const detalle = esperando
-    ? `Empieza el ${fecha(plan.started)}`
-    : [dia ? `Hoy: ${hoy}` : null, days.length ? `día ${Math.min(status.doneDays + 1, days.length)} de ${days.length}` : null, juntos].filter(Boolean).join(' · ');
+    ? t('Empieza el {fecha}', { fecha: fecha(plan.started) })
+    : [dia ? `Hoy: ${hoy}` : null, days.length ? t('día {Math} de {length}', { Math: Math.min(status.doneDays + 1, days.length), length: days.length }) : null, juntos].filter(Boolean).join(' · ');
   const abrir = () => {
     tocar('hoy', 'plan');
     if (esperando || pendiente === undefined) return navigate(() => router.push(`/planes/${plan.def}`), 'forward');

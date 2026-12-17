@@ -18,6 +18,7 @@ import {
 } from '@/lib/patrones';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 const ALTO = 132;
 
@@ -56,7 +57,7 @@ async function cargar(g: Grafica): Promise<Datos | null> {
     const libros = porLibro(filas.map(([r]) => r), orden);
     return {
       barras: libros.map((l) => ({ etiqueta: books.find((b) => b.id === l.libro)?.abbr ?? l.libro, valor: l.n, ref: l.primera, detalle: `${l.n} ${l.n === 1 ? 'vez' : 'veces'} en ${books.find((b) => b.id === l.libro)?.name}` })),
-      resumen: `${filas.length} veces en ${libros.length} libros`,
+      resumen: t('{length} veces en {length2} libros', { length: filas.length, length2: libros.length }),
     };
   }
   if (g.tipo === 'contar') {
@@ -65,7 +66,7 @@ async function cargar(g: Grafica): Promise<Datos | null> {
     const r = (await res.json()) as { total: number; libros: [string, number, string][] };
     return {
       barras: r.libros.map(([libro, n, primera]) => ({ etiqueta: books.find((b) => b.id === libro)?.abbr ?? libro, valor: n, ref: primera, detalle: `${n} ${n === 1 ? 'versículo' : 'versículos'} en ${books.find((b) => b.id === libro)?.name}` })),
-      resumen: `${r.total} versículos en ${r.libros.length} libros`,
+      resumen: t('{total} versículos en {length} libros', { total: r.total, length: r.libros.length }),
     };
   }
   if (g.tipo === 'terminaciones') {
@@ -113,7 +114,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
   if (grafica.tipo === 'recorrido') {
     return (
       <View style={caja} accessibilityLabel={`Recorrido: ${grafica.tema}`}>
-        <Text style={[styles.etiqueta, { color: colors.warm }]}>De Génesis a Apocalipsis</Text>
+        <Text style={[styles.etiqueta, { color: colors.warm }]}>{t('De Génesis a Apocalipsis')}</Text>
         <Text style={[styles.titulo, { color: colors.text }]}>{titulo}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.paradas}>
           <View style={[styles.linea, { backgroundColor: colors.border }]} />
@@ -135,7 +136,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
             </Pressable>
           ))}
         </ScrollView>
-        <Text style={[styles.pie, { color: colors.muted }]}>Toca una parada para leerla en su capítulo.</Text>
+        <Text style={[styles.pie, { color: colors.muted }]}>{t('Toca una parada para leerla en su capítulo.')}</Text>
       </View>
     );
   }
@@ -147,7 +148,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
         {datos === null ? (
           <ActivityIndicator color={colors.muted} />
         ) : (
-          <Text style={[styles.pie, { color: colors.muted }]}>No se pudo cargar la gráfica. Revisa la conexión.</Text>
+          <Text style={[styles.pie, { color: colors.muted }]}>{t('No se pudo cargar la gráfica. Revisa la conexión.')}</Text>
         )}
       </View>
     );
@@ -196,7 +197,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
             ))}
           </View>
         ) : (
-          <Text style={[styles.pie, { color: colors.muted }]}>Toca un dígito para ver las cifras que terminan en él.</Text>
+          <Text style={[styles.pie, { color: colors.muted }]}>{t('Toca un dígito para ver las cifras que terminan en él.')}</Text>
         )}
       </View>
     );
@@ -278,7 +279,7 @@ function Barras({
         <Pressable
           onPress={() => onOpenRef?.(b.ref)}
           accessibilityRole="link"
-          accessibilityLabel={`${b.etiqueta}, ${b.detalle}. Leer el versículo`}
+          accessibilityLabel={t('{etiqueta}, {detalle}. Leer el versículo', { etiqueta: b.etiqueta, detalle: b.detalle })}
           style={({ pressed }) => [styles.elegida, { backgroundColor: colors.highlight }, pressed && { opacity: 0.7 }]}
         >
           <View style={{ flex: 1 }}>
@@ -289,7 +290,7 @@ function Barras({
           <ChevronRightIcon color={colors.muted} size={16} />
         </Pressable>
       )}
-      <Text style={[styles.pie, { color: colors.muted }]}>Contado por la app en la Reina-Valera 1909. Toca una barra.</Text>
+      <Text style={[styles.pie, { color: colors.muted }]}>{t('Contado por la app en la Reina-Valera 1909. Toca una barra.')}</Text>
     </View>
   );
 }

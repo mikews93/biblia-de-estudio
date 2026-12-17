@@ -93,6 +93,7 @@ import DramatizarHoja from '@/components/DramatizarHoja';
 import { empezarEscucha } from '@/lib/escuchaCompleta';
 import { useVersionPodcast } from '@/lib/herramientas';
 
+import { t as tr } from '@/lib/i18n';
 export default function Reader() {
   const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -410,7 +411,7 @@ export default function Reader() {
               onPress={() => openFicha({ id: t.ficha![0], nombre: t.ficha![1] })}
               style={{ color: colors.accent, fontWeight: '700', textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.accent }}
               accessibilityRole="link"
-              accessibilityLabel={`Ficha de ${t.ficha[1]}`}
+              accessibilityLabel={tr('Ficha de {ficha}', { ficha: t.ficha[1] })}
             >
               {t.texto}
             </Text>
@@ -487,7 +488,7 @@ export default function Reader() {
   const tool = (path: 'podcast' | 'mapa-mental' | 'tarjetas') =>
     navigate(() => router.push(`/${path}/${BOOK_SLUGS[bookId] ?? bookId}/${chapter}` as never), 'forward');
   const noteMark = (n: number) =>
-    notes[n] ? <Text style={{ fontSize: size * 0.7, color: colors.accent }} accessibilityLabel="Tiene nota">{' ✎'}</Text> : null;
+    notes[n] ? <Text style={{ fontSize: size * 0.7, color: colors.accent }} accessibilityLabel={tr('Tiene nota')}>{' ✎'}</Text> : null;
 
   // Letras de las notas al pie (a, b, c…) en el orden del capítulo
   const footnotes = Object.entries(extras?.notes ?? {})
@@ -498,7 +499,7 @@ export default function Reader() {
   const footMark = (n: number) => {
     const letters = footnotes.filter((f) => f.n === n).map((f) => f.letter);
     return letters.length ? (
-      <Text style={{ fontSize: size * 0.6, color: colors.accent, fontWeight: '700' }} accessibilityLabel="Tiene nota al pie">
+      <Text style={{ fontSize: size * 0.6, color: colors.accent, fontWeight: '700' }} accessibilityLabel={tr('Tiene nota al pie')}>
         {'\u2009'}
         {letters.join(',')}
       </Text>
@@ -519,36 +520,36 @@ export default function Reader() {
     catalog.dramatizado.includes(recordingId(bookId, chapter))
       ? {
           key: 'dramatizado',
-          label: 'Dramatizado',
-          hint: 'Escuchar el capítulo dramatizado, con voces, efectos y música',
+          label: tr('Dramatizado'),
+          hint: tr('Escuchar el capítulo dramatizado, con voces, efectos y música'),
           icon: (c: string) => <DramaIcon color={c} size={20} />,
           onPress: () => playDramatized(bookId, chapter, title),
         }
       : {
           key: 'dramatizado',
-          label: 'Dramatizado',
-          hint: 'Dramatizado: narrador, personajes, ambiente y música',
+          label: tr('Dramatizado'),
+          hint: tr('Dramatizado: narrador, personajes, ambiente y música'),
           icon: (c: string) => <DramaIcon color={c} size={20} />,
           onPress: () => setDramatizar(true),
         },
     {
       key: 'completa',
-      label: 'Escucha completa',
-      hint: 'El capítulo, luego la conversación de Ana y Tomás, y al final tus preguntas o el estudio',
+      label: tr('Escucha completa'),
+      hint: tr('El capítulo, luego la conversación de Ana y Tomás, y al final tus preguntas o el estudio'),
       icon: (c: string) => <CompletaIcon color={c} size={20} />,
       onPress: () => empezarEscucha(bookId, chapter, title, versionPodcast.id),
     },
     {
       key: 'escuchar',
-      label: 'Lectura',
-      hint: 'Escuchar la lectura del capítulo',
+      label: tr('Lectura'),
+      hint: tr('Escuchar la lectura del capítulo'),
       icon: (c: string) => <ListenIcon color={c} size={20} />,
       onPress: () => playChapter(bookId, chapter, title),
     },
     {
       key: 'podcast',
-      label: 'Pódcast',
-      hint: 'Resumen del capítulo en audio, como una conversación',
+      label: tr('Pódcast'),
+      hint: tr('Resumen del capítulo en audio, como una conversación'),
       icon: (c: string) => <TalkIcon color={c} size={20} />,
       onPress: () => tool('podcast'),
     },
@@ -559,8 +560,8 @@ export default function Reader() {
           ? [
               {
                 key: 'interlineal',
-                label: 'Interlineal',
-                hint: `Ver cada palabra en ${original(book).name} debajo del texto, con su significado`,
+                label: tr('Interlineal'),
+                hint: tr('Ver cada palabra en {original} debajo del texto, con su significado', { original: original(book).name }),
                 icon: (c: string) => <InterlinearIcon color={c} size={22} letter={original(book).icon} />,
                 onPress: () => update({ study: !settings.study }),
                 on: settings.study,
@@ -572,7 +573,7 @@ export default function Reader() {
               {
                 key: 'original',
                 label: `Oír en ${original(book).rtl ? 'hebreo' : 'griego'}`,
-                hint: `Escuchar el capítulo en ${original(book).name}, con cada palabra iluminada en el interlineal`,
+                hint: tr('Escuchar el capítulo en {original}, con cada palabra iluminada en el interlineal', { original: original(book).name }),
                 icon: (c: string) => <OriginalIcon color={c} size={20} letter={original(book).icon} />,
                 onPress: () => playOriginal(bookId, chapter, title),
               },
@@ -585,10 +586,10 @@ export default function Reader() {
       ? [
           {
             key: 'recorrido',
-            label: journeysFor(bookId, chapter).length ? 'Recorrido' : 'En el mapa',
+            label: journeysFor(bookId, chapter).length ? tr('Recorrido') : tr('En el mapa'),
             hint: journeysFor(bookId, chapter).length
-              ? `Seguir en el mapa: ${journeysFor(bookId, chapter)[0].title}`
-              : 'Seguir en el mapa los lugares del capítulo mientras lees o escuchas',
+              ? tr('Seguir en el mapa: {journeysFor}', { journeysFor: journeysFor(bookId, chapter)[0].title })
+              : tr('Seguir en el mapa los lugares del capítulo mientras lees o escuchas'),
             icon: (c: string) => <RouteIcon color={c} size={20} />,
             onPress: () => navigate(() => router.push(recorridoHref(bookId, chapter) as never), 'forward'),
           },
@@ -596,23 +597,23 @@ export default function Reader() {
       : []),
     {
       key: 'conexiones',
-      label: 'Conexiones',
-      hint: 'Las referencias cruzadas del capítulo como arcos sobre toda la Biblia',
+      label: tr('Conexiones'),
+      hint: tr('Las referencias cruzadas del capítulo como arcos sobre toda la Biblia'),
       icon: (c: string) => <ArcsIcon color={c} size={20} />,
       onPress: () =>
         navigate(() => router.push(`/conexiones?libro=${BOOK_SLUGS[bookId] ?? bookId}&cap=${chapter}` as never), 'forward'),
     },
     {
       key: 'mapa',
-      label: 'Mapa mental',
-      hint: 'Las ideas del capítulo en un mapa',
+      label: tr('Mapa mental'),
+      hint: tr('Las ideas del capítulo en un mapa'),
       icon: (c: string) => <MindMapIcon color={c} size={20} />,
       onPress: () => tool('mapa-mental'),
     },
     {
       key: 'tarjetas',
-      label: 'Tarjetas',
-      hint: 'Tarjetas de repaso del capítulo',
+      label: tr('Tarjetas'),
+      hint: tr('Tarjetas de repaso del capítulo'),
       icon: (c: string) => <CardsIcon color={c} size={20} />,
       onPress: () => tool('tarjetas'),
     },
@@ -634,7 +635,7 @@ export default function Reader() {
   const promesas = selected === null || multi ? [] : hilosEn(bookId, chapter, selected);
   const copiar = async () => {
     if (!verses || !book || selected === null) return;
-    const sigla = version?.abbr ?? 'RV1909';
+    const sigla = version?.abbr ?? tr('RV1909');
     const enlace = verseUrl({ book: book.id, chapter, verse: selected, text: '', reference: cita });
     await Clipboard.setStringAsync(textoParaCopiar(verses, sel, `${cita} (${sigla})`, enlace)).catch(() => {});
     setCopiado(true);
@@ -648,7 +649,7 @@ export default function Reader() {
       : [
           {
             key: 'estudiar',
-            label: 'Estudiar',
+            label: tr('Estudiar'),
             icon: (c: string) => <SparkIcon color={c} size={21} />,
             // Varios: el estudio del tramo, del primero al último elegido.
             onPress: () => setStudy(multi ? { verse: selected, hasta: ultimo } : { verse: selected }),
@@ -657,7 +658,7 @@ export default function Reader() {
             ? [
                 {
                   key: 'original',
-                  label: 'Original',
+                  label: tr('Original'),
                   icon: (c: string) => <Text style={[styles.letter, { color: c }]}>{original(book).icon}</Text>,
                   onPress: () => setPanelTab('interlineal'),
                 },
@@ -665,13 +666,13 @@ export default function Reader() {
             : []),
           {
             key: 'versiones',
-            label: 'Versiones',
+            label: tr('Versiones'),
             icon: (c: string) => <CompareIcon color={c} size={21} />,
             onPress: () => setPanelTab('versiones'),
           },
           {
             key: 'referencias',
-            label: 'Referencias',
+            label: tr('Referencias'),
             badge: refCount || undefined,
             icon: (c: string) => <LinkIcon color={c} size={21} />,
             onPress: () => setPanelTab('referencias'),
@@ -681,7 +682,7 @@ export default function Reader() {
             ? [
                 {
                   key: 'promesa',
-                  label: 'Promesa',
+                  label: tr('Promesa'),
                   badge: promesas.length > 1 ? promesas.length : undefined,
                   icon: (c: string) => <PromiseIcon color={c} size={21} />,
                   onPress: () => (promesas.length > 1 ? setPanelTab('referencias') : abrirHilo(promesas[0].hilo)),
@@ -695,20 +696,20 @@ export default function Reader() {
           { key: 'compartir', label: 'Compartir', icon: (c: string) => <ShareIcon color={c} size={21} />, onPress: () => setSharing(true) },
           {
             key: 'copiar',
-            label: copiado ? 'Copiado' : 'Copiar',
+            label: copiado ? tr('Copiado') : tr('Copiar'),
             icon: (c: string) => (copiado ? <CheckIcon color={c} size={21} /> : <CopyIcon color={c} size={21} />),
             onPress: copiar,
           },
           { key: 'orar', label: 'Orar', icon: (c: string) => <PrayIcon color={c} size={21} />, onPress: () => setPraying(true) },
           {
             key: 'memorizar',
-            label: memorizing ? 'En repaso' : 'Memorizar',
+            label: memorizing ? tr('En repaso') : tr('Memorizar'),
             icon: (c: string) => (memorizing ? <CheckIcon color={c} size={21} /> : <CardsIcon color={c} size={21} />),
             onPress: memorize,
           },
           {
             key: 'preparar',
-            label: 'Preparar',
+            label: tr('Preparar'),
             icon: (c: string) => <LecternIcon color={c} size={21} />,
             onPress: () =>
               navigate(
@@ -802,7 +803,7 @@ export default function Reader() {
                 onPress={() => setShowVersions(true)}
                 style={({ pressed }) => [styles.version, { borderColor: colors.border }, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel={`Versión: ${version?.name ?? 'Reina-Valera 1909'}. Cambiar versión`}
+                accessibilityLabel={`Versión: ${version?.name ?? tr('Reina-Valera 1909')}. Cambiar versión`}
               >
                 <Text style={[styles.versionText, { color: colors.muted }]}>{version?.abbr ?? 'RV1909'}</Text>
                 <ChevronDownIcon color={colors.muted} size={14} strokeWidth={2.2} />
@@ -816,10 +817,10 @@ export default function Reader() {
                   pressed && styles.pressed,
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel="Comparar versiones de este capítulo"
+                accessibilityLabel={tr('Comparar versiones de este capítulo')}
               >
                 <CompareIcon color={colors.muted} size={15} strokeWidth={2} />
-                <Text style={[styles.versionText, { color: colors.muted }]}>Comparar</Text>
+                <Text style={[styles.versionText, { color: colors.muted }]}>{tr('Comparar')}</Text>
               </Pressable>
             </View>
             {/* Las versiones con licencia llevan su aviso a la vista desde que se abre el capítulo, no solo al final. */}
@@ -836,8 +837,8 @@ export default function Reader() {
             {interlinearOn && (
               <Text style={[styles.studyHint, { color: colors.muted }]}>
                 {listening
-                  ? `Cada ${original(book).word} se ilumina mientras suena. Tócala para saltar a ella.`
-                  : `Toca una ${original(book).word} para ver su significado y gramática.`}
+                  ? tr('Cada {original} se ilumina mientras suena. Tócala para saltar a ella.', { original: original(book).word })
+                  : tr('Toca una {original} para ver su significado y gramática.', { original: original(book).word })}
               </Text>
             )}
           </View>
@@ -846,7 +847,7 @@ export default function Reader() {
         {error === NOT_DOWNLOADED ? (
           <Appear style={{ marginTop: 24 }}>
             <NeedsConnection
-              title="Este capítulo no está descargado"
+              title={tr('Este capítulo no está descargado')}
               intro={`Sin conexión solo se abre lo que guardaste en este dispositivo. Descarga ${book?.name ?? 'este libro'} o toda la Biblia para leerla en cualquier lugar.`}
             />
           </Appear>
@@ -1027,7 +1028,7 @@ export default function Reader() {
                   onPress={() => paint(c)}
                   hitSlop={6}
                   accessibilityRole="button"
-                  accessibilityLabel={pintado(c) ? `Quitar resaltado ${c}` : `Resaltar en ${c}`}
+                  accessibilityLabel={pintado(c) ? tr('Quitar resaltado {c}', { c }) : tr('Resaltar en {c}', { c })}
                   style={({ pressed }) => [
                     styles.swatch,
                     { backgroundColor: HIGHLIGHT_COLORS[c], borderColor: pintado(c) ? colors.accent : colors.border },
@@ -1041,7 +1042,7 @@ export default function Reader() {
             <Pressable
               onPress={() => setSelected(null)}
               accessibilityRole="button"
-              accessibilityLabel="Quitar selección"
+              accessibilityLabel={tr('Quitar selección')}
               hitSlop={8}
               style={({ pressed }) => [styles.close, { backgroundColor: colors.background }, pressed && styles.pressed]}
             >
@@ -1050,7 +1051,7 @@ export default function Reader() {
           </View>
           {varios ? (
             <Text style={[styles.consejo, { color: colors.muted }]}>
-              {multi ? `${sel.length} versículos elegidos · toca otros para sumarlos o quitarlos` : 'Toca otros versículos para sumarlos'}
+              {multi ? tr('{length} versículos elegidos · toca otros para sumarlos o quitarlos', { length: sel.length }) : tr('Toca otros versículos para sumarlos')}
             </Text>
           ) : (
             <>
@@ -1062,7 +1063,7 @@ export default function Reader() {
                   style={({ pressed }) => [styles.consejoBoton, pressed && { opacity: 0.6 }]}
                 >
                   <Text style={[styles.consejo, { color: colors.muted }]}>
-                    Para elegir varios, mantén presionado un versículo o <Text style={{ color: colors.accent, fontWeight: '700' }}>toca aquí</Text>
+                    {tr('Para elegir varios, mantén presionado un versículo o')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('toca aquí')}</Text>
                   </Text>
                 </Pressable>
               )}
@@ -1093,7 +1094,7 @@ export default function Reader() {
                 onPress={() => go(-1)}
                 hitSlop={6}
                 accessibilityRole="button"
-                accessibilityLabel="Capítulo anterior"
+                accessibilityLabel={tr('Capítulo anterior')}
                 style={({ pressed }) => [styles.navArrow, pressed && { backgroundColor: colors.accentSoft }]}
               >
                 <ChevronLeftIcon color={colors.text} size={20} strokeWidth={2} />
@@ -1107,7 +1108,7 @@ export default function Reader() {
                 onPress={() => go(1)}
                 hitSlop={6}
                 accessibilityRole="button"
-                accessibilityLabel="Capítulo siguiente"
+                accessibilityLabel={tr('Capítulo siguiente')}
                 style={({ pressed }) => [styles.navArrow, pressed && { backgroundColor: colors.accentSoft }]}
               >
                 <ChevronRightIcon color={colors.text} size={20} strokeWidth={2} />
@@ -1150,7 +1151,7 @@ export default function Reader() {
             ...(multi && { verses: sel }),
             text: selectedText,
             reference: cita,
-            version: version?.abbr ?? 'RV1909',
+            version: version?.abbr ?? tr('RV1909'),
           }}
           onClose={() => setSharing(false)}
         />

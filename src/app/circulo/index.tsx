@@ -41,6 +41,7 @@ import { useAccount } from '@/lib/comunidad';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const go = (href: string) => navigate(() => router.push(href as never), 'forward');
 /** «A», «A y B», «A, B y C». */
 const lista = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
@@ -91,7 +92,7 @@ export default function CirculoScreen() {
     contenido = (
       <>
         <Portada colors={colors} />
-        <Welcome intro="Para entrar al círculo de tu iglesia necesitas una cuenta gratuita." />
+        <Welcome intro={tr('Para entrar al círculo de tu iglesia necesitas una cuenta gratuita.')} />
       </>
     );
   } else if (!estado) {
@@ -119,7 +120,7 @@ export default function CirculoScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Círculo de solteros' }} />
+      <Stack.Screen options={{ title: tr('Círculo de solteros') }} />
       {contenido}
     </ScrollView>
   );
@@ -127,19 +128,19 @@ export default function CirculoScreen() {
 
 function Portada({ colors }: { colors: Colors }) {
   const puntos = [
-    { icon: ChurchIcon, texto: 'Solo personas de tu iglesia, mayores de 18 años, que un líder aprueba.' },
-    { icon: RouteIcon, texto: 'Antes de buscar pareja, un camino de preparación: tu identidad, tu llamado, lo que duele y lo que importa.' },
-    { icon: BooksIcon, texto: 'Cada semana leen un pasaje y responden juntos una pregunta.' },
-    { icon: LockIcon, texto: '«Me gustaría conocerte» es secreto. Solo si los dos se eligen, se avisa a los dos.' },
+    { icon: ChurchIcon, texto: tr('Solo personas de tu iglesia, mayores de 18 años, que un líder aprueba.') },
+    { icon: RouteIcon, texto: tr('Antes de buscar pareja, un camino de preparación: tu identidad, tu llamado, lo que duele y lo que importa.') },
+    { icon: BooksIcon, texto: tr('Cada semana leen un pasaje y responden juntos una pregunta.') },
+    { icon: LockIcon, texto: tr('«Me gustaría conocerte» es secreto. Solo si los dos se eligen, se avisa a los dos.') },
   ];
   return (
     <Appear>
       <View style={[styles.hero, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Anillos colors={colors} />
-        <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>CÍRCULO DE SOLTEROS</Text>
-        <Text style={[styles.heroTitle, { color: colors.text }]}>Conocerse creciendo en la Palabra</Text>
+        <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>{tr('CÍRCULO DE SOLTEROS')}</Text>
+        <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Conocerse creciendo en la Palabra')}</Text>
         <Text style={[styles.verse, { color: colors.muted }]}>
-          «Sigue la justicia, la fe, el amor y la paz, con los que de corazón limpio invocan al Señor.» 2 Timoteo 2:22
+          {tr('«Sigue la justicia, la fe, el amor y la paz, con los que de corazón limpio invocan al Señor.» 2 Timoteo 2:22')}
         </Text>
         <View style={{ gap: 12, marginTop: 18 }}>
           {puntos.map(({ icon: Icon, texto }) => (
@@ -190,7 +191,7 @@ function Anillos({ colors }: { colors: Colors }) {
 function Lidero({ estado, colors }: { estado: EstadoCirculo; colors: Colors }) {
   return (
     <Appear>
-      <SectionTitle>Círculos que lideras</SectionTitle>
+      <SectionTitle>{tr('Círculos que lideras')}</SectionTitle>
       <View style={{ gap: 10, marginBottom: 8 }}>
         {estado.lidero.map((c) => {
           const avisos = c.pendientes + c.reportes;
@@ -246,11 +247,11 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
         <Portada colors={colors} />
         <Appear delay={80}>
           <Card style={{ marginTop: 16 }}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>Primero, tu iglesia</Text>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Primero, tu iglesia')}</Text>
             <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-              El círculo vive dentro de una iglesia que usa Zarza. Entra con el código o el QR de tu iglesia, y vuelve aquí.
+              {tr('El círculo vive dentro de una iglesia que usa Zarza. Entra con el código o el QR de tu iglesia, y vuelve aquí.')}
             </Text>
-            <Button label="Entrar con el código de mi iglesia" icon={ChurchIcon} onPress={() => go('/iglesia')} style={{ marginTop: 14 }} />
+            <Button label={tr('Entrar con el código de mi iglesia')} icon={ChurchIcon} onPress={() => go('/iglesia')} style={{ marginTop: 14 }} />
           </Card>
         </Appear>
       </>
@@ -264,7 +265,7 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
           <Card style={{ marginTop: 16 }}>
             <Text style={[styles.cardTitle, { color: colors.text }]}>{estado.iglesia.nombre} todavía no abrió un círculo</Text>
             <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-              Cuando tu iglesia nombre a sus líderes, el círculo aparecerá aquí. Si quieres que lo abran, cuéntaselo a tu pastor.
+              {tr('Cuando tu iglesia nombre a sus líderes, el círculo aparecerá aquí. Si quieres que lo abran, cuéntaselo a tu pastor.')}
             </Text>
           </Card>
         </Appear>
@@ -279,7 +280,7 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
           <Text style={[text.body, { color: colors.text }]}>
             En tu perfil dice «{etapaCorta(estado.etapa)}». El círculo es para personas solteras. Si cambió tu situación, cámbiala aquí.
           </Text>
-          <Button label="Soy soltero o soltera" kind="outline" onPress={() => act.run(() => cambiarEtapa('soltero')).then(onDone)} style={{ marginTop: 12 }} />
+          <Button label={tr('Soy soltero o soltera')} kind="outline" onPress={() => act.run(() => cambiarEtapa('soltero')).then(onDone)} style={{ marginTop: 12 }} />
         </Card>
       </>
     );
@@ -297,14 +298,13 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
                 <CompassIcon color={colors.warm} size={16} strokeWidth={2} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.cardTitle, { color: colors.text }]}>Antes de entrar: lo que sí importa</Text>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Antes de entrar: lo que sí importa')}</Text>
                 <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-                  Cinco preguntas directas sobre hijos, misiones, ministerio, estudio y trabajo, y finanzas. Tu círculo no ve tus
-                  respuestas, solo en qué coinciden.
+                  {tr('Cinco preguntas directas sobre hijos, misiones, ministerio, estudio y trabajo, y finanzas. Tu círculo no ve tus respuestas, solo en qué coinciden.')}
                 </Text>
               </View>
             </View>
-            <Button label="Responder" onPress={() => go('/circulo/importa')} style={{ marginTop: 14 }} />
+            <Button label={tr('Responder')} onPress={() => go('/circulo/importa')} style={{ marginTop: 14 }} />
           </Card>
         </Appear>
       </>
@@ -324,38 +324,38 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
         <CaminoTarjeta estado={estado} colors={colors} />
         <Card style={{ marginTop: 12, gap: 4 }}>
           <Text style={[styles.cardTitle, { color: colors.text }]}>Pide entrar al círculo de {estado.iglesia.nombre}</Text>
-          <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>Un líder del círculo revisa cada pedido.</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>{tr('Un líder del círculo revisa cada pedido.')}</Text>
 
-          <Text style={[styles.label, { color: colors.muted }]}>¿Qué buscas?</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{tr('¿Qué buscas?')}</Text>
           <Chips options={opciones} value={estado.importa.solteria ? 'soltero' : etapa} onChange={setEtapa} />
           <Text style={[text.small, { color: colors.muted, marginTop: 6, lineHeight: 19 }]}>
             {etapa === 'abierto' && !estado.importa.solteria
-              ? `Las personas de tu círculo verán que estás abierto o abierta a conocer a alguien. Con el camino terminado podrás usar «Me gustaría conocerte».`
-              : 'Participas en las lecturas y conversaciones. Nadie podrá marcarte con «Me gustaría conocerte».'}
+              ? tr('Las personas de tu círculo verán que estás abierto o abierta a conocer a alguien. Con el camino terminado podrás usar «Me gustaría conocerte».', {  })
+              : tr('Participas en las lecturas y conversaciones. Nadie podrá marcarte con «Me gustaría conocerte».')}
           </Text>
 
-          <Text style={[styles.label, { color: colors.muted }]}>Tu fecha de nacimiento</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{tr('Tu fecha de nacimiento')}</Text>
           <View style={styles.fecha}>
-            <Field value={dia} onChangeText={(t) => setDia(numero(t, 2))} placeholder="Día" keyboardType="number-pad" style={styles.fechaCorta} accessibilityLabel="Día" />
-            <Field value={mes} onChangeText={(t) => setMes(numero(t, 2))} placeholder="Mes" keyboardType="number-pad" style={styles.fechaCorta} accessibilityLabel="Mes" />
-            <Field value={anio} onChangeText={(t) => setAnio(numero(t, 4))} placeholder="Año" keyboardType="number-pad" style={styles.fechaLarga} accessibilityLabel="Año" />
+            <Field value={dia} onChangeText={(t) => setDia(numero(t, 2))} placeholder={tr('Día')} keyboardType="number-pad" style={styles.fechaCorta} accessibilityLabel={tr('Día')} />
+            <Field value={mes} onChangeText={(t) => setMes(numero(t, 2))} placeholder={tr('Mes')} keyboardType="number-pad" style={styles.fechaCorta} accessibilityLabel={tr('Mes')} />
+            <Field value={anio} onChangeText={(t) => setAnio(numero(t, 4))} placeholder={tr('Año')} keyboardType="number-pad" style={styles.fechaLarga} accessibilityLabel={tr('Año')} />
           </View>
           <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Solo la ven los líderes. El círculo es para mayores de {EDAD_MINIMA}.</Text>
 
-          <Text style={[styles.label, { color: colors.muted }]}>Eres</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{tr('Eres')}</Text>
           <Chips options={SEXOS} value={sexo as Sexo} onChange={setSexo} />
           <Text style={[text.small, { color: colors.muted, marginTop: 6, lineHeight: 19 }]}>
-            Los líderes solo ven cuántos hombres y mujeres hay, para cuidar que el grupo sea parejo.
+            {tr('Los líderes solo ven cuántos hombres y mujeres hay, para cuidar que el grupo sea parejo.')}
           </Text>
 
-          <Text style={[styles.label, { color: colors.muted }]}>Tu círculo</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{tr('Tu círculo')}</Text>
           <View style={{ gap: 8 }}>
             {circulos.map((c) => (
               <OpcionCirculo key={c.id} c={c} on={circulo === c.id} onPress={() => setCirculo(c.id)} colors={colors} />
             ))}
           </View>
 
-          <Text style={[styles.label, { color: colors.muted }]}>El acuerdo del círculo</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{tr('El acuerdo del círculo')}</Text>
           <View style={[styles.acuerdo, { backgroundColor: colors.background, borderColor: colors.border }]}>
             {estado.acuerdo.map((a) => (
               <View key={a} style={styles.punto}>
@@ -373,10 +373,10 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
             <View style={[styles.box, { borderColor: acepto ? colors.accent : colors.border, backgroundColor: acepto ? colors.accent : 'transparent' }]}>
               {acepto && <CheckIcon color={colors.surface} size={14} strokeWidth={2.6} />}
             </View>
-            <Text style={[text.body, { color: colors.text, flex: 1 }]}>Acepto el acuerdo</Text>
+            <Text style={[text.body, { color: colors.text, flex: 1 }]}>{tr('Acepto el acuerdo')}</Text>
           </Pressable>
 
-          <Button label="Pedir entrar" onPress={enviar} busy={act.busy} disabled={!completo} style={{ marginTop: 14 }} />
+          <Button label={tr('Pedir entrar')} onPress={enviar} busy={act.busy} disabled={!completo} style={{ marginTop: 14 }} />
           <ErrorText>{act.error}</ErrorText>
         </Card>
       </Appear>
@@ -401,7 +401,7 @@ function CaminoTarjeta({ estado, colors }: { estado: EstadoCirculo; colors: Colo
           CAMINO DE PREPARACIÓN · {c.completo ? 'TERMINADO' : `${c.hechas} DE ${ETAPAS_CAMINO}`}
         </Text>
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 3 }}>
-          {c.completo ? 'Vuelve a tus respuestas cuando quieras' : c.hechas ? 'Sigue tu camino' : 'Prepárate primero con Dios'}
+          {c.completo ? tr('Vuelve a tus respuestas cuando quieras') : c.hechas ? tr('Sigue tu camino') : tr('Prepárate primero con Dios')}
         </Text>
         {!c.completo && (
           <View style={{ marginTop: 8 }}>
@@ -451,14 +451,14 @@ function Espera({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
       <Appear delay={80}>
         <View style={[styles.today, { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 16 }]}>
           <View style={[styles.stripe, { backgroundColor: colors.warm }]} />
-          <Text style={[styles.kicker, { color: colors.warm }]}>PEDIDO ENVIADO</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('PEDIDO ENVIADO')}</Text>
           <Text style={[styles.todayTitle, { color: colors.text }]}>{estado.miembro!.circulo.nombre}</Text>
           <Text style={[text.body, { color: colors.text, marginTop: 8 }]}>
-            Un líder revisará tu pedido. Te avisaremos cuando entres, si tienes las notificaciones activas.
+            {tr('Un líder revisará tu pedido. Te avisaremos cuando entres, si tienes las notificaciones activas.')}
           </Text>
         </View>
       </Appear>
-      <Salir colors={colors} onDone={onDone} texto="Retirar mi pedido" />
+      <Salir colors={colors} onDone={onDone} texto={tr('Retirar mi pedido')} />
     </>
   );
 }
@@ -467,7 +467,7 @@ function Pausado({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Co
   return (
     <>
       <Card style={{ marginTop: 8 }}>
-        <Text style={[styles.cardTitle, { color: colors.text }]}>Tu participación está en pausa</Text>
+        <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Tu participación está en pausa')}</Text>
         <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
           Alguien de {estado.miembro!.circulo.nombre} reportó una situación. Un líder la revisará y conversará contigo.
         </Text>
@@ -516,15 +516,15 @@ function Dentro({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
               <Avatar name={estado.conocer.otro.nombre} foto={estado.conocer.otro.foto} size={46} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kicker, { color: colors.warm }]}>
-                  CONOCERNOS · {estado.conocer.progreso.terminado ? 'SEMANA COMPLETA' : `DÍA ${estado.conocer.progreso.dia} DE 7`}
+                  CONOCERNOS · {estado.conocer.progreso.terminado ? tr('SEMANA COMPLETA') : tr('DÍA {dia} DE 7', { dia: estado.conocer.progreso.dia })}
                 </Text>
                 <Text style={[styles.cardTitle, { color: colors.text, marginTop: 2 }]}>Tú y {estado.conocer.otro.nombre.split(' ')[0]}</Text>
                 <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>
                   {estado.conocer.mensajesNuevos
                     ? `${estado.conocer.mensajesNuevos} ${estado.conocer.mensajesNuevos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}`
                     : estado.conocer.progreso.abierto
-                      ? 'Hay una pregunta esperándote'
-                      : 'El siguiente día se abre mañana'}
+                      ? tr('Hay una pregunta esperándote')
+                      : tr('El siguiente día se abre mañana')}
                 </Text>
               </View>
               <ChevronRightIcon color={colors.warm} size={20} />
@@ -547,14 +547,14 @@ function Dentro({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
         <TuEtapa estado={estado} colors={colors} onDone={onDone} />
       </Appear>
 
-      <SectionTitle>Las personas del círculo</SectionTitle>
+      <SectionTitle>{tr('Las personas del círculo')}</SectionTitle>
       <Marcas estado={estado} colors={colors} />
       <View style={{ gap: 10 }}>
         {(estado.personas ?? []).map((p) => (
           <FilaPersona key={p.id} p={p} estado={estado} colors={colors} onDone={onDone} />
         ))}
         {!estado.personas?.length && (
-          <Text style={[text.body, { color: colors.muted }]}>Eres la primera persona del círculo. Pronto llegarán más.</Text>
+          <Text style={[text.body, { color: colors.muted }]}>{tr('Eres la primera persona del círculo. Pronto llegarán más.')}</Text>
         )}
       </View>
 
@@ -589,20 +589,20 @@ function Semana({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
 
       {editando ? (
         <>
-          <Field value={borrador} onChangeText={setBorrador} multiline maxLength={1200} placeholder="Escribe lo que piensas. Lo leerá tu círculo." style={{ marginTop: 10 }} />
+          <Field value={borrador} onChangeText={setBorrador} multiline maxLength={1200} placeholder={tr('Escribe lo que piensas. Lo leerá tu círculo.')} style={{ marginTop: 10 }} />
           <View style={[styles.rowButtons, { marginTop: 10 }]}>
-            <Button label={mia ? 'Guardar' : 'Compartir con el círculo'} onPress={guardar} busy={act.busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
-            {mia && <Button label="Cancelar" kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />}
+            <Button label={mia ? tr('Guardar') : tr('Compartir con el círculo')} onPress={guardar} busy={act.busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
+            {mia && <Button label={tr('Cancelar')} kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />}
           </View>
           <ErrorText>{act.error}</ErrorText>
         </>
       ) : (
         <View style={[styles.respuesta, { borderColor: colors.border }]}>
-          <Text style={[text.small, { color: colors.muted }]}>Tu respuesta</Text>
+          <Text style={[text.small, { color: colors.muted }]}>{tr('Tu respuesta')}</Text>
           <Text style={[styles.respuestaTexto, { color: colors.text }]}>{mia?.texto}</Text>
           <View style={[styles.rowButtons, { marginTop: 4 }]}>
-            <Button label="Cambiar" kind="quiet" onPress={() => setEditando(true)} />
-            <Button label="Borrar" kind="quiet" onPress={() => act.run(() => borrarRespuestaSemana()).then(onDone)} />
+            <Button label={tr('Cambiar')} kind="quiet" onPress={() => setEditando(true)} />
+            <Button label={tr('Borrar')} kind="quiet" onPress={() => act.run(() => borrarRespuestaSemana()).then(onDone)} />
           </View>
         </View>
       )}
@@ -624,7 +624,7 @@ function Semana({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
         </View>
       )}
       {!otros.length && !mia && (
-        <Text style={[text.small, { color: colors.muted, marginTop: 10 }]}>Nadie respondió todavía esta semana. Puedes ser la primera persona.</Text>
+        <Text style={[text.small, { color: colors.muted, marginTop: 10 }]}>{tr('Nadie respondió todavía esta semana. Puedes ser la primera persona.')}</Text>
       )}
     </View>
   );
@@ -639,17 +639,17 @@ function TuEtapa({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Co
   };
   return (
     <Card style={{ marginTop: 14 }}>
-      <Text style={[styles.kicker, { color: colors.muted }]}>LO QUE VE TU CÍRCULO</Text>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{tr('LO QUE VE TU CÍRCULO')}</Text>
       <View style={{ marginTop: 10 }}>
         <Chips options={estado.importa?.solteria ? ETAPAS_CIRCULO.filter((e) => e.value === 'soltero') : ETAPAS_CIRCULO} value={valor} onChange={cambiar} />
       </View>
       <Text style={[text.small, { color: colors.muted, marginTop: 8, lineHeight: 19 }]}>
-        Solo lo ven las personas de tu círculo. Si dejas de estar abierto o abierta, tus marcas se retiran sin que nadie lo sepa.
+        {tr('Solo lo ven las personas de tu círculo. Si dejas de estar abierto o abierta, tus marcas se retiran sin que nadie lo sepa.')}
       </Text>
       {!!estado.importa?.proposito && <Text style={[styles.proposito, { color: colors.text, borderColor: colors.border }]}>«{estado.importa.proposito}»</Text>}
       <Pressable onPress={() => go('/circulo/importa')} accessibilityRole="link" hitSlop={6} style={styles.cambiarImporta}>
         <CompassIcon color={colors.accent} size={15} />
-        <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>Cambiar «Lo que sí importa»</Text>
+        <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>{tr('Cambiar «Lo que sí importa»')}</Text>
       </Pressable>
       <ErrorText>{act.error}</ErrorText>
     </Card>
@@ -663,12 +663,12 @@ function Marcas({ estado, colors }: { estado: EstadoCirculo; colors: Colors }) {
       <LockIcon color={colors.accent} size={16} strokeWidth={2} />
       <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
         {estado.etapa !== 'abierto'
-          ? 'Para usar «Me gustaría conocerte», elige arriba que estás abierto o abierta a conocer a alguien.'
+          ? tr('Para usar «Me gustaría conocerte», elige arriba que estás abierto o abierta a conocer a alguien.')
           : !estado.camino.completo
-            ? `Para usar «Me gustaría conocerte», termina el camino de preparación (llevas ${estado.camino.hechas} de ${ETAPAS_CAMINO}). Mientras tanto, conózcanse leyendo juntos.`
+            ? tr('Para usar «Me gustaría conocerte», termina el camino de preparación (llevas {hechas} de {ETAPAS_CAMINO}). Mientras tanto, conózcanse leyendo juntos.', { hechas: estado.camino.hechas, ETAPAS_CAMINO })
             : estado.conocer
-            ? 'Mientras estés en «Conocernos» no puedes marcar a nadie más.'
-              : `«Me gustaría conocerte» es secreto. Tienes ${m.maxAbiertas - m.abiertas} de ${m.maxAbiertas} marcas libres y ${Math.max(0, m.maxMes - m.mes)} de ${m.maxMes} este mes. Se puede marcar a alguien después de responder los dos ${m.semanasEnComun} preguntas de la semana, y cada marca vence en ${m.dias} días.`}
+            ? tr('Mientras estés en «Conocernos» no puedes marcar a nadie más.')
+              : tr('«Me gustaría conocerte» es secreto. Tienes {m} de {maxAbiertas} marcas libres y {Math} de {maxMes} este mes. Se puede marcar a alguien después de responder los dos {semanasEnComun} preguntas de la semana, y cada marca vence en {dias} días.', { m: m.maxAbiertas - m.abiertas, maxAbiertas: m.maxAbiertas, Math: Math.max(0, m.maxMes - m.mes), maxMes: m.maxMes, semanasEnComun: m.semanasEnComun, dias: m.dias })}
       </Text>
     </View>
   );
@@ -696,11 +696,11 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
   let motivo: string | null = null;
   if (!p.marcada && !p.puedoMarcar && estado.etapa === 'abierto') {
     if (p.etapa !== 'abierto' || !p.coincidencias) motivo = `${nombre} participa solo para hacer amistades.`;
-    else if (!estado.camino.completo) motivo = 'Podrás marcar a alguien cuando termines el camino de preparación.';
-    else if (p.coincidencias.choca) motivo = `Por lo que respondieron, van hacia lugares distintos en algo que no se negocia. Pueden ser buenos amigos en el círculo.`;
+    else if (!estado.camino.completo) motivo = tr('Podrás marcar a alguien cuando termines el camino de preparación.');
+    else if (p.coincidencias.choca) motivo = tr('Por lo que respondieron, van hacia lugares distintos en algo que no se negocia. Pueden ser buenos amigos en el círculo.', {  });
     else if (faltan > 0) motivo = `Para poder marcarse, respondan los dos ${faltan === 1 ? 'una pregunta más' : `${faltan} preguntas más`} de la semana.`;
     else if (estado.conocer) motivo = null;
-    else motivo = 'Ahora no puedes marcar a esta persona.';
+    else motivo = tr('Ahora no puedes marcar a esta persona.');
   }
 
   return (
@@ -719,7 +719,7 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
           <View style={styles.tags}>
             {p.etapa === 'abierto' && (
               <View style={[styles.tag, { borderColor: colors.warm }]}>
-                <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '600' }}>Abierto/a a conocer a alguien</Text>
+                <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '600' }}>{tr('Abierto/a a conocer a alguien')}</Text>
               </View>
             )}
             {p.enComun > 0 && (
@@ -737,7 +737,7 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
           {!!p.bio && <Text style={[text.body, { color: colors.text }]}>{p.bio}</Text>}
           {!!p.proposito && (
             <View style={{ marginTop: p.bio ? 12 : 0 }}>
-              <Text style={[styles.kicker, { color: colors.muted }]}>SU PROPÓSITO</Text>
+              <Text style={[styles.kicker, { color: colors.muted }]}>{tr('SU PROPÓSITO')}</Text>
               <Text style={[styles.proposito, { color: colors.text, borderColor: colors.warm, marginTop: 4 }]}>«{p.proposito}»</Text>
             </View>
           )}
@@ -759,14 +759,14 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
           )}
           {mutuo ? (
             <View style={[styles.mutuo, { backgroundColor: colors.warmSoft }]}>
-              <Text style={[styles.kicker, { color: colors.warm }]}>ES MUTUO</Text>
+              <Text style={[styles.kicker, { color: colors.warm }]}>{tr('ES MUTUO')}</Text>
               <Text style={[text.body, { color: colors.text, marginTop: 4 }]}>{nombre} también quiere conocerte.</Text>
-              <Button label="Empezar «Conocernos»" onPress={() => go(`/circulo/conocer/${mutuo}`)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+              <Button label={tr('Empezar «Conocernos»')} onPress={() => go(`/circulo/conocer/${mutuo}`)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
             </View>
           ) : p.marcada || p.puedoMarcar ? (
             <>
               <Button
-                label={p.marcada ? 'Quitar «Me gustaría conocerte»' : 'Me gustaría conocerte'}
+                label={p.marcada ? tr('Quitar «Me gustaría conocerte»') : tr('Me gustaría conocerte')}
                 icon={HeartIcon}
                 kind={p.marcada ? 'outline' : 'primary'}
                 onPress={toggleMarca}
@@ -775,8 +775,8 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
               />
               <Text style={[text.small, { color: colors.muted, marginTop: 8, lineHeight: 19 }]}>
                 {p.marcada
-                  ? `${nombre} no lo sabe. Si también te marca, se avisará a los dos.`
-                  : `${nombre} no se enterará a menos que también te marque.`}
+                  ? tr('{nombre} no lo sabe. Si también te marca, se avisará a los dos.', { nombre })
+                  : tr('{nombre} no se enterará a menos que también te marque.', { nombre })}
               </Text>
             </>
           ) : (
@@ -788,7 +788,7 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
           ) : (
             <Pressable onPress={() => setReportando(true)} accessibilityRole="button" hitSlop={6} style={[styles.reportLink]}>
               <FlagIcon color={colors.muted} size={14} />
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Reportar o bloquear</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Reportar o bloquear')}</Text>
             </Pressable>
           )}
         </View>
@@ -800,9 +800,9 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
 function Salir({ colors, onDone, texto = 'Salir del círculo' }: { colors: Colors; onDone: () => void; texto?: string }) {
   const salir = async () => {
     const ok = await confirm(
-      '¿Salir del círculo?',
-      'Se borran tus marcas y se cierra «Conocernos» si estabas en uno. Tus respuestas de la semana se quedan con el grupo.',
-      'Salir',
+      tr('¿Salir del círculo?'),
+      tr('Se borran tus marcas y se cierra «Conocernos» si estabas en uno. Tus respuestas de la semana se quedan con el grupo.'),
+      tr('Salir'),
     );
     if (ok) await salirCirculo().catch(() => {});
     onDone();
@@ -812,7 +812,7 @@ function Salir({ colors, onDone, texto = 'Salir del círculo' }: { colors: Color
       <View style={styles.punto}>
         <PeopleIcon color={colors.muted} size={16} />
         <Text style={[text.small, { color: colors.muted, flex: 1, lineHeight: 19 }]}>
-          Los líderes no leen tus conversaciones: solo ven lo que alguien reporta. El círculo no reemplaza el consejo pastoral.
+          {tr('Los líderes no leen tus conversaciones: solo ven lo que alguien reporta. El círculo no reemplaza el consejo pastoral.')}
         </Text>
       </View>
       <Button label={texto} kind="quiet" onPress={salir} style={{ alignSelf: 'flex-start', marginTop: 6 }} />

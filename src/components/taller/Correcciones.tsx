@@ -7,6 +7,7 @@ import { Correccion, aplicarCorrecciones, deshacerCorrecciones, diferencias, est
 import { Mensaje, actualizarMensaje } from '@/lib/taller';
 import { Colors, serif } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   mensaje: Mensaje;
   /** La respuesta de la IA con las correcciones (vacía mientras no se han pedido). */
@@ -38,9 +39,9 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
             <PencilIcon color={colors.accent} size={18} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.inviteTitle, { color: colors.text }]}>¿Corregimos tu texto?</Text>
+            <Text style={[styles.inviteTitle, { color: colors.text }]}>{tr('¿Corregimos tu texto?')}</Text>
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
-              La IA propone ajustes puntuales a lo que ya escribiste, según esta revisión. Ves cada cambio y decides cuáles aplicar.
+              {tr('La IA propone ajustes puntuales a lo que ya escribiste, según esta revisión. Ves cada cambio y decides cuáles aplicar.')}
             </Text>
           </View>
         </View>
@@ -49,7 +50,7 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
           accessibilityRole="button"
           style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
         >
-          <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Proponer correcciones</Text>
+          <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Proponer correcciones')}</Text>
         </Pressable>
       </Appear>
     );
@@ -69,17 +70,17 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
   };
 
   return (
-    <View style={styles.wrap} accessibilityLabel="Correcciones a tu texto">
-      <Text style={[styles.kicker, { color: colors.muted }]}>CORRECCIONES A TU TEXTO</Text>
+    <View style={styles.wrap} accessibilityLabel={tr('Correcciones a tu texto')}>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{tr('CORRECCIONES A TU TEXTO')}</Text>
       {busy && !lista.length && (
         <View style={styles.center}>
           <ActivityIndicator color={colors.accent} />
-          <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>Leyendo tu borrador frase por frase…</Text>
+          <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>{tr('Leyendo tu borrador frase por frase…')}</Text>
         </View>
       )}
       {sinCambios && (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>No encontró nada que corregir en lo que escribiste.</Text>
+          <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>{tr('No encontró nada que corregir en lo que escribiste.')}</Text>
         </View>
       )}
 
@@ -96,10 +97,10 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
               {estado === 'aplicada' ? (
                 <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
                   <CheckIcon color={colors.accent} size={13} />
-                  <Text style={[styles.pillText, { color: colors.accent }]}>Aplicada</Text>
+                  <Text style={[styles.pillText, { color: colors.accent }]}>{tr('Aplicada')}</Text>
                 </View>
               ) : estado === 'no-coincide' ? (
-                <Text style={[styles.pillText, { color: colors.muted }]}>Ya cambiaste este texto</Text>
+                <Text style={[styles.pillText, { color: colors.muted }]}>{tr('Ya cambiaste este texto')}</Text>
               ) : null}
             </View>
             <Text style={[styles.diff, { color: colors.text, opacity: fuera || estado === 'no-coincide' ? 0.5 : 1 }]}>
@@ -120,8 +121,8 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
             {!!c.porque && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 }}>{c.porque}</Text>}
             {estado === 'pendiente' && (
               <View style={styles.choice} accessibilityRole="radiogroup">
-                <Opcion on={!fuera} label="Aceptar" icon="si" colors={colors} onPress={() => setDescartadas((d) => sin(d, clave(c)))} />
-                <Opcion on={fuera} label="Descartar" icon="no" colors={colors} onPress={() => setDescartadas((d) => new Set(d).add(clave(c)))} />
+                <Opcion on={!fuera} label={tr('Aceptar')} icon="si" colors={colors} onPress={() => setDescartadas((d) => sin(d, clave(c)))} />
+                <Opcion on={fuera} label={tr('Descartar')} icon="no" colors={colors} onPress={() => setDescartadas((d) => new Set(d).add(clave(c)))} />
               </View>
             )}
           </Appear>
@@ -135,7 +136,7 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
             {hecho.n === 1 ? 'Se aplicó 1 corrección a tu borrador' : `Se aplicaron ${hecho.n} correcciones a tu borrador`}
           </Text>
           <Pressable onPress={deshacer} hitSlop={8} accessibilityRole="button">
-            <Text style={{ color: colors.background, fontWeight: '700', textDecorationLine: 'underline' }}>Deshacer</Text>
+            <Text style={{ color: colors.background, fontWeight: '700', textDecorationLine: 'underline' }}>{tr('Deshacer')}</Text>
           </Pressable>
         </Appear>
       )}
@@ -150,10 +151,10 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
           >
             <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>
               {elegidas.length === 0
-                ? 'Ninguna corrección elegida'
+                ? tr('Ninguna corrección elegida')
                 : elegidas.length === 1
-                  ? 'Aplicar 1 corrección'
-                  : `Aplicar ${elegidas.length} correcciones`}
+                  ? tr('Aplicar 1 corrección')
+                  : tr('Aplicar {length} correcciones', { length: elegidas.length })}
             </Text>
           </Pressable>
         )}

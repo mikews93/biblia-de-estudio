@@ -35,6 +35,7 @@ import { verseHref } from '@/lib/routes';
 import { navigate } from '@/lib/transition';
 import { citaDe } from '@/lib/seleccion';
 
+import { t as tr } from '@/lib/i18n';
 export type Tab = 'interlineal' | 'versiones' | 'referencias' | 'diccionario' | 'mapa' | 'comentario' | 'grupo';
 
 type Props = {
@@ -65,18 +66,18 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
   const promesas = useMemo(() => hilosEn(book.id, chapter, verse), [book, chapter, verse]);
 
   const tabs: [Tab, string][] = [
-    ['interlineal', 'Interlineal'],
-    ['versiones', 'Versiones'],
-    ['referencias', 'Referencias'],
-    ['diccionario', 'Diccionario'],
-    ['mapa', 'Mapa'],
-    ['comentario', 'Comentario'],
-    ['grupo', 'Grupo'],
+    ['interlineal', tr('Interlineal')],
+    ['versiones', tr('Versiones')],
+    ['referencias', tr('Referencias')],
+    ['diccionario', tr('Diccionario')],
+    ['mapa', tr('Mapa')],
+    ['comentario', tr('Comentario')],
+    ['grupo', tr('Grupo')],
   ];
 
   return (
     <Modal transparent animationType="slide" visible={focused} onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       {/* Este contenedor centra la hoja: con position absolute, alignSelf no la centraba en pantallas anchas. */}
       <View style={styles.sheetWrap} pointerEvents="box-none">
         <View style={[styles.sheet, wide && styles.sheetWide, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -91,7 +92,7 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
               onPress={onClose}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar panel"
+              accessibilityLabel={tr('Cerrar panel')}
               style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.close, { backgroundColor: hovered || pressed ? colors.border : 'transparent' }]}
             >
               <CloseIcon color={colors.muted} size={18} />
@@ -143,7 +144,7 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
           <ScrollView contentContainerStyle={styles.body}>
             {varios && tab !== 'versiones' && tab !== 'referencias' && (
               <View style={styles.focoRow} accessibilityRole="tablist">
-                <Text style={[styles.focoLabel, { color: colors.muted }]}>Versículo</Text>
+                <Text style={[styles.focoLabel, { color: colors.muted }]}>{tr('Versículo')}</Text>
                 {varios.map((n) => (
                   <Pressable
                     key={n}
@@ -234,7 +235,7 @@ function Interlinear({ book, chapter, verse, colors }: { book: Book; chapter: nu
           <WhyButton onPress={() => setWhy(true)} />
         </View>
       ) : (
-        <Text style={[styles.hint, { color: colors.muted }]}>Toca una palabra para ver su lema, significado y gramática.</Text>
+        <Text style={[styles.hint, { color: colors.muted }]}>{tr('Toca una palabra para ver su lema, significado y gramática.')}</Text>
       )}
       <View style={[styles.words, lang.rtl && styles.rtl]}>
         {words.map(([greek, translit, es], i) => (
@@ -314,7 +315,7 @@ function CrossRefs({
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>
             {refs.length ? `${tsk.length} ${tsk.length === 1 ? 'referencia más' : 'referencias más'}` : `${tsk.length} ${tsk.length === 1 ? 'referencia' : 'referencias'}`}
           </Text>
-          <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>Del Treasury of Scripture Knowledge (siglo XIX)</Text>
+          <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>{tr('Del Treasury of Scripture Knowledge (siglo XIX)')}</Text>
         </View>
         {verTsk ? <ChevronUpIcon color={colors.accent} size={18} /> : <ChevronDownIcon color={colors.accent} size={18} />}
       </Pressable>
@@ -344,7 +345,7 @@ function CrossRefs({
     return (
       <View>
         {arriba}
-        {tesoro || <Text style={{ color: colors.muted }}>No hay referencias cruzadas para este versículo.</Text>}
+        {tesoro || <Text style={{ color: colors.muted }}>{tr('No hay referencias cruzadas para este versículo.')}</Text>}
       </View>
     );
 
@@ -434,7 +435,7 @@ function Places({
   }, [book, chapter]);
 
   if (!places) return <ActivityIndicator color={colors.accent} />;
-  if (!places.length) return <Text style={{ color: colors.muted }}>Este capítulo no nombra lugares que se puedan ubicar.</Text>;
+  if (!places.length) return <Text style={{ color: colors.muted }}>{tr('Este capítulo no nombra lugares que se puedan ubicar.')}</Text>;
   const here = places.filter((p) => p.verses.includes(verse));
 
   return (
@@ -442,7 +443,7 @@ function Places({
       <Text style={[styles.hint, { color: colors.muted }]}>
         {here.length
           ? `En este versículo: ${here.map((p) => p.name).join(', ')}. En gris, los demás lugares del capítulo.`
-          : 'Este versículo no nombra lugares; estos son los del capítulo.'}
+          : tr('Este versículo no nombra lugares; estos son los del capítulo.')}
       </Text>
       <PlaceMap
         places={places}

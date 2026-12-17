@@ -11,6 +11,7 @@ import { type ComoVa, MIN_COLECTIVO, type RetoVista, porcentajes, quedan } from 
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const LETRAS = ['A', 'B', 'C', 'D'];
 
 /**
@@ -73,7 +74,7 @@ export default function ComoVaReto() {
       contentContainerStyle={styles.pagina}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} tintColor={colors.accent} />}
     >
-      <Stack.Screen options={{ title: 'Cómo va el reto' }} />
+      <Stack.Screen options={{ title: t('Cómo va el reto') }} />
       <Appear>
         <Text style={[styles.kicker, { color: colors.warm }]}>{abierto ? quedan(reto.hasta).toUpperCase() : 'TERMINÓ'}</Text>
         <Text style={[styles.titulo, { color: colors.text }]}>{reto.titulo}</Text>
@@ -86,13 +87,13 @@ export default function ComoVaReto() {
           <Cifra valor={comoVa.sumados} etiqueta="se sumaron a la tarea" colors={colors} />
         </View>
         <Text style={[text.small, { color: colors.muted, marginTop: 10, lineHeight: 19 }]}>
-          Nadie ve el resultado de otro: tú tampoco. Solo ves cómo le fue a la iglesia en conjunto.
+          {t('Nadie ve el resultado de otro: tú tampoco. Solo ves cómo le fue a la iglesia en conjunto.')}
         </Text>
       </Appear>
 
       {dificil && hayNumeros ? (
         <Appear delay={60}>
-          <Seccion titulo="La que más costó" colors={colors}>
+          <Seccion titulo={t('La que más costó')} colors={colors}>
             <Text style={[styles.pregunta, { color: colors.text }]}>{dificil.texto}</Text>
             {dificil.opciones.map((o, i) => {
               const p = porcentajes(dificil.votos)?.[i] ?? 0;
@@ -113,7 +114,7 @@ export default function ComoVaReto() {
               );
             })}
             <Text style={[text.small, { color: colors.muted, marginTop: 12, lineHeight: 19 }]}>
-              Puede ser un buen punto para retomar el domingo o en el grupo.
+              {t('Puede ser un buen punto para retomar el domingo o en el grupo.')}
             </Text>
           </Seccion>
         </Appear>
@@ -129,16 +130,16 @@ export default function ComoVaReto() {
 
       {abierto ? (
         <Appear delay={120}>
-          <Seccion titulo="Para proyectar o compartir" colors={colors}>
+          <Seccion titulo={t('Para proyectar o compartir')} colors={colors}>
             <View style={styles.qrFila}>
               <View style={[styles.qrCaja, { borderColor: colors.border }]}>
                 <Qr value={enlaceReto(reto.codigo)} size={132} />
               </View>
               <View style={{ flex: 1, minWidth: 160 }}>
-                <Text style={[text.small, { color: colors.muted }]}>Escanéalo o entra a</Text>
+                <Text style={[text.small, { color: colors.muted }]}>{t('Escanéalo o entra a')}</Text>
                 <Text style={[styles.enlace, { color: colors.text }]}>{enlaceRetoCorto(reto.codigo)}</Text>
-                <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>No hace falta cuenta para responder.</Text>
-                <Button label="Compartir" icon={ShareIcon} kind="outline" onPress={compartir} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+                <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{t('No hace falta cuenta para responder.')}</Text>
+                <Button label={t('Compartir')} icon={ShareIcon} kind="outline" onPress={compartir} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
               </View>
             </View>
           </Seccion>
@@ -147,7 +148,7 @@ export default function ComoVaReto() {
 
       {reto.abierta ? (
         <Appear delay={180}>
-          <Seccion titulo={`Lo que escribieron (${comoVa.muro.length})`} colors={colors}>
+          <Seccion titulo={t('Lo que escribieron ({length})', { length: comoVa.muro.length })} colors={colors}>
             <Text style={[text.small, { color: colors.muted, marginBottom: 6 }]}>{reto.abierta}</Text>
             {comoVa.muro.length ? (
               comoVa.muro.map((r) => (
@@ -174,7 +175,7 @@ export default function ComoVaReto() {
                 </View>
               ))
             ) : (
-              <Text style={[text.body, { color: colors.muted }]}>Todavía nadie escribió.</Text>
+              <Text style={[text.body, { color: colors.muted }]}>{t('Todavía nadie escribió.')}</Text>
             )}
           </Seccion>
         </Appear>
@@ -182,10 +183,10 @@ export default function ComoVaReto() {
 
       <ErrorText>{error}</ErrorText>
       <View style={styles.acciones}>
-        <Button label="Verlo como los demás" kind="outline" onPress={() => navigate(() => router.push(`/reto/${reto.codigo}` as never), 'forward')} />
+        <Button label={t('Verlo como los demás')} kind="outline" onPress={() => navigate(() => router.push(`/reto/${reto.codigo}` as never), 'forward')} />
         {abierto ? (
           <Button
-            label="Cerrarlo ya"
+            label={t('Cerrarlo ya')}
             kind="quiet"
             busy={busy}
             onPress={() =>

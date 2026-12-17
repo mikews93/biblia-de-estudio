@@ -7,6 +7,7 @@ import { SparkIcon } from '@/components/icons';
 import { Measure, Picture, getStudyContext } from '@/lib/data';
 import { Colors, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   book: string;
   chapter: number;
@@ -62,7 +63,7 @@ export default function StudyContext({ book, chapter, verse, onOpen, onOpenMap }
     <Appear>
       {!!measures.length && (
         <View style={[styles.section, { borderColor: colors.border }]}>
-          <Text style={[styles.h2, { color: colors.text }]}>Medidas antiguas</Text>
+          <Text style={[styles.h2, { color: colors.text }]}>{t('Medidas antiguas')}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
             Lo que equivalen hoy las medidas que se nombran {verse ? 'en este versículo' : 'en el capítulo'}.
           </Text>
@@ -86,7 +87,7 @@ export default function StudyContext({ book, chapter, verse, onOpen, onOpenMap }
 
       {!!pictures.length && (
         <View style={[styles.section, { borderColor: colors.border }]}>
-          <Text style={[styles.h2, { color: colors.text }]}>Imágenes</Text>
+          <Text style={[styles.h2, { color: colors.text }]}>{t('Imágenes')}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
             Objetos, lugares y mapas {verse ? 'del versículo' : 'del capítulo'}, con imágenes de licencia libre.
           </Text>
@@ -96,7 +97,7 @@ export default function StudyContext({ book, chapter, verse, onOpen, onOpenMap }
                 key={p.id}
                 onPress={() => setZoom(p)}
                 style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                accessibilityLabel={`Ver imagen: ${p.title}`}
+                accessibilityLabel={t('Ver imagen: {title}', { title: p.title })}
               >
                 <Thumb picture={p} colors={colors} />
                 <View style={styles.cardBody}>
@@ -115,7 +116,7 @@ export default function StudyContext({ book, chapter, verse, onOpen, onOpenMap }
           </ScrollView>
           {pictures.some((p) => p.kind === 'lugar') && (
             <Pressable onPress={onOpenMap} hitSlop={8} accessibilityRole="link">
-              <Text style={[styles.mapLink, { color: colors.accent }]}>Ver los lugares en el mapa ›</Text>
+              <Text style={[styles.mapLink, { color: colors.accent }]}>{t('Ver los lugares en el mapa ›')}</Text>
             </Pressable>
           )}
         </View>
@@ -133,7 +134,7 @@ function Thumb({ picture: p, colors }: { picture: Picture; colors: Colors }) {
     return (
       <View style={[styles.thumb, styles.missing, { backgroundColor: colors.accentSoft }]}>
         <SparkIcon color={colors.accent} size={26} />
-        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>Imagen no disponible</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{t('Imagen no disponible')}</Text>
       </View>
     );
   }
@@ -155,7 +156,7 @@ function Viewer({ picture: p, colors, onClose }: { picture: Picture; colors: Col
   const credit = [p.author, p.license, source].filter(Boolean).join(' · ');
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.viewerBackdrop} onPress={onClose} accessibilityLabel="Cerrar imagen">
+      <Pressable style={styles.viewerBackdrop} onPress={onClose} accessibilityLabel={t('Cerrar imagen')}>
         <Pressable style={[styles.viewer, { backgroundColor: colors.background }]} onPress={() => {}}>
           <ImagenCommons
             url={p.img}
@@ -168,11 +169,11 @@ function Viewer({ picture: p, colors, onClose }: { picture: Picture; colors: Col
             <Text style={[styles.note, { color: colors.text, marginTop: 6 }]}>{p.caption}</Text>
             <Pressable onPress={() => Linking.openURL(p.page)} accessibilityRole="link">
               <Text style={[styles.credit, { color: colors.muted, textAlign: 'left' }]}>
-                {credit} <Text style={{ color: colors.accent }}>Ver fuente ›</Text>
+                {credit} <Text style={{ color: colors.accent }}>{t('Ver fuente ›')}</Text>
               </Text>
             </Pressable>
             <Pressable onPress={onClose} style={[styles.close, { borderColor: colors.accent }]}>
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>Cerrar</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Cerrar')}</Text>
             </Pressable>
           </View>
         </Pressable>

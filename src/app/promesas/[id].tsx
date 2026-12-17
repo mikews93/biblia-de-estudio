@@ -25,6 +25,7 @@ import { huella } from '@/lib/sellos';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Linea = [number, string];
 
 export default function Promesa() {
@@ -46,8 +47,8 @@ export default function Promesa() {
   if (!hilo) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Stack.Screen options={{ title: 'Promesa' }} />
-        <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 40, padding: 16 }}>No encontramos esta promesa.</Text>
+        <Stack.Screen options={{ title: tr('Promesa') }} />
+        <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 40, padding: 16 }}>{tr('No encontramos esta promesa.')}</Text>
       </View>
     );
   }
@@ -75,7 +76,7 @@ export default function Promesa() {
         <View style={styles.pills}>
           {hilo.tema === 'esperanza' ? (
             <Pill colors={colors} fondo={colors.accentSoft} color={colors.text} icon={<StarIcon color={colors.text} size={14} />}>
-              Aún por cumplirse, sin fechas
+              {tr('Aún por cumplirse, sin fechas')}
             </Pill>
           ) : (
             (hilo.esperaTexto || años != null) && (
@@ -86,7 +87,7 @@ export default function Promesa() {
           )}
           {hilo.citado && (
             <Pill colors={colors} fondo={colors.warmSoft} color={colors.warm} icon={<CheckIcon color={colors.warm} size={14} />}>
-              El Nuevo Testamento lo cita
+              {tr('El Nuevo Testamento lo cita')}
             </Pill>
           )}
         </View>
@@ -115,14 +116,14 @@ export default function Promesa() {
 
       {!!hilo.reflexion && (
         <View style={[styles.reflexion, { backgroundColor: colors.warmSoft }]}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>PARA PENSAR</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('PARA PENSAR')}</Text>
           <Text style={[styles.reflexionTexto, { color: colors.text }]}>{hilo.reflexion}</Text>
         </View>
       )}
 
       {otros.length > 0 && (
         <View style={{ marginTop: 30 }}>
-          <Text style={[styles.h2, { color: colors.text }]}>Sigue el hilo</Text>
+          <Text style={[styles.h2, { color: colors.text }]}>{tr('Sigue el hilo')}</Text>
           <View style={{ gap: 10, marginTop: 10 }}>
             {otros.map((h) => (
               <HiloCard key={h.id} hilo={h} books={books} colors={colors} />
@@ -135,7 +136,7 @@ export default function Promesa() {
         style={({ pressed }) => [styles.todas, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
       >
         <PromiseIcon color={colors.accent} size={18} />
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver todas las promesas</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver todas las promesas')}</Text>
       </Pressable>
       <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_PROMESAS}</Text>
     </ScrollView>
@@ -239,7 +240,7 @@ function PasoCard({
               <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{etiquetaRef(paso.ref, books)}</Text>
             </Pressable>
           ) : (
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Fuera de la Biblia</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{tr('Fuera de la Biblia')}</Text>
           )}
           {!!fecha && <Text style={{ color: colors.muted, fontSize: 12.5 }}>· {fecha}</Text>}
         </View>
@@ -266,8 +267,8 @@ function PasoCard({
 
         {paso.ref && (
           <View style={styles.acciones}>
-            <Accion label="Leer en contexto" onPress={abrir} colors={colors} principal />
-            {periodo && !periodo.sinFecha && <Accion label={`Línea de tiempo · ${corto(periodo.titulo)}`} onPress={verHistoria} colors={colors} />}
+            <Accion label={tr('Leer en contexto')} onPress={abrir} colors={colors} principal />
+            {periodo && !periodo.sinFecha && <Accion label={tr('Línea de tiempo · {corto}', { corto: corto(periodo.titulo) })} onPress={verHistoria} colors={colors} />}
           </View>
         )}
       </View>

@@ -9,6 +9,7 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Props = {
   book: Book;
   books: Book[];
@@ -85,7 +86,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
       const part = await traducirParte(key, setDraft, controller.signal);
       setParts((p) => [...p, part]);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'No se pudo traducir');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : t('No se pudo traducir'));
     } finally {
       if (!controller.signal.aborted) setDraft(null);
     }
@@ -110,7 +111,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
   const after = index >= 0 && index < list.length - 1 ? list[index + 1] : null;
   const label = (s: { desde: number; hasta: number }) =>
     s.desde === 0
-      ? 'Introducción al capítulo'
+      ? t('Introducción al capítulo')
       : `${book.name} ${chapter}:${s.desde}${s.hasta > s.desde ? `-${s.hasta}` : ''}`;
   const worst = parts.reduce<Estado | null>(
     (w, p) => (w === null || ORDEN.indexOf(p.estado) < ORDEN.indexOf(w) ? p.estado : w),
@@ -182,7 +183,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
           </View>
           {section.desde > 0 && list[0]?.desde === 0 && (
             <Pressable onPress={() => setAt(0)} hitSlop={6}>
-              <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 8 }}>Ver la introducción al capítulo ›</Text>
+              <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 8 }}>{t('Ver la introducción al capítulo ›')}</Text>
             </Pressable>
           )}
           {parts.map((p) => (
@@ -196,7 +197,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
                 <View style={styles.translating}>
                   <ActivityIndicator color={colors.accent} />
                   <Text style={{ color: colors.muted, marginLeft: 10, flex: 1 }}>
-                    Traduciendo al español. Solo pasa la primera vez que alguien lo abre.
+                    {t('Traduciendo al español. Solo pasa la primera vez que alguien lo abre.')}
                   </Text>
                 </View>
               )}
@@ -211,7 +212,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
           )}
           {next !== null && draft === null && parts.length === 0 && error !== '' && (
             <Pressable onPress={load} style={[styles.more, { borderColor: colors.accent }]}>
-              <Text style={{ color: colors.accent, fontWeight: '600' }}>Intentar de nuevo</Text>
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Intentar de nuevo')}</Text>
             </Pressable>
           )}
         </>
@@ -231,7 +232,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
               navigate(() => router.push('/fuentes' as never), 'forward');
             }}
           >
-            Fuentes
+            {t('Fuentes')}
           </Text>
         </Text>
       )}
@@ -266,12 +267,12 @@ function Report({ colors, send }: { colors: Colors; send: (nota: string) => Prom
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | string>('idle');
 
   if (state === 'sent') {
-    return <Text style={[styles.credit, { color: colors.muted }]}>Gracias, lo revisaremos.</Text>;
+    return <Text style={[styles.credit, { color: colors.muted }]}>{t('Gracias, lo revisaremos.')}</Text>;
   }
   if (!open) {
     return (
       <Pressable onPress={() => setOpen(true)} hitSlop={6}>
-        <Text style={[styles.credit, { color: colors.accent }]}>¿Ves un error en la traducción?</Text>
+        <Text style={[styles.credit, { color: colors.accent }]}>{t('¿Ves un error en la traducción?')}</Text>
       </Pressable>
     );
   }
@@ -280,7 +281,7 @@ function Report({ colors, send }: { colors: Colors; send: (nota: string) => Prom
       <TextInput
         value={text}
         onChangeText={setText}
-        placeholder="Qué frase está mal y cómo debería decir"
+        placeholder={t('Qué frase está mal y cómo debería decir')}
         placeholderTextColor={colors.muted}
         multiline
         maxLength={500}
@@ -294,7 +295,7 @@ function Report({ colors, send }: { colors: Colors; send: (nota: string) => Prom
             await send(text.trim());
             setState('sent');
           } catch (err) {
-            setState(err instanceof Error ? err.message : 'No se pudo enviar');
+            setState(err instanceof Error ? err.message : t('No se pudo enviar'));
           }
         }}
         style={[styles.more, { borderColor: colors.accent, opacity: text.trim() ? 1 : 0.5 }]}

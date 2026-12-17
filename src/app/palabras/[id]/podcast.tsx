@@ -9,6 +9,7 @@ import { palabraAudioId, palabraHref, palabraPorId, palabrasHref } from '@/lib/p
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function PalabraPodcast() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const palabra = palabraPorId(id);
@@ -17,7 +18,7 @@ export default function PalabraPodcast() {
     return (
       <View style={[styles.empty, { backgroundColor: colors.background }]}>
         <Pressable onPress={() => router.replace(palabrasHref())} accessibilityRole="link">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver todas las palabras ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Ver todas las palabras ›')}</Text>
         </Pressable>
       </View>
     );
@@ -30,26 +31,26 @@ function Podcast({ id }: { id: string }) {
   const colors = useColors();
   const version = useVersionPodcast();
   const tool = usePalabraIA(palabra.id, 'podcast', version.id);
-  const title = `La historia de ${palabra.nombre}`;
+  const title = t('La historia de {nombre}', { nombre: palabra.nombre });
   return (
     <>
-      <Stack.Screen options={{ title: 'Pódcast de la palabra' }} />
+      <Stack.Screen options={{ title: t('Pódcast de la palabra') }} />
       <PodcastView
         book={palabraAudioId(palabra.id)}
         chapter={0}
         title={title}
-        kicker="PÓDCAST · LA HISTORIA DE UNA PALABRA"
-        subtitle={`Ana y Tomás siguen ${palabra.nombre} por la Biblia`}
+        kicker={t('PÓDCAST · LA HISTORIA DE UNA PALABRA')}
+        subtitle={t('Ana y Tomás siguen {nombre} por la Biblia', { nombre: palabra.nombre })}
         tool={tool}
         version={version}
         recorded={false}
         palabra={palabra.id}
-        waiting={`Escribiendo la conversación con el léxico, la concordancia y la ${version.sigla}…`}
+        waiting={t('Escribiendo la conversación con el léxico, la concordancia y la {sigla}…', { sigla: version.sigla })}
         header={
           <Pressable
             onPress={() => navigate(() => router.push(palabraHref(palabra.id) as never), 'back')}
             accessibilityRole="link"
-            accessibilityLabel={`Volver a la historia de ${palabra.nombre}`}
+            accessibilityLabel={t('Volver a la historia de {nombre}', { nombre: palabra.nombre })}
             style={({ pressed }) => [styles.word, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
           >
             <Text style={[styles.original, { color: colors.greek, fontFamily: serif }]}>{palabra.original}</Text>
@@ -58,7 +59,7 @@ function Podcast({ id }: { id: string }) {
             </Text>
           </Pressable>
         }
-        disclaimer={`Guion preparado con IA solo a partir del léxico breve y la concordancia de STEPBible (Tyndale House, CC BY 4.0) y de la ${version.sigla}. Los números llevan a la fuente de cada idea.`}
+        disclaimer={t('Guion preparado con IA solo a partir del léxico breve y la concordancia de STEPBible (Tyndale House, CC BY 4.0) y de la {sigla}. Los números llevan a la fuente de cada idea.', { sigla: version.sigla })}
       />
     </>
   );

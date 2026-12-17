@@ -7,6 +7,7 @@ import { medirPublicacion } from '@/lib/medirComunidad';
 import type { FormaMedio, Publicacion } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** El fondo del ícono de la app, para que el logo no deje borde. */
 const FONDO_LOGO = '#1A1210';
 
@@ -61,7 +62,7 @@ function Video({ url, w, h, activo, portada }: { url: string; w: number; h: numb
       onPress={() => setTocado(true)}
       style={({ pressed }) => [styles.marco, styles.centro, { width: w, height: h, backgroundColor: FONDO_LOGO }, pressed && { opacity: 0.9 }]}
       accessibilityRole="button"
-      accessibilityLabel="Ver el video"
+      accessibilityLabel={t('Ver el video')}
       testID="zarza-video"
     >
       {/* El logo de Zarza (assets/icon.png) sobre su mismo fondo oscuro, en vez de una llama genérica. */}
@@ -82,7 +83,7 @@ function Video({ url, w, h, activo, portada }: { url: string; w: number; h: numb
       </View>
       <View style={styles.sello}>
         <Image source={require('../../../assets/icono/avatar-zarza.png')} style={styles.selloLogo} accessibilityIgnoresInvertColors />
-        <Text style={styles.selloTexto}>Video de Zarza</Text>
+        <Text style={styles.selloTexto}>{t('Video de Zarza')}</Text>
       </View>
     </Pressable>
   );
@@ -161,7 +162,7 @@ const Carrusel = memo(function Carrusel({
               url={u}
               w={w}
               h={h}
-              etiqueta={urls.length > 1 ? `Imagen ${i + 1} de ${urls.length}` : 'Imagen de Zarza'}
+              etiqueta={urls.length > 1 ? t('Imagen {i} de {length}', { i: i + 1, length: urls.length }) : t('Imagen de Zarza')}
             />
           ) : (
             <View key={u} style={{ width: w, height: h }} testID="zarza-carrusel-hueco" />

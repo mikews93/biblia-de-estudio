@@ -12,23 +12,24 @@ import { evento } from '@/lib/medir';
 import { abrirFichaPlay } from '@/lib/resena';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
-const PASOS: { titulo: string; detalle: string }[] = [
+import { t as tr } from '@/lib/i18n';
+const PASOS = (): { titulo: string; detalle: string }[] => [
   {
-    titulo: 'Descarga el archivo',
+    titulo: tr('Descarga el archivo'),
     detalle:
-      'Si Chrome avisa que el archivo puede ser dañino, toca «Descargar de todas formas». Lo dice con toda app que no viene de Google Play.',
+      tr('Si Chrome avisa que el archivo puede ser dañino, toca «Descargar de todas formas». Lo dice con toda app que no viene de Google Play.'),
   },
   {
-    titulo: 'Ábrelo',
-    detalle: 'Toca el aviso de descarga, o búscalo en Archivos → Descargas con el nombre zarza.apk.',
+    titulo: tr('Ábrelo'),
+    detalle: tr('Toca el aviso de descarga, o búscalo en Archivos → Descargas con el nombre zarza.apk.'),
   },
   {
-    titulo: 'Permite la instalación',
-    detalle: 'La primera vez Android pide permiso: toca Configuración, activa «Permitir de esta fuente» y vuelve atrás.',
+    titulo: tr('Permite la instalación'),
+    detalle: tr('La primera vez Android pide permiso: toca Configuración, activa «Permitir de esta fuente» y vuelve atrás.'),
   },
   {
-    titulo: 'Instala y abre Zarza',
-    detalle: 'Si Play Protect pregunta, toca «Más detalles» y luego «Instalar de todas formas». Entra con tu cuenta y lo tuyo sigue ahí.',
+    titulo: tr('Instala y abre Zarza'),
+    detalle: tr('Si Play Protect pregunta, toca «Más detalles» y luego «Instalar de todas formas». Entra con tu cuenta y lo tuyo sigue ahí.'),
   },
 ];
 
@@ -72,7 +73,7 @@ export default function Instalar() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: iphone ? 'Zarza en tu iPhone' : 'Zarza en tu Android' }} />
+      <Stack.Screen options={{ title: iphone ? tr('Zarza en tu iPhone') : tr('Zarza en tu Android') }} />
 
       <Appear>
         <View
@@ -85,11 +86,11 @@ export default function Instalar() {
         >
           <View style={[styles.heroTexto, computador && ancho && { alignItems: 'flex-start' }]}>
             <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-            <Text style={[styles.titulo, { color: colors.text }, computador && ancho && { textAlign: 'left' }]}>{iphone ? 'Zarza en tu iPhone' : 'Zarza en tu Android'}</Text>
+            <Text style={[styles.titulo, { color: colors.text }, computador && ancho && { textAlign: 'left' }]}>{iphone ? tr('Zarza en tu iPhone') : tr('Zarza en tu Android')}</Text>
             <Text style={[text.body, styles.lema, { color: colors.muted }, computador && ancho && { textAlign: 'left' }]}>
               {iphone
-                ? 'Gratis, sin anuncios y siempre al día. La app del App Store viene pronto; mientras, Zarza funciona igual desde Safari y puedes dejarla en tu pantalla de inicio.'
-                : 'Instala la app en tu teléfono, gratis, sin anuncios y siempre al día. Está en Google Play, o aquí mismo como APK directo.'}
+                ? tr('Gratis, sin anuncios y siempre al día. La app del App Store viene pronto; mientras, Zarza funciona igual desde Safari y puedes dejarla en tu pantalla de inicio.')
+                : tr('Instala la app en tu teléfono, gratis, sin anuncios y siempre al día. Está en Google Play, o aquí mismo como APK directo.')}
             </Text>
             {!iphone && <Descargar colors={colors} apk={apk} buscando={buscando} secundario={computador} />}
             {iphone && (
@@ -103,7 +104,7 @@ export default function Instalar() {
                   testID="usar-iphone"
                   style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
                 >
-                  <Text style={[styles.botonTexto, { color: colors.background }]}>Empezar a leer</Text>
+                  <Text style={[styles.botonTexto, { color: colors.background }]}>{tr('Empezar a leer')}</Text>
                 </Pressable>
               </View>
             )}
@@ -115,10 +116,10 @@ export default function Instalar() {
               </View>
               <View style={styles.qrPie}>
                 <QrIcon color={colors.accent} size={16} />
-                <Text style={[text.small, { color: colors.text, fontWeight: '700' }]}>Escanéalo con tu Android</Text>
+                <Text style={[text.small, { color: colors.text, fontWeight: '700' }]}>{tr('Escanéalo con tu Android')}</Text>
               </View>
               <Text style={[text.small, { color: colors.muted, textAlign: 'center', maxWidth: 220 }]}>
-                Se abre esta página en el teléfono, lista para descargar.
+                {tr('Se abre esta página en el teléfono, lista para descargar.')}
               </Text>
             </View>
           )}
@@ -140,12 +141,12 @@ export default function Instalar() {
               <TiendaIcon color={colors.accent} size={22} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.playTitulo, { color: colors.text }]}>Desde Google Play</Text>
+              <Text style={[styles.playTitulo, { color: colors.text }]}>{tr('Desde Google Play')}</Text>
               <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
-                La forma más fácil: sin permisos extra, y desde ahí puedes dejarnos una reseña.
+                {tr('La forma más fácil: sin permisos extra, y desde ahí puedes dejarnos una reseña.')}
               </Text>
             </View>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>Abrir ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{tr('Abrir ›')}</Text>
           </Pressable>
         </Appear>
       )}
@@ -153,29 +154,29 @@ export default function Instalar() {
       {iphone && (
         <Appear delay={40}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="iphone">
-            <CardHead colors={colors} Icon={PlusSquareIcon} titulo="Tenla como app" />
+            <CardHead colors={colors} Icon={PlusSquareIcon} titulo={tr('Tenla como app')} />
             <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>
               {dentro
-                ? `Estás dentro de ${dentro}, que no deja agregarla a inicio ni entrar con Google. Ábrela primero en Safari:`
-                : 'Desde Safari queda en tu pantalla de inicio con su ícono, como cualquier app:'}
+                ? tr('Estás dentro de {dentro}, que no deja agregarla a inicio ni entrar con Google. Ábrela primero en Safari:', { dentro })
+                : tr('Desde Safari queda en tu pantalla de inicio con su ícono, como cualquier app:')}
             </Text>
             <View style={{ gap: 10, marginTop: 12 }} testID={dentro ? 'pasos-dentro' : undefined}>
               {dentro && (
                 <Paso
                   colors={colors}
                   n={1}
-                  titulo="Ábrela en Safari"
-                  detalle={`Toca ••• arriba a la derecha y elige «Abrir en el navegador externo» (o «Abrir en Safari»).`}
+                  titulo={tr('Ábrela en Safari')}
+                  detalle={tr('Toca ••• arriba a la derecha y elige «Abrir en el navegador externo» (o «Abrir en Safari»).', {  })}
                 />
               )}
               <Paso
                 colors={colors}
                 n={dentro ? 2 : 1}
-                titulo="Toca Compartir"
-                detalle="El cuadrado con la flecha hacia arriba, abajo en Safari."
+                titulo={tr('Toca Compartir')}
+                detalle={tr('El cuadrado con la flecha hacia arriba, abajo en Safari.')}
                 Icon={ShareIcon}
               />
-              <Paso colors={colors} n={dentro ? 3 : 2} titulo="Elige «Agregar a inicio»" detalle="Zarza queda con su ícono, como cualquier app." />
+              <Paso colors={colors} n={dentro ? 3 : 2} titulo={tr('Elige «Agregar a inicio»')} detalle={tr('Zarza queda con su ícono, como cualquier app.')} />
             </View>
           </View>
         </Appear>
@@ -184,12 +185,12 @@ export default function Instalar() {
       {!iphone && (
         <Appear delay={60}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="pasos">
-            <Text style={[styles.cardTitle, { color: colors.text }]}>Cómo instalarla</Text>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Cómo instalarla')}</Text>
             <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>
-              Toma un minuto. Solo la primera vez hay que dar permiso.
+              {tr('Toma un minuto. Solo la primera vez hay que dar permiso.')}
             </Text>
             <View style={{ gap: 14, marginTop: 14 }}>
-              {PASOS.map((p, i) => (
+              {PASOS().map((p, i) => (
                 <Paso key={p.titulo} colors={colors} n={i + 1} titulo={p.titulo} detalle={p.detalle} />
               ))}
             </View>
@@ -200,7 +201,7 @@ export default function Instalar() {
       {!iphone && (
         <Appear delay={90}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-            <CardHead colors={colors} Icon={ShieldIcon} titulo="Tranquilo, es segura" />
+            <CardHead colors={colors} Icon={ShieldIcon} titulo={tr('Tranquilo, es segura')} />
             <View style={{ gap: 8, marginTop: 10 }}>
               {TRANQUILO.map((t) => (
                 <View key={t} style={styles.punto}>
@@ -217,12 +218,12 @@ export default function Instalar() {
         <Pressable
           onPress={copiar}
           accessibilityRole="button"
-          accessibilityLabel="Copiar el enlace para instalar Zarza"
+          accessibilityLabel={tr('Copiar el enlace para instalar Zarza')}
           style={({ pressed }) => [styles.compartir, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
         >
           {copiado ? <CheckIcon color={colors.accent} size={16} /> : <CopyIcon color={colors.muted} size={16} />}
           <Text style={[text.small, { color: colors.muted, flex: 1 }]}>
-            ¿Se la pasas a alguien? <Text style={{ color: colors.text, fontWeight: '700' }}>zarzabiblia.com/instalar</Text>
+            {tr('¿Se la pasas a alguien?')} <Text style={{ color: colors.text, fontWeight: '700' }}>zarzabiblia.com/instalar</Text>
           </Text>
           <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{copiado ? 'Copiado' : 'Copiar'}</Text>
         </Pressable>
@@ -245,13 +246,13 @@ function Descargar({
 }) {
   const hay = apk !== null;
   const detalle = buscando
-    ? 'Buscando la última versión…'
+    ? tr('Buscando la última versión…')
     : apk
       ? // El APK solo cambia cuando cambia algo nativo; lo demás le llega con EAS Update, así que su fecha no dice qué tan nueva es la app.
-        [`Versión ${apk.version}`, megas(apk.bytes), 'siempre al día'].join(' · ')
+        [tr('Versión {v}', { v: apk.version }), megas(apk.bytes), tr('siempre al día')].join(' · ')
       : apk === null
-        ? 'Estamos preparando la primera versión para descargar.'
-        : 'Para Android 7 o más nuevo';
+        ? tr('Estamos preparando la primera versión para descargar.')
+        : tr('Para Android 7 o más nuevo');
   const [tocado, setTocado] = useState(false);
   const bajar = () => {
     if (!hay) return;
@@ -266,7 +267,7 @@ function Descargar({
         onPress={bajar}
         disabled={!hay || buscando}
         accessibilityRole="link"
-        accessibilityLabel={hay ? 'Descargar Zarza para Android' : 'Descargar Zarza: muy pronto'}
+        accessibilityLabel={hay ? tr('Descargar Zarza para Android') : tr('Descargar Zarza: muy pronto')}
         testID="descargar-apk"
         style={({ pressed }) => [
           styles.boton,
@@ -292,7 +293,7 @@ function Descargar({
             },
           ]}
         >
-          {hay ? (secundario ? 'Descargar el APK' : 'Descargar Zarza') : 'Muy pronto'}
+          {hay ? (secundario ? tr('Descargar el APK') : tr('Descargar Zarza')) : tr('Muy pronto')}
         </Text>
       </Pressable>
       <Text style={[text.small, { color: colors.muted, textAlign: secundario ? 'left' : 'center' }]} accessibilityLiveRegion="polite">
@@ -300,10 +301,9 @@ function Descargar({
       </Text>
       {tocado && !secundario && (
         <View style={[styles.trabada, { backgroundColor: colors.accentSoft }]} testID="descarga-trabada" accessibilityLiveRegion="polite">
-          <Text style={[text.small, { color: colors.text, fontWeight: '700' }]}>¿Se quedó al 100 % sin terminar?</Text>
+          <Text style={[text.small, { color: colors.text, fontWeight: '700' }]}>{tr('¿Se quedó al 100 % sin terminar?')}</Text>
           <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
-            Es Chrome revisando el archivo. Cancélala y abre esta página en Samsung Internet u otro navegador, o en Chrome cambia ⋮ →
-            Configuración → Privacidad y seguridad → Navegación segura a «Protección estándar» y vuelve a descargar.
+            {tr('Es Chrome revisando el archivo. Cancélala y abre esta página en Samsung Internet u otro navegador, o en Chrome cambia ⋮ → Configuración → Privacidad y seguridad → Navegación segura a «Protección estándar» y vuelve a descargar.')}
           </Text>
         </View>
       )}

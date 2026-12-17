@@ -6,6 +6,7 @@ import { Button, text } from '@/components/comunidad/ui';
 import { LINEAS_AYUDA, emergencias, paisDe, telefonoBonito } from '@/lib/pareja';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const localeDelTelefono = () => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().locale;
@@ -30,21 +31,20 @@ export default function AyudaScreen() {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen
         options={{
-          title: 'Ayuda',
+          title: t('Ayuda'),
           headerRight: () => (
-            <Pressable onPress={salir} hitSlop={8} style={[styles.salir, { backgroundColor: colors.accent }]} accessibilityRole="button" accessibilityLabel="Salir rápido">
-              <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>Salir rápido</Text>
+            <Pressable onPress={salir} hitSlop={8} style={[styles.salir, { backgroundColor: colors.accent }]} accessibilityRole="button" accessibilityLabel={t('Salir rápido')}>
+              <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>{t('Salir rápido')}</Text>
             </Pressable>
           ),
         }}
       />
-      <Text style={[styles.title, { color: colors.text }]}>No estás solo ni sola</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{t('No estás solo ni sola')}</Text>
       <Text style={[text.body, { color: colors.text, marginTop: 10 }]}>
-        Si alguien te lastima, te amenaza, te controla o te da miedo, eso no es tu culpa, y no es algo que se arregle orando más o
-        sometiéndose más. Dios no quiere que vivas con miedo.
+        {t('Si alguien te lastima, te amenaza, te controla o te da miedo, eso no es tu culpa, y no es algo que se arregle orando más o sometiéndose más. Dios no quiere que vivas con miedo.')}
       </Text>
       <Text style={[text.body, { color: colors.text, marginTop: 10 }]}>
-        Cuando hay abuso, la consejería de pareja no es segura. Busca primero ayuda para ti.
+        {t('Cuando hay abuso, la consejería de pareja no es segura. Busca primero ayuda para ti.')}
       </Text>
 
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -54,10 +54,10 @@ export default function AyudaScreen() {
             <Text style={[styles.linea, { color: colors.text }]}>{linea.linea}</Text>
             <Text style={[styles.numero, { color: colors.accent }]}>{telefonoBonito(linea.tel)}</Text>
             {linea.nota && <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>{linea.nota}</Text>}
-            <Button label={`Llamar al ${telefonoBonito(linea.tel)}`} onPress={() => llamar(linea.tel)} style={{ marginTop: 14 }} />
+            <Button label={t('Llamar al {telefonoBonito}', { telefonoBonito: telefonoBonito(linea.tel) })} onPress={() => llamar(linea.tel)} style={{ marginTop: 14 }} />
           </>
         ) : (
-          <Text style={[text.body, { color: colors.text }]}>Elige tu país para ver la línea de ayuda gratuita.</Text>
+          <Text style={[text.body, { color: colors.text }]}>{t('Elige tu país para ver la línea de ayuda gratuita.')}</Text>
         )}
         {linea?.tel !== emergencias(pais ?? '') && (
           <Button
@@ -89,11 +89,10 @@ export default function AyudaScreen() {
       </View>
 
       <Text style={[text.body, { color: colors.text, marginTop: 20 }]}>
-        También puedes hablar con un pastor, una consejera o una persona de confianza que no sea tu pareja.
+        {t('También puedes hablar con un pastor, una consejera o una persona de confianza que no sea tu pareja.')}
       </Text>
       <Text style={[text.small, { color: colors.muted, marginTop: 20, lineHeight: 19 }]}>
-        Esta pantalla no avisa a tu pareja, no queda en lo que comparten y no se guarda en la app. «Salir rápido» te lleva a la
-        pantalla de inicio.
+        {t('Esta pantalla no avisa a tu pareja, no queda en lo que comparten y no se guarda en la app. «Salir rápido» te lleva a la pantalla de inicio.')}
       </Text>
     </ScrollView>
   );

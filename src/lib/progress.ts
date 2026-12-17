@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { anotar } from './actividad';
 import { reportReading } from './comunidad';
+import { t } from './i18n';
 import { lanzarConfeti } from './confeti';
 import { markPlanReading } from './planes';
 import { cambio, registrar } from './sincronia';
@@ -112,7 +113,7 @@ export function weekDays(days: string[]) {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return { label: 'LMXJVSD'[i], read: days.includes(key), isToday: key === today() };
+    return { label: t('LMXJVSD')[i], read: days.includes(key), isToday: key === today() };
   });
 }
 

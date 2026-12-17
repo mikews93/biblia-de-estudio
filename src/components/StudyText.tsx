@@ -30,6 +30,7 @@ import { MARCA_GRAFICA, leerMarca } from '@/lib/patrones';
 import { Source } from '@/lib/estudio';
 import { Colors, serif, useSettings } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 /** Las fuentes de una respuesta; con `text`, cada pasaje lleva además su cita revisada con la Biblia. */
 export { default as Sources } from '@/components/Fuentes';
 
@@ -338,7 +339,7 @@ function VerseQuote({ cita, colors, onOpen }: { cita: string; colors: Colors; on
     <Pressable
       onPress={() => onOpen(quoted.ref)}
       accessibilityRole="link"
-      accessibilityLabel={`${quoted.label}: leer en su capítulo`}
+      accessibilityLabel={tr('{label}: leer en su capítulo', { label: quoted.label })}
       style={({ pressed }) => [...style, pressed && { opacity: 0.7 }]}
     >
       {body}
@@ -418,7 +419,7 @@ export function SourcePeek({
         <Text style={[styles.peekLabel, { color: colors.text }]} numberOfLines={2}>
           {source.label}
         </Text>
-        <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar fuente" style={styles.peekClose}>
+        <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('Cerrar fuente')} style={styles.peekClose}>
           <CloseIcon color={colors.muted} size={16} />
         </Pressable>
       </View>
@@ -484,7 +485,7 @@ export function SourcePeek({
           )}
           {destino.tipo !== 'web' && /^\/(lectura|diccionario|fuentes)/.test(destino.href) && (
             <Text style={[styles.peekHint, { color: colors.muted }]}>
-              Una obra humana, no la Escritura. La IA la leyó en su original y la explica con sus palabras.
+              {tr('Una obra humana, no la Escritura. La IA la leyó en su original y la explica con sus palabras.')}
             </Text>
           )}
           <Pressable
@@ -501,7 +502,7 @@ export function SourcePeek({
           </Pressable>
         </>
       ) : (
-        <Text style={[styles.peekHint, { color: colors.muted }]}>Uno de los datos de la app que la IA usó para esta idea.</Text>
+        <Text style={[styles.peekHint, { color: colors.muted }]}>{tr('Uno de los datos de la app que la IA usó para esta idea.')}</Text>
       )}
     </Appear>
   );

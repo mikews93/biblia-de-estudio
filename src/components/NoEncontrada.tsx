@@ -10,6 +10,7 @@ import { type Sugerencia, sugerirRuta } from '@/lib/noEncontrada';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Una dirección que no lleva a ninguna pantalla (src/app/+not-found.tsx) o a un libro o capítulo que no existe
  * (src/components/Reader.tsx). Dice qué dirección llegó, propone la más parecida si la hay y deja volver a Hoy
@@ -30,7 +31,7 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
     meta.content = 'noindex';
     document.head.appendChild(meta);
     const antes = document.title;
-    document.title = 'Página no encontrada · Zarza';
+    document.title = t('Página no encontrada · Zarza');
     return () => {
       meta.remove();
       document.title = antes;
@@ -57,10 +58,10 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
             <CompassIcon color={colors.accent} size={32} />
           </View>
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-            Esta página no existe
+            {t('Esta página no existe')}
           </Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 420 }]}>
-            Puede que el enlace esté incompleto o tenga una letra de más. Lo demás de Zarza sigue aquí.
+            {t('Puede que el enlace esté incompleto o tenga una letra de más. Lo demás de Zarza sigue aquí.')}
           </Text>
           <View style={[styles.address, { backgroundColor: colors.background, borderColor: colors.border }]}>
             <Text selectable numberOfLines={2} style={[styles.mono, { color: colors.muted }]}>
@@ -100,7 +101,7 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
             style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
           >
             <HomeIcon color={colors.background} size={18} />
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Volver a Hoy</Text>
+            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{t('Volver a Hoy')}</Text>
           </Pressable>
           <Pressable
             onPress={() => navigate(() => router.replace('/buscar'), 'forward')}
@@ -108,7 +109,7 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
             style={({ pressed }) => [styles.button, { borderColor: colors.accent, borderWidth: 1 }, pressed && { opacity: 0.8 }]}
           >
             <SearchIcon color={colors.accent} size={18} />
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>Buscar en la Biblia</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{t('Buscar en la Biblia')}</Text>
           </Pressable>
         </View>
       </Appear>
@@ -116,9 +117,9 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
       <Appear delay={sugerencia ? 200 : 140}>
         <View style={styles.verse}>
           <Text style={[styles.verseText, { color: colors.muted }]}>
-            «Porque el Hijo del hombre vino á buscar y á salvar lo que se había perdido».
+            {t('«Porque el Hijo del hombre vino á buscar y á salvar lo que se había perdido».')}
           </Text>
-          <Text style={[text.small, { color: colors.muted, marginTop: 4, opacity: 0.8 }]}>Lucas 19:10</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 4, opacity: 0.8 }]}>{t('Lucas 19:10')}</Text>
         </View>
       </Appear>
     </ScrollView>

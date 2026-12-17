@@ -16,6 +16,7 @@ import { HALLAZGOS } from "@/lib/patrones";
 import { Colors, serif, useColors } from "@/lib/theme";
 import { navigate } from "@/lib/transition";
 
+import { t } from '@/lib/i18n';
 export default function HerejiasScreen() {
   const colors = useColors();
   const [books, setBooks] = useState<Book[]>([]);
@@ -33,16 +34,13 @@ export default function HerejiasScreen() {
       <Stack.Screen options={{ title: "Herejías y concilios" }} />
       <Appear>
         <Text style={[styles.overline, { color: colors.warm }]}>
-          Historia de la Iglesia
+          {t('Historia de la Iglesia')}
         </Text>
         <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>
-          Herejías y concilios
+          {t('Herejías y concilios')}
         </Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
-          Desde los apóstoles, la Iglesia ha tenido que responder a enseñanzas
-          que torcían quién es Dios, quién es Cristo o cómo nos salva. Aquí
-          están las principales, en orden: qué enseñaban, quién las refutó con
-          la Escritura y dónde se rechazaron.
+          {t('Desde los apóstoles, la Iglesia ha tenido que responder a enseñanzas que torcían quién es Dios, quién es Cristo o cómo nos salva. Aquí están las principales, en orden: qué enseñaban, quién las refutó con la Escritura y dónde se rechazaron.')}
         </Text>
       </Appear>
 
@@ -82,9 +80,7 @@ export default function HerejiasScreen() {
                   { color: colors.muted, borderColor: colors.border },
                 ]}
               >
-                Con respeto por las personas: aquí solo se compara lo que
-                enseñan con lo que la Iglesia ya respondió. La app no usa sus
-                materiales.
+                {t('Con respeto por las personas: aquí solo se compara lo que enseñan con lo que la Iglesia ya respondió. La app no usa sus materiales.')}
               </Text>
             )}
             <View style={[styles.rail, { borderColor: colors.border }]}>
@@ -97,11 +93,7 @@ export default function HerejiasScreen() {
       })}
 
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Las explicaciones las prepara la IA de la app con la Biblia, los credos
-        antiguos, las actas y cánones de los siete concilios ecuménicos, la
-        Historia de la Iglesia de Philip Schaff y los Padres que respondieron a
-        cada error (Ireneo, Tertuliano, Hipólito, Atanasio y otros). Puede
-        equivocarse: revisa las citas.
+        {t('Las explicaciones las prepara la IA de la app con la Biblia, los credos antiguos, las actas y cánones de los siete concilios ecuménicos, la Historia de la Iglesia de Philip Schaff y los Padres que respondieron a cada error (Ireneo, Tertuliano, Hipólito, Atanasio y otros). Puede equivocarse: revisa las citas.')}
       </Text>
     </ScrollView>
   );
@@ -169,7 +161,7 @@ function Tarjeta({
           <Text
             style={{ color: colors.accent, fontSize: 14, fontWeight: "700" }}
           >
-            Leer la explicación
+            {t('Leer la explicación')}
           </Text>
           <ChevronRightIcon color={colors.accent} size={15} />
         </Pressable>

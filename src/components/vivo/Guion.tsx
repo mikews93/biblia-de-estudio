@@ -14,6 +14,7 @@ import { type Guion, clock } from '@/lib/vivo';
 
 import { LIVE_RED, vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 /** Vuelve a pintar cada segundo mientras `activo`: para los relojes que cuentan hacia arriba. */
 export function useTic(activo = true) {
   const [, setN] = useState(0);
@@ -95,7 +96,7 @@ function MisNotas({ m, parte, colors }: { m: Mensaje; parte: number; colors: Ret
     .map((c) => c.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
     .filter(Boolean);
   if (!s.texto.trim() && !claves.length) {
-    return <Text style={{ color: colors.muted, fontSize: 13.5, marginTop: 10 }}>No escribiste notas para esta parte.</Text>;
+    return <Text style={{ color: colors.muted, fontSize: 13.5, marginTop: 10 }}>{tr('No escribiste notas para esta parte.')}</Text>;
   }
   return (
     <ScrollView style={[styles.notas, { borderColor: colors.border }]} nestedScrollEnabled>
@@ -139,12 +140,12 @@ export function BarraGuion({
   return (
     <View
       style={[styles.barra, { backgroundColor: colors.surface, borderColor: colors.border }]}
-      accessibilityLabel={p ? `Parte ${g.parte + 1} de ${g.partes.length}: ${p.titulo}` : `Antes de empezar: ${g.titulo}`}
+      accessibilityLabel={p ? tr('Parte {g} de {length}: {titulo}', { g: g.parte + 1, length: g.partes.length, titulo: p.titulo }) : tr('Antes de empezar: {titulo}', { titulo: g.titulo })}
     >
       <Tramos partes={g.partes} parte={g.parte} enLaParte={enLaParte} />
       <View style={styles.fila}>
         <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-          {p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : 'ANTES DE EMPEZAR'}
+          {p ? tr('PARTE {g} DE {length}', { g: g.parte + 1, length: g.partes.length }) : tr('ANTES DE EMPEZAR')}
         </Text>
         {p && (
           <View
@@ -174,7 +175,7 @@ export function BarraGuion({
           accessibilityRole="button"
           onPress={() => onParte(g.parte - 1)}
           disabled={g.parte < 0}
-          accessibilityLabel="Parte anterior"
+          accessibilityLabel={tr('Parte anterior')}
           style={[styles.redondo, { borderColor: colors.border }, g.parte < 0 && { opacity: 0.35 }]}
         >
           <ChevronLeftIcon color={colors.text} size={18} />
@@ -183,10 +184,10 @@ export function BarraGuion({
           accessibilityRole="button"
           onPress={() => onParte(g.parte + 1)}
           disabled={ultima}
-          accessibilityLabel={p ? 'Parte siguiente' : 'Empezar la parte 1'}
+          accessibilityLabel={p ? tr('Parte siguiente') : tr('Empezar la parte 1')}
           style={[p ? styles.redondo : styles.empezar, { backgroundColor: colors.warm, borderColor: colors.warm }, ultima && { opacity: 0.35 }]}
         >
-          {!p && <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Empezar</Text>}
+          {!p && <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{tr('Empezar')}</Text>}
           <ChevronRightIcon color="#FFFFFF" size={18} />
         </Pressable>
       </View>
@@ -211,7 +212,7 @@ export function ChipGuion({ guion: g, skew }: { guion: Guion; skew: number }) {
   return (
     <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.fila}>
-        <Text style={[vivoText.kicker, { color: colors.warm }]}>{p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : 'EMPIEZA PRONTO'}</Text>
+        <Text style={[vivoText.kicker, { color: colors.warm }]}>{p ? tr('PARTE {g} DE {length}', { g: g.parte + 1, length: g.partes.length }) : 'EMPIEZA PRONTO'}</Text>
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14, flex: 1 }} numberOfLines={1}>
           {p ? p.titulo : g.titulo}
         </Text>

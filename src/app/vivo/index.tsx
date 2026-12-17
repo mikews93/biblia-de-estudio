@@ -18,6 +18,7 @@ import { navigate } from '@/lib/transition';
 import { CODE_LENGTH, type Sala, cleanCode, vivoApi } from '@/lib/vivo';
 import { usePantallaEncendida } from '@/lib/pantalla';
 
+import { t as tr } from '@/lib/i18n';
 /** Entrar a una lectura en vivo con el código, o empezar una con tu grupo. */
 export default function LecturaEnVivo() {
   const params = useLocalSearchParams<{ grupo?: string; libro?: string; capitulo?: string; taller?: string }>();
@@ -50,7 +51,7 @@ export default function LecturaEnVivo() {
   }, [pasaje, taller, grupo, grupos]);
 
   const groupOptions = useMemo(
-    () => [{ value: '', label: 'Sin grupo' }, ...(grupos ?? []).map((g) => ({ value: g.id, label: g.nombre }))],
+    () => [{ value: '', label: tr('Sin grupo') }, ...(grupos ?? []).map((g) => ({ value: g.id, label: g.nombre }))],
     [grupos],
   );
   const book = books.find((b) => b.id === pasaje?.book);
@@ -88,22 +89,21 @@ export default function LecturaEnVivo() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Lectura en vivo' }} />
+      <Stack.Screen options={{ title: tr('Lectura en vivo') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.warmSoft }]}>
           <View style={[styles.heroIcon, { backgroundColor: colors.surface }]}>
             <LiveIcon color={colors.warm} size={28} strokeWidth={2} />
           </View>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Lean juntos, cada uno en su teléfono</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Lean juntos, cada uno en su teléfono')}</Text>
           <Text style={[styles.heroText, { color: colors.text }]}>
-            Quien guía pasa la hoja y todos la ven al instante. El versículo que alguien toca se ilumina para todos, y las
-            dinámicas del Taller aparecen en cada pantalla con su reloj.
+            {tr('Quien guía pasa la hoja y todos la ven al instante. El versículo que alguien toca se ilumina para todos, y las dinámicas del Taller aparecen en cada pantalla con su reloj.')}
           </Text>
         </View>
       </Appear>
 
-      <Text style={[vivoText.kicker, styles.section, { color: colors.muted }]}>UNIRME CON UN CÓDIGO</Text>
+      <Text style={[vivoText.kicker, styles.section, { color: colors.muted }]}>{tr('UNIRME CON UN CÓDIGO')}</Text>
       <Card>
         <Pressable style={styles.codeRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
@@ -126,25 +126,25 @@ export default function LecturaEnVivo() {
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={CODE_LENGTH + 2}
-            accessibilityLabel="Código de la lectura en vivo"
+            accessibilityLabel={tr('Código de la lectura en vivo')}
             style={[StyleSheet.absoluteFill, styles.hiddenInput, Platform.OS === 'web' && ({ outlineStyle: 'none', caretColor: 'transparent' } as object)]}
           />
         </Pressable>
         <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center', marginTop: 10 }}>
-          Seis letras y números. Pídeselo a quien guía.
+          {tr('Seis letras y números. Pídeselo a quien guía.')}
         </Text>
-        <Button label="Entrar a la lectura" onPress={join} disabled={!ready6} style={{ marginTop: 14 }} />
+        <Button label={tr('Entrar a la lectura')} onPress={join} disabled={!ready6} style={{ marginTop: 14 }} />
       </Card>
 
-      <Text style={[vivoText.kicker, styles.section, { color: colors.muted }]}>EMPEZAR UNA LECTURA</Text>
+      <Text style={[vivoText.kicker, styles.section, { color: colors.muted }]}>{tr('EMPEZAR UNA LECTURA')}</Text>
       {ready && !usuario ? (
-        <Welcome intro="Para guiar una lectura en vivo necesitas una cuenta gratuita. Para seguir una basta el código." />
+        <Welcome intro={tr('Para guiar una lectura en vivo necesitas una cuenta gratuita. Para seguir una basta el código.')} />
       ) : (
         <Card>
           {taller && (
             <View style={[styles.taller, { backgroundColor: colors.warmSoft }]}>
               <Text style={{ color: colors.warm, fontSize: 11.5, fontWeight: '800', letterSpacing: 0.8 }}>
-                {`${tipoInfo(taller.tipo).nombre} del Taller`.toUpperCase()}
+                {tr('{tipoInfo} del Taller', { tipoInfo: tipoInfo(taller.tipo).nombre }).toUpperCase()}
               </Text>
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '700', marginTop: 3 }}>{guion!.titulo}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 }}>
@@ -158,31 +158,31 @@ export default function LecturaEnVivo() {
             <>
               <View style={styles.label}>
                 <PeopleIcon color={colors.muted} size={15} strokeWidth={2} />
-                <Text style={[styles.labelText, { color: colors.muted }]}>CON QUÉ GRUPO</Text>
+                <Text style={[styles.labelText, { color: colors.muted }]}>{tr('CON QUÉ GRUPO')}</Text>
               </View>
               <Chips options={groupOptions} value={grupo} onChange={setGrupo} />
               <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 8 }}>
-                {grupo ? 'Les avisamos a todos y verán «En vivo ahora» en la pantalla del grupo.' : 'Solo entra quien tenga el código.'}
+                {grupo ? tr('Les avisamos a todos y verán «En vivo ahora» en la pantalla del grupo.') : tr('Solo entra quien tenga el código.')}
               </Text>
             </>
           )}
           <View style={[styles.label, { marginTop: (grupos?.length ?? 0) > 0 ? 18 : 0 }]}>
             <OpenBookIcon color={colors.muted} size={15} strokeWidth={2} />
-            <Text style={[styles.labelText, { color: colors.muted }]}>EMPEZAR EN</Text>
+            <Text style={[styles.labelText, { color: colors.muted }]}>{tr('EMPEZAR EN')}</Text>
           </View>
           <Pressable
             onPress={() => setPicking(true)}
             style={[styles.passage, { borderColor: colors.border, backgroundColor: colors.background }]}
             accessibilityRole="button"
-            accessibilityLabel="Elegir el pasaje"
+            accessibilityLabel={tr('Elegir el pasaje')}
           >
             <View style={{ flex: 1 }}>
               <Text style={[styles.passageText, { color: colors.text }]}>{book && pasaje ? `${book.name} ${pasaje.chapter}` : '…'}</Text>
               {rango && <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Se leerá {soloRango(rango)}</Text>}
             </View>
-            <Text style={{ color: colors.accent, fontWeight: '600' }}>Cambiar</Text>
+            <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Cambiar')}</Text>
           </Pressable>
-          <Button label="Empezar en vivo" icon={LiveIcon} onPress={start} busy={busy} disabled={!pasaje} style={{ marginTop: 16 }} />
+          <Button label={tr('Empezar en vivo')} icon={LiveIcon} onPress={start} busy={busy} disabled={!pasaje} style={{ marginTop: 16 }} />
           <ErrorText>{error}</ErrorText>
         </Card>
       )}

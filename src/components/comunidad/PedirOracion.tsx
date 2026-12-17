@@ -11,6 +11,7 @@ import { navigate } from '@/lib/transition';
 
 import { Button, ErrorText, Field, IconText, useAction } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * Escribir una petición para un grupo: sin detalles, con la opción de ir sin nombre y, si habla de hacerse daño,
  * primero quién puede ayudar hoy. Se usa en la pestaña Oración del grupo y desde el diario (src/lib/pedirOracion.ts).
@@ -51,7 +52,7 @@ export function ComponerPeticion({
     <View style={{ gap: 10 }} testID="componer-peticion">
       {!grupo && grupos && grupos.length > 1 && (
         <View style={{ gap: 6 }}>
-          <Text style={[styles.label, { color: colors.muted }]}>¿A qué grupo?</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>{t('¿A qué grupo?')}</Text>
           <View style={styles.chips}>
             {grupos.map((g) => {
               const on = elegido === g.id;
@@ -76,12 +77,11 @@ export function ComponerPeticion({
         onChangeText={setTexto}
         multiline
         maxLength={500}
-        placeholder="¿Por qué podemos orar contigo?"
-        accessibilityLabel="Petición para el grupo"
+        placeholder={t('¿Por qué podemos orar contigo?')}
+        accessibilityLabel={t('Petición para el grupo')}
       />
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-        No hace falta contar detalles: tu grupo puede orar contigo sin saberlo todo. Lo más personal, mejor en persona con
-        alguien de confianza.
+        {t('No hace falta contar detalles: tu grupo puede orar contigo sin saberlo todo. Lo más personal, mejor en persona con alguien de confianza.')}
       </Text>
 
       <Pressable
@@ -95,28 +95,27 @@ export function ComponerPeticion({
           {anonima && <CheckIcon color={colors.surface} size={14} strokeWidth={2.6} />}
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }}>Sin mi nombre</Text>
-          <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}>Saldrá como «Alguien del grupo». Igual recibirás los ánimos.</Text>
+          <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }}>{t('Sin mi nombre')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}>{t('Saldrá como «Alguien del grupo». Igual recibirás los ánimos.')}</Text>
         </View>
       </Pressable>
 
       {revision.riesgo ? (
         <View style={{ gap: 10 }}>
           <Text style={[styles.aviso, { color: colors.text, fontFamily: serif }]}>
-            Lo que escribiste pesa mucho. Antes de contarlo al grupo, habla hoy con alguien que pueda estar contigo: tu
-            pastor, alguien de tu familia o una de estas líneas.
+            {t('Lo que escribiste pesa mucho. Antes de contarlo al grupo, habla hoy con alguien que pueda estar contigo: tu pastor, alguien de tu familia o una de estas líneas.')}
           </Text>
           <NoEstasSolo colors={colors} />
           {!seguir && (
             <Pressable onPress={() => setSeguir(true)} hitSlop={8} style={{ alignSelf: 'center' }} accessibilityRole="button">
-              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Ya hablé con alguien; quiero pedir oración</Text>
+              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{t('Ya hablé con alguien; quiero pedir oración')}</Text>
             </Pressable>
           )}
         </View>
       ) : (
         revision.larga && (
           <Text style={{ color: colors.warm, fontSize: 13, lineHeight: 19 }}>
-            Puedes decirlo más corto. Por ejemplo: «Oren por mí, estoy pasando un tiempo difícil en casa».
+            {t('Puedes decirlo más corto. Por ejemplo: «Oren por mí, estoy pasando un tiempo difícil en casa».')}
           </Text>
         )
       )}
@@ -127,7 +126,7 @@ export function ComponerPeticion({
       )}
       <IconText icon={LockIcon} color={colors.muted} size={12} style={{ justifyContent: 'center' }}>
         <Text style={{ color: colors.muted, fontSize: 12, flexShrink: 1 }}>
-          Solo la ve tu grupo, nunca el muro, y deja de verse a los {DIAS_VISIBLE} días.
+          {t('Solo la ve tu grupo, nunca el muro, y deja de verse a los {n} días.', { n: DIAS_VISIBLE })}
         </Text>
       </IconText>
     </View>
@@ -163,16 +162,16 @@ export function EnviarAnimo({ peticion, onEnviado, onCancelar }: { peticion: str
         onChangeText={setTexto}
         multiline
         maxLength={MAX_ANIMO}
-        placeholder="Unas palabras de ánimo, un versículo…"
-        accessibilityLabel="Tu ánimo"
+        placeholder={t('Unas palabras de ánimo, un versículo…')}
+        accessibilityLabel={t('Tu ánimo')}
       />
       <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}>
-        Solo lo leerá quien pidió. Anima, no aconsejes: no hace falta saber qué pasó.
+        {t('Solo lo leerá quien pidió. Anima, no aconsejes: no hace falta saber qué pasó.')}
       </Text>
       <ErrorText>{error}</ErrorText>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-        <Button label="Ahora no" kind="quiet" onPress={onCancelar} />
-        <Button label="Enviar ánimo" icon={HeartIcon} onPress={enviar} busy={busy} disabled={!texto.trim()} style={{ flex: 1 }} />
+        <Button label={t('Ahora no')} kind="quiet" onPress={onCancelar} />
+        <Button label={t('Enviar ánimo')} icon={HeartIcon} onPress={enviar} busy={busy} disabled={!texto.trim()} style={{ flex: 1 }} />
       </View>
     </View>
   );
@@ -209,11 +208,11 @@ export function SinGrupo({ cuenta }: { cuenta: boolean }) {
     <View style={{ gap: 12 }}>
       <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
         {cuenta
-          ? 'Todavía no estás en un grupo. Únete al de tu iglesia o tu célula, o crea uno con tu familia o tus amigos: allí pueden orar contigo.'
-          : 'Para pedir oración a tu grupo necesitas una cuenta. Tu diario sigue siendo privado: solo se comparte lo que tú envíes.'}
+          ? t('Todavía no estás en un grupo. Únete al de tu iglesia o tu célula, o crea uno con tu familia o tus amigos: allí pueden orar contigo.')
+          : t('Para pedir oración a tu grupo necesitas una cuenta. Tu diario sigue siendo privado: solo se comparte lo que tú envíes.')}
       </Text>
       <Button
-        label={cuenta ? 'Ir a Comunidad' : 'Crear mi cuenta'}
+        label={cuenta ? t('Ir a Comunidad') : t('Crear mi cuenta')}
         kind="outline"
         onPress={() => navigate(() => router.push((cuenta ? '/comunidades' : '/registro') as never), 'forward')}
       />

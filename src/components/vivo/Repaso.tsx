@@ -31,6 +31,7 @@ import { Progreso } from './Estudio';
 import { CasillaPill, Leyenda, Rueda, useParada } from './Ruleta';
 import { EntrarParaParticipar, LIVE_RED, vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 const BIEN = TONOS[1];
 const EQUIPO_TONOS = [TONOS[0], TONOS[2]];
 
@@ -101,11 +102,11 @@ export function LanzarRepaso({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <StarIcon color={colors.warm} size={20} strokeWidth={2} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15.5 }}>Juegos del capítulo</Text>
+          <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15.5 }}>{tr('Juegos del capítulo')}</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{elegido.detalle}</Text>
         </View>
       </View>
-      <View style={styles.games} accessibilityRole="radiogroup" accessibilityLabel="Juego">
+      <View style={styles.games} accessibilityRole="radiogroup" accessibilityLabel={tr('Juego')}>
         {JUEGOS.map((j) => {
           const on = j.id === juego;
           return (
@@ -143,7 +144,7 @@ export function LanzarRepaso({
         })}
       </View>
       {!!error && <Text style={{ color: LIVE_RED, fontSize: 13, marginBottom: 8 }}>{error}</Text>}
-      <Button label={busy ? 'Preparando el juego…' : `Empezar: ${elegido.nombre}`} icon={StarIcon} busy={busy} onPress={go} />
+      <Button label={busy ? tr('Preparando el juego…') : `Empezar: ${elegido.nombre}`} icon={StarIcon} busy={busy} onPress={go} />
     </View>
   );
 }
@@ -250,7 +251,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
             <Text style={{ color: colors.muted, fontSize: 11.5, fontWeight: '800' }}>{MODOS.find(([m]) => m === modo)?.[1]}</Text>
           </View>
           {lead && (
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel="Quitar la tarjeta de todas las pantallas">
+            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel={tr('Quitar la tarjeta de todas las pantallas')}>
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
           )}
@@ -272,7 +273,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
         {verPregunta && q && (
         <>
         {/* Una marca por pregunta: verde si el grupo la acertó, la de ahora con borde */}
-        {!ruleta && <View style={styles.dots} accessibilityLabel={`Pregunta ${t.paso + 1} de ${preguntas.length}`}>
+        {!ruleta && <View style={styles.dots} accessibilityLabel={tr('Pregunta {t} de {length}', { t: t.paso + 1, length: preguntas.length })}>
           {preguntas.map((p, i) => {
             const shown = reveladas.includes(i);
             const ok = shown && acertoElGrupo(respuestas?.votos?.[i] ?? [], p.correcta);
@@ -367,7 +368,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
             ) : (
               <Contados n={respondieron} />
             )}
-            {lead && <Button label="Revelar la respuesta" icon={EyeIcon} onPress={onReveal} style={{ marginTop: 14 }} />}
+            {lead && <Button label={tr('Revelar la respuesta')} icon={EyeIcon} onPress={onReveal} style={{ marginTop: 14 }} />}
           </>
         )}
 
@@ -408,7 +409,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
             {giro === 0 && <Leyenda />}
             {giro === 0 && (
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center', marginTop: 10 }}>
-                Cada casilla es una categoría y un nivel: las difíciles valen más.{lead ? '' : ' Espera a que se gire.'}
+                {tr('Cada casilla es una categoría y un nivel: las difíciles valen más.')}{lead ? '' : ' ' + tr('Espera a que se gire.')}
               </Text>
             )}
             {lead && (t.paso < 0 || (revealed && parado)) && (
@@ -421,7 +422,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
         {revealed && modo === 'puntos' && !done && <Podio marcador={respuestas?.marcador ?? []} me={me} compact />}
 
         {lead && revealed && !last && !ruleta && (
-          <Button label="Siguiente pregunta" icon={ArrowRightIcon} iconAfter onPress={() => onNext(t.paso + 1)} style={{ marginTop: 14 }} />
+          <Button label={tr('Siguiente pregunta')} icon={ArrowRightIcon} iconAfter onPress={() => onNext(t.paso + 1)} style={{ marginTop: 14 }} />
         )}
       </View>
     </Appear>
@@ -452,7 +453,7 @@ function Ordena({ q, revealed, propia, answered, disabled, busy, onSend }: Juego
   return (
     <View>
       <View style={[styles.line, { borderColor: revealed ? (ok ? BIEN.ink : colors.border) : colors.warm, backgroundColor: colors.background }]}>
-        {frase.length === 0 && <Text style={{ color: colors.muted, fontSize: 14 }}>Toca la primera palabra del versículo…</Text>}
+        {frase.length === 0 && <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Toca la primera palabra del versículo…')}</Text>}
         {frase.map((w, k) => (
           <Pressable
             key={`${w}-${k}`}
@@ -491,9 +492,9 @@ function Ordena({ q, revealed, propia, answered, disabled, busy, onSend }: Juego
             })}
           </View>
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-            <Button label="Borrar" kind="outline" onPress={() => setOrden([])} disabled={!orden.length} />
+            <Button label={tr('Borrar')} kind="outline" onPress={() => setOrden([])} disabled={!orden.length} />
             <Button
-              label="Listo"
+              label={tr('Listo')}
               icon={CheckIcon}
               busy={busy}
               disabled={orden.length !== lista.length || disabled}
@@ -528,10 +529,10 @@ function Espada({ q, revealed, propia, answered, disabled, busy, onSend }: Juego
     <View>
       {!revealed && !answered && (
         <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginBottom: 10 }}>
-          Búscala en el capítulo y toca el número de su versículo. ¡Gana el más rápido!
+          {tr('Búscala en el capítulo y toca el número de su versículo. ¡Gana el más rápido!')}
         </Text>
       )}
-      <View style={styles.verses} accessibilityRole="radiogroup" accessibilityLabel="Versículo">
+      <View style={styles.verses} accessibilityRole="radiogroup" accessibilityLabel={tr('Versículo')}>
         {Array.from({ length: n }, (_, k) => String(k + 1)).map((v) => {
           const mine = propia === v;
           const correct = revealed && q.solucion === v;
@@ -656,10 +657,10 @@ function Final({
   return (
     <Appear from={10}>
       <View style={[styles.final, { backgroundColor: colors.warmSoft }]}>
-        <Text style={[vivoText.kicker, { color: colors.warm }]}>RESULTADO</Text>
+        <Text style={[vivoText.kicker, { color: colors.warm }]}>{tr('RESULTADO')}</Text>
         {modo === 'grupo' && (
           <Text style={[styles.finalTitle, { color: colors.text }]}>
-            {ruleta ? `${quien} sumó ${(puntosGrupo ?? 0).toLocaleString('es')} puntos` : `${quien} acertó ${aciertos} de ${total}`}
+            {ruleta ? `${quien} sumó ${(puntosGrupo ?? 0).toLocaleString('es')} puntos` : tr('{quien} acertó {aciertos} de {total}', { quien, aciertos, total })}
           </Text>
         )}
         {modo === 'equipos' && (

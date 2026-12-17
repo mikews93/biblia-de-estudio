@@ -14,6 +14,8 @@ import { Alert, AppState, Platform } from 'react-native';
 
 import { botonDeAviso } from './avisosTexto';
 import { despertarMessage, Despertador, DIAS } from './despertarTexto';
+import { traducirAviso } from './avisosIdioma';
+import { idiomaActual } from './i18n';
 
 /** El tipo de los avisos de la racha (src/lib/rachaAviso.native.ts). */
 const TIPO_RACHA = 'racha';
@@ -102,7 +104,7 @@ export async function programarAlarma(d: Despertador, lectura?: string) {
   );
   if (!d.activo) return;
   await canal();
-  const aviso = despertarMessage({ lectura });
+  const aviso = traducirAviso(despertarMessage({ lectura }), idiomaActual());
   const hour = Math.floor(d.hora / 60);
   const minute = d.hora % 60;
   await Promise.all(

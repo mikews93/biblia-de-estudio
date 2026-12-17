@@ -15,6 +15,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t } from '@/lib/i18n';
 export default function ChapterCards() {
   const params = useLocalSearchParams<{ book: string; chapter: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -53,15 +54,14 @@ export default function ChapterCards() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: 'Tarjetas de repaso' }} />
+      <Stack.Screen options={{ title: t('Tarjetas de repaso') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <IconText icon={CardsIcon} color={colors.accent} size={14}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>TARJETAS DE REPASO</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{t('TARJETAS DE REPASO')}</Text>
         </IconText>
         <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{book ? `${book.name} ${chapter}` : ''}</Text>
         <Text style={{ color: colors.muted, marginTop: 6, lineHeight: 20 }}>
-          Elige las que quieras guardar. Te las mostraremos justo antes de que se te olviden: primero mañana, luego en unos
-          días y cada vez más espaciadas.
+          {t('Elige las que quieras guardar. Te las mostraremos justo antes de que se te olviden: primero mañana, luego en unos días y cada vez más espaciadas.')}
         </Text>
         {inDeck > 0 && (
           <Pressable onPress={() => navigate(() => router.push(review as never), 'forward')} style={{ marginTop: 10 }}>
@@ -75,7 +75,7 @@ export default function ChapterCards() {
           colors={colors}
           busy={tool.busy}
           error={tool.error}
-          waiting={proposed.length ? null : 'Preparando preguntas con el texto, el griego y las referencias…'}
+          waiting={proposed.length ? null : t('Preparando preguntas con el texto, el griego y las referencias…')}
           onRetry={tool.retry}
         />
 
@@ -132,7 +132,7 @@ export default function ChapterCards() {
             accessibilityRole="button"
           >
             <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
-              {chosen.length ? `Guardar ${chosen.length} y repasar` : 'Elige alguna tarjeta'}
+              {chosen.length ? `Guardar ${chosen.length} y repasar` : t('Elige alguna tarjeta')}
             </Text>
           </Pressable>
         </View>

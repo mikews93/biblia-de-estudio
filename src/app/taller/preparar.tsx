@@ -45,6 +45,7 @@ import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t as tr } from '@/lib/i18n';
 const ICONOS: Record<Tipo, (p: IconProps) => ReactNode> = { reflexion: LampIcon, encuentro: PeopleIcon, sermon: LecternIcon };
 
 type Etapa = 'orar' | 'investigar' | 'direccion' | 'borrador';
@@ -225,11 +226,11 @@ export default function PrepararScreen() {
     const lineas: string[] = [];
     exp.pasajes.forEach((p, i) => marcadas.includes(`p${i}`) && lineas.push(`- Pasaje: ${p.cita}: ${c(p.porque)}`));
     exp.fuentes.forEach((f, i) => marcadas.includes(`f${i}`) && lineas.push(`- Fuentes: ${c(f)}`));
-    exp.vistas.forEach((v, i) => marcadas.includes(`v${i}`) && lineas.push(`- Punto de vista: ${v.pregunta}: ${c(v.texto)}`));
+    exp.vistas.forEach((v, i) => marcadas.includes(`v${i}`) && lineas.push(tr('- Punto de vista: {pregunta}: {c}', { pregunta: v.pregunta, c: c(v.texto) })));
     exp.predicaciones.forEach((p, i) => marcadas.includes(`r${i}`) && lineas.push(`- Predicación «${p.titulo}»: ${c(p.idea)}`));
-    exp.contexto.forEach((x, i) => marcadas.includes(`c${i}`) && lineas.push(`- Momento histórico: ${c(x)}`));
+    exp.contexto.forEach((x, i) => marcadas.includes(`c${i}`) && lineas.push(tr('- Momento histórico: {c}', { c: c(x) })));
     exp.protagonistas.forEach((x, i) => marcadas.includes(`h${i}`) && lineas.push(`- Protagonista ${x.nombre}: ${c(x.texto)}`));
-    exp.deEstudio.forEach((x, i) => marcadas.includes(`q${i}`) && lineas.push(`- Pregunta de mi estudio «${x.pregunta}»: ${c(x.texto)}`));
+    exp.deEstudio.forEach((x, i) => marcadas.includes(`q${i}`) && lineas.push(tr('- Pregunta de mi estudio «{pregunta}»: {c}', { pregunta: x.pregunta, c: c(x.texto) })));
     // Las preguntas que hizo al estudiar van siempre: son las que también tendrá la gente.
     return [lineas.join('\n'), estudio ? preguntasParaBorrador(estudio) : ''].filter(Boolean).join('\n\n');
   };
@@ -246,7 +247,7 @@ export default function PrepararScreen() {
     const pasaje = pasajeBase();
     if (!pasaje) return;
     const e = enfoque !== null ? exp.enfoques[enfoque] : undefined;
-    const dir = [e && `Enfoque elegido: «${e.titulo}»: ${conCitas(e.idea, fuentesInv)}`, direccion.trim()].filter(Boolean).join('\n');
+    const dir = [e && tr('Enfoque elegido: «{titulo}»: {conCitas}', { titulo: e.titulo, conCitas: conCitas(e.idea, fuentesInv) }), direccion.trim()].filter(Boolean).join('\n');
     pedido.current = { pasaje, plantilla: plantillaId, investigacion: investigacionMarcada(), direccion: dir };
     setPedidoVisto({ pasaje, plantilla: plantillaId });
     irA('borrador');
@@ -278,23 +279,23 @@ export default function PrepararScreen() {
   const conv = clave === 'borrador' ? bor : inv;
   const fallo =
     conv.error === NEEDS_CONNECTION ? (
-      <NeedsConnection title="La IA necesita internet" intro="Lo que contaste queda guardado. Cuando vuelvas a tener conexión, sigue desde aquí." />
+      <NeedsConnection title={tr('La IA necesita internet')} intro={tr('Lo que contaste queda guardado. Cuando vuelvas a tener conexión, sigue desde aquí.')} />
     ) : conv.error === NEEDS_ACCOUNT ? (
       <Welcome
         kind="ia"
-        title="Prepara con IA"
-        intro="Investiga con los comentarios, el diccionario, las teologías y predicaciones, y te escribe un borrador para revisar. Solo necesitas una cuenta gratuita."
+        title={tr('Prepara con IA')}
+        intro={tr('Investiga con los comentarios, el diccionario, las teologías y predicaciones, y te escribe un borrador para revisar. Solo necesitas una cuenta gratuita.')}
         onReady={() => convs.retry(clave)}
       />
     ) : !conv.busy && !conv.error && conv.turns[conv.turns.length - 1]?.cortada ? (
       <View style={styles.center}>
         <Text style={{ color: colors.muted, textAlign: 'center' }}>{clave === 'borrador' ? 'El borrador se cortó antes de terminar.' : 'La investigación se cortó antes de terminar.'}</Text>
-        <Button label="Continuar" kind="outline" onPress={() => convs.retry(clave)} style={{ marginTop: 12 }} />
+        <Button label={tr('Continuar')} kind="outline" onPress={() => convs.retry(clave)} style={{ marginTop: 12 }} />
       </View>
     ) : conv.error ? (
       <View style={styles.center}>
         <Text style={{ color: colors.text, textAlign: 'center' }}>{conv.error}</Text>
-        <Button label="Reintentar" kind="outline" onPress={() => convs.retry(clave)} style={{ marginTop: 12 }} />
+        <Button label={tr('Reintentar')} kind="outline" onPress={() => convs.retry(clave)} style={{ marginTop: 12 }} />
       </View>
     ) : null;
 
@@ -307,7 +308,7 @@ export default function PrepararScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: teclado }}>
-      <Stack.Screen options={{ title: 'Preparar un mensaje', headerRight: () => <View style={{ marginRight: 12 }}><AmbienteBoton colors={colors} label={false} /></View> }} />
+      <Stack.Screen options={{ title: tr('Preparar un mensaje'), headerRight: () => <View style={{ marginRight: 12 }}><AmbienteBoton colors={colors} label={false} /></View> }} />
       <Pasos etapa={etapa} disponibles={disponibles} onIr={irA} colors={colors} />
       <ScrollView ref={scroll} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {etapa === 'orar' && (
@@ -335,8 +336,8 @@ export default function PrepararScreen() {
 
         {etapa === 'investigar' && (
           <>
-            <Encabezado kicker="PASO 2 DE 4" titulo="Lo que encontré" colors={colors}>
-              Marca con la estrella lo que te sirve: el borrador se escribe sobre eso. Abajo puedes pedir más o corregir el rumbo.
+            <Encabezado kicker={tr('PASO 2 DE 4')} titulo={tr('Lo que encontré')} colors={colors}>
+              {tr('Marca con la estrella lo que te sirve: el borrador se escribe sobre eso. Abajo puedes pedir más o corregir el rumbo.')}
             </Encabezado>
             <View style={[styles.quote, { borderColor: colors.accent }]}>
               <Text style={[styles.quoteText, { color: colors.text }]} numberOfLines={4}>
@@ -352,25 +353,25 @@ export default function PrepararScreen() {
               <View style={styles.center}>
                 <ActivityIndicator color={colors.accent} />
                 <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>
-                  {ultima?.pasos?.length ? 'Leyendo lo que encontró…' : 'Buscando en la Biblia, los comentarios, el diccionario, las teologías y la web…'}
+                  {ultima?.pasos?.length ? tr('Leyendo lo que encontró…') : tr('Buscando en la Biblia, los comentarios, el diccionario, las teologías y la web…')}
                 </Text>
               </View>
             )}
             {!!exp.entiendo && (
               <Appear>
-                <Text style={[styles.label, { color: colors.muted }]}>LO QUE ENTIENDO</Text>
+                <Text style={[styles.label, { color: colors.muted }]}>{tr('LO QUE ENTIENDO')}</Text>
                 <Markdown text={exp.entiendo} colors={colors} sources={fuentesInv} onCite={setPeek} />
               </Appear>
             )}
 
-            <Grupo titulo="PASAJES" icon={ScrollIcon} colors={colors} vacio={!exp.pasajes.length}>
+            <Grupo titulo={tr('PASAJES')} icon={ScrollIcon} colors={colors} vacio={!exp.pasajes.length}>
               {exp.pasajes.map((p, i) => (
                 <Hallazgo key={`p${i}`} on={marcadas.includes(`p${i}`)} onMarcar={() => marcar(`p${i}`)} colors={colors}>
                   <View style={styles.pasajeHead}>
                     <Text style={[styles.cita, { color: colors.text }]}>{p.pasaje ? pasajeLabel(p.pasaje, books) || p.cita : p.cita}</Text>
                     {p.pasaje && (
                       <Pressable onPress={() => p.pasaje && leer(p.pasaje)} hitSlop={8} accessibilityRole="link" accessibilityLabel={`Leer ${p.cita}`}>
-                        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Leer ›</Text>
+                        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Leer ›')}</Text>
                       </Pressable>
                     )}
                   </View>
@@ -379,7 +380,7 @@ export default function PrepararScreen() {
               ))}
             </Grupo>
 
-            <Grupo titulo="COMENTARIOS, DICCIONARIO Y TEOLOGÍAS" icon={BooksIcon} colors={colors} vacio={!exp.fuentes.length}>
+            <Grupo titulo={tr('COMENTARIOS, DICCIONARIO Y TEOLOGÍAS')} icon={BooksIcon} colors={colors} vacio={!exp.fuentes.length}>
               {exp.fuentes.map((f, i) => (
                 <Hallazgo key={`f${i}`} on={marcadas.includes(`f${i}`)} onMarcar={() => marcar(`f${i}`)} colors={colors}>
                   <Markdown text={f} colors={colors} sources={fuentesInv} onCite={setPeek} />
@@ -387,7 +388,7 @@ export default function PrepararScreen() {
               ))}
             </Grupo>
 
-            <Grupo titulo="PUNTOS DE VISTA" icon={CompassIcon} colors={colors} vacio={!exp.vistas.length}>
+            <Grupo titulo={tr('PUNTOS DE VISTA')} icon={CompassIcon} colors={colors} vacio={!exp.vistas.length}>
               {exp.vistas.map((v, i) => (
                 <Hallazgo key={`v${i}`} on={marcadas.includes(`v${i}`)} onMarcar={() => marcar(`v${i}`)} colors={colors}>
                   {!!v.pregunta && <Text style={[styles.hTitulo, { color: colors.text }]}>{v.pregunta}</Text>}
@@ -396,7 +397,7 @@ export default function PrepararScreen() {
               ))}
             </Grupo>
 
-            <Grupo titulo="PREDICACIONES EN LA WEB" icon={GlobeIcon} colors={colors} vacio={!exp.predicaciones.length}>
+            <Grupo titulo={tr('PREDICACIONES EN LA WEB')} icon={GlobeIcon} colors={colors} vacio={!exp.predicaciones.length}>
               {exp.predicaciones.map((p, i) => (
                 <Hallazgo key={`r${i}`} on={marcadas.includes(`r${i}`)} onMarcar={() => marcar(`r${i}`)} colors={colors}>
                   {!!p.titulo && <Text style={[styles.hTitulo, { color: colors.text }]}>«{p.titulo}»</Text>}
@@ -405,7 +406,7 @@ export default function PrepararScreen() {
               ))}
             </Grupo>
 
-            <Grupo titulo="MOMENTO HISTÓRICO" icon={CompassIcon} colors={colors} vacio={!exp.contexto.length}>
+            <Grupo titulo={tr('MOMENTO HISTÓRICO')} icon={CompassIcon} colors={colors} vacio={!exp.contexto.length}>
               {exp.contexto.map((x, i) => (
                 <Hallazgo key={`c${i}`} on={marcadas.includes(`c${i}`)} onMarcar={() => marcar(`c${i}`)} colors={colors}>
                   <Markdown text={x} colors={colors} sources={fuentesInv} onCite={setPeek} />
@@ -413,7 +414,7 @@ export default function PrepararScreen() {
               ))}
             </Grupo>
 
-            <Grupo titulo="PROTAGONISTAS" icon={PersonIcon} colors={colors} vacio={!exp.protagonistas.length}>
+            <Grupo titulo={tr('PROTAGONISTAS')} icon={PersonIcon} colors={colors} vacio={!exp.protagonistas.length}>
               {exp.protagonistas.map((x, i) => (
                 <Hallazgo key={`h${i}`} on={marcadas.includes(`h${i}`)} onMarcar={() => marcar(`h${i}`)} colors={colors}>
                   {!!x.nombre && <Text style={[styles.hTitulo, { color: colors.text }]}>{x.nombre}</Text>}
@@ -423,7 +424,7 @@ export default function PrepararScreen() {
             </Grupo>
 
             {!!estudio?.preguntas.length && (
-              <Grupo titulo="LO QUE PREGUNTASTE AL ESTUDIAR" icon={CommentIcon} colors={colors} vacio={!exp.deEstudio.length}>
+              <Grupo titulo={tr('LO QUE PREGUNTASTE AL ESTUDIAR')} icon={CommentIcon} colors={colors} vacio={!exp.deEstudio.length}>
                 {exp.deEstudio.map((x, i) => (
                   <Hallazgo key={`q${i}`} on={marcadas.includes(`q${i}`)} onMarcar={() => marcar(`q${i}`)} colors={colors}>
                     {!!x.pregunta && <Text style={[styles.hTitulo, { color: colors.text }]}>«{x.pregunta}»</Text>}
@@ -441,9 +442,9 @@ export default function PrepararScreen() {
                 <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
                   {marcadas.length
                     ? `Marcaste ${marcadas.length} ${marcadas.length === 1 ? 'idea' : 'ideas'}. El borrador se basa en ${marcadas.length === 1 ? 'ella' : 'ellas'}.`
-                    : 'Aún no marcaste nada: el borrador tomará lo más fuerte de la investigación.'}
+                    : tr('Aún no marcaste nada: el borrador tomará lo más fuerte de la investigación.')}
                 </Text>
-                <Button label="Dar la dirección" icon={CompassIcon} onPress={() => irA('direccion')} style={{ marginTop: 12 }} />
+                <Button label={tr('Dar la dirección')} icon={CompassIcon} onPress={() => irA('direccion')} style={{ marginTop: 12 }} />
               </Appear>
             )}
           </>
@@ -451,8 +452,8 @@ export default function PrepararScreen() {
 
         {etapa === 'direccion' && (
           <>
-            <Encabezado kicker="PASO 3 DE 4" titulo="¿Hacia dónde lo llevamos?" colors={colors}>
-              Elige un enfoque o dicta tú la dirección. Puedes combinarlos: «el primero, pero cierra con Filipenses».
+            <Encabezado kicker={tr('PASO 3 DE 4')} titulo={tr('¿Hacia dónde lo llevamos?')} colors={colors}>
+              {tr('Elige un enfoque o dicta tú la dirección. Puedes combinarlos: «el primero, pero cierra con Filipenses».')}
             </Encabezado>
             <View style={{ gap: 10 }}>
               {exp.enfoques.map((e, i) => (
@@ -467,8 +468,8 @@ export default function PrepararScreen() {
                 </Opcion>
               ))}
               <Opcion on={enfoque === null} onPress={() => setEnfoque(null)} colors={colors}>
-                <Text style={{ fontSize: 15, color: colors.text, fontWeight: '600' }}>Ninguno: la dirección la doy yo</Text>
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Escríbela o díctala abajo.</Text>
+                <Text style={{ fontSize: 15, color: colors.text, fontWeight: '600' }}>{tr('Ninguno: la dirección la doy yo')}</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{tr('Escríbela o díctala abajo.')}</Text>
               </Opcion>
             </View>
 
@@ -479,20 +480,20 @@ export default function PrepararScreen() {
               colors={colors}
               max={MAX_TEMA}
               label={enfoque === null ? 'Tu dirección' : 'Tu dirección (opcional)'}
-              placeholder="Por ejemplo: «Que sea muy práctico para los jóvenes, toma la idea del contexto de Galilea y cierra con una oración en parejas.»"
-              accessibilityLabel="Tu dirección para el mensaje"
-              dictarLabel="Grabar"
+              placeholder={tr('Por ejemplo: «Que sea muy práctico para los jóvenes, toma la idea del contexto de Galilea y cierra con una oración en parejas.»')}
+              accessibilityLabel={tr('Tu dirección para el mensaje')}
+              dictarLabel={tr('Grabar')}
               minHeight={120}
             />
 
-            <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>ESTRUCTURA</Text>
-            <Chips options={PLANTILLAS.filter((p) => p.tipo === tipo).map((p) => ({ value: p.id, label: p.nombre }))} value={plantillaId} onChange={setPlantillaId} />
+            <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>{tr('ESTRUCTURA')}</Text>
+            <Chips options={PLANTILLAS.filter((p) => p.tipo === tipo).map((p) => ({ value: p.id, label: tr(p.nombre) }))} value={plantillaId} onChange={setPlantillaId} />
             <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 }}>
-              {plantillaDe(plantillaId)?.descripcion} {tipo === 'encuentro' ? 'Con dinámicas del catálogo donde encajen.' : ''}
+              {tr(plantillaDe(plantillaId)?.descripcion ?? '')} {tipo === 'encuentro' ? 'Con dinámicas del catálogo donde encajen.' : ''}
             </Text>
 
             <Button
-              label="Escribir el borrador"
+              label={tr('Escribir el borrador')}
               icon={SparkIcon}
               onPress={escribir}
               disabled={!pasajeBase() || (enfoque === null && direccion.trim().length < MIN_TEMA)}
@@ -507,7 +508,7 @@ export default function PrepararScreen() {
 
         {etapa === 'borrador' && pedidoVisto && (
           <>
-            <Encabezado kicker="PASO 4 DE 4" titulo={borrador.titulo || 'Escribiendo el borrador'} colors={colors}>
+            <Encabezado kicker={tr('PASO 4 DE 4')} titulo={borrador.titulo || tr('Escribiendo el borrador')} colors={colors}>
               {pasajeLabel(pedidoVisto.pasaje, books)} · {plantillaDe(pedidoVisto.plantilla)?.nombre}. Lo revisas, lo cambias y lo haces tuyo.
             </Encabezado>
             {!!borTurn?.pasos?.length && (
@@ -519,13 +520,13 @@ export default function PrepararScreen() {
               <View style={styles.center}>
                 <ActivityIndicator color={colors.accent} />
                 <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>
-                  {borTurn?.pasos?.length ? 'Escribiendo cada parte…' : 'Leyendo los pasajes y las fuentes…'}
+                  {borTurn?.pasos?.length ? tr('Escribiendo cada parte…') : tr('Leyendo los pasajes y las fuentes…')}
                 </Text>
               </View>
             )}
             {borrador.idea && (
               <Appear style={[styles.idea, { backgroundColor: colors.accentSoft }]}>
-                <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>IDEA CENTRAL</Text>
+                <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>{tr('IDEA CENTRAL')}</Text>
                 <Text style={{ fontFamily: serif, fontSize: 17, lineHeight: 25, color: colors.text }}>
                   <Text style={{ fontWeight: '700' }}>{borrador.idea.tema}:</Text> {borrador.idea.complemento}
                 </Text>
@@ -540,7 +541,7 @@ export default function PrepararScreen() {
                 {!!p.texto && <Markdown text={p.texto} colors={colors} sources={borTurn?.sources} onCite={setPeek} />}
                 {!!p.dinamica && (
                   <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>
-                    Dinámica · <Text style={{ color: colors.text, fontWeight: '700' }}>{dinamica(p.dinamica)?.nombre}</Text>
+                    {tr('Dinámica ·')} <Text style={{ color: colors.text, fontWeight: '700' }}>{dinamica(p.dinamica)?.nombre}</Text>
                   </Text>
                 )}
               </Appear>
@@ -549,17 +550,15 @@ export default function PrepararScreen() {
             {fallo}
             {!bor.busy && borrador.partes.length > 0 && (
               <View style={{ gap: 10, marginTop: 22 }}>
-                <Button label="Abrir el borrador para revisarlo" icon={SparkIcon} onPress={crear} busy={creando} />
-                <Button label="Escribirlo otra vez" kind="quiet" onPress={() => convs.run('borrador', [])} />
+                <Button label={tr('Abrir el borrador para revisarlo')} icon={SparkIcon} onPress={crear} busy={creando} />
+                <Button label={tr('Escribirlo otra vez')} kind="quiet" onPress={() => convs.run('borrador', [])} />
               </View>
             )}
           </>
         )}
 
         <Text style={[styles.disclaimer, { color: colors.muted }]}>
-          La IA investiga en la Biblia, los comentarios, el diccionario bíblico, las teologías y credos de la app, y en predicaciones
-          evangélicas de la web. Cita cada fuente y la app revisa cada versículo. El borrador es un punto de partida: la oración y la
-          última palabra son tuyas.
+          {tr('La IA investiga en la Biblia, los comentarios, el diccionario bíblico, las teologías y credos de la app, y en predicaciones evangélicas de la web. Cita cada fuente y la app revisa cada versículo. El borrador es un punto de partida: la oración y la última palabra son tuyas.')}
         </Text>
       </ScrollView>
 
@@ -569,11 +568,11 @@ export default function PrepararScreen() {
           value={pregunta}
           onChange={setPregunta}
           onSend={afinar}
-          placeholder="Pide más, añade una idea o un enlace"
+          placeholder={tr('Pide más, añade una idea o un enlace')}
           busy={inv.busy}
           onStop={inv.turns.length > 1 ? () => convs.stop('investigar') : undefined}
           disabled={!ultima?.text}
-          sendLabel="Enviar"
+          sendLabel={tr('Enviar')}
           colors={colors}
         />
       )}
@@ -614,19 +613,18 @@ function Orar({
     <>
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <IconText icon={PrayIcon} color={colors.accent} size={13}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>ANTES DE EMPEZAR</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{tr('ANTES DE EMPEZAR')}</Text>
         </IconText>
-        <Text style={[styles.heroTitle, { color: colors.text }]}>Pídele dirección</Text>
-        <Text style={[styles.oracion, { color: colors.text }]}>«Señor, ¿qué quieres decirles esta vez? Dame tus ideas, no las mías.»</Text>
+        <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Pídele dirección')}</Text>
+        <Text style={[styles.oracion, { color: colors.text }]}>{tr('«Señor, ¿qué quieres decirles esta vez? Dame tus ideas, no las mías.»')}</Text>
         <Text style={[styles.lead, { color: colors.muted }]}>
-          Tómate un momento. Si quieres, pon música de ambiente arriba. Luego cuenta lo que te vino: ideas, un versículo, una persona, una
-          situación del grupo.
+          {tr('Tómate un momento. Si quieres, pon música de ambiente arriba. Luego cuenta lo que te vino: ideas, un versículo, una persona, una situación del grupo.')}
         </Text>
       </Appear>
 
       {estudio && <DesdeEstudio estudio={estudio} onQuitar={onQuitarEstudio} onAbrir={onAbrirEstudio} colors={colors} />}
 
-      <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>QUÉ VAS A PREPARAR</Text>
+      <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>{tr('QUÉ VAS A PREPARAR')}</Text>
       <View style={styles.tipos}>
         {TIPOS.map((t) => {
           const on = t.tipo === tipo;
@@ -644,7 +642,7 @@ function Orar({
               ]}
             >
               <Icon color={on ? colors.accent : colors.muted} size={22} />
-              <Text style={{ color: on ? colors.accent : colors.text, fontWeight: '700', fontSize: 14, marginTop: 6, textAlign: 'center' }}>{t.nombre}</Text>
+              <Text style={{ color: on ? colors.accent : colors.text, fontWeight: '700', fontSize: 14, marginTop: 6, textAlign: 'center' }}>{tr(t.nombre)}</Text>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 1 }}>{t.duracion}</Text>
             </Pressable>
           );
@@ -657,15 +655,15 @@ function Orar({
         onChange={setTexto}
         colors={colors}
         max={MAX_TEMA}
-        label="Lo que Dios te puso"
-        placeholder="Por ejemplo: «Siento que los muchachos andan con ansiedad por el futuro… me vino Mateo 6 y lo de Pedro caminando sobre el agua.»"
-        accessibilityLabel="Lo que Dios te puso"
-        dictarLabel="Grabar"
+        label={tr('Lo que Dios te puso')}
+        placeholder={tr('Por ejemplo: «Siento que los muchachos andan con ansiedad por el futuro… me vino Mateo 6 y lo de Pedro caminando sobre el agua.»')}
+        accessibilityLabel={tr('Lo que Dios te puso')}
+        dictarLabel={tr('Grabar')}
         minHeight={170}
       />
       <VideosFuente texto={texto} videos={videos} onCambiar={onVideo} colors={colors} />
-      <Button label="Investigar esto" icon={SparkIcon} onPress={onInvestigar} disabled={texto.trim().length < MIN_TEMA} style={{ marginTop: 16 }} />
-      {hayInvestigacion && <Button label="Volver a lo que encontré" kind="quiet" onPress={onVolver} style={{ marginTop: 6 }} />}
+      <Button label={tr('Investigar esto')} icon={SparkIcon} onPress={onInvestigar} disabled={texto.trim().length < MIN_TEMA} style={{ marginTop: 16 }} />
+      {hayInvestigacion && <Button label={tr('Volver a lo que encontré')} kind="quiet" onPress={onVolver} style={{ marginTop: 6 }} />}
     </>
   );
 }
@@ -678,10 +676,10 @@ function DesdeEstudio({ estudio, onQuitar, onAbrir, colors }: { estudio: Estudio
     <Appear style={[styles.desde, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
       <View style={styles.desdeHead}>
         <IconText icon={SparkIcon} color={colors.accent} size={13}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>DESDE TU ESTUDIO PROFUNDO</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{tr('DESDE TU ESTUDIO PROFUNDO')}</Text>
         </IconText>
-        <Pressable onPress={onQuitar} hitSlop={8} accessibilityRole="button" accessibilityLabel="No usar el estudio">
-          <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Quitar</Text>
+        <Pressable onPress={onQuitar} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('No usar el estudio')}>
+          <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{tr('Quitar')}</Text>
         </Pressable>
       </View>
       <Pressable onPress={onAbrir} accessibilityRole="link" accessibilityLabel={`Abrir ${estudio.cita}`}>
@@ -772,7 +770,7 @@ function Hallazgo({ on, onMarcar, colors, children }: { on: boolean; onMarcar: (
         hitSlop={10}
         accessibilityRole="checkbox"
         aria-checked={on}
-        accessibilityLabel={on ? 'Quitar de lo que me sirve' : 'Me sirve'}
+        accessibilityLabel={on ? tr('Quitar de lo que me sirve') : tr('Me sirve')}
         style={({ pressed }) => [styles.estrella, pressed && { opacity: 0.6 }]}
       >
         <StarIcon color={on ? colors.warm : colors.muted} size={20} filled={on} />

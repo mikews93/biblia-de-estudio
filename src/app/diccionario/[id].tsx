@@ -13,6 +13,7 @@ import { DICCIONARIO_TYNDALE, TIPOS, diccionarioHref } from '@/lib/fuentesAbiert
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function ArticuloScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const aid = String(id ?? '').replace(/\D/g, '');
@@ -40,12 +41,12 @@ export default function ArticuloScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: a?.t ?? 'Diccionario bíblico' }} />
+      <Stack.Screen options={{ title: a?.t ?? t('Diccionario bíblico') }} />
       {!actual ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
       ) : !a ? (
         <Text style={[styles.intro, { color: colors.muted }]}>
-          {actual.error ? 'No se pudo cargar el artículo. Revisa la conexión.' : 'No encontramos este artículo.'}
+          {actual.error ? t('No se pudo cargar el artículo. Revisa la conexión.') : t('No encontramos este artículo.')}
         </Text>
       ) : (
         <Appear>
@@ -63,12 +64,12 @@ export default function ArticuloScreen() {
         style={({ pressed }) => [styles.buscar, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
       >
         <DictionaryIcon color={colors.text} size={18} />
-        <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>Buscar otro artículo</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>{t('Buscar otro artículo')}</Text>
         <ChevronRightIcon color={colors.muted} size={16} />
       </Pressable>
       <Pressable onPress={() => ir('/fuentes')} accessibilityRole="link">
         <Text style={[styles.credit, { color: colors.muted }]}>
-          {DICCIONARIO_TYNDALE.credito} <Text style={{ color: colors.accent, fontWeight: '600' }}>Fuentes y créditos</Text>
+          {DICCIONARIO_TYNDALE.credito} <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Fuentes y créditos')}</Text>
         </Text>
       </Pressable>
     </ScrollView>

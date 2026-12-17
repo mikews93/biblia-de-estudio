@@ -10,6 +10,7 @@
 // la afine (ver esFloja en api/_semantica.ts). «tipo» dice si lo escrito es una pregunta, un versículo recordado o una
 // búsqueda (api/_tipo.ts), para que la app responda la pregunta arriba.
 
+import { idiomaDe, idiomaSystem } from './_idioma';
 import Anthropic from '@anthropic-ai/sdk';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -154,7 +155,7 @@ export async function POST(request: Request) {
 
   const books = await load<Book[]>('books.json');
   const ids = books.map((b) => `${b.id}=${b.name}`).join(', ');
-  const system = rules(version);
+  const system = rules(version) + idiomaSystem(idiomaDe(request));
   const biblia = new Biblia(request, version, books);
   const rv = version.id === 'rv1909' ? biblia : new Biblia(request, (await lectura(undefined))!, books);
 

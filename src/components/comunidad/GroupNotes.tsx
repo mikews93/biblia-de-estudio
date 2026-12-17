@@ -9,6 +9,7 @@ import { navigate } from '@/lib/transition';
 import Notes from './Notes';
 import { Button, text } from './ui';
 
+import { t } from '@/lib/i18n';
 type Props = { book: Book; books: Book[]; chapter: number; verse: number; onNavigate: () => void };
 
 /** Pestaña «Grupo» del panel del versículo: notas de tus grupos sobre este versículo y la tuya. */
@@ -25,9 +26,9 @@ export default function GroupNotes({ book, books, chapter, verse, onNavigate }: 
     return (
       <View style={{ gap: 14 }}>
         <Text style={[text.body, { color: colors.text }]}>
-          Comparte lo que te dice este versículo con tu célula, tu iglesia o tu familia, y lee lo que escribieron ellos.
+          {t('Comparte lo que te dice este versículo con tu célula, tu iglesia o tu familia, y lee lo que escribieron ellos.')}
         </Text>
-        <Button label={usuario ? 'Crear o unirme a un grupo' : 'Empezar un grupo'} kind="outline" onPress={go} />
+        <Button label={usuario ? t('Crear o unirme a un grupo') : t('Empezar un grupo')} kind="outline" onPress={go} />
       </View>
     );
   }

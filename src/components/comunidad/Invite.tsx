@@ -8,6 +8,7 @@ import { useColors } from '@/lib/theme';
 
 import { Button, Card, text } from './ui';
 
+import { t } from '@/lib/i18n';
 /** El código y el enlace para invitar al grupo. */
 export default function Invite({ name, code, highlight }: { name: string; code: string; highlight?: boolean }) {
   const colors = useColors();
@@ -25,18 +26,18 @@ export default function Invite({ name, code, highlight }: { name: string; code: 
   return (
     <Card style={highlight ? { borderColor: colors.accent, borderWidth: 1.5 } : undefined}>
       <Text style={[text.body, { color: colors.text, fontWeight: '700' }]}>
-        {highlight ? 'Tu grupo está listo. Invita a los demás' : 'Invitar al grupo'}
+        {highlight ? t('Tu grupo está listo. Invita a los demás') : t('Invitar al grupo')}
       </Text>
       <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>
-        Solo entra quien tenga el enlace o el código. Nadie puede encontrar el grupo buscándolo.
+        {t('Solo entra quien tenga el enlace o el código. Nadie puede encontrar el grupo buscándolo.')}
       </Text>
       <Text style={[styles.code, { color: colors.accent }]} selectable>
         {code}
       </Text>
       <View style={styles.row}>
-        <Button label={copied ? 'Enlace copiado' : 'Copiar enlace'} kind="outline" onPress={copy} style={{ flex: 1 }} />
+        <Button label={copied ? t('Enlace copiado') : t('Copiar enlace')} kind="outline" onPress={copy} style={{ flex: 1 }} />
         {canShare && (
-          <Button label="Compartir" onPress={() => shareMessage(message)} style={{ flex: 1 }} />
+          <Button label={t('Compartir')} onPress={() => shareMessage(message)} style={{ flex: 1 }} />
         )}
       </View>
     </Card>

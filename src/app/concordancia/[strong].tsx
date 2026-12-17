@@ -26,6 +26,7 @@ import { huellaPalabra } from '@/lib/sellos';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const PAGE = 30;
 const GLOSSES_SHOWN = 8;
 const BOOKS_SHOWN = 8;
@@ -81,11 +82,11 @@ function Concordancia({ strong, from }: { strong: string | null; from: string | 
   if (data === null)
     return (
       <View style={[styles.empty, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Concordancia' }} />
+        <Stack.Screen options={{ title: t('Concordancia') }} />
         <ConcordanceIcon color={colors.muted} size={36} />
-        <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: serif }]}>No encontramos esta palabra</Text>
+        <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: serif }]}>{t('No encontramos esta palabra')}</Text>
         <Text style={[styles.emptyText, { color: colors.muted }]}>
-          Abre la concordancia desde el interlineal: toca una palabra griega o hebrea y elige «Todas las veces en la Biblia».
+          {t('Abre la concordancia desde el interlineal: toca una palabra griega o hebrea y elige «Todas las veces en la Biblia».')}
         </Text>
       </View>
     );
@@ -176,7 +177,7 @@ function Head({
     <View style={[styles.head, wide && styles.headWide]}>
       <View style={styles.kicker}>
         <ConcordanceIcon color={colors.accent} size={15} strokeWidth={2} />
-        <Text style={[styles.kickerText, { color: colors.accent }]}>CONCORDANCIA</Text>
+        <Text style={[styles.kickerText, { color: colors.accent }]}>{t('CONCORDANCIA')}</Text>
       </View>
       {data ? (
         <Appear style={[styles.headBody, wide && { alignItems: 'flex-start' }]}>
@@ -197,7 +198,7 @@ function Head({
             </Text>
           )}
           <View style={[styles.tags, wide && { justifyContent: 'flex-start' }]}>
-            <Tag colors={colors}>{hebrew ? 'Hebreo' : 'Griego'}</Tag>
+            <Tag colors={colors}>{hebrew ? t('Hebreo') : t('Griego')}</Tag>
             <Tag colors={colors}>{`Strong ${displayStrong(strong)}`}</Tag>
             {!!data.meaning && <Tag colors={colors} muted>{`Léxico: ${data.meaning}`}</Tag>}
           </View>
@@ -257,7 +258,7 @@ function Filters({
 
   return (
     <Appear delay={120} style={styles.filters}>
-      <Section title="Se traduce como" colors={colors}>
+      <Section title={t('Se traduce como')} colors={colors}>
         <View style={styles.chips}>
           {glosses.map((g) => {
             const on = g.key === gloss;
@@ -284,14 +285,14 @@ function Filters({
           {summary.glosses.length > GLOSSES_SHOWN && (
             <Pressable onPress={() => setAllGlosses(!allGlosses)} style={styles.more} accessibilityRole="button">
               <Text style={[styles.moreText, { color: colors.muted }]}>
-                {allGlosses ? 'Menos' : `+${summary.glosses.length - GLOSSES_SHOWN} más`}
+                {allGlosses ? t('Menos') : `+${summary.glosses.length - GLOSSES_SHOWN} más`}
               </Text>
             </Pressable>
           )}
         </View>
       </Section>
 
-      <Section title="Dónde aparece" colors={colors} right={summary.ot && summary.nt ? `AT ${summary.ot} · NT ${summary.nt}` : undefined}>
+      <Section title={t('Dónde aparece')} colors={colors} right={summary.ot && summary.nt ? `AT ${summary.ot} · NT ${summary.nt}` : undefined}>
         <View style={{ gap: 2 }}>
           {rows.map(({ id, count }) => {
             const on = id === book;
@@ -326,7 +327,7 @@ function Filters({
           {tooMany && (
             <Pressable onPress={() => setAllBooks(!allBooks)} style={[styles.more, { alignSelf: 'flex-start', marginTop: 4 }]} accessibilityRole="button">
               <Text style={[styles.moreText, { color: colors.muted }]}>
-                {allBooks ? 'Ver solo donde más aparece' : `Ver los ${summary.books.length} libros`}
+                {allBooks ? t('Ver solo donde más aparece') : t('Ver los {length} libros', { length: summary.books.length })}
               </Text>
             </Pressable>
           )}
@@ -334,7 +335,7 @@ function Filters({
       </Section>
 
       {related.length > 0 && (
-        <Section title="Otras acepciones del mismo número" colors={colors}>
+        <Section title={t('Otras acepciones del mismo número')} colors={colors}>
           <View style={styles.chips}>
             {related.map((r) => (
               <Pressable
@@ -409,7 +410,7 @@ function Results({
           <Pressable
             onPress={onClear}
             accessibilityRole="button"
-            accessibilityLabel="Quitar el filtro"
+            accessibilityLabel={t('Quitar el filtro')}
             style={({ pressed, hovered }: Hover) => [
               styles.filterPill,
               { backgroundColor: hovered || pressed ? colors.border : colors.accentSoft },
@@ -454,7 +455,7 @@ function Results({
       )}
 
       <Text style={[styles.credit, { color: colors.muted, borderColor: colors.border }]}>
-        {hebrew ? 'Hebreo: TAHOT' : 'Griego: TAGNT'} de STEPBible.org, Tyndale House (CC BY 4.0). Glosas en español
+        {hebrew ? t('Hebreo: TAHOT') : t('Griego: TAGNT')} de STEPBible.org, Tyndale House (CC BY 4.0). Glosas en español
         {hebrew ? ' propias' : ' de STEPBible'}; texto de la Reina-Valera 1909.
       </Text>
     </View>
@@ -492,7 +493,7 @@ function Row({ o, name, here, hebrew, colors }: { o: Occurrence; name: string; h
         </Text>
         {here && (
           <View style={[styles.hereTag, { backgroundColor: colors.warm }]}>
-            <Text style={[styles.hereText, { color: colors.background }]}>Estás aquí</Text>
+            <Text style={[styles.hereText, { color: colors.background }]}>{t('Estás aquí')}</Text>
           </View>
         )}
         {o.forms.length > 1 && <Text style={[styles.times, { color: colors.muted }]}>×{o.forms.length}</Text>}

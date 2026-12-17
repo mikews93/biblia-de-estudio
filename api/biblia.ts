@@ -62,7 +62,7 @@ let yvCache: { at: number; bibles: Promise<YvBible[]> } | null = null;
 /** Lo que respondió YouVersion la última vez, para ?diagnostico=1 (sin claves). */
 const yvLog: string[] = [];
 
-/** Biblias en español e inglés cuya licencia aceptó la app de YouVersion. */
+/** Biblias (en los idiomas de src/lib/idiomas.ts) cuya licencia aceptó la app de YouVersion. */
 function yvAccessible(fresh = false): Promise<YvBible[]> {
   // Las licencias se aceptan en el portal en cualquier momento: la lista se renueva cada media hora.
   if (fresh || !yvCache || Date.now() - yvCache.at > YV_LIST_TTL) {
@@ -70,7 +70,7 @@ function yvAccessible(fresh = false): Promise<YvBible[]> {
     // Con varios idiomas a la vez solo devuelve los del primero que tenga Biblias: se pide cada uno por separado.
     // El código puede ir en ISO 639-1 (es) o 639-3 (spa): se prueban los dos.
     const bibles = Promise.all(
-      ['es', 'spa', 'en', 'eng'].map((lang) =>
+      ['es', 'spa', 'en', 'eng', 'pt', 'por', 'fr', 'fra', 'de', 'deu', 'it', 'ita'].map((lang) =>
         youversion<{ data: YvBible[] }>(`bibles?language_ranges[]=${lang}&page_size=99`)
           .then((r) => {
             yvLog.push(`${lang}: ${r.data.length} Biblias`);
@@ -194,6 +194,8 @@ export async function GET(request: Request) {
       return json({
         muestra,
         apiBible: api,
+        // De la lista de la app, cuáles salen por YouVersion (las demás faltan o van por API.Bible)
+        enYouversion: LICENSED.filter((v) => yvIdOf(v, yv)).map((v) => v.abbr),
         youversion: YV_KEY ? { respuestas: yvLog, biblias: yv.map((b) => `${b.id} ${b.abbreviation ?? ''} ${b.title ?? ''}`) } : 'sin YVP_APP_KEY',
       });
     }

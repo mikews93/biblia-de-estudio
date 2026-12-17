@@ -19,6 +19,7 @@ import { Colors, getLastRead, isDark, sans, serif, useColors } from '@/lib/theme
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t as tr } from '@/lib/i18n';
 const PRESETS = [
   { hora: 6 * 60, label: 'Al despertar' },
   { hora: 7 * 60 + 30, label: 'Desayuno' },
@@ -71,15 +72,14 @@ export default function NotificationsScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Notificaciones' }} />
+      <Stack.Screen options={{ title: tr('Notificaciones') }} />
 
       <Appear>
         <View style={styles.hero}>
           <Bell colors={colors} active={on} />
-          <Text style={[styles.title, { color: colors.text }]}>Un recordatorio amable</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{tr('Un recordatorio amable')}</Text>
           <Text style={[styles.lead, { color: colors.muted }]}>
-            Cada día, a la hora que elijas, te recordamos tu lectura, y te ayudamos a que no se apague tu racha. Y si
-            tienes cuenta, te avisamos cuando alguien te comenta, le gusta lo que compartes o te invita.
+            {tr('Cada día, a la hora que elijas, te recordamos tu lectura, y te ayudamos a que no se apague tu racha. Y si tienes cuenta, te avisamos cuando alguien te comenta, le gusta lo que compartes o te invita.')}
           </Text>
         </View>
       </Appear>
@@ -99,11 +99,11 @@ export default function NotificationsScreen() {
       </Appear>
 
       <Appear delay={80}>
-        <SectionTitle>Recordatorio diario</SectionTitle>
+        <SectionTitle>{tr('Recordatorio diario')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.clock}>
             <RoundButton label="−" a11y="Quince minutos antes" colors={colors} onPress={() => step(-15)} />
-            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={`Hora del recordatorio: ${hora} ${parte}`}>
+            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={tr('Hora del recordatorio: {hora} {parte}', { hora, parte })}>
               <Text style={[styles.time, { color: colors.text }]} testID="hora-recordatorio">
                 {hora}
               </Text>
@@ -142,7 +142,7 @@ export default function NotificationsScreen() {
       </Appear>
 
       <Appear delay={140}>
-        <SectionTitle>Qué te avisamos</SectionTitle>
+        <SectionTitle>{tr('Qué te avisamos')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 4 }]}>
           {TIPOS.map((t, i) => {
             const needsAccount = t.tipo === 'comunidad' && !usuario;
@@ -154,11 +154,11 @@ export default function NotificationsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t.title}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
-                    {needsAccount ? 'Necesitas una cuenta para recibir avisos de la comunidad.' : t.detail}
+                    {needsAccount ? tr('Necesitas una cuenta para recibir avisos de la comunidad.') : t.detail}
                   </Text>
                   {needsAccount && (
                     <Pressable onPress={() => navigate(() => router.push('/entrar'), 'forward')} accessibilityRole="link">
-                      <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 6 }}>Entrar o crear cuenta ›</Text>
+                      <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 6 }}>{tr('Entrar o crear cuenta ›')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -180,7 +180,7 @@ export default function NotificationsScreen() {
 
       {!tranquila && (
         <Appear delay={144}>
-          <SectionTitle>Que no se apague tu racha</SectionTitle>
+          <SectionTitle>{tr('Que no se apague tu racha')}</SectionTitle>
           <RachasAvisos colors={colors} onError={setErrorRacha} />
           <ErrorText>{errorRacha}</ErrorText>
           <View style={{ height: 12 }} />
@@ -189,18 +189,18 @@ export default function NotificationsScreen() {
       )}
 
       <Appear delay={148}>
-        <SectionTitle>Horario de silencio</SectionTitle>
+        <SectionTitle>{tr('Horario de silencio')}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingVertical: 4 }]}>
           <View style={styles.toggle}>
             <View style={[styles.toggleIcon, { backgroundColor: colors.accentSoft }]}>
               <MoonIcon color={colors.accent} size={20} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>No molestar</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('No molestar')}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
                 {avisos.silencio.activo
-                  ? `De ${horaCorta(avisos.silencio.desde)} a ${horaCorta(avisos.silencio.hasta)} no llegan avisos de la comunidad ni los de la racha.`
-                  : 'Elige unas horas sin avisos de la comunidad ni de las rachas. El recordatorio y el despertador siguen a su hora.'}
+                  ? tr('De {horaCorta} a {horaCorta2} no llegan avisos de la comunidad ni los de la racha.', { horaCorta: horaCorta(avisos.silencio.desde), horaCorta2: horaCorta(avisos.silencio.hasta) })
+                  : tr('Elige unas horas sin avisos de la comunidad ni de las rachas. El recordatorio y el despertador siguen a su hora.')}
               </Text>
             </View>
             <Switch
@@ -209,7 +209,7 @@ export default function NotificationsScreen() {
               trackColor={{ false: colors.border, true: colors.accent }}
               thumbColor={colors.surface}
               {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-              accessibilityLabel="Horario de silencio"
+              accessibilityLabel={tr('Horario de silencio')}
             />
           </View>
           {avisos.silencio.activo && (
@@ -242,7 +242,7 @@ export default function NotificationsScreen() {
       </Appear>
 
       <Appear delay={155}>
-        <SectionTitle>Despertador</SectionTitle>
+        <SectionTitle>{tr('Despertador')}</SectionTitle>
         <Pressable
           onPress={() => navigate(() => router.push('/despertador' as never), 'forward')}
           accessibilityRole="link"
@@ -252,11 +252,11 @@ export default function NotificationsScreen() {
             <SunIcon color={colors.warm} size={20} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Despertar con la Biblia</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Despertar con la Biblia')}</Text>
             <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
               {avisos.despertar.activo
                 ? `Suena a las ${horaLabel(avisos.despertar.hora).hora} ${horaLabel(avisos.despertar.hora).parte} · ${diasLabel(avisos.despertar.dias).toLowerCase()}`
-                : 'Un aviso a la hora de levantarte que abre la app con música suave y el versículo del día.'}
+                : tr('Un aviso a la hora de levantarte que abre la app con música suave y el versículo del día.')}
             </Text>
           </View>
           <ChevronRightIcon color={colors.muted} size={18} />
@@ -267,7 +267,7 @@ export default function NotificationsScreen() {
         <Appear delay={170}>
           <View style={styles.actions}>
             <Button
-              label="Enviarme una de prueba"
+              label={tr('Enviarme una de prueba')}
               kind="outline"
               busy={test.busy}
               onPress={() => test.run(probar).then((ok) => ok && say('Enviada. Debería llegarte en unos segundos.'))}
@@ -278,8 +278,7 @@ export default function NotificationsScreen() {
       )}
 
       <Text style={[styles.foot, { color: colors.muted }]}>
-        Las notificaciones se activan en cada dispositivo. En iPhone y iPad solo llegan con la app agregada a la pantalla
-        de inicio, desde iOS 16.4. Nunca te mandamos más de un recordatorio al día.
+        {tr('Las notificaciones se activan en cada dispositivo. En iPhone y iPad solo llegan con la app agregada a la pantalla de inicio, desde iOS 16.4. Nunca te mandamos más de un recordatorio al día.')}
       </Text>
     </ScrollView>
   );
@@ -306,16 +305,16 @@ function StatusCard({
   if (support !== 'si') {
     const msg: Record<Exclude<Soporte, 'si' | 'ios-instalar'>, { title: string; body: string }> = {
       'ios-viejo': {
-        title: 'Hace falta iOS 16.4 o posterior',
-        body: 'Tu iPhone aún no puede recibir notificaciones de apps web. Actualízalo en Ajustes › General › Actualización de software.',
+        title: tr('Hace falta iOS 16.4 o posterior'),
+        body: tr('Tu iPhone aún no puede recibir notificaciones de apps web. Actualízalo en Ajustes › General › Actualización de software.'),
       },
       no: {
-        title: 'Este navegador no las admite',
-        body: 'Prueba con Chrome, Edge, Firefox o Safari actualizados. Instalar la app también ayuda.',
+        title: tr('Este navegador no las admite'),
+        body: tr('Prueba con Chrome, Edge, Firefox o Safari actualizados. Instalar la app también ayuda.'),
       },
       nativo: {
-        title: 'Pronto en esta app',
-        body: 'Por ahora las notificaciones funcionan en la versión web instalada (zarzabiblia.com).',
+        title: tr('Pronto en esta app'),
+        body: tr('Por ahora las notificaciones funcionan en la versión web instalada (zarzabiblia.com).'),
       },
     };
     return <Notice colors={colors} tone="muted" title={msg[support].title} body={msg[support].body} />;
@@ -325,11 +324,11 @@ function StatusCard({
       <View style={[styles.status, { backgroundColor: colors.accentSoft }]}>
         <View style={[styles.dot, { backgroundColor: colors.accent }]} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Activas en este dispositivo</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Los cambios se guardan al momento.</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Activas en este dispositivo')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{tr('Los cambios se guardan al momento.')}</Text>
         </View>
         <Pressable onPress={onDisable} accessibilityRole="button" hitSlop={8}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Desactivar</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Desactivar')}</Text>
         </Pressable>
       </View>
     );
@@ -339,16 +338,16 @@ function StatusCard({
       <Notice
         colors={colors}
         tone="warn"
-        title="Están bloqueadas en el navegador"
+        title={tr('Están bloqueadas en el navegador')}
         body="Abre los ajustes del sitio (el candado junto a la dirección, o Ajustes › Notificaciones en el teléfono), permite las notificaciones de esta página y vuelve aquí."
       >
-        <Button label="Intentar de nuevo" kind="outline" onPress={onEnable} busy={busy} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+        <Button label={tr('Intentar de nuevo')} kind="outline" onPress={onEnable} busy={busy} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
       </Notice>
     );
   }
   return (
     <View style={[styles.cta, { backgroundColor: colors.accent }]}>
-      <Text style={[styles.ctaTitle, { color: colors.surface }]}>Elige la hora y actívalas</Text>
+      <Text style={[styles.ctaTitle, { color: colors.surface }]}>{tr('Elige la hora y actívalas')}</Text>
       <Text style={{ color: colors.accentSoft, marginTop: 4, lineHeight: 20 }}>
         {Platform.OS === 'web' ? 'El navegador' : 'El teléfono'} te pedirá permiso. Puedes cambiarlas o apagarlas cuando quieras.
       </Text>
@@ -371,7 +370,7 @@ function InstallGuide({ colors }: { colors: Colors }) {
       icon: <ShareIcon color={colors.accent} size={22} />,
       text: (
         <>
-          Toca <Text style={{ fontWeight: '700' }}>Compartir</Text> en la barra de Safari.
+          {tr('Toca')} <Text style={{ fontWeight: '700' }}>{tr('Compartir')}</Text> en la barra de Safari.
         </>
       ),
     },
@@ -379,7 +378,7 @@ function InstallGuide({ colors }: { colors: Colors }) {
       icon: <PlusSquareIcon color={colors.accent} size={22} />,
       text: (
         <>
-          Elige <Text style={{ fontWeight: '700' }}>Agregar a pantalla de inicio</Text>.
+          {tr('Elige')} <Text style={{ fontWeight: '700' }}>{tr('Agregar a pantalla de inicio')}</Text>.
         </>
       ),
     },
@@ -387,17 +386,17 @@ function InstallGuide({ colors }: { colors: Colors }) {
       icon: <Text style={{ color: colors.accent, fontFamily: serif, fontSize: 18, fontWeight: '700' }}>B</Text>,
       text: (
         <>
-          Abre la Biblia desde su ícono y vuelve a <Text style={{ fontWeight: '700' }}>Notificaciones</Text>.
+          {tr('Abre la Biblia desde su ícono y vuelve a')} <Text style={{ fontWeight: '700' }}>{tr('Notificaciones')}</Text>.
         </>
       ),
     },
   ];
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="guia-iphone">
-      <Text style={[styles.kicker, { color: colors.accent }]}>En iPhone y iPad</Text>
-      <Text style={[styles.ctaTitle, { color: colors.text, marginTop: 6 }]}>Primero, agrega la app a tu pantalla de inicio</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>{tr('En iPhone y iPad')}</Text>
+      <Text style={[styles.ctaTitle, { color: colors.text, marginTop: 6 }]}>{tr('Primero, agrega la app a tu pantalla de inicio')}</Text>
       <Text style={{ color: colors.muted, marginTop: 6, lineHeight: 20 }}>
-        Apple solo permite notificaciones a las apps web instaladas, desde iOS 16.4.
+        {tr('Apple solo permite notificaciones a las apps web instaladas, desde iOS 16.4.')}
       </Text>
       <View style={{ marginTop: 14, gap: 12 }}>
         {steps.map((s, i) => (
@@ -454,7 +453,7 @@ function Preview({ colors, hora, avisos }: { colors: Colors; hora: number; aviso
         </View>
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>BIBLIA DE ESTUDIO</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('BIBLIA DE ESTUDIO')}</Text>
             <Text style={{ color: colors.muted, fontSize: 11 }}>ahora</Text>
           </View>
           {aviso ? (
@@ -464,7 +463,7 @@ function Preview({ colors, hora, avisos }: { colors: Colors; hora: number; aviso
             </>
           ) : (
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 19, marginTop: 4 }}>
-              Con estos avisos apagados no te escribiremos por la mañana. Solo llegarán los de la comunidad.
+              {tr('Con estos avisos apagados no te escribiremos por la mañana. Solo llegarán los de la comunidad.')}
             </Text>
           )}
         </View>

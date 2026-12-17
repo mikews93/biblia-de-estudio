@@ -14,7 +14,9 @@ import { Book, Verse, Version, getChapter, getChapterExtras, getVersions } from 
 import { BOOK_SLUGS } from '@/lib/routes';
 import { Colors, isDark, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { idiomaDe } from '@/lib/idiomas';
 
+import { t as tr } from '@/lib/i18n';
 /** Todas las versiones (libres y con derechos) y las que se comparan, con la que se lee primero. */
 export function useCompareVersions() {
   const { settings, update } = useSettings();
@@ -78,7 +80,9 @@ export function VersionChips({
         const base = v.id === reading;
         return (
           <View key={v.id} style={styles.chipWrap}>
-            {v.licensed && !all[i - 1]?.licensed && <View style={[styles.chipDivider, { backgroundColor: colors.border }]} />}
+            {i > 0 && ((v.licensed && !all[i - 1].licensed) || idiomaDe(v.id) !== idiomaDe(all[i - 1].id)) && (
+              <View style={[styles.chipDivider, { backgroundColor: colors.border }]} />
+            )}
             <Pressable
               onPress={() => onToggle(v.id)}
               disabled={base}
@@ -144,14 +148,14 @@ export function MarksToggle({ on, colors, onPress }: { on: boolean; colors: Colo
       onPress={onPress}
       accessibilityRole="switch"
       aria-checked={on}
-      accessibilityLabel="Marcar diferencias"
+      accessibilityLabel={tr('Marcar diferencias')}
       hitSlop={6}
       style={({ pressed }) => [styles.toggle, pressed && { opacity: 0.7 }]}
     >
       <View style={[styles.track, { backgroundColor: on ? colors.accent : colors.border }]}>
         <View style={[styles.knob, { backgroundColor: colors.surface }, on && styles.knobOn]} />
       </View>
-      <Text style={[styles.toggleText, { color: on ? colors.text : colors.muted }]}>Marcar diferencias</Text>
+      <Text style={[styles.toggleText, { color: on ? colors.text : colors.muted }]}>{tr('Marcar diferencias')}</Text>
     </Pressable>
   );
 }
@@ -260,7 +264,7 @@ export function CompareVerse({
       <VersionChips all={all} chosen={chosen} reading={reading} colors={colors} onToggle={toggle} />
       <View style={styles.bar}>
         <Text style={[styles.hint, { color: colors.muted }]} numberOfLines={2}>
-          Toca para añadir o quitar.
+          {tr('Toca para añadir o quitar.')}
         </Text>
         <MarksToggle on={marks} colors={colors} onPress={() => setMarks(!marks)} />
       </View>
@@ -285,13 +289,13 @@ export function CompareVerse({
                   </Text>
                   {isBase ? (
                     <View style={[styles.tag, { backgroundColor: colors.accentSoft }]}>
-                      <Text style={[styles.tagText, { color: colors.accent }]}>Estás leyendo</Text>
+                      <Text style={[styles.tagText, { color: colors.accent }]}>{tr('Estás leyendo')}</Text>
                     </View>
                   ) : (
                     v.licensed && (
                       <View style={[styles.tag, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }]}>
                         <GlobeIcon color={colors.muted} size={11} strokeWidth={2} />
-                        <Text style={[styles.tagText, { color: colors.muted }]}>En línea</Text>
+                        <Text style={[styles.tagText, { color: colors.muted }]}>{tr('En línea')}</Text>
                       </View>
                     )
                   )}
@@ -314,7 +318,7 @@ export function CompareVerse({
                     />
                   </>
                 ) : (
-                  <Text style={[styles.missing, { color: colors.muted }]}>Esta versión no tiene este versículo.</Text>
+                  <Text style={[styles.missing, { color: colors.muted }]}>{tr('Esta versión no tiene este versículo.')}</Text>
                 )}
                 {v.licensed && <LicenseNote version={v} colors={colors} extras={extras} verse={verse} />}
               </View>

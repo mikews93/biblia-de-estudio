@@ -8,6 +8,7 @@ import { retoDeEvento } from '@/lib/retoPreguntas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function RetoDelEvento({ evento, visible }: { evento: string; visible: boolean }) {
   const colors = useColors();
   const [reto, setReto] = useState<{ codigo: string; titulo: string; preguntas: number } | null>(null);
@@ -29,8 +30,8 @@ export default function RetoDelEvento({ evento, visible }: { evento: string; vis
       style={({ pressed }) => [styles.caja, { backgroundColor: colors.warmSoft, opacity: pressed ? 0.85 : 1 }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[styles.kicker, { color: colors.warm }]}>RETO DEL MENSAJE</Text>
-        <Text style={[styles.titulo, { color: colors.text }]}>Haz el reto de esta semana</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{t('RETO DEL MENSAJE')}</Text>
+        <Text style={[styles.titulo, { color: colors.text }]}>{t('Haz el reto de esta semana')}</Text>
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
           {reto.preguntas} preguntas sobre lo que escuchaste. Al responder ves la respuesta y el versículo; nadie ve tu resultado.
         </Text>

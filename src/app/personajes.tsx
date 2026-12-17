@@ -12,6 +12,7 @@ import { FUENTE_FICHAS, IndiceRow, PersonajeRow, Tipo, buscarFichas, fichaHref, 
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Filtro = 'todos' | 'm' | 'f';
 const FILTROS: [Filtro, string][] = [
   ['todos', 'Todos'],
@@ -57,13 +58,13 @@ export default function PersonajesScreen() {
     if (q.trim().length > 0) {
       if (q.trim().length < 2) out.push({ k: 'msg', key: 'corta', t: 'Escribe al menos dos letras.' });
       else if (!indice) out.push({ k: 'spin', key: 'spin' });
-      else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: `No hay nadie con «${q.trim()}».` });
+      else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: tr('No hay nadie con «{q}».', { q: q.trim() }) });
       else resultados.forEach((r, i) => out.push({ k: 'fila', key: r[0], r, n: undefined, primera: i === 0, retrato: !!r[6] }));
       return out;
     }
     if (!lista) return [{ k: 'spin', key: 'spin' }];
     if (conLecciones.length) {
-      out.push({ k: 'sec', key: 'sec-lecciones', t: `Con lecciones de su vida · ${conLecciones.length}` });
+      out.push({ k: 'sec', key: 'sec-lecciones', t: tr('Con lecciones de su vida · {length}', { length: conLecciones.length }) });
       for (let i = 0; i < conLecciones.length; i += columnas) {
         out.push({ k: 'tarjetas', key: `t-${conLecciones[i][0]}`, rs: conLecciones.slice(i, i + columnas) });
       }
@@ -117,11 +118,10 @@ export default function PersonajesScreen() {
 
   const cabecera = (
     <Appear>
-      <Text style={[styles.overline, { color: colors.warm }]}>Quién fue quién</Text>
-      <Text style={[styles.title, { color: colors.text }]}>Personajes de la Biblia</Text>
+      <Text style={[styles.overline, { color: colors.warm }]}>{tr('Quién fue quién')}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{tr('Personajes de la Biblia')}</Text>
       <Text style={[styles.intro, { color: colors.muted }]}>
-        Quién fue cada uno, su familia, dónde vivió y dónde aparece. En los principales, también sus virtudes, sus caídas
-        y lo que enseña su vida, con el versículo que lo cuenta.
+        {tr('Quién fue cada uno, su familia, dónde vivió y dónde aparece. En los principales, también sus virtudes, sus caídas y lo que enseña su vida, con el versículo que lo cuenta.')}
       </Text>
       <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <SearchIcon color={colors.muted} />
@@ -131,12 +131,12 @@ export default function PersonajesScreen() {
             setQ(t);
             setMostrar(PAGINA);
           }}
-          placeholder="Busca: Rut, Nicodemo, Jezabel…"
+          placeholder={tr('Busca: Rut, Nicodemo, Jezabel…')}
           placeholderTextColor={colors.muted}
           style={[styles.input, { color: colors.text }]}
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel="Buscar un personaje"
+          accessibilityLabel={tr('Buscar un personaje')}
         />
       </View>
       <View style={styles.filtros} accessibilityRole="tablist">
@@ -162,7 +162,7 @@ export default function PersonajesScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Personajes de la Biblia' }} />
+      <Stack.Screen options={{ title: tr('Personajes de la Biblia') }} />
       <FlatList
         data={items}
         renderItem={pintar}

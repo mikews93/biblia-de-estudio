@@ -19,6 +19,7 @@ import { type Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { listen, voiceSupported } from '@/lib/voz';
 
+import { t as tr } from '@/lib/i18n';
 const IDEAS = ['El hijo que vuelve a casa', 'Cuando Dios parece tardar', 'Perdonar a quien me hirió'];
 
 /** Una cita escrita o dictada, como pasaje del Taller (o el problema, si el capítulo o el versículo no existen). */
@@ -96,7 +97,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
       const vistos = licensedById(version) ? await withVersion(r.results, version, (b, ch) => getChapter(b, ch, version)) : r.results;
       if (!c.signal.aborted) setResultados(vistos);
     } catch (e) {
-      if (!c.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudo hacer la búsqueda.');
+      if (!c.signal.aborted) setError(e instanceof Error ? e.message : tr('No se pudo hacer la búsqueda.'));
     } finally {
       if (abort.current === c) setBuscando(false);
     }
@@ -141,7 +142,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
 
   return (
     <View>
-      <Text style={[styles.label, { color: focus ? colors.accent : colors.muted }]}>PASAJE</Text>
+      <Text style={[styles.label, { color: focus ? colors.accent : colors.muted }]}>{tr('PASAJE')}</Text>
       <View style={[styles.campo, { backgroundColor: colors.surface, borderColor: focus || oyendo !== null ? colors.accent : colors.border }, focus && { boxShadow: `0 0 0 3px ${colors.accentSoft}` }]}>
         <SearchIcon color={focus ? colors.accent : colors.muted} size={20} />
         <TextInput
@@ -160,11 +161,11 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
           returnKeyType="search"
           autoCorrect={false}
           maxLength={200}
-          accessibilityLabel="Pasaje: escribe una cita, unas palabras o una idea"
+          accessibilityLabel={tr('Pasaje: escribe una cita, unas palabras o una idea')}
           style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
         />
         {!!texto && oyendo === null && (
-          <Pressable onPress={limpiar} hitSlop={8} style={[styles.limpiar, { backgroundColor: colors.border }]} accessibilityLabel="Borrar">
+          <Pressable onPress={limpiar} hitSlop={8} style={[styles.limpiar, { backgroundColor: colors.border }]} accessibilityLabel={tr('Borrar')}>
             <CloseIcon color={colors.muted} size={12} strokeWidth={2.6} />
           </Pressable>
         )}
@@ -182,7 +183,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
 
       {sinPasaje && (
         <View style={styles.ideas}>
-          <Text style={{ color: colors.muted, fontSize: 13, width: '100%', marginBottom: 2 }}>¿No sabes la cita? Escribe la idea y la IA te busca el pasaje:</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, width: '100%', marginBottom: 2 }}>{tr('¿No sabes la cita? Escribe la idea y la IA te busca el pasaje:')}</Text>
           {IDEAS.map((i) => (
             <Pressable
               key={i}
@@ -206,7 +207,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
             style={({ pressed }) => [styles.sugerida, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.8 }]}
           >
             <Text style={{ color: colors.text, fontSize: 15, flex: 1 }}>
-              Usar <Text style={{ fontWeight: '700', fontFamily: serif }}>{citaLabel({ book: citaNueva.book, chapter: citaNueva.chapter, verse: citaNueva.from, verseEnd: citaNueva.to }, books)}</Text>
+              {tr('Usar')} <Text style={{ fontWeight: '700', fontFamily: serif }}>{citaLabel({ book: citaNueva.book, chapter: citaNueva.chapter, verse: citaNueva.from, verseEnd: citaNueva.to }, books)}</Text>
             </Text>
             <CheckIcon color={colors.accent} size={18} strokeWidth={2.4} />
           </Pressable>
@@ -224,9 +225,9 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
               <SparkIcon color={colors.accent} size={16} />
             </View>
             <Text style={{ color: colors.text, fontSize: 15, flex: 1 }} numberOfLines={2}>
-              Buscar pasajes sobre <Text style={{ fontWeight: '700' }}>«{asentado.trim()}»</Text>
+              {tr('Buscar pasajes sobre')} <Text style={{ fontWeight: '700' }}>«{asentado.trim()}»</Text>
             </Text>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Con IA</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Con IA')}</Text>
           </Pressable>
         </Appear>
       )}
@@ -237,9 +238,9 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
         <View style={[styles.aviso, { backgroundColor: colors.accentSoft }]}>
           {error === NEEDS_ACCOUNT ? (
             <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>
-              Buscar por idea usa la IA y necesita una cuenta gratuita.{' '}
+              {tr('Buscar por idea usa la IA y necesita una cuenta gratuita.')}{' '}
               <Text onPress={() => navigate(() => router.push('/entrar'), 'forward')} style={{ color: colors.accent, fontWeight: '700' }}>
-                Entrar o crear cuenta ›
+                {tr('Entrar o crear cuenta ›')}
               </Text>{' '}
               Una cita, como «Lucas 15:11-32», no la necesita.
             </Text>
@@ -258,7 +259,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
               {resultados.length ? `${resultados.length === 1 ? '1 PASAJE' : `${resultados.length} PASAJES`} PARA «${buscado.toUpperCase()}»` : 'SIN PASAJES CLAROS'}
             </Text>
             <Pressable onPress={() => (setResultados(null), setTexto(elegido))} hitSlop={8}>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Cerrar</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Cerrar')}</Text>
             </Pressable>
           </View>
           {!resultados.length && (
@@ -282,7 +283,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
                     <View style={styles.resHead}>
                       <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>{r.label}</Text>
                       <View style={[styles.usar, { backgroundColor: colors.accent }]}>
-                        <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 12.5 }}>Usar</Text>
+                        <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 12.5 }}>{tr('Usar')}</Text>
                       </View>
                     </View>
                     <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 24, marginTop: 6 }} numberOfLines={3}>
@@ -296,7 +297,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
           </View>
           {resultados.length > 0 && (
             <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 10 }}>
-              Búsqueda con IA{abbr ? `: buscó en la RV1909 y ves el texto en tu ${abbr}` : ''}. Tú eliges el pasaje; luego puedes ajustar los versículos.
+              Búsqueda con IA{abbr ? tr(': buscó en la RV1909 y ves el texto en tu {abbr}', { abbr }) : ''}. Tú eliges el pasaje; luego puedes ajustar los versículos.
             </Text>
           )}
         </View>

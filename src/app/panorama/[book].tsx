@@ -15,6 +15,7 @@ import { bookIdFromParam, chapterHref, verseHref } from '@/lib/routes';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function PanoramaScreen() {
   const params = useLocalSearchParams<{ book: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -54,8 +55,8 @@ export default function PanoramaScreen() {
   if (!panorama) {
     return (
       <View style={[styles.vacio, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'De un vistazo' }} />
-        <Text style={{ color: colors.muted, fontSize: 15 }}>Todavía no tenemos la introducción de este libro.</Text>
+        <Stack.Screen options={{ title: tr('De un vistazo') }} />
+        <Text style={{ color: colors.muted, fontSize: 15 }}>{tr('Todavía no tenemos la introducción de este libro.')}</Text>
       </View>
     );
   }
@@ -69,7 +70,7 @@ export default function PanoramaScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.pagina, ancho && styles.paginaAncha]}>
-      <Stack.Screen options={{ title: nombre ? `${nombre}, de un vistazo` : 'De un vistazo' }} />
+      <Stack.Screen options={{ title: nombre ? `${nombre}, de un vistazo` : tr('De un vistazo') }} />
 
       {/* Portada */}
       <View style={styles.portada}>
@@ -83,12 +84,12 @@ export default function PanoramaScreen() {
         <View style={styles.kickerFila}>
           <CompassIcon color={colors.warm} size={14} strokeWidth={2} />
           <Text style={[styles.kicker, { color: colors.warm }]}>
-            PANORAMA{posicion > 0 ? ` · LIBRO ${posicion} DE 66` : ''}
+            PANORAMA{posicion > 0 ? tr(' · LIBRO {posicion} DE 66', { posicion }) : ''}
           </Text>
         </View>
         <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]} accessibilityRole="header">
           {nombre},{'\n'}
-          <Text style={{ fontStyle: 'italic', color: colors.warm }}>de un vistazo</Text>
+          <Text style={{ fontStyle: 'italic', color: colors.warm }}>{tr('de un vistazo')}</Text>
         </Text>
         <Text style={[styles.lema, { color: colors.muted }]}>{p.lema}</Text>
       </View>
@@ -113,7 +114,7 @@ export default function PanoramaScreen() {
         onPress={() => ir(verseHref(bookId, p.clave.capitulo, p.clave.versiculo))}
         style={({ pressed }) => [styles.clave, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.85 }]}
         accessibilityRole="button"
-        accessibilityLabel={`${p.clave.etiqueta}: ${cita}. Abrir en el lector`}
+        accessibilityLabel={tr('{etiqueta}: {cita}. Abrir en el lector', { etiqueta: p.clave.etiqueta, cita })}
       >
         <Text style={[styles.claveEtiqueta, { color: colors.warm }]}>{p.clave.etiqueta.toUpperCase()}</Text>
         <Text style={[styles.claveTexto, { color: colors.text, fontFamily: serif }]}>{clave?.texto ? `«${clave.texto}»` : ' '}</Text>
@@ -127,7 +128,7 @@ export default function PanoramaScreen() {
       </Pressable>
 
       {/* Cómo está armado */}
-      <Titulo colors={colors} titulo="Cómo está armado" sub={`${p.extension.valor}, ${p.partes.length} partes`} />
+      <Titulo colors={colors} titulo={tr('Cómo está armado')} sub={`${p.extension.valor}, ${p.partes.length} partes`} />
       <BarraPartes partes={p.partes} colors={colors} alto={12} />
       <View style={{ marginTop: 6 }}>
         {p.partes.map((parte, i) => (
@@ -140,7 +141,7 @@ export default function PanoramaScreen() {
               (pressed || hovered) && { backgroundColor: colors.accentSoft },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`${parte.titulo}, capítulos ${parte.rango}. ${parte.texto} Leer desde el capítulo ${parte.desde}`}
+            accessibilityLabel={tr('{titulo}, capítulos {rango}. {texto} Leer desde el capítulo {desde}', { titulo: parte.titulo, rango: parte.rango, texto: parte.texto, desde: parte.desde })}
           >
             <View style={[styles.muestra, { backgroundColor: colors.warm, opacity: tonoDe(i) }]} />
             <View style={{ flex: 1 }}>
@@ -182,7 +183,7 @@ export default function PanoramaScreen() {
 
       {/* Casi nadie lo nota */}
       <View style={[styles.nota, { borderColor: colors.warm }]}>
-        <Text style={[styles.claveEtiqueta, { color: colors.warm }]}>CASI NADIE LO NOTA</Text>
+        <Text style={[styles.claveEtiqueta, { color: colors.warm }]}>{tr('CASI NADIE LO NOTA')}</Text>
         <Text style={[styles.notaTitulo, { color: colors.text, fontFamily: serif }]}>{p.nota.titulo}</Text>
         <Text style={[styles.notaTexto, { color: colors.text }]}>{p.nota.texto}</Text>
       </View>
@@ -190,10 +191,10 @@ export default function PanoramaScreen() {
       {/* Empezar */}
       <View style={[styles.acciones, ancho && styles.accionesAnchas]}>
         <Button label={`Empezar a leer ${nombre}`} onPress={() => ir(chapterHref(bookId, 1))} style={ancho ? { flex: 1 } : undefined} />
-        <Button label="Leerlo con un plan" icon={PlansIcon} kind="outline" onPress={() => ir(planHref)} style={ancho ? { flex: 1 } : undefined} />
+        <Button label={tr('Leerlo con un plan')} icon={PlansIcon} kind="outline" onPress={() => ir(planHref)} style={ancho ? { flex: 1 } : undefined} />
       </View>
       <Text style={[styles.credito, { color: colors.muted }]}>
-        Introducción preparada por Zarza con fuentes evangélicas. Las fechas antiguas son aproximadas.
+        {tr('Introducción preparada por Zarza con fuentes evangélicas. Las fechas antiguas son aproximadas.')}
       </Text>
     </ScrollView>
   );

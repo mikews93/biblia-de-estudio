@@ -24,6 +24,7 @@ import {
 import type { Paso } from '@/lib/estudio';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const TIPOS: Record<Paso['tipo'], { icon: ((p: IconProps) => ReactNode) | string; haciendo: string; hecho: string }> = {
   leer: { icon: ScrollIcon, haciendo: 'Leyendo', hecho: 'Leyó' },
   buscar: { icon: SearchIcon, haciendo: 'Buscando en toda la Biblia', hecho: 'Buscó en toda la Biblia' },
@@ -72,7 +73,7 @@ export default function Investigacion({
       <Appear style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.cardHead}>
           <Pulse color={colors.accent} />
-          <Text style={[styles.kicker, { color: colors.accent }]}>INVESTIGANDO</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{t('INVESTIGANDO')}</Text>
         </View>
         {pasos.map((p, i) => {
           const current = i === pasos.length - 1;

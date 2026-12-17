@@ -32,6 +32,7 @@ import { huella, huellaLugar } from '@/lib/sellos';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Libros que se muestran antes de «Ver todos». */
 const LIBROS_CORTO = 6;
 const JESUS = 'g2424g';
@@ -86,7 +87,7 @@ export default function FichaScreen() {
   const lugar = ficha.tipo === 'l';
   const descripcion = <Descripcion ficha={ficha} books={books} colors={colors} onRef={openRef} />;
   const claves = ficha.claves.length > 0 && (
-    <Section title="Versículos clave" colors={colors}>
+    <Section title={tr('Versículos clave')} colors={colors}>
       {ficha.claves.map(([ref, text]) => (
         <Pressable
           key={ref}
@@ -110,15 +111,15 @@ export default function FichaScreen() {
       {lugar ? <MapaLugar ficha={ficha} colors={colors} onOpen={open} /> : <Epoca ficha={ficha} colors={colors} onGo={go} />}
       {!lugar && <Familia ficha={ficha} colors={colors} onOpen={open} onTree={go} />}
       {!lugar && !!ficha.lugares?.length && (
-        <Section title="Lugares de su historia" colors={colors} hint="Los que más se nombran con esta persona. Toca uno para ver su ficha.">
+        <Section title={tr('Lugares de su historia')} colors={colors} hint={tr('Los que más se nombran con esta persona. Toca uno para ver su ficha.')}>
           <LugaresMapa ficha={ficha} colors={colors} onOpen={open} />
         </Section>
       )}
-      {lugar && <Gente title="Fundado por" people={ficha.fundador} colors={colors} onOpen={open} />}
-      {lugar && <Gente title="Vivieron aquí" people={ficha.habitantes} colors={colors} onOpen={open} />}
+      {lugar && <Gente title={tr('Fundado por')} people={ficha.fundador} colors={colors} onOpen={open} />}
+      {lugar && <Gente title={tr('Vivieron aquí')} people={ficha.habitantes} colors={colors} onOpen={open} />}
       <Gente
-        title={lugar ? 'Personas de este lugar' : 'Aparece con'}
-        hint={lugar ? 'Las que más se nombran en los mismos versículos.' : 'Otras personas que se nombran en los mismos versículos.'}
+        title={lugar ? tr('Personas de este lugar') : tr('Aparece con')}
+        hint={lugar ? tr('Las que más se nombran en los mismos versículos.') : tr('Otras personas que se nombran en los mismos versículos.')}
         people={lugar ? ficha.personas : ficha.junto}
         colors={colors}
         onOpen={open}
@@ -241,7 +242,7 @@ function Hero({ ficha, colors, wide, books, onRef }: { ficha: Ficha; colors: Col
         <Stat value={ficha.menciones} label={ficha.menciones === 1 ? 'versículo' : 'versículos'} colors={colors} />
         <Stat value={libros} label={libros === 1 ? 'libro' : 'libros'} colors={colors} />
         {lugar ? (
-          <Stat text={ficha.mapa ? (ficha.mapa.conf >= 800 ? 'Segura' : ficha.mapa.conf >= 500 ? 'Probable' : 'Discutida') : '—'} label="ubicación" colors={colors} />
+          <Stat text={ficha.mapa ? (ficha.mapa.conf >= 800 ? tr('Segura') : ficha.mapa.conf >= 500 ? tr('Probable') : tr('Discutida')) : '—'} label={tr('ubicación')} colors={colors} />
         ) : (
           <Stat text={ficha.tribu?.replace(/^(Tribu|Pueblo) de /, '') ?? ficha.epoca?.replace(/^(El|La|Los) /, '') ?? '—'} label={ficha.tribu ? (ficha.tribu.startsWith('Tribu') ? 'tribu' : 'pueblo') : 'época'} colors={colors} />
         )}
@@ -263,7 +264,7 @@ function Indice({ secciones, colors, onIr }: { secciones: typeof SECCIONES; colo
   if (secciones.length < 2) return null;
   return (
     <View style={[styles.indiceLibro, { borderColor: colors.border }]}>
-      <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 2, marginBottom: 6 }}>EN ESTA PÁGINA</Text>
+      <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800', letterSpacing: 2, marginBottom: 6 }}>{tr('EN ESTA PÁGINA')}</Text>
       <View style={styles.indiceFila}>
         {secciones.map((x, n) => (
           <Pressable
@@ -377,17 +378,17 @@ function Fundido({ colors, hacia, fuerte }: { colors: Colors; hacia: 'abajo' | '
 function Aspecto({ ficha, books, colors, onRef }: { ficha: Ficha; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
   const a = ficha.aspecto;
   const nota = a
-    ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.'
+    ? tr('El retrato es una acuarela imaginada a partir de este texto y de su época.')
     : ficha.id === JESUS
-      ? 'La Biblia no describe su rostro, y no lo imaginamos: la acuarela lo muestra de espaldas, a la orilla del mar de Galilea.'
-      : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.';
+      ? tr('La Biblia no describe su rostro, y no lo imaginamos: la acuarela lo muestra de espaldas, a la orilla del mar de Galilea.')
+      : tr('La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.');
   if (!a) return ficha.retrato ? <Text style={[styles.notaRetrato, { color: colors.muted }]}>{nota}</Text> : null;
   const cita = books.length ? formatRef(a.ref, books) : a.ref;
   return (
     <View style={styles.aspecto}>
       <Text style={[styles.comillas, { color: colors.warm }]}>“</Text>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 2 }}>ASÍ LO DESCRIBE LA BIBLIA</Text>
+        <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 2 }}>{tr('ASÍ LO DESCRIBE LA BIBLIA')}</Text>
         <Text style={{ color: colors.text, fontFamily: serif, fontStyle: 'italic', fontSize: 23, lineHeight: 32, marginTop: 6 }}>{a.t}</Text>
         <Pressable onPress={() => onRef(a.ref)} accessibilityRole="link" accessibilityLabel={`Leer ${cita}`} style={({ pressed }) => [{ marginTop: 10, alignSelf: 'stretch' }, pressed && styles.pressed]}>
           <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 14.5, lineHeight: 21 }} numberOfLines={3}>
@@ -482,7 +483,7 @@ function DescripcionCuerpo({
         return traducirFicha(ficha.id, (t) => live && setDesc({ state: 'traduciendo', texto: t }), controller.signal).then((r) => r.texto);
       })
       .then((texto) => live && setDesc({ state: 'listo', texto }))
-      .catch((e) => live && !controller.signal.aborted && setDesc({ state: 'error', message: e instanceof Error ? e.message : 'No se pudo traducir la descripción.' }));
+      .catch((e) => live && !controller.signal.aborted && setDesc({ state: 'error', message: e instanceof Error ? e.message : tr('No se pudo traducir la descripción.') }));
     return () => {
       live = false;
       controller.abort();
@@ -499,7 +500,7 @@ function DescripcionCuerpo({
           <View style={styles.translating}>
             <ActivityIndicator color={colors.accent} size="small" />
             <Text style={{ color: colors.muted, fontSize: 13, marginLeft: 8, flex: 1 }}>
-              Traduciendo la descripción al español. Queda guardada para todos.
+              {tr('Traduciendo la descripción al español. Queda guardada para todos.')}
             </Text>
           </View>
         </>
@@ -512,11 +513,11 @@ function DescripcionCuerpo({
             onPress={onRetry}
             style={({ pressed }) => [styles.secondary, { borderColor: colors.accent }, pressed && styles.pressed]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar de nuevo</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar de nuevo')}</Text>
           </Pressable>
         </View>
       )}
-      <Text style={[styles.credit, { color: colors.muted }]}>Descripción de STEPBible (Tyndale House), traducida con IA.</Text>
+      <Text style={[styles.credit, { color: colors.muted }]}>{tr('Descripción de STEPBible (Tyndale House), traducida con IA.')}</Text>
     </Section>
   );
 }
@@ -539,9 +540,9 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
   const cita = (ref: string) => (books.length ? formatRef(ref, books) : ref);
   return (
     <Appear style={{ marginTop: 36 }}>
-      <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>LECCIONES DE SU VIDA</Text>
-      <Text style={[styles.tituloCamino, { color: colors.text }]}>{lecciones.caidas.length ? `Luces y sombras de ${nombre}` : `El camino de ${nombre}`}</Text>
-      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>En el orden en que lo cuenta la Biblia. Toca la cita para leerla.</Text>
+      <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>{tr('LECCIONES DE SU VIDA')}</Text>
+      <Text style={[styles.tituloCamino, { color: colors.text }]}>{lecciones.caidas.length ? tr('Luces y sombras de {nombre}', { nombre }) : tr('El camino de {nombre}', { nombre })}</Text>
+      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>{tr('En el orden en que lo cuenta la Biblia. Toca la cita para leerla.')}</Text>
       <View style={{ marginTop: 22 }}>
         {camino.map((l, i) => {
           const virtud = l.clase === 'virtud';
@@ -584,7 +585,7 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
         <View style={[styles.legado, { backgroundColor: colors.warmSoft }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <LampIcon color={colors.warm} size={16} />
-            <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 2 }}>LO QUE NOS DEJA</Text>
+            <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 2 }}>{tr('LO QUE NOS DEJA')}</Text>
           </View>
           {lecciones.aprender.map((l, n) => (
             <View key={l.t} style={[styles.legadoFila, n > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.warm + '55' }]}>
@@ -619,7 +620,7 @@ function Epoca({ ficha, colors, onGo }: { ficha: Ficha; colors: Colors; onGo: (h
   if (!epoca?.periodos.length) {
     if (!ficha.epoca) return null;
     return (
-      <Section title="Época" colors={colors}>
+      <Section title={tr('Época')} colors={colors}>
         <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }}>{ficha.epoca}</Text>
       </Section>
     );
@@ -632,7 +633,7 @@ function Epoca({ ficha, colors, onGo }: { ficha: Ficha; colors: Colors; onGo: (h
   const eventos = eventosDe({ ...central, desde, hasta }, 8).filter((e) => !esCorriente(e)).slice(0, 3);
   return (
     <Section
-      title="Cuándo vivió"
+      title={tr('Cuándo vivió')}
       colors={colors}
       right={
         <View style={[styles.datePill, { backgroundColor: colors.accent }]}>
@@ -650,7 +651,7 @@ function Epoca({ ficha, colors, onGo }: { ficha: Ficha; colors: Colors; onGo: (h
       <EraStrip desde={desde} hasta={hasta} colors={colors} />
       {eventos.length > 0 && (
         <>
-          <Text style={[styles.sub, { color: colors.muted }]}>EN ESOS AÑOS, EN EL MUNDO</Text>
+          <Text style={[styles.sub, { color: colors.muted }]}>{tr('EN ESOS AÑOS, EN EL MUNDO')}</Text>
           {eventos.map((e) => (
             <View key={e.titulo} style={styles.eventRow}>
               <View style={[styles.eventDot, { backgroundColor: REGION_COLORS[e.region] }]} />
@@ -667,7 +668,7 @@ function Epoca({ ficha, colors, onGo }: { ficha: Ficha; colors: Colors; onGo: (h
         style={({ pressed }) => [styles.secondary, { borderColor: colors.accent }, pressed && styles.pressed]}
         accessibilityRole="link"
       >
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver en la línea de tiempo</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver en la línea de tiempo')}</Text>
       </Pressable>
     </Section>
   );
@@ -699,9 +700,9 @@ function EraStrip({ desde, hasta, colors }: { desde: number; hasta: number; colo
         <View style={[styles.mark, { left: pct(desde), width: pct(STRIP_FROM + Math.max(hasta - desde, total * 0.012)), borderColor: colors.text }]} />
       </View>
       <View style={styles.stripLabels}>
-        <Text style={{ color: colors.muted, fontSize: 11 }}>Abraham</Text>
+        <Text style={{ color: colors.muted, fontSize: 11 }}>{tr('Abraham')}</Text>
         <Text style={{ color: colors.text, fontSize: 11, fontWeight: '700' }}>{actual?.titulo}</Text>
-        <Text style={{ color: colors.muted, fontSize: 11 }}>Iglesia</Text>
+        <Text style={{ color: colors.muted, fontSize: 11 }}>{tr('Iglesia')}</Text>
       </View>
     </View>
   );
@@ -712,15 +713,15 @@ function Familia({ ficha, colors, onOpen, onTree }: { ficha: Ficha; colors: Colo
   const libro = useContext(Libro);
   if (!f) return null;
   const groups: [string, FichaRef[]][] = [
-    ['Padres', f.padres],
+    [tr('Padres'), f.padres],
     [ficha.tipo === 'f' ? 'Esposo' : 'Esposas', f.conyuges],
-    ['Hermanos', f.hermanos],
-    ['Hijos', f.hijos],
+    [tr('Hermanos'), f.hermanos],
+    [tr('Hijos'), f.hijos],
   ];
   if (!groups.some(([, g]) => g.length) && !ficha.genealogia) return null;
   return (
     <Section
-      title="Familia"
+      title={tr('Familia')}
       colors={colors}
       right={
         ficha.genealogia ? (
@@ -731,7 +732,7 @@ function Familia({ ficha, colors, onOpen, onTree }: { ficha: Ficha; colors: Colo
             accessibilityRole="link"
           >
             <TreeIcon color={colors.accent} size={15} />
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Árbol</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Árbol')}</Text>
           </Pressable>
         ) : undefined
       }
@@ -830,16 +831,16 @@ function MapaLugar({ ficha, colors, onOpen }: { ficha: Ficha; colors: Colors; on
   const foco = useMemo(() => [ficha.id], [ficha.id]);
   if (!ficha.mapa) {
     return (
-      <Section title="Dónde estaba" colors={colors}>
-        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>No se conoce su ubicación con suficiente seguridad para ponerla en el mapa.</Text>
+      <Section title={tr('Dónde estaba')} colors={colors}>
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{tr('No se conoce su ubicación con suficiente seguridad para ponerla en el mapa.')}</Text>
       </Section>
     );
   }
   return (
     <Section
-      title="Dónde estaba"
+      title={tr('Dónde estaba')}
       colors={colors}
-      hint={ficha.mapa.cercaDe ? `Se ubica cerca de ${ficha.mapa.cercaDe}; el punto es el de ese lugar.` : 'En gris, otros lugares que se nombran con este. Toca uno para ver su ficha.'}
+      hint={ficha.mapa.cercaDe ? tr('Se ubica cerca de {cercaDe}; el punto es el de ese lugar.', { cercaDe: ficha.mapa.cercaDe }) : tr('En gris, otros lugares que se nombran con este. Toca uno para ver su ficha.')}
     >
       <PlaceMap
         places={places}
@@ -869,7 +870,7 @@ function Apariciones({ ficha, books, colors, onVerse }: { ficha: Ficha; books: B
   const mostrar = todos || filas.length <= LIBROS_CORTO + 2 ? filas : filas.filter((f) => [...filas].sort((a, b) => b.n - a.n).slice(0, LIBROS_CORTO).includes(f));
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
   return (
-    <Section title="Dónde aparece" colors={colors} hint="Toca un libro para ver sus capítulos.">
+    <Section title={tr('Dónde aparece')} colors={colors} hint={tr('Toca un libro para ver sus capítulos.')}>
       {mostrar.map((f) => {
         const on = abierto === f.libro;
         return (

@@ -33,6 +33,7 @@ import { huella, huellaPalabra } from '@/lib/sellos';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Hover = { pressed: boolean; hovered?: boolean };
 
 export default function PalabraScreen() {
@@ -42,11 +43,11 @@ export default function PalabraScreen() {
   if (!palabra)
     return (
       <View style={[styles.empty, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'La historia de una palabra' }} />
+        <Stack.Screen options={{ title: t('La historia de una palabra') }} />
         <WordJourneyIcon color={colors.muted} size={36} />
-        <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: serif }]}>No conocemos esta palabra</Text>
+        <Text style={[styles.emptyTitle, { color: colors.text, fontFamily: serif }]}>{t('No conocemos esta palabra')}</Text>
         <Pressable onPress={() => router.replace(palabrasHref())} accessibilityRole="link">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver todas las palabras ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Ver todas las palabras ›')}</Text>
         </Pressable>
       </View>
     );
@@ -91,7 +92,7 @@ function Palabra({ palabra }: { palabra: PalabraEnTema }) {
       </Appear>
       {summary && summary.glosses.length > 0 && (
         <Appear delay={90} style={styles.section}>
-          <SectionTitle colors={colors}>En la Reina-Valera se lee como</SectionTitle>
+          <SectionTitle colors={colors}>{t('En la Reina-Valera se lee como')}</SectionTitle>
           <View style={styles.chips}>
             {summary.glosses.slice(0, 7).map((g) => (
               <View key={g.key} style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -107,14 +108,14 @@ function Palabra({ palabra }: { palabra: PalabraEnTema }) {
           colors={colors}
           icon={<TalkIcon color={colors.surface} size={20} />}
           filled
-          title="Escúchala como pódcast"
-          detail={`Ana y Tomás siguen ${palabra.nombre} por la Biblia`}
+          title={t('Escúchala como pódcast')}
+          detail={t('Ana y Tomás siguen {nombre} por la Biblia', { nombre: palabra.nombre })}
           onPress={() => navigate(() => router.push(palabraPodcastHref(palabra.id) as never), 'forward')}
         />
         <LinkCard
           colors={colors}
           icon={<ConcordanceIcon color={colors.text} size={20} />}
-          title={summary ? `Las ${summary.total.toLocaleString('es')} veces, una por una` : 'Todas las veces, una por una'}
+          title={summary ? `Las ${summary.total.toLocaleString('es')} veces, una por una` : t('Todas las veces, una por una')}
           detail="Concordancia con cada versículo"
           onPress={() => navigate(() => router.push(concordanceHref(palabra.strongs[0]) as never), 'forward')}
         />
@@ -135,7 +136,7 @@ function Palabra({ palabra }: { palabra: PalabraEnTema }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: `${palabra.nombre[0].toUpperCase()}${palabra.nombre.slice(1)} · La historia de una palabra` }} />
+      <Stack.Screen options={{ title: t('{palabra}{palabra2} · La historia de una palabra', { palabra: palabra.nombre[0].toUpperCase(), palabra2: palabra.nombre.slice(1) }) }} />
       {wide ? (
         <View style={styles.columns}>
           <ScrollView style={[styles.side, { borderColor: colors.border }]} contentContainerStyle={styles.sideContent}>
@@ -175,7 +176,7 @@ function Hero(props: {
     <View style={[styles.hero, { alignItems: align }]}>
       <View style={styles.kicker}>
         <WordJourneyIcon color={colors.accent} size={15} strokeWidth={2} />
-        <Text style={[styles.kickerText, { color: colors.accent }]}>LA HISTORIA DE UNA PALABRA</Text>
+        <Text style={[styles.kickerText, { color: colors.accent }]}>{t('LA HISTORIA DE UNA PALABRA')}</Text>
       </View>
       <Appear style={{ alignItems: align, alignSelf: 'stretch' }}>
         <Text
@@ -188,7 +189,7 @@ function Hero(props: {
         <Text style={[styles.resumen, { color: colors.muted, textAlign: wide ? 'left' : 'center' }]}>{palabra.resumen}</Text>
         <View style={[styles.tags, { justifyContent: align }]}>
           <Tag colors={colors}>{palabra.tema}</Tag>
-          <Tag colors={colors}>{palabra.hebreo ? 'Hebreo · AT' : 'Griego · NT'}</Tag>
+          <Tag colors={colors}>{palabra.hebreo ? t('Hebreo · AT') : t('Griego · NT')}</Tag>
           <Tag colors={colors} muted>{`Strong ${[...new Set(palabra.strongs.map((s) => displayStrong(s).replace(/[A-Z]$/, '')))].join(', ')}`}</Tag>
         </View>
       </Appear>
@@ -216,14 +217,14 @@ function Recorrido({ columnas, books, hebreo, colors }: { columnas: Columna[] | 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.cardHead}>
-        <SectionTitle colors={colors}>Su recorrido por la Biblia</SectionTitle>
+        <SectionTitle colors={colors}>{t('Su recorrido por la Biblia')}</SectionTitle>
         {shown && shown.count > 0 && (
           <Text style={[styles.recorridoSel, { color: colors.text }]} numberOfLines={1}>
             {names.get(shown.id) ?? shown.id} · <Text style={{ fontWeight: '800' }}>{shown.count}</Text>
           </Text>
         )}
       </View>
-      <View style={styles.bars} accessibilityLabel="Cuántas veces aparece en cada libro, de Génesis a Apocalipsis">
+      <View style={styles.bars} accessibilityLabel={t('Cuántas veces aparece en cada libro, de Génesis a Apocalipsis')}>
         {(columnas ?? Array.from({ length: 66 }, (_, i) => ({ id: String(i), count: 0, at: i < 39 }))).map((c, i) => {
           const on = c.id === shown?.id;
           // Raíz cuadrada: los libros con pocas apariciones se siguen viendo junto a los que tienen muchas
@@ -250,9 +251,9 @@ function Recorrido({ columnas, books, hebreo, colors }: { columnas: Columna[] | 
         })}
       </View>
       <View style={styles.axis}>
-        <Text style={[styles.axisText, { color: colors.muted }]}>Génesis</Text>
-        <Text style={[styles.axisText, { color: colors.muted }]}>Mateo</Text>
-        <Text style={[styles.axisText, { color: colors.muted }]}>Apocalipsis</Text>
+        <Text style={[styles.axisText, { color: colors.muted }]}>{t('Génesis')}</Text>
+        <Text style={[styles.axisText, { color: colors.muted }]}>{t('Mateo')}</Text>
+        <Text style={[styles.axisText, { color: colors.muted }]}>{t('Apocalipsis')}</Text>
       </View>
     </View>
   );
@@ -271,7 +272,7 @@ function Pareja({ palabra, colors }: { palabra: PalabraEnTema; colors: Colors })
       ]}
     >
       <Text style={[styles.parejaKicker, { color: colors.muted }]}>
-        {otra.hebreo ? 'LA MISMA IDEA EN EL ANTIGUO TESTAMENTO' : 'LA MISMA IDEA EN EL NUEVO TESTAMENTO'}
+        {otra.hebreo ? t('LA MISMA IDEA EN EL ANTIGUO TESTAMENTO') : t('LA MISMA IDEA EN EL NUEVO TESTAMENTO')}
       </Text>
       <View style={styles.parejaRow}>
         <Text style={[styles.parejaOriginal, { color: colors.greek, fontFamily: serif }]}>{otra.original}</Text>
@@ -304,9 +305,9 @@ function Historia({
   const empty = !partes.significado && !partes.momentos.length;
   return (
     <View style={styles.historia}>
-      <Text style={[styles.historiaTitle, { color: colors.text, fontFamily: serif }]}>El relato</Text>
+      <Text style={[styles.historiaTitle, { color: colors.text, fontFamily: serif }]}>{t('El relato')}</Text>
       <Text style={[styles.historiaSub, { color: colors.muted }]}>
-        {`Cómo ${palabra.nombre} va mostrando algo nuevo de un pasaje a otro`}
+        {t('Cómo {nombre} va mostrando algo nuevo de un pasaje a otro', { nombre: palabra.nombre })}
       </Text>
 
       {relato.error || (relato.busy && empty) ? (
@@ -315,7 +316,7 @@ function Historia({
             colors={colors}
             busy={relato.busy}
             error={relato.error}
-            waiting={`Siguiendo ${palabra.nombre} por la Biblia con el léxico, la concordancia y la RV1909…`}
+            waiting={t('Siguiendo {nombre} por la Biblia con el léxico, la concordancia y la RV1909…', { nombre: palabra.nombre })}
             onRetry={relato.retry}
           />
           {!relato.error && (
@@ -330,7 +331,7 @@ function Historia({
 
       {partes.significado && (
         <Appear style={[styles.significado, { backgroundColor: colors.accentSoft }]}>
-          <Text style={[styles.blockKicker, { color: colors.muted }]}>QUÉ SIGNIFICA</Text>
+          <Text style={[styles.blockKicker, { color: colors.muted }]}>{t('QUÉ SIGNIFICA')}</Text>
           <Markdown text={partes.significado} colors={colors} sources={relato.sources} onCite={onCite} />
         </Appear>
       )}
@@ -373,14 +374,14 @@ function Historia({
 
       {partes.hilo && (
         <Appear style={[styles.hilo, { backgroundColor: colors.warmSoft }]}>
-          <Text style={[styles.blockKicker, { color: colors.warm }]}>EL HILO</Text>
+          <Text style={[styles.blockKicker, { color: colors.warm }]}>{t('EL HILO')}</Text>
           <Markdown text={partes.hilo} colors={colors} sources={relato.sources} onCite={onCite} />
         </Appear>
       )}
 
       {partes.preguntas.length > 0 && (
         <Appear style={styles.preguntas}>
-          <SectionTitle colors={colors}>Para pensar</SectionTitle>
+          <SectionTitle colors={colors}>{t('Para pensar')}</SectionTitle>
           {partes.preguntas.map((q, i) => (
             <View key={i} style={[styles.pregunta, { borderColor: colors.border }]}>
               <Text style={[styles.preguntaMark, { color: colors.warm, fontFamily: serif }]}>?</Text>
@@ -397,13 +398,12 @@ function Historia({
 
       <View style={[styles.footer, { borderColor: colors.border }]}>
         <Text style={[styles.disclaimer, { color: colors.muted }]}>
-          Relato preparado con IA solo a partir del léxico breve y la concordancia de STEPBible (Tyndale House, CC BY 4.0) y
-          del texto de la Reina-Valera 1909. Cada número lleva a su fuente.
+          {t('Relato preparado con IA solo a partir del léxico breve y la concordancia de STEPBible (Tyndale House, CC BY 4.0) y del texto de la Reina-Valera 1909. Cada número lleva a su fuente.')}
         </Text>
         {relato.done && (
           <Pressable onPress={relato.regenerate} accessibilityRole="button" hitSlop={8}>
             <IconText icon={RefreshIcon} color={colors.accent} size={14}>
-              <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Preparar otra versión</Text>
+              <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{t('Preparar otra versión')}</Text>
             </IconText>
           </Pressable>
         )}

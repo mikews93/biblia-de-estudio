@@ -35,6 +35,7 @@ import { useAccount } from "@/lib/comunidad";
 import { Colors, serif, useColors } from "@/lib/theme";
 import { navigate } from "@/lib/transition";
 
+import { t as tr } from '@/lib/i18n';
 const VACIO: Importa = {
   respuestas: {},
   innegociables: [],
@@ -68,14 +69,13 @@ export default function ImportaScreen() {
       <Stack.Screen options={{ title: "Lo que sí importa" }} />
       <Appear>
         <Text style={[styles.kicker, { color: colors.warm }]}>
-          PARA EL CÍRCULO DE SOLTEROS
+          {tr('PARA EL CÍRCULO DE SOLTEROS')}
         </Text>
         <Text style={[styles.title, { color: colors.text }]}>
-          Lo que sí importa
+          {tr('Lo que sí importa')}
         </Text>
         <Text style={[text.body, { color: colors.text, marginTop: 8 }]}>
-          Ser claro desde el principio ahorra tiempo y corazón. «¿Andarán dos
-          juntos, si no estuvieren de acuerdo?» (Amós 3:3)
+          {tr('Ser claro desde el principio ahorra tiempo y corazón. «¿Andarán dos juntos, si no estuvieren de acuerdo?» (Amós 3:3)')}
         </Text>
         <View style={[styles.nota, { backgroundColor: colors.accentSoft }]}>
           <LockIcon color={colors.accent} size={15} strokeWidth={2} />
@@ -85,14 +85,12 @@ export default function ImportaScreen() {
               { color: colors.text, flex: 1, lineHeight: 19 },
             ]}
           >
-            Nadie ve tus respuestas. Tu círculo solo ve en qué coinciden
-            («Coinciden: hijos») y lo que escribas sobre tu propósito y dónde
-            sirves.
+            {tr('Nadie ve tus respuestas. Tu círculo solo ve en qué coinciden («Coinciden: hijos») y lo que escribas sobre tu propósito y dónde sirves.')}
           </Text>
         </View>
       </Appear>
       {ready && !usuario ? (
-        <Welcome intro="Entra con tu cuenta para responder." />
+        <Welcome intro={tr('Entra con tu cuenta para responder.')} />
       ) : !importa ? (
         error ? (
           <ErrorText>{error}</ErrorText>
@@ -168,7 +166,7 @@ function Formulario({
                     <Casilla
                       on={fijo}
                       onPress={() => negociar(q.clave)}
-                      label="No lo negocio"
+                      label={tr('No lo negocio')}
                       colors={colors}
                     />
                   )}
@@ -184,28 +182,26 @@ function Formulario({
           { color: colors.muted, marginTop: 10, lineHeight: 19 },
         ]}
       >
-        Marca como «no lo negocio» solo lo que de verdad define tu vida.
-        Estudio, trabajo y finanzas nunca separan a nadie: son temas para
-        conversar.
+        {tr('Marca como «no lo negocio» solo lo que de verdad define tu vida. Estudio, trabajo y finanzas nunca separan a nadie: son temas para conversar.')}
       </Text>
 
       <Card style={{ marginTop: 18, gap: 12 }}>
         <Field
-          label="¿En qué sirves hoy en tu iglesia?"
-          accessibilityLabel="¿En qué sirves hoy en tu iglesia?"
+          label={tr('¿En qué sirves hoy en tu iglesia?')}
+          accessibilityLabel={tr('¿En qué sirves hoy en tu iglesia?')}
           value={v.sirvo}
           onChangeText={(t) => setV({ ...v, sirvo: t })}
           maxLength={MAX_SIRVO}
-          placeholder="Alabanza, escuela dominical, bienvenida…"
+          placeholder={tr('Alabanza, escuela dominical, bienvenida…')}
         />
         <Field
-          label="Tu propósito en una o dos frases"
-          accessibilityLabel="Tu propósito en una o dos frases"
+          label={tr('Tu propósito en una o dos frases')}
+          accessibilityLabel={tr('Tu propósito en una o dos frases')}
           value={v.proposito}
           onChangeText={(t) => setV({ ...v, proposito: t })}
           maxLength={MAX_PROPOSITO}
           multiline
-          placeholder="Lo que sientes que Dios te llama a hacer con tu vida."
+          placeholder={tr('Lo que sientes que Dios te llama a hacer con tu vida.')}
         />
         {!!deEtapa && deEtapa !== v.proposito.trim() && (
           <Pressable
@@ -223,7 +219,7 @@ function Formulario({
           </Pressable>
         )}
         <Text style={[text.small, { color: colors.muted }]}>
-          Esto sí lo ve tu círculo.
+          {tr('Esto sí lo ve tu círculo.')}
         </Text>
       </Card>
 
@@ -231,7 +227,7 @@ function Formulario({
         <Casilla
           on={v.solteria}
           onPress={() => setV({ ...v, solteria: !v.solteria })}
-          label="Me siento llamado o llamada a la soltería en esta etapa"
+          label={tr('Me siento llamado o llamada a la soltería en esta etapa')}
           colors={colors}
         />
         <Text
@@ -240,13 +236,12 @@ function Formulario({
             { color: colors.muted, marginTop: 8, lineHeight: 19 },
           ]}
         >
-          Participas del círculo para leer y hacer amistades, y nadie podrá
-          marcarte. Es una vocación digna, no una espera.
+          {tr('Participas del círculo para leer y hacer amistades, y nadie podrá marcarte. Es una vocación digna, no una espera.')}
         </Text>
       </Card>
 
       <Button
-        label="Guardar"
+        label={tr('Guardar')}
         onPress={guardar}
         busy={act.busy}
         disabled={!completo}

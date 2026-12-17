@@ -15,6 +15,7 @@ import { Colors, serif } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Estado = { paso: 'pregunta' } | { paso: 'activando' } | { paso: 'listo'; hora: number } | { paso: 'error'; mensaje: string };
 
 export default function InvitacionAvisos({ colors }: { colors: Colors }) {
@@ -35,7 +36,7 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
       await activarAHora(hora);
       setEstado({ paso: 'listo', hora });
     } catch (e) {
-      setEstado({ paso: 'error', mensaje: e instanceof Error ? e.message : 'No se pudieron activar. Inténtalo en un momento.' });
+      setEstado({ paso: 'error', mensaje: e instanceof Error ? e.message : t('No se pudieron activar. Inténtalo en un momento.') });
     }
   };
   const ahoraNo = () => {
@@ -52,13 +53,13 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
           <View style={[styles.icono, { backgroundColor: colors.warmSoft }]}>
             <BellIcon color={colors.warm} size={18} />
           </View>
-          <Text style={[styles.titulo, { color: colors.text, flex: 1 }]}>Listo. Nos vemos mañana</Text>
+          <Text style={[styles.titulo, { color: colors.text, flex: 1 }]}>{t('Listo. Nos vemos mañana')}</Text>
         </View>
         <Text style={[styles.texto, { color: colors.muted }]}>
           Te llega a las {l.hora} {l.parte}. Un aviso al día, nada más.
         </Text>
         <Pressable onPress={ajustes} accessibilityRole="link" style={styles.enlace}>
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Cambiar la hora o qué me avisa ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Cambiar la hora o qué me avisa ›')}</Text>
         </Pressable>
       </View>
     );
@@ -70,8 +71,8 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
         <View style={[styles.icono, { backgroundColor: colors.warmSoft }]}>
           <BellIcon color={colors.warm} size={18} />
         </View>
-        <Text style={[styles.over, { color: colors.warm, flex: 1 }]}>MAÑANA</Text>
-        <Pressable onPress={ahoraNo} hitSlop={10} accessibilityRole="button" accessibilityLabel="Ahora no">
+        <Text style={[styles.over, { color: colors.warm, flex: 1 }]}>{t('MAÑANA')}</Text>
+        <Pressable onPress={ahoraNo} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Ahora no')}>
           <CloseIcon color={colors.muted} size={16} />
         </Pressable>
       </View>
@@ -82,7 +83,7 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
       </Text>
 
       {/* Cómo se ve el aviso: el de mañana, tal cual. */}
-      <View style={[styles.muestra, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityLabel={`Ejemplo de aviso: ${dato.titulo}`}>
+      <View style={[styles.muestra, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityLabel={t('Ejemplo de aviso: {titulo}', { titulo: dato.titulo })}>
         <View style={styles.muestraCabeza}>
           <View style={[styles.punto, { backgroundColor: colors.warm }]} />
           <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.4 }}>ZARZA · {h}</Text>
@@ -112,7 +113,7 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
           {estado.paso === 'activando' ? (
             <ActivityIndicator color={colors.surface} />
           ) : (
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Sí, avísame</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Sí, avísame')}</Text>
           )}
         </Pressable>
         <Pressable onPress={estado.paso === 'error' ? ajustes : ahoraNo} accessibilityRole="button" style={styles.secundario}>

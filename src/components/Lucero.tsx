@@ -10,6 +10,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 import type { Cuenta, Nivel } from '@/lib/servicio';
 import { serif } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 const native = Platform.OS !== 'web';
 // Colores propios del cielo: no cambian con el tema.
 const NOCHE = '#0D0E13';
@@ -77,7 +78,7 @@ export default function Lucero({ nivel, cuenta, onClose }: Props) {
         style={StyleSheet.absoluteFill}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel={`${nivel.titulo}. Toca para cerrar`}
+        accessibilityLabel={tr('{titulo}. Toca para cerrar', { titulo: nivel.titulo })}
       >
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: NOCHE, opacity: entra.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }) }]}
@@ -124,12 +125,12 @@ export default function Lucero({ nivel, cuenta, onClose }: Props) {
         >
           <View style={styles.columna}>
             <Cifra valor={contar} />
-            <Text style={styles.kicker}>VECES SIRVIENDO</Text>
+            <Text style={styles.kicker}>{tr('VECES SIRVIENDO')}</Text>
             <Text style={styles.titulo}>{nivel.titulo}</Text>
             <Text style={styles.verso}>«{nivel.versiculo.texto}»</Text>
             <Text style={styles.ref}>{nivel.versiculo.ref}</Text>
             <Text style={styles.desglose}>{desglose(cuenta)}</Text>
-            <Text style={styles.cerrar}>Toca para seguir</Text>
+            <Text style={styles.cerrar}>{tr('Toca para seguir')}</Text>
           </View>
         </Animated.View>
 

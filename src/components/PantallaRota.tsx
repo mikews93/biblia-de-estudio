@@ -7,6 +7,7 @@ import { HomeIcon, LampIcon, RefreshIcon } from '@/components/icons';
 import { esCodigoViejo, recargarVersionNueva, reportarError } from '@/lib/errores';
 import { isDark, sans, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /**
  * Lo que se ve cuando una pantalla se rompe (el ErrorBoundary de src/app/_layout.tsx), en vez de una página en blanco
  * o de que la app se cierre. Avisa del fallo a quienes cuidan Zarza (src/lib/errores.ts) y deja reintentar o volver a Hoy.
@@ -32,7 +33,7 @@ export default function PantallaRota({ error, retry }: ErrorBoundaryProps) {
     return (
       <View style={[styles.page, styles.full, { backgroundColor: colors.background }]} accessibilityLiveRegion="polite">
         <ActivityIndicator color={colors.accent} />
-        <Text style={[styles.body, { color: colors.muted }]}>Trayendo la versión nueva de Zarza…</Text>
+        <Text style={[styles.body, { color: colors.muted }]}>{t('Trayendo la versión nueva de Zarza…')}</Text>
       </View>
     );
   }
@@ -45,16 +46,16 @@ export default function PantallaRota({ error, retry }: ErrorBoundaryProps) {
           <RefreshIcon color={colors.accent} size={32} />
         </View>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-          {sinRed ? 'Sin conexión' : 'No se pudo abrir esta página'}
+          {sinRed ? t('Sin conexión') : t('No se pudo abrir esta página')}
         </Text>
         <Text style={[styles.body, { color: colors.muted }]}>
           {sinRed
-            ? 'Esta página todavía no está guardada en este dispositivo. Cuando vuelva la conexión, cárgala otra vez.'
-            : 'Zarza se actualizó hace poco y faltó una parte. Vuelve a cargar; si sigue igual, revisa tu conexión.'}
+            ? t('Esta página todavía no está guardada en este dispositivo. Cuando vuelva la conexión, cárgala otra vez.')
+            : t('Zarza se actualizó hace poco y faltó una parte. Vuelve a cargar; si sigue igual, revisa tu conexión.')}
         </Text>
         <View style={styles.actions}>
-          <Button label="Volver a cargar" icon={RefreshIcon} onPress={() => window.location.reload()} />
-          <Button label="Volver a Hoy" icon={HomeIcon} kind="outline" onPress={() => window.location.assign('/')} />
+          <Button label={t('Volver a cargar')} icon={RefreshIcon} onPress={() => window.location.reload()} />
+          <Button label={t('Volver a Hoy')} icon={HomeIcon} kind="outline" onPress={() => window.location.assign('/')} />
         </View>
       </ScrollView>
     );
@@ -72,14 +73,14 @@ export default function PantallaRota({ error, retry }: ErrorBoundaryProps) {
         <LampIcon color={colors.accent} size={34} />
       </View>
       <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-        Esta página tropezó
+        {t('Esta página tropezó')}
       </Text>
       <Text style={[styles.body, { color: colors.muted }]}>
-        Algo no salió bien al abrirla. Ya les avisamos a quienes cuidan Zarza, sin ningún dato tuyo. Puedes intentarlo otra vez o volver a Hoy.
+        {t('Algo no salió bien al abrirla. Ya les avisamos a quienes cuidan Zarza, sin ningún dato tuyo. Puedes intentarlo otra vez o volver a Hoy.')}
       </Text>
       <View style={styles.actions}>
-        <Button label="Intentar otra vez" icon={RefreshIcon} onPress={retry} />
-        <Button label="Volver a Hoy" icon={HomeIcon} kind="outline" onPress={aHoy} />
+        <Button label={t('Intentar otra vez')} icon={RefreshIcon} onPress={retry} />
+        <Button label={t('Volver a Hoy')} icon={HomeIcon} kind="outline" onPress={aHoy} />
       </View>
       <Text
         onPress={() => setDetalle(!detalle)}
@@ -87,7 +88,7 @@ export default function PantallaRota({ error, retry }: ErrorBoundaryProps) {
         aria-expanded={detalle}
         style={[styles.toggle, { color: colors.muted }]}
       >
-        {detalle ? 'Ocultar el detalle' : 'Ver el detalle'}
+        {detalle ? t('Ocultar el detalle') : t('Ver el detalle')}
       </Text>
       {detalle && (
         <View style={[styles.detail, { backgroundColor: isDark(colors) ? colors.surface : colors.accentSoft, borderColor: colors.border }]}>

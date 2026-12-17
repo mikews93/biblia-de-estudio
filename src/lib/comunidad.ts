@@ -11,6 +11,7 @@ import { pedirPermisoIa } from './permisoIa';
 import { chapterHref as routeToChapter, verseHref } from './routes';
 import { origenCompartir } from './sitio';
 import { getSettings } from './theme';
+import { idiomaActual } from './i18n';
 
 // En web la función vive en el mismo dominio; en el teléfono, en la web publicada.
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
@@ -207,6 +208,7 @@ export async function api<T = Record<string, unknown>>(accion: string, body: Rec
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'X-Idioma': idiomaActual(),
         ...(account.llave ? { Authorization: `Bearer ${account.llave}` } : {}),
       },
       // «jovenes»: en el Modo Jóvenes el servidor esconde los comentarios de desconocidos en las publicaciones de Zarza.
@@ -353,7 +355,8 @@ export async function aiHeaders(): Promise<Record<string, string>> {
   await load();
   if (!account.llave) throw new Error(NEEDS_ACCOUNT);
   await pedirPermisoIa();
-  return { 'Content-Type': 'application/json', Authorization: `Bearer ${account.llave}` };
+  // El idioma de la app: la IA responde en él (api/_idioma.ts).
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${account.llave}`, 'X-Idioma': idiomaActual() };
 }
 
 /** La llave de sesión, o null sin cuenta (para /api/notificaciones, que también funciona sin cuenta). */

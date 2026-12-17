@@ -13,6 +13,7 @@ import { chapterHref } from '@/lib/routes';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * La charla de un capítulo entre quienes lo leyeron (abierta desde 2026-12-15; en el Modo Jóvenes solo amigos) (doc «Comunidad sana en Zarza», idea 2). Como en BeReal, lo que
  * escribieron se ve después de leerlo: la conversación es sobre el texto completo, no sobre un versículo suelto. Dura
@@ -49,7 +50,7 @@ export default function CharlaCapitulo() {
     );
 
   const borrar = async (id: string) => {
-    if (!(await confirm('¿Borrar tu mensaje?', '', 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar tu mensaje?'), '', t('Borrar')))) return;
     await borrarCharla(id).catch(() => {});
     cargar();
   };
@@ -57,7 +58,7 @@ export default function CharlaCapitulo() {
   if (!charla) {
     return (
       <View style={styles.page}>
-        <Stack.Screen options={{ title: 'Leer juntos' }} />
+        <Stack.Screen options={{ title: t('Leer juntos') }} />
         {falla ? <ErrorText>{falla}</ErrorText> : <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />}
       </View>
     );
@@ -68,7 +69,7 @@ export default function CharlaCapitulo() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: titulo }} />
-      <Text style={[styles.etiqueta, { color: colors.muted }]}>LEER JUNTOS</Text>
+      <Text style={[styles.etiqueta, { color: colors.muted }]}>{t('LEER JUNTOS')}</Text>
       <Text style={[styles.titulo, { color: colors.text }]}>{titulo}</Text>
       {lectores.length > 0 && (
         <View style={styles.lectores}>
@@ -89,12 +90,12 @@ export default function CharlaCapitulo() {
         <Card style={{ gap: 12, marginTop: 18, alignItems: 'center' }}>
           <LockIcon color={colors.accent} size={26} />
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>
-            Primero léelo tú
+            {t('Primero léelo tú')}
           </Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
             {charla.total
               ? `Hay ${charla.total} ${charla.total === 1 ? 'mensaje' : 'mensajes'} de quienes lo leyeron. Los verás al terminar el capítulo, para conversar sobre todo el texto.`
-              : 'Cuando lo termines podrás conversar con quienes lo leyeron.'}
+              : t('Cuando lo termines podrás conversar con quienes lo leyeron.')}
           </Text>
           <Button label={`Leer ${titulo}`} icon={OpenBookIcon} onPress={() => go(chapterHref(libro, cap))} style={{ alignSelf: 'stretch' }} />
         </Card>
@@ -103,7 +104,7 @@ export default function CharlaCapitulo() {
           <View style={{ gap: 12, marginTop: 18 }}>
             {charla.mensajes.length === 0 ? (
               <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-                Nadie ha escrito todavía. ¿Qué te llamó la atención? ¿Qué pregunta te dejó?
+                {t('Nadie ha escrito todavía. ¿Qué te llamó la atención? ¿Qué pregunta te dejó?')}
               </Text>
             ) : (
               charla.mensajes.map((m) => (
@@ -125,7 +126,7 @@ export default function CharlaCapitulo() {
                       <Text style={{ color: colors.muted, fontSize: 11 }}>{ago(m.creado)}</Text>
                       {m.mio && (
                         <Pressable onPress={() => borrar(m.id)} hitSlop={8}>
-                          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600' }}>Borrar</Text>
+                          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '600' }}>{t('Borrar')}</Text>
                         </Pressable>
                       )}
                     </View>
@@ -139,14 +140,14 @@ export default function CharlaCapitulo() {
               <Field
                 value={texto}
                 onChangeText={setTexto}
-                placeholder="Lo que te habló de este capítulo…"
+                placeholder={t('Lo que te habló de este capítulo…')}
                 multiline
                 maxLength={MAX_CHARLA}
-                accessibilityLabel="Tu mensaje"
+                accessibilityLabel={t('Tu mensaje')}
               />
-              {pausa ?? <Button label="Enviar" onPress={enviar} busy={busy} disabled={!texto.trim()} />}
+              {pausa ?? <Button label={t('Enviar')} onPress={enviar} busy={busy} disabled={!texto.trim()} />}
               <ErrorText>{error}</ErrorText>
-              <Text style={{ color: colors.muted, fontSize: 12 }}>Lo ven quienes leyeron este capítulo. Dura una semana.</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Lo ven quienes leyeron este capítulo. Dura una semana.')}</Text>
             </View>
           )}
         </>

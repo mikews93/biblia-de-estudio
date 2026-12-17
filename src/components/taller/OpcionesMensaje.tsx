@@ -18,6 +18,7 @@ import type { Book } from '@/lib/data';
 import { type Mensaje, esTerminado, pasajeLabel, tipoInfo, tituloDe } from '@/lib/taller';
 import { isDark, useColors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 export const PELIGRO = { claro: '#B3412E', oscuro: '#E58A73' };
 
 export type Opcion = 'abrir' | 'editar' | 'documento' | 'presentar' | 'copia' | 'terminar' | 'borrador' | 'borrar';
@@ -44,34 +45,34 @@ export default function OpcionesMensaje({ m, books, onElegir, onClose }: { m: Me
       <View style={[styles.grupo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {terminado ? (
           <>
-            <Fila icon={DocumentIcon} label="Ver el documento" onPress={() => elegir('documento')} />
-            <Fila icon={PencilIcon} label="Editar en el Taller" onPress={() => elegir('editar')} />
+            <Fila icon={DocumentIcon} label={tr('Ver el documento')} onPress={() => elegir('documento')} />
+            <Fila icon={PencilIcon} label={tr('Editar en el Taller')} onPress={() => elegir('editar')} />
           </>
         ) : (
           <>
-            <Fila icon={PencilIcon} label="Seguir escribiendo" onPress={() => elegir('abrir')} />
-            <Fila icon={DocumentIcon} label="Ver cómo va el documento" onPress={() => elegir('documento')} />
+            <Fila icon={PencilIcon} label={tr('Seguir escribiendo')} onPress={() => elegir('abrir')} />
+            <Fila icon={DocumentIcon} label={tr('Ver cómo va el documento')} onPress={() => elegir('documento')} />
           </>
         )}
-        <Fila icon={PlayIcon} label="Presentarlo en vivo" detalle="En pantalla completa, en la iglesia o con tu grupo" onPress={() => elegir('presentar')} />
+        <Fila icon={PlayIcon} label={tr('Presentarlo en vivo')} detalle={tr('En pantalla completa, en la iglesia o con tu grupo')} onPress={() => elegir('presentar')} />
       </View>
 
       <View style={[styles.grupo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Fila
           icon={CopyIcon}
-          label={terminado ? 'Adaptarlo para otra ocasión' : 'Hacer una copia'}
-          detalle={terminado ? 'Una copia como borrador; este queda igual' : undefined}
+          label={terminado ? tr('Adaptarlo para otra ocasión') : tr('Hacer una copia')}
+          detalle={terminado ? tr('Una copia como borrador; este queda igual') : undefined}
           onPress={() => elegir('copia')}
         />
         {terminado ? (
-          <Fila icon={RepeatIcon} label="Volver a borrador" onPress={() => elegir('borrador')} />
+          <Fila icon={RepeatIcon} label={tr('Volver a borrador')} onPress={() => elegir('borrador')} />
         ) : (
-          <Fila icon={CheckIcon} label="Pasar a Mis sermones" detalle="Lo das por terminado" onPress={() => elegir('terminar')} />
+          <Fila icon={CheckIcon} label={tr('Pasar a Mis sermones')} detalle={tr('Lo das por terminado')} onPress={() => elegir('terminar')} />
         )}
       </View>
 
       <View style={[styles.grupo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Fila icon={TrashIcon} label={terminado ? 'Borrar este sermón' : 'Descartar el borrador'} color={peligro} onPress={() => elegir('borrar')} />
+        <Fila icon={TrashIcon} label={terminado ? tr('Borrar este sermón') : tr('Descartar el borrador')} color={peligro} onPress={() => elegir('borrar')} />
       </View>
     </Sheet>
   );

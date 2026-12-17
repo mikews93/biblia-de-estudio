@@ -12,6 +12,7 @@ import type { Version } from '@/lib/data';
 import { LICENSED, type Licensed, titularCorto } from '@/lib/licenciadas';
 import type { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** La versión con licencia por su id («nbla») o su sigla («NBLA»); null si es libre. */
 export function versionConDerechos(idOSigla: string | null | undefined): Licensed | null {
   if (!idOSigla) return null;
@@ -161,7 +162,7 @@ export function CreditoCapitulo({ version, colors, deLaApi }: CreditoProps) {
 
       {abierto && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setAbierto(false)}>
-          <Pressable style={creditoStyles.fondo} onPress={() => setAbierto(false)} accessibilityLabel="Cerrar" />
+          <Pressable style={creditoStyles.fondo} onPress={() => setAbierto(false)} accessibilityLabel={t('Cerrar')} />
           <Appear
             from={24}
             style={[
@@ -175,7 +176,7 @@ export function CreditoCapitulo({ version, colors, deLaApi }: CreditoProps) {
               onPress={() => setAbierto(false)}
               style={({ pressed }) => [creditoStyles.cerrar, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.6 }]}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar"
+              accessibilityLabel={t('Cerrar')}
               hitSlop={8}
             >
               <CloseIcon color={colors.muted} size={16} />
@@ -196,9 +197,9 @@ export function CreditoCapitulo({ version, colors, deLaApi }: CreditoProps) {
                     pressed && { opacity: 0.7 },
                   ]}
                   accessibilityRole="link"
-                  accessibilityLabel={`Conocer más en ${principal.label}`}
+                  accessibilityLabel={t('Conocer más en {label}', { label: principal.label })}
                 >
-                  <Text style={[creditoStyles.botonTexto, { color: colors.text }]}>Conocer más</Text>
+                  <Text style={[creditoStyles.botonTexto, { color: colors.text }]}>{t('Conocer más')}</Text>
                 </Pressable>
                 <View style={creditoStyles.enlaces}>
                   {[principal, ...otros].map((l) => (

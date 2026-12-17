@@ -6,6 +6,7 @@ import { useAccount } from '@/lib/comunidad';
 import { PAGO_PLAY, STRIPE_MENSUAL, STRIPE_UNA_VEZ, conCuenta } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /**
  * Sembrar en un toque, sin salir de donde se invita (el aviso fijado de Comunidad). En Android, Google Play con sus
  * montos; en la web, los enlaces de Stripe de cada mes con el del medio sugerido y «una vez» debajo. «Cómo se usa»
@@ -30,7 +31,7 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
                   key={monto}
                   onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
                   accessibilityRole="link"
-                  accessibilityLabel={`Sembrar ${monto} dólares cada mes`}
+                  accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
                   testID={`sembrar-rapido-${monto}`}
                   style={({ pressed }) => [
                     styles.monto,
@@ -39,7 +40,7 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
                   ]}
                 >
                   <Text style={[styles.valor, { color: lleno ? colors.background : colors.accent }]}>{monto} USD</Text>
-                  <Text style={[styles.mes, { color: lleno ? colors.background : colors.muted }]}>al mes</Text>
+                  <Text style={[styles.mes, { color: lleno ? colors.background : colors.muted }]}>{t('al mes')}</Text>
                 </Pressable>
               );
             })}
@@ -50,13 +51,13 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
               accessibilityRole="link"
               style={({ pressed }) => [styles.unaVez, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}
             >
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Una sola vez, lo que quieras</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{t('Una sola vez, lo que quieras')}</Text>
             </Pressable>
           ) : null}
         </>
       )}
       <Text onPress={onVerMas} accessibilityRole="link" style={[text.small, { color: colors.accent, fontWeight: '600', textAlign: 'center' }]}>
-        Cómo se usa lo que siembras
+        {t('Cómo se usa lo que siembras')}
       </Text>
     </View>
   );

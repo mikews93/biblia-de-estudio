@@ -19,6 +19,7 @@ import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme'
 import { navigate } from '@/lib/transition';
 import { RITMO_DESPERTAR, citaHablada, vozDespertar } from '@/lib/voces';
 
+import { t as tr } from '@/lib/i18n';
 /** Cuánto suena la música sola antes de que empiece la voz. */
 const PRELUDIO_MS = 7000;
 
@@ -90,7 +91,7 @@ export default function DespertarScreen() {
     const voz = await vozDespertar();
     const cita = citaHablada(name(daily.book), daily.chapter, daily.verse);
     narrar(
-      [`${saludo}.`, `El versículo de hoy está en ${cita}.`, verseText],
+      [`${saludo}.`, tr('El versículo de hoy está en {cita}.', { cita }), verseText],
       (i) => {
         if (i !== null) return;
         setLeyendo(false);
@@ -152,7 +153,7 @@ export default function DespertarScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ headerShown: false, title: 'Despertar' }} />
+      <Stack.Screen options={{ headerShown: false, title: tr('Despertar') }} />
       <Amanecer dark={dark} />
 
       <ScrollView contentContainerStyle={[styles.page, wide && { paddingTop: 40 }]}>
@@ -161,17 +162,17 @@ export default function DespertarScreen() {
             onPress={() => navigate(() => (router.canGoBack() ? router.back() : router.replace('/')), 'back')}
             style={({ pressed }) => [styles.chip, chipBg(dark), pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Ir a Hoy"
+            accessibilityLabel={tr('Ir a Hoy')}
           >
             <ChevronLeftIcon color={ink} size={18} />
-            <Text style={{ color: ink, fontWeight: '600', fontSize: 14 }}>Hoy</Text>
+            <Text style={{ color: ink, fontWeight: '600', fontSize: 14 }}>{tr('Hoy')}</Text>
           </Pressable>
           <Pressable
             onPress={toggleMusica}
             style={({ pressed }) => [styles.chip, chipBg(dark), pressed && styles.pressed]}
             accessibilityRole="switch"
             aria-checked={sonando}
-            accessibilityLabel="Música de amanecer"
+            accessibilityLabel={tr('Música de amanecer')}
             testID="musica"
           >
             <Barras color={sonando ? (dark ? '#E2A868' : '#94561A') : soft} activo={sonando} />
@@ -192,23 +193,23 @@ export default function DespertarScreen() {
           <Text style={[styles.hello, { color: ink }]}>{saludo}</Text>
           <Text style={[styles.lead, { color: soft }]}>
             {modo === 'lectura' && lecturaTitulo
-              ? `Respira. En un momento empieza ${lecturaTitulo}.`
+              ? tr('Respira. En un momento empieza {lecturaTitulo}.', { lecturaTitulo })
               : modo === 'musica'
-                ? 'Respira. Unos minutos de quietud antes de empezar.'
-                : 'Respira. En un momento te leemos el versículo de hoy.'}
+                ? tr('Respira. Unos minutos de quietud antes de empezar.')
+                : tr('Respira. En un momento te leemos el versículo de hoy.')}
           </Text>
         </Appear>
 
         <Appear delay={220}>
           <View style={[styles.card, cardBg(dark)]} testID="versiculo-despertar">
             <View style={styles.cardHead}>
-              <Text style={[styles.kicker, { color: dark ? '#E2A868' : '#94561A' }]}>Versículo del día</Text>
-              {leyendo && <Text style={[styles.reading, { color: soft }]}>Leyendo…</Text>}
+              <Text style={[styles.kicker, { color: dark ? '#E2A868' : '#94561A' }]}>{tr('Versículo del día')}</Text>
+              {leyendo && <Text style={[styles.reading, { color: soft }]}>{tr('Leyendo…')}</Text>}
             </View>
             <Text style={[styles.verse, { color: ink }]}>{verseText ? `«${verseText}»` : ' '}</Text>
             <Text style={[styles.ref, { color: soft }]}>{ref}</Text>
             <View style={[styles.question, { borderColor: dark ? '#FFFFFF1F' : '#2A262214' }]}>
-              <Text style={[styles.qKicker, { color: soft }]}>PARA PENSAR HOY</Text>
+              <Text style={[styles.qKicker, { color: soft }]}>{tr('PARA PENSAR HOY')}</Text>
               <Text style={{ color: ink, fontSize: 15, lineHeight: 21 }}>{questionOfTheDay()}</Text>
             </View>
           </View>
@@ -229,14 +230,14 @@ export default function DespertarScreen() {
             <Accion
               dark={dark}
               icon={<HeartIcon color={ink} size={20} />}
-              title="Haz el devocional"
+              title={tr('Haz el devocional')}
               detail="10 minutos con el versículo de hoy"
               onPress={() => setDevocional(true)}
             />
             <Accion
               dark={dark}
               icon={<SunIcon color={ink} size={20} />}
-              title={leyendo ? 'Leyendo el versículo…' : 'Volver a leer el versículo'}
+              title={leyendo ? tr('Leyendo el versículo…') : tr('Volver a leer el versículo')}
               detail="Con la voz del teléfono"
               onPress={() => (leyendo ? undefined : (empezarMusica(2), leerVersiculo()))}
             />
@@ -248,7 +249,7 @@ export default function DespertarScreen() {
           accessibilityRole="link"
           style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
         >
-          <Text style={{ color: soft, fontSize: 13 }}>Cambiar la hora o lo que suena ›</Text>
+          <Text style={{ color: soft, fontSize: 13 }}>{tr('Cambiar la hora o lo que suena ›')}</Text>
         </Pressable>
       </ScrollView>
 
@@ -420,7 +421,7 @@ function TocaParaEmpezar({ dark, saludo, onPress }: { dark: boolean; saludo: str
       onPress={onPress}
       style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: dark ? '#0E0E0EE6' : '#F9F5EEEB' }]}
       accessibilityRole="button"
-      accessibilityLabel="Toca para empezar"
+      accessibilityLabel={tr('Toca para empezar')}
       testID="toca-para-empezar"
     >
       <Animated.View style={[styles.sunButton, { backgroundColor: sun, transform: [{ scale }] }]}>
@@ -428,7 +429,7 @@ function TocaParaEmpezar({ dark, saludo, onPress }: { dark: boolean; saludo: str
       </Animated.View>
       <Text style={[styles.hello, { color: dark ? '#F3EEE6' : '#2A2622', marginTop: 28, textAlign: 'center' }]}>{saludo}</Text>
       <Text style={{ color: dark ? '#C9C0B3' : '#6A5E50', fontSize: 16, marginTop: 8, textAlign: 'center' }}>
-        Toca para empezar con música suave
+        {tr('Toca para empezar con música suave')}
       </Text>
     </Pressable>
   );

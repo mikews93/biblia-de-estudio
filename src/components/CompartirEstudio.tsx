@@ -15,6 +15,7 @@ import { ETIQUETA } from '@/lib/estudioCompartidoTexto';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Props = { visible: boolean; onClose: () => void; datos: ParaCompartir | null };
 
 /** Cada vez que se abre, la hoja empieza de cero (con todas las preguntas que se pueden compartir marcadas). */
@@ -62,7 +63,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
       const r = await compartirEstudio(datos, vanTurnos, forma, conNombre && !!usuario);
       setEnlace(r.enlace);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo crear el enlace.');
+      setError(e instanceof Error ? e.message : tr('No se pudo crear el enlace.'));
     } finally {
       setCreando(false);
     }
@@ -85,26 +86,26 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
   const e = encodeURIComponent;
   const abrir = (url: string) => {
     if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
-    else Linking.openURL(url).catch(() => setAviso('No se pudo abrir esa app.'));
+    else Linking.openURL(url).catch(() => setAviso(tr('No se pudo abrir esa app.')));
   };
   const copiar = async () => {
     if (!enlace) return;
     await Clipboard.setStringAsync(enlace);
-    setAviso('Enlace copiado');
+    setAviso(tr('Enlace copiado'));
   };
   const redes = enlace
     ? [
         { nombre: 'WhatsApp', logo: <WhatsAppLogo />, ir: () => abrir(`https://wa.me/?text=${e(mensaje)}`) },
-        { nombre: 'Telegram', logo: <TelegramLogo />, ir: () => abrir(`https://t.me/share/url?url=${e(enlace)}&text=${e(datos.titulo)}`) },
-        { nombre: 'Facebook', logo: <FacebookLogo size={46} />, ir: () => abrir(`https://www.facebook.com/sharer/sharer.php?u=${e(enlace)}`) },
+        { nombre: tr('Telegram'), logo: <TelegramLogo />, ir: () => abrir(`https://t.me/share/url?url=${e(enlace)}&text=${e(datos.titulo)}`) },
+        { nombre: tr('Facebook'), logo: <FacebookLogo size={46} />, ir: () => abrir(tr('https://www.facebook.com/sharer/sharer.php?u={e}', { e: e(enlace) })) },
         {
-          nombre: 'Correo',
+          nombre: tr('Correo'),
           logo: <Redondo color={colors.accentSoft}><CorreoIcono color={colors.text} /></Redondo>,
           ir: () => abrir(`mailto:?subject=${e(`${datos.titulo} · Zarza`)}&body=${e(mensaje)}`),
         },
-        { nombre: 'Copiar', logo: <Redondo color={colors.accentSoft}><LinkIcon color={colors.text} size={22} /></Redondo>, ir: copiar },
+        { nombre: tr('Copiar'), logo: <Redondo color={colors.accentSoft}><LinkIcon color={colors.text} size={22} /></Redondo>, ir: copiar },
         {
-          nombre: 'Más',
+          nombre: tr('Más'),
           logo: <Redondo color={colors.accentSoft}><ShareIcon color={colors.text} size={22} /></Redondo>,
           ir: async () => {
             try {
@@ -119,7 +120,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
     : [];
 
   return (
-    <HojaAbajo visible={visible} onClose={onClose} titulo="Compartir" testID="compartir-estudio">
+    <HojaAbajo visible={visible} onClose={onClose} titulo={tr('Compartir')} testID="compartir-estudio">
       <ScrollView style={{ maxHeight: 560 }} contentContainerStyle={styles.cuerpo} keyboardShouldPersistTaps="handled">
         {/* Lo que se comparte, como se verá en la tarjeta del chat. */}
         <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -131,12 +132,12 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
         </View>
 
         <View>
-          <Text style={[styles.seccion, { color: colors.muted }]}>CÓMO SE VE</Text>
+          <Text style={[styles.seccion, { color: colors.muted }]}>{tr('CÓMO SE VE')}</Text>
           <View style={[styles.segmento, { backgroundColor: colors.accentSoft }]}>
             {(
               [
-                ['corto', 'En corto', 'Lo esencial de cada parte'],
-                ['completo', 'Completo', 'Todo, tal como lo lees'],
+                ['corto', tr('En corto'), tr('Lo esencial de cada parte')],
+                ['completo', tr('Completo'), tr('Todo, tal como lo lees')],
               ] as const
             ).map(([valor, nombre, detalle]) => {
               const activo = forma === valor;
@@ -161,8 +162,8 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
 
         {preguntas.some((p) => !p.fija) && (
           <View>
-            <Text style={[styles.seccion, { color: colors.muted }]}>TUS PREGUNTAS</Text>
-            <Text style={{ color: colors.muted, fontSize: 12.5, marginBottom: 8 }}>Son privadas: solo van las que marques.</Text>
+            <Text style={[styles.seccion, { color: colors.muted }]}>{tr('TUS PREGUNTAS')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 12.5, marginBottom: 8 }}>{tr('Son privadas: solo van las que marques.')}</Text>
             <View style={[styles.lista, { borderColor: colors.border }]}>
               {preguntas
                 .filter((p) => !p.fija)
@@ -189,7 +190,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
                         <Text style={{ color: p.puede ? colors.text : colors.muted, fontSize: 14.5, lineHeight: 20 }} numberOfLines={2}>
                           {p.texto}
                         </Text>
-                        {!p.puede && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>Es de antes: pregúntala otra vez para compartirla.</Text>}
+                        {!p.puede && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{tr('Es de antes: pregúntala otra vez para compartirla.')}</Text>}
                       </View>
                     </Pressable>
                   );
@@ -201,7 +202,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
         {!!usuario && (
           <View style={[styles.nombre, { borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>Mostrar mi nombre</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{tr('Mostrar mi nombre')}</Text>
               <Text style={{ color: colors.muted, fontSize: 12.5 }}>«Compartido por {usuario.nombre.split(/\s+/)[0]}»</Text>
             </View>
             <Switch value={conNombre} onValueChange={setConNombre} trackColor={{ true: colors.warm, false: colors.border }} thumbColor="#FFFFFF" {...({ activeThumbColor: '#FFFFFF' } as object)} />
@@ -216,12 +217,12 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
 
         {enlace ? (
           <View style={{ gap: 14 }}>
-            <Pressable onPress={copiar} accessibilityRole="button" accessibilityLabel="Copiar el enlace" style={[styles.enlace, { backgroundColor: colors.warmSoft }]} testID="enlace-estudio">
+            <Pressable onPress={copiar} accessibilityRole="button" accessibilityLabel={tr('Copiar el enlace')} style={[styles.enlace, { backgroundColor: colors.warmSoft }]} testID="enlace-estudio">
               <LinkIcon color={colors.warm} size={18} />
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14, flex: 1 }} numberOfLines={1}>
                 {enlace.replace(/^https:\/\//, '')}
               </Text>
-              <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13 }}>Copiar</Text>
+              <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13 }}>{tr('Copiar')}</Text>
             </Pressable>
             <View style={styles.rejilla}>
               {redes.map((r) => (
@@ -250,8 +251,8 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
           >
             {creando ? <ActivityIndicator color={colors.background} /> : <LinkIcon color={colors.background} size={20} />}
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.background, fontWeight: '800', fontSize: 15 }}>Crear enlace para compartir</Text>
-              <Text style={{ color: colors.background, opacity: 0.85, fontSize: 12.5, marginTop: 1 }}>Se abre en Zarza, con o sin la app</Text>
+              <Text style={{ color: colors.background, fontWeight: '800', fontSize: 15 }}>{tr('Crear enlace para compartir')}</Text>
+              <Text style={{ color: colors.background, opacity: 0.85, fontSize: 12.5, marginTop: 1 }}>{tr('Se abre en Zarza, con o sin la app')}</Text>
             </View>
           </Pressable>
         )}
@@ -264,7 +265,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
         >
           <BookmarkIcon color={guardado ? colors.warm : colors.text} lleno={guardado} size={19} />
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5, flex: 1 }}>{guardado ? 'Guardado en Mis estudios' : 'Guardar en Mis estudios'}</Text>
-          {guardado && <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13 }}>Ver</Text>}
+          {guardado && <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13 }}>{tr('Ver')}</Text>}
         </Pressable>
 
         {error && <Text style={{ color: colors.text, fontSize: 13.5, textAlign: 'center' }}>{error}</Text>}
@@ -275,7 +276,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
           </View>
         )}
         <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' }}>
-          Quien abra el enlace verá solo lo que elegiste. Puedes quitarlo cuando quieras desde Mis estudios guardados.
+          {tr('Quien abra el enlace verá solo lo que elegiste. Puedes quitarlo cuando quieras desde Mis estudios guardados.')}
         </Text>
       </ScrollView>
     </HojaAbajo>

@@ -27,6 +27,7 @@ import { sermonesDe } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Props = {
   book: Book;
   chapter: number;
@@ -144,7 +145,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   const mapaHref = `/mapa/${slug}/${chapter}`;
   const sermonesHref = `/sermones?libro=${book.id}&cap=${chapter}`;
   const mapaEtiqueta = `Ver en el mapa ${places.length === 1 ? 'el lugar' : `los ${places.length} lugares`} de este capítulo ›`;
-  const invitar = () => shareMessage(`Estoy leyendo ${book.name} ${chapter} en Zarza. ¿Lo leemos juntos? ${SITE}${chapterHref(book.id, chapter)}`);
+  const invitar = () => shareMessage(t('Estoy leyendo {name} {chapter} en Zarza. ¿Lo leemos juntos? {SITE}{chapterHref}', { name: book.name, chapter, SITE, chapterHref: chapterHref(book.id, chapter) }));
   /** Las filas de la hoja la cierran antes de ir a su destino. */
   const deHoja = (fn: () => void) => () => {
     setMas(false);
@@ -163,7 +164,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           {
             key: 'sermones',
             label: sermones === 1 ? '1 sermón' : `${sermones} sermones`,
-            a11y: `Sermones clásicos sobre ${book.name} ${chapter}`,
+            a11y: t('Sermones clásicos sobre {name} {chapter}', { name: book.name, chapter }),
             onPress: () => ir(sermonesHref),
           },
         ]
@@ -172,7 +173,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
       ? [
           {
             key: 'mapa',
-            label: 'En el mapa',
+            label: t('En el mapa'),
             a11y: mapaEtiqueta,
             onPress: () => ir(mapaHref),
           },
@@ -190,9 +191,9 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <View style={[styles.franja, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.franjaFila}>
               <CheckIcon color={colors.accent} size={16} />
-              <Text style={[styles.leido, { color: colors.accent }]}>Capítulo leído</Text>
+              <Text style={[styles.leido, { color: colors.accent }]}>{t('Capítulo leído')}</Text>
               <View style={{ flex: 1 }} />
-              <View style={styles.week} accessibilityLabel={`${daysThisWeek} de ${WEEKLY_GOAL} días esta semana`}>
+              <View style={styles.week} accessibilityLabel={t('{daysThisWeek} de {WEEKLY_GOAL} días esta semana', { daysThisWeek, WEEKLY_GOAL })}>
                 {week.map((d, i) => (
                   <View
                     key={i}
@@ -212,12 +213,12 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             </View>
             <View style={styles.franjaFila}>
               <Text style={[styles.small, { color: colors.muted, flex: 1 }]}>
-                {daysThisWeek >= WEEKLY_GOAL ? '¡Meta de la semana cumplida!' : `${daysThisWeek} de ${WEEKLY_GOAL} días esta semana`}
+                {daysThisWeek >= WEEKLY_GOAL ? t('¡Meta de la semana cumplida!') : t('{daysThisWeek} de {WEEKLY_GOAL} días esta semana', { daysThisWeek, WEEKLY_GOAL })}
               </Text>
               <Text style={[styles.small, { color: colors.muted }]}>
                 {readInBook.length === book.chapters
                   ? `Terminaste ${book.name}`
-                  : `${readInBook.length} de ${book.chapters} capítulos de ${book.name}`}
+                  : t('{length} de {chapters} capítulos de {name}', { length: readInBook.length, chapters: book.chapters, name: book.name })}
               </Text>
             </View>
             <View style={[styles.bar, { backgroundColor: colors.accentSoft }]}>
@@ -241,7 +242,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                   onPress={() => ir(sig === -1 || (nb === book.id && nc === chapter + 1) ? `/planes/${p.def}` : chapterHref(nb, nc))}
                   texto={
                     p.finished
-                      ? `¡Terminaste el plan «${p.title}»! Ver tu recorrido ›`
+                      ? t('¡Terminaste el plan «{title}»! Ver tu recorrido ›', { title: p.title })
                       : `${p.title}: ${Object.keys(p.done).length} de ${p.readings.length}` +
                         (nb === book.id && nc === chapter + 1 ? ' · ver el plan ›' : ` · Sigue con ${name(nb)} ${nc} ›`)
                   }
@@ -253,7 +254,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                 key={g.id}
                 colors={colors}
                 onPress={() => ir(`/grupos/${g.id}`)}
-                texto={`${g.nombre}: ${g.leyeronHoy} de ${g.miembros} leyeron hoy ›`}
+                texto={t('{nombre}: {leyeronHoy} de {miembros} leyeron hoy ›', { nombre: g.nombre, leyeronHoy: g.leyeronHoy, miembros: g.miembros })}
               />
             ))}
           </View>
@@ -274,7 +275,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                   marginTop: 10,
                 }}
               >
-                {reto.q.answered ? 'Ver mi respuesta ›' : 'Escribir mi respuesta ›'}
+                {reto.q.answered ? t('Ver mi respuesta ›') : t('Escribir mi respuesta ›')}
               </Text>
             </Pressable>
           </View>
@@ -285,7 +286,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />
         )}
         {sugerencia === 'mapa' && (
-          <Tarjeta colors={colors} over="En el mapa" icono={<PinIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('mapa')}>
+          <Tarjeta colors={colors} over={t('En el mapa')} icono={<PinIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('mapa')}>
             <Text style={[styles.titulo, { color: colors.text }]}>
               {places.length === 1 ? `Un lugar de ${book.name} ${chapter}` : `${places.length} lugares de ${book.name} ${chapter}`}
             </Text>
@@ -301,7 +302,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                   fontSize: 14,
                 }}
               >
-                Ver en el mapa ›
+                {t('Ver en el mapa ›')}
               </Text>
             </Pressable>
           </Tarjeta>
@@ -309,12 +310,12 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
         {sugerencia === 'juntos' && (
           <Tarjeta
             colors={colors}
-            over="Leer juntos"
+            over={t('Leer juntos')}
             icono={<InviteIcon color={colors.warm} size={18} />}
             onCerrar={() => cerrar('juntos')}
             testID="leer-juntos"
           >
-            <Text style={[styles.titulo, { color: colors.text }]}>¿Lo leemos juntos?</Text>
+            <Text style={[styles.titulo, { color: colors.text }]}>{t('¿Lo leemos juntos?')}</Text>
             {usuario && (
               <Pressable onPress={() => ir(`/comunidades/charla/${book.id}/${chapter}`)} style={styles.accionFila} accessibilityRole="link">
                 <CommentIcon color={colors.accent} size={16} />
@@ -325,7 +326,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                     fontSize: 14,
                   }}
                 >
-                  Conversar con tus amigos que lo leyeron ›
+                  {t('Conversar con tus amigos que lo leyeron ›')}
                 </Text>
               </Pressable>
             )}
@@ -338,7 +339,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                   fontSize: 14,
                 }}
               >
-                Invitar a alguien a leerlo contigo
+                {t('Invitar a alguien a leerlo contigo')}
               </Text>
             </Pressable>
           </Tarjeta>
@@ -367,7 +368,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <Pressable
             onPress={() => setMas(true)}
             accessibilityRole="button"
-            accessibilityLabel={`Más de ${book.name} ${chapter}`}
+            accessibilityLabel={t('Más de {name} {chapter}', { name: book.name, chapter })}
             style={({ pressed }) => [
               styles.chip,
               {
@@ -376,19 +377,19 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
               },
             ]}
           >
-            <Text style={[styles.chipTexto, { color: colors.text }]}>Más ›</Text>
+            <Text style={[styles.chipTexto, { color: colors.text }]}>{t('Más ›')}</Text>
           </Pressable>
         </View>
       )}
 
       {mas && (
-        <HojaMas colors={colors} titulo={`Más de ${book.name} ${chapter}`} onClose={() => setMas(false)}>
+        <HojaMas colors={colors} titulo={t('Más de {name} {chapter}', { name: book.name, chapter })} onClose={() => setMas(false)}>
           {sermones > 0 && (
             <FilaHoja
               colors={colors}
               icono={<LecternIcon color={colors.accent} size={20} />}
               titulo={sermones === 1 ? 'Un sermón clásico' : `${sermones} sermones clásicos`}
-              detalle={`Lo que predicaron sobre ${book.name} ${chapter}`}
+              detalle={t('Lo que predicaron sobre {name} {chapter}', { name: book.name, chapter })}
               onPress={deHoja(() => ir(sermonesHref))}
             />
           )}
@@ -396,7 +397,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             <FilaHoja
               colors={colors}
               icono={<PinIcon color={colors.accent} size={20} />}
-              titulo="Ver en el mapa"
+              titulo={t('Ver en el mapa')}
               detalle={places.slice(0, 4).join(', ')}
               onPress={deHoja(() => ir(mapaHref))}
             />
@@ -405,23 +406,23 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             <FilaHoja
               colors={colors}
               icono={<CommentIcon color={colors.accent} size={20} />}
-              titulo="Conversar con tus amigos"
-              detalle="Los que también lo leyeron"
+              titulo={t('Conversar con tus amigos')}
+              detalle={t('Los que también lo leyeron')}
               onPress={deHoja(() => ir(`/comunidades/charla/${book.id}/${chapter}`))}
             />
           )}
           <FilaHoja
             colors={colors}
             icono={<InviteIcon color={colors.accent} size={20} />}
-            titulo="Invitar a alguien a leerlo contigo"
-            detalle="Le llega el enlace a este capítulo"
+            titulo={t('Invitar a alguien a leerlo contigo')}
+            detalle={t('Le llega el enlace a este capítulo')}
             onPress={deHoja(invitar)}
           />
           <FilaHoja
             colors={colors}
             icono={<CardsIcon color={colors.accent} size={20} />}
-            titulo="Tarjetas para recordar"
-            detalle="Repasa lo que acabas de leer"
+            titulo={t('Tarjetas para recordar')}
+            detalle={t('Repasa lo que acabas de leer')}
             onPress={deHoja(() => ir(`/tarjetas/${slug}/${chapter}`))}
           />
         </HojaMas>
@@ -458,7 +459,7 @@ function Tarjeta({
       <View style={styles.cabeza}>
         <View style={[styles.icono, { backgroundColor: colors.warmSoft }]}>{icono}</View>
         <Text style={[styles.over, { color: colors.warm, flex: 1 }]}>{over}</Text>
-        <Pressable onPress={onCerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar la sugerencia">
+        <Pressable onPress={onCerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Cerrar la sugerencia')}>
           <CloseIcon color={colors.muted} size={16} />
         </Pressable>
       </View>
@@ -472,7 +473,7 @@ function HojaMas({ colors, titulo, onClose, children }: { colors: Colors; titulo
   const wide = width >= 700;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel={t('Cerrar')} />
       <Appear
         from={24}
         style={[styles.hoja, wide ? styles.hojaAncha : styles.hojaTel, { backgroundColor: colors.surface, borderColor: colors.border }]}

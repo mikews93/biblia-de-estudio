@@ -27,6 +27,7 @@ import { anotarOcasion, borrarMensaje, duplicarMensaje, quitarOcasion, terminarM
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const hoy = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -54,9 +55,9 @@ export default function DocumentoScreen() {
   if (!m) {
     return (
       <View style={styles.page}>
-        <Stack.Screen options={{ title: 'Documento' }} />
-        <Text style={[text.body, { color: colors.text }]}>Este mensaje ya no existe en este dispositivo.</Text>
-        <Button label="Volver al Taller" kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
+        <Stack.Screen options={{ title: tr('Documento') }} />
+        <Text style={[text.body, { color: colors.text }]}>{tr('Este mensaje ya no existe en este dispositivo.')}</Text>
+        <Button label={tr('Volver al Taller')} kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -72,15 +73,15 @@ export default function DocumentoScreen() {
       await Share.share({ message });
     } catch {
       await Clipboard.setStringAsync(message);
-      flash('Copiado. Pégalo en WhatsApp o donde quieras.');
+      flash(tr('Copiado. Pégalo en WhatsApp o donde quieras.'));
     }
   };
   const anotar = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return flash('Escribe la fecha como 2026-10-25.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return flash(tr('Escribe la fecha como 2026-10-25.'));
     anotarOcasion(m.id, { fecha, lugar });
     setAnotando(false);
     setLugar('');
-    flash('Anotado.');
+    flash(tr('Anotado.'));
   };
   const adaptar = async () => {
     const copia = await duplicarMensaje(m.id);
@@ -89,28 +90,28 @@ export default function DocumentoScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.page, width >= 820 && { paddingTop: 32 }]}>
-      <Stack.Screen options={{ title: m.terminado ? 'Mis sermones' : 'Documento' }} />
+      <Stack.Screen options={{ title: m.terminado ? tr('Mis sermones') : tr('Documento') }} />
 
       <View style={styles.estado}>
         {m.terminado ? (
           <View style={[styles.chip, { backgroundColor: colors.warmSoft }]}>
             <CheckIcon color={colors.warm} size={14} strokeWidth={2.4} />
-            <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12, letterSpacing: 0.6 }}>EN MIS SERMONES</Text>
+            <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12, letterSpacing: 0.6 }}>{tr('EN MIS SERMONES')}</Text>
           </View>
         ) : (
           <View style={[styles.chip, { backgroundColor: colors.accentSoft }]}>
             <PencilIcon color={colors.muted} size={14} strokeWidth={2} />
-            <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 12, letterSpacing: 0.6 }}>BORRADOR</Text>
+            <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 12, letterSpacing: 0.6 }}>{tr('BORRADOR')}</Text>
           </View>
         )}
       </View>
 
       <View style={styles.acciones}>
-        {puedeImprimir && <Accion icon={PrintIcon} label="Imprimir" hint="Imprimir o guardar en PDF" onPress={() => imprimir(d)} />}
-        {puedeImprimir && <Accion icon={DocumentIcon} label="Word" onPress={() => (descargarWord(d), flash('Descargado. Se abre en Word o Google Docs.'))} />}
-        <Accion icon={ShareIcon} label="Compartir" onPress={compartir} />
-        <Accion icon={PlayIcon} label="Presentar" hint="Presentar: en pantalla completa, en la iglesia o con tu grupo" onPress={() => setPresentar(true)} />
-        <Accion icon={PencilIcon} label="Editar" onPress={() => navigate(() => (desde === 'editor' ? router.back() : router.push(`/taller/${m.id}`)), 'back')} />
+        {puedeImprimir && <Accion icon={PrintIcon} label={tr('Imprimir')} hint={tr('Imprimir o guardar en PDF')} onPress={() => imprimir(d)} />}
+        {puedeImprimir && <Accion icon={DocumentIcon} label={tr('Word')} onPress={() => (descargarWord(d), flash(tr('Descargado. Se abre en Word o Google Docs.')))} />}
+        <Accion icon={ShareIcon} label={tr('Compartir')} onPress={compartir} />
+        <Accion icon={PlayIcon} label={tr('Presentar')} hint={tr('Presentar: en pantalla completa, en la iglesia o con tu grupo')} onPress={() => setPresentar(true)} />
+        <Accion icon={PencilIcon} label={tr('Editar')} onPress={() => navigate(() => (desde === 'editor' ? router.back() : router.push(`/taller/${m.id}`)), 'back')} />
       </View>
       {nota && <Text style={{ color: colors.accent, fontWeight: '600', marginBottom: 10, textAlign: 'center' }}>{nota}</Text>}
 
@@ -122,21 +123,21 @@ export default function DocumentoScreen() {
         >
           <LiveIcon color={colors.warm} size={20} strokeWidth={2} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>Presentarlo en vivo</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 1 }}>En la iglesia con un código, o con tu grupo o célula.</Text>
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>{tr('Presentarlo en vivo')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 1 }}>{tr('En la iglesia con un código, o con tu grupo o célula.')}</Text>
           </View>
           <ChevronRightIcon color={colors.warm} size={18} />
         </Pressable>
       )}
 
-      <DocumentoVista d={d} vacio="Sin escribir todavía." />
+      <DocumentoVista d={d} vacio={tr('Sin escribir todavía.')} />
 
       {m.terminado ? (
         <View style={[styles.caja, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.cajaTitulo, { color: colors.text }]}>Veces que lo prediqué</Text>
+          <Text style={[styles.cajaTitulo, { color: colors.text }]}>{tr('Veces que lo prediqué')}</Text>
           {(m.ocasiones ?? []).length === 0 && !anotando && (
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
-              Anota cuándo y dónde lo compartiste. Así sabrás dónde ya lo escucharon antes de repetirlo.
+              {tr('Anota cuándo y dónde lo compartiste. Así sabrás dónde ya lo escucharon antes de repetirlo.')}
             </Text>
           )}
           {(m.ocasiones ?? []).map((o, i) => (
@@ -154,58 +155,57 @@ export default function DocumentoScreen() {
             <View style={{ gap: 10, marginTop: 12 }}>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ width: 140 }}>
-                  <Field label="Fecha" value={fecha} onChangeText={setFecha} placeholder="2026-10-25" />
+                  <Field label={tr('Fecha')} value={fecha} onChangeText={setFecha} placeholder="2026-10-25" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Field label="Dónde (opcional)" value={lugar} onChangeText={setLugar} placeholder="Iglesia, célula, retiro…" onSubmitEditing={anotar} />
+                  <Field label={tr('Dónde (opcional)')} value={lugar} onChangeText={setLugar} placeholder={tr('Iglesia, célula, retiro…')} onSubmitEditing={anotar} />
                 </View>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Button label="Anotar" onPress={anotar} style={{ flex: 1 }} />
-                <Button label="Cancelar" kind="quiet" onPress={() => setAnotando(false)} />
+                <Button label={tr('Anotar')} onPress={anotar} style={{ flex: 1 }} />
+                <Button label={tr('Cancelar')} kind="quiet" onPress={() => setAnotando(false)} />
               </View>
             </View>
           ) : (
-            <Button label="Anotar una vez que lo prediqué" icon={PlusIcon} kind="outline" onPress={() => (setFecha(hoy()), setAnotando(true))} style={{ marginTop: 12 }} />
+            <Button label={tr('Anotar una vez que lo prediqué')} icon={PlusIcon} kind="outline" onPress={() => (setFecha(hoy()), setAnotando(true))} style={{ marginTop: 12 }} />
           )}
 
           <View style={[styles.separador, { backgroundColor: colors.border }]} />
-          <Text style={[styles.cajaTitulo, { color: colors.text }]}>Volver a predicarlo</Text>
+          <Text style={[styles.cajaTitulo, { color: colors.text }]}>{tr('Volver a predicarlo')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
-            Haz una copia como borrador para adaptarla a otra ocasión. Este queda tal como está.
+            {tr('Haz una copia como borrador para adaptarla a otra ocasión. Este queda tal como está.')}
           </Text>
-          <Button label="Adaptarlo para otra ocasión" icon={RepeatIcon} kind="outline" onPress={adaptar} style={{ marginTop: 12 }} />
+          <Button label={tr('Adaptarlo para otra ocasión')} icon={RepeatIcon} kind="outline" onPress={adaptar} style={{ marginTop: 12 }} />
           <Button
-            label="Pasarlo otra vez a borradores"
+            label={tr('Pasarlo otra vez a borradores')}
             kind="quiet"
             onPress={async () => {
-              if (await confirm('¿Pasarlo a borradores?', 'Sale de «Mis sermones» hasta que lo vuelvas a terminar.', 'Pasar')) volverABorrador(m.id);
+              if (await confirm(tr('¿Pasarlo a borradores?'), tr('Sale de «Mis sermones» hasta que lo vuelvas a terminar.'), tr('Pasar'))) volverABorrador(m.id);
             }}
             style={{ marginTop: 4 }}
           />
         </View>
       ) : (
         <View style={[styles.caja, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.cajaTitulo, { color: colors.text }]}>¿Ya está listo?</Text>
+          <Text style={[styles.cajaTitulo, { color: colors.text }]}>{tr('¿Ya está listo?')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
-            Mientras es borrador, todo lo que escribes se guarda solo. Al terminarlo pasa a «Mis sermones», para revisarlo o
-            predicarlo otra vez.
+            {tr('Mientras es borrador, todo lo que escribes se guarda solo. Al terminarlo pasa a «Mis sermones», para revisarlo o predicarlo otra vez.')}
           </Text>
           <Button
-            label="Terminar y guardar en Mis sermones"
+            label={tr('Terminar y guardar en Mis sermones')}
             icon={CheckIcon}
-            onPress={() => (terminarMensaje(m.id), flash('Guardado en Mis sermones.'))}
+            onPress={() => (terminarMensaje(m.id), flash(tr('Guardado en Mis sermones.')))}
             style={{ marginTop: 12 }}
           />
         </View>
       )}
 
       <Button
-        label={m.terminado ? 'Borrar este sermón' : 'Descartar este borrador'}
+        label={m.terminado ? tr('Borrar este sermón') : tr('Descartar este borrador')}
         kind="quiet"
         onPress={async () => {
           const que = m.terminado ? 'sermón' : 'borrador';
-          if (await confirm(`¿Borrar este ${que}?`, 'Se borra de este dispositivo y de tu cuenta. No se puede deshacer.', 'Borrar')) {
+          if (await confirm(tr('¿Borrar este {que}?', { que }), tr('Se borra de este dispositivo y de tu cuenta. No se puede deshacer.'), tr('Borrar'))) {
             borrarMensaje(m.id);
             navigate(() => router.replace('/taller'), 'back');
           }

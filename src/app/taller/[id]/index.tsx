@@ -57,6 +57,7 @@ import { guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Step = 'pasaje' | 'idea' | 'bosquejo' | 'revisar' | 'documento' | 'compartir';
 
 const STEPS: { step: Step; label: string }[] = [
@@ -115,9 +116,9 @@ export default function MensajeScreen() {
   if (!m) {
     return (
       <View style={styles.page}>
-        <Stack.Screen options={{ title: 'Taller' }} />
-        <Text style={[text.body, { color: colors.text }]}>Este mensaje ya no existe en este dispositivo.</Text>
-        <Button label="Volver al Taller" kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
+        <Stack.Screen options={{ title: tr('Taller') }} />
+        <Text style={[text.body, { color: colors.text }]}>{tr('Este mensaje ya no existe en este dispositivo.')}</Text>
+        <Button label={tr('Volver al Taller')} kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -161,7 +162,7 @@ export default function MensajeScreen() {
           >
             <CheckIcon color={colors.warm} size={15} strokeWidth={2.4} />
             <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>
-              En <Text style={{ fontWeight: '700' }}>Mis sermones</Text> desde el {fechaLarga(m.terminado)}. Lo que cambies se guarda en él.
+              {tr('En')} <Text style={{ fontWeight: '700' }}>{tr('Mis sermones')}</Text> desde el {fechaLarga(m.terminado)}. Lo que cambies se guarda en él.
             </Text>
             <ChevronRightIcon color={colors.warm} size={17} />
           </Pressable>
@@ -177,11 +178,11 @@ export default function MensajeScreen() {
         {step !== 'compartir' && (
           <View style={[styles.aiBox, { borderColor: colors.border }]}>
             <IconText icon={SparkIcon} color={colors.accent} size={13}>
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>ACOMPAÑANTE</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>{tr('ACOMPAÑANTE')}</Text>
             </IconText>
             {m.pasaje ? (
               <View style={styles.aiRow}>
-                <Button label="Pregúntame" kind="outline" onPress={() => askAI('preguntar')} style={{ flex: 1 }} />
+                <Button label={tr('Pregúntame')} kind="outline" onPress={() => askAI('preguntar')} style={{ flex: 1 }} />
                 <Button
                   label={step === 'revisar' ? 'Revisa mi borrador' : 'Sugiéreme'}
                   kind="outline"
@@ -190,19 +191,19 @@ export default function MensajeScreen() {
                 />
               </View>
             ) : (
-              <Text style={{ color: colors.muted, marginTop: 6 }}>Elige un pasaje para que la IA te acompañe.</Text>
+              <Text style={{ color: colors.muted, marginTop: 6 }}>{tr('Elige un pasaje para que la IA te acompañe.')}</Text>
             )}
           </View>
         )}
 
         <View style={styles.nav}>
           {step !== 'pasaje' ? (
-            <Button label="Anterior" icon={ChevronLeftIcon} kind="quiet" onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) - 1].step)} />
+            <Button label={tr('Anterior')} icon={ChevronLeftIcon} kind="quiet" onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) - 1].step)} />
           ) : (
             <View />
           )}
           {step !== 'compartir' && (
-            <Button label="Siguiente" icon={ChevronRightIcon} iconAfter onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) + 1].step)} />
+            <Button label={tr('Siguiente')} icon={ChevronRightIcon} iconAfter onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) + 1].step)} />
           )}
         </View>
       </ScrollView>
@@ -234,13 +235,13 @@ function PasajeStep({ m, books, set }: StepProps & { books: Book[] }) {
           accessibilityRole="link"
           style={({ pressed }) => [styles.situacion, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.8 }]}
         >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Ver el borrador completo ›</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Para leerlo de corrido, pedir cambios hablando y escucharlo.</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Ver el borrador completo ›')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{tr('Para leerlo de corrido, pedir cambios hablando y escucharlo.')}</Text>
         </Pressable>
       )}
       {!!m.situacion && (
         <View style={[styles.situacion, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>LO QUE QUERÍAS TRATAR</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('LO QUE QUERÍAS TRATAR')}</Text>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 25, marginTop: 4 }} numberOfLines={6}>
             {m.situacion}
           </Text>
@@ -270,12 +271,12 @@ function PasajeStep({ m, books, set }: StepProps & { books: Book[] }) {
             onPress={() => navigate(() => router.push(p.from ? verseHref(p.book, p.chapter, p.from) : chapterHref(p.book, p.chapter)), 'forward')}
             style={{ marginTop: 10 }}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Estudiar en el lector: original, referencias, comentario ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Estudiar en el lector: original, referencias, comentario ›')}</Text>
           </Pressable>
         </Card>
       )}
-      <Field label="Título (opcional)" value={m.titulo} onChangeText={(titulo) => set({ titulo })} placeholder="Cómo lo llamarás" />
-      <SectionTitle>Observar</SectionTitle>
+      <Field label={tr('Título (opcional)')} value={m.titulo} onChangeText={(titulo) => set({ titulo })} placeholder={tr('Cómo lo llamarás')} />
+      <SectionTitle>{tr('Observar')}</SectionTitle>
       {OBSERVAR.map((q) => (
         <Text key={q} style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
           • {q}
@@ -285,7 +286,7 @@ function PasajeStep({ m, books, set }: StepProps & { books: Book[] }) {
         multiline
         value={m.observacion}
         onChangeText={(observacion) => set({ observacion })}
-        placeholder="Lo que ves en el texto, palabras del original, referencias que te ayudan…"
+        placeholder={tr('Lo que ves en el texto, palabras del original, referencias que te ayudan…')}
         style={{ minHeight: 120 }}
       />
     </View>
@@ -298,41 +299,41 @@ function IdeaStep({ m, set }: StepProps) {
   return (
     <View style={{ marginTop: 16, gap: 14 }}>
       <Text style={[text.body, { color: colors.muted }]}>
-        Un mensaje edifica cuando tiene una sola idea que sale del texto. Si no cabe en una frase, todavía no está clara.
+        {tr('Un mensaje edifica cuando tiene una sola idea que sale del texto. Si no cabe en una frase, todavía no está clara.')}
       </Text>
-      <Field label="Tema: ¿de qué habla el pasaje?" value={m.tema} onChangeText={(tema) => set({ tema })} placeholder="Por ejemplo, el amor del Padre" />
+      <Field label={tr('Tema: ¿de qué habla el pasaje?')} value={m.tema} onChangeText={(tema) => set({ tema })} placeholder={tr('Por ejemplo, el amor del Padre')} />
       <Field
-        label="Complemento: ¿qué dice de eso?"
+        label={tr('Complemento: ¿qué dice de eso?')}
         value={m.complemento}
         onChangeText={(complemento) => set({ complemento })}
-        placeholder="…sale a buscarnos antes de que lleguemos"
+        placeholder={tr('…sale a buscarnos antes de que lleguemos')}
         multiline
         style={{ minHeight: 60 }}
       />
       {idea ? (
         <View style={[styles.idea, { backgroundColor: colors.accentSoft }]}>
-          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>IDEA CENTRAL</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('IDEA CENTRAL')}</Text>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 27, marginTop: 4 }}>{idea}</Text>
         </View>
       ) : null}
       <Field
-        label="La necesidad: ¿qué debilidad o necesidad humana toca?"
+        label={tr('La necesidad: ¿qué debilidad o necesidad humana toca?')}
         value={m.necesidad}
         onChangeText={(necesidad) => set({ necesidad })}
         multiline
         style={{ minHeight: 60 }}
-        placeholder="Lo que compartimos con los primeros lectores"
+        placeholder={tr('Lo que compartimos con los primeros lectores')}
       />
       <Field
-        label="La gracia: ¿cómo responde Dios?"
+        label={tr('La gracia: ¿cómo responde Dios?')}
         value={m.gracia}
         onChangeText={(gracia) => set({ gracia })}
         multiline
         style={{ minHeight: 60 }}
-        placeholder="Lo que Dios hace en Cristo, no solo «esfuérzate más»"
+        placeholder={tr('Lo que Dios hace en Cristo, no solo «esfuérzate más»')}
       />
       <Field
-        label="Tiempo disponible (minutos)"
+        label={tr('Tiempo disponible (minutos)')}
         value={String(m.minutos || '')}
         onChangeText={(v) => set({ minutos: Number(v.replace(/\D/g, '')) || 0 })}
         keyboardType="number-pad"
@@ -363,7 +364,7 @@ function Apoyo({ apoyo, books }: { apoyo: NonNullable<Seccion['apoyo']>; books: 
       accessibilityRole={p ? 'link' : undefined}
       style={({ pressed }) => [styles.apoyo, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
     >
-      <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>PASAJE DE APOYO</Text>
+      <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('PASAJE DE APOYO')}</Text>
       <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
         <Text style={{ fontWeight: '700' }}>{apoyo.cita}</Text>
         {apoyo.porque ? ` · ${apoyo.porque}` : ''}
@@ -392,13 +393,13 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
   const changeTemplate = async (id: string) => {
     if (id === m.plantilla) return;
     const written = m.secciones.some((s) => s.texto.trim() || s.paraGrupo?.trim());
-    if (written && !(await confirm('¿Cambiar de estructura?', 'Lo que escribiste se mantiene, en el mismo orden de las partes.', 'Cambiar'))) return;
+    if (written && !(await confirm(tr('¿Cambiar de estructura?'), tr('Lo que escribiste se mantiene, en el mismo orden de las partes.'), tr('Cambiar')))) return;
     set(applyTemplate(m, id));
   };
 
   return (
     <View style={{ marginTop: 16, gap: 14 }}>
-      <Text style={[styles.label, { color: colors.muted }]}>ESTRUCTURA</Text>
+      <Text style={[styles.label, { color: colors.muted }]}>{tr('ESTRUCTURA')}</Text>
       <Chips options={opciones.map((p) => ({ value: p.id, label: p.nombre }))} value={m.plantilla} onChange={changeTemplate} />
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{PLANTILLAS.find((p) => p.id === m.plantilla)?.descripcion}</Text>
       {ideaCentral(m) ? (
@@ -414,29 +415,29 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
                   value={s.titulo}
                   onChangeText={(titulo) => actualizarSeccion(m.id, s.id, { titulo })}
                   style={styles.secTitle}
-                  accessibilityLabel="Título de la parte"
+                  accessibilityLabel={tr('Título de la parte')}
                 />
               </View>
               <View style={styles.secTools}>
-                <Tool icon={ArrowUpIcon} disabled={i === 0} onPress={() => move(i, -1)} hint="Subir" />
-                <Tool icon={ArrowDownIcon} disabled={i === m.secciones.length - 1} onPress={() => move(i, 1)} hint="Bajar" />
+                <Tool icon={ArrowUpIcon} disabled={i === 0} onPress={() => move(i, -1)} hint={tr('Subir')} />
+                <Tool icon={ArrowDownIcon} disabled={i === m.secciones.length - 1} onPress={() => move(i, 1)} hint={tr('Bajar')} />
                 <Tool
                   icon={CloseIcon}
-                  hint="Quitar"
+                  hint={tr('Quitar')}
                   onPress={async () => {
                     const empty = !s.texto.trim() && !s.paraGrupo?.trim() && !s.claves?.trim();
-                    if (empty || (await confirm(`¿Quitar «${s.titulo}»?`, 'Se borra lo que escribiste en esta parte.', 'Quitar'))) {
+                    if (empty || (await confirm(`¿Quitar «${s.titulo}»?`, tr('Se borra lo que escribiste en esta parte.'), tr('Quitar')))) {
                       set({ secciones: m.secciones.filter((x) => x.id !== s.id) });
                     }
                   }}
                 />
               </View>
             </View>
-            {!!s.ayuda && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{s.ayuda}</Text>}
+            {!!s.ayuda && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{tr(s.ayuda)}</Text>}
             {s.apoyo && <Apoyo apoyo={s.apoyo} books={books} />}
             {encuentro && /mirar atr/i.test(s.titulo) && anterior && (
               <View style={[styles.previous, { backgroundColor: colors.accentSoft }]}>
-                <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>LA VEZ ANTERIOR</Text>
+                <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('LA VEZ ANTERIOR')}</Text>
                 <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 2 }}>{anterior.seguimiento.trim()}</Text>
               </View>
             )}
@@ -445,28 +446,28 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
                 <DinamicaDeParte m={m} s={s} momento={MOMENTO_DE[s.titulo]} />
                 <View style={{ height: 10 }} />
                 <Field
-                  label="Para el grupo"
+                  label={tr('Para el grupo')}
                   multiline
                   value={s.paraGrupo ?? ''}
                   onChangeText={(paraGrupo) => actualizarSeccion(m.id, s.id, { paraGrupo })}
-                  placeholder="Preguntas o instrucciones que verá el grupo"
+                  placeholder={tr('Preguntas o instrucciones que verá el grupo')}
                 />
                 <View style={{ height: 10 }} />
               </>
             )}
             <Field
-              label={encuentro ? 'Notas del líder' : 'Borrador'}
+              label={encuentro ? tr('Notas del líder') : tr('Borrador')}
               multiline
               value={s.texto}
               onChangeText={(texto) => actualizarSeccion(m.id, s.id, { texto })}
-              placeholder={encuentro ? 'Solo las ves tú' : 'Escríbelo con tus palabras'}
+              placeholder={encuentro ? tr('Solo las ves tú') : tr('Escríbelo con tus palabras')}
               style={{ minHeight: encuentro ? 70 : 110 }}
             />
             {!encuentro && (
               <>
                 <View style={{ height: 10 }} />
                 <Field
-                  label="Puntos para hablar (uno por línea)"
+                  label={tr('Puntos para hablar (uno por línea)')}
                   multiline
                   value={s.claves ?? ''}
                   onChangeText={(claves) => actualizarSeccion(m.id, s.id, { claves })}
@@ -479,7 +480,7 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
             )}
             <View style={styles.secFoot}>
               <Field
-                label="Min"
+                label={tr('Min')}
                 value={String(s.minutos || '')}
                 onChangeText={(v) => actualizarSeccion(m.id, s.id, { minutos: Number(v.replace(/\D/g, '')) || 0 })}
                 keyboardType="number-pad"
@@ -488,10 +489,10 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
               {encuentro && (
                 <View style={{ flex: 1 }}>
                   <Field
-                    label="Guía esta parte"
+                    label={tr('Guía esta parte')}
                     value={s.responsable ?? ''}
                     onChangeText={(responsable) => actualizarSeccion(m.id, s.id, { responsable })}
-                    placeholder="Nombre"
+                    placeholder={tr('Nombre')}
                     style={{ paddingVertical: 8 }}
                   />
                 </View>
@@ -503,8 +504,8 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
       <Button label={m.tipo === 'sermon' ? '+ Añadir punto' : '+ Añadir parte'} kind="outline" onPress={() => set({ secciones: [...m.secciones, nuevaSeccion(m.tipo)] })} />
       <Text style={{ color: total > m.minutos && m.minutos ? '#B3412E' : colors.muted, fontSize: 14 }}>
         {encuentro
-          ? `Duración planeada: ${total} min de ${m.minutos} disponibles.`
-          : `Lo escrito se lee en unos ${total} min (a unas 130 palabras por minuto) de ${m.minutos} disponibles.`}
+          ? tr('Duración planeada: {total} min de {minutos} disponibles.', { total, minutos: m.minutos })
+          : tr('Lo escrito se lee en unos {total} min (a unas 130 palabras por minuto) de {minutos} disponibles.', { total, minutos: m.minutos })}
       </Text>
     </View>
   );
@@ -527,7 +528,7 @@ function RevisarStep({ m, set, onReview }: StepProps & { onReview: () => void })
   return (
     <View style={{ marginTop: 16, gap: 10 }}>
       <Text style={[text.body, { color: colors.muted }]}>
-        Repasa cada punto con honestidad ({done} de {items.length}). Si quieres otra mirada, pide a la IA que revise tu borrador.
+        {tr('Repasa cada punto con honestidad ({done} de {total}). Si quieres otra mirada, pide a la IA que revise tu borrador.', { done, total: items.length })}
       </Text>
       {items.map((r) => {
         const on = m.revision.includes(r.id);
@@ -542,20 +543,20 @@ function RevisarStep({ m, set, onReview }: StepProps & { onReview: () => void })
             <View style={[styles.box, { borderColor: colors.accent }, on && { backgroundColor: colors.accent }]}>
               {on && <CheckIcon color={colors.surface} size={15} strokeWidth={2.6} />}
             </View>
-            <Text style={{ color: colors.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{r.texto}</Text>
+            <Text style={{ color: colors.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{tr(r.texto)}</Text>
           </Pressable>
         );
       })}
-      {m.pasaje && <Button label="Revisa mi borrador" icon={SparkIcon} kind="outline" onPress={onReview} style={{ marginTop: 6 }} />}
-      <SectionTitle>Después de presentarlo</SectionTitle>
+      {m.pasaje && <Button label={tr('Revisa mi borrador')} icon={SparkIcon} kind="outline" onPress={onReview} style={{ marginTop: 6 }} />}
+      <SectionTitle>{tr('Después de presentarlo')}</SectionTitle>
       <Field
         multiline
         value={m.seguimiento}
         onChangeText={(seguimiento) => set({ seguimiento })}
         placeholder={
           m.tipo === 'encuentro'
-            ? 'Los «Yo voy a…» y las peticiones del grupo. Aparecerán en «Mirar atrás» del próximo encuentro.'
-            : 'Qué funcionó, qué cambiarías, qué respondió la gente'
+            ? tr('Los «Yo voy a…» y las peticiones del grupo. Aparecerán en «Mirar atrás» del próximo encuentro.')
+            : tr('Qué funcionó, qué cambiarías, qué respondió la gente')
         }
         style={{ minHeight: 100 }}
       />
@@ -571,15 +572,14 @@ function DocumentoStep({ m, set, books }: StepProps & { books: Book[] }) {
   return (
     <View style={{ marginTop: 16, gap: 14 }}>
       <Text style={[text.body, { color: colors.muted }]}>
-        El documento junta lo que escribiste: la introducción, los puntos que llevan a la idea central, lo que quieres decir en
-        cada uno, la conclusión y los anuncios. Mientras sea borrador, se guarda solo.
+        {tr('El documento junta lo que escribiste: la introducción, los puntos que llevan a la idea central, lo que quieres decir en cada uno, la conclusión y los anuncios. Mientras sea borrador, se guarda solo.')}
       </Text>
 
       <View style={[styles.faltaCaja, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         <Text style={[styles.label, { color: colors.muted }]}>{falta.length ? 'ANTES DE TERMINAR' : 'LISTO PARA TERMINAR'}</Text>
         {falta.length === 0 && (
           <IconText icon={CheckIcon} color={colors.warm} size={16} style={{ marginTop: 8 }}>
-            <Text style={{ color: colors.text, fontSize: 15 }}>Tiene idea central, cada parte escrita y puntos para hablar.</Text>
+            <Text style={{ color: colors.text, fontSize: 15 }}>{tr('Tiene idea central, cada parte escrita y puntos para hablar.')}</Text>
           </IconText>
         )}
         {falta.map((f) => (
@@ -604,7 +604,7 @@ function DocumentoStep({ m, set, books }: StepProps & { books: Book[] }) {
       </View>
 
       <Field
-        label="Anuncios al final (uno por línea)"
+        label={tr('Anuncios al final (uno por línea)')}
         multiline
         value={m.anuncios ?? ''}
         onChangeText={(anuncios) => set({ anuncios })}
@@ -612,14 +612,14 @@ function DocumentoStep({ m, set, books }: StepProps & { books: Book[] }) {
         style={{ minHeight: 90 }}
       />
 
-      <DocumentoVista d={documentoDe(m, books)} vacio="Sin escribir todavía." />
+      <DocumentoVista d={documentoDe(m, books)} vacio={tr('Sin escribir todavía.')} />
 
-      <Button label="Abrir el documento para imprimir o guardar" icon={DocumentIcon} kind="outline" onPress={abrir} />
+      <Button label={tr('Abrir el documento para imprimir o guardar')} icon={DocumentIcon} kind="outline" onPress={abrir} />
       {m.terminado ? (
         <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>Ya está en Mis sermones desde el {fechaLarga(m.terminado)}.</Text>
       ) : (
         <Button
-          label="Terminar y guardar en Mis sermones"
+          label={tr('Terminar y guardar en Mis sermones')}
           icon={CheckIcon}
           onPress={() => {
             terminarMensaje(m.id);
@@ -658,35 +658,34 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
   };
 
   const share = async (message: string) => {
-    if (await compartirTexto(message)) flash('Copiado. Pégalo en WhatsApp o donde quieras.');
+    if (await compartirTexto(message)) flash(tr('Copiado. Pégalo en WhatsApp o donde quieras.'));
   };
 
   const copy = async (message: string) => {
     await Clipboard.setStringAsync(message);
-    flash('Copiado.');
+    flash(tr('Copiado.'));
   };
 
   const send = () =>
     run(async () => {
       await api('compartirGuia', { grupo, titulo: tituloDe(m, books), pasaje: pasajeLabel(m.pasaje, books), texto: hoja });
-      flash('Enviado. El grupo lo verá en la pestaña «Reunión».');
+      flash(tr('Enviado. El grupo lo verá en la pestaña «Reunión».'));
     });
 
   return (
     <View style={{ marginTop: 16, gap: 12 }}>
-      <Button label="Presentar" icon={PlayIcon} onPress={() => navigate(() => router.push(`/taller/${m.id}/presentar`), 'forward')} />
+      <Button label={tr('Presentar')} icon={PlayIcon} onPress={() => navigate(() => router.push(`/taller/${m.id}/presentar`), 'forward')} />
       <Text style={{ color: colors.muted, fontSize: 13 }}>
-        Pantalla completa con letra grande, una parte a la vez, temporizador y el pasaje a un toque.
+        {tr('Pantalla completa con letra grande, una parte a la vez, temporizador y el pasaje a un toque.')}
       </Text>
       <Button
-        label="Guiar en vivo con el grupo"
+        label={tr('Guiar en vivo con el grupo')}
         icon={LiveIcon}
         kind="outline"
         onPress={() => navigate(() => router.push(`/vivo?taller=${m.id}`), 'forward')}
       />
       <Text style={{ color: colors.muted, fontSize: 13 }}>
-        Cada uno lee en su teléfono solo los versículos de cada parte, en tu versión, y tú llevas cada parte con su dinámica y
-        su reloj a la pantalla de todos.
+        {tr('Cada uno lee en su teléfono solo los versículos de cada parte, en tu versión, y tú llevas cada parte con su dinámica y su reloj a la pantalla de todos.')}
       </Text>
 
       <PublicarEvento m={m} books={books} />
@@ -695,8 +694,8 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
 
       {encuentro && (
         <>
-          <SectionTitle>Hoja para el grupo</SectionTitle>
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>Lleva las partes, las dinámicas y lo que escribiste «para el grupo». Tus notas de líder no se incluyen.</Text>
+          <SectionTitle>{tr('Hoja para el grupo')}</SectionTitle>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{tr('Lleva las partes, las dinámicas y lo que escribiste «para el grupo». Tus notas de líder no se incluyen.')}</Text>
           <Card>
             {hoja.split('\n').map((line, i) =>
               line.startsWith('## ') ? (
@@ -713,33 +712,33 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
           {usuario && grupos?.length ? (
             <>
               <Chips options={grupos.map((g) => ({ value: g.id, label: g.nombre }))} value={grupo} onChange={setGrupo} />
-              <Button label="Enviar a mi grupo" onPress={send} busy={busy} disabled={!grupo} />
+              <Button label={tr('Enviar a mi grupo')} onPress={send} busy={busy} disabled={!grupo} />
               <ErrorText>{error}</ErrorText>
             </>
           ) : (
-            <Text style={{ color: colors.muted, fontSize: 14 }}>Crea o únete a un grupo en Comunidad para enviarle la hoja.</Text>
+            <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Crea o únete a un grupo en Comunidad para enviarle la hoja.')}</Text>
           )}
-          <Button label="Compartir la hoja como texto" kind="outline" onPress={() => share(hoja.replace(/^## /gm, ''))} />
+          <Button label={tr('Compartir la hoja como texto')} kind="outline" onPress={() => share(hoja.replace(/^## /gm, ''))} />
           {preguntaConexion && (
             <Button
-              label="Enviar antes la pregunta para conectar"
+              label={tr('Enviar antes la pregunta para conectar')}
               kind="quiet"
-              onPress={() => share(`Para nuestro próximo encuentro, vayan pensando: ${preguntaConexion}`)}
+              onPress={() => share(tr('Para nuestro próximo encuentro, vayan pensando: {preguntaConexion}', { preguntaConexion }))}
             />
           )}
         </>
       )}
 
-      <SectionTitle>Compartir</SectionTitle>
+      <SectionTitle>{tr('Compartir')}</SectionTitle>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button label="Compartir texto" kind="outline" onPress={() => share(comoTexto(m, books))} style={{ flex: 1 }} />
-        <Button label="Copiar" kind="outline" onPress={() => copy(comoTexto(m, books))} style={{ flex: 1 }} />
+        <Button label={tr('Compartir texto')} kind="outline" onPress={() => share(comoTexto(m, books))} style={{ flex: 1 }} />
+        <Button label={tr('Copiar')} kind="outline" onPress={() => copy(comoTexto(m, books))} style={{ flex: 1 }} />
       </View>
       {note && <Text style={{ color: colors.accent, fontWeight: '600' }}>{note}</Text>}
 
       <View style={styles.footer}>
         <Button
-          label="Duplicar"
+          label={tr('Duplicar')}
           kind="quiet"
           onPress={async () => {
             const copyId = await duplicarMensaje(m.id);
@@ -747,10 +746,10 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
           }}
         />
         <Button
-          label="Borrar"
+          label={tr('Borrar')}
           kind="quiet"
           onPress={async () => {
-            if (await confirm('¿Borrar este mensaje?', 'No se puede deshacer.', 'Borrar')) {
+            if (await confirm(tr('¿Borrar este mensaje?'), tr('No se puede deshacer.'), tr('Borrar'))) {
               borrarMensaje(m.id);
               navigate(() => router.replace('/taller'), 'back');
             }

@@ -12,6 +12,7 @@ import type { Mensaje } from '@/lib/taller';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const ir = (ruta: string) => navigate(() => router.push(ruta as never), 'forward');
 
 export default function RetoDelMensaje({ m }: { m: Mensaje }) {
@@ -20,7 +21,7 @@ export default function RetoDelMensaje({ m }: { m: Mensaje }) {
 
   return (
     <View style={{ gap: 8 }}>
-      <SectionTitle>Reto de preguntas</SectionTitle>
+      <SectionTitle>{t('Reto de preguntas')}</SectionTitle>
       {m.reto ? (
         <View style={[styles.caja, { backgroundColor: colors.warmSoft }]}>
           <View style={styles.fila}>
@@ -30,27 +31,26 @@ export default function RetoDelMensaje({ m }: { m: Mensaje }) {
             <View style={{ flex: 1, minWidth: 150 }}>
               <View style={styles.listo}>
                 <CheckIcon size={15} color={colors.warm} />
-                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>Listo para la semana</Text>
+                <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{t('Listo para la semana')}</Text>
               </View>
               <Text style={[styles.enlace, { color: colors.text }]}>{enlaceRetoCorto(m.reto)}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 4, lineHeight: 18 }}>
-                Su QR sale solo al terminar de presentar. Nadie ve el resultado de otro.
+                {t('Su QR sale solo al terminar de presentar. Nadie ve el resultado de otro.')}
               </Text>
             </View>
           </View>
           <View style={styles.botones}>
-            <Button label="Cómo va" kind="outline" onPress={() => ir(`/reto/${m.reto}/como-va`)} />
-            <Button label="Cambiarlo" kind="quiet" onPress={() => ir(`/reto/nuevo?mensaje=${m.id}`)} />
+            <Button label={t('Cómo va')} kind="outline" onPress={() => ir(`/reto/${m.reto}/como-va`)} />
+            <Button label={t('Cambiarlo')} kind="quiet" onPress={() => ir(`/reto/nuevo?mensaje=${m.id}`)} />
           </View>
         </View>
       ) : (
         <>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-            5 preguntas del mensaje y una abierta para la semana. Cada uno ve la respuesta y el versículo al responder, y
-            puede sumarse a lo que pides hacer. Sin puntajes públicos.
+            {t('5 preguntas del mensaje y una abierta para la semana. Cada uno ve la respuesta y el versículo al responder, y puede sumarse a lo que pides hacer. Sin puntajes públicos.')}
           </Text>
           <Button
-            label={usuario ? 'Crear el reto del mensaje' : 'Entra para crear el reto'}
+            label={usuario ? t('Crear el reto del mensaje') : t('Entra para crear el reto')}
             kind="outline"
             onPress={() => ir(usuario ? `/reto/nuevo?mensaje=${m.id}` : '/entrar')}
           />

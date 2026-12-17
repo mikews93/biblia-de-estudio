@@ -15,6 +15,7 @@ import { getBooks, getChapter, type Book } from '@/lib/data';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const go = (href: string) => navigate(() => router.push(href as never), 'forward');
 
 export default function ApologeticaScreen() {
@@ -37,19 +38,17 @@ export default function ApologeticaScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, ancho && styles.contentAncho]}>
-      <Stack.Screen options={{ title: 'Defender la fe' }} />
+      <Stack.Screen options={{ title: tr('Defender la fe') }} />
       <Appear>
-        <Text style={[styles.overline, { color: colors.warm }]}>Apologética</Text>
-        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>Defender la fe</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{tr('Apologética')}</Text>
+        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('Defender la fe')}</Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
-          Creer no es apagar la razón. Aquí están las preguntas que se hacen quienes dudan, y las respuestas que los cristianos
-          han dado con la Escritura, la historia y el sentido común, para que puedas responder con mansedumbre a quien te
-          pregunte por tu esperanza.
+          {tr('Creer no es apagar la razón. Aquí están las preguntas que se hacen quienes dudan, y las respuestas que los cristianos han dado con la Escritura, la historia y el sentido común, para que puedas responder con mansedumbre a quien te pregunte por tu esperanza.')}
         </Text>
         <Pressable
           onPress={() => openRef('1pe.3.15')}
           accessibilityRole="link"
-          accessibilityLabel="Leer 1 Pedro 3:15"
+          accessibilityLabel={tr('Leer 1 Pedro 3:15')}
           style={({ pressed }) => [styles.lema, { borderColor: colors.warm }, pressed && styles.pressed]}
         >
           {lema ? (
@@ -57,7 +56,7 @@ export default function ApologeticaScreen() {
           ) : (
             <View style={[styles.lemaHueco, { backgroundColor: colors.border }]} />
           )}
-          <Text style={[styles.lemaRef, { color: colors.warm }]}>1 Pedro 3:15</Text>
+          <Text style={[styles.lemaRef, { color: colors.warm }]}>{tr('1 Pedro 3:15')}</Text>
         </Pressable>
       </Appear>
 
@@ -83,11 +82,10 @@ export default function ApologeticaScreen() {
       })}
 
       <Appear delay={180} style={styles.seccion}>
-        <Text style={[styles.overline, { color: colors.warm }]}>Para leer en español</Text>
-        <Text style={[styles.seccionTitulo, { color: colors.text, fontFamily: serif }]}>Los clásicos</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{tr('Para leer en español')}</Text>
+        <Text style={[styles.seccionTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Los clásicos')}</Text>
         <Text style={[styles.seccionIntro, { color: colors.muted }]}>
-          Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre
-          cada parte y quedan guardados para todos. También son fuentes de la IA de la app.
+          {tr('Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre cada parte y quedan guardados para todos. También son fuentes de la IA de la app.')}
         </Text>
         <View style={[styles.grid, ancho && styles.gridAncho]}>
           {CLASICOS.map((c) => (
@@ -97,11 +95,10 @@ export default function ApologeticaScreen() {
       </Appear>
 
       <Appear delay={220} style={styles.seccion}>
-        <Text style={[styles.overline, { color: colors.warm }]}>Para seguir leyendo</Text>
-        <Text style={[styles.seccionTitulo, { color: colors.text, fontFamily: serif }]}>Libros recomendados</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{tr('Para seguir leyendo')}</Text>
+        <Text style={[styles.seccionTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Libros recomendados')}</Text>
         <Text style={[styles.seccionIntro, { color: colors.muted }]}>
-          Autores de hoy que enseñan estos argumentos. Sus libros tienen derechos de autor: la app no los copia, te los
-          recomienda.
+          {tr('Autores de hoy que enseñan estos argumentos. Sus libros tienen derechos de autor: la app no los copia, te los recomienda.')}
         </Text>
         <View style={[styles.libros, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {LIBROS.map((l, i) => (
@@ -109,7 +106,7 @@ export default function ApologeticaScreen() {
               key={l.id}
               onPress={() => Linking.openURL(libroHref(l))}
               accessibilityRole="link"
-              accessibilityLabel={`Buscar ${l.titulo}, de ${l.autor}`}
+              accessibilityLabel={tr('Buscar {titulo}, de {autor}', { titulo: l.titulo, autor: l.autor })}
               style={({ pressed }) => [
                 styles.libro,
                 i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
@@ -130,9 +127,7 @@ export default function ApologeticaScreen() {
       </Appear>
 
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Las explicaciones las prepara la IA de la app con la Biblia y los clásicos de dominio público de esta página, y
-        presenta con sus propias palabras los argumentos que enseñan los autores recomendados. Puede equivocarse: revisa las
-        citas.
+        {tr('Las explicaciones las prepara la IA de la app con la Biblia y los clásicos de dominio público de esta página, y presenta con sus propias palabras los argumentos que enseñan los autores recomendados. Puede equivocarse: revisa las citas.')}
       </Text>
     </ScrollView>
   );
@@ -168,7 +163,7 @@ function Tarjeta({ a, colors, books, ancho }: { a: Argumento; colors: Colors; bo
           <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{a.pasaje}</Text>
         </Pressable>
         <View style={styles.leer}>
-          <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>Ver la respuesta</Text>
+          <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>{tr('Ver la respuesta')}</Text>
           <ChevronRightIcon color={colors.accent} size={15} />
         </View>
       </View>
@@ -180,11 +175,10 @@ function Tarjeta({ a, colors, books, ancho }: { a: Argumento; colors: Colors; bo
 function Pruebas({ colors, books }: { colors: Colors; books: Book[] }) {
   return (
     <View style={[styles.pruebas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.overline, { color: colors.warm, marginTop: 0 }]}>Guía para discernir</Text>
-      <Text style={[styles.pruebasTitulo, { color: colors.text, fontFamily: serif }]}>Probar los espíritus</Text>
+      <Text style={[styles.overline, { color: colors.warm, marginTop: 0 }]}>{tr('Guía para discernir')}</Text>
+      <Text style={[styles.pruebasTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Probar los espíritus')}</Text>
       <Text style={[styles.pruebasIntro, { color: colors.muted }]}>
-        Juan pide no creer a todo espíritu, sino probarlo. Antes de aceptar una enseñanza, un video o una «palabra» que
-        alguien dice tener de Dios, hazle estas cinco preguntas.
+        {tr('Juan pide no creer a todo espíritu, sino probarlo. Antes de aceptar una enseñanza, un video o una «palabra» que alguien dice tener de Dios, hazle estas cinco preguntas.')}
       </Text>
       {PRUEBAS.map((p, i) => {
         const ref = refDe(p.pasaje, books);
@@ -216,7 +210,7 @@ function Pruebas({ colors, books }: { colors: Colors; books: Book[] }) {
         accessibilityRole="link"
         style={({ pressed }) => [styles.leer, { marginTop: 10, alignSelf: 'flex-start' }, pressed && styles.pressed]}
       >
-        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>Preguntar con un caso propio</Text>
+        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>{tr('Preguntar con un caso propio')}</Text>
         <ChevronRightIcon color={colors.accent} size={15} />
       </Pressable>
     </View>
@@ -233,7 +227,7 @@ function ClasicoCard({ c, colors, ancho }: { c: Clasico; colors: Colors; ancho: 
     <Pressable
       onPress={() => go(obraHref(c.id))}
       accessibilityRole="link"
-      accessibilityLabel={`Leer ${c.titulo}, de ${c.autor}`}
+      accessibilityLabel={tr('Leer {titulo}, de {autor}', { titulo: c.titulo, autor: c.autor })}
       style={({ pressed }) => [
         styles.clasico,
         ancho && styles.cardAncho,
@@ -252,7 +246,7 @@ function ClasicoCard({ c, colors, ancho }: { c: Clasico; colors: Colors; ancho: 
       <Text style={[styles.clasicoTitulo, { color: colors.text, fontFamily: serif }]}>{c.titulo}</Text>
       <Text style={[styles.idea, { color: colors.muted }]}>{c.resumen}</Text>
       <View style={[styles.leer, { marginTop: 4 }]}>
-        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>Leer en español</Text>
+        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '700' }}>{tr('Leer en español')}</Text>
         <ChevronRightIcon color={colors.accent} size={15} />
       </View>
     </Pressable>

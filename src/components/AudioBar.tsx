@@ -64,6 +64,7 @@ import {
 } from './audioIcons';
 import { usePantallaEncendida } from '@/lib/pantalla';
 
+import { t as tr } from '@/lib/i18n';
 const RATES = [1, 1.25, 1.5, 0.75];
 // En la lengua original también se puede ir a media velocidad, para repetir palabra por palabra.
 const ORIGINAL_RATES = [1, 0.75, 0.5];
@@ -179,7 +180,7 @@ function Bar() {
       ? [
           [
             'dramatizado',
-            'Dramatizado',
+            tr('Dramatizado'),
             () =>
               handMade
                 ? playDramatized(audio.book!, audio.chapter, audio.title)
@@ -187,9 +188,9 @@ function Bar() {
           ] as const,
         ]
       : []),
-    ['lectura', 'Lectura', () => playChapter(audio.book!, audio.chapter, audio.title)] as const,
+    ['lectura', tr('Lectura'), () => playChapter(audio.book!, audio.chapter, audio.title)] as const,
     ...(hasOriginal
-      ? [['original', isHebrew(audio.book) ? 'Hebreo' : 'Griego', () => playOriginal(audio.book!, audio.chapter, audio.title)] as const]
+      ? [['original', isHebrew(audio.book) ? tr('Hebreo') : tr('Griego'), () => playOriginal(audio.book!, audio.chapter, audio.title)] as const]
       : []),
   ];
 
@@ -236,18 +237,18 @@ function Bar() {
             onPress={() => navigate(() => router.push(recorridoHref(audio.book!, audio.chapter) as never), 'forward')}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Seguir en el mapa"
+            accessibilityLabel={tr('Seguir en el mapa')}
             style={({ pressed }) => [styles.mapBtn, { borderColor: colors.border }, pressed && styles.pressed]}
           >
             <RouteIcon color={colors.text} size={17} />
-            <Text style={[styles.mapText, { color: colors.text }]}>Mapa</Text>
+            <Text style={[styles.mapText, { color: colors.text }]}>{tr('Mapa')}</Text>
           </Pressable>
         )}
         <Pressable
           onPress={cerrar}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar el reproductor"
+          accessibilityLabel={tr('Cerrar el reproductor')}
           style={({ pressed }) => [styles.close, pressed && styles.pressed]}
         >
           <CloseIcon color={colors.muted} size={18} />
@@ -340,8 +341,8 @@ function Bar() {
               accessibilityRole="adjustable"
               accessibilityLabel={
                 speech
-                  ? `Intervención ${speech.index + 1} de ${speech.lines.length}`
-                  : `Posición ${clock(now)} de ${clock(total)}, faltan ${clock(total - now)}`
+                  ? tr('Intervención {speech} de {length}', { speech: speech.index + 1, length: speech.lines.length })
+                  : tr('Posición {clock} de {clock2}, faltan {clock3}', { clock: clock(now), clock2: clock(total), clock3: clock(total - now) })
               }
             >
               <View style={[styles.track, { backgroundColor: colors.border }]}>
@@ -376,7 +377,7 @@ function Bar() {
               onPress={() => seekBy(-step)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={speech ? 'Intervención anterior' : `Atrás ${step} segundos`}
+              accessibilityLabel={speech ? tr('Intervención anterior') : tr('Atrás {step} segundos', { step })}
               style={({ pressed }) => [styles.small, pressed && styles.pressed]}
             >
               {speech ? <BackIcon color={colors.text} size={26} /> : <SkipBackIcon color={colors.text} size={28} seconds={step} />}
@@ -384,7 +385,7 @@ function Bar() {
             <Pressable
               onPress={toggle}
               accessibilityRole="button"
-              accessibilityLabel={playing ? 'Pausa' : 'Reproducir'}
+              accessibilityLabel={playing ? tr('Pausa') : tr('Reproducir')}
               style={({ pressed }) => [styles.play, { backgroundColor: colors.accent }, pressed && styles.pressed]}
             >
               {!speech && status.isBuffering && !status.playing ? (
@@ -399,7 +400,7 @@ function Bar() {
               onPress={() => seekBy(step)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={speech ? 'Intervención siguiente' : `Adelante ${step} segundos`}
+              accessibilityLabel={speech ? tr('Intervención siguiente') : tr('Adelante {step} segundos', { step })}
               style={({ pressed }) => [styles.small, pressed && styles.pressed]}
             >
               {speech ? <ForwardIcon color={colors.text} size={26} /> : <SkipForwardIcon color={colors.text} size={28} seconds={step} />}
@@ -441,12 +442,12 @@ function Bar() {
               <View
                 style={[styles.switch, styles.switchMezcla, { backgroundColor: colors.background, borderColor: colors.border }]}
                 accessibilityRole="tablist"
-                accessibilityLabel="Qué se oye en el dramatizado"
+                accessibilityLabel={tr('Qué se oye en el dramatizado')}
               >
                 {(
                   [
-                    [false, 'Con música y ambiente'],
-                    [true, 'Solo voces'],
+                    [false, tr('Con música y ambiente')],
+                    [true, tr('Solo voces')],
                   ] as const
                 ).map(([solo, label]) => {
                   const on = audio.soloVoces === solo;
@@ -514,7 +515,7 @@ function SpokenWord({ book, chapter, hebrew, colors }: { book: string; chapter: 
         </>
       ) : (
         <Text style={{ color: colors.muted, fontSize: 12.5 }}>
-          Sigue las palabras en el interlineal: se iluminan mientras suenan. Toca una para saltar a ella.
+          {tr('Sigue las palabras en el interlineal: se iluminan mientras suenan. Toca una para saltar a ella.')}
         </Text>
       )}
     </View>
@@ -530,10 +531,10 @@ function AvisoLlamada({ aviso, colors }: { aviso: Exclude<AvisoSonido, null>; co
   const mezclado = aviso === 'mezclado';
   const titulo = mezclado ? 'Suena junto a tu llamada' : 'Tu llamada tiene el sonido';
   const texto = mezclado
-    ? 'Otra app estaba usando el audio. Zarza suena a la vez; ajusta el volumen con los botones del lado.'
+    ? tr('Otra app estaba usando el audio. Zarza suena a la vez; ajusta el volumen con los botones del lado.')
     : web
-      ? 'El navegador no deja sonar el audio mientras hay una llamada. La app de Zarza sí suena junto a ella.'
-      : 'El sistema no deja sonar a Zarza mientras dure. Toca ▶ cuando termines y seguirá donde iba.';
+      ? tr('El navegador no deja sonar el audio mientras hay una llamada. La app de Zarza sí suena junto a ella.')
+      : tr('El sistema no deja sonar a Zarza mientras dure. Toca ▶ cuando termines y seguirá donde iba.');
   return (
     <View
       style={[
@@ -556,7 +557,7 @@ function AvisoLlamada({ aviso, colors }: { aviso: Exclude<AvisoSonido, null>; co
             hitSlop={6}
             style={({ pressed }) => [styles.avisoEnlace, pressed && styles.pressed]}
           >
-            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 12.5 }}>Instalar la app →</Text>
+            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 12.5 }}>{tr('Instalar la app →')}</Text>
           </Pressable>
         )}
       </View>
@@ -564,7 +565,7 @@ function AvisoLlamada({ aviso, colors }: { aviso: Exclude<AvisoSonido, null>; co
         onPress={cerrarAvisoSonido}
         hitSlop={10}
         accessibilityRole="button"
-        accessibilityLabel="Cerrar el aviso"
+        accessibilityLabel={tr('Cerrar el aviso')}
         style={({ pressed }) => [styles.avisoCerrar, pressed && styles.pressed]}
       >
         <CloseIcon color={colors.muted} size={15} />
@@ -588,7 +589,7 @@ function Subtitle({ audio, now, colors, canPick, onPick }: { audio: AudioState; 
       onPress={onPick}
       disabled={!canPick}
       accessibilityRole={canPick ? 'button' : undefined}
-      accessibilityLabel={canPick ? `Versión del audio: ${text}. Cambiar` : text}
+      accessibilityLabel={canPick ? tr('Versión del audio: {text}. Cambiar', { text }) : text}
     >
       <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
         {text}

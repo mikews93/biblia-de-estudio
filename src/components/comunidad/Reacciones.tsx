@@ -8,6 +8,7 @@ import { Publicacion, REACCIONES, Reaccion, like, resumenReacciones } from '@/li
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const ICONO: Record<Reaccion, typeof HeartIcon> = { amen: FlameIcon, ore: PrayIcon, mehablo: HeartIcon };
 
 /** Lo que se ofrece escribir según la reacción: «Oré por ti» lleva una línea, como un regalo. */
@@ -23,13 +24,18 @@ type Props = {
   grande?: boolean;
   /** El botón de comentar, al final de la fila. */
   extra?: ReactNode;
+  /**
+   * Barra pegada a una caja de respuesta (Hoy en la comunidad): tres partes iguales sin borde propio, separadas por
+   * una línea fina, que forman un solo bloque con la caja. Sin la línea de «unas palabras», porque la caja ya la da.
+   */
+  barra?: boolean;
 };
 
 /**
  * Amén / Oré / Me habló en vez de un «me gusta» con número. Nadie más que quien publicó ve cuántos hubo, y después de
  * reaccionar se puede dejar una línea que le llega como un regalo (doc «Comunidad sana en Zarza», ideas 4 y 6).
  */
-export default function Reacciones({ post, grande, extra }: Props) {
+export default function Reacciones({ post, grande, extra, barra }: Props) {
   const colors = useColors();
   const [mia, setMia] = useState<Reaccion | null>(post.miReaccion && post.miReaccion !== 'megusta' ? post.miReaccion : null);
   const [abierta, setAbierta] = useState(false);
@@ -51,7 +57,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
           testID="mis-reacciones"
         >
           <Text style={{ color: resumen ? colors.warm : colors.muted, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
-            {resumen ? `${resumen} ›` : 'Solo tú ves las reacciones'}
+            {resumen ? `${resumen} ›` : t('Solo tú ves las reacciones')}
           </Text>
         </Pressable>
         {extra}
@@ -83,6 +89,38 @@ export default function Reacciones({ post, grande, extra }: Props) {
     }
   };
 
+  if (barra) {
+    return (
+      <View style={styles.barra} testID="reacciones-barra">
+        {REACCIONES.map((r, i) => {
+          const Icono = ICONO[r.valor];
+          const on = mia === r.valor;
+          return (
+            <Pressable
+              key={r.valor}
+              onPress={() => reaccionar(r.valor)}
+              accessibilityRole="button"
+              aria-selected={on}
+              accessibilityLabel={on ? t('{hecho}. Tocar para quitar', { hecho: r.hecho }) : r.nombre}
+              testID={`reaccion-${r.valor}`}
+              style={({ pressed }) => [
+                styles.parte,
+                i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+                on && { backgroundColor: colors.warmSoft },
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <Icono color={on ? colors.warm : colors.muted} size={16} {...(r.valor !== 'ore' ? { filled: on } : {})} />
+              <Text style={{ color: on ? colors.warm : colors.text, fontWeight: '600', fontSize: 13 }} numberOfLines={1}>
+                {r.corto}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+
   return (
     <View style={{ gap: 10 }}>
       <View style={styles.fila}>
@@ -95,7 +133,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
               onPress={() => reaccionar(r.valor)}
               accessibilityRole="button"
               aria-selected={on}
-              accessibilityLabel={on ? `${r.hecho}. Tocar para quitar` : r.nombre}
+              accessibilityLabel={on ? t('{hecho}. Tocar para quitar', { hecho: r.hecho }) : r.nombre}
               testID={`reaccion-${r.valor}`}
               style={({ pressed }) => [
                 grande ? styles.pildoraGrande : styles.pildora,
@@ -139,14 +177,14 @@ export default function Reacciones({ post, grande, extra }: Props) {
             autoFocus
             onSubmitEditing={enviar}
             returnKeyType="send"
-            accessibilityLabel={`Unas palabras para ${nombre}`}
+            accessibilityLabel={t('Unas palabras para {nombre}', { nombre })}
             style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           />
           <Pressable
             onPress={enviar}
             disabled={!linea.trim() || enviando}
             accessibilityRole="button"
-            accessibilityLabel="Enviar"
+            accessibilityLabel={t('Enviar')}
             style={[styles.enviar, { backgroundColor: linea.trim() ? colors.warm : colors.border }]}
           >
             <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{enviando ? '…' : 'Enviar'}</Text>
@@ -183,6 +221,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   hecho: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  barra: { flexDirection: 'row', alignItems: 'stretch' },
+  parte: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 11, paddingHorizontal: 4 },
   caja: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 999, borderWidth: 1, paddingLeft: 14, paddingRight: 5, paddingVertical: 5 },
   input: { flex: 1, fontSize: 15, paddingVertical: 6 },
   enviar: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },

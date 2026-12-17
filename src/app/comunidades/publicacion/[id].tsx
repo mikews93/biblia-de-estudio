@@ -11,6 +11,7 @@ import { Comentario, Publicacion, ReaccionRecibida, comment, deleteComment, getP
 import { useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Una publicación con sus comentarios. */
 export default function PostScreen() {
   const colors = useColors();
@@ -47,7 +48,7 @@ export default function PostScreen() {
     );
 
   const remove = async (c: Comentario) => {
-    if (!(await confirm('¿Borrar este comentario?', '', 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar este comentario?'), '', t('Borrar')))) return;
     await deleteComment(c.id).catch(() => {});
     load();
   };
@@ -69,8 +70,8 @@ export default function PostScreen() {
 
       {reacciones.length > 0 && (
         <>
-          <SectionTitle>Lo que te dijeron</SectionTitle>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: -4, marginBottom: 10 }}>Solo tú lo ves.</Text>
+          <SectionTitle>{t('Lo que te dijeron')}</SectionTitle>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: -4, marginBottom: 10 }}>{t('Solo tú lo ves.')}</Text>
           <View style={{ gap: 10 }} testID="reacciones-recibidas">
             {reacciones.map((r) => (
               <View key={r.id} style={[styles.reaccion, { backgroundColor: r.nota ? colors.warmSoft : 'transparent' }]}>
@@ -91,10 +92,10 @@ export default function PostScreen() {
         </>
       )}
 
-      <SectionTitle>{comments.length ? 'Comentarios' : 'Sé el primero en comentar'}</SectionTitle>
+      <SectionTitle>{comments.length ? t('Comentarios') : t('Sé el primero en comentar')}</SectionTitle>
       {jovenes && post.autorOficial ? (
         <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]} testID="jovenes-solo-amigos">
-          En el Modo Jóvenes solo ves los comentarios de tus amigos, y solo ellos ven los tuyos.
+          {t('En el Modo Jóvenes solo ves los comentarios de tus amigos, y solo ellos ven los tuyos.')}
         </Text>
       ) : null}
       <View style={{ gap: 14 }}>
@@ -110,7 +111,7 @@ export default function PostScreen() {
                 <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(c.creado)}</Text>
                 {(c.mio || post.mia) && (
                   <Pressable onPress={() => remove(c)} hitSlop={8}>
-                    <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>Borrar</Text>
+                    <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{t('Borrar')}</Text>
                   </Pressable>
                 )}
               </View>
@@ -127,7 +128,7 @@ export default function PostScreen() {
           multiline
           maxLength={500}
         />
-        {pausa ?? <Button label="Comentar" onPress={send} busy={busy} disabled={!draft.trim()} />}
+        {pausa ?? <Button label={t('Comentar')} onPress={send} busy={busy} disabled={!draft.trim()} />}
         <ErrorText>{error}</ErrorText>
       </View>
     </ScrollView>

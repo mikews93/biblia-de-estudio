@@ -39,6 +39,7 @@ import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTecladoPantalla } from '@/lib/teclado';
 
+import { t as tr } from '@/lib/i18n';
 type Clave = 'cambiar' | 'practicar';
 type Estado = 'aceptado' | 'descartado';
 type Escucha = 'completo' | 'repaso';
@@ -129,9 +130,9 @@ export default function BorradorScreen() {
   if (!m) {
     return (
       <View style={styles.page}>
-        <Stack.Screen options={{ title: 'Borrador' }} />
-        <Text style={[text.body, { color: colors.text }]}>Este mensaje ya no existe en este dispositivo.</Text>
-        <Button label="Volver al Taller" kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
+        <Stack.Screen options={{ title: tr('Borrador') }} />
+        <Text style={[text.body, { color: colors.text }]}>{tr('Este mensaje ya no existe en este dispositivo.')}</Text>
+        <Button label={tr('Volver al Taller')} kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -175,17 +176,17 @@ export default function BorradorScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: teclado }}>
-      <Stack.Screen options={{ title: 'Borrador' }} />
+      <Stack.Screen options={{ title: tr('Borrador') }} />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <View style={styles.cabeza}>
           {!!m.ia && !m.terminado && (
             <View style={[styles.tag, { backgroundColor: colors.warmSoft }]}>
-              <Text style={[styles.tagText, { color: colors.warm }]}>BORRADOR DE LA IA</Text>
+              <Text style={[styles.tagText, { color: colors.warm }]}>{tr('BORRADOR DE LA IA')}</Text>
             </View>
           )}
           {!!m.terminado && (
             <View style={[styles.tag, { backgroundColor: colors.accentSoft }]}>
-              <Text style={[styles.tagText, { color: colors.accent }]}>EN MIS SERMONES</Text>
+              <Text style={[styles.tagText, { color: colors.accent }]}>{tr('EN MIS SERMONES')}</Text>
             </View>
           )}
           <Text style={[styles.titulo, { color: colors.text }]}>{titulo}</Text>
@@ -196,7 +197,7 @@ export default function BorradorScreen() {
 
         {(m.tema.trim() || m.complemento.trim()) && (
           <View style={[styles.idea, { backgroundColor: colors.accentSoft }]}>
-            <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>IDEA CENTRAL</Text>
+            <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>{tr('IDEA CENTRAL')}</Text>
             <Text style={{ fontFamily: serif, fontSize: 17, lineHeight: 25, color: colors.text }}>
               <Text style={{ fontWeight: '700' }}>{m.tema.trim()}:</Text> {m.complemento.trim()}
             </Text>
@@ -204,19 +205,19 @@ export default function BorradorScreen() {
         )}
 
         <View style={styles.acciones}>
-          <Accion icon={ListenIcon} label="Escúchalo" on={!!escucha} onPress={() => setEscucha((x) => (x ? null : 'completo'))} colors={colors} />
-          <Accion icon={DocumentIcon} label="Documento" onPress={() => navigate(() => router.push(`/taller/${m.id}/documento?desde=borrador`), 'forward')} colors={colors} />
-          <Accion icon={LiveIcon} label="Presentar" onPress={() => setPresentar(true)} colors={colors} />
+          <Accion icon={ListenIcon} label={tr('Escúchalo')} on={!!escucha} onPress={() => setEscucha((x) => (x ? null : 'completo'))} colors={colors} />
+          <Accion icon={DocumentIcon} label={tr('Documento')} onPress={() => navigate(() => router.push(`/taller/${m.id}/documento?desde=borrador`), 'forward')} colors={colors} />
+          <Accion icon={LiveIcon} label={tr('Presentar')} onPress={() => setPresentar(true)} colors={colors} />
         </View>
 
         {escucha && (
           <Appear style={[styles.escuchar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.label, { color: colors.muted }]}>ESCÚCHALO PARA PRACTICAR</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>{tr('ESCÚCHALO PARA PRACTICAR')}</Text>
             <View style={styles.segmento}>
               {(
                 [
-                  ['completo', 'El mensaje completo', `${Math.max(1, Math.round(total / 150))} min`],
-                  ['repaso', 'Repaso corto', '3 a 5 min'],
+                  ['completo', tr('El mensaje completo'), `${Math.max(1, Math.round(total / 150))} min`],
+                  ['repaso', tr('Repaso corto'), tr('3 a 5 min')],
                 ] as const
               ).map(([e, label, dur]) => (
                 <Pressable
@@ -234,7 +235,7 @@ export default function BorradorScreen() {
 
             {escucha === 'completo' && (
               <Reproductor
-                partes={['Título', ...m.secciones.filter((s) => s.texto.trim()).map((s) => s.titulo), ...(m.anuncios?.trim() ? ['Anuncios'] : [])]}
+                partes={[tr('Título'), ...m.secciones.filter((s) => s.texto.trim()).map((s) => s.titulo), ...(m.anuncios?.trim() ? [tr('Anuncios')] : [])]}
                 narrador={completo}
                 colors={colors}
               />
@@ -243,7 +244,7 @@ export default function BorradorScreen() {
               (practicarConv.busy ? (
                 <View style={styles.centerRow}>
                   <ActivityIndicator color={colors.accent} />
-                  <Text style={{ color: colors.muted }}>Preparando el repaso de tu mensaje…</Text>
+                  <Text style={{ color: colors.muted }}>{tr('Preparando el repaso de tu mensaje…')}</Text>
                 </View>
               ) : practicarConv.error && !repasoTexto ? (
                 <Fallo error={practicarConv.error} onRetry={() => convs.retry('practicar')} colors={colors} />
@@ -254,7 +255,7 @@ export default function BorradorScreen() {
                     {partesDelRepaso(repasoTexto).map((t, i) => {
                       const suenaAqui = repaso.sonando && repaso.actual === i;
                       return (
-                        <Pressable key={i} onPress={() => repaso.leer(i)} accessibilityRole="button" accessibilityHint="Escuchar desde aquí">
+                        <Pressable key={i} onPress={() => repaso.leer(i)} accessibilityRole="button" accessibilityHint={tr('Escuchar desde aquí')}>
                           <Text style={[styles.repasoText, { color: suenaAqui ? colors.text : colors.muted }, suenaAqui && { fontWeight: '600' }]}>{t}</Text>
                         </Pressable>
                       );
@@ -263,13 +264,13 @@ export default function BorradorScreen() {
                   {repasoViejo && (
                     <Pressable onPress={() => convs.run('practicar', [])} style={styles.rehacer} accessibilityRole="button">
                       <RefreshIcon color={colors.accent} size={14} />
-                      <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Cambiaste el texto: rehacer el repaso</Text>
+                      <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Cambiaste el texto: rehacer el repaso')}</Text>
                     </Pressable>
                   )}
                 </>
               ) : null)}
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 10 }}>
-              Con la voz de tu teléfono, gratis. Escúchalo varias veces antes de exponerlo.
+              {tr('Con la voz de tu teléfono, gratis. Escúchalo varias veces antes de exponerlo.')}
             </Text>
           </Appear>
         )}
@@ -283,7 +284,7 @@ export default function BorradorScreen() {
               style={[styles.parte, { backgroundColor: colors.surface, borderColor: suena ? colors.warm : colors.border }, suena && { borderWidth: 1.5 }]}
             >
               <View style={styles.parteHead}>
-                <Text style={[styles.parteTitulo, { color: colors.text }]}>{s.titulo}</Text>
+                <Text style={[styles.parteTitulo, { color: colors.text }]}>{tr(s.titulo)}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13 }}>{s.minutos} min</Text>
               </View>
               {on ? (
@@ -293,13 +294,13 @@ export default function BorradorScreen() {
                     onChangeText={(t) => actualizarSeccion(m.id, s.id, { texto: t })}
                     multiline
                     autoFocus
-                    accessibilityLabel={`Texto de ${s.titulo}`}
+                    accessibilityLabel={tr('Texto de {titulo}', { titulo: s.titulo })}
                     style={{ fontFamily: serif, fontSize: 17, lineHeight: 26, minHeight: 160 }}
                   />
-                  <Button label="Listo" icon={CheckIcon} kind="outline" onPress={() => setEditando(null)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+                  <Button label={tr('Listo')} icon={CheckIcon} kind="outline" onPress={() => setEditando(null)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
                 </>
               ) : (
-                <Pressable onPress={() => setEditando(s.id)} accessibilityRole="button" accessibilityHint="Toca para editar esta parte">
+                <Pressable onPress={() => setEditando(s.id)} accessibilityRole="button" accessibilityHint={tr('Toca para editar esta parte')}>
                   {s.texto.trim() ? (
                     s.texto
                       .split(/\n\s*\n/)
@@ -310,7 +311,7 @@ export default function BorradorScreen() {
                         </Text>
                       ))
                   ) : (
-                    <Text style={{ color: colors.muted, fontStyle: 'italic' }}>Vacía. Toca para escribir.</Text>
+                    <Text style={{ color: colors.muted, fontStyle: 'italic' }}>{tr('Vacía. Toca para escribir.')}</Text>
                   )}
                 </Pressable>
               )}
@@ -321,7 +322,7 @@ export default function BorradorScreen() {
               )}
               {!!s.claves?.trim() && (
                 <View style={[styles.claves, { borderColor: colors.border }]}>
-                  <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>PARA TENER A MANO</Text>
+                  <Text style={[styles.label, { color: colors.muted, marginBottom: 4 }]}>{tr('PARA TENER A MANO')}</Text>
                   {s.claves
                     .split('\n')
                     .filter((c) => c.trim())
@@ -342,18 +343,18 @@ export default function BorradorScreen() {
           );
         })}
 
-        <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>ANUNCIOS AL FINAL</Text>
+        <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>{tr('ANUNCIOS AL FINAL')}</Text>
         <Field
           value={m.anuncios ?? ''}
           onChangeText={(t) => actualizarMensaje(m.id, { anuncios: t })}
           multiline
-          placeholder="Uno por línea: el retiro del 22, la ofrenda para la familia Ruiz…"
-          accessibilityLabel="Anuncios al final"
+          placeholder={tr('Uno por línea: el retiro del 22, la ofrenda para la familia Ruiz…')}
+          accessibilityLabel={tr('Anuncios al final')}
         />
 
         {turnos.length > 0 && (
           <>
-            <Text style={[styles.label, { color: colors.muted, marginTop: 28 }]}>CAMBIOS QUE PEDISTE</Text>
+            <Text style={[styles.label, { color: colors.muted, marginTop: 28 }]}>{tr('CAMBIOS QUE PEDISTE')}</Text>
             {turnos.map((t, ti) =>
               t.role === 'user' ? (
                 <View key={ti} style={[styles.pedido, { backgroundColor: colors.accentSoft }]}>
@@ -383,7 +384,7 @@ export default function BorradorScreen() {
         <View style={{ gap: 10, marginTop: 28 }}>
           {!m.terminado && (
             <Button
-              label="Lo doy por terminado"
+              label={tr('Lo doy por terminado')}
               icon={CheckIcon}
               onPress={() => {
                 terminarMensaje(m.id);
@@ -391,11 +392,10 @@ export default function BorradorScreen() {
               }}
             />
           )}
-          <Button label="Editarlo paso a paso" icon={PencilIcon} kind="quiet" onPress={() => navigate(() => router.push(`/taller/${m.id}`), 'forward')} />
+          <Button label={tr('Editarlo paso a paso')} icon={PencilIcon} kind="quiet" onPress={() => navigate(() => router.push(`/taller/${m.id}`), 'forward')} />
         </View>
         <Text style={[styles.nota, { color: colors.muted }]}>
-          Las referencias entre paréntesis dicen de dónde salió cada idea. La app revisa los versículos citados, pero léelo con calma: el
-          mensaje es tuyo.
+          {tr('Las referencias entre paréntesis dicen de dónde salió cada idea. La app revisa los versículos citados, pero léelo con calma: el mensaje es tuyo.')}
         </Text>
       </ScrollView>
 
@@ -405,10 +405,10 @@ export default function BorradorScreen() {
           value={pedido}
           onChange={setPedido}
           onSend={pedir}
-          placeholder="Pide un cambio: «cambia el punto 2 con Isaías 43:2»"
+          placeholder={tr('Pide un cambio: «cambia el punto 2 con Isaías 43:2»')}
           busy={cambiarConv.busy}
           onStop={() => convs.stop('cambiar')}
-          sendLabel="Pedir cambio"
+          sendLabel={tr('Pedir cambio')}
           colors={colors}
         />
       )}
@@ -443,12 +443,12 @@ function Reproductor({ partes, narrador, colors }: { partes: string[]; narrador:
       <Text style={{ color: sonando ? colors.warm : colors.muted, fontSize: 13, fontWeight: '700', flex: 1 }} numberOfLines={1}>
         {sonando ? `Sonando · ${partes[i] ?? ''}` : `${partes.length} partes`}
       </Text>
-      <Pressable onPress={() => leer(Math.max(0, i - 1))} disabled={!sonando || i === 0} hitSlop={8} accessibilityLabel="Parte anterior" style={{ opacity: !sonando || i === 0 ? 0.35 : 1 }}>
+      <Pressable onPress={() => leer(Math.max(0, i - 1))} disabled={!sonando || i === 0} hitSlop={8} accessibilityLabel={tr('Parte anterior')} style={{ opacity: !sonando || i === 0 ? 0.35 : 1 }}>
         <BackIcon color={colors.text} size={22} />
       </Pressable>
       <Pressable
         onPress={() => (sonando ? parar() : leer(0))}
-        accessibilityLabel={sonando ? 'Pausar' : 'Escuchar'}
+        accessibilityLabel={sonando ? tr('Pausar') : tr('Escuchar')}
         style={[styles.play, { backgroundColor: colors.accent }]}
       >
         {sonando ? <PauseIcon color={colors.surface} size={20} /> : <PlayIcon color={colors.surface} size={20} />}
@@ -457,7 +457,7 @@ function Reproductor({ partes, narrador, colors }: { partes: string[]; narrador:
         onPress={() => leer(Math.min(partes.length - 1, i + 1))}
         disabled={!sonando || i >= partes.length - 1}
         hitSlop={8}
-        accessibilityLabel="Parte siguiente"
+        accessibilityLabel={tr('Parte siguiente')}
         style={{ opacity: !sonando || i >= partes.length - 1 ? 0.35 : 1 }}
       >
         <ForwardIcon color={colors.text} size={22} />
@@ -497,7 +497,7 @@ function Respuesta({
     return (
       <View style={styles.centerRow}>
         <ActivityIndicator color={colors.accent} />
-        <Text style={{ color: colors.muted }}>Leyendo tu borrador y las fuentes…</Text>
+        <Text style={{ color: colors.muted }}>{tr('Leyendo tu borrador y las fuentes…')}</Text>
       </View>
     );
   }
@@ -525,11 +525,11 @@ function Respuesta({
                 </Text>
               ) : vale ? (
                 <View style={styles.botones}>
-                  <Button label="Aceptar" icon={CheckIcon} onPress={() => onAceptar(k, c, sources)} style={{ flex: 1 }} />
-                  <Button label="Descartar" icon={CloseIcon} kind="outline" onPress={() => onDescartar(k)} style={{ flex: 1 }} />
+                  <Button label={tr('Aceptar')} icon={CheckIcon} onPress={() => onAceptar(k, c, sources)} style={{ flex: 1 }} />
+                  <Button label={tr('Descartar')} icon={CloseIcon} kind="outline" onPress={() => onDescartar(k)} style={{ flex: 1 }} />
                 </View>
               ) : (
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>Esa parte ya no está en el borrador.</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>{tr('Esa parte ya no está en el borrador.')}</Text>
               ))}
           </Appear>
         );
@@ -537,7 +537,7 @@ function Respuesta({
       {!busy && cambios.length > 0 && (
         <Pressable onPress={onOtra} style={styles.rehacer} accessibilityRole="button">
           <SparkIcon color={colors.accent} size={14} />
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Otra versión de este cambio</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Otra versión de este cambio')}</Text>
         </Pressable>
       )}
     </View>
@@ -545,12 +545,12 @@ function Respuesta({
 }
 
 function Fallo({ error, onRetry, colors }: { error: string; onRetry: () => void; colors: Colors }) {
-  if (error === NEEDS_CONNECTION) return <NeedsConnection title="La IA necesita internet" intro="Tu borrador está guardado. Pide el cambio cuando vuelvas a tener conexión." />;
-  if (error === NEEDS_ACCOUNT) return <Welcome kind="ia" title="Cambia tu borrador con IA" intro="Solo necesitas una cuenta gratuita." onReady={onRetry} />;
+  if (error === NEEDS_CONNECTION) return <NeedsConnection title={tr('La IA necesita internet')} intro={tr('Tu borrador está guardado. Pide el cambio cuando vuelvas a tener conexión.')} />;
+  if (error === NEEDS_ACCOUNT) return <Welcome kind="ia" title={tr('Cambia tu borrador con IA')} intro={tr('Solo necesitas una cuenta gratuita.')} onReady={onRetry} />;
   return (
     <View style={{ alignItems: 'center', paddingVertical: 16 }}>
       <Text style={{ color: colors.text, textAlign: 'center' }}>{error}</Text>
-      <Button label="Reintentar" kind="outline" onPress={onRetry} style={{ marginTop: 10 }} />
+      <Button label={tr('Reintentar')} kind="outline" onPress={onRetry} style={{ marginTop: 10 }} />
     </View>
   );
 }

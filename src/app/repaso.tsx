@@ -12,6 +12,7 @@ import { Card, Grade, SESSION_SIZE, dueCards, grade, intervalLabel, removeCards,
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const GRADES: { grade: Grade; label: string }[] = [
   { grade: 'otra', label: 'Otra vez' },
   { grade: 'dificil', label: 'Difícil' },
@@ -67,7 +68,7 @@ export default function Review() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Repaso' }} />
+      <Stack.Screen options={{ title: t('Repaso') }} />
       <IconText icon={CardsIcon} color={colors.accent} size={14}>
         <Text style={[styles.kicker, { color: colors.accent }]}>REPASO · {scope.toUpperCase()}</Text>
       </IconText>
@@ -86,7 +87,7 @@ export default function Review() {
             disabled={shown}
             style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
             accessibilityRole="button"
-            accessibilityHint={shown ? undefined : 'Mostrar la respuesta'}
+            accessibilityHint={shown ? undefined : t('Mostrar la respuesta')}
           >
             <Text style={[styles.label, { color: colors.accent }]}>
               {card.kind === 'versiculo' ? 'MEMORIZAR' : 'PREGUNTA'} · {card.label}
@@ -114,7 +115,7 @@ export default function Review() {
 
           {shown && (
             <>
-              <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 18, fontSize: 13 }}>¿Cómo te fue?</Text>
+              <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 18, fontSize: 13 }}>{t('¿Cómo te fue?')}</Text>
               <View style={styles.grades}>
                 {GRADES.map((g) => {
                   const next = schedule(card, g.grade).interval;
@@ -140,7 +141,7 @@ export default function Review() {
                 })}
               </View>
               <Pressable onPress={remove} style={{ alignSelf: 'center', marginTop: 18 }} hitSlop={8}>
-                <Text style={{ color: colors.muted, fontSize: 13 }}>Quitar esta tarjeta</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Quitar esta tarjeta')}</Text>
               </Pressable>
             </>
           )}
@@ -153,11 +154,11 @@ export default function Review() {
                 <CheckIcon color={colors.accent} size={30} strokeWidth={2.2} />
               </View>
               <Text style={[styles.front, { color: colors.text, fontFamily: serif, textAlign: 'center' }]}>
-                {reviewed.size ? '¡Repaso terminado!' : 'Nada pendiente por hoy'}
+                {reviewed.size ? t('¡Repaso terminado!') : t('Nada pendiente por hoy')}
               </Text>
               <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
                 {reviewed.size ? `Repasaste ${reviewed.size} ${reviewed.size === 1 ? 'tarjeta' : 'tarjetas'}. ` : ''}
-                {upcoming ? `La próxima tarjeta toca ${upcomingLabel(upcoming.due)}.` : ''}
+                {upcoming ? t('La próxima tarjeta toca {upcomingLabel}.', { upcomingLabel: upcomingLabel(upcoming.due) }) : ''}
               </Text>
               {book && chapter && (
                 <Pressable onPress={() => navigate(() => router.push(chapterHref(book, chapter)), 'back')} style={{ marginTop: 14 }}>
@@ -183,10 +184,9 @@ function upcomingLabel(due: string) {
 function Empty({ colors }: { colors: ReturnType<typeof useColors> }) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.front, { color: colors.text, fontFamily: serif }]}>Todavía no tienes tarjetas</Text>
+      <Text style={[styles.front, { color: colors.text, fontFamily: serif }]}>{t('Todavía no tienes tarjetas')}</Text>
       <Text style={{ color: colors.muted, marginTop: 8, lineHeight: 21 }}>
-        Al leer un capítulo, toca «Tarjetas» para que la IA prepare preguntas de repaso, o elige un versículo y toca
-        «Memorizar». Aquí te las mostraremos cuando toque repasarlas.
+        {t('Al leer un capítulo, toca «Tarjetas» para que la IA prepare preguntas de repaso, o elige un versículo y toca «Memorizar». Aquí te las mostraremos cuando toque repasarlas.')}
       </Text>
     </View>
   );

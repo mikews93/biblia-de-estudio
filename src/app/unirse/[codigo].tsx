@@ -8,6 +8,7 @@ import { TipoGrupo, api, refreshGroups, tipoLabel, useAccount } from '@/lib/comu
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Invitation = { nombre: string; tipo: TipoGrupo; miembros: number };
 
 /** Página del enlace de invitación: muestra el grupo y deja unirse (creando la cuenta si hace falta). */
@@ -34,12 +35,12 @@ export default function Join() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Invitación' }} />
+      <Stack.Screen options={{ title: t('Invitación') }} />
       {notFound ? (
         <>
           <Text style={[text.body, { color: colors.text }]}>{notFound}</Text>
-          <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>Pide a quien te invitó el enlace nuevo.</Text>
-          <Button label="Ir a mis grupos" kind="outline" onPress={() => router.replace('/grupos')} style={{ marginTop: 20 }} />
+          <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>{t('Pide a quien te invitó el enlace nuevo.')}</Text>
+          <Button label={t('Ir a mis grupos')} kind="outline" onPress={() => router.replace('/grupos')} style={{ marginTop: 20 }} />
         </>
       ) : !invitation || !ready ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
@@ -57,11 +58,11 @@ export default function Join() {
           <View style={{ marginTop: 24 }}>
             {usuario ? (
               <>
-                <Button label={`Unirme como ${usuario.nombre}`} onPress={join} busy={busy} />
+                <Button label={t('Unirme como {nombre}', { nombre: usuario.nombre })} onPress={join} busy={busy} />
                 <ErrorText>{error}</ErrorText>
               </>
             ) : (
-              <Welcome intro="Para unirte, entra con tu cuenta o crea una gratis. Solo te verán las personas del grupo." />
+              <Welcome intro={t('Para unirte, entra con tu cuenta o crea una gratis. Solo te verán las personas del grupo.')} />
             )}
           </View>
         </>

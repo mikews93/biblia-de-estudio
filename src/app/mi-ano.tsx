@@ -22,6 +22,7 @@ import { useSellos } from '@/lib/sellos';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function MiAno() {
   const colors = useColors();
   const { settings } = useSettings();
@@ -71,15 +72,15 @@ export default function MiAno() {
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          setNota(descargar ? 'Imagen descargada' : 'Este navegador no comparte imágenes: la descargamos para que la subas.');
+          setNota(descargar ? tr('Imagen descargada') : tr('Este navegador no comparte imágenes: la descargamos para que la subas.'));
         }
       } else {
         const { width: w, height: h } = IMAGE_SIZE.historia;
         const uri = await captureRef(vista, { format: 'png', quality: 1, width: w, height: h });
-        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Mi año con la Palabra' });
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: tr('Mi año con la Palabra') });
       }
     } catch (e) {
-      setNota(e instanceof Error ? e.message : 'No se pudo compartir');
+      setNota(e instanceof Error ? e.message : tr('No se pudo compartir'));
     } finally {
       setBusy(false);
     }
@@ -97,16 +98,16 @@ export default function MiAno() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen options={{ title: `Mi ${resumen.año}` }} />
-      <Text style={[styles.kicker, { color: colors.warm }]}>MI AÑO CON LA PALABRA</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{tr('MI AÑO CON LA PALABRA')}</Text>
       <Text style={[styles.title, { color: colors.text }]}>Tu {resumen.año} con la Palabra</Text>
 
       {!hayAlgo(resumen) ? (
         <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.lead, { color: colors.text }]}>
-            Tu año empieza hoy. Cada día que leas, resaltes un versículo, ores o descubras una palabra en hebreo o griego, se va sumando aquí.
+            {tr('Tu año empieza hoy. Cada día que leas, resaltes un versículo, ores o descubras una palabra en hebreo o griego, se va sumando aquí.')}
           </Text>
           <Pressable onPress={() => ir('/')} style={[styles.primary, { backgroundColor: colors.accent }]} accessibilityRole="button">
-            <Text style={{ color: colors.surface, fontWeight: '700' }}>Empezar con la lectura de hoy</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700' }}>{tr('Empezar con la lectura de hoy')}</Text>
           </Pressable>
         </View>
       ) : (
@@ -118,7 +119,7 @@ export default function MiAno() {
           </Appear>
           <View style={styles.side}>
             <Text style={[styles.lead, { color: colors.muted }]}>
-              Lo que Dios fue haciendo contigo este año, en números. Compártelo en tus Historias: a alguien le puede dar ganas de empezar.
+              {tr('Lo que Dios fue haciendo contigo este año, en números. Compártelo en tus Historias: a alguien le puede dar ganas de empezar.')}
             </Text>
             <Pressable
               onPress={() => compartir()}
@@ -132,12 +133,12 @@ export default function MiAno() {
             </Pressable>
             {Platform.OS === 'web' && (
               <Pressable onPress={() => compartir(true)} disabled={busy || !tarjeta} hitSlop={8} style={{ alignSelf: 'center' }}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Descargar</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Descargar')}</Text>
               </Pressable>
             )}
             {nota && <Text style={{ color: colors.muted, textAlign: 'center' }}>{nota}</Text>}
             <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.listTitle, { color: colors.text }]}>Y además</Text>
+              <Text style={[styles.listTitle, { color: colors.text }]}>{tr('Y además')}</Text>
               {detalle.map((d) => (
                 <View key={d.label} style={[styles.item, { borderColor: colors.border }]}>
                   <Text style={[styles.itemN, { color: colors.warm }]}>{d.n}</Text>

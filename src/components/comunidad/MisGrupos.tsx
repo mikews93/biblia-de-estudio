@@ -11,6 +11,7 @@ import { ResumenGrupo, TipoGrupo, leaveGroup, setGroupAlerts, tipoLabel, useAcco
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const TYPE_ICON: Record<TipoGrupo, (p: IconProps) => React.ReactNode> = {
   iglesia: ChurchIcon,
   celula: PeopleIcon,
@@ -43,7 +44,7 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
     <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="mis-grupos">
       <View style={styles.head}>
         <PeopleIcon color={colors.accent} size={20} />
-        <Text style={[styles.title, compacto && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }, { color: colors.text }]}>Mis grupos</Text>
+        <Text style={[styles.title, compacto && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }, { color: colors.text }]}>{t('Mis grupos')}</Text>
         {grupos && grupos.length > 0 && (
           <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
             <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>{grupos.length}</Text>
@@ -51,14 +52,14 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
         )}
         {compacto && (
           <View style={[styles.pildoras, { marginLeft: 'auto' }]}>
-            <Pildora icon={PlusIcon} label="Crear" a11y="Crear un grupo" onPress={() => go('/grupos/nuevo')} colors={colors} />
-            <Pildora label="Unirme" a11y="Unirme con un código" onPress={() => setJoining(!joining)} colors={colors} activa={joining} />
+            <Pildora icon={PlusIcon} label={t('Crear')} a11y="Crear un grupo" onPress={() => go('/grupos/nuevo')} colors={colors} />
+            <Pildora label={t('Unirme')} a11y="Unirme con un código" onPress={() => setJoining(!joining)} colors={colors} activa={joining} />
           </View>
         )}
       </View>
       {!compacto && (
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: -4 }}>
-          Toca un grupo para abrirlo, silenciar sus avisos o darte de baja.
+          {t('Toca un grupo para abrirlo, silenciar sus avisos o darte de baja.')}
         </Text>
       )}
 
@@ -67,9 +68,9 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
       ) : grupos.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: colors.background }]}>
           <PeopleIcon color={colors.muted} size={26} />
-          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 8 }}>Aún no estás en ningún grupo</Text>
+          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700', marginTop: 8 }}>{t('Aún no estás en ningún grupo')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 2 }}>
-            Crea uno para tu célula, tu familia o tu iglesia, o únete con el código que te compartieron.
+            {t('Crea uno para tu célula, tu familia o tu iglesia, o únete con el código que te compartieron.')}
           </Text>
         </View>
       ) : (
@@ -90,9 +91,9 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
 
       {!compacto && (
       <View style={styles.actions}>
-        <Button label="Crear un grupo" icon={PlusIcon} onPress={() => go('/grupos/nuevo')} style={{ flexGrow: 1, flexBasis: 180 }} />
+        <Button label={t('Crear un grupo')} icon={PlusIcon} onPress={() => go('/grupos/nuevo')} style={{ flexGrow: 1, flexBasis: 180 }} />
         {!joining && (
-          <Button label="Unirme con un código" kind="outline" onPress={() => setJoining(true)} style={{ flexGrow: 1, flexBasis: 180 }} />
+          <Button label={t('Unirme con un código')} kind="outline" onPress={() => setJoining(true)} style={{ flexGrow: 1, flexBasis: 180 }} />
         )}
       </View>
       )}
@@ -102,14 +103,14 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
             <Field
               value={code}
               onChangeText={setCode}
-              placeholder="Código de invitación"
+              placeholder={t('Código de invitación')}
               autoCapitalize="characters"
               autoFocus
               onSubmitEditing={join}
               style={{ letterSpacing: 2 }}
             />
           </View>
-          <Button label="Unirme" onPress={join} disabled={!code.trim()} />
+          <Button label={t('Unirme')} onPress={join} disabled={!code.trim()} />
         </View>
       )}
     </View>
@@ -165,11 +166,11 @@ function GroupRow({
 
   const leave = async () => {
     const ok = await confirm(
-      `¿Darte de baja de ${g.nombre}?`,
+      t('¿Darte de baja de {nombre}?', { nombre: g.nombre }),
       g.soyAdmin
-        ? 'Dejarás de ver sus notas, peticiones y lecturas. Si nadie más lo administra, pasa a quien lleva más tiempo. Podrás volver con el enlace de invitación.'
-        : 'Dejarás de ver sus notas, peticiones y lecturas. Podrás volver con el enlace de invitación.',
-      'Darme de baja',
+        ? t('Dejarás de ver sus notas, peticiones y lecturas. Si nadie más lo administra, pasa a quien lleva más tiempo. Podrás volver con el enlace de invitación.')
+        : t('Dejarás de ver sus notas, peticiones y lecturas. Podrás volver con el enlace de invitación.'),
+      t('Darme de baja'),
     );
     if (ok) exit.run(() => leaveGroup(g.id));
   };
@@ -204,15 +205,15 @@ function GroupRow({
       </Pressable>
       {open && (
         <View style={styles.menu}>
-          <MenuItem icon={ChevronRightIcon} label="Abrir el grupo" onPress={onOpen} colors={colors} />
+          <MenuItem icon={ChevronRightIcon} label={t('Abrir el grupo')} onPress={onOpen} colors={colors} />
           <MenuItem
             icon={alerts ? BellOffIcon : BellIcon}
-            label={alerts ? 'Silenciar sus avisos' : 'Recibir sus avisos'}
+            label={alerts ? t('Silenciar sus avisos') : t('Recibir sus avisos')}
             busy={mute.busy}
             onPress={() => mute.run(() => setGroupAlerts(g.id, !alerts))}
             colors={colors}
           />
-          <MenuItem icon={ExitIcon} label="Darme de baja" onPress={leave} busy={exit.busy} colors={colors} danger />
+          <MenuItem icon={ExitIcon} label={t('Darme de baja')} onPress={leave} busy={exit.busy} colors={colors} danger />
           <ErrorText>{mute.error ?? exit.error}</ErrorText>
         </View>
       )}

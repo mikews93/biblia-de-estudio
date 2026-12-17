@@ -14,6 +14,7 @@ import { type PanelLider, type PersonaLider, aprobar, panelLider, rangoEdad, rev
 import { ago, useAccount } from '@/lib/comunidad';
 import { Colors, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** Lo que ve quien lidera un círculo: pedidos para entrar, reportes y las personas. Nunca las conversaciones. */
 export default function LiderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,7 +41,7 @@ export default function LiderScreen() {
   );
 
   let contenido;
-  if (ready && !usuario) contenido = <Welcome intro="Entra con tu cuenta de líder." />;
+  if (ready && !usuario) contenido = <Welcome intro={t('Entra con tu cuenta de líder.')} />;
   else if (!panel)
     contenido = error ? (
       <Text style={[text.body, { color: colors.text, marginTop: 40 }]}>{error}</Text>
@@ -68,8 +69,7 @@ export default function LiderScreen() {
         <View style={[styles.nota, { backgroundColor: colors.accentSoft }]}>
           <LockIcon color={colors.accent} size={16} strokeWidth={2} />
           <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
-            No ves las marcas, los mensajes ni lo que cada uno escribe en el camino de preparación: son privados. Solo ves los
-            pedidos, los reportes, quién terminó el camino y a quienes piden que los acompañes.
+            {t('No ves las marcas, los mensajes ni lo que cada uno escribe en el camino de preparación: son privados. Solo ves los pedidos, los reportes, quién terminó el camino y a quienes piden que los acompañes.')}
           </Text>
         </View>
 
@@ -79,7 +79,7 @@ export default function LiderScreen() {
 
         {panel.reportes.length > 0 && (
           <>
-            <SectionTitle>Reportes por revisar</SectionTitle>
+            <SectionTitle>{t('Reportes por revisar')}</SectionTitle>
             <View style={{ gap: 10 }}>
               {panel.reportes.map((r) => (
                 <View key={r.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.warm }]}>
@@ -97,7 +97,7 @@ export default function LiderScreen() {
           </>
         )}
 
-        <SectionTitle>Pedidos para entrar</SectionTitle>
+        <SectionTitle>{t('Pedidos para entrar')}</SectionTitle>
         {panel.pendientes.length ? (
           <View style={{ gap: 10 }}>
             {panel.pendientes.map((p) => (
@@ -105,15 +105,15 @@ export default function LiderScreen() {
             ))}
           </View>
         ) : (
-          <Text style={[text.body, { color: colors.muted }]}>No hay pedidos nuevos.</Text>
+          <Text style={[text.body, { color: colors.muted }]}>{t('No hay pedidos nuevos.')}</Text>
         )}
 
-        <SectionTitle>Personas del círculo</SectionTitle>
+        <SectionTitle>{t('Personas del círculo')}</SectionTitle>
         <View style={{ gap: 10 }}>
           {panel.miembros.map((m) => (
             <Miembro key={m.id} m={m} reportes={panel.reportes.filter((r) => r.aId === m.id).length} colors={colors} onDone={reload} />
           ))}
-          {!panel.miembros.length && <Text style={[text.body, { color: colors.muted }]}>Todavía no hay nadie aprobado.</Text>}
+          {!panel.miembros.length && <Text style={[text.body, { color: colors.muted }]}>{t('Todavía no hay nadie aprobado.')}</Text>}
         </View>
       </>
     );
@@ -121,7 +121,7 @@ export default function LiderScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Liderar el círculo' }} />
+      <Stack.Screen options={{ title: t('Liderar el círculo') }} />
       {contenido}
     </ScrollView>
   );
@@ -149,7 +149,7 @@ function CaminoIglesia({ camino, varias, colors }: { camino: number[]; varias: b
           </View>
         ))}
       </View>
-      <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Personas según la última etapa que terminaron.</Text>
+      <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{t('Personas según la última etapa que terminaron.')}</Text>
     </View>
   );
 }
@@ -173,7 +173,7 @@ function Quien({ p, colors }: { p: PersonaLider; colors: Colors }) {
         <View style={[styles.row, { gap: 5, marginTop: 3 }]}>
           {p.caminoTerminado ? <CheckIcon color={colors.accent} size={13} strokeWidth={2.6} /> : <RouteIcon color={colors.muted} size={13} />}
           <Text style={[text.small, { color: p.caminoTerminado ? colors.accent : colors.muted }]}>
-            {p.caminoTerminado ? `Terminó el camino el ${fechaCorta(p.caminoTerminado)}` : 'Camino de preparación sin terminar'}
+            {p.caminoTerminado ? t('Terminó el camino el {fechaCorta}', { fechaCorta: fechaCorta(p.caminoTerminado) }) : t('Camino de preparación sin terminar')}
             {p.solteria ? ' · Llamado/a a la soltería por ahora' : ''}
           </Text>
         </View>
@@ -191,7 +191,7 @@ function Quien({ p, colors }: { p: PersonaLider; colors: Colors }) {
 function Pedido({ p, colors, onDone }: { p: PersonaLider; colors: Colors; onDone: () => void }) {
   const act = useAction();
   const decidir = async (si: boolean) => {
-    if (!si && !(await confirm(`¿No aprobar a ${p.nombre}?`, 'Se le avisará que esta vez no fue aprobado y que puede hablar con un líder.', 'No aprobar'))) return;
+    if (!si && !(await confirm(`¿No aprobar a ${p.nombre}?`, t('Se le avisará que esta vez no fue aprobado y que puede hablar con un líder.'), t('No aprobar')))) return;
     if (await act.run(() => aprobar(p.id, si))) onDone();
   };
   return (
@@ -201,12 +201,11 @@ function Pedido({ p, colors, onDone }: { p: PersonaLider; colors: Colors; onDone
       {!!p.proposito && <Text style={[styles.detalle, { color: colors.text, borderColor: colors.border }]}>«{p.proposito}»</Text>}
       {!!p.sirvo && <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Sirve en: {p.sirvo}</Text>}
       <Text style={[text.small, { color: colors.muted, marginTop: 10, lineHeight: 19 }]}>
-        Aprueba solo a quien conoces de la iglesia, o después de hablar en persona. Esa conversación es un buen momento para
-        acompañarle en el camino de preparación.
+        {t('Aprueba solo a quien conoces de la iglesia, o después de hablar en persona. Esa conversación es un buen momento para acompañarle en el camino de preparación.')}
       </Text>
       <View style={[styles.buttons, { marginTop: 12 }]}>
-        <Button label="Aprobar" onPress={() => decidir(true)} busy={act.busy} style={{ flex: 1 }} />
-        <Button label="No aprobar" kind="outline" onPress={() => decidir(false)} style={{ flex: 1 }} />
+        <Button label={t('Aprobar')} onPress={() => decidir(true)} busy={act.busy} style={{ flex: 1 }} />
+        <Button label={t('No aprobar')} kind="outline" onPress={() => decidir(false)} style={{ flex: 1 }} />
       </View>
       <ErrorText>{act.error}</ErrorText>
     </View>
@@ -225,20 +224,20 @@ function Miembro({ m, reportes, colors, onDone }: { m: PersonaLider & { pausado:
       <Quien p={m} colors={colors} />
       {(m.pausado || reportes > 0) && (
         <Text style={[text.small, { color: colors.warm, marginTop: 8 }]}>
-          {m.pausado ? 'En pausa. ' : ''}
+          {m.pausado ? t('En pausa. ') : ''}
           {reportes ? `${reportes} ${reportes === 1 ? 'reporte' : 'reportes'} sin revisar.` : ''}
         </Text>
       )}
       <View style={[styles.buttons, { marginTop: 8 }]}>
         {m.pausado ? (
-          <Button label="Reactivar" kind="quiet" onPress={() => hacer('reactivar')} busy={act.busy} />
+          <Button label={t('Reactivar')} kind="quiet" onPress={() => hacer('reactivar')} busy={act.busy} />
         ) : (
           <>
-            {reportes > 0 && <Button label="Marcar revisado" kind="quiet" onPress={() => hacer('revisado')} busy={act.busy} />}
-            <Button label="Pausar" kind="quiet" onPress={() => hacer('pausar')} />
+            {reportes > 0 && <Button label={t('Marcar revisado')} kind="quiet" onPress={() => hacer('revisado')} busy={act.busy} />}
+            <Button label={t('Pausar')} kind="quiet" onPress={() => hacer('pausar')} />
           </>
         )}
-        <Button label="Quitar" kind="quiet" onPress={() => hacer('quitar')} />
+        <Button label={t('Quitar')} kind="quiet" onPress={() => hacer('quitar')} />
       </View>
       <ErrorText>{act.error}</ErrorText>
     </View>

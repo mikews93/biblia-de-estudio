@@ -11,6 +11,7 @@ import { type Version, getVersions } from '@/lib/data';
 import { type ThemeName, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const ICONO_META: Record<Meta, (p: IconProps) => React.ReactNode> = {
   leer: PlansIcon,
   estudiar: SparkIcon,
@@ -65,13 +66,13 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
     <Modal visible animationType="fade" onRequestClose={() => terminar(false)}>
       <View style={[styles.fondo, { backgroundColor: colors.background }]}>
         <View style={styles.barra}>
-          <View style={styles.puntos} accessibilityLabel={`Paso ${paso + 1} de ${PASOS}`}>
+          <View style={styles.puntos} accessibilityLabel={tr('Paso {paso} de {PASOS}', { paso: paso + 1, PASOS })}>
             {Array.from({ length: PASOS }, (_, i) => (
               <View key={i} style={[styles.punto, { backgroundColor: i <= paso ? colors.accent : colors.border }, i === paso && styles.puntoActivo]} />
             ))}
           </View>
-          <Pressable onPress={() => terminar(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Saltar la bienvenida">
-            <Text style={[styles.saltar, { color: colors.muted }]}>Saltar</Text>
+          <Pressable onPress={() => terminar(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel={tr('Saltar la bienvenida')}>
+            <Text style={[styles.saltar, { color: colors.muted }]}>{tr('Saltar')}</Text>
           </Pressable>
         </View>
 
@@ -83,10 +84,10 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
                   <FlameIcon color={colors.warm} size={38} />
                 </View>
                 <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-                  Te damos la bienvenida a Zarza
+                  {tr('Te damos la bienvenida a Zarza')}
                 </Text>
-                <Text style={[styles.tagline, { color: colors.warm }]}>Arde y no se consume</Text>
-                <Text style={[styles.lead, { color: colors.muted }]}>Una Biblia para leer cada día y estudiar a fondo, gratis. Primero, ¿en qué versión quieres leer?</Text>
+                <Text style={[styles.tagline, { color: colors.warm }]}>{tr('Arde y no se consume')}</Text>
+                <Text style={[styles.lead, { color: colors.muted }]}>{tr('Una Biblia para leer cada día y estudiar a fondo, gratis. Primero, ¿en qué versión quieres leer?')}</Text>
               </Appear>
               <Appear delay={60} style={styles.opciones}>
                 {lista.map((v) => (
@@ -107,9 +108,9 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
             <>
               <Appear style={{ gap: 8 }}>
                 <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-                  ¿Qué te gustaría hacer?
+                  {tr('¿Qué te gustaría hacer?')}
                 </Text>
-                <Text style={[styles.lead, { color: colors.muted }]}>Te llevamos ahí al terminar. Lo demás está en «Todo en Zarza», desde Hoy.</Text>
+                <Text style={[styles.lead, { color: colors.muted }]}>{tr('Te llevamos ahí al terminar. Lo demás está en «Todo en Zarza», desde Hoy.')}</Text>
               </Appear>
               <Appear delay={60} style={styles.opciones}>
                 {METAS.map((m) => (
@@ -123,14 +124,14 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
             <>
               <Appear style={{ gap: 8 }}>
                 <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-                  Que se lea bien
+                  {tr('Que se lea bien')}
                 </Text>
-                <Text style={[styles.lead, { color: colors.muted }]}>Elige el tamaño de la letra y los colores. Lo cambias cuando quieras con «Aa» en el lector.</Text>
+                <Text style={[styles.lead, { color: colors.muted }]}>{tr('Elige el tamaño de la letra y los colores. Lo cambias cuando quieras con «Aa» en el lector.')}</Text>
               </Appear>
               <Appear delay={40} style={[styles.preview, { backgroundColor: colors.surface, borderColor: colors.border }, !isDark(colors) && styles.sombra]}>
-                <Text style={[styles.previewRef, { color: colors.accent }]}>SALMO 119:105</Text>
+                <Text style={[styles.previewRef, { color: colors.accent }]}>{tr('SALMO 119:105')}</Text>
                 <Text style={{ fontFamily: settings.font === 'serif' ? serif : undefined, fontSize: settings.fontSize, lineHeight: settings.fontSize * 1.6, color: colors.text }}>
-                  Lámpara es a mis pies tu palabra, y lumbrera a mi camino.
+                  {tr('Lámpara es a mis pies tu palabra, y lumbrera a mi camino.')}
                 </Text>
               </Appear>
               <Appear delay={80} style={[styles.tamano, { borderColor: colors.border }]}>
@@ -138,11 +139,11 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
                   onPress={() => update({ fontSize: Math.max(14, settings.fontSize - 1) })}
                   style={({ pressed }) => [styles.aa, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.6 }]}
                   accessibilityRole="button"
-                  accessibilityLabel="Letra más pequeña"
+                  accessibilityLabel={tr('Letra más pequeña')}
                 >
                   <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>A</Text>
                 </Pressable>
-                <View style={styles.regla} accessibilityLabel={`Tamaño de letra ${settings.fontSize}`}>
+                <View style={styles.regla} accessibilityLabel={tr('Tamaño de letra {fontSize}', { fontSize: settings.fontSize })}>
                   {Array.from({ length: 9 }, (_, i) => 14 + i * 2).map((n) => (
                     <View key={n} style={[styles.marca, { backgroundColor: settings.fontSize >= n ? colors.accent : colors.border, height: 6 + (n - 14) * 0.8 }]} />
                   ))}
@@ -151,7 +152,7 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
                   onPress={() => update({ fontSize: Math.min(30, settings.fontSize + 1) })}
                   style={({ pressed }) => [styles.aa, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.6 }]}
                   accessibilityRole="button"
-                  accessibilityLabel="Letra más grande"
+                  accessibilityLabel={tr('Letra más grande')}
                 >
                   <Text style={{ color: colors.text, fontSize: 24, fontWeight: '700' }}>A</Text>
                 </Pressable>
@@ -183,8 +184,8 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
 
         <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
           <View style={styles.pie}>
-            {paso > 0 ? <Button label="Atrás" kind="quiet" onPress={() => setPaso(paso - 1)} /> : <View />}
-            <Button label={paso < PASOS - 1 ? 'Seguir' : meta ? 'Empezar' : 'Ir a Hoy'} onPress={siguiente} />
+            {paso > 0 ? <Button label={tr('Atrás')} kind="quiet" onPress={() => setPaso(paso - 1)} /> : <View />}
+            <Button label={paso < PASOS - 1 ? tr('Seguir') : meta ? tr('Empezar') : tr('Ir a Hoy')} onPress={siguiente} />
           </View>
         </View>
       </View>

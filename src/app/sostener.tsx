@@ -24,6 +24,7 @@ import {
 import { useAccount } from '@/lib/comunidad';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Forma = {
   icon: (p: IconProps) => React.ReactNode;
   titulo: string;
@@ -49,52 +50,52 @@ const SIN_DINERO: { icon: (p: IconProps) => React.ReactNode; titulo: string; det
   { icon: ChurchIcon, titulo: 'Cuéntale a tu pastor', detalle: 'Si a tu iglesia le sirve, puede ser anfitriona.', ruta: '/iglesia/postular' },
 ];
 
-const TODAS: Forma[] = [
+const TODAS = (): Forma[] => [
   {
     icon: HeartIcon,
-    titulo: 'Círculo de sembradores',
+    titulo: t('Círculo de sembradores'),
     detalle: PAGO_PLAY
-      ? 'Un aporte pequeño, cada mes o una vez, mantiene encendida la lámpara de otros.'
-      : 'Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.',
+      ? t('Un aporte pequeño, cada mes o una vez, mantiene encendida la lámpara de otros.')
+      : t('Un aporte pequeño cada mes, de 1, 3 o 5 dólares, mantiene encendida la lámpara de otros.'),
     puntos: [
-      TEXTO_BENEFICIO,
-      'La Biblia, los estudios ya preparados y todo lo demás siguen gratis para todos.',
-      'Ves en qué se gasta cada dólar, factura por factura.',
+      t(TEXTO_BENEFICIO),
+      t('La Biblia, los estudios ya preparados y todo lo demás siguen gratis para todos.'),
+      t('Ves en qué se gasta cada dólar, factura por factura.'),
     ],
-    boton: 'Sembrar',
+    boton: t('Sembrar'),
     enlace: null,
     pagos: [
-      { boton: 'Una sola vez, lo que quieras', nota: 'Con tarjeta, Apple Pay o Google Pay', enlace: STRIPE_UNA_VEZ },
-      { boton: 'Patrocinar en GitHub', nota: 'Para quien ya usa GitHub · sin comisión', enlace: ENLACE_GITHUB },
+      { boton: t('Una sola vez, lo que quieras'), nota: t('Con tarjeta, Apple Pay o Google Pay'), enlace: STRIPE_UNA_VEZ },
+      { boton: t('Patrocinar en GitHub'), nota: t('Para quien ya usa GitHub · sin comisión'), enlace: ENLACE_GITHUB },
     ],
   },
   {
     icon: ChurchIcon,
-    titulo: 'Zarza para Iglesias',
-    detalle: 'Tu iglesia aporta de 15 a 50 dólares al mes y su gente estudia con más preguntas al día.',
+    titulo: t('Zarza para Iglesias'),
+    detalle: t('Tu iglesia aporta de 15 a 50 dólares al mes y su gente estudia con más preguntas al día.'),
     puntos: [
-      'Un espacio para el grupo: planes de lectura, célula en vivo y eventos.',
-      'Un código QR para que los miembros entren sin pasos técnicos.',
-      'Su nombre como iglesia anfitriona, con discreción.',
+      t('Un espacio para el grupo: planes de lectura, célula en vivo y eventos.'),
+      t('Un código QR para que los miembros entren sin pasos técnicos.'),
+      t('Su nombre como iglesia anfitriona, con discreción.'),
     ],
-    boton: 'Postular mi iglesia',
+    boton: t('Postular mi iglesia'),
     enlace: ENLACE_IGLESIAS,
     // La iglesia se postula en la app; el aporte se arregla después de aprobarla.
     ruta: '/iglesia/postular',
-    extra: { texto: '¿Tu iglesia ya es anfitriona?', accion: 'Entra con su código', ruta: '/iglesia' },
+    extra: { texto: t('¿Tu iglesia ya es anfitriona?'), accion: t('Entra con su código'), ruta: '/iglesia' },
   },
   {
     icon: ListenIcon,
-    titulo: 'Padrinos de un libro',
-    detalle: 'Una familia o una iglesia hace posible el audio dramatizado de un libro de la Biblia.',
-    puntos: ['Cada capítulo cuesta unos 5.000 créditos de voz.', 'Una línea en los créditos del audio, nunca en el texto.'],
-    boton: 'Apadrinar un libro',
+    titulo: t('Padrinos de un libro'),
+    detalle: t('Una familia o una iglesia hace posible el audio dramatizado de un libro de la Biblia.'),
+    puntos: [t('Cada capítulo cuesta unos 5.000 créditos de voz.'), t('Una línea en los créditos del audio, nunca en el texto.')],
+    boton: t('Apadrinar un libro'),
     enlace: ENLACE_IGLESIAS,
   },
 ];
 
 /** En Android solo el Círculo, pagado con Google Play: iglesias y padrinos se arreglan fuera de la app. */
-const FORMAS = HAY_APORTE_IGLESIAS ? TODAS : TODAS.slice(0, 1);
+const FORMAS = () => (HAY_APORTE_IGLESIAS ? TODAS() : TODAS().slice(0, 1));
 
 /** Sostén Zarza: cuánto cuesta el mes, cuánto cubrió la comunidad y las formas de ayudar. En la web y en Android. */
 export default function Sostener() {
@@ -106,16 +107,15 @@ export default function Sostener() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Sostén Zarza' }} />
+      <Stack.Screen options={{ title: t('Sostén Zarza') }} />
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
           <View style={[styles.emblem, { backgroundColor: colors.accentSoft }]}>
             <LampIcon color={colors.accent} size={30} />
           </View>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Arde y no se consume</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{t('Arde y no se consume')}</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 480 }]}>
-            Zarza es gratis, sin anuncios y sin vender datos. La IA y las voces cuestan dinero cada mes: la comunidad lo sostiene para que
-            nadie tenga que pagar por estudiar la Biblia.
+            {t('Zarza es gratis, sin anuncios y sin vender datos. La IA y las voces cuestan dinero cada mes: la comunidad lo sostiene para que nadie tenga que pagar por estudiar la Biblia.')}
           </Text>
           {FONDO && parte !== null && (
             <View style={styles.fondo}>
@@ -149,7 +149,7 @@ export default function Sostener() {
           )}
           {cubierto && (
             <View style={[styles.cubierto, { backgroundColor: colors.accentSoft }]} testID="mes-cubierto">
-              <Text style={[text.body, { color: colors.text, textAlign: 'center', fontWeight: '700' }]}>Este mes ya está cubierto</Text>
+              <Text style={[text.body, { color: colors.text, textAlign: 'center', fontWeight: '700' }]}>{t('Este mes ya está cubierto')}</Text>
               <Text style={[text.small, { color: colors.text, textAlign: 'center', lineHeight: 19 }]}>
                 Gracias{FONDO?.sembradores ? ` a ${FONDO.sembradores} sembradores` : ''}: Zarza sigue gratis para todos. Como en Éxodo 36, ya
                 hay lo suficiente, así que no hace falta dar más este mes.
@@ -159,7 +159,7 @@ export default function Sostener() {
         </View>
       </Appear>
 
-      {FORMAS.map((f, i) => (
+      {FORMAS().map((f, i) => (
         <Appear key={f.titulo} delay={60 + i * 40}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
             <View style={styles.cardHead}>
@@ -181,7 +181,7 @@ export default function Sostener() {
               <View style={styles.pagos}>
                 {cubierto && (
                   <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
-                    Este mes no hace falta. Si quieres sembrar para los meses que vienen, aquí está.
+                    {t('Este mes no hace falta. Si quieres sembrar para los meses que vienen, aquí está.')}
                   </Text>
                 )}
                 <EstadoSembrador colors={colors} hasta={cuenta.sembrador?.hasta} conSesion={!!cuenta.llave} listo={cuenta.ready} />
@@ -208,7 +208,7 @@ export default function Sostener() {
                 ]}
               >
                 <Text style={{ color: f.enlace || f.ruta ? colors.background : colors.muted, fontWeight: '700', fontSize: 15 }}>
-                  {f.enlace || f.ruta ? f.boton : 'Muy pronto'}
+                  {f.enlace || f.ruta ? f.boton : t('Muy pronto')}
                 </Text>
               </Pressable>
             )}
@@ -225,9 +225,9 @@ export default function Sostener() {
 
       <Appear delay={190}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="sin-dinero">
-          <Text style={[styles.cardTitle, { color: colors.text }]}>No todo se sostiene con dinero</Text>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{t('No todo se sostiene con dinero')}</Text>
           <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-            Zarza también se sostiene con oración, con amigos que llegan y con quien avisa cuando algo falla. Todo cuenta igual.
+            {t('Zarza también se sostiene con oración, con amigos que llegan y con quien avisa cuando algo falla. Todo cuenta igual.')}
           </Text>
           <View style={{ marginTop: 12 }}>
             {SIN_DINERO.map((f, i) => {
@@ -237,8 +237,8 @@ export default function Sostener() {
                     <f.icon color={colors.accent} size={18} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{f.titulo}</Text>
-                    <Text style={[text.small, { color: colors.muted, marginTop: 2, lineHeight: 18 }]}>{f.detalle}</Text>
+                    <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t(f.titulo)}</Text>
+                    <Text style={[text.small, { color: colors.muted, marginTop: 2, lineHeight: 18 }]}>{t(f.detalle)}</Text>
                   </View>
                   {f.ruta && <Text style={{ color: colors.accent, fontSize: 18 }}>›</Text>}
                 </>
@@ -267,8 +267,7 @@ export default function Sostener() {
         <View style={[styles.note, { borderColor: colors.border }]}>
           <SparkIcon color={colors.muted} size={16} />
           <Text style={[text.small, { color: colors.muted, flex: 1 }]}>
-            Si un mes no alcanza, solo se pausan las preguntas nuevas a la IA. La Biblia, los estudios ya preparados, los planes y el audio
-            siguen abiertos para todos.
+            {t('Si un mes no alcanza, solo se pausan las preguntas nuevas a la IA. La Biblia, los estudios ya preparados, los planes y el audio siguen abiertos para todos.')}
           </Text>
         </View>
       </Appear>
@@ -288,7 +287,7 @@ function EstadoSembrador({ colors, hasta, conSesion, listo }: { colors: Colors; 
       <View style={[styles.estado, { backgroundColor: colors.accentSoft }]} testID="estado-sembrador">
         <HeartIcon color={colors.accent} size={18} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Eres sembrador</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Eres sembrador')}</Text>
           <Text style={[text.small, { color: colors.muted, marginTop: 2, lineHeight: 18 }]}>
             Tienes el doble de IA y voces hasta el {fecha}. Si es mensual, se renueva solo.
           </Text>
@@ -305,8 +304,8 @@ function EstadoSembrador({ colors, hasta, conSesion, listo }: { colors: Colors; 
       testID="entrar-para-sembrar"
     >
       <Text style={[text.small, { color: colors.muted, flex: 1, lineHeight: 18 }]}>
-        Entra con tu cuenta antes de sembrar para que el doble quede en ella.{' '}
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>Entrar</Text>
+        {t('Entra con tu cuenta antes de sembrar para que el doble quede en ella.')}{' '}
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Entrar')}</Text>
       </Text>
     </Pressable>
   );
@@ -318,7 +317,7 @@ function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
   const sugerido = STRIPE_MENSUAL[Math.floor(STRIPE_MENSUAL.length / 2)].monto;
   return (
     <View style={{ gap: 8 }}>
-      <Text style={[styles.label, { color: colors.muted }]}>CADA MES</Text>
+      <Text style={[styles.label, { color: colors.muted }]}>{t('CADA MES')}</Text>
       <View style={styles.montos}>
         {STRIPE_MENSUAL.map(({ monto, enlace }) => {
           const lleno = monto === sugerido;
@@ -327,7 +326,7 @@ function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
               key={monto}
               onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
               accessibilityRole="link"
-              accessibilityLabel={`Sembrar ${monto} dólares cada mes`}
+              accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
               style={({ pressed }) => [
                 styles.monto,
                 lleno ? { backgroundColor: colors.accent } : { borderColor: colors.accent, borderWidth: 1 },
@@ -335,7 +334,7 @@ function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
               ]}
             >
               <Text style={[styles.montoValor, { color: lleno ? colors.background : colors.accent }]}>{monto} USD</Text>
-              <Text style={[styles.montoMes, { color: lleno ? colors.background : colors.muted }]}>al mes</Text>
+              <Text style={[styles.montoMes, { color: lleno ? colors.background : colors.muted }]}>{t('al mes')}</Text>
             </Pressable>
           );
         })}
@@ -349,7 +348,7 @@ function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
           accessibilityRole="link"
           style={{ color: colors.accent, fontWeight: '600' }}
         >
-          {ENLACE_CANCELAR ? 'Cambiar mi aporte' : 'Escríbenos'}
+          {ENLACE_CANCELAR ? t('Cambiar mi aporte') : t('Escríbenos')}
         </Text>
       </Text>
     </View>
@@ -365,7 +364,7 @@ function BotonPago({ pago, colors }: { pago: Pago; colors: Colors }) {
         onPress={() => pago.enlace && Linking.openURL(pago.enlace)}
         disabled={!abierto}
         accessibilityRole="link"
-        accessibilityLabel={abierto ? pago.boton : `${pago.boton}: muy pronto`}
+        accessibilityLabel={abierto ? pago.boton : t('{boton}: muy pronto', { boton: pago.boton })}
         style={({ pressed }) => [
           styles.button,
           styles.pago,
@@ -379,7 +378,7 @@ function BotonPago({ pago, colors }: { pago: Pago; colors: Colors }) {
         {abierto ? (
           <ExternalIcon color={colors.accent} size={15} />
         ) : (
-          <Text style={[styles.pronto, { color: colors.muted, borderColor: colors.border }]}>Muy pronto</Text>
+          <Text style={[styles.pronto, { color: colors.muted, borderColor: colors.border }]}>{t('Muy pronto')}</Text>
         )}
       </Pressable>
       <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>{pago.nota}</Text>

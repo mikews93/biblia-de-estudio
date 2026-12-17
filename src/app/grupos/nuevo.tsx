@@ -15,6 +15,7 @@ import { nextSeason } from '@/lib/temporadas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // Libros con los que suele empezar un grupo; el resto se busca por nombre.
 const SUGGESTED = ['jhn', 'mrk', 'act', 'php', 'jas', 'rom', 'psa', 'pro', 'gen'];
 
@@ -116,8 +117,8 @@ export default function NewGroup() {
   const days = book ? Math.ceil(book.chapters / perDay) : 0;
   const startOptions = [
     { value: today(), label: 'Hoy' },
-    { value: addDays(today(), 1), label: 'Mañana' },
-    { value: nextMonday(), label: 'El lunes' },
+    { value: addDays(today(), 1), label: tr('Mañana') },
+    { value: nextMonday(), label: tr('El lunes') },
   ];
   if (!startOptions.some((o) => o.value === start)) startOptions.unshift({ value: start, label: longDate(start) });
 
@@ -153,22 +154,22 @@ export default function NewGroup() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: editar ? 'Editar grupo' : 'Nuevo grupo' }} />
+      <Stack.Screen options={{ title: editar ? tr('Editar grupo') : tr('Nuevo grupo') }} />
       {ready && !usuario ? (
-        <Welcome intro="Para crear un grupo, entra con tu cuenta o crea una gratis." />
+        <Welcome intro={tr('Para crear un grupo, entra con tu cuenta o crea una gratis.')} />
       ) : (
         <>
-          <Field label="Nombre del grupo" value={name} onChangeText={setName} placeholder="Célula de los jueves" maxLength={60} />
+          <Field label={tr('Nombre del grupo')} value={name} onChangeText={setName} placeholder={tr('Célula de los jueves')} maxLength={60} />
 
-          <SectionTitle>Es un grupo de</SectionTitle>
+          <SectionTitle>{tr('Es un grupo de')}</SectionTitle>
           <Chips options={TIPOS.map((t) => ({ value: t.tipo, label: t.label }))} value={type} onChange={setType} />
 
-          <SectionTitle>Plan de lectura en común</SectionTitle>
+          <SectionTitle>{tr('Plan de lectura en común')}</SectionTitle>
           <Chips
             options={[
-              { value: 'libro', label: 'Un libro de la Biblia' },
-              { value: 'reto', label: 'Un reto de temporada' },
-              { value: 'propio', label: 'Un plan de la comunidad' },
+              { value: 'libro', label: tr('Un libro de la Biblia') },
+              { value: 'reto', label: tr('Un reto de temporada') },
+              { value: 'propio', label: tr('Un plan de la comunidad') },
             ]}
             value={kind}
             onChange={(k) => setKind(k as 'libro' | 'reto' | 'propio')}
@@ -178,10 +179,10 @@ export default function NewGroup() {
             <>
               {!propio && (
                 <>
-                  <Field value={codigoPropio} onChangeText={setCodigoPropio} placeholder="Pega el enlace del plan (zarzabiblia.com/p/…)" autoCapitalize="none" />
+                  <Field value={codigoPropio} onChangeText={setCodigoPropio} placeholder={tr('Pega el enlace del plan (zarzabiblia.com/p/…)')} autoCapitalize="none" />
                   {propioError && <ErrorText>{propioError}</ErrorText>}
                   <Pressable onPress={() => navigate(() => router.push('/planes/descubrir' as never), 'forward')} style={{ marginTop: 10 }}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Buscar uno en Descubrir</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Buscar uno en Descubrir')}</Text>
                   </Pressable>
                 </>
               )}
@@ -200,10 +201,10 @@ export default function NewGroup() {
                       {longDate(addDays(start, propio.dias.length - 1))}, con la reflexión y la pregunta de cada día para conversar.
                     </Text>
                     <Pressable onPress={() => setCodigoPropio('')} style={{ marginTop: 10 }}>
-                      <Text style={{ color: colors.accent, fontWeight: '700' }}>Elegir otro plan</Text>
+                      <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Elegir otro plan')}</Text>
                     </Pressable>
                   </View>
-                  <SectionTitle>Empieza</SectionTitle>
+                  <SectionTitle>{tr('Empieza')}</SectionTitle>
                   <Chips options={startOptions} value={start} onChange={setStart} />
                 </>
               )}
@@ -225,29 +226,29 @@ export default function NewGroup() {
                   pregunta para conversar en cada una.
                 </Text>
                 {chosen.run.running && (
-                  <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>Ya empezó: el grupo se une en el día de hoy.</Text>
+                  <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{tr('Ya empezó: el grupo se une en el día de hoy.')}</Text>
                 )}
               </View>
             </>
           ) : (
             <>
-              <Field value={query} onChangeText={setQuery} placeholder="Buscar un libro" />
+              <Field value={query} onChangeText={setQuery} placeholder={tr('Buscar un libro')} />
               <View style={{ height: 10 }} />
               <Chips
-                options={[...shown.map((b) => ({ value: b.id, label: b.name })), { value: '', label: 'Sin plan' }]}
+                options={[...shown.map((b) => ({ value: b.id, label: b.name })), { value: '', label: tr('Sin plan') }]}
                 value={bookId ?? ''}
                 onChange={(v) => setBookId(v || null)}
               />
 
               {book && (
                 <>
-                  <SectionTitle>Ritmo</SectionTitle>
+                  <SectionTitle>{tr('Ritmo')}</SectionTitle>
                   <Chips
                     options={[1, 2, 3].map((n) => ({ value: n, label: n === 1 ? '1 capítulo al día' : `${n} capítulos al día` }))}
                     value={perDay}
                     onChange={setPerDay}
                   />
-                  <SectionTitle>Empieza</SectionTitle>
+                  <SectionTitle>{tr('Empieza')}</SectionTitle>
                   <Chips options={startOptions} value={start} onChange={setStart} />
                   <Text style={[text.body, { color: colors.text, marginTop: 16 }]}>
                     {book.name} en {days} {days === 1 ? 'día' : 'días'}: del {longDate(start)} al {longDate(addDays(start, days - 1))}.
@@ -256,14 +257,14 @@ export default function NewGroup() {
               )}
               {!book && (
                 <Text style={[text.body, { color: colors.muted, marginTop: 12 }]}>
-                  Sin plan, el grupo verá quién leyó cualquier capítulo cada día.
+                  {tr('Sin plan, el grupo verá quién leyó cualquier capítulo cada día.')}
                 </Text>
               )}
             </>
           )}
 
           <View style={{ marginTop: 32 }}>
-            <Button label={editar ? 'Guardar cambios' : 'Crear el grupo'} onPress={save} busy={busy} disabled={!name.trim()} />
+            <Button label={editar ? tr('Guardar cambios') : tr('Crear el grupo')} onPress={save} busy={busy} disabled={!name.trim()} />
             <ErrorText>{error}</ErrorText>
           </View>
         </>

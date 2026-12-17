@@ -44,6 +44,7 @@ import { pedirCuenta } from '@/lib/volver';
 
 import { EntrarParaParticipar, Faces, Segmented, Sheet, vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 // --- El estudio Profundo del capítulo (el mismo que se guarda para todos) ---
 
 type Estudio = { text: string; sources: Source[] };
@@ -161,7 +162,7 @@ export function TarjetaEstudio({
             {answer || escribiendo ? <SparkIcon color={colors.warm} size={16} /> : <LampIcon color={colors.warm} size={16} />}
           </View>
           <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-            {escribiendo ? 'EL ESTUDIO ESTÁ RESPONDIENDO' : answer ? 'EL ESTUDIO RESPONDE' : 'DEL ESTUDIO'}
+            {escribiendo ? tr('EL ESTUDIO ESTÁ RESPONDIENDO') : answer ? tr('EL ESTUDIO RESPONDE') : tr('DEL ESTUDIO')}
           </Text>
           {escribiendo && <ActivityIndicator color={colors.warm} size="small" />}
           {lead && onClose && !escribiendo && (
@@ -169,7 +170,7 @@ export function TarjetaEstudio({
               accessibilityRole="button"
               onPress={onClose}
               hitSlop={10}
-              accessibilityLabel="Quitar la tarjeta de todas las pantallas"
+              accessibilityLabel={tr('Quitar la tarjeta de todas las pantallas')}
             >
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
@@ -190,7 +191,7 @@ export function TarjetaEstudio({
                 fontSize: 13.5,
               }}
             >
-              Leer todo
+              {tr('Leer todo')}
             </Text>
             <ChevronDownIcon color={colors.accent} size={16} />
           </Pressable>
@@ -255,7 +256,7 @@ export function Progreso({ clave, presentes, quienes, guia }: { clave: string; p
         {answered.length > 0 && <Faces people={answered} size={22} />}
         <Text style={{ color: todos ? colors.warm : colors.muted, fontSize: 13, fontWeight: todos ? '800' : '600', flex: 1 }} accessibilityLiveRegion="polite">
           {quienes.length === 0
-            ? 'Nadie ha respondido todavía'
+            ? tr('Nadie ha respondido todavía')
             : todos
               ? `¡Respondieron ${esperados === 2 ? 'los dos' : esperados > 2 ? `los ${esperados}` : 'todos'}!`
               : `${quienes.length} de ${esperados} respondieron`}
@@ -322,7 +323,7 @@ export function TarjetaRonda({
             <TalkIcon color={colors.warm} size={16} />
           </View>
           <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-            {t.revelada ? 'LO QUE RESPONDIÓ EL GRUPO' : 'RESPONDE EN SECRETO'}
+            {t.revelada ? tr('LO QUE RESPONDIÓ EL GRUPO') : tr('RESPONDE EN SECRETO')}
           </Text>
           {t.anonima && (
             <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
@@ -334,7 +335,7 @@ export function TarjetaRonda({
                   fontWeight: '700',
                 }}
               >
-                Anónimo
+                {tr('Anónimo')}
               </Text>
             </View>
           )}
@@ -343,7 +344,7 @@ export function TarjetaRonda({
               accessibilityRole="button"
               onPress={onClose}
               hitSlop={10}
-              accessibilityLabel="Quitar la tarjeta de todas las pantallas"
+              accessibilityLabel={tr('Quitar la tarjeta de todas las pantallas')}
             >
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
@@ -358,13 +359,13 @@ export function TarjetaRonda({
                 <Field
                   value={draft}
                   onChangeText={setDraft}
-                  placeholder="Escribe lo que piensas…"
+                  placeholder={tr('Escribe lo que piensas…')}
                   multiline
                   maxLength={600}
-                  accessibilityLabel="Tu respuesta"
+                  accessibilityLabel={tr('Tu respuesta')}
                 />
                 <Button
-                  label={mine ? 'Cambiar mi respuesta' : 'Enviar mi respuesta'}
+                  label={mine ? tr('Cambiar mi respuesta') : tr('Enviar mi respuesta')}
                   icon={CheckIcon}
                   busy={busy}
                   disabled={!draft.trim()}
@@ -382,7 +383,7 @@ export function TarjetaRonda({
                       fontSize: 14,
                     }}
                   >
-                    Tu respuesta está guardada
+                    {tr('Tu respuesta está guardada')}
                   </Text>
                   <Text
                     style={{
@@ -393,7 +394,7 @@ export function TarjetaRonda({
                     }}
                     numberOfLines={3}
                   >
-                    {sent ?? 'Se verá cuando se revelen todas.'}
+                    {sent ?? tr('Se verá cuando se revelen todas.')}
                   </Text>
                 </View>
                 <Pressable
@@ -411,7 +412,7 @@ export function TarjetaRonda({
                       fontSize: 13,
                     }}
                   >
-                    Cambiar
+                    {tr('Cambiar')}
                   </Text>
                 </Pressable>
               </View>
@@ -422,7 +423,7 @@ export function TarjetaRonda({
             <Progreso clave={t.id ?? ''} presentes={presentes} quienes={quienes} guia={guia} />
             {lead && (
               <Button
-                label="Revelar las respuestas"
+                label={tr('Revelar las respuestas')}
                 icon={EyeIcon}
                 disabled={quienes.length === 0}
                 onPress={() => onReveal(true)}
@@ -434,7 +435,7 @@ export function TarjetaRonda({
 
         {t.revelada && lista && (
           <View style={styles.answers}>
-            {lista.length === 0 && <Text style={{ color: colors.muted }}>Nadie respondió esta vez.</Text>}
+            {lista.length === 0 && <Text style={{ color: colors.muted }}>{tr('Nadie respondió esta vez.')}</Text>}
             {lista.map((r, i) => {
               const tone = r.usuario ? toneOf(r.usuario) : null;
               return (
@@ -471,7 +472,7 @@ export function TarjetaRonda({
                             fontSize: 12.5,
                           }}
                         >
-                          Alguien del grupo
+                          {tr('Alguien del grupo')}
                         </Text>
                       )}
                     </View>
@@ -488,7 +489,7 @@ export function TarjetaRonda({
                     fontSize: 13,
                   }}
                 >
-                  Ocultar y seguir respondiendo
+                  {tr('Ocultar y seguir respondiendo')}
                 </Text>
               </Pressable>
             )}
@@ -536,7 +537,7 @@ export function EstudioTab({
     return (
       <View style={styles.loading}>
         <Text style={{ color: colors.muted, textAlign: 'center', marginBottom: 14 }}>{error ?? 'No se pudo abrir el estudio.'}</Text>
-        <Button label="Reintentar" kind="outline" icon={RefreshIcon} onPress={retry} />
+        <Button label={tr('Reintentar')} kind="outline" icon={RefreshIcon} onPress={retry} />
       </View>
     );
   }
@@ -594,7 +595,7 @@ export function EstudioTab({
 
       {preguntas.length > 0 && (
         <>
-          <Text style={[vivoText.kicker, { color: colors.muted, marginTop: 18, marginBottom: 4 }]}>QUE TODOS RESPONDAN</Text>
+          <Text style={[vivoText.kicker, { color: colors.muted, marginTop: 18, marginBottom: 4 }]}>{tr('QUE TODOS RESPONDAN')}</Text>
           <Text
             style={{
               color: colors.muted,
@@ -603,7 +604,7 @@ export function EstudioTab({
               marginBottom: 10,
             }}
           >
-            Las preguntas del estudio: cada uno escribe en secreto y tú revelas las respuestas juntas.
+            {tr('Las preguntas del estudio: cada uno escribe en secreto y tú revelas las respuestas juntas.')}
           </Text>
           {preguntas.map((q) => (
             <Pressable
@@ -655,8 +656,8 @@ export function AnonimaSwitch({ value, onChange }: { value: boolean; onChange: (
         />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }}>Respuestas anónimas</Text>
-        <Text style={{ color: colors.muted, fontSize: 12.5 }}>Al revelarlas no se ve quién escribió cada una.</Text>
+        <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }}>{tr('Respuestas anónimas')}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12.5 }}>{tr('Al revelarlas no se ve quién escribió cada una.')}</Text>
       </View>
     </Pressable>
   );
@@ -707,23 +708,23 @@ export function PreguntasSheet({
   };
 
   return (
-    <Sheet title="Preguntas del grupo" kicker="ESTUDIO EN GRUPO" onClose={onClose}>
+    <Sheet title={tr('Preguntas del grupo')} kicker={tr('ESTUDIO EN GRUPO')} onClose={onClose}>
       {me ? (
         <View style={{ gap: 10, marginBottom: 16 }}>
           <Field
             value={draft}
             onChangeText={setDraft}
-            placeholder="¿Qué te quedó dando vueltas del capítulo?"
+            placeholder={tr('¿Qué te quedó dando vueltas del capítulo?')}
             multiline
             maxLength={280}
-            accessibilityLabel="Tu pregunta para el grupo"
+            accessibilityLabel={tr('Tu pregunta para el grupo')}
           />
-          <Button label="Dejar mi pregunta" icon={CommentIcon} busy={busy} disabled={!draft.trim()} onPress={send} />
+          <Button label={tr('Dejar mi pregunta')} icon={CommentIcon} busy={busy} disabled={!draft.trim()} onPress={send} />
         </View>
       ) : (
         <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 16 }}>
           <Text onPress={() => pedirCuenta('entrar')} style={{ color: colors.accent, fontWeight: '700' }}>
-            Entra con tu cuenta
+            {tr('Entra con tu cuenta')}
           </Text>{' '}
           para dejar preguntas y apoyar las de otros.
         </Text>
@@ -732,8 +733,8 @@ export function PreguntasSheet({
       {vistas.length > 0 && (
         <Segmented
           options={[
-            ['abiertas', `Por ver (${abiertas.length})`],
-            ['vistas', `Ya las vimos (${vistas.length})`],
+            ['abiertas', tr('Por ver ({length})', { length: abiertas.length })],
+            ['vistas', tr('Ya las vimos ({length})', { length: vistas.length })],
           ]}
           value={tab}
           onChange={setTab}
@@ -753,8 +754,8 @@ export function PreguntasSheet({
             }}
           >
             {tab === 'abiertas'
-              ? `Aquí aparecen las dudas de todos. ${lead ? 'Tú eliges cuál ver y se la puedes preguntar al estudio.' : `${guia.split(' ')[0]} elige cuál ver con el grupo.`}`
-              : 'Todavía no han visto ninguna.'}
+              ? `Aquí aparecen las dudas de todos. ${lead ? tr('Tú eliges cuál ver y se la puedes preguntar al estudio.') : `${guia.split(' ')[0]} elige cuál ver con el grupo.`}`
+              : tr('Todavía no han visto ninguna.')}
           </Text>
         </View>
       )}
@@ -806,12 +807,12 @@ export function PreguntasSheet({
             </View>
             <View style={styles.qFoot}>
               <Text style={{ color: colors.muted, fontSize: 12.5, flex: 1 }} numberOfLines={1}>
-                {mine ? 'Tu pregunta' : p.nombre.split(' ')[0]}
+                {mine ? tr('Tu pregunta') : p.nombre.split(' ')[0]}
                 {p.apoyos.length > 0 ? ` · ${p.apoyos.length} también ${p.apoyos.length === 1 ? 'la tiene' : 'la tienen'}` : ''}
                 {p.respondida ? ' · Ya la vieron' : ''}
               </Text>
               {(mine || lead) && (
-                <Pressable accessibilityRole="button" accessibilityLabel="Quitar la pregunta" onPress={() => onRemove(p)} hitSlop={8}>
+                <Pressable accessibilityRole="button" accessibilityLabel={tr('Quitar la pregunta')} onPress={() => onRemove(p)} hitSlop={8}>
                   <Text
                     style={{
                       color: colors.muted,
@@ -819,7 +820,7 @@ export function PreguntasSheet({
                       fontSize: 12.5,
                     }}
                   >
-                    Quitar
+                    {tr('Quitar')}
                   </Text>
                 </Pressable>
               )}
@@ -843,7 +844,7 @@ export function PreguntasSheet({
                       fontSize: 13,
                     }}
                   >
-                    Conversarla
+                    {tr('Conversarla')}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -868,7 +869,7 @@ export function PreguntasSheet({
                       fontSize: 13,
                     }}
                   >
-                    {thinking ? 'Respondiendo…' : 'Preguntar al estudio'}
+                    {thinking ? tr('Respondiendo…') : tr('Preguntar al estudio')}
                   </Text>
                 </Pressable>
               </View>
@@ -907,7 +908,7 @@ export function BotonPreguntas({
       ]}
     >
       <CommentIcon color={colors.text} size={19} />
-      {!compact && <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13.5 }}>Preguntas</Text>}
+      {!compact && <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13.5 }}>{tr('Preguntas')}</Text>}
       {count > 0 && (
         <View style={[styles.badge, { backgroundColor: colors.warm, borderColor: colors.surface }]}>
           <Text style={styles.badgeText}>{count}</Text>
