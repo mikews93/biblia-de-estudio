@@ -1,3 +1,4 @@
+import { enOtroIdioma } from './idiomas';
 import { LICENSED } from './licenciadas';
 
 // En qué versión se escribe y se graba el pódcast de un capítulo. Con una versión libre, la que lee la persona: cada
@@ -11,7 +12,8 @@ export const PODCAST_LIBRE = 'pdt';
 /** La versión del pódcast para quien lee «version» (sin ella, la RV1909). */
 export function versionPodcast(version: string | undefined): string {
   if (!version) return 'rv1909';
-  return LICENSED.some((l) => l.id === version) ? PODCAST_LIBRE : version;
+  // Con derechos o en otro idioma (el pódcast es en español), la PDT
+  return LICENSED.some((l) => l.id === version) || enOtroIdioma(version) ? PODCAST_LIBRE : version;
 }
 
 /** Cómo se guarda en herramientas_ia y podcast_grabado: la RV1909 sin sufijo, como antes; las demás con «:pdt». */
@@ -24,5 +26,5 @@ export const conVersion = (clave: string, version: string) => (version === 'rv19
  */
 export function elegirVersionPodcast(preferida: string, grabadas: readonly string[]): string {
   for (const v of [preferida, PODCAST_LIBRE, 'rv1909']) if (grabadas.includes(v)) return v;
-  return grabadas.find((v) => !LICENSED.some((l) => l.id === v)) ?? preferida;
+  return grabadas.find((v) => !LICENSED.some((l) => l.id === v) && !enOtroIdioma(v)) ?? preferida;
 }

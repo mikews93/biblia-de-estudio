@@ -465,6 +465,15 @@ VERSIONS = [
      "credit": "Palabra de Dios para ti · © 2020 Asociación Bíblica Latinoamericana · CC BY 4.0"},
     {"id": "blm", "name": "Santa Biblia libre para el mundo", "abbr": "BLM",
      "credit": "Santa Biblia libre para el mundo · dominio público"},
+    # Otros idiomas (su idioma está en src/lib/idiomas.ts)
+    {"id": "bsb", "name": "Berean Standard Bible", "abbr": "BSB", "credit": "Berean Standard Bible · dominio público"},
+    {"id": "kjv", "name": "King James Version", "abbr": "KJV", "credit": "King James Version (1769) · dominio público"},
+    {"id": "web", "name": "World English Bible", "abbr": "WEB", "credit": "World English Bible · dominio público"},
+    {"id": "blivre", "name": "Bíblia Livre", "abbr": "BLV",
+     "credit": "Bíblia Livre · © 2018 Diego Santos, Mario Sérgio e Marco Teles · distribución libre (eBible.org)"},
+    {"id": "lsg", "name": "Louis Segond 1910", "abbr": "LSG", "credit": "Louis Segond 1910 · dominio público"},
+    {"id": "lut", "name": "Lutherbibel 1912", "abbr": "LUT", "credit": "Lutherbibel 1912 · dominio público"},
+    {"id": "riv", "name": "Riveduta 1927 (Luzzi)", "abbr": "RIV", "credit": "Riveduta 1927, Giovanni Luzzi · dominio público"},
 ]
 
 
