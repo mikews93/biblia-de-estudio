@@ -35,6 +35,10 @@ type Escena = {
   Vida?: (p: {lt: number; t: number}) => React.ReactElement | null;
   /** cuánto más rápido se mueve el frente que el fondo (profundidad) */
   prof?: number;
+  /** plano de profundidad que queda quieto (0 lejos – 1 cerca); el resto gira alrededor */
+  foco?: number;
+  /** profundidad del sujeto recortado (0–1) */
+  zFrente?: number;
   /** toma animada por IA (veo 3.1 lite desde la misma acuarela) en vez de la imagen quieta */
   clip?: string;
 };
@@ -185,13 +189,13 @@ const Rayos = ({cx, cy, op, t}: {cx: number; cy: number; op: number; t: number})
 
 const ESCENAS: Escena[] = [
   {img: 's1-leon', clip: 'clip-leon.mp4', a: 0, b: 7.45, from: [1.04, 0, 0], to: [1.06, 0, 0], fx: [], bleed: [0.5, 0.4], title: ['Le cambiaron la voz al león', 'LA NUEVA NARNIA']},
-  {img: 's2-cine', a: 7.45, b: 12.6, from: [1.02, 0, -40], to: [1.26, -40, 60], fx: ['dust'], Vida: VidaCine, bleed: [0.5, 0.3]},
-  {img: 's3-voz', fondo: 's3-voz-fondo.jpg', frente: 's3-voz-frente.png', prof: 1.2, Vida: VidaVoz, a: 12.6, b: 18.8, from: [1.04, 20, 0], to: [1.16, -20, 40], fx: ['gold'], bleed: [0.3, 0.6], title: ['Aslan, con la voz de Meryl Streep', 'NETFLIX · FEBRERO'], tb: 16.2},
-  {img: 's4a-oxford', Vida: VidaOxford, a: 18.8, b: 25.8, from: [1.22, 0, -110], to: [1.04, 0, 60], fx: ['dust'], bleed: [0.6, 0.55]},
-  {img: 's4b-mesa', fondo: 's4b-mesa-fondo.jpg', frente: 's4b-mesa-frente.png', prof: 0.9, Vida: VidaMesa, a: 25.8, b: 31.25, from: [1.14, 0, 50], to: [1.03, 0, 0], fx: ['gold'], bleed: [0.5, 0.35], title: ['Así sería Cristo en un mundo como Narnia', 'C. S. LEWIS, OXFORD'], ta: 25.9},
-  {img: 's5-juda', fondo: 's5-juda-fondo.jpg', frente: 's5-juda-frente.png', prof: 0.25, Vida: VidaJuda, a: 31.25, b: 38.3, from: [1.03, 0, 30], to: [1.15, 0, -40], fx: ['gold'], bleed: [0.5, 0.7]},
-  {img: 's6a-ropero', fondo: 's6a-ropero-fondo.jpg', frente: 's6a-ropero-frente.png', prof: 0.35, Vida: VidaRopero, a: 38.3, b: 44.1, from: [1.02, 0, 0], to: [1.2, 0, 20], fx: [], bleed: [0.5, 0.5]},
-  {img: 's6b-tumba', fondo: 's6b-tumba-fondo.jpg', frente: 's6b-tumba-frente.png', prof: 0.3, Vida: VidaTumba, a: 44.1, b: 50.7, from: [1.04, 0, 0], to: [1.16, 0, 30], fx: ['dust'], bleed: [0.5, 0.45], title: ['En nuestro mundo tiene otro nombre', 'LO QUE CASI NADIE DICE'], ta: 44.2},
+  {img: 's2-cine', foco: 0.35, a: 7.45, b: 12.6, from: [1.02, 0, -40], to: [1.26, -40, 60], fx: ['dust'], Vida: VidaCine, bleed: [0.5, 0.3]},
+  {img: 's3-voz', fondo: 's3-voz-fondo.jpg', frente: 's3-voz-frente.png', foco: 0.6, zFrente: 0.85, Vida: VidaVoz, a: 12.6, b: 18.8, from: [1.04, 20, 0], to: [1.16, -20, 40], fx: ['gold'], bleed: [0.3, 0.6], title: ['Aslan, con la voz de Meryl Streep', 'NETFLIX · FEBRERO'], tb: 16.2},
+  {img: 's4a-oxford', foco: 0.6, Vida: VidaOxford, a: 18.8, b: 25.8, from: [1.22, 0, -110], to: [1.04, 0, 60], fx: ['dust'], bleed: [0.6, 0.55]},
+  {img: 's4b-mesa', fondo: 's4b-mesa-fondo.jpg', frente: 's4b-mesa-frente.png', foco: 0.5, zFrente: 0.6, Vida: VidaMesa, a: 25.8, b: 31.25, from: [1.14, 0, 50], to: [1.03, 0, 0], fx: ['gold'], bleed: [0.5, 0.35], title: ['Así sería Cristo en un mundo como Narnia', 'C. S. LEWIS, OXFORD'], ta: 25.9},
+  {img: 's5-juda', fondo: 's5-juda-fondo.jpg', frente: 's5-juda-frente.png', foco: 0.4, zFrente: 0.4, Vida: VidaJuda, a: 31.25, b: 38.3, from: [1.03, 0, 30], to: [1.15, 0, -40], fx: ['gold'], bleed: [0.5, 0.7]},
+  {img: 's6a-ropero', fondo: 's6a-ropero-fondo.jpg', frente: 's6a-ropero-frente.png', foco: 0.5, zFrente: 0.6, Vida: VidaRopero, a: 38.3, b: 44.1, from: [1.02, 0, 0], to: [1.2, 0, 20], fx: [], bleed: [0.5, 0.5]},
+  {img: 's6b-tumba', fondo: 's6b-tumba-fondo.jpg', frente: 's6b-tumba-frente.png', foco: 0.5, zFrente: 0.65, Vida: VidaTumba, a: 44.1, b: 50.7, from: [1.04, 0, 0], to: [1.16, 0, 30], fx: ['dust'], bleed: [0.5, 0.45], title: ['En nuestro mundo tiene otro nombre', 'LO QUE CASI NADIE DICE'], ta: 44.2},
   {img: 's7-cordero', clip: 'clip-cordero.mp4', a: 50.7, b: 55.95, from: [1.06, 0, 0], to: [1.04, 0, 0], fx: ['gold'], bleed: [0.5, 0.5], title: ['No puede cambiar quién es Él']},
 ];
 
@@ -219,6 +223,18 @@ const Polvo = ({t}: {t: number}) => (
   </g>
 );
 
+const CAPAS = 6;
+
+/** Un plano de profundidad z (0 lejos, 1 cerca) con su propio paralaje, acercamiento y respiración. */
+const Plano = ({z, s, x, y, foco, cx, cy, t, children}: {z: number; s: number; x: number; y: number; foco: number; cx: number; cy: number; t: number; children: React.ReactNode}) => {
+  const d = z - foco;
+  // lo cercano se acerca más rápido que lo lejano (travelling hacia dentro) y todo lleva un margen para no ver bordes
+  const sc = s + (s - 1) * d * 1.8 + 0.09 + d * 0.05;
+  const tx = x * (1 + d * 1.4) + cx * d + Math.sin(t * 0.7 + z * 4) * 4 * z;
+  const ty = y * (1 + d * 1.4) + cy * d + Math.sin(t * 0.9 + z * 6) * 5 * z;
+  return <g transform={`translate(${W / 2 + tx} ${H / 2 + ty}) scale(${sc}) translate(${-W / 2} ${-H / 2})`}>{children}</g>;
+};
+
 const Capa = ({e, t, i}: {e: Escena; t: number; i: number}) => {
   // movimiento continuo desde un poco antes de entrar hasta un poco después de salir
   const p = k(t, e.a - BLEED, e.b + BLEED, (x) => x);
@@ -230,6 +246,9 @@ const Capa = ({e, t, i}: {e: Escena; t: number; i: number}) => {
   const lt = t - e.a;
   // vaivén de cámara en mano, muy leve
   const rot = Math.sin(t * 0.35 + i) * 0.5;
+  // la cámara orbita despacio: lo cercano y lo lejano se cruzan alrededor del foco
+  const foco = e.foco ?? 0.5;
+  const cam = {s, x, y, foco, cx: 60 * Math.sin(t * 0.42 + i * 1.3), cy: 24 * Math.sin(t * 0.31 + i), t};
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', inset: 0}}>
       <defs>
@@ -261,23 +280,31 @@ const Capa = ({e, t, i}: {e: Escena; t: number; i: number}) => {
       </defs>
       <g mask={`url(#mancha${i})`} transform={`rotate(${rot} ${W / 2} ${H / 2})`}>
         <g transform={`translate(${W / 2 + x} ${H / 2 + y}) scale(${s}) translate(${-W / 2} ${-H / 2})`}>
-          {e.clip ? (
+          {e.clip && (
             <foreignObject x={0} y={0} width={W} height={H}>
               <Sequence from={Math.max(0, Math.round((e.a - BLEED) * FPS))} layout="none">
                 <OffthreadVideo src={staticFile(`acuarela/${e.clip}`)} muted playbackRate={0.92} style={{width: W, height: H, objectFit: 'cover'}} />
               </Sequence>
             </foreignObject>
-          ) : (
-            <image href={staticFile(`acuarela/${e.fondo ?? e.img + '.jpg'}`)} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
           )}
-          {/* sin recorte, la vida de la escena va pegada a la pintura */}
-          {e.Vida && !e.frente && <e.Vida lt={lt} t={t} />}
         </g>
+        {/* seis planos por profundidad: cada uno se mueve a su ritmo alrededor del plano en foco */}
+        {!e.clip &&
+          Array.from({length: CAPAS}, (_, j) => (
+            <Plano key={j} z={j / (CAPAS - 1)} {...cam}>
+              <image href={staticFile(`acuarela/capas/${e.img.split('-')[0]}-c${j}.webp`)} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
+            </Plano>
+          ))}
+        {/* sin recorte, la vida de la escena va pegada al plano en foco, encima de todo */}
+        {e.Vida && !e.frente && !e.clip && (
+          <Plano z={foco} {...cam}>
+            <e.Vida lt={lt} t={t} />
+          </Plano>
+        )}
         {e.frente && (
-          // el frente se acerca más rápido que el fondo: profundidad
-          <g transform={`translate(${W / 2 + x * (1 + (e.prof ?? 0.8))} ${H / 2 + y * (1 + (e.prof ?? 0.8))}) scale(${s * (1 + (e.prof ?? 0.8) * (s - 1))}) translate(${-W / 2} ${-H / 2})`}>
+          <Plano z={e.zFrente ?? 0.8} {...cam}>
             {e.Vida ? <e.Vida lt={lt} t={t} /> : <image href={staticFile(`acuarela/${e.frente}`)} x={0} y={0} width={W} height={H} />}
-          </g>
+          </Plano>
         )}
         {/* parallax: lo de delante se mueve más rápido que la pintura */}
         {e.fx.includes('rays') && <Luz t={lt} />}
