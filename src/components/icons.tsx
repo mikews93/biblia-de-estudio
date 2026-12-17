@@ -567,6 +567,15 @@ export const GridIcon = (p: Props) => (
   </Line>
 );
 
+/** Una imagen: un marco con una colina y el sol (la portada de un plan). */
+export const ImageIcon = (p: Props) => (
+  <Line {...p}>
+    <Rect x={3.5} y={5} width={17} height={14} rx={2.5} />
+    <Circle cx={9} cy={10} r={1.6} />
+    <Path d="M3.8 17.2l5-4.6 3.6 3.2 2.8-2.4 5.3 4.6" />
+  </Line>
+);
+
 /** Música de ambiente: una corchea doble. */
 export const MusicIcon = (p: Props) => (
   <Line {...p}>

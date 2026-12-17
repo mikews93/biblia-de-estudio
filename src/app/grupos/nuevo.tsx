@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Welcome from '@/components/comunidad/Welcome';
+import PortadaPlan, { conPortada } from '@/components/PortadaPlan';
 import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { Grupo, TIPOS, TipoGrupo, api, refreshGroups, today, useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
@@ -187,6 +188,9 @@ export default function NewGroup() {
               {propio && (
                 <>
                   <View style={[styles.reto, { backgroundColor: colors.accentSoft, marginTop: 0 }]}>
+                    {conPortada('', propio.portada ?? null) && (
+                      <PortadaPlan id="" portada={propio.portada ?? null} colors={colors} style={styles.propioPortada} />
+                    )}
                     <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 }}>
                       POR {propio.autor.nombre.toUpperCase()}
                     </Text>
@@ -269,6 +273,7 @@ export default function NewGroup() {
 }
 
 const styles = StyleSheet.create({
+  propioPortada: { width: '100%', aspectRatio: 3 / 2, maxHeight: 200, borderRadius: 12, marginBottom: 12 },
   page: { padding: 20, paddingBottom: 60, maxWidth: 640, width: '100%', alignSelf: 'center' },
   reto: { borderRadius: 18, padding: 16, marginTop: 14 },
   retoTitle: { fontFamily: serif, fontSize: 20, marginTop: 4 },

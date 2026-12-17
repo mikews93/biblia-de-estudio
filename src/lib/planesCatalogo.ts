@@ -47,6 +47,8 @@ export type PlanDef = {
   porDia?: number[];
   notas?: string[];
   autor?: string;
+  /** Planes de la comunidad: «zarza:<id>» o la dirección de su foto (src/lib/planUsuario.ts). */
+  portada?: string;
 };
 
 const OT = [

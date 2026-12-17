@@ -3,6 +3,7 @@
 // nuevas, Descubrir (filas y un tema), crear un plan con la IA, el plan visto por su autor y por quien lo lee, /cuidar
 // → Planes y un grupo que lee un plan de la comunidad. En móvil claro y oscuro, y escritorio.
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { chromium, devices } from '@playwright/test';
 
 const BASE = 'http://localhost:8081';
@@ -38,6 +39,7 @@ const PERDON = {
   titulo: 'Perdonar de verdad',
   descripcion: 'Siete días para soltar lo que te hirieron, de Mateo 18 a la cruz. Para quien sabe que debe perdonar y no puede solo.',
   categorias: ['familia', 'fe'],
+  portada: 'zarza:galeria-10',
   dias: [
     dia('Setenta veces siete', [['mat', 18]], 'Pedro pensó que siete veces ya era mucho. Jesús le contestó con una deuda imposible de pagar: diez mil talentos. Antes de hablar de lo que te deben, Jesús te recuerda lo que te perdonaron a ti. No empieces por la herida; empieza por la cruz.', '¿Qué deuda te perdonó Dios que hoy das por sentada?'),
     dia('José y sus hermanos', [['gen', 45], ['gen', 50]], 'José lloró tan fuerte que lo oyeron en la casa del faraón. Perdonar no fue fingir que nada pasó: fue ver la mano de Dios aun en lo que le hicieron.', '¿Dónde ves a Dios en lo que te hirió?'),
@@ -54,8 +56,8 @@ await api('cuidarPlan', { codigo: perdon.codigo, decision: 'aprobar' }, cuida.ll
 await api('cuidarPlan', { codigo: perdon.codigo, decision: 'destacar', destacado: true }, cuida.llave);
 
 const otros = [
-  { titulo: 'Padres que oran', descripcion: 'Diez días para orar por tus hijos con las oraciones de la Biblia.', categorias: ['familia', 'oracion'], n: 10, libro: 'psa', autor: pastor },
-  { titulo: 'Primeros pasos con Jesús', descripcion: 'Si acabas de creer: lo esencial en dos semanas, sin prisa.', categorias: ['empezar', 'jesus'], n: 14, libro: 'jhn', autor: pastor },
+  { titulo: 'Padres que oran', descripcion: 'Diez días para orar por tus hijos con las oraciones de la Biblia.', categorias: ['familia', 'oracion'], n: 10, libro: 'psa', autor: pastor, portada: 'zarza:galeria-9' },
+  { titulo: 'Primeros pasos con Jesús', descripcion: 'Si acabas de creer: lo esencial en dos semanas, sin prisa.', categorias: ['empezar', 'jesus'], n: 14, libro: 'jhn', autor: pastor, portada: 'zarza:galeria-5' },
   { titulo: 'Ansiedad y la paz de Filipenses', descripcion: 'Cinco días con la carta de la alegría escrita desde la cárcel.', categorias: ['ansiedad'], n: 4, libro: 'php', autor: ana },
 ];
 for (const o of otros) {
@@ -66,6 +68,7 @@ for (const o of otros) {
         titulo: o.titulo,
         descripcion: o.descripcion,
         categorias: o.categorias,
+        portada: o.portada ?? null,
         dias: Array.from({ length: o.n }, (_, i) => dia(`Día ${i + 1}`, [[o.libro, i + 1]], '', '¿Qué te dice Dios hoy?')),
       },
     },
@@ -74,7 +77,8 @@ for (const o of otros) {
   await api('planPublicar', { codigo: plan.codigo }, o.autor.llave);
   await api('cuidarPlan', { codigo: plan.codigo, decision: 'aprobar' }, cuida.llave);
 }
-// Uno que espera revisión con algo raro (para /cuidar) y el borrador de Lucía
+// Uno que espera revisión con algo raro y una foto subida (para /cuidar) y el borrador de Lucía
+const { url: foto } = await api('planPortadaSubir', { imagen: readFileSync('public/planes/galeria-1.webp').toString('base64') }, pastor.llave);
 const { plan: raro } = await api(
   'planGuardar',
   {
@@ -82,6 +86,7 @@ const { plan: raro } = await api(
       titulo: 'Esperanza más allá',
       descripcion: 'Lo que la Biblia dice de la vida después de la muerte.',
       categorias: ['dolor'],
+      portada: foto,
       dias: [dia('', [['1co', 15]], 'La resurrección es la esperanza.', '¿Qué esperas?'), dia('', [['heb', 9]], 'Y el purgatorio limpia lo que falta.', '¿Qué crees?')],
     },
   },
@@ -165,6 +170,13 @@ for (const [tema, desktop, pre] of [
   await p.getByTestId('plan-dia-7').waitFor({ timeout: 15_000 });
   await wait(800);
   await shot(p, `${pre}-8-crear`);
+  // La portada: una de Zarza (también se puede subir una foto o pintar una con IA)
+  await p.getByRole('button', { name: 'De Zarza' }).click();
+  await p.getByLabel('Portada 10').click();
+  await wait(1200);
+  await p.getByTestId('portada-editor').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await wait(400);
+  await shot(p, `${pre}-8b-crear-portada`);
   await bajar(p, 600);
   await shot(p, `${pre}-9-crear-dia`);
   await ctx.close();
@@ -182,7 +194,7 @@ for (const [tema, desktop, pre] of [
   if (tema === 'claro' && !desktop) {
     const { plan: b } = await api(
       'planGuardar',
-      { plan: { titulo: 'Salmos para la noche', descripcion: 'Una semana de salmos antes de dormir.', categorias: [], dias: [dia('', [['psa', 4]], '', ''), dia('', [['psa', 91]], 'Debajo de sus alas.', '')] } },
+      { plan: { titulo: 'Salmos para la noche', descripcion: 'Una semana de salmos antes de dormir.', categorias: [], portada: 'zarza:galeria-7', dias: [dia('', [['psa', 4]], '', ''), dia('', [['psa', 91]], 'Debajo de sus alas.', '')] } },
       ana.llave,
     );
     const c = await nuevoCtx(ana, { tema, desktop });

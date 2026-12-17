@@ -194,6 +194,9 @@ function answer(body: Body): { text: string; cite: boolean; segments?: Segment[]
   }
   if (system.startsWith('Revisas traducciones')) return { text: 'SIN CAMBIOS', cite: false };
   // Planes de la comunidad (api/_planes.ts): la revisión antes de Descubrir y los días que propone la IA
+  if (system.startsWith('Describes en inglés, en una o dos frases, la escena para la portada')) {
+    return { text: 'A clay oil lamp burning on a stone windowsill at dawn, olive trees and soft hills of Galilee beyond.', cite: false };
+  }
   if (system.startsWith('Eres quien revisa los planes de lectura')) {
     const raro = first.includes('purgatorio');
     return {

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Welcome from '@/components/comunidad/Welcome';
+import PortadaPlan, { conPortada } from '@/components/PortadaPlan';
 import { Button, ErrorText, text } from '@/components/comunidad/ui';
 import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import { useAccount } from '@/lib/comunidad';
@@ -66,6 +67,9 @@ function Fila({ plan, colors }: { plan: PlanMio; colors: Colors }) {
       accessibilityRole="button"
       style={({ pressed }) => [styles.fila, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
     >
+      {conPortada('', plan.portada ?? null) && (
+        <PortadaPlan id="" portada={plan.portada ?? null} colors={colors} style={[styles.thumb, { backgroundColor: colors.accentSoft }]} />
+      )}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={[styles.punto, { backgroundColor: tono }]} />
@@ -87,4 +91,5 @@ const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
   punto: { width: 7, height: 7, borderRadius: 4 },
+  thumb: { width: 84, height: 56, borderRadius: 12 },
 });

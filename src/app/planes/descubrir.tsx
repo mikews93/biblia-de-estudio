@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Platform } from 'react-native';
 
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan, { conPortada } from '@/components/PortadaPlan';
 import { BookmarkIcon, ChevronRightIcon, CloseIcon, PlusIcon, SearchIcon } from '@/components/icons';
 import { type Book, getBooks } from '@/lib/data';
 import { type Filtro, type PlanDescubrir, deComunidad, deZarza, duracionTexto, filtrar, ordenar, porqueTerminaste } from '@/lib/descubrirPlanes';
@@ -211,9 +212,17 @@ function Fila({ plan, empezado, colors, onPress }: { plan: PlanDescubrir; empeza
       style={({ pressed }) => [styles.fila, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
       testID={`descubrir-${plan.id}`}
     >
-      <View style={[styles.icono, { backgroundColor: colors.accentSoft }]}>
-        <PlanIcon icono={plan.icono} color={colors.accent} size={24} />
-      </View>
+      <PortadaPlan
+        id={plan.id}
+        portada={plan.deZarza ? undefined : (plan.portada ?? null)}
+        mini
+        colors={colors}
+        style={[conPortada(plan.id, plan.deZarza ? undefined : (plan.portada ?? null)) ? styles.thumb : styles.icono, { backgroundColor: colors.accentSoft }]}
+      >
+        <View style={[styles.icono, { backgroundColor: colors.accentSoft }]}>
+          <PlanIcon icono={plan.icono} color={colors.accent} size={24} />
+        </View>
+      </PortadaPlan>
       <View style={{ flex: 1 }}>
         <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }} numberOfLines={2}>
           {plan.titulo}
@@ -235,25 +244,34 @@ function Fila({ plan, empezado, colors, onPress }: { plan: PlanDescubrir; empeza
 }
 
 function Grande({ plan, colors, onPress }: { plan: PlanDescubrir; colors: Colors; onPress: () => void }) {
+  const portada = plan.deZarza ? undefined : (plan.portada ?? null);
+  const con = conPortada(plan.id, portada);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.grande, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [styles.grande, con && styles.grandeCon, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.85 }]}
+      testID={`destacado-${plan.id}`}
     >
-      <View style={styles.grandeGlyph} aria-hidden>
-        <PlanIcon icono={plan.icono} color={colors.accent} size={110} strokeWidth={1.2} />
+      {con ? (
+        <PortadaPlan id={plan.id} portada={portada} mini colors={colors} style={[styles.grandePortada, { backgroundColor: colors.accentSoft }]} />
+      ) : (
+        <View style={styles.grandeGlyph} aria-hidden>
+          <PlanIcon icono={plan.icono} color={colors.accent} size={110} strokeWidth={1.2} />
+        </View>
+      )}
+      <View style={con ? styles.grandeTexto : { flex: 1 }}>
+        <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
+          {(plan.deZarza ? 'DE ZARZA' : 'DE LA COMUNIDAD') + ` · ${duracionTexto(plan).toUpperCase()}`}
+        </Text>
+        <Text style={{ color: colors.text, fontFamily: serif, fontSize: 21, lineHeight: 26, marginTop: 8 }} numberOfLines={2}>
+          {plan.titulo}
+        </Text>
+        <Text style={{ color: colors.text, opacity: 0.75, fontSize: 13, lineHeight: 18, marginTop: 6 }} numberOfLines={con ? 2 : 3}>
+          {plan.descripcion}
+        </Text>
+        {plan.autor && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 'auto', paddingTop: 10 }}>Por {plan.autor}</Text>}
       </View>
-      <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
-        {(plan.deZarza ? 'DE ZARZA' : 'DE LA COMUNIDAD') + ` · ${duracionTexto(plan).toUpperCase()}`}
-      </Text>
-      <Text style={{ color: colors.text, fontFamily: serif, fontSize: 21, lineHeight: 26, marginTop: 8 }} numberOfLines={2}>
-        {plan.titulo}
-      </Text>
-      <Text style={{ color: colors.text, opacity: 0.75, fontSize: 13, lineHeight: 18, marginTop: 6 }} numberOfLines={3}>
-        {plan.descripcion}
-      </Text>
-      {plan.autor && <Text style={{ color: colors.muted, fontSize: 12, marginTop: 'auto', paddingTop: 10 }}>Por {plan.autor}</Text>}
     </Pressable>
   );
 }
@@ -291,6 +309,10 @@ const styles = StyleSheet.create({
   carrusel: { marginHorizontal: -20, paddingHorizontal: 20 },
   grande: { width: 260, minHeight: 190, borderRadius: 22, padding: 18, overflow: 'hidden' },
   grandeGlyph: { position: 'absolute', right: -14, bottom: -18, opacity: 0.13 },
+  grandeCon: { padding: 0 },
+  grandePortada: { width: '100%', height: 140 },
+  grandeTexto: { flex: 1, padding: 16, paddingTop: 12 },
+  thumb: { width: 68, height: 46, borderRadius: 12 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   icono: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   crear: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1.5, borderStyle: 'dashed', padding: 14, marginTop: 14 },

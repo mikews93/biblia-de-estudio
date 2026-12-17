@@ -2,7 +2,10 @@
 // El servidor está en api/_planes.ts (por /api/comunidades); lo común, en src/lib/planUsuario.ts.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { ApiError, api, apiSinCuenta } from './comunidad';
 import type { Borrador, PlanUsuario } from './planUsuario';
@@ -52,6 +55,43 @@ export async function despublicarPlan(codigo: string) {
 export const retirarPlan = (codigo: string) => api('planRetirar', { codigo });
 export const reportarPlan = (codigo: string, motivo: string) => api('planReportar', { codigo, motivo });
 export const sugerirPlan = (tema: string, dias: number) => api<{ plan: Borrador }>('planSugerir', { tema, dias }).then((r) => r.plan);
+
+// --- Portadas (api/_planes.ts) ---
+
+/** Si el servidor puede crear portadas con IA (tiene las claves de Cloudflare). */
+export const opcionesPortada = () => api<{ ia: boolean }>('planPortadaOpciones').catch(() => ({ ia: false }));
+
+/** Ancho de la portada subida: el de las portadas de Zarza (1280 × 853, 3:2). */
+const ANCHO_PORTADA = 1280;
+
+/**
+ * Abre la galería, recorta la foto al centro en 3:2, la achica y la sube. Devuelve su dirección, o null si la persona
+ * no eligió ninguna.
+ */
+export async function subirPortada(): Promise<string | null> {
+  const picked = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: Platform.OS !== 'web',
+    aspect: [3, 2],
+    quality: 1,
+  });
+  const asset = picked.assets?.[0];
+  if (picked.canceled || !asset) return null;
+  const { width: w, height: h } = await ImageManipulator.manipulate(asset.uri).renderAsync();
+  const ancho = Math.min(w, Math.round((h * 3) / 2));
+  const alto = Math.round((ancho * 2) / 3);
+  const final = Math.min(ANCHO_PORTADA, ancho);
+  const img = ImageManipulator.manipulate(asset.uri)
+    .crop({ originX: Math.round((w - ancho) / 2), originY: Math.round((h - alto) / 2), width: ancho, height: alto })
+    .resize({ width: final, height: Math.round((final * 2) / 3) });
+  const saved = await (await img.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
+  if (!saved.base64) throw new Error('No se pudo leer la foto');
+  return (await api<{ url: string }>('planPortadaSubir', { imagen: saved.base64 })).url;
+}
+
+/** Crea una portada en la acuarela de Zarza con el título, la descripción y, si la hay, la idea de la persona. */
+export const crearPortadaIA = (titulo: string, descripcion: string, idea: string) =>
+  api<{ url: string; quedan: number }>('planPortadaIA', { titulo, descripcion, idea });
 
 export const cuidarPlanes = () => api<{ planes: PlanCuidar[] }>('cuidarPlanes').then((r) => r.planes);
 export const cuidarPlan = (codigo: string, decision: 'aprobar' | 'rechazar' | 'destacar', extra: { motivo?: string; destacado?: boolean } = {}) =>

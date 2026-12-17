@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import PortadaPlan, { conPortada } from '@/components/PortadaPlan';
 import { Button, ErrorText, Field, useAction } from '@/components/comunidad/ui';
+import { portadaDeZarza } from '@/lib/planUsuario';
 import { ChevronDownIcon, ChevronRightIcon, StarIcon } from '@/components/icons';
 import { type Book, getBooks } from '@/lib/data';
 import { diasTexto, nombreCategoria, planUsuarioId } from '@/lib/planUsuario';
@@ -116,6 +118,14 @@ function Tarjeta({ plan, books, colors, onDone, abierto }: { plan: PlanCuidar; b
         </View>
       )}
 
+      {ver && conPortada('', plan.portada ?? null) && (
+        <View style={{ marginTop: 12 }}>
+          <PortadaPlan id="" portada={plan.portada ?? null} colors={colors} style={[styles.portada, { backgroundColor: colors.accentSoft }]} />
+          <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6 }}>
+            {portadaDeZarza(plan.portada) ? 'Portada de Zarza' : 'Portada que subió o pintó con IA: mírala también.'}
+          </Text>
+        </View>
+      )}
       {ver && (
         <View style={{ marginTop: 12, gap: 10 }}>
           <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>{plan.descripcion}</Text>
@@ -174,6 +184,7 @@ function Tarjeta({ plan, books, colors, onDone, abierto }: { plan: PlanCuidar; b
 }
 
 const styles = StyleSheet.create({
+  portada: { width: '100%', aspectRatio: 3 / 2, maxHeight: 260, borderRadius: 14 },
   seccion: { fontFamily: serif, fontSize: 19, marginTop: 8 },
   card: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
   sombra: { boxShadow: '0 1px 3px rgba(0,0,0,0.06)' } as object,

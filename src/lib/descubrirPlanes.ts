@@ -16,6 +16,8 @@ export type PlanDescubrir = {
   aTuRitmo?: boolean;
   categorias: Categoria[];
   icono: PlanIcono;
+  /** De la comunidad: «zarza:<id>» o la dirección de su foto. Los de Zarza la buscan por su id. */
+  portada?: string | null;
   /** Quien lo escribió (en los de la comunidad). */
   autor?: string;
   iglesia?: string | null;
@@ -77,6 +79,7 @@ export function deComunidad(p: PlanUsuario): PlanDescubrir {
     dias: p.dias.length,
     categorias: p.categorias,
     icono: 'libro',
+    portada: p.portada ?? null,
     autor: p.autor.nombre,
     iglesia: p.autor.iglesia,
     deZarza: false,

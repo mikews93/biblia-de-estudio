@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import PortadaEditor from '@/components/PortadaEditor';
 import Welcome from '@/components/comunidad/Welcome';
 import { confirm } from '@/components/comunidad/confirm';
 import { Button, ErrorText, Field, text } from '@/components/comunidad/ui';
@@ -61,7 +62,7 @@ export default function CrearPlan() {
   useEffect(() => {
     if (editar) {
       verPlan(editar)
-        .then((p) => setPlan({ titulo: p.titulo, descripcion: p.descripcion, categorias: p.categorias, dias: p.dias }))
+        .then((p) => setPlan({ titulo: p.titulo, descripcion: p.descripcion, categorias: p.categorias, dias: p.dias, portada: p.portada ?? null }))
         .catch((e: Error) => setError(e.message));
       return;
     }
@@ -94,7 +95,8 @@ export default function CrearPlan() {
     return error ? <ErrorText>{error}</ErrorText> : <ActivityIndicator color={colors.accent} style={{ marginTop: 48 }} />;
   }
 
-  const cambiar = (patch: Partial<Borrador>) => setPlan({ ...plan, ...patch });
+  // Con la función: una portada que llega tras subirla o pintarla no borra lo que se escribió mientras
+  const cambiar = (patch: Partial<Borrador>) => setPlan((p) => (p ? { ...p, ...patch } : p));
   const cambiarDia = (i: number, patch: Partial<DiaPlan>) => cambiar({ dias: plan.dias.map((d, j) => (j === i ? { ...d, ...patch } : d)) });
   const mover = (i: number, a: number) => {
     const dias = [...plan.dias];
@@ -141,7 +143,7 @@ export default function CrearPlan() {
         {!editar && <ConLaIA colors={colors} onPlan={async (p) => {
           const vacio = plan.dias.every((d) => !d.lecturas.length && !d.nota) && !plan.titulo;
           if (!vacio && !(await confirm('¿Usar la propuesta?', 'Reemplaza los días que ya tienes.', 'Usar'))) return;
-          setPlan({ ...p, categorias: plan.categorias.length ? plan.categorias : p.categorias });
+          setPlan({ ...p, categorias: plan.categorias.length ? plan.categorias : p.categorias, portada: plan.portada ?? null });
         }} />}
 
         <View style={{ gap: 14, marginTop: 8 }}>
@@ -155,6 +157,14 @@ export default function CrearPlan() {
             maxLength={MAX_DESCRIPCION_PLAN}
           />
         </View>
+
+        <PortadaEditor
+          portada={plan.portada}
+          titulo={plan.titulo}
+          descripcion={plan.descripcion}
+          onChange={(portada) => cambiar({ portada })}
+          colors={colors}
+        />
 
         <Text style={[styles.label, { color: colors.muted }]}>TEMAS · HASTA {MAX_CATEGORIAS_PLAN}</Text>
         <View style={styles.chips}>

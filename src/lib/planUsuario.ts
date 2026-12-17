@@ -72,6 +72,8 @@ export type PlanUsuario = {
   descripcion: string;
   categorias: Categoria[];
   dias: DiaPlan[];
+  /** La portada: «zarza:<id>» (una acuarela de Zarza, public/planes/) o la dirección de una foto subida o creada con IA. */
+  portada?: string | null;
   /** Quien lo escribió: su nombre y, si lo puso en su perfil, su iglesia. */
   autor: { nombre: string; iglesia: string | null; foto: string | null };
   estado: Estado;
@@ -87,7 +89,18 @@ export type PlanUsuario = {
 };
 
 /** El borrador que se edita en /planes/crear: lo mismo sin lo que pone el servidor. */
-export type Borrador = Pick<PlanUsuario, 'titulo' | 'descripcion' | 'categorias' | 'dias'>;
+export type Borrador = Pick<PlanUsuario, 'titulo' | 'descripcion' | 'categorias' | 'dias' | 'portada'>;
+
+/** «zarza:<id>» o una dirección (el servidor comprueba que la subió o la creó quien escribe el plan). */
+export function limpiarPortada(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  if (/^zarza:[a-z0-9-]{1,40}$/.test(v)) return v;
+  if (v.length <= 300 && /^(https:\/\/|\/(?!\/))[^\s"'<>]+$/.test(v)) return v;
+  return null;
+}
+
+/** La portada de Zarza que hay detrás de «zarza:<id>», o null si es una foto. */
+export const portadaDeZarza = (portada?: string | null) => (portada?.startsWith('zarza:') ? portada.slice(6) : null);
 
 export const planUsuarioId = (codigo: string) => `c-${codigo}`;
 export const codigoDePlanId = (id: string) => (id.startsWith('c-') && CODIGO_PLAN.test(id.slice(2)) ? id.slice(2) : null);
@@ -141,7 +154,8 @@ export function limpiarBorrador(raw: unknown, capitulos: Record<string, number>)
   dias.forEach((d, i) => {
     if (!d.lecturas.length) faltas.push(`El día ${i + 1} no tiene lectura.`);
   });
-  return { plan: { titulo, descripcion, categorias, dias }, faltas };
+  const portada = limpiarPortada(r.portada);
+  return { plan: { titulo, descripcion, categorias, dias, portada }, faltas };
 }
 
 /** Para publicar en Descubrir hace falta algo más que un borrador: categorías y una reflexión o pregunta por día. */
@@ -160,7 +174,7 @@ export function faltasParaPublicar(plan: Borrador): string[] {
 }
 
 /** Un plan propio como plan de la app: se lee un día tras otro, con los títulos, preguntas y reflexiones de su autor. */
-export function defDePlanUsuario(p: Pick<PlanUsuario, 'codigo' | 'titulo' | 'descripcion' | 'dias' | 'autor'>): PlanDef {
+export function defDePlanUsuario(p: Pick<PlanUsuario, 'codigo' | 'titulo' | 'descripcion' | 'dias' | 'autor' | 'portada'>): PlanDef {
   return {
     id: planUsuarioId(p.codigo),
     title: p.titulo,
@@ -174,6 +188,7 @@ export function defDePlanUsuario(p: Pick<PlanUsuario, 'codigo' | 'titulo' | 'des
     questions: p.dias.map((d) => d.pregunta),
     notas: p.dias.map((d) => d.nota),
     autor: p.autor.nombre,
+    portada: p.portada ?? undefined,
   };
 }
 
@@ -216,6 +231,7 @@ export const borradorVacio = (): Borrador => ({
   descripcion: '',
   categorias: [],
   dias: [{ titulo: '', lecturas: [], nota: '', pregunta: '' }],
+  portada: null,
 });
 
 export const ESTADO_TEXTO: Record<Estado, string> = {
