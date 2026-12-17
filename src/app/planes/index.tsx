@@ -2,7 +2,7 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon, ChevronRightIcon, PeopleIcon, PlusIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, CompassIcon, PeopleIcon, PencilIcon, PlusIcon } from '@/components/icons';
 import PlanCard, { shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
 import { SectionTitle, text } from '@/components/comunidad/ui';
@@ -39,6 +39,34 @@ export default function Planes() {
         Dinos cuánto tiempo tienes y el plan se adapta a ti. Si un día no puedes, el plan te espera: aquí no se pierde
         nada.
       </Text>
+
+      {/* Descubrir y crear (como en YouVersion): los planes de la comunidad, revisados antes de salir */}
+      <View style={styles.puertas}>
+        <Pressable
+          onPress={() => navigate(() => router.push('/planes/descubrir' as never), 'forward')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.puerta, { backgroundColor: colors.accent }, pressed && styles.pressed]}
+          testID="planes-descubrir"
+        >
+          <CompassIcon color={colors.surface} size={24} />
+          <Text style={[styles.puertaTitulo, { color: colors.surface }]}>Descubrir planes</Text>
+          <Text style={{ color: colors.surface, opacity: 0.85, fontSize: 13 }}>Por tema, de Zarza y de la comunidad</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigate(() => router.push('/planes/crear' as never), 'forward')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.puerta, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
+          testID="planes-crear"
+        >
+          <PencilIcon color={colors.accent} size={24} />
+          <Text style={[styles.puertaTitulo, { color: colors.text }]}>Crear un plan</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>Para tu grupo o para todos</Text>
+        </Pressable>
+      </View>
+      <Pressable onPress={() => navigate(() => router.push('/planes/mios' as never), 'forward')} style={styles.misCreados} hitSlop={6}>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Planes que creaste</Text>
+        <ChevronRightIcon color={colors.accent} size={15} />
+      </Pressable>
 
       <View style={{ marginTop: 16 }}>
         <PlanRow
@@ -252,4 +280,8 @@ const styles = StyleSheet.create({
   books: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   book: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 7 },
   pressed: { opacity: 0.8 },
+  puertas: { flexDirection: 'row', gap: 12, marginTop: 18 },
+  puerta: { flex: 1, borderRadius: 20, padding: 16, gap: 4, minHeight: 124 },
+  puertaTitulo: { fontFamily: serif, fontSize: 19, marginTop: 8 },
+  misCreados: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 12 },
 });

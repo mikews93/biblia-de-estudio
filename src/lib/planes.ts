@@ -5,6 +5,8 @@ import { lanzarConfeti } from './confeti';
 import { Book, getWords } from './data';
 import { getEstudioReel, planEstudioId } from './estudiosReel';
 import { PLANS, PlanDef } from './planesCatalogo';
+import { lecturasPorDia } from './planUsuario';
+import { defPropio } from './planesPropios';
 import { cambio, Entradas, registrar } from './sincronia';
 import { addDays, dateKey, nextSeason, parseDate, seasonDates, todayKey } from './temporadas';
 
@@ -119,6 +121,8 @@ export function planDef(id: string, books: Book[]): PlanDef | undefined {
     return { id, title: book.name, description: `Tu plan para leer ${book.name} completo.`, icon: '☰', icono: 'libro', spec: [[book.id]] };
   }
   if (id.startsWith('estudio-')) return planDeEstudio(id.slice(8));
+  // Los que escribe la gente (src/lib/planUsuario.ts), desde la copia del dispositivo
+  if (id.startsWith('c-')) return defPropio(id);
   return PLANS.find((p) => p.id === id);
 }
 
@@ -201,6 +205,13 @@ export function planDays(plan: MyPlan, def: PlanDef | undefined, w: Words | null
   if (def?.season) {
     const dates = seasonDates(def.season, Number(plan.id.split('-').pop()), plan.readings.length);
     return plan.readings.map((_, i) => ({ readings: [i], title: def.days?.[i], date: dates[i] }));
+  }
+  // Los que escribe la gente: cada día con sus capítulos (uno o varios), su título y su reflexión
+  if (def?.porDia) {
+    return lecturasPorDia(
+      plan.readings.map((_, i) => i),
+      def.porDia,
+    ).map((readings, d) => ({ readings, title: def.days?.[d] }));
   }
   // Los planes para un momento de la vida van un capítulo por día, con su título
   if (def?.tema || def?.sermones) return plan.readings.map((_, i) => ({ readings: [i], title: def.days?.[i] }));

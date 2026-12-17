@@ -1,12 +1,14 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Welcome from '@/components/comunidad/Welcome';
 import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
 import { Grupo, TIPOS, TipoGrupo, api, refreshGroups, today, useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
 import { PLANS } from '@/lib/planesCatalogo';
+import { type PlanUsuario, CODIGO_PLAN, limpiarCodigoPlan } from '@/lib/planUsuario';
+import { verPlan } from '@/lib/planesComunidad';
 import { seasonTint } from '@/lib/retos';
 import { nextSeason } from '@/lib/temporadas';
 import { serif, useColors } from '@/lib/theme';
@@ -34,10 +36,13 @@ const retos = () =>
     .map((def) => ({ def, run: nextSeason(def)! }))
     .sort((a, b) => a.run.start.localeCompare(b.run.start));
 
-/** Crear un grupo o, con ?editar=<id>, cambiar su nombre y su plan. Con ?reto=<id> propone ese reto de temporada. */
+/**
+ * Crear un grupo o, con ?editar=<id>, cambiar su nombre y su plan. Con ?reto=<id> propone ese reto de temporada; con
+ * ?plan=CODIGO, un plan que escribió alguien de la comunidad (src/lib/planUsuario.ts).
+ */
 export default function NewGroup() {
   const colors = useColors();
-  const { editar, reto: retoParam } = useLocalSearchParams<{ editar?: string; reto?: string }>();
+  const { editar, reto: retoParam, plan: planParam } = useLocalSearchParams<{ editar?: string; reto?: string; plan?: string }>();
   const { ready, usuario } = useAccount();
   const [books, setBooks] = useState<Book[]>([]);
   const [name, setName] = useState('');
@@ -48,7 +53,10 @@ export default function NewGroup() {
   const [start, setStart] = useState(today());
   const options = retos();
   const suggested = options.find((o) => o.def.id === retoParam);
-  const [kind, setKind] = useState<'libro' | 'reto'>(suggested ? 'reto' : 'libro');
+  const [kind, setKind] = useState<'libro' | 'reto' | 'propio'>(planParam ? 'propio' : suggested ? 'reto' : 'libro');
+  const [encontrado, setEncontrado] = useState<PlanUsuario | null>(null);
+  const [codigoPropio, setCodigoPropio] = useState(planParam ?? '');
+  const [propioError, setPropioError] = useState<string | null>(null);
   const [retoId, setRetoId] = useState(() => {
     const pick = suggested ?? options[0];
     return `${pick.def.id}-${pick.run.year}`;
@@ -67,6 +75,17 @@ export default function NewGroup() {
     getBooks().then(setBooks).catch(() => {});
   }, []);
 
+  // El plan de la comunidad: por el parámetro, por el plan que ya tiene el grupo o pegando su enlace
+  useEffect(() => {
+    const c = limpiarCodigoPlan(codigoPropio.split('/').pop() ?? '');
+    if (!CODIGO_PLAN.test(c)) return;
+    verPlan(c)
+      .then((p) => (setEncontrado(p), setPropioError(null)))
+      .catch((e: Error) => setPropioError(e.message));
+  }, [codigoPropio]);
+  const codigoLimpio = limpiarCodigoPlan(codigoPropio.split('/').pop() ?? '');
+  const propio = encontrado?.codigo === codigoLimpio ? encontrado : null;
+
   useEffect(() => {
     if (!editar || !usuario) return;
     api<{ grupo: Grupo }>('grupo', { grupo: editar }).then(({ grupo }) => {
@@ -78,9 +97,13 @@ export default function NewGroup() {
         setKind('reto');
         setRetoId(grupo.plan.reto);
       }
+      if (grupo.plan.propio && !planParam) {
+        setKind('propio');
+        setCodigoPropio(grupo.plan.propio);
+      }
       if (grupo.plan.inicio) setStart(grupo.plan.inicio);
     });
-  }, [editar, usuario]);
+  }, [editar, usuario, planParam]);
 
   const book = books.find((b) => b.id === bookId);
   const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -105,7 +128,16 @@ export default function NewGroup() {
       const body = {
         nombre: name,
         tipo: type,
-        plan: kind === 'reto' ? { reto: retoId } : book ? { libro: book.id, inicio: start, porDia: perDay } : null,
+        plan:
+          kind === 'reto'
+            ? { reto: retoId }
+            : kind === 'propio'
+              ? propio
+                ? { propio: propio.codigo, inicio: start }
+                : null
+              : book
+                ? { libro: book.id, inicio: start, porDia: perDay }
+                : null,
       };
       if (editar) {
         await api('editarGrupo', { grupo: editar, ...body });
@@ -135,12 +167,44 @@ export default function NewGroup() {
             options={[
               { value: 'libro', label: 'Un libro de la Biblia' },
               { value: 'reto', label: 'Un reto de temporada' },
+              { value: 'propio', label: 'Un plan de la comunidad' },
             ]}
             value={kind}
-            onChange={(k) => setKind(k as 'libro' | 'reto')}
+            onChange={(k) => setKind(k as 'libro' | 'reto' | 'propio')}
           />
           <View style={{ height: 14 }} />
-          {kind === 'reto' ? (
+          {kind === 'propio' ? (
+            <>
+              {!propio && (
+                <>
+                  <Field value={codigoPropio} onChangeText={setCodigoPropio} placeholder="Pega el enlace del plan (zarzabiblia.com/p/…)" autoCapitalize="none" />
+                  {propioError && <ErrorText>{propioError}</ErrorText>}
+                  <Pressable onPress={() => navigate(() => router.push('/planes/descubrir' as never), 'forward')} style={{ marginTop: 10 }}>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Buscar uno en Descubrir</Text>
+                  </Pressable>
+                </>
+              )}
+              {propio && (
+                <>
+                  <View style={[styles.reto, { backgroundColor: colors.accentSoft, marginTop: 0 }]}>
+                    <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.8 }}>
+                      POR {propio.autor.nombre.toUpperCase()}
+                    </Text>
+                    <Text style={[styles.retoTitle, { color: colors.text }]}>{propio.titulo}</Text>
+                    <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
+                      {propio.dias.length} {propio.dias.length === 1 ? 'día' : 'días'}: del {longDate(start)} al{' '}
+                      {longDate(addDays(start, propio.dias.length - 1))}, con la reflexión y la pregunta de cada día para conversar.
+                    </Text>
+                    <Pressable onPress={() => setCodigoPropio('')} style={{ marginTop: 10 }}>
+                      <Text style={{ color: colors.accent, fontWeight: '700' }}>Elegir otro plan</Text>
+                    </Pressable>
+                  </View>
+                  <SectionTitle>Empieza</SectionTitle>
+                  <Chips options={startOptions} value={start} onChange={setStart} />
+                </>
+              )}
+            </>
+          ) : kind === 'reto' ? (
             <>
               <Chips
                 options={options.map((o) => ({ value: `${o.def.id}-${o.run.year}`, label: `${seasonTint(o.def.season!, colors).name} ${o.run.year}` }))}
