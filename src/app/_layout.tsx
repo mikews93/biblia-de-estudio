@@ -4,7 +4,7 @@ import '@/lib/planesComunidad';
 
 import { Stack, router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, Platform, View } from 'react-native';
 
 import AudioBar from '@/components/AudioBar';
@@ -26,7 +26,7 @@ import { instalarEscuchado } from '@/lib/escuchado';
 import { avisarAppAbierta, contarPantalla, enviarUso } from '@/lib/medir';
 import { fixedInTransition } from '@/lib/transition';
 import { usarRuta } from '@/lib/usoFunciones';
-import { ESPACIO_NINOS, SettingsProvider, isDark, useColors, useSettings } from '@/lib/theme';
+import { ESPACIO_NINOS, SettingsProvider, ajustesListos, isDark, useColors, useSettings } from '@/lib/theme';
 
 // La cabecera queda quieta en las transiciones (src/lib/transition.ts). headerStyle descarta los estilos
 // que no conoce, así que se fija cada parte por separado; el Stack de la web pasa estas opciones a Header
@@ -284,6 +284,13 @@ function hidePortadaWhenReady() {
 }
 
 export default function RootLayout() {
+  // En el teléfono los ajustes se leen del almacenamiento antes de pintar: el idioma elegido (src/lib/i18n.ts) tiene
+  // que estar desde el primer texto. Tarda milisegundos; en la web ya están leídos.
+  const [listos, setListos] = useState(Platform.OS === 'web');
+  useEffect(() => {
+    if (!listos) ajustesListos().then(() => setListos(true));
+  }, [listos]);
+  if (!listos) return null;
   return (
     <SettingsProvider>
       <AppStack />

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronRightIcon, ContrastIcon, DevicesIcon, DownloadIcon } from '@/components/icons';
+import { IDIOMAS_APP, idiomaDelDispositivo, t, type AjusteIdioma } from '@/lib/i18n';
+import { reiniciarApp } from '@/lib/reiniciar';
 import { navigate } from '@/lib/transition';
 
-import { Settings, sans, serif, themeSwatches, useColors, useSettings } from '@/lib/theme';
+import { Settings, guardarAjustesYa, sans, serif, themeSwatches, useColors, useSettings } from '@/lib/theme';
 
 /** Título de un ajuste que se guarda solo en este dispositivo (SOLO_DISPOSITIVO en src/lib/theme.ts). */
 function SoloAqui({ label }: { label: string }) {
@@ -14,10 +16,10 @@ function SoloAqui({ label }: { label: string }) {
       <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
       <View
         style={[styles.chip, { backgroundColor: colors.accentSoft }]}
-        accessibilityLabel="Se guarda solo en este dispositivo"
+        accessibilityLabel={t('Se guarda solo en este dispositivo')}
       >
         <DevicesIcon color={colors.muted} size={13} />
-        <Text style={[styles.chipText, { color: colors.muted }]}>Solo este dispositivo</Text>
+        <Text style={[styles.chipText, { color: colors.muted }]}>{t('Solo este dispositivo')}</Text>
       </View>
     </View>
   );
@@ -48,15 +50,16 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar ajustes" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar ajustes')} />
       <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.muted }]}>Tema</Text>
+        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+        <Text style={[styles.label, { color: colors.muted }]}>{t('Tema')}</Text>
         <View style={styles.swatches}>
-          {themeSwatches.map((t) => {
-            const on = settings.theme === t.name;
-            const c = t.colors;
+          {themeSwatches.map((sw) => {
+            const on = settings.theme === sw.name;
+            const c = sw.colors;
             return (
-              <Pressable key={t.name} onPress={() => update({ theme: t.name })} style={styles.swatchWrap}>
+              <Pressable key={sw.name} onPress={() => update({ theme: sw.name })} style={styles.swatchWrap}>
                 <View
                   style={[
                     styles.swatch,
@@ -70,18 +73,18 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
                     <ContrastIcon color={colors.text} size={20} />
                   )}
                 </View>
-                <Text style={{ color: on ? colors.text : colors.muted, fontSize: 12, marginTop: 4 }}>{t.label}</Text>
+                <Text style={{ color: on ? colors.text : colors.muted, fontSize: 12, marginTop: 4 }}>{t(sw.label)}</Text>
               </Pressable>
             );
           })}
         </View>
 
-        <SoloAqui label="Tamaño" />
+        <SoloAqui label={t('Tamaño')} />
         <View style={styles.sizeRow}>
           <Pressable
             onPress={() => update({ fontSize: Math.max(14, settings.fontSize - 1) })}
             style={[styles.sizeButton, { borderColor: colors.border }]}
-            accessibilityLabel="Letra más pequeña"
+            accessibilityLabel={t('Letra más pequeña')}
           >
             <Text style={{ color: colors.text, fontSize: 14 }}>A</Text>
           </Pressable>
@@ -94,36 +97,64 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
               fontSize: settings.fontSize,
             }}
           >
-            En el principio era el Verbo
+            {t('En el principio era el Verbo')}
           </Text>
           <Pressable
             onPress={() => update({ fontSize: Math.min(30, settings.fontSize + 1) })}
             style={[styles.sizeButton, { borderColor: colors.border }]}
-            accessibilityLabel="Letra más grande"
+            accessibilityLabel={t('Letra más grande')}
           >
             <Text style={{ color: colors.text, fontSize: 22 }}>A</Text>
           </Pressable>
         </View>
         <Text style={[styles.nota, { color: colors.muted }]}>
-          Cada pantalla guarda su tamaño: el de la tablet no cambia el del teléfono.
+          {t('Cada pantalla guarda su tamaño: el de la tablet no cambia el del teléfono.')}
         </Text>
 
-        <Text style={[styles.label, { color: colors.muted }]}>Letra</Text>
+        <Text style={[styles.label, { color: colors.muted }]}>{t('Letra')}</Text>
         {segment('font', [
-          ['serif', 'Clásica'],
-          ['sans', 'Moderna'],
+          ['serif', t('Clásica')],
+          ['sans', t('Moderna')],
         ])}
 
-        <Text style={[styles.label, { color: colors.muted }]}>Texto</Text>
+        <Text style={[styles.label, { color: colors.muted }]}>{t('Texto')}</Text>
         {segment('layout', [
-          ['parrafo', 'Párrafo'],
-          ['versiculo', 'Un versículo por línea'],
+          ['parrafo', t('Párrafo')],
+          ['versiculo', t('Un versículo por línea')],
         ])}
 
-        <SoloAqui label="Pantalla al leer" />
+        <SoloAqui label={t('Idioma')} />
+        <View style={styles.idiomas}>
+          {([['auto', t('Del teléfono')], ...IDIOMAS_APP] as [AjusteIdioma, string][]).map(([valor, nombre]) => {
+            const on = (settings.idioma ?? 'auto') === valor;
+            return (
+              <Pressable
+                key={valor}
+                onPress={async () => {
+                  if (on) return;
+                  await guardarAjustesYa({ idioma: valor });
+                  await reiniciarApp();
+                }}
+                style={[styles.idioma, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accentSoft : 'transparent' }]}
+                accessibilityRole="button"
+                aria-selected={on}
+                testID={`idioma-${valor}`}
+              >
+                <Text style={{ color: on ? colors.text : colors.muted, fontWeight: '600', fontSize: 13 }}>{nombre}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={[styles.nota, { color: colors.muted }]}>
+          {settings.idioma === 'auto' || !settings.idioma
+            ? t('Ahora en {idioma}, el idioma de tu teléfono. La IA responde en este idioma.', { idioma: IDIOMAS_APP.find(([c]) => c === idiomaDelDispositivo())![1] })
+            : t('La app y la IA usan este idioma. Al cambiarlo, la app se vuelve a abrir.')}
+        </Text>
+
+        <SoloAqui label={t('Pantalla al leer')} />
         {segment('pantallaEncendida', [
-          [true, 'Siempre encendida'],
-          [false, 'Se apaga sola'],
+          [true, t('Siempre encendida')],
+          [false, t('Se apaga sola')],
         ])}
 
         <Pressable
@@ -135,9 +166,10 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
           accessibilityRole="link"
         >
           <DownloadIcon color={colors.accent} size={20} />
-          <Text style={{ color: colors.text, fontWeight: '600', flex: 1 }}>Leer sin conexión</Text>
+          <Text style={{ color: colors.text, fontWeight: '600', flex: 1 }}>{t('Leer sin conexión')}</Text>
           <ChevronRightIcon color={colors.accent} size={18} />
         </Pressable>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -153,7 +185,8 @@ const styles = StyleSheet.create({
     maxWidth: '94%',
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: 16,
+    maxHeight: '86%',
+    overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 16,
@@ -171,6 +204,8 @@ const styles = StyleSheet.create({
   sizeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sizeButton: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', borderRadius: 10, padding: 3 },
+  idiomas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  idioma: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
   link: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 14 },
 });

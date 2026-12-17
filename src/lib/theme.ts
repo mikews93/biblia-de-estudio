@@ -74,11 +74,13 @@ export type Settings = {
   pantallaEncendida: boolean;
   /** «Lectura tranquila»: sin rachas, insignias ni porcentajes (src/lib/tranquila.ts). */
   tranquila: boolean;
+  /** Idioma de la app y de la IA: el del dispositivo («auto») o uno elegido (src/lib/i18n.ts). */
+  idioma: 'auto' | 'es' | 'en' | 'pt';
 };
 
 export type Modo = 'general' | 'jovenes' | 'ninos';
 
-const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false };
+const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false, idioma: 'auto' };
 const KEY = 'ajustes';
 
 type Ctx = { settings: Settings; update: (patch: Partial<Settings>) => void };
@@ -126,7 +128,7 @@ function write(next: Settings) {
  * Ajustes que dependen de la pantalla: cada dispositivo guarda los suyos y no se mandan a la cuenta. Así la letra
  * grande de la tablet no agranda la del teléfono, ni la pantalla siempre encendida del atril se pasa al bolsillo.
  */
-export const SOLO_DISPOSITIVO = ['fontSize', 'pantallaEncendida'] as const satisfies readonly (keyof Settings)[];
+export const SOLO_DISPOSITIVO = ['fontSize', 'pantallaEncendida', 'idioma'] as const satisfies readonly (keyof Settings)[];
 type SoloDispositivo = (typeof SOLO_DISPOSITIVO)[number];
 
 export function partirAjustes(s: Settings): Partial<Settings> {
@@ -172,6 +174,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSettings = () => useContext(SettingsContext);
+
+/** Cambia ajustes y espera a que queden guardados (para el idioma, que reinicia la app justo después). */
+export async function guardarAjustesYa(patch: Partial<Settings>) {
+  const next = ajustar({ ...current, ...patch });
+  current = next;
+  listeners.forEach((l) => l());
+  await AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+}
+
+/** Espera a que los ajustes guardados estén leídos (en la web ya lo están desde el principio). */
+export const ajustesListos = () => load();
 
 /** Los ajustes fuera de React (por ejemplo, para saber el modo al pedir un estudio a la IA). */
 export const getSettings = () => current;

@@ -66,7 +66,7 @@ export default function VersionPicker({ versions, onClose, estudio }: Props) {
                         {estudio && v.licensed
                           ? 'Los versículos del estudio se muestran en esta; la IA trabaja con la RV1909'
                           : estudio && otro
-                            ? 'La IA responde en español y cita esta versión'
+                            ? 'La IA cita esta versión tal cual'
                             : v.licensed
                               ? `${v.credit.split(' · ')[1]}${otro ? ' · en línea' : ''}`
                               : v.credit.split(' · ').slice(1).join(' · ')}
