@@ -66,6 +66,16 @@ export default function UsoZarza({ colors }: { colors: Colors }) {
       valor: data.devocionales.hechosMes,
       nota: `${plural(data.devocionales.personasMes, 'persona', 'personas')}, ${data.devocionales.repiten} en 2+ días`,
     },
+    data.taller && {
+      label: 'Usan el Taller (con cuenta)',
+      valor: data.taller.personas,
+      nota: `${data.taller.personasMes} en 30 días, ${plural(data.taller.mensajes, 'mensaje', 'mensajes')}`,
+    },
+    data.taller && {
+      label: 'Sermones terminados en el Taller',
+      valor: data.taller.sermones,
+      nota: plural(data.taller.conSermon, 'persona', 'personas'),
+    },
     data.invitadas !== null && { label: 'Llegaron con un enlace de amigo', valor: data.invitadas },
     data.enIglesias !== null && { label: 'En iglesias anfitrionas', valor: data.enIglesias },
     data.avisos && { label: 'Aparatos con avisos', valor: data.avisos.total, nota: data.avisos.sinCuenta ? `${data.avisos.sinCuenta} sin cuenta` : undefined },
