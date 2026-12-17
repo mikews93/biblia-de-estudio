@@ -1,10 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import Reacciones from '@/components/comunidad/Reacciones';
 import { AvatarZarza } from '@/components/comunidad/ui';
-import { ChevronRightIcon } from '@/components/icons';
+import { ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { type ComunidadHoy, comunidadHoy, cifrasComunidad, fraseAyudaste } from '@/lib/comunidadHoy';
 import { comment } from '@/lib/social';
 import type { Colors } from '@/lib/theme';
@@ -17,12 +18,29 @@ import { lineaVida } from '@/lib/vidaComunidad';
  * «Hoy en la comunidad» (Mike, 2026-12-15: que se sienta que hay gente, sin volverlo una competencia). La pregunta de
  * Zarza para responder sin salir de Hoy, frases de toda la comunidad que no son de nadie y, solo para quien compartió,
  * a cuántas personas les habló. Si hoy no hay nada que decir, no ocupa lugar.
+ *
+ * No se queda para siempre (Mike, 2026-12-16: «¿nunca se va?»): sale mientras haya una pregunta de Zarza sin
+ * responder; al responderla da las gracias y desde la próxima vez ya no está, hasta que Zarza pregunte otra cosa. La ✕
+ * la quita hasta mañana.
  */
+const OCULTA = 'comunidad-hoy-oculta';
+const hoyLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors: Colors; conCuenta: boolean; estilo?: object }) {
   const [d, setD] = useState<ComunidadHoy | null>(null);
   const [texto, setTexto] = useState('');
   const [enviada, setEnviada] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [oculta, setOculta] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(OCULTA)
+      .then((v) => setOculta(v === hoyLocal()))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -34,11 +52,18 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
     };
   }, [conCuenta]);
 
-  if (!d) return null;
+  if (!d || oculta) return null;
   const cifras = cifrasComunidad(d.numeros);
   const ayudaste = fraseAyudaste(d.ayudaste);
-  const z = d.zarza;
-  if (!z && cifras.length === 0 && !ayudaste) return null;
+  // La pregunta ya respondida no se vuelve a pedir (la de esta visita sí queda, para dar las gracias).
+  const z = d.zarza && (!d.respondi || enviada) ? d.zarza : null;
+  // Con cuenta, la tarjeta vive de la pregunta: sin pregunta por responder, se va. Sin cuenta quedan las cifras.
+  if (conCuenta ? !z : cifras.length === 0) return null;
+  const ocultar = () => {
+    tocar('hoy', 'ocultar-comunidad');
+    setOculta(true);
+    AsyncStorage.setItem(OCULTA, hoyLocal()).catch(() => {});
+  };
   const vida = z ? lineaVida(z.amigosReaccion, z.presencia) : null;
 
   const responder = async () => {
@@ -62,7 +87,19 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo]} testID="comunidad-hoy">
-      <Text style={[styles.kicker, { color: colors.warm }]}>Hoy en la comunidad</Text>
+      <View style={styles.cabeza}>
+        <Text style={[styles.kicker, { color: colors.warm, flex: 1 }]}>Hoy en la comunidad</Text>
+        <Pressable
+          onPress={ocultar}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Ocultar hasta mañana"
+          testID="comunidad-hoy-ocultar"
+          style={({ pressed }) => [styles.cerrar, pressed && { opacity: 0.6 }]}
+        >
+          <CloseIcon color={colors.muted} size={16} />
+        </Pressable>
+      </View>
 
       {z && (
         <View>
@@ -141,6 +178,8 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
 
 const styles = StyleSheet.create({
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 18, gap: 10 },
+  cabeza: { flexDirection: 'row', alignItems: 'center', marginTop: -4, marginRight: -6 },
+  cerrar: { padding: 6 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   zarza: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   pregunta: { fontFamily: serif, fontSize: 20, lineHeight: 27 },
