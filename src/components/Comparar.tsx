@@ -14,6 +14,7 @@ import { Book, Verse, Version, getChapter, getChapterExtras, getVersions } from 
 import { BOOK_SLUGS } from '@/lib/routes';
 import { Colors, isDark, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { idiomaDe } from '@/lib/idiomas';
 
 /** Todas las versiones (libres y con derechos) y las que se comparan, con la que se lee primero. */
 export function useCompareVersions() {
@@ -78,7 +79,9 @@ export function VersionChips({
         const base = v.id === reading;
         return (
           <View key={v.id} style={styles.chipWrap}>
-            {v.licensed && !all[i - 1]?.licensed && <View style={[styles.chipDivider, { backgroundColor: colors.border }]} />}
+            {i > 0 && ((v.licensed && !all[i - 1].licensed) || idiomaDe(v.id) !== idiomaDe(all[i - 1].id)) && (
+              <View style={[styles.chipDivider, { backgroundColor: colors.border }]} />
+            )}
             <Pressable
               onPress={() => onToggle(v.id)}
               disabled={base}

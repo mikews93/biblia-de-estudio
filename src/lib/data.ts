@@ -7,6 +7,7 @@ import { type Articulo, type EntradaLexico, type FilaDiccionario, claveLexico } 
 import { isOnline } from './conexion';
 import type { VerseVariants } from './diferencias';
 import { reportView } from './fums';
+import { porIdioma } from './idiomas';
 import { OFFLINE_DAYS, OFFLINE_MAX_VERSES, licensedById } from './licenciadas';
 
 // En web los datos se sirven desde public/data; en el teléfono, desde EXPO_PUBLIC_DATA_URL o la web publicada.
@@ -116,9 +117,11 @@ function getLicensedVersions(): Promise<Version[]> {
   return licensedVersions;
 }
 
-/** Versiones libres (en los datos de la app) y, detrás, las de API.Bible. */
+/** Por idioma (src/lib/idiomas.ts), y en cada idioma las libres (en los datos de la app) y detrás las de API.Bible. */
 export const getVersions = () =>
-  Promise.all([load<Version[]>('versions.json'), getLicensedVersions()]).then(([free, licensed]) => [...free, ...licensed]);
+  Promise.all([load<Version[]>('versions.json'), getLicensedVersions()]).then(([free, licensed]) =>
+    porIdioma([...free, ...licensed]).flatMap((g) => g.versiones),
+  );
 
 type LicensedChapter = {
   verses: Verse[];

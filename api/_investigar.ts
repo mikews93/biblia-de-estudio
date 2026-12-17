@@ -21,6 +21,7 @@ import { type Edades, GRUPOS, type Grupo, type Numero, cifrasDelTramo, marca, po
 import { parseCita } from '../src/lib/cita';
 import { type CapituloRow, type FichaDatos, type IndiceRow, buscarNombre, citasDeFicha, datosDe, delTramo, enlaceFicha, momentoDe } from './_personajes';
 import { ACTIVAS, Fuente, comenta } from '../src/lib/comentarioFuentes';
+import { IDIOMA_EN_ESPANOL, idiomaDe } from '../src/lib/idiomas';
 import { LICENSED } from '../src/lib/licenciadas';
 import { describeMorph } from '../src/lib/morph';
 import { original } from '../src/lib/original';
@@ -93,6 +94,11 @@ o un tramo del mismo capítulo de hasta tres versículos, como ⟪Romanos 8:28-3
 Versión: la persona lee la Biblia en la versión «${name}» (${abbr}), que tiene derechos de autor: su texto no lo recibes porque su licencia no permite pasarlo a la IA. Trabajas con la Reina-Valera 1909: cuando copies palabras de un versículo, di que son de la RV1909 («en la RV1909: …»). No reproduzcas de memoria el texto de la ${abbr} ni digas cómo lo traduce. Al tocar una cita, la app le muestra ese versículo en su ${abbr}.`;
   }
   if (l.id === 'rv1909') return '';
+  const idioma = IDIOMA_EN_ESPANOL[idiomaDe(l.id)];
+  if (idioma)
+    return `
+
+Versión: la persona lee la Biblia en ${idioma}, en la versión «${l.name}» (${l.abbr}). El texto de los pasajes viene en esa versión. Responde siempre en español. Cuando copies palabras de un versículo, cópialas tal cual en ${idioma}, llámala por su sigla y, si ayuda a entender, pon tu traducción al español entre paréntesis. Las glosas del texto original son literales y no siempre coinciden con sus palabras.`;
   return `
 
 Versión: la persona lee la Biblia en la versión «${l.name}» (${l.abbr}). El texto de los pasajes viene en esa versión: cuando copies palabras de un versículo, cópialas tal cual están en la ${l.abbr} y llámala por su sigla. Las glosas del texto original son literales y no siempre coinciden con sus palabras.`;
