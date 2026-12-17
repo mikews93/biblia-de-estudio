@@ -36,6 +36,10 @@ export const SOBRE_VERSION: Record<string, string> = {
   niv: 'En inglés. Necesita internet.',
   nasb: 'En inglés, literal y precisa. Necesita internet.',
   amp: 'En inglés, amplía el sentido de cada palabra. Necesita internet.',
+  nvipt: 'En portugués, la NVI. Necesita internet.',
+  nbvp: 'En portugués, clara y actual. Necesita internet.',
+  bds: 'En francés, moderna y clara. Necesita internet.',
+  hfa: 'En alemán, moderna y clara. Necesita internet.',
   bsb: 'En inglés, moderna y fiel al original.',
   kjv: 'En inglés, la clásica de 1611 (revisión de 1769).',
   web: 'En inglés actual, traducción libre.',
@@ -49,7 +53,7 @@ export const SOBRE_VERSION: Record<string, string> = {
  * En la bienvenida van primero las versiones actuales más leídas (NBLA, NTV…, con internet) y luego las libres de la
  * más actual a la más antigua (Mike, 2026-10-30). Las de otros idiomas van al final.
  */
-export const ORDEN_VERSIONES = ['nbla', 'ntv', 'nvi', 'lbla', 'pdt', 'bes', 'blm', 'rvg', 'rv1909', 'rv1865', 'bsb', 'niv', 'nasb', 'kjv', 'amp', 'web', 'blivre', 'lsg', 'lut', 'riv'];
+export const ORDEN_VERSIONES = ['nbla', 'ntv', 'nvi', 'lbla', 'pdt', 'bes', 'blm', 'rvg', 'rv1909', 'rv1865', 'bsb', 'niv', 'nasb', 'kjv', 'amp', 'web', 'nvipt', 'nbvp', 'blivre', 'bds', 'lsg', 'hfa', 'lut', 'riv'];
 export const ordenBienvenida = <T extends { id: string }>(versiones: T[]) => {
   const pos = (id: string) => (ORDEN_VERSIONES.includes(id) ? ORDEN_VERSIONES.indexOf(id) : ORDEN_VERSIONES.length);
   return [...versiones].sort((a, b) => pos(a.id) - pos(b.id));
