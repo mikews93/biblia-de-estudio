@@ -25,6 +25,7 @@ import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   book: Book;
   chapter: number;
@@ -192,7 +193,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                 accessibilityLabel={`Escuchar ${book.name} ${chapter}`}
               >
                 <IconText icon={ListenIcon} color={colors.accent} size={14} gap={5}>
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>Escuchar</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>{tr('Escuchar')}</Text>
                 </IconText>
               </Pressable>
             </View>
@@ -226,7 +227,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             </Appear>
           ) : (
             <Text style={[styles.tip, { color: colors.muted }]}>
-              Toca el versículo que te llame la atención. La segunda vez, léelo en voz alta si puedes.
+              {tr('Toca el versículo que te llame la atención. La segunda vez, léelo en voz alta si puedes.')}
             </Text>
           )}
         </Appear>
@@ -237,7 +238,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       {waitingAI && (
         <View style={styles.waiting}>
           <Breath colors={colors} size={64} />
-          <Text style={{ color: colors.muted, marginTop: 14, textAlign: 'center' }}>Preparando las preguntas…</Text>
+          <Text style={{ color: colors.muted, marginTop: 14, textAlign: 'center' }}>{tr('Preparando las preguntas…')}</Text>
         </View>
       )}
 
@@ -246,12 +247,12 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           <View style={[styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={[styles.insightRule, { backgroundColor: colors.accent }]} />
             <View style={{ flex: 1 }}>
-              <Label colors={colors}>LO QUE DICE EL TEXTO</Label>
+              <Label colors={colors}>{tr('LO QUE DICE EL TEXTO')}</Label>
               <Markdown text={d.observa} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
             </View>
           </View>
           <Label colors={colors} style={{ marginTop: 22 }}>
-            PARA MEDITAR
+            {tr('PARA MEDITAR')}
           </Label>
           {d.medita.map((q, i) => (
             <Appear key={i} delay={i * 90} style={styles.question}>
@@ -264,8 +265,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             </Appear>
           ))}
           <Journal
-            label="¿Qué palabra o frase te detuvo?"
-            placeholder="Escríbela con tus palabras…"
+            label={tr('¿Qué palabra o frase te detuvo?')}
+            placeholder={tr('Escríbela con tus palabras…')}
             value={palabra}
             onChange={setPalabra}
             colors={colors}
@@ -277,8 +278,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         <Appear key="vive" style={styles.step}>
           <Text style={[styles.lead, { color: colors.muted }]}>
             {evening
-              ? 'Mira tu día: ¿dónde notaste a Dios? Elige un paso pequeño para mañana, o escribe el tuyo.'
-              : 'Elige un paso pequeño para hoy, o escribe el tuyo.'}
+              ? tr('Mira tu día: ¿dónde notaste a Dios? Elige un paso pequeño para mañana, o escribe el tuyo.')
+              : tr('Elige un paso pequeño para hoy, o escribe el tuyo.')}
           </Text>
           {d.vive.map((v, i) => {
             const plain = v.replace(/\s*⟦\d+⟧/g, '').trim();
@@ -306,8 +307,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             );
           })}
           <Journal
-            label={evening ? 'Mi paso para mañana' : 'Mi paso para hoy'}
-            placeholder={evening ? 'Mañana voy a…' : 'Hoy voy a…'}
+            label={evening ? tr('Mi paso para mañana') : tr('Mi paso para hoy')}
+            placeholder={evening ? tr('Mañana voy a…') : tr('Hoy voy a…')}
             value={paso}
             onChange={setPaso}
             colors={colors}
@@ -318,7 +319,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       {step === 4 && !!d.observa && !saved && (
         <Appear key="ora" style={styles.step}>
           <Text style={[styles.lead, { color: colors.muted }]}>
-            Estas pistas salen del texto. No hace falta usarlas todas: son para empezar a hablar con Él.
+            {tr('Estas pistas salen del texto. No hace falta usarlas todas: son para empezar a hablar con Él.')}
           </Text>
           <View style={styles.grid}>
             {d.ora.map((o, i) => {
@@ -343,7 +344,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               );
             })}
           </View>
-          <Journal label="Tu oración" placeholder="Señor…" value={oracion} onChange={setOracion} colors={colors} tall />
+          <Journal label={tr('Tu oración')} placeholder={tr('Señor…')} value={oracion} onChange={setOracion} colors={colors} tall />
         </Appear>
       )}
 
@@ -351,7 +352,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         <View style={styles.done}>
           <Halo colors={colors} />
           <Appear delay={150}>
-            <Text style={[styles.doneTitle, { color: colors.text }]}>Amén</Text>
+            <Text style={[styles.doneTitle, { color: colors.text }]}>{tr('Amén')}</Text>
             <Text style={[styles.lead, { color: colors.muted, textAlign: 'center' }]}>
               Tu devocional de {passage} quedó en tu diario. Solo tú lo ves.
             </Text>
@@ -362,7 +363,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             <Appear delay={260} style={[styles.summary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               {!!frase && (
                 <View>
-                  <Text style={[styles.summaryLabel, { color: colors.muted }]}>LO QUE TE DETUVO</Text>
+                  <Text style={[styles.summaryLabel, { color: colors.muted }]}>{tr('LO QUE TE DETUVO')}</Text>
                   <Text style={[styles.summaryQuote, { color: colors.text }]}>{frase}</Text>
                 </View>
               )}
@@ -388,7 +389,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           )}
           <Appear delay={440}>
             <Pressable onPress={openDiario} style={({ pressed }) => [styles.secondary, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}>
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver mi diario ›</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver mi diario ›')}</Text>
             </Pressable>
           </Appear>
         </View>
@@ -429,7 +430,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                 pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
               ]}
             >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>Amén · Guardar</Text>
+              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Guardar')}</Text>
             </Pressable>
           )}
         </View>
@@ -443,7 +444,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             verse: llevarVerse[0],
             text: llevarVerse[1],
             reference: `${book.name} ${chapter}:${llevarVerse[0]}`,
-            version: capitulo?.sigla ?? version?.abbr ?? 'RV1909',
+            version: capitulo?.sigla ?? version?.abbr ?? tr('RV1909'),
           }}
           onClose={() => setSharing(false)}
         />
@@ -578,8 +579,8 @@ function Sanctuary({ colors }: { colors: Colors }) {
           </>
         )}
       </View>
-      <Text style={[styles.quoteText, { color: colors.text }]}>«Abre mis ojos, y miraré las maravillas de tu ley.»</Text>
-      <Text style={[styles.quoteRef, { color: colors.accent }]}>SALMO 119:18</Text>
+      <Text style={[styles.quoteText, { color: colors.text }]}>{tr('«Abre mis ojos, y miraré las maravillas de tu ley.»')}</Text>
+      <Text style={[styles.quoteRef, { color: colors.accent }]}>{tr('SALMO 119:18')}</Text>
       <Pressable
         onPress={() => setLeft(left === null ? 60 : null)}
         style={({ pressed }) => [styles.silenceBtn, { borderColor: colors.border, backgroundColor: colors.background }, pressed && { opacity: 0.7 }]}
@@ -640,7 +641,7 @@ function Journal({
           <Text style={[styles.journalLabel, { color: colors.accent }]}>{label}</Text>
         </IconText>
         <IconText icon={LockIcon} color={colors.muted} size={11} gap={4}>
-          <Text style={{ color: colors.muted, fontSize: 11 }}>Solo tú</Text>
+          <Text style={{ color: colors.muted, fontSize: 11 }}>{tr('Solo tú')}</Text>
         </IconText>
       </View>
       <TextInput
@@ -678,7 +679,7 @@ function Carry({
 }) {
   return (
     <View style={[styles.carry, { backgroundColor: colors.accentSoft }]}>
-      <Text style={[styles.carryKicker, { color: colors.accent }]}>LLÉVALO CONTIGO</Text>
+      <Text style={[styles.carryKicker, { color: colors.accent }]}>{tr('LLÉVALO CONTIGO')}</Text>
       <Text style={[styles.carryText, { color: colors.text }]}>«{verse[1]}»</Text>
       <View style={styles.carryFoot}>
         <Text style={{ color: colors.muted, fontSize: 13 }}>
@@ -686,7 +687,7 @@ function Carry({
         </Text>
         <Pressable onPress={onShare} hitSlop={8} accessibilityRole="button">
           <IconText icon={ShareIcon} color={colors.accent} size={14} gap={5}>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Compartir</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Compartir')}</Text>
           </IconText>
         </Pressable>
       </View>

@@ -10,6 +10,7 @@ import { type ObraLeer, capituloHref, getCatalogo, minutos } from '@/lib/apologe
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function ObraScreen() {
   const { obra } = useLocalSearchParams<{ obra: string }>();
   const colors = useColors();
@@ -22,8 +23,8 @@ export default function ObraScreen() {
   if (!c) {
     return (
       <View style={[styles.vacioBox, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Clásicos' }} />
-        <Text style={[styles.vacio, { color: colors.muted }]}>No encontramos esta obra.</Text>
+        <Stack.Screen options={{ title: t('Clásicos') }} />
+        <Text style={[styles.vacio, { color: colors.muted }]}>{t('No encontramos esta obra.')}</Text>
       </View>
     );
   }
@@ -51,7 +52,7 @@ export default function ObraScreen() {
       </Appear>
 
       <Appear delay={60}>
-        <Text style={[styles.h2, { color: colors.text, fontFamily: serif }]}>Capítulos</Text>
+        <Text style={[styles.h2, { color: colors.text, fontFamily: serif }]}>{t('Capítulos')}</Text>
         {datos === undefined ? (
           <View style={{ gap: 10 }}>
             {[0, 1, 2, 3, 4].map((i) => (
@@ -59,7 +60,7 @@ export default function ObraScreen() {
             ))}
           </View>
         ) : datos === null ? (
-          <Text style={[styles.vacio, { color: colors.muted }]}>Esta obra todavía no está lista para leer. Vuelve pronto.</Text>
+          <Text style={[styles.vacio, { color: colors.muted }]}>{t('Esta obra todavía no está lista para leer. Vuelve pronto.')}</Text>
         ) : (
           <View style={[styles.lista, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {datos.capitulos.map((k, i) => (
@@ -87,7 +88,7 @@ export default function ObraScreen() {
 
       {datos?.url ? (
         <Pressable onPress={() => Linking.openURL(datos.url)} accessibilityRole="link" style={styles.originalLink}>
-          <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>Leer la obra original en inglés</Text>
+          <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>{t('Leer la obra original en inglés')}</Text>
           <ExternalIcon color={colors.accent} size={14} />
         </Pressable>
       ) : null}

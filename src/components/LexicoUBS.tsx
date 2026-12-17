@@ -12,6 +12,7 @@ import { TIPO_OBJETO, type TipoObjeto, objetoHref, objetosDeLema } from '@/lib/o
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   strong: string;
   /** El versículo de la palabra, para marcar el sentido que tiene aquí. */
@@ -71,7 +72,7 @@ function Lexico({ strong, en, colors, onNavigate }: Props) {
         <View style={{ marginTop: 6 }}>
           {aqui >= 0 && (
             <View style={[styles.pill, { backgroundColor: colors.accentSoft }]}>
-              <Text style={[styles.pillText, { color: colors.text }]}>En este versículo</Text>
+              <Text style={[styles.pillText, { color: colors.text }]}>{tr('En este versículo')}</Text>
             </View>
           )}
           <SentidoView sentido={principal} colors={colors} grande />
@@ -119,7 +120,7 @@ function Lexico({ strong, en, colors, onNavigate }: Props) {
         >
           <PlantIcon color={colors.warm} size={18} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>¿Qué era?</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{tr('¿Qué era?')}</Text>
             <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>{TIPO_OBJETO[tipo]}: cómo era y cómo se usaba</Text>
           </View>
           <ChevronRightIcon color={colors.muted} size={18} />
@@ -132,7 +133,7 @@ function Lexico({ strong, en, colors, onNavigate }: Props) {
         }}
         accessibilityRole="link"
       >
-        <Text style={[styles.credit, { color: colors.muted }]}>Sociedades Bíblicas Unidas · CC BY-SA 4.0 · Fuentes</Text>
+        <Text style={[styles.credit, { color: colors.muted }]}>{tr('Sociedades Bíblicas Unidas · CC BY-SA 4.0 · Fuentes')}</Text>
       </Pressable>
     </View>
   );

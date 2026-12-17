@@ -15,6 +15,7 @@ import { ESTILOS_TARJETA, dedicatoriaDe, versiculosParaLlevar } from '@/lib/para
 import type { Pasaje } from '@/lib/taller';
 import { Colors, serif, useSettings } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   titulo: string;
   pasaje: Pasaje | null | undefined;
@@ -51,12 +52,12 @@ export default function ParaLlevar({ titulo, pasaje, citas, books, colors, para 
 
   return (
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.kicker, { color: colors.warm }]}>PARA LLEVAR A CASA</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{t('PARA LLEVAR A CASA')}</Text>
       <Text style={[styles.title, { color: colors.text }]}>{para === 'presentar' ? 'Los versículos de hoy, listos para compartir' : 'Comparte lo que oíste hoy'}</Text>
       <Text style={[styles.lead, { color: colors.muted }]}>
         {para === 'presentar'
-          ? 'Invita a la congregación a enviarle uno a alguien esta semana. Toca una tarjeta para hacer la imagen.'
-          : '¿A quién le haría bien este versículo esta semana? Toca una tarjeta, cámbiala si quieres y envíala.'}
+          ? t('Invita a la congregación a enviarle uno a alguien esta semana. Toca una tarjeta para hacer la imagen.')
+          : t('¿A quién le haría bien este versículo esta semana? Toca una tarjeta, cámbiala si quieres y envíala.')}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.row}>
         {versos.map((v, i) => {

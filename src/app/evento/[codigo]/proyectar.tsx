@@ -11,6 +11,7 @@ import { codigoLegible, enlaceCorto, enlaceEvento, limpiarCodigo } from '@/lib/e
 import { ANUNCIOS, pasajeLabel } from '@/lib/taller';
 import { serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 // La pantalla de la iglesia es oscura siempre, como en un auditorio con las luces bajas.
 const FONDO = '#141312';
 const TINTA = '#F2EEE8';
@@ -38,7 +39,7 @@ export default function ProyectarScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: FONDO }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace(`/evento/${codigo}`))} hitSlop={12} style={styles.close} accessibilityLabel="Salir">
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace(`/evento/${codigo}`))} hitSlop={12} style={styles.close} accessibilityLabel={t('Salir')}>
         <CloseIcon color={SUAVE} size={24} />
       </Pressable>
       {interaccion ? (
@@ -58,8 +59,8 @@ export default function ProyectarScreen() {
             <Qr value={enlaceEvento(codigo)} size={qr} />
           </View>
           <View style={[styles.side, ancho ? { maxWidth: width * 0.45 } : { alignItems: 'center' }]}>
-            <Text style={[styles.lead, { textAlign: ancho ? 'left' : 'center' }]}>Sigue el mensaje en tu teléfono</Text>
-            <Text style={[styles.how, { textAlign: ancho ? 'left' : 'center' }]}>Apunta la cámara al código o entra en</Text>
+            <Text style={[styles.lead, { textAlign: ancho ? 'left' : 'center' }]}>{t('Sigue el mensaje en tu teléfono')}</Text>
+            <Text style={[styles.how, { textAlign: ancho ? 'left' : 'center' }]}>{t('Apunta la cámara al código o entra en')}</Text>
             <Text style={[styles.url, { textAlign: ancho ? 'left' : 'center' }]}>{enlaceCorto(codigo).replace(/\/[A-Z0-9]+$/, '')}</Text>
             <Text style={[styles.code, { fontSize: big, textAlign: ancho ? 'left' : 'center' }]} accessibilityLabel={`Código ${codigo.split('').join(' ')}`}>
               {codigoLegible(codigo)}

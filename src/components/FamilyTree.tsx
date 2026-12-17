@@ -8,6 +8,7 @@ import Retrato from '@/components/Retrato';
 import { Persona, Personas, hermanosDe, relacion } from '@/lib/genealogia';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   persona: Persona;
   all: Personas;
@@ -188,7 +189,7 @@ export default function FamilyTree({ persona, all, colors, onSelect, retrato }: 
                   <View style={[styles.mas, { width: M, height: M, borderRadius: M / 2, marginTop: MC - M / 2, borderColor: colors.warm }]}>
                     <Text style={{ color: colors.warm, fontFamily: serif, fontSize: 17, fontWeight: '700' }}>{n.label.replace(' más', '')}</Text>
                   </View>
-                  <Text style={[styles.label, { color: colors.muted, marginTop: 8 }]}>MÁS</Text>
+                  <Text style={[styles.label, { color: colors.muted, marginTop: 8 }]}>{t('MÁS')}</Text>
                 </View>
               );
             }

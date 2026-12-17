@@ -26,6 +26,7 @@ import { Colors, isDark, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   book: string;
   chapter: number;
@@ -85,7 +86,7 @@ export default function PodcastPreguntas({ book, chapter, title, lines, index, c
       >
         {estado.working ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.warm} size={15} />}
         <Text style={[styles.entradaTexto, { color: colors.warm }]} numberOfLines={1}>
-          Preguntar
+          {tr('Preguntar')}
         </Text>
         {hechas > 0 && !estado.working && (
           <View style={[styles.cuenta, { backgroundColor: colors.surface }]}>
@@ -162,19 +163,19 @@ function Hoja({
 
   const problema =
     estado.error === NEEDS_CONNECTION ? (
-      <NeedsConnection title="Preguntar necesita internet" intro="La IA responde desde el servidor. Sin conexión puedes seguir escuchando el pódcast." />
+      <NeedsConnection title={tr('Preguntar necesita internet')} intro={tr('La IA responde desde el servidor. Sin conexión puedes seguir escuchando el pódcast.')} />
     ) : estado.error === NEEDS_ACCOUNT ? (
       <Welcome
         kind="ia"
-        title="Pregunta mientras escuchas"
-        intro="Pausa el pódcast y pregunta lo que no entendiste: la IA del Estudio te responde con el capítulo, el original, los comentarios y lo que dijeron Ana y Tomás. Solo necesitas una cuenta gratuita."
+        title={tr('Pregunta mientras escuchas')}
+        intro={tr('Pausa el pódcast y pregunta lo que no entendiste: la IA del Estudio te responde con el capítulo, el original, los comentarios y lo que dijeron Ana y Tomás. Solo necesitas una cuenta gratuita.')}
         onReady={reintentar}
       />
     ) : estado.error ? (
       <View style={styles.error}>
         <Text style={{ color: colors.text, textAlign: 'center', fontSize: 14.5, lineHeight: 20 }}>{estado.error}</Text>
         <Pressable onPress={reintentar} style={({ pressed }) => [styles.retry, { borderColor: colors.accent }, pressed && styles.pressed]}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Reintentar')}</Text>
         </Pressable>
       </View>
     ) : null;
@@ -182,14 +183,14 @@ function Hoja({
   return (
     <Modal transparent animationType="slide" visible onRequestClose={() => onClose(true)}>
       <View style={styles.backdrop}>
-        <Pressable style={styles.backdropTop} onPress={() => onClose(true)} accessibilityLabel="Cerrar y seguir escuchando" />
+        <Pressable style={styles.backdropTop} onPress={() => onClose(true)} accessibilityLabel={tr('Cerrar y seguir escuchando')} />
         <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border }]}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0, paddingBottom: teclado }}>
             <View style={[styles.header, { borderColor: colors.border }]}>
               <View style={{ flex: 1 }}>
                 <View style={styles.kickerRow}>
                   <SparkIcon color={colors.warm} size={13} />
-                  <Text style={[styles.kicker, { color: colors.warm }]}>PREGUNTAR EN EL PÓDCAST</Text>
+                  <Text style={[styles.kicker, { color: colors.warm }]}>{tr('PREGUNTAR EN EL PÓDCAST')}</Text>
                 </View>
                 <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
                   {title}
@@ -199,13 +200,13 @@ function Hoja({
                 onPress={() => onClose(true)}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Seguir escuchando"
+                accessibilityLabel={tr('Seguir escuchando')}
                 style={({ pressed }) => [styles.seguirMini, { backgroundColor: colors.accent }, pressed && styles.pressed]}
               >
                 <PlayIcon color={colors.surface} size={13} />
-                <Text style={[styles.seguirMiniTexto, { color: colors.surface }]}>Seguir</Text>
+                <Text style={[styles.seguirMiniTexto, { color: colors.surface }]}>{tr('Seguir')}</Text>
               </Pressable>
-              <Pressable onPress={() => onClose(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Cerrar sin seguir escuchando">
+              <Pressable onPress={() => onClose(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel={tr('Cerrar sin seguir escuchando')}>
                 <CloseIcon color={colors.muted} size={22} />
               </Pressable>
             </View>
@@ -238,8 +239,7 @@ function Hoja({
               {conversacion.length === 0 && !estado.error && (
                 <Appear>
                   <Text style={[styles.intro, { color: colors.muted }]}>
-                    Pregunta lo que no entendiste o lo que te despertó curiosidad. Te responde la IA del Estudio con el capítulo, el
-                    original y los comentarios, y sabe lo que dijeron Ana y Tomás.
+                    {tr('Pregunta lo que no entendiste o lo que te despertó curiosidad. Te responde la IA del Estudio con el capítulo, el original y los comentarios, y sabe lo que dijeron Ana y Tomás.')}
                   </Text>
                   <View style={styles.sugerencias}>
                     {[...(linea ? [`¿Qué quiso decir ${SPEAKERS[linea.speaker]} con eso?`] : []), ...SUGERENCIAS].map((s, i) => (
@@ -279,7 +279,7 @@ function Hoja({
                       enCurso && (
                         <View style={styles.pensando}>
                           <ActivityIndicator color={colors.warm} />
-                          <Text style={{ color: colors.muted, fontSize: 14 }}>Pensando por dónde buscar…</Text>
+                          <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Pensando por dónde buscar…')}</Text>
                         </View>
                       )
                     )}
@@ -305,7 +305,7 @@ function Hoja({
                       <PlayIcon color={colors.surface} size={16} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.seguirTitulo, { color: colors.text }]}>Seguir escuchando</Text>
+                      <Text style={[styles.seguirTitulo, { color: colors.text }]}>{tr('Seguir escuchando')}</Text>
                       <Text style={[styles.seguirPista, { color: colors.muted }]}>
                         {linea ? `Desde donde ${SPEAKERS[linea.speaker]} se quedó. ` : ''}Tus preguntas quedan guardadas aquí.
                       </Text>
@@ -322,19 +322,18 @@ function Hoja({
                   style={({ pressed }) => [styles.compartir, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
                 >
                   <ShareIcon color={colors.warm} size={17} />
-                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Compartir o guardar mis preguntas</Text>
+                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{tr('Compartir o guardar mis preguntas')}</Text>
                 </Pressable>
               )}
 
               {conversacion.length > 0 && !estado.working && (
                 <Pressable onPress={() => c.borrar()} hitSlop={8} accessibilityRole="button" style={styles.borrar}>
-                  <Text style={{ color: colors.muted, fontSize: 12.5, fontWeight: '600' }}>Borrar mis preguntas de este pódcast</Text>
+                  <Text style={{ color: colors.muted, fontSize: 12.5, fontWeight: '600' }}>{tr('Borrar mis preguntas de este pódcast')}</Text>
                 </Pressable>
               )}
 
               <Text style={[styles.nota, { color: colors.muted }]}>
-                Responde con la IA a partir del capítulo y las fuentes de la app. Puede equivocarse: toca los números para ver de
-                dónde sale cada idea. Tus preguntas solo las ves tú.
+                {tr('Responde con la IA a partir del capítulo y las fuentes de la app. Puede equivocarse: toca los números para ver de dónde sale cada idea. Tus preguntas solo las ves tú.')}
               </Text>
             </ScrollView>
 
@@ -349,7 +348,7 @@ function Hoja({
               value={texto}
               onChange={setTexto}
               onSend={() => preguntar(texto)}
-              placeholder="¿Qué quieres preguntar?"
+              placeholder={tr('¿Qué quieres preguntar?')}
               busy={estado.working}
               onStop={() => c.detener()}
               colors={colors}

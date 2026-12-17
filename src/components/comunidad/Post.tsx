@@ -20,6 +20,7 @@ import Reacciones from './Reacciones';
 import { lineaVida } from '@/lib/vidaComunidad';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
 
+import { t } from '@/lib/i18n';
 type Props = {
   post: Publicacion;
   /** En el detalle no hace falta el enlace a los comentarios. */
@@ -57,20 +58,20 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
   const more = async () => {
     if (oficial) {
       const ok = await confirm(
-        '¿Ocultar esta publicación?',
-        'Zarza comparte versículos, preguntas y videos mientras la comunidad crece. Dejarás de ver esta.',
-        'Ocultar',
+        t('¿Ocultar esta publicación?'),
+        t('Zarza comparte versículos, preguntas y videos mientras la comunidad crece. Dejarás de ver esta.'),
+        t('Ocultar'),
       );
       if (!ok) return;
       await report(post.id).catch(() => {});
     } else if (post.mia) {
-      if (!(await confirm('¿Borrar esta publicación?', 'Se borra con sus comentarios.', 'Borrar'))) return;
+      if (!(await confirm(t('¿Borrar esta publicación?'), t('Se borra con sus comentarios.'), t('Borrar')))) return;
       await deletePost(post.id).catch(() => {});
     } else {
       const ok = await confirm(
-        '¿Reportar esta publicación?',
-        'Dejarás de verla. Si varias personas la reportan, se oculta para toda la comunidad. Si quien la publicó te molesta, puedes bloquearlo desde su perfil.',
-        'Reportar',
+        t('¿Reportar esta publicación?'),
+        t('Dejarás de verla. Si varias personas la reportan, se oculta para toda la comunidad. Si quien la publicó te molesta, puedes bloquearlo desde su perfil.'),
+        t('Reportar'),
       );
       if (!ok) return;
       await report(post.id).catch(() => {});
@@ -101,14 +102,14 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
           <AvatarZarza size={38} />
           <View style={{ flex: 1 }}>
             <View style={styles.nombre}>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>Zarza</Text>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Zarza')}</Text>
               <SelloOficial />
             </View>
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
-              {post.datos.etiqueta ?? KIND[post.tipo]} · {fijado ? 'Fijado' : ago(post.actualizado)}
+              {post.datos.etiqueta ?? KIND[post.tipo]} · {fijado ? t('Fijado') : ago(post.actualizado)}
             </Text>
           </View>
-          <Pressable onPress={more} hitSlop={10} accessibilityLabel="Ocultar publicación">
+          <Pressable onPress={more} hitSlop={10} accessibilityLabel={t('Ocultar publicación')}>
             <Text style={{ color: colors.muted, fontSize: 18 }}>⋯</Text>
           </Pressable>
         </View>
@@ -128,7 +129,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
             {ago(post.actualizado)} · {post.audiencia === 'todos' ? 'Toda la comunidad' : 'Amigos'}
           </Text>
         </View>
-        <Pressable onPress={more} hitSlop={10} accessibilityLabel={post.mia ? 'Borrar publicación' : 'Reportar publicación'}>
+        <Pressable onPress={more} hitSlop={10} accessibilityLabel={post.mia ? t('Borrar publicación') : t('Reportar publicación')}>
           <Text style={{ color: colors.muted, fontSize: 18 }}>⋯</Text>
         </Pressable>
       </View>
@@ -172,7 +173,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
             accessibilityRole="button"
             testID="aviso-ahora-no"
           >
-            <Text style={[styles.botonTexto, { color: colors.text }]}>Ahora no</Text>
+            <Text style={[styles.botonTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
           </Pressable>
         </View>
       ) : fijado && post.datos.enlace ? (
@@ -191,7 +192,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
             accessibilityRole="button"
             testID="aviso-ahora-no"
           >
-            <Text style={[styles.botonTexto, { color: colors.text }]}>Ahora no</Text>
+            <Text style={[styles.botonTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -239,7 +240,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
             {post.respuesta.texto}
           </Text>
           {post.comentarios > 1 && (
-            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 3 }}>Ver las respuestas ›</Text>
+            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 3 }}>{t('Ver las respuestas ›')}</Text>
           )}
         </Pressable>
       )}

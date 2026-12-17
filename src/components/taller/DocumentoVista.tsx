@@ -5,6 +5,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Documento, ParteDoc, fechaLarga } from '@/lib/documento';
 import { sans, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export default function DocumentoVista({ d, vacio }: { d: Documento; /** Texto para las partes sin nada escrito. */ vacio?: string }) {
   const colors = useColors();
   const { width } = useWindowDimensions();
@@ -27,7 +28,7 @@ export default function DocumentoVista({ d, vacio }: { d: Documento; /** Texto p
 
       {d.idea ? (
         <View style={[styles.idea, { backgroundColor: colors.warmSoft, borderColor: colors.warm }]}>
-          <Text style={[styles.mini, { color: colors.warm }]}>IDEA CENTRAL</Text>
+          <Text style={[styles.mini, { color: colors.warm }]}>{t('IDEA CENTRAL')}</Text>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: ancho ? 21 : 19, lineHeight: ancho ? 30 : 27, fontStyle: 'italic', marginTop: 4 }}>
             {d.idea}
           </Text>
@@ -35,8 +36,8 @@ export default function DocumentoVista({ d, vacio }: { d: Documento; /** Texto p
       ) : null}
       {(d.necesidad || d.gracia) && (
         <View style={{ gap: 8, marginTop: 4 }}>
-          {!!d.necesidad && <Camino label="La necesidad" texto={d.necesidad} />}
-          {!!d.gracia && <Camino label="La gracia" texto={d.gracia} />}
+          {!!d.necesidad && <Camino label={t('La necesidad')} texto={d.necesidad} />}
+          {!!d.gracia && <Camino label={t('La gracia')} texto={d.gracia} />}
         </View>
       )}
 
@@ -46,7 +47,7 @@ export default function DocumentoVista({ d, vacio }: { d: Documento; /** Texto p
 
       {d.anuncios.length > 0 && (
         <View style={[styles.anuncios, { borderColor: colors.text }]}>
-          <Text style={[styles.mini, { color: colors.muted }]}>ANUNCIOS</Text>
+          <Text style={[styles.mini, { color: colors.muted }]}>{t('ANUNCIOS')}</Text>
           {d.anuncios.map((a, i) => (
             <View key={i} style={styles.vineta}>
               <View style={[styles.punto, { backgroundColor: colors.text }]} />
@@ -118,7 +119,7 @@ function Parte({ p, vacio }: { p: ParteDoc; vacio?: string }) {
       ))}
       {p.claves.length > 0 && (
         <View style={[styles.claves, { borderColor: colors.border }]}>
-          <Text style={[styles.mini, { color: colors.muted }]}>PARA HABLAR</Text>
+          <Text style={[styles.mini, { color: colors.muted }]}>{t('PARA HABLAR')}</Text>
           {p.claves.map((c, i) => (
             <View key={i} style={styles.vineta}>
               <View style={[styles.punto, { backgroundColor: colors.warm }]} />

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PAUSA, suenaAspero } from '@/lib/cercaTexto';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /**
  * Pausa antes de publicar (doc «Comunidad sana en Zarza», idea 10): si un comentario suena áspero, en vez de enviarlo
  * se muestra Santiago 1:19 con «Editar» y «Publicar así». No se bloquea nada ni se avisa a nadie.
@@ -40,14 +41,14 @@ function Pausa({ onEditar, onPublicar }: { onEditar: () => void; onPublicar: () 
         «{PAUSA.cita}» <Text style={{ color: colors.warm, fontWeight: '700', fontFamily: undefined, fontSize: 13 }}>{PAUSA.ref}</Text>
       </Text>
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>
-        Del otro lado hay una persona que también busca a Dios. Puedes decir lo mismo con cariño.
+        {t('Del otro lado hay una persona que también busca a Dios. Puedes decir lo mismo con cariño.')}
       </Text>
       <View style={styles.botones}>
         <Pressable onPress={onEditar} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]} testID="pausa-editar">
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Editar</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('Editar')}</Text>
         </Pressable>
         <Pressable onPress={onPublicar} accessibilityRole="button" hitSlop={8} testID="pausa-publicar">
-          <Text style={{ color: colors.muted, fontWeight: '700' }}>Publicar así</Text>
+          <Text style={{ color: colors.muted, fontWeight: '700' }}>{t('Publicar así')}</Text>
         </Pressable>
       </View>
     </View>

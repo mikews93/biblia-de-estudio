@@ -11,6 +11,7 @@ import { preguntaAdulto } from '@/lib/ninos';
 import { ESPACIO_NINOS, Modo, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 // Elegir para quién se ve la app. Al entrar al Modo Jóvenes o al Espacio Niños la Biblia pasa al Español Sencillo;
 // al volver a la app para todos vuelve la versión que se leía antes. Un adulto puede poner un PIN para que el modo
 // no se cambie sin querer; salir del Espacio Niños pide siempre un adulto (el PIN o una multiplicación).
@@ -74,7 +75,7 @@ export default function ModoScreen() {
     setPin(true);
     setNuevoPin('');
     setError(null);
-    setAviso('PIN guardado en este dispositivo.');
+    setAviso(t('PIN guardado en este dispositivo.'));
   };
 
   const { modo } = settings;
@@ -87,13 +88,13 @@ export default function ModoScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <LockIcon color={colors.accent} size={18} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>
-              {pin ? 'Un adulto puso un PIN para cambiar de modo' : `Para papás: ${pregunta.q}`}
+              {pin ? t('Un adulto puso un PIN para cambiar de modo') : `Para papás: ${pregunta.q}`}
             </Text>
           </View>
           <Field
             value={intento}
             onChangeText={setIntento}
-            placeholder={pin ? 'PIN' : 'Respuesta'}
+            placeholder={pin ? 'PIN' : t('Respuesta')}
             keyboardType="number-pad"
             maxLength={4}
             secureTextEntry={pin}
@@ -110,16 +111,16 @@ export default function ModoScreen() {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: '' }} />
       <Appear>
-        <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>¿Quién usa la app?</Text>
+        <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>{t('¿Quién usa la app?')}</Text>
         <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22, marginTop: 6 }}>
-          La Biblia es la misma para todos. Cambia cómo se acompaña la lectura.
+          {t('La Biblia es la misma para todos. Cambia cómo se acompaña la lectura.')}
         </Text>
       </Appear>
 
       <Appear delay={40}>
         <Opcion
-          titulo="Para todos"
-          detalle="Estudio profundo con IA, interlineal, Taller para preparar mensajes y la comunidad completa."
+          titulo={t('Para todos')}
+          detalle={t('Estudio profundo con IA, interlineal, Taller para preparar mensajes y la comunidad completa.')}
           activo={modo === 'general'}
           onPress={() => elegir('general')}
           testID="modo-general"
@@ -129,17 +130,17 @@ export default function ModoScreen() {
 
       <Appear delay={80}>
         <Opcion
-          titulo="Jóvenes"
+          titulo={t('Jóvenes')}
           etiqueta="12 a 17 años"
-          detalle="Para leer la Biblia con ganas, a tu ritmo."
+          detalle={t('Para leer la Biblia con ganas, a tu ritmo.')}
           activo={modo === 'jovenes'}
           onPress={() => elegir('jovenes')}
           testID="modo-jovenes"
           puntos={[
-            { icon: (p) => <StarIcon {...p} />, texto: 'Misiones de 5 minutos con estrellas y sellos, sin rankings' },
-            { icon: BooksIcon, texto: 'La Biblia en Español Sencillo (puedes cambiarla)' },
-            { icon: SparkIcon, texto: 'La IA solo te hace preguntas, con palabras para tu edad' },
-            { icon: PeopleIcon, texto: 'Comunidad solo con tus amigos y tu grupo, nada público' },
+            { icon: (p) => <StarIcon {...p} />, texto: t('Misiones de 5 minutos con estrellas y sellos, sin rankings') },
+            { icon: BooksIcon, texto: t('La Biblia en Español Sencillo (puedes cambiarla)') },
+            { icon: SparkIcon, texto: t('La IA solo te hace preguntas, con palabras para tu edad') },
+            { icon: PeopleIcon, texto: t('Comunidad solo con tus amigos y tu grupo, nada público') },
           ]}
         />
       </Appear>
@@ -148,17 +149,17 @@ export default function ModoScreen() {
       {ESPACIO_NINOS && (
         <Appear delay={120}>
           <Opcion
-            titulo="Niños"
+            titulo={t('Niños')}
             etiqueta="6 a 11 años"
-            detalle="Historias de la Biblia para escuchar con un adulto al lado."
+            detalle={t('Historias de la Biblia para escuchar con un adulto al lado.')}
             activo={modo === 'ninos'}
             onPress={() => elegir('ninos')}
             testID="modo-ninos"
             puntos={[
-              { icon: ListenIcon, texto: '12 historias ilustradas que se leen en voz alta' },
-              { icon: (p) => <StarIcon {...p} />, texto: 'Un camino de estrellas y preguntas con dibujos' },
-              { icon: HeartIcon, texto: 'Un versículo por semana para guardar en el corazón' },
-              { icon: LockIcon, texto: 'Sin IA ni comunidad. Para salir hace falta un adulto' },
+              { icon: ListenIcon, texto: t('12 historias ilustradas que se leen en voz alta') },
+              { icon: (p) => <StarIcon {...p} />, texto: t('Un camino de estrellas y preguntas con dibujos') },
+              { icon: HeartIcon, texto: t('Un versículo por semana para guardar en el corazón') },
+              { icon: LockIcon, texto: t('Sin IA ni comunidad. Para salir hace falta un adulto') },
             ]}
           />
         </Appear>
@@ -170,19 +171,19 @@ export default function ModoScreen() {
           <View style={[styles.pin, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <LockIcon color={colors.accent} size={18} />
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Para papás y líderes</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Para papás y líderes')}</Text>
             </View>
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
               {pin
-                ? 'Este dispositivo tiene un PIN: hace falta para cambiar de modo.'
+                ? t('Este dispositivo tiene un PIN: hace falta para cambiar de modo.')
                 : modo === 'ninos'
-                  ? 'Para salir del Espacio Niños se pide resolver una multiplicación. Si prefieres, pon un PIN de cuatro números. Queda solo en este dispositivo.'
-                  : 'Pon un PIN de cuatro números para que el Modo Jóvenes no se cambie sin querer. Queda solo en este dispositivo.'}
+                  ? t('Para salir del Espacio Niños se pide resolver una multiplicación. Si prefieres, pon un PIN de cuatro números. Queda solo en este dispositivo.')
+                  : t('Pon un PIN de cuatro números para que el Modo Jóvenes no se cambie sin querer. Queda solo en este dispositivo.')}
             </Text>
             {!pin && (
               <>
-                <Field value={nuevoPin} onChangeText={setNuevoPin} placeholder="Nuevo PIN" keyboardType="number-pad" maxLength={4} secureTextEntry />
-                <Button label="Guardar PIN" kind="outline" onPress={guardarPin} disabled={nuevoPin.length !== 4} />
+                <Field value={nuevoPin} onChangeText={setNuevoPin} placeholder={t('Nuevo PIN')} keyboardType="number-pad" maxLength={4} secureTextEntry />
+                <Button label={t('Guardar PIN')} kind="outline" onPress={guardarPin} disabled={nuevoPin.length !== 4} />
               </>
             )}
             <ErrorText>{error}</ErrorText>

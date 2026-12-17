@@ -7,6 +7,7 @@ import { HAY_APORTES, HAY_SOSTENER, mesCubierto } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Bajo el aviso de tope diario de la IA (api/_cuenta.ts): una invitación tranquila a sembrar en Zarza, solo en la
  * web (las tiendas no dejan enlazar a pagos fuera de ellas) y nunca si el mes ya está cubierto (Éxodo 36).
@@ -18,16 +19,16 @@ export default function SembrarTope({ error, colors }: { error: string | null | 
       <View style={styles.row}>
         <LampIcon color={colors.accent} size={18} />
         <Text style={[styles.text, { color: colors.muted }]}>
-          Zarza no tiene anuncios. La sostienen personas que la usan, y quien siembra tiene el doble de estudios y preguntas cada día.
+          {t('Zarza no tiene anuncios. La sostienen personas que la usan, y quien siembra tiene el doble de estudios y preguntas cada día.')}
         </Text>
       </View>
       <Pressable
         onPress={() => navigate(() => router.push('/sostener'), 'forward')}
         style={[styles.button, { backgroundColor: colors.accentSoft }]}
         accessibilityRole="link"
-        accessibilityLabel="Sembrar en Zarza"
+        accessibilityLabel={t('Sembrar en Zarza')}
       >
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>Sembrar en Zarza</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Sembrar en Zarza')}</Text>
       </Pressable>
     </View>
   );

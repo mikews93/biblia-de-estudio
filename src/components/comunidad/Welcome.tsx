@@ -9,6 +9,7 @@ import { navigate } from '@/lib/transition';
 import { PeopleIcon, SparkIcon } from './icons';
 import { Button, text } from './ui';
 
+import { t } from '@/lib/i18n';
 type Props = {
   intro?: string;
   /** Título corto sobre el texto; si falta, solo se muestra el texto. */
@@ -50,16 +51,16 @@ export default function Welcome({ intro, title, kind = 'comunidad', onReady }: P
       {title && <Text style={[styles.title, { color: colors.text }]}>{title}</Text>}
       <Text style={[text.body, styles.intro, { color: colors.text }]}>
         {intro ??
-          'Lee la Biblia en compañía: crea un grupo privado para tu iglesia, tu célula o tu familia, sigan un plan de lectura juntos y oren unos por otros.'}
+          t('Lee la Biblia en compañía: crea un grupo privado para tu iglesia, tu célula o tu familia, sigan un plan de lectura juntos y oren unos por otros.')}
       </Text>
       <Button
-        label="Crear cuenta gratis"
+        label={t('Crear cuenta gratis')}
         onPress={() => navigate(() => router.push('/registro'), 'forward')}
         style={{ alignSelf: 'stretch', marginTop: 4 }}
       />
       <Pressable onPress={() => navigate(() => router.push('/entrar'), 'forward')} hitSlop={8} accessibilityRole="button">
         <Text style={{ color: colors.muted, fontSize: 14 }}>
-          ¿Ya tienes cuenta? <Text style={{ color: colors.accent, fontWeight: '700' }}>Entra</Text>
+          {t('¿Ya tienes cuenta?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Entra')}</Text>
         </Text>
       </Pressable>
     </View>

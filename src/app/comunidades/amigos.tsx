@@ -12,6 +12,7 @@ import { PersonaBreve, Red, answerFriend, askFriend, friendUrl, network, removeF
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Tus amigos: tu código para que te agreguen, solicitudes, sugerencias (Facebook y grupos) y la lista. */
 export default function Amigos() {
   const colors = useColors();
@@ -40,8 +41,8 @@ export default function Amigos() {
   if (!usuario) {
     return (
       <ScrollView contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Amigos' }} />
-        <Welcome intro="Crea tu cuenta para agregar amigos y ver lo que leen." />
+        <Stack.Screen options={{ title: t('Amigos') }} />
+        <Welcome intro={t('Crea tu cuenta para agregar amigos y ver lo que leen.')} />
       </ScrollView>
     );
   }
@@ -95,7 +96,7 @@ export default function Amigos() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Amigos' }} />
+      <Stack.Screen options={{ title: t('Amigos') }} />
 
       {!red ? (
         <>
@@ -105,16 +106,16 @@ export default function Amigos() {
       ) : (
         <>
           <Card>
-            <Text style={[text.body, { color: colors.text, fontWeight: '700' }]}>Tu código de amistad</Text>
+            <Text style={[text.body, { color: colors.text, fontWeight: '700' }]}>{t('Tu código de amistad')}</Text>
             <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>
-              Compártelo con quien quieras: al abrir tu enlace te puede agregar.
+              {t('Compártelo con quien quieras: al abrir tu enlace te puede agregar.')}
             </Text>
             <Text style={[styles.code, { color: colors.accent }]} selectable>
               {red.codigo}
             </Text>
             <View style={styles.buttons}>
-              <Button label={copied ? 'Enlace copiado' : 'Copiar enlace'} kind="outline" onPress={copy} style={{ flex: 1 }} />
-              {canShare && <Button label="Compartir" onPress={() => shareMessage(message)} style={{ flex: 1 }} />}
+              <Button label={copied ? t('Enlace copiado') : t('Copiar enlace')} kind="outline" onPress={copy} style={{ flex: 1 }} />
+              {canShare && <Button label={t('Compartir')} onPress={() => shareMessage(message)} style={{ flex: 1 }} />}
             </View>
           </Card>
 
@@ -125,35 +126,35 @@ export default function Amigos() {
           >
             <InviteIcon color={colors.warm} size={22} />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>¿Aún no usan Zarza?</Text>
-              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>Invítalos con tu enlace, un mensaje listo o un código QR</Text>
+              <Text style={{ color: colors.text, fontWeight: '700' }}>{t('¿Aún no usan Zarza?')}</Text>
+              <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{t('Invítalos con tu enlace, un mensaje listo o un código QR')}</Text>
             </View>
             <ChevronRightIcon color={colors.warm} size={18} />
           </Pressable>
 
-          <SectionTitle>Agregar con un código</SectionTitle>
+          <SectionTitle>{t('Agregar con un código')}</SectionTitle>
           <View style={{ gap: 10 }}>
             <Field
               value={code}
               onChangeText={setCode}
-              placeholder="Código de tu amigo"
+              placeholder={t('Código de tu amigo')}
               autoCapitalize="characters"
               onSubmitEditing={addByCode}
               style={{ letterSpacing: 2 }}
             />
-            <Button label="Agregar" onPress={addByCode} busy={add.busy} disabled={!code.trim()} />
+            <Button label={t('Agregar')} onPress={addByCode} busy={add.busy} disabled={!code.trim()} />
             <ErrorText>{add.error}</ErrorText>
           </View>
 
           {red.recibidas.length > 0 && (
             <>
-              <SectionTitle>Quieren ser tus amigos</SectionTitle>
+              <SectionTitle>{t('Quieren ser tus amigos')}</SectionTitle>
               {red.recibidas.map((p) =>
                 person(
                   p,
                   <View style={styles.buttons}>
-                    {small('Ahora no', () => act(() => answerFriend(p.id, false)))}
-                    {small('Aceptar', () => act(() => answerFriend(p.id, true)), true)}
+                    {small(t('Ahora no'), () => act(() => answerFriend(p.id, false)))}
+                    {small(t('Aceptar'), () => act(() => answerFriend(p.id, true)), true)}
                   </View>,
                 ),
               )}
@@ -162,22 +163,22 @@ export default function Amigos() {
 
           {deFacebook.length > 0 && (
             <>
-              <SectionTitle>Tus amigos de Facebook en Zarza</SectionTitle>
-              {deFacebook.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), 'Amigos en Facebook'))}
+              <SectionTitle>{t('Tus amigos de Facebook en Zarza')}</SectionTitle>
+              {deFacebook.map((p) => person(p, small(t('Agregar'), () => act(() => askFriend({ usuario: p.id })), true), t('Amigos en Facebook')))}
             </>
           )}
 
           {deGrupos.length > 0 && (
             <>
-              <SectionTitle>De tus grupos</SectionTitle>
-              {deGrupos.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
+              <SectionTitle>{t('De tus grupos')}</SectionTitle>
+              {deGrupos.map((p) => person(p, small(t('Agregar'), () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
             </>
           )}
 
           {deLecturas.length > 0 && (
             <>
-              <SectionTitle>Leen lo mismo que tú</SectionTitle>
-              {deLecturas.map((p) => person(p, small('Agregar', () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
+              <SectionTitle>{t('Leen lo mismo que tú')}</SectionTitle>
+              {deLecturas.map((p) => person(p, small(t('Agregar'), () => act(() => askFriend({ usuario: p.id })), true), p.grupo))}
             </>
           )}
 
@@ -190,9 +191,9 @@ export default function Amigos() {
             >
               <PersonIcon color={colors.accent} size={20} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: '700' }}>Encuentra a tus amigos de Facebook</Text>
+                <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Encuentra a tus amigos de Facebook')}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
-                  Vincula tu Facebook en Tu cuenta y te mostramos quiénes ya usan Zarza. Solo vemos a quienes también lo vincularon.
+                  {t('Vincula tu Facebook en Tu cuenta y te mostramos quiénes ya usan Zarza. Solo vemos a quienes también lo vincularon.')}
                 </Text>
               </View>
               <ChevronRightIcon color={colors.muted} size={18} />
@@ -202,7 +203,7 @@ export default function Amigos() {
           <SectionTitle>Tus amigos ({red.amigos.length})</SectionTitle>
           {red.amigos.length === 0 ? (
             <Text style={[text.body, { color: colors.muted }]}>
-              Todavía no tienes amigos aquí. Comparte tu código o agrega a alguien de tus grupos.
+              {t('Todavía no tienes amigos aquí. Comparte tu código o agrega a alguien de tus grupos.')}
             </Text>
           ) : (
             red.amigos.map((p) => person(p, null))
@@ -210,24 +211,24 @@ export default function Amigos() {
 
           {red.enviadas.length > 0 && (
             <>
-              <SectionTitle>Esperando respuesta</SectionTitle>
-              {red.enviadas.map((p) => person(p, small('Cancelar', () => act(() => removeFriend(p.id)))))}
+              <SectionTitle>{t('Esperando respuesta')}</SectionTitle>
+              {red.enviadas.map((p) => person(p, small(t('Cancelar'), () => act(() => removeFriend(p.id)))))}
             </>
           )}
 
           {(red.bloqueadas?.length ?? 0) > 0 && (
             <>
-              <SectionTitle>Personas bloqueadas</SectionTitle>
-              {red.bloqueadas!.map((p) => person(p, small('Desbloquear', () => act(() => unblock(p.id)))))}
+              <SectionTitle>{t('Personas bloqueadas')}</SectionTitle>
+              {red.bloqueadas!.map((p) => person(p, small(t('Desbloquear'), () => act(() => unblock(p.id)))))}
             </>
           )}
 
-          <SectionTitle>Privacidad</SectionTitle>
+          <SectionTitle>{t('Privacidad')}</SectionTitle>
           <View style={[styles.row, { borderColor: colors.border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.text, fontWeight: '600' }}>Mostrar a mis amigos lo que leo</Text>
+              <Text style={{ color: colors.text, fontWeight: '600' }}>{t('Mostrar a mis amigos lo que leo')}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
-                Cuando terminas un capítulo, tus amigos lo ven en «Cerca de ti» y pueden conversar contigo sobre él. Nadie más.
+                {t('Cuando terminas un capítulo, tus amigos lo ven en «Cerca de ti» y pueden conversar contigo sobre él. Nadie más.')}
               </Text>
             </View>
             <Switch

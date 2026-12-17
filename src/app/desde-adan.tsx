@@ -24,6 +24,7 @@ import { verseHref } from '@/lib/routes';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const MARCAS = [0, 500, 1000, 1500, 2000];
 
 export default function DesdeAdan() {
@@ -68,12 +69,12 @@ export default function DesdeAdan() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={[styles.content, ancho && styles.contentAncho]}>
-      <Stack.Screen options={{ title: 'Desde Adán' }} />
+      <Stack.Screen options={{ title: t('Desde Adán') }} />
 
-      <Text style={[styles.kicker, { color: colors.warm }]}>LOS ORÍGENES · GÉNESIS 5 Y 11</Text>
-      <Text style={[styles.titulo, { color: colors.text }, ancho && { fontSize: 32, lineHeight: 38 }]}>Vidas que se cruzan, de Adán a José</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{t('LOS ORÍGENES · GÉNESIS 5 Y 11')}</Text>
+      <Text style={[styles.titulo, { color: colors.text }, ancho && { fontSize: 32, lineHeight: 38 }]}>{t('Vidas que se cruzan, de Adán a José')}</Text>
       <Text style={[styles.sub, { color: colors.muted }]}>
-        Cada barra es una vida, en años contados desde Adán. Toca un nombre para ver a quién alcanzó a conocer.
+        {t('Cada barra es una vida, en años contados desde Adán. Toca un nombre para ver a quién alcanzó a conocer.')}
       </Text>
 
       <View style={lado && styles.columnas}>
@@ -89,7 +90,7 @@ export default function DesdeAdan() {
                 justifyContent: 'center',
               }}
             >
-              {fallo ? <Text style={{ color: colors.muted }}>No se pudieron cargar las edades.</Text> : <ActivityIndicator color={colors.muted} />}
+              {fallo ? <Text style={{ color: colors.muted }}>{t('No se pudieron cargar las edades.')}</Text> : <ActivityIndicator color={colors.muted} />}
             </View>
           ) : (
             <View style={{ height: 34 + vidas.length * FILA + 10 }}>
@@ -120,7 +121,7 @@ export default function DesdeAdan() {
               )}
               {/* El diluvio */}
               <Pressable onPress={() => abrir(DILUVIO_REF)} style={[styles.diluvio, { left: X(DILUVIO) - 30 }]} hitSlop={6}>
-                <Text style={[styles.diluvioTxt, { color: colors.warm }]}>Diluvio</Text>
+                <Text style={[styles.diluvioTxt, { color: colors.warm }]}>{t('Diluvio')}</Text>
               </Pressable>
               <View
                 pointerEvents="none"
@@ -229,9 +230,9 @@ export default function DesdeAdan() {
               <Punto color={colors.warm} />
               <Text style={[styles.leyendaTxt, { color: colors.muted }]}>{elegida ? elegida.nombre : 'Elegida'}</Text>
               <Punto color={`${colors.warm}66`} />
-              <Text style={[styles.leyendaTxt, { color: colors.muted }]}>Vivieron a la vez</Text>
+              <Text style={[styles.leyendaTxt, { color: colors.muted }]}>{t('Vivieron a la vez')}</Text>
               <Punto color={`${colors.muted}30`} />
-              <Text style={[styles.leyendaTxt, { color: colors.muted }]}>No se conocieron</Text>
+              <Text style={[styles.leyendaTxt, { color: colors.muted }]}>{t('No se conocieron')}</Text>
             </View>
           )}
         </View>
@@ -286,8 +287,8 @@ export default function DesdeAdan() {
         style={({ pressed }) => [styles.volver, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>La cuenta sigue en la línea de tiempo</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>De Abraham a Jesús, cada salto con su versículo, junto a la historia del mundo</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('La cuenta sigue en la línea de tiempo')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{t('De Abraham a Jesús, cada salto con su versículo, junto a la historia del mundo')}</Text>
         </View>
         <ChevronRightIcon color={colors.muted} size={18} />
       </Pressable>
@@ -373,7 +374,7 @@ function Ficha({
       )}
 
       <Text style={[styles.seccion, { color: colors.muted, marginTop: 14 }]}>
-        {conocio.length ? `VIVIÓ A LA VEZ QUE ${conocio.length} DE ESTA LÍNEA` : 'NO COINCIDIÓ CON NADIE DE ESTA LÍNEA'}
+        {conocio.length ? `VIVIÓ A LA VEZ QUE ${conocio.length} DE ESTA LÍNEA` : t('NO COINCIDIÓ CON NADIE DE ESTA LÍNEA')}
       </Text>
       <View style={styles.conocio}>
         {conocio.map(({ vida, años }) => (

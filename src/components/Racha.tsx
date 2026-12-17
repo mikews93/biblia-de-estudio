@@ -16,6 +16,7 @@ import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t as tr } from '@/lib/i18n';
 type Props = { racha: Racha & { dias: string[] }; colors: Colors; onHoy?: () => void };
 
 const LETRA = 'DLMXJVS';
@@ -30,15 +31,15 @@ function estadoTexto(r: Racha) {
     case 'hecha':
       return r.actual === 1 ? 'Hoy empezó tu racha. Mañana, otro paso.' : 'Hoy ya hiciste tu devocional. Mañana sigue la racha.';
     case 'libre':
-      return 'Aún no haces el devocional de hoy. Si hoy no puedes, este será tu día libre de la semana.';
+      return tr('Aún no haces el devocional de hoy. Si hoy no puedes, este será tu día libre de la semana.');
     case 'riesgo':
-      return 'Hoy es el último día para no perder tu racha. Diez minutos bastan.';
+      return tr('Hoy es el último día para no perder tu racha. Diez minutos bastan.');
     case 'pausa':
-      return 'Tus rachas están en pausa: hoy no suma ni se pierde. Descansa, aquí te esperan.';
+      return tr('Tus rachas están en pausa: hoy no suma ni se pierde. Descansa, aquí te esperan.');
     default:
       return r.mejor
         ? `Tu racha se reinició, pero lo vivido no se pierde: tu mejor racha fue de ${diasLabel(r.mejor)}. Hoy puede empezar otra.`
-        : 'Haz tu devocional cada día. Si un día no puedes, tienes un día libre por semana.';
+        : tr('Haz tu devocional cada día. Si un día no puedes, tienes un día libre por semana.');
   }
 }
 
@@ -69,13 +70,13 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
           disabled={!luz}
           style={({ pressed }) => [styles.medalla, { backgroundColor: viva ? colors.warmSoft : colors.accentSoft }, pressed && { transform: [{ scale: 0.94 }] }]}
           accessibilityRole={luz ? 'button' : undefined}
-          accessibilityLabel={luz ? 'Llama de la racha' : undefined}
+          accessibilityLabel={luz ? tr('Llama de la racha') : undefined}
           testID="racha-llama"
         >
           <FlameIcon color={viva ? colors.warm : colors.muted} size={36} filled={racha.hoyHecho} strokeWidth={1.6} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: viva ? colors.warm : colors.muted }]}>RACHA DEVOCIONAL</Text>
+          <Text style={[styles.kicker, { color: viva ? colors.warm : colors.muted }]}>{tr('RACHA DEVOCIONAL')}</Text>
           <View style={styles.numero}>
             <Text style={[styles.cifra, { color: colors.text }]} accessibilityLabel={`${diasLabel(racha.actual)} seguidos`}>
               {racha.actual}
@@ -86,12 +87,12 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
             <Text style={{ color: colors.muted, fontSize: 13 }}>Tu mejor racha: {diasLabel(racha.mejor)}</Text>
           )}
           {racha.mejor > 0 && racha.mejor === racha.actual && racha.actual > 1 && (
-            <Text style={{ color: colors.muted, fontSize: 13 }}>¡Tu mejor racha hasta hoy!</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('¡Tu mejor racha hasta hoy!')}</Text>
           )}
         </View>
       </View>
 
-      <View style={styles.semana} accessibilityLabel="Los últimos siete días">
+      <View style={styles.semana} accessibilityLabel={tr('Los últimos siete días')}>
         {Array.from({ length: 7 }, (_, i) => {
           const fecha = sumarDias(hoy, i - 6);
           const hecho = hechos.has(fecha);
@@ -145,7 +146,7 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
         >
           <Sello dibujo={proxima.dibujo} colors={colors} ganado={false} parte={racha.actual / meta} size={44} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>PRÓXIMA INSIGNIA</Text>
+            <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('PRÓXIMA INSIGNIA')}</Text>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 1 }}>{proxima.titulo}</Text>
             <View style={[styles.barra, { backgroundColor: colors.accentSoft }]}>
               <View style={[styles.barraLlena, { backgroundColor: colors.warm, width: `${Math.max(4, (racha.actual / meta) * 100)}%` }]} />
@@ -168,9 +169,9 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
         >
           <View style={styles.botonTexto}>
             <HeartIcon color={colors.surface} size={18} strokeWidth={2} />
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Haz el devocional de hoy</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{tr('Haz el devocional de hoy')}</Text>
           </View>
-          <Text style={{ color: colors.accentSoft, fontSize: 13 }}>10 min</Text>
+          <Text style={{ color: colors.accentSoft, fontSize: 13 }}>{tr('10 min')}</Text>
         </Pressable>
       )}
     </View>
@@ -198,7 +199,7 @@ function OtrasRachas({ colors }: { colors: Colors }) {
         onPress={() => navigate(() => router.push('/notificaciones' as never), 'forward')}
         style={({ pressed }) => [styles.avisosBoton, { backgroundColor: pausa ? colors.warmSoft : colors.accentSoft }, pressed && { opacity: 0.75 }]}
         accessibilityRole="link"
-        accessibilityLabel={pausa ? 'Rachas en pausa: ver avisos y pausa' : 'Avisos y pausa de las rachas'}
+        accessibilityLabel={pausa ? tr('Rachas en pausa: ver avisos y pausa') : tr('Avisos y pausa de las rachas')}
       >
         {pausa ? <ShieldIcon color={colors.warm} size={16} /> : <BellIcon color={colors.accent} size={16} />}
         <Text style={{ color: pausa ? colors.warm : colors.accent, fontWeight: '700', fontSize: 13 }}>{pausa ? 'En pausa' : 'Avisos'}</Text>

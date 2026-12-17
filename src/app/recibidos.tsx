@@ -17,6 +17,7 @@ import { RespuestaVersiculo, VersiculoEnviado, VersiculoRecibido, answerVerse, r
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Vista = 'recibidos' | 'enviados';
 const RESPUESTA: Record<RespuestaVersiculo, string> = { amen: 'Amén', gracias: 'Gracias' };
 
@@ -42,7 +43,7 @@ export default function Recibidos() {
     try {
       setDatos(await receivedVerses());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudieron cargar');
+      setError(e instanceof Error ? e.message : t('No se pudieron cargar'));
       setDatos((d) => d ?? { recibidos: [], enviados: [] });
     }
   }, []);
@@ -61,7 +62,7 @@ export default function Recibidos() {
     try {
       await answerVerse(v.id, r);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo responder');
+      setError(e instanceof Error ? e.message : t('No se pudo responder'));
       setDatos((d) => d && { ...d, recibidos: d.recibidos.map((x) => (x.id === v.id ? { ...x, respuesta: null } : x)) });
     }
   };
@@ -90,11 +91,11 @@ export default function Recibidos() {
           <Avatar name={v.deNombre} foto={v.deFoto} size={38} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontSize: 15 }}>
-              <Text style={{ fontWeight: '700' }}>{v.deNombre}</Text> te envió un versículo
+              <Text style={{ fontWeight: '700' }}>{v.deNombre}</Text> {t('te envió un versículo')}
             </Text>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{ago(v.creado)}</Text>
           </View>
-          {!v.visto && <View style={[styles.dot, { backgroundColor: colors.warm }]} accessibilityLabel="Nuevo" />}
+          {!v.visto && <View style={[styles.dot, { backgroundColor: colors.warm }]} accessibilityLabel={t('Nuevo')} />}
         </View>
         {arte(v)}
         {v.respuesta ? (
@@ -113,7 +114,7 @@ export default function Recibidos() {
               accessibilityLabel={`Amén a ${v.deNombre}`}
             >
               <PrayIcon color="#FFFFFF" size={18} />
-              <Text style={styles.answerText}>Amén</Text>
+              <Text style={styles.answerText}>{t('Amén')}</Text>
             </Pressable>
             <Pressable
               onPress={() => responder(v, 'gracias')}
@@ -122,12 +123,12 @@ export default function Recibidos() {
               accessibilityLabel={`Gracias a ${v.deNombre}`}
             >
               <HeartIcon color={colors.warm} size={18} />
-              <Text style={[styles.answerText, { color: colors.warm }]}>Gracias</Text>
+              <Text style={[styles.answerText, { color: colors.warm }]}>{t('Gracias')}</Text>
             </Pressable>
           </View>
         )}
         <Pressable onPress={() => setDevolver(v)} hitSlop={8} style={{ alignSelf: 'center' }} accessibilityRole="button">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Pasarlo a otra persona</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Pasarlo a otra persona')}</Text>
         </Pressable>
       </Card>
     </Appear>
@@ -140,7 +141,7 @@ export default function Recibidos() {
           <Avatar name={v.paraNombre} foto={v.paraFoto} size={38} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontSize: 15 }}>
-              Para <Text style={{ fontWeight: '700' }}>{v.paraNombre}</Text>
+              {t('Para')} <Text style={{ fontWeight: '700' }}>{v.paraNombre}</Text>
             </Text>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{ago(v.creado)}</Text>
           </View>
@@ -154,7 +155,7 @@ export default function Recibidos() {
             </Text>
           </View>
         ) : (
-          <Text style={{ color: colors.muted, textAlign: 'center' }}>Aún sin respuesta</Text>
+          <Text style={{ color: colors.muted, textAlign: 'center' }}>{t('Aún sin respuesta')}</Text>
         )}
       </Card>
     </Appear>
@@ -171,23 +172,23 @@ export default function Recibidos() {
         usuario ? <RefreshControl refreshing={refreshing} onRefresh={async () => (setRefreshing(true), await cargar(), setRefreshing(false))} /> : undefined
       }
     >
-      <Stack.Screen options={{ title: 'Versículos para ti' }} />
-      <Text style={[styles.title, { color: colors.text }]}>Versículos para ti</Text>
+      <Stack.Screen options={{ title: t('Versículos para ti') }} />
+      <Text style={[styles.title, { color: colors.text }]}>{t('Versículos para ti')}</Text>
       <Text style={[styles.lead, { color: colors.muted }]}>
-        Lo que tus amigos te enviaron pensando en ti, y lo que tú enviaste. Un «Amén» o un «Gracias» les dice que les llegó.
+        {t('Lo que tus amigos te enviaron pensando en ti, y lo que tú enviaste. Un «Amén» o un «Gracias» les dice que les llegó.')}
       </Text>
 
       {!ready ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} />
       ) : !usuario ? (
-        <Welcome intro="Con una cuenta gratuita tus amigos pueden enviarte versículos y tú a ellos, con un aviso en el teléfono." />
+        <Welcome intro={t('Con una cuenta gratuita tus amigos pueden enviarte versículos y tú a ellos, con un aviso en el teléfono.')} />
       ) : (
         <>
           <View style={styles.bar}>
             <Chips
               options={[
-                { value: 'recibidos', label: nuevos ? `Recibidos · ${nuevos}` : 'Recibidos' },
-                { value: 'enviados', label: 'Enviados' },
+                { value: 'recibidos', label: nuevos ? `Recibidos · ${nuevos}` : t('Recibidos') },
+                { value: 'enviados', label: t('Enviados') },
               ]}
               value={vista}
               onChange={setVista}
@@ -200,10 +201,10 @@ export default function Recibidos() {
             <Card style={{ gap: 12 }}>
               <Text style={[text.body, { color: colors.text }]}>
                 {vista === 'recibidos'
-                  ? 'Todavía nadie te ha enviado un versículo. ¿Por qué no empiezas tú? Piensa en alguien a quien le haga falta hoy.'
-                  : 'Aún no has enviado versículos. Al compartir uno, elige «Enviar a un amigo de Zarza».'}
+                  ? t('Todavía nadie te ha enviado un versículo. ¿Por qué no empiezas tú? Piensa en alguien a quien le haga falta hoy.')
+                  : t('Aún no has enviado versículos. Al compartir uno, elige «Enviar a un amigo de Zarza».')}
               </Text>
-              <Button label="Elegir uno para alguien" kind="outline" onPress={() => navigate(() => router.push('/ocasiones'), 'forward')} />
+              <Button label={t('Elegir uno para alguien')} kind="outline" onPress={() => navigate(() => router.push('/ocasiones'), 'forward')} />
             </Card>
           ) : (
             <View style={{ gap: 16 }}>{vista === 'recibidos' ? datos!.recibidos.map(recibido) : datos!.enviados.map(enviado)}</View>

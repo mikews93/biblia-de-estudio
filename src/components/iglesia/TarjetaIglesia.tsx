@@ -6,6 +6,7 @@ import Qr from '@/components/Qr';
 import { IglesiaPublica, enlaceIglesia } from '@/lib/iglesias';
 import { Colors, isDark, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** La iglesia anfitriona: su nombre, cuántos entraron con su código y cuántas preguntas al día da. */
 export default function TarjetaIglesia({
   iglesia,
@@ -42,7 +43,7 @@ export default function TarjetaIglesia({
           <View style={styles.qr}>
             <Qr value={enlaceIglesia(iglesia.codigo)} size={156} />
           </View>
-          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>Para invitar a otros miembros, que escaneen el código</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>{t('Para invitar a otros miembros, que escaneen el código')}</Text>
           <Text style={[styles.code, { color: colors.text }]}>{iglesia.codigo}</Text>
         </View>
       )}

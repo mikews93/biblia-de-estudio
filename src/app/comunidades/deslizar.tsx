@@ -37,6 +37,7 @@ import VideoPantalla, { marcoVideo } from '@/components/comunidad/VideoPantalla'
 import { usePrimerPlano } from '@/lib/sonidoVideos';
 import { useCitaZarza } from '@/lib/citaZarza';
 
+import { t } from '@/lib/i18n';
 const QUE: Record<Publicacion['tipo'], string> = {
   lectura: 'leyó',
   resaltado: 'resaltó',
@@ -268,12 +269,12 @@ export default function Deslizar() {
     ) : p === 'puente' ? (
       <Final
         key="puente"
-        titulo="Ya estás al día"
+        titulo={t('Ya estás al día')}
         texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
         botones={[
           ...(gesto ? [gesto] : []),
-          { label: 'Seguir deslizando', onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
-          { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+          { label: t('Seguir deslizando'), onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
+          { label: t('Volver a Comunidad'), onPress: salir, quiet: true },
         ]}
         alto={alto}
         flecha
@@ -282,30 +283,30 @@ export default function Deslizar() {
       items.length ? (
         <Final
           key="final"
-          titulo={mas.length ? 'Ya viste todo por hoy' : 'Ya estás al día'}
+          titulo={mas.length ? t('Ya viste todo por hoy') : t('Ya estás al día')}
           texto={
             mas.length
-              ? 'Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.'
+              ? t('Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.')
               : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
           }
           botones={[
             ...(gesto && !mas.length ? [gesto] : []),
-            { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
-            { label: 'Volver a Comunidad', onPress: salir, quiet: true },
+            { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
+            { label: t('Volver a Comunidad'), onPress: salir, quiet: true },
           ]}
           alto={alto}
         />
       ) : (
         <Final
           key="final"
-          titulo={error ? 'No se pudo cargar' : 'Nada nuevo por ahora'}
+          titulo={error ? t('No se pudo cargar') : t('Nada nuevo por ahora')}
           texto={
             error ??
             `Tus amigos no han compartido nada en los últimos ${DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.`
           }
           botones={[
-            { label: 'Seguir leyendo mi Biblia', onPress: seguirLeyendo },
-            { label: 'Agregar amigos', onPress: () => go('/comunidades/amigos'), quiet: true },
+            { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo },
+            { label: t('Agregar amigos'), onPress: () => go('/comunidades/amigos'), quiet: true },
           ]}
           alto={alto}
         />
@@ -325,7 +326,7 @@ export default function Deslizar() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }} testID="deslizar">
-      <Stack.Screen options={{ headerShown: false, title: 'Deslizar lo de hoy' }} />
+      <Stack.Screen options={{ headerShown: false, title: t('Deslizar lo de hoy') }} />
 
       {/* Una luz suave detrás, cálida, para que se sienta como un momento y no como un muro. */}
       <Svg style={StyleSheet.absoluteFill} width={ancho} height={alto} pointerEvents="none">
@@ -342,11 +343,11 @@ export default function Deslizar() {
         <ActivityIndicator color={colors.accent} style={{ marginTop: alto * 0.4 }} />
       ) : !usuario ? (
         <Final
-          titulo="Entra para ver a tus amigos"
-          texto="Aquí deslizas lo que leen y comparten tus amigos. Necesitas una cuenta para tener amigos."
+          titulo={t('Entra para ver a tus amigos')}
+          texto={t('Aquí deslizas lo que leen y comparten tus amigos. Necesitas una cuenta para tener amigos.')}
           botones={[
-            { label: 'Entrar', onPress: () => go('/entrar') },
-            { label: 'Volver', onPress: salir, quiet: true },
+            { label: t('Entrar'), onPress: () => go('/entrar') },
+            { label: t('Volver'), onPress: salir, quiet: true },
           ]}
           alto={alto}
         />
@@ -378,7 +379,7 @@ export default function Deslizar() {
           onPress={salir}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar"
+          accessibilityLabel={t('Cerrar')}
           style={[
             styles.cerrar,
             enVideo ? styles.cerrarVideo : { backgroundColor: colors.surface, borderColor: colors.border },
@@ -452,7 +453,7 @@ const Pantalla = memo(function Pantalla({
             <AvatarZarza size={40} />
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={[{ color: fondo.text, fontWeight: '700', fontSize: 15 }, sombra]}>Zarza</Text>
+                <Text style={[{ color: fondo.text, fontWeight: '700', fontSize: 15 }, sombra]}>{t('Zarza')}</Text>
                 <SelloOficial />
               </View>
               <Text style={[{ color: fondo.muted, fontSize: 12, marginTop: 1 }, sombra]} numberOfLines={1}>
@@ -485,7 +486,7 @@ const Pantalla = memo(function Pantalla({
             </>
           ) : post.tipo === 'lectura' ? (
             <>
-              <Text style={[styles.etiqueta, { color: fondo.accent }, sombra]}>LEYÓ HOY</Text>
+              <Text style={[styles.etiqueta, { color: fondo.accent }, sombra]}>{t('LEYÓ HOY')}</Text>
               <View style={[styles.raya2, { backgroundColor: fondo.accent }]} />
               <Text style={[styles.grande, { color: fondo.text, fontSize: 44, lineHeight: 52, textAlign: 'center' }, sombra]}>{chaptersLabel(post)}</Text>
               {post.texto ? <Text style={[styles.nota, { color: fondo.muted, textAlign: 'center' }, sombra]}>{post.texto}</Text> : null}
@@ -532,7 +533,7 @@ const Pantalla = memo(function Pantalla({
           >
             <CommentIcon color={colors.accent} size={18} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>
-              {post.autorOficial ? 'Responder' : `Responder a ${post.autor.split(' ')[0]}`}
+              {post.autorOficial ? t('Responder') : `Responder a ${post.autor.split(' ')[0]}`}
               {post.comentarios ? ` · ${post.comentarios} ${post.comentarios === 1 ? 'respuesta' : 'respuestas'}` : ''}
             </Text>
           </Pressable>
@@ -639,7 +640,7 @@ function Final({
       {flecha ? (
         <View style={[styles.masAbajo, { bottom: insets.bottom + 22 }]} pointerEvents="none">
           <View style={[styles.flechita, { borderColor: colors.muted }]} />
-          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700' }}>Más de Zarza</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700' }}>{t('Más de Zarza')}</Text>
         </View>
       ) : null}
     </View>

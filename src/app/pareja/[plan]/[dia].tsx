@@ -17,6 +17,7 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Un día de un plan en pareja (o el encuentro del séptimo día). */
 export default function DiaParejaScreen() {
   const colors = useColors();
@@ -55,8 +56,8 @@ export default function DiaParejaScreen() {
   if (ready && !usuario) {
     return (
       <ScrollView contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'En pareja' }} />
-        <Welcome intro="Entra con tu cuenta para ver este día con tu pareja." />
+        <Stack.Screen options={{ title: t('En pareja') }} />
+        <Welcome intro={t('Entra con tu cuenta para ver este día con tu pareja.')} />
       </ScrollView>
     );
   }
@@ -64,7 +65,7 @@ export default function DiaParejaScreen() {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        <Text style={{ color: colors.muted }}>No encontramos este día.</Text>
+        <Text style={{ color: colors.muted }}>{t('No encontramos este día.')}</Text>
       </View>
     );
   }
@@ -97,40 +98,40 @@ export default function DiaParejaScreen() {
         <Text style={[styles.idea, { color: colors.text }]}>{contenido.idea}</Text>
       </Appear>
 
-      <Paso numero={1} titulo="Lean" colors={colors}>
+      <Paso numero={1} titulo={t('Lean')} colors={colors}>
         <Pasaje pasaje={contenido.pasaje} referencia={contenido.referencia} colors={colors} />
         <View style={[styles.row, { marginTop: 12, flexWrap: 'wrap' }]}>
           <Button
-            label="Abrir en el lector"
+            label={t('Abrir en el lector')}
             kind="quiet"
             onPress={() => navigate(() => router.push(verseHref(contenido.pasaje.book, contenido.pasaje.chapter, contenido.pasaje.from)), 'forward')}
           />
-          {!encuentro && book && <Button label="Meditarlo a solas" icon={SparkIcon} kind="quiet" onPress={() => setStudying(true)} />}
+          {!encuentro && book && <Button label={t('Meditarlo a solas')} icon={SparkIcon} kind="quiet" onPress={() => setStudying(true)} />}
         </View>
       </Paso>
 
       {encuentro ? (
         <>
-          <Paso numero={2} titulo="Juntos, en persona" colors={colors}>
+          <Paso numero={2} titulo={t('Juntos, en persona')} colors={colors}>
             <Pasos pasos={plan.encuentro.pasos} colors={colors} />
           </Paso>
-          <Paso numero={3} titulo="Para conversar" colors={colors}>
+          <Paso numero={3} titulo={t('Para conversar')} colors={colors}>
             {plan.encuentro.conversen.map((q) => (
               <Text key={q} style={[styles.conversa, { color: colors.text, borderColor: colors.border }]}>
                 {q}
               </Text>
             ))}
-            <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>Estas no se escriben: se conversan mirándose a los ojos.</Text>
+            <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>{t('Estas no se escriben: se conversan mirándose a los ojos.')}</Text>
           </Paso>
         </>
       ) : (
-        <Paso numero={2} titulo="Para hoy" colors={colors}>
+        <Paso numero={2} titulo={t('Para hoy')} colors={colors}>
           <Text style={[text.body, { color: colors.text }]}>{dia!.practica}</Text>
           {dia!.cuidado && <Cuidado colors={colors} />}
         </Paso>
       )}
 
-      <Paso numero={encuentro ? 4 : 3} titulo={encuentro ? 'Al terminar' : 'Respondan, cada uno'} colors={colors}>
+      <Paso numero={encuentro ? 4 : 3} titulo={encuentro ? t('Al terminar') : t('Respondan, cada uno')} colors={colors}>
         <Text style={[styles.pregunta, { color: colors.text }]}>{encuentro ? plan.encuentro.cierre : dia!.pregunta}</Text>
         {error && !r ? (
           <Text style={[text.small, { color: colors.warm }]}>{error}</Text>
@@ -152,7 +153,7 @@ export default function DiaParejaScreen() {
       </Paso>
 
       {!encuentro && (
-        <Paso numero={4} titulo="Oren el uno por el otro" colors={colors} ultimo>
+        <Paso numero={4} titulo={t('Oren el uno por el otro')} colors={colors} ultimo>
           <Text style={[text.body, { color: colors.text }]}>{dia!.ora}</Text>
           <Button
             label={pareja?.oreHoy ? `Oraste hoy por ${nombre}` : `Oré por ${nombre}`}
@@ -170,8 +171,8 @@ export default function DiaParejaScreen() {
         style={({ pressed }) => [styles.next, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
         accessibilityRole="button"
       >
-        <Text style={[styles.kicker, { color: colors.accent }]}>EN PAREJA</Text>
-        <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, marginTop: 4 }}>Volver a su cordón ›</Text>
+        <Text style={[styles.kicker, { color: colors.accent }]}>{t('EN PAREJA')}</Text>
+        <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, marginTop: 4 }}>{t('Volver a su cordón ›')}</Text>
       </Pressable>
 
       {studying && book && (
@@ -262,8 +263,7 @@ function Cuidado({ colors }: { colors: Colors }) {
       style={({ pressed }) => [styles.cuidado, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
     >
       <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
-        Esto es para parejas donde los dos están seguros. Si en tu relación hay miedo, control, amenazas o golpes, Dios no te pide
-        aguantarlo. <Text style={{ color: colors.accent, fontWeight: '600' }}>Busca ayuda ›</Text>
+        {t('Esto es para parejas donde los dos están seguros. Si en tu relación hay miedo, control, amenazas o golpes, Dios no te pide aguantarlo.')} <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Busca ayuda ›')}</Text>
       </Text>
     </Pressable>
   );
@@ -301,7 +301,7 @@ function Respuestas({
   const [error, setError] = useState<string | null>(null);
 
   if (!r.abierto) {
-    return <Text style={[text.body, { color: colors.muted }]}>Este día se abre cuando terminen el anterior.</Text>;
+    return <Text style={[text.body, { color: colors.muted }]}>{t('Este día se abre cuando terminen el anterior.')}</Text>;
   }
 
   const guardar = async () => {
@@ -317,7 +317,7 @@ function Respuestas({
     }
   };
   const borrar = async () => {
-    if (!(await confirm('¿Borrar tu respuesta?', `${nombre} dejará de verla.`, 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar tu respuesta?'), `${nombre} dejará de verla.`, t('Borrar')))) return;
     await borrarRespuesta(plan, dia).catch(() => {});
     onCambio();
   };
@@ -338,12 +338,12 @@ function Respuestas({
             onChangeText={setBorrador}
             multiline
             maxLength={1500}
-            placeholder="Escribe con calma. Solo lo verán ustedes dos."
+            placeholder={t('Escribe con calma. Solo lo verán ustedes dos.')}
             style={{ minHeight: 110, fontFamily: serif, fontSize: 16, lineHeight: 24 }}
           />
           {adivina && (
             <View style={[styles.adivinaBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.kicker, { color: colors.warm }]}>Y AHORA, ADIVINA</Text>
+              <Text style={[styles.kicker, { color: colors.warm }]}>{t('Y AHORA, ADIVINA')}</Text>
               <Text style={[text.body, { color: colors.text, marginTop: 4, marginBottom: 10 }]}>
                 ¿Qué crees que va a escribir {nombre}? {adivina[0].toUpperCase() + adivina.slice(1)}.
               </Text>
@@ -352,20 +352,20 @@ function Respuestas({
                 onChangeText={setAdivino}
                 multiline
                 maxLength={800}
-                placeholder="Opcional. Cuando respondan los dos, verán cuánto se conocen."
+                placeholder={t('Opcional. Cuando respondan los dos, verán cuánto se conocen.')}
                 style={{ minHeight: 70, fontFamily: serif, fontSize: 16, lineHeight: 24 }}
               />
             </View>
           )}
           {error && <Text style={[text.small, { color: colors.warm }]}>{error}</Text>}
           <View style={styles.row}>
-            <Button label={r.mia ? 'Guardar cambios' : 'Guardar mi respuesta'} onPress={guardar} busy={busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
-            {r.mia && <Button label="Cancelar" kind="outline" onPress={() => setEditando(false)} />}
+            <Button label={r.mia ? t('Guardar cambios') : t('Guardar mi respuesta')} onPress={guardar} busy={busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
+            {r.mia && <Button label={t('Cancelar')} kind="outline" onPress={() => setEditando(false)} />}
           </View>
         </>
       ) : (
         r.mia && (
-          <Burbuja autor="Tú" nombre={usuario?.nombre ?? 'Tú'} foto={usuario?.foto ?? null} texto={r.mia.texto} colors={colors}>
+          <Burbuja autor="Tú" nombre={usuario?.nombre ?? t('Tú')} foto={usuario?.foto ?? null} texto={r.mia.texto} colors={colors}>
             {r.mia.adivino && (
               <Adivinanza
                 titulo={`Lo que creíste de ${nombre}`}
@@ -378,10 +378,10 @@ function Respuestas({
             )}
             <View style={[styles.row, { marginTop: 8 }]}>
               <Pressable onPress={() => setEditando(true)} hitSlop={6}>
-                <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>Editar</Text>
+                <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600' }}>{t('Editar')}</Text>
               </Pressable>
               <Pressable onPress={borrar} hitSlop={6}>
-                <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>Borrar</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{t('Borrar')}</Text>
               </Pressable>
             </View>
           </Burbuja>

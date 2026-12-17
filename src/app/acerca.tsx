@@ -24,6 +24,7 @@ import {
   ultimaPublicada,
 } from '@/lib/version';
 
+import { t } from '@/lib/i18n';
 const CORREO = 'soporte@zarzabiblia.com';
 const mono = Platform.select({ web: 'ui-monospace, SFMono-Regular, Menlo, monospace', ios: 'Menlo', default: 'monospace' });
 
@@ -68,23 +69,23 @@ export default function AcercaScreen() {
   };
 
   const filas: [string, string, boolean?][] = [
-    ['Versión', numeroVersion(c)],
-    ...(c.build ? [['Compilación', c.build] as [string, string]] : []),
-    ['Commit', c.commit ? commitCorto(c.commit) : 'sin dato', true],
-    ['Compilada', fechaLegible(c.fecha) || 'sin dato'],
-    ['Dónde corre', nombrePlataforma(c)],
+    [t('Versión'), numeroVersion(c)],
+    ...(c.build ? [[t('Compilación'), c.build] as [string, string]] : []),
+    [t('Commit'), c.commit ? commitCorto(c.commit) : 'sin dato', true],
+    [t('Compilada'), fechaLegible(c.fecha) || 'sin dato'],
+    [t('Dónde corre'), nombrePlataforma(c)],
     ...(c.rama && c.rama !== 'main' ? [['Rama', c.rama, true] as [string, string, boolean]] : []),
   ];
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Acerca de Zarza' }} />
+      <Stack.Screen options={{ title: t('Acerca de Zarza') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
           <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-          <Text style={[styles.nombre, { color: colors.text }]}>Zarza</Text>
-          <Text style={[text.body, { color: colors.muted, textAlign: 'center' }]}>Biblia de estudio</Text>
+          <Text style={[styles.nombre, { color: colors.text }]}>{t('Zarza')}</Text>
+          <Text style={[text.body, { color: colors.muted, textAlign: 'center' }]}>{t('Biblia de estudio')}</Text>
           <View style={[styles.chip, { backgroundColor: colors.accentSoft }]}>
             <Text style={[styles.chipText, { color: colors.accent }]} selectable>
               Versión {etiqueta(c)}
@@ -115,8 +116,8 @@ export default function AcercaScreen() {
               <PhoneDownloadIcon color={colors.accent} size={22} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.estadoTitulo, { color: colors.text }]}>Zarza en tu Android</Text>
-              <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>El APK directo, para quien prefiere instalarla sin la tienda.</Text>
+              <Text style={[styles.estadoTitulo, { color: colors.text }]}>{t('Zarza en tu Android')}</Text>
+              <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>{t('El APK directo, para quien prefiere instalarla sin la tienda.')}</Text>
             </View>
             <Text style={{ color: colors.accent, fontSize: 22 }}>›</Text>
           </Pressable>
@@ -125,7 +126,7 @@ export default function AcercaScreen() {
 
       <Appear delay={70}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-          <CardHead colors={colors} Icon={DevicesIcon} titulo="Esta copia de la app" />
+          <CardHead colors={colors} Icon={DevicesIcon} titulo={t('Esta copia de la app')} />
           <View style={{ marginTop: 6 }}>
             {filas.map(([k, v, code], i) => (
               <View key={k} style={[styles.fila, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
@@ -141,49 +142,48 @@ export default function AcercaScreen() {
 
       <Appear delay={100}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-          <CardHead colors={colors} Icon={FlagIcon} titulo="Reportar un problema" />
+          <CardHead colors={colors} Icon={FlagIcon} titulo={t('Reportar un problema')} />
           {enviado ? (
             <View style={styles.gracias} role="status">
               <View style={[styles.graciasIcon, { backgroundColor: colors.accentSoft }]}>
                 <CheckIcon color={colors.accent} size={18} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[styles.graciasTitulo, { color: colors.text }]}>Gracias, ya nos llegó</Text>
+                <Text style={[styles.graciasTitulo, { color: colors.text }]}>{t('Gracias, ya nos llegó')}</Text>
                 <Text style={[text.small, { color: colors.muted, lineHeight: 18 }]}>
-                  {contacto.trim() ? `Si hace falta, te escribimos a ${contacto.trim()}.` : 'Lo revisamos con la versión y la pantalla donde estabas.'}
+                  {contacto.trim() ? `Si hace falta, te escribimos a ${contacto.trim()}.` : t('Lo revisamos con la versión y la pantalla donde estabas.')}
                 </Text>
               </View>
-              <Button label="Contar otro" kind="quiet" onPress={() => setEnviado(false)} />
+              <Button label={t('Contar otro')} kind="quiet" onPress={() => setEnviado(false)} />
             </View>
           ) : (
             <View style={{ gap: 12, marginTop: 10 }}>
               <Text style={[text.body, { color: colors.muted }]}>
-                ¿Algo no funciona, se ve raro o te gustaría que fuera distinto? Cuéntanos con tus palabras. Mandamos también la
-                versión y la pantalla, nada más.
+                {t('¿Algo no funciona, se ve raro o te gustaría que fuera distinto? Cuéntanos con tus palabras. Mandamos también la versión y la pantalla, nada más.')}
               </Text>
               <Field
                 value={problema}
                 onChangeText={setProblema}
                 multiline
-                placeholder="Qué pasó, dónde estabas y qué esperabas que pasara"
-                accessibilityLabel="Qué pasó"
+                placeholder={t('Qué pasó, dónde estabas y qué esperabas que pasara')}
+                accessibilityLabel={t('Qué pasó')}
                 maxLength={2000}
                 style={{ minHeight: 110, textAlignVertical: 'top' }}
               />
               <Field
                 value={contacto}
                 onChangeText={setContacto}
-                placeholder="Tu correo (opcional)"
-                accessibilityLabel="Tu correo, si quieres respuesta"
+                placeholder={t('Tu correo (opcional)')}
+                accessibilityLabel={t('Tu correo, si quieres respuesta')}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
               />
               <ErrorText>{envio.error}</ErrorText>
               <View style={styles.botones}>
-                <Button label="Enviar" icon={ArrowUpIcon} onPress={enviar} busy={envio.busy} disabled={problema.trim().length < 10} />
-                <Button label={copiado ? 'Copiado' : 'Copiar datos'} icon={copiado ? CheckIcon : CopyIcon} kind="quiet" onPress={copiar} />
-                <Button label="Por correo" icon={CommentIcon} kind="quiet" onPress={reportar} />
+                <Button label={t('Enviar')} icon={ArrowUpIcon} onPress={enviar} busy={envio.busy} disabled={problema.trim().length < 10} />
+                <Button label={copiado ? t('Copiado') : t('Copiar datos')} icon={copiado ? CheckIcon : CopyIcon} kind="quiet" onPress={copiar} />
+                <Button label={t('Por correo')} icon={CommentIcon} kind="quiet" onPress={reportar} />
               </View>
             </View>
           )}
@@ -192,7 +192,7 @@ export default function AcercaScreen() {
 
       <Pressable onPress={() => router.push('/fuentes' as never)} accessibilityRole="link" testID="acerca-fuentes" hitSlop={6}>
         <Text style={[text.small, { color: colors.accent, textAlign: 'center', marginTop: 4, fontWeight: '700' }]}>
-          Fuentes y créditos ›
+          {t('Fuentes y créditos ›')}
         </Text>
       </Pressable>
       <Text style={[text.small, { color: colors.muted, textAlign: 'center', marginTop: 4 }]}>
@@ -218,24 +218,24 @@ function EstadoCard({
   const nueva = estado === 'nueva';
   const titulo =
     estado === undefined
-      ? 'Buscando versiones nuevas…'
+      ? t('Buscando versiones nuevas…')
       : estado === 'al-dia'
-        ? 'Tienes la versión más reciente'
+        ? t('Tienes la versión más reciente')
         : nueva
           ? nativa
-            ? 'Hay cambios más nuevos en la web'
-            : 'Hay una versión más nueva'
-          : 'No pudimos comprobar si hay una nueva';
+            ? t('Hay cambios más nuevos en la web')
+            : t('Hay una versión más nueva')
+          : t('No pudimos comprobar si hay una nueva');
   const detalle =
     estado === undefined
-      ? 'Un momento.'
+      ? t('Un momento.')
       : estado === 'al-dia'
-        ? 'Todo lo que ya corregimos está en tu teléfono.'
+        ? t('Todo lo que ya corregimos está en tu teléfono.')
         : nueva
           ? nativa
             ? `Publicados el ${fechaLegible(publicada!.fecha)}. Llegarán a esta app con su próxima versión; mientras, la web ya los tiene.`
             : `Publicada el ${fechaLegible(publicada!.fecha)}. Actualiza para tener lo último que corregimos.`
-          : 'Revisa tu conexión e inténtalo de nuevo.';
+          : t('Revisa tu conexión e inténtalo de nuevo.');
 
   return (
     <View
@@ -267,12 +267,12 @@ function EstadoCard({
             accessibilityRole="button"
             style={({ pressed }) => [styles.actualizar, { backgroundColor: colors.background }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Actualizar ahora</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Actualizar ahora')}</Text>
           </Pressable>
         )}
         {estado === 'desconocido' && (
           <Pressable onPress={onComprobar} accessibilityRole="button" hitSlop={8} style={{ marginTop: 6 }}>
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Volver a comprobar</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Volver a comprobar')}</Text>
           </Pressable>
         )}
       </View>
@@ -295,8 +295,8 @@ function TarjetaPlay({ colors, nativa }: { colors: Colors; nativa: boolean }) {
           <Text style={[styles.estadoTitulo, { color: colors.text }]}>{nativa ? '¿Te está sirviendo Zarza?' : 'Zarza ya está en Google Play'}</Text>
           <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
             {nativa
-              ? 'Unas palabras tuyas en Google Play ayudan a que otros la encuentren. Lo que sientas de verdad, bueno o por mejorar.'
-              : 'Instálala desde la tienda y se actualiza sola. Si ya la usas, una reseña ayuda a que otros la encuentren.'}
+              ? t('Unas palabras tuyas en Google Play ayudan a que otros la encuentren. Lo que sientas de verdad, bueno o por mejorar.')
+              : t('Instálala desde la tienda y se actualiza sola. Si ya la usas, una reseña ayuda a que otros la encuentren.')}
           </Text>
         </View>
       </View>

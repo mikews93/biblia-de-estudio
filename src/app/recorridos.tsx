@@ -12,6 +12,7 @@ import { JOURNEYS, ResolvedStop, distanceKm, formatKm, recorridoHref, resolveSto
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function Recorridos() {
   const colors = useColors();
   const catalog = useCatalog();
@@ -29,9 +30,9 @@ export default function Recorridos() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>El mapa que sigue la lectura</Text>
+      <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{t('El mapa que sigue la lectura')}</Text>
       <Text style={[styles.lead, { color: colors.muted }]}>
-        Escucha el capítulo o avanza a tu ritmo: el mapa va a cada lugar que se nombra y traza el camino parada por parada.
+        {t('Escucha el capítulo o avanza a tu ritmo: el mapa va a cada lugar que se nombra y traza el camino parada por parada.')}
       </Text>
       <View style={[styles.grid, { marginHorizontal: -6 }]}>
         {JOURNEYS.map((j, i) => {
@@ -68,7 +69,7 @@ export default function Recorridos() {
                       {drama && (
                         <View style={[styles.badge, { backgroundColor: colors.warmSoft }]}>
                           <DramaIcon color={colors.warm} size={13} />
-                          <Text style={[styles.badgeText, { color: colors.warm }]}>Dramatizado</Text>
+                          <Text style={[styles.badgeText, { color: colors.warm }]}>{t('Dramatizado')}</Text>
                         </View>
                       )}
                     </View>
@@ -81,8 +82,7 @@ export default function Recorridos() {
         })}
       </View>
       <Text style={[styles.credit, { color: colors.muted }]}>
-        Cualquier capítulo que nombre lugares también se puede seguir en el mapa: búscalo en las herramientas del capítulo.
-        Lugares: OpenBible.info (CC BY 4.0).
+        {t('Cualquier capítulo que nombre lugares también se puede seguir en el mapa: búscalo en las herramientas del capítulo. Lugares: OpenBible.info (CC BY 4.0).')}
       </Text>
     </ScrollView>
   );

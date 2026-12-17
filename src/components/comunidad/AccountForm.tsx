@@ -17,6 +17,7 @@ import { DevicesIcon, OpenBookIcon, PeopleIcon, SparkIcon } from './icons';
 import ProviderButtons from './ProviderButtons';
 import { Button, Field, text, useAction } from './ui';
 
+import { t } from '@/lib/i18n';
 type Mode = 'entrar' | 'registro';
 
 // Un versículo de la RV1909 al pie de cada pantalla, tal como se lee en la app.
@@ -100,10 +101,10 @@ export default function AccountForm({ mode }: { mode: Mode }) {
         <Text style={[styles.title, { color: colors.text }]}>{signingUp ? 'Crea tu cuenta' : 'Qué bueno verte'}</Text>
         <Text style={[text.body, styles.subtitle, { color: colors.muted }]}>
           {signingUp
-            ? 'Es gratis. Leer la Biblia nunca necesita cuenta; con ella estudias con IA y lees en compañía.'
+            ? t('Es gratis. Leer la Biblia nunca necesita cuenta; con ella estudias con IA y lees en compañía.')
             : nombres.length
               ? `Entra con ${[...nombres, 'tu correo'].join(', ').replace(/, ([^,]*)$/, ' o $1')} para seguir donde lo dejaste.`
-              : 'Entra con tu correo y tu contraseña para seguir donde lo dejaste.'}
+              : t('Entra con tu correo y tu contraseña para seguir donde lo dejaste.')}
         </Text>
       </Appear>
 
@@ -116,9 +117,9 @@ export default function AccountForm({ mode }: { mode: Mode }) {
           {ready && usuario && !busy ? (
             <View style={{ gap: 14, alignItems: 'center', paddingVertical: 8 }}>
               <Text style={[text.body, { color: colors.text, textAlign: 'center' }]}>
-                Ya entraste como <Text style={{ fontWeight: '700' }}>{usuario.nombre}</Text>.
+                {t('Ya entraste como')} <Text style={{ fontWeight: '700' }}>{usuario.nombre}</Text>.
               </Text>
-              <Button label="Continuar" onPress={leave} style={{ alignSelf: 'stretch' }} />
+              <Button label={t('Continuar')} onPress={leave} style={{ alignSelf: 'stretch' }} />
             </View>
           ) : (
             <View style={{ gap: 16 }}>
@@ -140,10 +141,10 @@ export default function AccountForm({ mode }: { mode: Mode }) {
               )}
               {signingUp && (
                 <Field
-                  label="Tu nombre"
+                  label={t('Tu nombre')}
                   value={name}
                   onChangeText={setName}
-                  placeholder="Así te verán tus grupos y amigos"
+                  placeholder={t('Así te verán tus grupos y amigos')}
                   autoComplete="name"
                   textContentType="name"
                   maxLength={40}
@@ -151,10 +152,10 @@ export default function AccountForm({ mode }: { mode: Mode }) {
                 />
               )}
               <Field
-                label="Correo"
+                label={t('Correo')}
                 value={email}
                 onChangeText={setEmail}
-                placeholder="tu@correo.com"
+                placeholder={t('tu@correo.com')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="email"
@@ -164,7 +165,7 @@ export default function AccountForm({ mode }: { mode: Mode }) {
               />
               <View style={{ gap: 8 }}>
                 <Field
-                  label="Contraseña"
+                  label={t('Contraseña')}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -172,7 +173,7 @@ export default function AccountForm({ mode }: { mode: Mode }) {
                   autoCorrect={false}
                   autoComplete={signingUp ? 'new-password' : 'current-password'}
                   textContentType={signingUp ? 'newPassword' : 'password'}
-                  placeholder={signingUp ? 'Elige una contraseña' : 'Tu contraseña'}
+                  placeholder={signingUp ? t('Elige una contraseña') : t('Tu contraseña')}
                   returnKeyType="go"
                   onSubmitEditing={submit}
                   trailing={toggle}
@@ -189,17 +190,17 @@ export default function AccountForm({ mode }: { mode: Mode }) {
                     >
                       {longEnough && <CheckIcon color={colors.surface} size={12} strokeWidth={2.6} />}
                     </View>
-                    <Text style={{ color: longEnough ? colors.text : colors.muted, fontSize: 13 }}>Al menos 8 caracteres</Text>
+                    <Text style={{ color: longEnough ? colors.text : colors.muted, fontSize: 13 }}>{t('Al menos 8 caracteres')}</Text>
                   </View>
                 )}
                 {!signingUp && (
                   <Link href="/recuperar" style={[styles.forgot, { color: colors.accent }]}>
-                    ¿Olvidaste tu contraseña?
+                    {t('¿Olvidaste tu contraseña?')}
                   </Link>
                 )}
               </View>
               <Button
-                label={signingUp ? 'Crear mi cuenta' : 'Entrar'}
+                label={signingUp ? t('Crear mi cuenta') : t('Entrar')}
                 onPress={submit}
                 busy={busy}
                 disabled={!complete}
@@ -207,13 +208,13 @@ export default function AccountForm({ mode }: { mode: Mode }) {
               />
               {error || (ext.error && !proveedores.length) ? <ErrorNote colors={colors}>{error || ext.error}</ErrorNote> : null}
               <Text style={[text.small, { color: colors.muted, textAlign: 'center', marginTop: 4 }]}>
-                {signingUp ? 'Al crear tu cuenta aceptas los ' : 'Al entrar aceptas los '}
+                {signingUp ? t('Al crear tu cuenta aceptas los ') : t('Al entrar aceptas los ')}
                 <Link href="/terminos" style={{ color: colors.accent, fontWeight: '600' }}>
-                  Términos
+                  {t('Términos')}
                 </Link>
                 {' y la '}
                 <Link href="/privacidad" style={{ color: colors.accent, fontWeight: '600' }}>
-                  Privacidad
+                  {t('Privacidad')}
                 </Link>
               </Text>
             </View>
@@ -279,8 +280,8 @@ function Tabs({ mode, colors }: { mode: Mode; colors: Colors }) {
   };
   return (
     <View style={[styles.tabs, { backgroundColor: isDark(colors) ? colors.surface : colors.accentSoft }]} accessibilityRole="tablist">
-      {tab('registro', 'Crear cuenta')}
-      {tab('entrar', 'Entrar')}
+      {tab('registro', t('Crear cuenta'))}
+      {tab('entrar', t('Entrar'))}
     </View>
   );
 }

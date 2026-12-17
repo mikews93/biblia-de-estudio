@@ -7,6 +7,7 @@ import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-
 import { CRISTO, FUTURO, HITOS, Hilo, Tema, TEMAS, arcos, posicion } from '@/lib/promesas';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   hilos: Hilo[];
   colors: Colors;
@@ -122,10 +123,10 @@ export default function ArcoPromesas({ hilos, colors, tema, onHilo, alto = 170 }
             );
           })}
           <SvgText x={(xCristo + xCruz) / 2} y={base + 16} fontSize={10.5} fontWeight="700" fill={colors.warm} textAnchor="middle">
-            Cristo
+            {t('Cristo')}
           </SvgText>
           <SvgText x={x(FUTURO)} y={base + 28} fontSize={10} fill={TEMAS.esperanza.color} textAnchor="end">
-            Su venida
+            {t('Su venida')}
           </SvgText>
         </Svg>
       )}

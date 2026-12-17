@@ -32,6 +32,7 @@ import { guardarPlan, sugerirPlan, verPlan } from '@/lib/planesComunidad';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const BORRADOR = 'plan-borrador';
 const DIAS_IA = [
   { value: 5, label: '5 días' },
@@ -86,8 +87,8 @@ export default function CrearPlan() {
   if (!usuario) {
     return (
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Crear un plan' }} />
-        <Welcome intro="Escribe tu propio plan de lectura: los capítulos de cada día, lo que Dios te mostró en ellos y una pregunta. Compártelo con tu grupo o con quien quieras." />
+        <Stack.Screen options={{ title: tr('Crear un plan') }} />
+        <Welcome intro={tr('Escribe tu propio plan de lectura: los capítulos de cada día, lo que Dios te mostró en ellos y una pregunta. Compártelo con tu grupo o con quien quieras.')} />
       </ScrollView>
     );
   }
@@ -106,7 +107,7 @@ export default function CrearPlan() {
   const quitarDia = async (i: number) => {
     const d = plan.dias[i];
     const lleno = d.nota || d.pregunta || d.titulo || d.lecturas.length;
-    if (lleno && !(await confirm(`¿Quitar el día ${i + 1}?`, 'Se borra lo que escribiste en ese día.', 'Quitar'))) return;
+    if (lleno && !(await confirm(`¿Quitar el día ${i + 1}?`, tr('Se borra lo que escribiste en ese día.'), tr('Quitar')))) return;
     cambiar({ dias: plan.dias.filter((_, j) => j !== i) });
   };
 
@@ -131,28 +132,27 @@ export default function CrearPlan() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: editar ? 'Cambiar el plan' : 'Crear un plan' }} />
+      <Stack.Screen options={{ title: editar ? tr('Cambiar el plan') : tr('Crear un plan') }} />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {!editar && (
           <Text style={[text.body, { color: colors.muted, marginBottom: 18 }]}>
-            Escribe el camino que te gustaría recorrer con otros: qué leer cada día, lo que Dios te mostró ahí y una pregunta
-            para orar. Primero es solo tuyo; luego decides con quién compartirlo.
+            {tr('Escribe el camino que te gustaría recorrer con otros: qué leer cada día, lo que Dios te mostró ahí y una pregunta para orar. Primero es solo tuyo; luego decides con quién compartirlo.')}
           </Text>
         )}
 
         {!editar && <ConLaIA colors={colors} onPlan={async (p) => {
           const vacio = plan.dias.every((d) => !d.lecturas.length && !d.nota) && !plan.titulo;
-          if (!vacio && !(await confirm('¿Usar la propuesta?', 'Reemplaza los días que ya tienes.', 'Usar'))) return;
+          if (!vacio && !(await confirm(tr('¿Usar la propuesta?'), tr('Reemplaza los días que ya tienes.'), tr('Usar')))) return;
           setPlan({ ...p, categorias: plan.categorias.length ? plan.categorias : p.categorias, portada: plan.portada ?? null });
         }} />}
 
         <View style={{ gap: 14, marginTop: 8 }}>
-          <Field label="Título" value={plan.titulo} onChangeText={(titulo) => cambiar({ titulo })} placeholder="Ej.: Paz en medio de la tormenta" maxLength={MAX_TITULO_PLAN} />
+          <Field label={tr('Título')} value={plan.titulo} onChangeText={(titulo) => cambiar({ titulo })} placeholder={tr('Ej.: Paz en medio de la tormenta')} maxLength={MAX_TITULO_PLAN} />
           <Field
-            label="De qué trata"
+            label={tr('De qué trata')}
             value={plan.descripcion}
             onChangeText={(descripcion) => cambiar({ descripcion })}
-            placeholder="Para quién es y qué encontrará en estos días."
+            placeholder={tr('Para quién es y qué encontrará en estos días.')}
             multiline
             maxLength={MAX_DESCRIPCION_PLAN}
           />
@@ -193,7 +193,7 @@ export default function CrearPlan() {
         </View>
 
         <View style={styles.diasHead}>
-          <Text style={[styles.diasTitle, { color: colors.text }]}>Los días</Text>
+          <Text style={[styles.diasTitle, { color: colors.text }]}>{tr('Los días')}</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{plan.dias.length} {plan.dias.length === 1 ? 'día' : 'días'}</Text>
         </View>
         <View style={{ gap: 14 }}>
@@ -219,14 +219,14 @@ export default function CrearPlan() {
             style={({ pressed }) => [styles.addDia, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
           >
             <PlusIcon color={colors.accent} size={18} />
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Añadir el día {plan.dias.length + 1}</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Añadir el día {n}', { n: plan.dias.length + 1 })}</Text>
           </Pressable>
         )}
       </ScrollView>
 
       <View style={[styles.footer, { backgroundColor: colors.background, borderColor: colors.border }]}>
         {error && <ErrorText>{error}</ErrorText>}
-        <Button label={editar ? 'Guardar cambios' : 'Guardar el plan'} onPress={guardar} busy={guardando} disabled={!books.length} />
+        <Button label={editar ? tr('Guardar cambios') : tr('Guardar el plan')} onPress={guardar} busy={guardando} disabled={!books.length} />
       </View>
     </View>
   );
@@ -252,8 +252,8 @@ function ConLaIA({ colors, onPlan }: { colors: Colors; onPlan: (p: Borrador) => 
           <SparkIcon color={colors.accent} size={20} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Empieza con la IA</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Cuéntale el tema y te propone los capítulos y preguntas de cada día.</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Empieza con la IA')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{tr('Cuéntale el tema y te propone los capítulos y preguntas de cada día.')}</Text>
         </View>
       </Pressable>
     );
@@ -274,10 +274,10 @@ function ConLaIA({ colors, onPlan }: { colors: Colors; onPlan: (p: Borrador) => 
     <Appear>
       <View style={[styles.iaOpen, { backgroundColor: colors.accentSoft }]}>
         <Field
-          label="¿De qué quieres que trate?"
+          label={tr('¿De qué quieres que trate?')}
           value={tema}
           onChangeText={setTema}
-          placeholder="Ej.: cómo perdonar a alguien que me hirió"
+          placeholder={tr('Ej.: cómo perdonar a alguien que me hirió')}
           multiline
           maxLength={400}
         />
@@ -294,11 +294,11 @@ function ConLaIA({ colors, onPlan }: { colors: Colors; onPlan: (p: Borrador) => 
         </View>
         {error && <ErrorText>{error}</ErrorText>}
         <Text style={[text.small, { color: colors.muted, marginTop: 10 }]}>
-          Es solo un punto de partida: cambia lo que quieras. La reflexión de cada día la escribes tú.
+          {tr('Es solo un punto de partida: cambia lo que quieras. La reflexión de cada día la escribes tú.')}
         </Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-          <Button label={busy ? 'Armando los días…' : 'Proponer los días'} icon={SparkIcon} onPress={pedir} busy={busy} disabled={tema.trim().length < 4} style={{ flex: 1 }} />
-          <Button label="Cerrar" kind="quiet" onPress={() => setAbierto(false)} />
+          <Button label={busy ? tr('Armando los días…') : tr('Proponer los días')} icon={SparkIcon} onPress={pedir} busy={busy} disabled={tema.trim().length < 4} style={{ flex: 1 }} />
+          <Button label={tr('Cerrar')} kind="quiet" onPress={() => setAbierto(false)} />
         </View>
       </View>
     </Appear>
@@ -332,7 +332,7 @@ function Dia({
   const anadir = () => {
     const nuevas = parseLecturas(lectura, books);
     if (!nuevas) {
-      setAviso('No reconocimos esa cita. Prueba «Juan 3» o «Salmo 23».');
+      setAviso(tr('No reconocimos esa cita. Prueba «Juan 3» o «Salmo 23».'));
       return;
     }
     const juntas = [...dia.lecturas, ...nuevas.filter(([b, c]) => !dia.lecturas.some(([x, y]) => x === b && y === c))];
@@ -352,20 +352,20 @@ function Dia({
           <Text style={{ color: colors.accent, fontFamily: serif, fontSize: 17 }}>{n + 1}</Text>
         </View>
         <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, flex: 1 }}>DÍA {n + 1}</Text>
-        <IconBtn label="Subir" disabled={n === 0} onPress={onUp} colors={colors}>
+        <IconBtn label={tr('Subir')} disabled={n === 0} onPress={onUp} colors={colors}>
           <ArrowUpIcon color={colors.muted} size={16} />
         </IconBtn>
-        <IconBtn label="Bajar" disabled={n === total - 1} onPress={onDown} colors={colors}>
+        <IconBtn label={tr('Bajar')} disabled={n === total - 1} onPress={onDown} colors={colors}>
           <ArrowDownIcon color={colors.muted} size={16} />
         </IconBtn>
         {total > 1 && (
-          <IconBtn label="Quitar el día" onPress={onRemove} colors={colors}>
+          <IconBtn label={tr('Quitar el día')} onPress={onRemove} colors={colors}>
             <TrashIcon color={colors.muted} size={16} />
           </IconBtn>
         )}
       </View>
 
-      <Field value={dia.titulo} onChangeText={(titulo) => onChange({ titulo })} placeholder="Título del día (opcional)" maxLength={MAX_TITULO_DIA} />
+      <Field value={dia.titulo} onChangeText={(titulo) => onChange({ titulo })} placeholder={tr('Título del día (opcional)')} maxLength={MAX_TITULO_DIA} />
 
       <View style={[styles.chips, { marginTop: 12 }]}>
         {dia.lecturas.map(([b, c], i) => (
@@ -390,7 +390,7 @@ function Dia({
             <Field
               value={lectura}
               onChangeText={(t) => (setLectura(t), setAviso(null))}
-              placeholder={dia.lecturas.length ? 'Otro capítulo' : 'Lectura: Juan 14 o Salmo 23'}
+              placeholder={dia.lecturas.length ? tr('Otro capítulo') : tr('Lectura: Juan 14 o Salmo 23')}
               onSubmitEditing={anadir}
               returnKeyType="done"
               autoCapitalize="words"
@@ -400,7 +400,7 @@ function Dia({
             onPress={anadir}
             disabled={!lectura.trim()}
             accessibilityRole="button"
-            accessibilityLabel="Añadir lectura"
+            accessibilityLabel={tr('Añadir lectura')}
             style={({ pressed }) => [styles.addBtn, { backgroundColor: colors.accent }, !lectura.trim() && { opacity: 0.4 }, pressed && { opacity: 0.7 }]}
           >
             <PlusIcon color={colors.surface} size={18} />
@@ -411,18 +411,18 @@ function Dia({
 
       <View style={{ marginTop: 12, gap: 12 }}>
         <Field
-          label="Tu reflexión"
+          label={tr('Tu reflexión')}
           value={dia.nota}
           onChangeText={(nota) => onChange({ nota })}
-          placeholder="Lo que Dios te mostró en este pasaje, como si se lo contaras a un amigo."
+          placeholder={tr('Lo que Dios te mostró en este pasaje, como si se lo contaras a un amigo.')}
           multiline
           maxLength={MAX_NOTA_DIA}
         />
         <Field
-          label="Una pregunta para pensar"
+          label={tr('Una pregunta para pensar')}
           value={dia.pregunta}
           onChangeText={(pregunta) => onChange({ pregunta })}
-          placeholder="¿Qué te está pidiendo Dios hoy?"
+          placeholder={tr('¿Qué te está pidiendo Dios hoy?')}
           maxLength={MAX_PREGUNTA_DIA}
         />
       </View>

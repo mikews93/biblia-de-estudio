@@ -7,6 +7,7 @@ import { Colors } from '@/lib/theme';
 import { MAX_PREGUNTA } from '@/lib/preguntarTexto';
 import { listen, voiceSupported } from '@/lib/voz';
 
+import { t as tr } from '@/lib/i18n';
 const MIN = 48;
 const MAX = 148;
 
@@ -181,7 +182,7 @@ export default function AskBar({
           onContentSizeChange={
             Platform.OS === 'web' ? undefined : (e) => setHeight(Math.min(MAX, Math.max(MIN, Math.ceil(e.nativeEvent.contentSize.height))))
           }
-          placeholder={escuchando ? 'Te escucho…' : placeholder}
+          placeholder={escuchando ? tr('Te escucho…') : placeholder}
           {...({ dataSet: { askbar: '' } } as object)}
           placeholderTextColor={colors.muted}
           maxLength={MAX_PREGUNTA}
@@ -208,7 +209,7 @@ export default function AskBar({
               onPress={alternarDictado}
               disabled={disabled}
               accessibilityRole="button"
-              accessibilityLabel={escuchando ? 'Dejar de escuchar' : 'Dictar la pregunta'}
+              accessibilityLabel={escuchando ? tr('Dejar de escuchar') : tr('Dictar la pregunta')}
               aria-selected={escuchando}
               hitSlop={4}
               style={({ pressed }) => [
@@ -225,7 +226,7 @@ export default function AskBar({
           onPress={stopping ? onStop : send}
           disabled={!stopping && !canSend}
           accessibilityRole="button"
-          accessibilityLabel={stopping ? 'Detener respuesta' : sendLabel}
+          accessibilityLabel={stopping ? tr('Detener respuesta') : sendLabel}
           hitSlop={6}
           style={({ pressed }) => [
             styles.send,
@@ -242,7 +243,7 @@ export default function AskBar({
           accessibilityLiveRegion="polite"
           numberOfLines={2}
         >
-          {problema ?? 'Habla con calma. Toca el micrófono otra vez cuando termines.'}
+          {problema ?? tr('Habla con calma. Toca el micrófono otra vez cuando termines.')}
         </Text>
       )}
     </View>

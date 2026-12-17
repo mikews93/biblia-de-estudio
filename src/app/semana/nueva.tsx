@@ -26,6 +26,7 @@ import { type Pasaje, enPasaje, parsePasaje, pasajeLabel } from '@/lib/taller';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // Pistas para empezar a escribir: añaden una línea con su nombre al final de las notas.
 const PISTAS = ['La idea principal', 'Un versículo que me tocó', 'Una pregunta que me quedó', 'Algo para hacer'];
 
@@ -120,14 +121,13 @@ export default function NuevaSemana() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Del sermón a tu semana' }} />
+      <Stack.Screen options={{ title: tr('Del sermón a tu semana') }} />
 
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.kicker, { color: colors.warm }]}>DEL SERMÓN A TU SEMANA</Text>
-        <Text style={[styles.heroTitle, { color: colors.text }]}>Que el domingo te acompañe toda la semana</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{tr('DEL SERMÓN A TU SEMANA')}</Text>
+        <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Que el domingo te acompañe toda la semana')}</Text>
         <Text style={[styles.lead, { color: colors.muted }]}>
-          Escribe o dicta lo que anotaste del sermón. Con tus notas preparamos cinco días para volver a ese pasaje: lees,
-          meditas, oras y das un paso pequeño.
+          {tr('Escribe o dicta lo que anotaste del sermón. Con tus notas preparamos cinco días para volver a ese pasaje: lees, meditas, oras y das un paso pequeño.')}
         </Text>
         <View style={{ marginTop: 18 }}>
           <Ruta colors={colors} />
@@ -135,7 +135,7 @@ export default function NuevaSemana() {
       </Appear>
 
       <Appear delay={60}>
-        <Numero n={1} title="¿Qué pasaje predicaron?" colors={colors} />
+        <Numero n={1} title={tr('¿Qué pasaje predicaron?')} colors={colors} />
         <Field
           value={input}
           onChangeText={(t) => {
@@ -144,10 +144,10 @@ export default function NuevaSemana() {
           }}
           onBlur={apply}
           onSubmitEditing={apply}
-          placeholder="Por ejemplo, Lucas 15:11-32"
+          placeholder={tr('Por ejemplo, Lucas 15:11-32')}
           autoCapitalize="words"
           returnKeyType="done"
-          accessibilityLabel="Pasaje del sermón"
+          accessibilityLabel={tr('Pasaje del sermón')}
         />
         <ErrorText>{pasajeError}</ErrorText>
         {pasaje && (
@@ -168,25 +168,25 @@ export default function NuevaSemana() {
         )}
         <View style={{ marginTop: 14 }}>
           <Field
-            label="¿Quién predicó? (opcional)"
+            label={tr('¿Quién predicó? (opcional)')}
             value={predicador}
             onChangeText={setPredicador}
-            placeholder="Nombre o iglesia"
+            placeholder={tr('Nombre o iglesia')}
             maxLength={80}
           />
         </View>
       </Appear>
 
       <Appear delay={120}>
-        <Numero n={2} title="Tus notas del sermón" colors={colors} />
+        <Numero n={2} title={tr('Tus notas del sermón')} colors={colors} />
         <Cuaderno
           value={notas}
           onChange={setNotas}
           colors={colors}
           max={MAX_NOTAS}
-          label="Lo que escuchaste y te tocó"
-          placeholder={'Las ideas del sermón, frases que anotaste, versículos que citaron, lo que Dios te mostró…'}
-          accessibilityLabel="Tus notas del sermón"
+          label={tr('Lo que escuchaste y te tocó')}
+          placeholder={tr('Las ideas del sermón, frases que anotaste, versículos que citaron, lo que Dios te mostró…')}
+          accessibilityLabel={tr('Tus notas del sermón')}
         />
         <View style={styles.pistas}>
           {PISTAS.map((p) => (
@@ -210,23 +210,23 @@ export default function NuevaSemana() {
         {ready && !usuario ? (
           <Welcome
             kind="ia"
-            title="Prepara tu semana"
-            intro="La IA lee tus notas y el pasaje, y prepara cinco devocionales con preguntas y pistas para orar. Solo necesitas una cuenta gratuita; tus notas quedan guardadas en ella."
+            title={tr('Prepara tu semana')}
+            intro={tr('La IA lee tus notas y el pasaje, y prepara cinco devocionales con preguntas y pistas para orar. Solo necesitas una cuenta gratuita; tus notas quedan guardadas en ella.')}
           />
         ) : (
           <>
             {error === NEEDS_ACCOUNT ? (
-              <Welcome kind="ia" title="Prepara tu semana" intro="Para usar la IA necesitas una cuenta gratuita." onReady={preparar} />
+              <Welcome kind="ia" title={tr('Prepara tu semana')} intro={tr('Para usar la IA necesitas una cuenta gratuita.')} onReady={preparar} />
             ) : (
               <ErrorText>{error}</ErrorText>
             )}
-            <Button label="Preparar mi semana" icon={SparkIcon} onPress={preparar} disabled={!listo} style={{ marginTop: 6 }} />
+            <Button label={tr('Preparar mi semana')} icon={SparkIcon} onPress={preparar} disabled={!listo} style={{ marginTop: 6 }} />
             <Text style={[styles.foot, { color: colors.muted }]}>
               {!pasaje
-                ? 'Elige el pasaje para empezar.'
+                ? tr('Elige el pasaje para empezar.')
                 : notas.trim().length < MIN_NOTAS
-                  ? 'Escribe al menos una frase de lo que escuchaste.'
-                  : 'La IA solo pregunta y sugiere a partir del texto; no escribe sermones ni oraciones por ti.'}
+                  ? tr('Escribe al menos una frase de lo que escuchaste.')
+                  : tr('La IA solo pregunta y sugiere a partir del texto; no escribe sermones ni oraciones por ti.')}
             </Text>
           </>
         )}
@@ -261,14 +261,14 @@ function Preparando({
   const listos = parcial.dias.filter(diaCompleto).length;
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Del sermón a tu semana' }} />
+      <Stack.Screen options={{ title: tr('Del sermón a tu semana') }} />
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border, alignItems: 'center' }]}>
         <Text style={[styles.kicker, { color: colors.warm }]}>{referencia.toUpperCase()}</Text>
         <Text style={[styles.heroTitle, { color: colors.text, textAlign: 'center' }]}>
-          {parcial.titulo || 'Preparando tu semana…'}
+          {parcial.titulo || tr('Preparando tu semana…')}
         </Text>
         <Text style={[styles.lead, { color: colors.muted, textAlign: 'center' }]}>
-          La IA lee tus notas junto al pasaje, el texto original y los comentarios. Tarda un minuto o dos.
+          {tr('La IA lee tus notas junto al pasaje, el texto original y los comentarios. Tarda un minuto o dos.')}
         </Text>
         <View style={[styles.meter, { backgroundColor: colors.accentSoft }]}>
           <View style={[styles.meterFill, { backgroundColor: colors.accent, width: `${Math.max(6, (listos / DIAS) * 100)}%` }]} />
@@ -292,7 +292,7 @@ function Preparando({
             <View style={{ flex: 1 }}>
               <Text style={[styles.prepKicker, { color: colors.muted }]}>DÍA {i + 1}</Text>
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18 }} numberOfLines={1}>
-                {d?.titulo || (ahora ? 'Escribiendo…' : 'En espera')}
+                {d?.titulo || (ahora ? tr('Escribiendo…') : tr('En espera'))}
               </Text>
               {d?.domingo ? (
                 <Text style={{ color: colors.muted, fontSize: 13, fontStyle: 'italic', marginTop: 2 }} numberOfLines={1}>
@@ -303,7 +303,7 @@ function Preparando({
           </View>
         );
       })}
-      <Button label="Cancelar" kind="quiet" onPress={onCancel} style={{ marginTop: 12, alignSelf: 'center' }} />
+      <Button label={tr('Cancelar')} kind="quiet" onPress={onCancel} style={{ marginTop: 12, alignSelf: 'center' }} />
     </ScrollView>
   );
 }

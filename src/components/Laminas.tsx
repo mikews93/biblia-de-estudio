@@ -12,6 +12,7 @@ import { LETRA_DEDICATORIA, idsUnicos, useLetras } from '@/lib/fondos';
 import { GANCHOS, Lamina, MAX_LAMINAS, Tipo, drawLamina, hayFondo, nombreLamina, nuevaLamina, textoDe } from '@/lib/laminas';
 import { sans, serif, useColors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 type Props = { verse: VerseToShare; look: ImageLook; laminas: Lamina[]; onChange: (l: Lamina[]) => void; alto: number };
 type Campo = 'titulo' | 'texto' | 'nota';
 
@@ -24,28 +25,28 @@ const NUEVAS: { tipo: Tipo; label: string; textos?: Partial<Lamina> }[] = [
 ];
 
 /** Cómo se llama cada texto de cada lámina (para leerlo en voz alta) y qué se ve mientras está vacío. */
-const CAMPOS: Record<Tipo, Partial<Record<Campo, { label: string; vacio: string; max: number }>>> = {
+const CAMPOS = (): Record<Tipo, Partial<Record<Campo, { label: string; vacio: string; max: number }>>> => ({
   gancho: {
-    titulo: { label: 'Línea de arriba', vacio: '+ línea de arriba', max: 40 },
-    texto: { label: 'Pregunta', vacio: 'Escribe la pregunta', max: 90 },
-    nota: { label: 'Línea de abajo', vacio: '+ línea de abajo', max: 40 },
+    titulo: { label: tr('Línea de arriba'), vacio: '+ línea de arriba', max: 40 },
+    texto: { label: tr('Pregunta'), vacio: tr('Escribe la pregunta'), max: 90 },
+    nota: { label: tr('Línea de abajo'), vacio: '+ línea de abajo', max: 40 },
   },
   versiculo: {},
   fondo: {
-    titulo: { label: 'Título', vacio: 'CONTEXTO', max: 40 },
-    texto: { label: 'Texto', vacio: 'Escribe una línea que ayude a entender el versículo', max: 320 },
+    titulo: { label: tr('Título'), vacio: 'CONTEXTO', max: 40 },
+    texto: { label: tr('Texto'), vacio: tr('Escribe una línea que ayude a entender el versículo'), max: 320 },
   },
   cierre: {
-    titulo: { label: 'Línea de arriba', vacio: '+ línea de arriba', max: 40 },
-    texto: { label: 'Pregunta final', vacio: 'Escribe la pregunta final', max: 120 },
-    nota: { label: 'Línea de abajo', vacio: '+ línea de abajo', max: 80 },
+    titulo: { label: tr('Línea de arriba'), vacio: '+ línea de arriba', max: 40 },
+    texto: { label: tr('Pregunta final'), vacio: tr('Escribe la pregunta final'), max: 120 },
+    nota: { label: tr('Línea de abajo'), vacio: '+ línea de abajo', max: 80 },
   },
   texto: {
-    titulo: { label: 'Título', vacio: '+ título', max: 40 },
-    texto: { label: 'Texto', vacio: 'Escribe aquí lo que quieras decir', max: 320 },
-    nota: { label: 'Línea de abajo', vacio: '+ línea de abajo', max: 80 },
+    titulo: { label: tr('Título'), vacio: '+ título', max: 40 },
+    texto: { label: tr('Texto'), vacio: tr('Escribe aquí lo que quieras decir'), max: 320 },
+    nota: { label: tr('Línea de abajo'), vacio: '+ línea de abajo', max: 80 },
   },
-};
+});
 
 export default function Laminas({ verse, look, laminas, onChange, alto }: Props) {
   const colors = useColors();
@@ -161,7 +162,7 @@ export default function Laminas({ verse, look, laminas, onChange, alto }: Props)
           );
         })}
         {!lleno && (
-          <Pressable onPress={() => setAgregando((a) => !a)} style={{ gap: 4, alignItems: 'center' }} accessibilityRole="button" accessibilityLabel="Agregar lámina">
+          <Pressable onPress={() => setAgregando((a) => !a)} style={{ gap: 4, alignItems: 'center' }} accessibilityRole="button" accessibilityLabel={tr('Agregar lámina')}>
             <View style={[styles.ring, { borderColor: 'transparent' }]}>
               <View
                 style={[
@@ -173,13 +174,13 @@ export default function Laminas({ verse, look, laminas, onChange, alto }: Props)
                 <PlusIcon color={agregando ? colors.warm : colors.muted} size={20} />
               </View>
             </View>
-            <Text style={{ color: colors.muted, fontSize: 11.5, fontWeight: '600' }}>Agregar</Text>
+            <Text style={{ color: colors.muted, fontSize: 11.5, fontWeight: '600' }}>{tr('Agregar')}</Text>
           </Pressable>
         )}
         </ScrollView>
       </View>
       {Platform.OS === 'web' && laminas.length > 1 && !arrastrada && (
-        <Text style={[styles.hint, { color: colors.muted, marginTop: -6 }]}>Arrastra una lámina para cambiarla de lugar</Text>
+        <Text style={[styles.hint, { color: colors.muted, marginTop: -6 }]}>{tr('Arrastra una lámina para cambiarla de lugar')}</Text>
       )}
 
       {agregando && (
@@ -218,13 +219,13 @@ export default function Laminas({ verse, look, laminas, onChange, alto }: Props)
             <View style={styles.lock}>
               <LockIcon color={colors.muted} size={16} />
               <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, flex: 1 }}>
-                El versículo no se edita: cámbiale el fondo, la letra o la dedicatoria abajo, o toca una palabra en «Publicación» para destacarla.
+                {tr('El versículo no se edita: cámbiale el fondo, la letra o la dedicatoria abajo, o toca una palabra en «Publicación» para destacarla.')}
               </Text>
             </View>
           ) : (
             <View style={styles.tip}>
               <PencilIcon color={colors.muted} size={14} />
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Toca el texto de la lámina para cambiarlo</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Toca el texto de la lámina para cambiarlo')}</Text>
             </View>
           )}
 
@@ -252,14 +253,14 @@ export default function Laminas({ verse, look, laminas, onChange, alto }: Props)
           {editada && (
             <Pressable onPress={restablecer} hitSlop={6} style={{ alignSelf: 'center' }} accessibilityRole="button">
               <IconText icon={RefreshIcon} color={colors.accent} size={15}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Volver al texto de siempre</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Volver al texto de siempre')}</Text>
               </IconText>
             </Pressable>
           )}
         </View>
       )}
       {!laminas.some((l) => l.tipo === 'fondo') && !hayFondo(look) && (
-        <Text style={[styles.hint, { color: colors.muted }]}>En «Estudio» elige una palabra original o un contexto y se suma una lámina «A fondo».</Text>
+        <Text style={[styles.hint, { color: colors.muted }]}>{tr('En «Estudio» elige una palabra original o un contexto y se suma una lámina «A fondo».')}</Text>
       )}
     </View>
   );
@@ -410,7 +411,7 @@ function LaminaEditable({ lamina: l, n, verse, look, width, borde, onEdit }: Edi
   const [altos, setAltos] = useState<Partial<Record<Campo, number>>>({});
   const family = letra.family ?? serif;
   const sombra: TextStyle = fondo.sombra ? { textShadowColor: fondo.sombra, textShadowRadius: 18 * s, textShadowOffset: { width: 0, height: 2 * s } } : {};
-  const campos = CAMPOS[l.tipo];
+  const campos = CAMPOS()[l.tipo];
   const dedic = l.tipo === 'gancho' ? look.dedicatoria?.trim() : '';
 
   const texto = textoDe(l, 'texto', look);
@@ -462,7 +463,7 @@ function LaminaEditable({ lamina: l, n, verse, look, width, borde, onEdit }: Edi
           <>
             {look.original && (
               <View style={{ alignItems: 'center', marginBottom: 60 * s }}>
-                <Text style={[{ color: fondo.accent, fontFamily: sans, fontWeight: '800', fontSize: 34 * s, letterSpacing: 3 * s }, sombra]}>EN EL ORIGINAL</Text>
+                <Text style={[{ color: fondo.accent, fontFamily: sans, fontWeight: '800', fontSize: 34 * s, letterSpacing: 3 * s }, sombra]}>{tr('EN EL ORIGINAL')}</Text>
                 <Text style={[{ color: fondo.text, fontFamily: serif, fontSize: 150 * s, marginTop: 30 * s }, sombra]}>{look.original.palabra}</Text>
                 <Text style={[{ color: fondo.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 52 * s }, sombra]}>{look.original.translit}</Text>
                 <Text style={[{ color: fondo.accent, fontFamily: family, fontSize: 68 * letra.escala * s, marginTop: 10 * s }, sombra]}>«{look.original.glosa}»</Text>

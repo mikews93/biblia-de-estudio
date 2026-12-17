@@ -11,6 +11,7 @@ import { unirse, verCodigo } from '@/lib/parejaApi';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** El enlace de invitación de una pareja (/pareja/unirse/CODIGO): quién invita y aceptar. */
 export default function UnirsePareja() {
   const colors = useColors();
@@ -40,13 +41,13 @@ export default function UnirsePareja() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Invitación' }} />
+      <Stack.Screen options={{ title: t('Invitación') }} />
       {ready && !usuario ? (
-        <Welcome intro="Tu pareja te invitó a hacer devocionales juntos. Crea tu cuenta gratuita o entra para aceptar." />
+        <Welcome intro={t('Tu pareja te invitó a hacer devocionales juntos. Crea tu cuenta gratuita o entra para aceptar.')} />
       ) : error ? (
         <View style={{ marginTop: 40 }}>
           <Text style={[text.body, { color: colors.text }]}>{error}</Text>
-          <Button label="Ir a En pareja" kind="outline" onPress={() => router.replace('/pareja' as never)} style={{ marginTop: 16 }} />
+          <Button label={t('Ir a En pareja')} kind="outline" onPress={() => router.replace('/pareja' as never)} style={{ marginTop: 16 }} />
         </View>
       ) : !quien ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 80 }} />
@@ -55,22 +56,22 @@ export default function UnirsePareja() {
           <View style={styles.avatars}>
             <Avatar name={quien.nombre} foto={quien.foto} size={60} />
             <View style={[styles.avatarB, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-              <Avatar name={usuario?.nombre ?? 'Tú'} foto={usuario?.foto} size={60} />
+              <Avatar name={usuario?.nombre ?? t('Tú')} foto={usuario?.foto} size={60} />
             </View>
           </View>
-          <Text style={[styles.kicker, { color: colors.warm }]}>DEVOCIONALES EN PAREJA</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('DEVOCIONALES EN PAREJA')}</Text>
           <Text style={[styles.title, { color: colors.text }]}>
-            {quien.esMio ? 'Esta es tu invitación' : `${quien.nombre.split(' ')[0]} te invita`}
+            {quien.esMio ? t('Esta es tu invitación') : `${quien.nombre.split(' ')[0]} te invita`}
           </Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', marginTop: 8 }]}>
             {quien.esMio
-              ? 'Compártela con tu pareja para que la acepte desde su cuenta.'
-              : 'Cinco minutos al día: el mismo pasaje, una pregunta que cada uno responde y oración del uno por el otro. Solo ustedes dos lo verán.'}
+              ? t('Compártela con tu pareja para que la acepte desde su cuenta.')
+              : t('Cinco minutos al día: el mismo pasaje, una pregunta que cada uno responde y oración del uno por el otro. Solo ustedes dos lo verán.')}
           </Text>
           <View style={{ alignSelf: 'stretch', marginVertical: 18 }}>
             <Trenza colors={colors} hechos={[]} decorativa alto={44} />
           </View>
-          {!quien.esMio && <Button label="Aceptar la invitación" onPress={aceptar} busy={busy} style={{ alignSelf: 'stretch' }} />}
+          {!quien.esMio && <Button label={t('Aceptar la invitación')} onPress={aceptar} busy={busy} style={{ alignSelf: 'stretch' }} />}
         </Appear>
       )}
     </ScrollView>

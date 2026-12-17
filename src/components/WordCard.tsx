@@ -14,6 +14,7 @@ import { huellaPalabra } from '@/lib/sellos';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const HEBREW = /[\u0590-\u05FF]/;
 
 type Props = {
@@ -38,7 +39,7 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
     <Modal transparent animationType="fade" visible={focused} onRequestClose={onClose}>
       {/* El fondo va aparte y no envuelve la ficha: un Pressable alrededor del ScrollView le roba el gesto
           en Android y la ficha no se desplazaba. */}
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar')} />
       <View style={styles.center} pointerEvents="box-none">
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <ScrollView
@@ -54,14 +55,14 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
 
           <View style={[styles.rule, { backgroundColor: colors.border }]} />
 
-          <Row label="Forma de diccionario" colors={colors}>
+          <Row label={t('Forma de diccionario')} colors={colors}>
             <Text style={{ fontFamily: serif, fontSize: 18, color: colors.text }}>{lemma}</Text>
           </Row>
-          <Row label="Significado" colors={colors}>
+          <Row label={t('Significado')} colors={colors}>
             <Text style={{ color: colors.text }}>{meaning}</Text>
           </Row>
           <UsosPalabra strong={strong} />
-          <Row label="Gramática" colors={colors}>
+          <Row label={t('Gramática')} colors={colors}>
             <Text style={{ color: colors.text }}>{describeMorph(morph)}</Text>
           </Row>
           <Text style={[styles.codes, { color: colors.muted }]}>
@@ -114,7 +115,7 @@ export function UsosPalabra({ strong }: { strong: string }) {
   if (!s) return null;
   const libros = s.books.length;
   return (
-    <Row label="Cómo se usa" colors={colors}>
+    <Row label={t('Cómo se usa')} colors={colors}>
       <Text style={{ color: colors.text }}>
         {`Sale ${s.total.toLocaleString('es')} ${s.total === 1 ? 'vez' : 'veces'}`}
         {libros > 1 ? ` en ${libros} libros` : ''}
@@ -158,7 +159,7 @@ export function ConcordanceButton({ strong, from, onOpen }: { strong: string; fr
     >
       <ConcordanceIcon color={colors.text} size={20} />
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>Todas las veces en la Biblia</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{t('Todas las veces en la Biblia')}</Text>
         <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>
           {count === null ? 'Concordancia' : `${count.toLocaleString('es')} ${count === 1 ? 'vez' : 'veces'} · concordancia`}
         </Text>
@@ -188,7 +189,7 @@ export function PalabraButton({ strong, onOpen }: { strong: string; onOpen?: () 
     >
       <WordJourneyIcon color={colors.warm} size={20} />
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>La historia de esta palabra</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{t('La historia de esta palabra')}</Text>
         <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>{`${palabra.nombre} por toda la Biblia, con pódcast`}</Text>
       </View>
       <ChevronRightIcon color={colors.muted} size={18} strokeWidth={2} />
@@ -206,7 +207,7 @@ export function WhyButton({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
     >
       <IconText icon={SparkIcon} color={colors.accent} size={16}>
-        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>¿Por qué esta palabra?</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('¿Por qué esta palabra?')}</Text>
       </IconText>
     </Pressable>
   );

@@ -10,6 +10,7 @@ import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 
+import { t } from '@/lib/i18n';
 type Props = {
   book: Book;
   chapter: number;
@@ -61,14 +62,14 @@ export default function SermonesCapitulo({ book, chapter, colors, versiculo, onN
           <LecternIcon color={colors.warm} size={18} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.over, { color: colors.warm }]}>Sermones clásicos</Text>
+          <Text style={[styles.over, { color: colors.warm }]}>{t('Sermones clásicos')}</Text>
           <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>
             {lista.length === 1 ? `Un sermón sobre ${donde}` : `${lista.length} sermones sobre ${donde}`}
           </Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>{autores.join(', ')}</Text>
         </View>
         {onCerrar && (
-          <Pressable onPress={onCerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar la sugerencia" style={{ alignSelf: 'flex-start' }}>
+          <Pressable onPress={onCerrar} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Cerrar la sugerencia')} style={{ alignSelf: 'flex-start' }}>
             <CloseIcon color={colors.muted} size={16} />
           </Pressable>
         )}

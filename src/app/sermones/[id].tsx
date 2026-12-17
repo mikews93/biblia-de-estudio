@@ -45,6 +45,7 @@ import { bloques, enlazar } from '@/lib/sermonesTexto';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const ESTADOS: Record<string, string> = {
   traducido: 'Traducido al español con IA. Una segunda revisión con IA está en camino.',
   revisado: 'Traducido al español con IA y revisado con una segunda pasada de IA.',
@@ -116,7 +117,7 @@ export default function SermonScreen() {
       setParts((p) => [...p, part]);
       abrirSermon(sermon.id, next + 1);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'No se pudo traducir');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : tr('No se pudo traducir'));
     } finally {
       if (!controller.signal.aborted) setDraft(null);
     }
@@ -176,7 +177,7 @@ export default function SermonScreen() {
       onScroll={onScroll}
       scrollEventThrottle={200}
     >
-      <Stack.Screen options={{ title: sermon ? sermon.es || sermon.titulo : 'Sermón' }} />
+      <Stack.Screen options={{ title: sermon ? sermon.es || sermon.titulo : tr('Sermón') }} />
       {!sermon && !error && <ActivityIndicator color={colors.muted} style={{ marginTop: 48 }} />}
       {!sermon && error !== '' && <Text style={[styles.error, { color: colors.warm }]}>{error}</Text>}
 
@@ -213,7 +214,7 @@ export default function SermonScreen() {
                   <ScrollIcon color={colors.warm} size={15} />
                   <Text style={[styles.textoRef, { color: colors.warm }]}>{pasaje}</Text>
                   <View style={{ flex: 1 }} />
-                  <Text style={{ color: colors.muted, fontSize: 13 }}>Leer en la Biblia</Text>
+                  <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Leer en la Biblia')}</Text>
                   <ChevronRightIcon color={colors.muted} size={14} />
                 </View>
                 {textoPasaje !== '' && (
@@ -230,14 +231,14 @@ export default function SermonScreen() {
               activa={!!marca?.guardado}
               onPress={() => marcarGuardado(sermon.id, !marca?.guardado)}
               icon={<StarIcon color={marca?.guardado ? colors.warm : colors.text} size={17} />}
-              label={marca?.guardado ? 'Guardado' : 'Guardar'}
+              label={marca?.guardado ? tr('Guardado') : tr('Guardar')}
               colors={colors}
             />
             <Accion
               activa={!!marca?.leido}
               onPress={() => marcarLeido(sermon.id, !marca?.leido)}
               icon={<CheckIcon color={marca?.leido ? colors.warm : colors.text} size={17} />}
-              label={marca?.leido ? 'Leído' : 'Marcar leído'}
+              label={marca?.leido ? tr('Leído') : tr('Marcar leído')}
               colors={colors}
             />
             {!original && parts.length > 0 && (
@@ -245,11 +246,11 @@ export default function SermonScreen() {
                 activa={voz.sonando}
                 onPress={() => (voz.sonando ? voz.parar() : voz.leer())}
                 icon={voz.sonando ? <PauseIcon color={colors.warm} size={17} /> : <ListenIcon color={colors.text} size={17} />}
-                label={voz.sonando ? 'Detener' : 'Escuchar'}
+                label={voz.sonando ? tr('Detener') : tr('Escuchar')}
                 colors={colors}
               />
             )}
-            <Accion onPress={compartir} icon={<ShareIcon color={colors.text} size={17} />} label="Compartir" colors={colors} />
+            <Accion onPress={compartir} icon={<ShareIcon color={colors.text} size={17} />} label={tr('Compartir')} colors={colors} />
             <View style={{ flex: 1 }} />
             <View style={[styles.idioma, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
               {[false, true].map((o) => (
@@ -261,7 +262,7 @@ export default function SermonScreen() {
                   style={[styles.idiomaOp, original === o && { backgroundColor: colors.surface }]}
                 >
                   <Text style={{ color: original === o ? colors.text : colors.muted, fontWeight: '700', fontSize: 13 }}>
-                    {o ? 'Original' : 'Español'}
+                    {o ? tr('Original') : tr('Español')}
                   </Text>
                 </Pressable>
               ))}
@@ -288,7 +289,7 @@ export default function SermonScreen() {
                       <ActivityIndicator color={colors.muted} size="small" />
                       <Text style={{ color: colors.muted, fontSize: 14 }}>
                         {parts.length === 0
-                          ? 'Traduciendo el sermón al español… la primera vez tarda un poco y queda para todos.'
+                          ? tr('Traduciendo el sermón al español… la primera vez tarda un poco y queda para todos.')
                           : `Traduciendo la parte ${parts.length + 1} de ${sermon.partes}…`}
                       </Text>
                     </View>
@@ -301,13 +302,13 @@ export default function SermonScreen() {
                 <View style={styles.errorBox}>
                   <Text style={{ color: colors.warm, fontSize: 15, lineHeight: 22 }}>{error}</Text>
                   <Pressable onPress={load} style={({ pressed }) => [styles.boton, { borderColor: colors.accent }, pressed && styles.pressed]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar de nuevo</Text>
+                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar de nuevo')}</Text>
                   </Pressable>
                 </View>
               )}
               {next !== null && draft === null && error === '' && parts.length > 0 && (
                 <Pressable onPress={load} style={({ pressed }) => [styles.seguir, { borderColor: colors.border }, pressed && styles.pressed]}>
-                  <Text style={{ color: colors.text, fontWeight: '700' }}>Seguir leyendo</Text>
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>{tr('Seguir leyendo')}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13 }}>
                     Parte {parts.length + 1} de {sermon.partes}
                   </Text>
@@ -320,7 +321,7 @@ export default function SermonScreen() {
             <Appear style={[styles.fin, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={[styles.finOrn, { backgroundColor: colors.warm }]} />
               <Text style={[styles.finTitulo, { color: colors.text, fontFamily: serif }]}>
-                {marca?.leido ? 'Sermón leído' : 'Fin del sermón'}
+                {marca?.leido ? tr('Sermón leído') : tr('Fin del sermón')}
               </Text>
               <Text style={[styles.finTexto, { color: colors.muted }]}>
                 {p.nombre} ({p.vida}). {p.breve}
@@ -380,14 +381,14 @@ function ResumenSermon({ id, colors }: { id: string; colors: Colors }) {
     setError('');
     getResumen(id)
       .then(setR)
-      .catch((e) => setError(e instanceof Error ? e.message : 'No se pudo preparar el resumen'))
+      .catch((e) => setError(e instanceof Error ? e.message : tr('No se pudo preparar el resumen')))
       .finally(() => setCargando(false));
   };
   return (
     <View style={[styles.resumen, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Pressable onPress={tocar} accessibilityRole="button" accessibilityState={{ expanded: abierto }} style={({ pressed }) => [styles.resumenHead, pressed && styles.pressed]}>
         <ScrollIcon color={colors.warm} size={18} />
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>Resumen y bosquejo</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>{tr('Resumen y bosquejo')}</Text>
         <View style={{ transform: [{ rotate: abierto ? '90deg' : '0deg' }] }}>
           <ChevronRightIcon color={colors.muted} size={16} />
         </View>
@@ -397,7 +398,7 @@ function ResumenSermon({ id, colors }: { id: string; colors: Colors }) {
           {cargando && (
             <View style={styles.traduciendo}>
               <ActivityIndicator color={colors.muted} size="small" />
-              <Text style={{ color: colors.muted, fontSize: 14 }}>Leyendo el sermón completo para resumirlo…</Text>
+              <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Leyendo el sermón completo para resumirlo…')}</Text>
             </View>
           )}
           {error !== '' && <Text style={{ color: colors.warm, fontSize: 14, lineHeight: 20 }}>{error}</Text>}
@@ -417,7 +418,7 @@ function ResumenSermon({ id, colors }: { id: string; colors: Colors }) {
                   </View>
                 ))}
               </View>
-              <Text style={{ color: colors.muted, fontSize: 12, marginTop: 14 }}>Hecho con IA a partir del sermón completo.</Text>
+              <Text style={{ color: colors.muted, fontSize: 12, marginTop: 14 }}>{tr('Hecho con IA a partir del sermón completo.')}</Text>
             </>
           )}
         </View>
@@ -460,20 +461,20 @@ function Llevarlo({ sermon, titulo, libro, colors }: { sermon: Sermon; titulo: s
   const filas = [
     {
       icon: <LiveIcon color={colors.warm} size={20} />,
-      titulo: 'Estudiarlo en vivo con tu grupo',
+      titulo: tr('Estudiarlo en vivo con tu grupo'),
       texto: `Todos leen ${libro ? `${libro.name} ${sermon.cap}` : 'el pasaje'} a la vez, en sus teléfonos, con preguntas y respuestas en secreto.`,
       onPress: vivo,
     },
     {
       icon: preparando ? <ActivityIndicator color={colors.warm} size="small" /> : <LecternIcon color={colors.warm} size={20} />,
-      titulo: preparando ? 'Preparando el bosquejo…' : 'Prepararlo para predicar o compartir',
-      texto: 'Abre el Taller con el pasaje y los puntos de este sermón. Tú le pones tus palabras, y desde ahí lo presentas en vivo.',
+      titulo: preparando ? tr('Preparando el bosquejo…') : tr('Prepararlo para predicar o compartir'),
+      texto: tr('Abre el Taller con el pasaje y los puntos de este sermón. Tú le pones tus palabras, y desde ahí lo presentas en vivo.'),
       onPress: preparar,
     },
   ];
   return (
     <View style={[styles.llevar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <Text style={[styles.llevarTitulo, { color: colors.text, fontFamily: serif }]}>Llévalo a tu grupo o a tu iglesia</Text>
+      <Text style={[styles.llevarTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Llévalo a tu grupo o a tu iglesia')}</Text>
       {filas.map((f, i) => (
         <Pressable
           key={i}
@@ -565,11 +566,11 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | string>('idle');
-  if (state === 'sent') return <Text style={[styles.credito, { color: colors.muted }]}>Gracias, lo revisaremos.</Text>;
+  if (state === 'sent') return <Text style={[styles.credito, { color: colors.muted }]}>{tr('Gracias, lo revisaremos.')}</Text>;
   if (!open) {
     return (
       <Pressable onPress={() => setOpen(true)} hitSlop={6}>
-        <Text style={[styles.credito, { color: colors.accent, marginTop: 6 }]}>¿Ves un error en la traducción?</Text>
+        <Text style={[styles.credito, { color: colors.accent, marginTop: 6 }]}>{tr('¿Ves un error en la traducción?')}</Text>
       </Pressable>
     );
   }
@@ -578,7 +579,7 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
       <TextInput
         value={text}
         onChangeText={setText}
-        placeholder="Qué frase está mal y cómo debería decir"
+        placeholder={tr('Qué frase está mal y cómo debería decir')}
         placeholderTextColor={colors.muted}
         multiline
         maxLength={500}
@@ -592,7 +593,7 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
             await send(text.trim());
             setState('sent');
           } catch (err) {
-            setState(err instanceof Error ? err.message : 'No se pudo enviar');
+            setState(err instanceof Error ? err.message : tr('No se pudo enviar'));
           }
         }}
         style={[styles.boton, { borderColor: colors.accent, opacity: text.trim() ? 1 : 0.5 }]}

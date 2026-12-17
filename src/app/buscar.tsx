@@ -42,6 +42,7 @@ import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { listen, voiceSupported } from '@/lib/voz';
 
+import { t as tr } from '@/lib/i18n';
 const CITAS = ['1 Reyes 2:5', 'Salmo 23', 'Juan 3:16 BES', 'Romanos 8:28-30'];
 const FRAGMENTS = ['Todo lo puedo en Cristo', 'Echa sobre él tu ansiedad', 'Mira que te mando que te esfuerces'];
 const TOPICS = ['La ansiedad', 'Perdonar a quien me hirió', 'Cuando Dios parece tardar', 'Dar gracias en la prueba'];
@@ -210,7 +211,7 @@ export default function Search() {
       if (!shown.length && !esLaPregunta) tocar('buscar', 'sin-resultados');
       if (floja && !esLaPregunta && llave && (await permisoIaDado())) refine(text, version, controller);
     } catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudo hacer la búsqueda.');
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : tr('No se pudo hacer la búsqueda.'));
     } finally {
       if (abort.current === controller) setBusy(false);
     }
@@ -324,8 +325,8 @@ export default function Search() {
       keyboardShouldPersistTaps="handled"
     >
       <Appear>
-        <Text style={[styles.overline, { color: colors.muted }]}>Citas, palabras, ideas o preguntas</Text>
-        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>¿Qué quieres encontrar?</Text>
+        <Text style={[styles.overline, { color: colors.muted }]}>{tr('Citas, palabras, ideas o preguntas')}</Text>
+        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué quieres encontrar?')}</Text>
       </Appear>
 
       <Appear delay={40}>
@@ -343,14 +344,14 @@ export default function Search() {
             onSubmitEditing={() => submit([query])}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder={listening ? 'Te escucho…' : '1 Reyes 2:5 NBLA'}
+            placeholder={listening ? tr('Te escucho…') : '1 Reyes 2:5 NBLA'}
             placeholderTextColor={colors.muted}
             returnKeyType="search"
             autoCorrect={false}
             maxLength={MAX_PREGUNTA}
             autoFocus={!params.q && !params.voz}
             style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
-            accessibilityLabel="Buscar una cita, unas palabras o una idea, o hacer una pregunta"
+            accessibilityLabel={tr('Buscar una cita, unas palabras o una idea, o hacer una pregunta')}
           />
           {!!query && !listening && (
             <Pressable
@@ -364,7 +365,7 @@ export default function Search() {
               }}
               hitSlop={8}
               style={[styles.clear, { backgroundColor: colors.border }]}
-              accessibilityLabel="Borrar"
+              accessibilityLabel={tr('Borrar')}
             >
               <CloseIcon color={colors.muted} size={13} strokeWidth={2.6} />
             </Pressable>
@@ -378,7 +379,7 @@ export default function Search() {
                 pressed && styles.pressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={listening ? 'Dejar de escuchar' : 'Dictar la búsqueda'}
+              accessibilityLabel={listening ? tr('Dejar de escuchar') : tr('Dictar la búsqueda')}
               aria-selected={listening}
             >
               <MicIcon color={listening ? colors.surface : colors.accent} />
@@ -409,7 +410,7 @@ export default function Search() {
             testID="cita-tarjeta"
           >
             <View style={styles.cardHead}>
-              <Text style={[styles.kicker, { color: colors.accent }]}>Cita</Text>
+              <Text style={[styles.kicker, { color: colors.accent }]}>{tr('Cita')}</Text>
               {preview && 'verses' in preview && (
                 <View style={[styles.pill, { borderColor: colors.border }]}>
                   <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }}>{abbrOf(preview.version)}</Text>
@@ -464,7 +465,7 @@ export default function Search() {
           {query.trim().length >= 3 && (
             <Pressable onPress={() => runIdea(query)} style={styles.altSearch} accessibilityRole="button">
               <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>
-                ¿No era una cita? <Text style={{ color: colors.accent, fontWeight: '600' }}>Buscarlo como idea</Text>
+                {tr('¿No era una cita?')} <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Buscarlo como idea')}</Text>
               </Text>
             </Pressable>
           )}
@@ -473,7 +474,7 @@ export default function Search() {
 
       {!listening && fichas.length > 0 && (
         <Appear>
-          <Text style={[styles.section, { color: colors.muted }]}>Personas y lugares</Text>
+          <Text style={[styles.section, { color: colors.muted }]}>{tr('Personas y lugares')}</Text>
           <View style={[styles.fichas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {fichas.map(([id, nombre, tipo, breve, menciones, , retrato], i) => (
               <Pressable
@@ -513,9 +514,9 @@ export default function Search() {
           {recent.length > 0 && (
             <Appear delay={60}>
               <View style={styles.sectionHead}>
-                <Text style={[styles.section, { color: colors.muted }]}>Recientes</Text>
+                <Text style={[styles.section, { color: colors.muted }]}>{tr('Recientes')}</Text>
                 <Pressable onPress={() => clearRecent().then(() => setRecent([]))} hitSlop={8}>
-                  <Text style={{ color: colors.muted, fontSize: 13 }}>Borrar</Text>
+                  <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Borrar')}</Text>
                 </Pressable>
               </View>
               <View style={styles.chips}>
@@ -527,12 +528,12 @@ export default function Search() {
           )}
 
           <Appear delay={70}>
-            <Text style={[styles.section, { color: colors.muted }]}>Preguntas que muchos hacen</Text>
+            <Text style={[styles.section, { color: colors.muted }]}>{tr('Preguntas que muchos hacen')}</Text>
             <Preparadas colors={colors} onPick={(t) => submit([t])} />
           </Appear>
 
           <Appear delay={80}>
-            <Text style={[styles.section, { color: colors.muted }]}>Ir a una cita</Text>
+            <Text style={[styles.section, { color: colors.muted }]}>{tr('Ir a una cita')}</Text>
             <View style={styles.chips}>
               {CITAS.map((c) => (
                 <Chip key={c} label={c} serifLabel colors={colors} onPress={() => submit([c])} />
@@ -541,7 +542,7 @@ export default function Search() {
           </Appear>
 
           <Appear delay={100}>
-            <Text style={[styles.section, { color: colors.muted }]}>¿Recuerdas unas palabras?</Text>
+            <Text style={[styles.section, { color: colors.muted }]}>{tr('¿Recuerdas unas palabras?')}</Text>
             <View style={{ gap: 8 }}>
               {FRAGMENTS.map((f) => (
                 <Pressable
@@ -557,7 +558,7 @@ export default function Search() {
           </Appear>
 
           <Appear delay={120}>
-            <Text style={[styles.section, { color: colors.muted }]}>Por tema</Text>
+            <Text style={[styles.section, { color: colors.muted }]}>{tr('Por tema')}</Text>
             <View style={styles.chips}>
               {TOPICS.map((t) => (
                 <Chip key={t} label={t} icon={SparkIcon} colors={colors} onPress={() => submit([t])} />
@@ -567,7 +568,7 @@ export default function Search() {
 
           {canTalk && (
             <Text style={[styles.tip, { color: colors.muted }]}>
-              También puedes tocar el micrófono y decirlo: «primera de Reyes dos cinco» o «el Señor es mi pastor».
+              {tr('También puedes tocar el micrófono y decirlo: «primera de Reyes dos cinco» o «el Señor es mi pastor».')}
             </Text>
           )}
         </>
@@ -579,8 +580,8 @@ export default function Search() {
         <Appear style={{ marginTop: 8 }}>
           <Welcome
             kind="ia"
-            title="Que la IA afine la búsqueda"
-            intro="La IA lee los pasajes, se queda con los que de verdad hablan de lo que buscas y te explica por qué. Necesitas una cuenta gratuita; la búsqueda rápida y las citas no la necesitan."
+            title={tr('Que la IA afine la búsqueda')}
+            intro={tr('La IA lee los pasajes, se queda con los que de verdad hablan de lo que buscas y te explica por qué. Necesitas una cuenta gratuita; la búsqueda rápida y las citas no la necesitan.')}
             onReady={() => asked && runIdea(asked, true)}
           />
         </Appear>
@@ -592,8 +593,8 @@ export default function Search() {
             title={error === NOTHING_DOWNLOADED ? 'Descarga una versión para buscar sin conexión' : 'Afinar con la IA necesita internet'}
             intro={
               error === NOTHING_DOWNLOADED
-                ? 'Sin internet, Zarza busca por palabras en una versión descargada en este dispositivo. También puedes abrir una cita directamente, como «Juan 3:16» o «Sal 23».'
-                : 'La IA lee los pasajes en el servidor. Sin conexión puedes buscar por palabras en tus versiones descargadas o abrir una cita, como «Juan 3:16».'
+                ? tr('Sin internet, Zarza busca por palabras en una versión descargada en este dispositivo. También puedes abrir una cita directamente, como «Juan 3:16» o «Sal 23».')
+                : tr('La IA lee los pasajes en el servidor. Sin conexión puedes buscar por palabras en tus versiones descargadas o abrir una cita, como «Juan 3:16».')
             }
           />
         </Appear>
@@ -605,7 +606,7 @@ export default function Search() {
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, textAlign: 'center' }}>{error}</Text>
             {asked ? (
               <Pressable onPress={() => runIdea(asked, mode === 'ia')} style={[styles.secondary, { backgroundColor: colors.accentSoft }]}>
-                <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar otra vez</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar otra vez')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -615,7 +616,7 @@ export default function Search() {
       {!listening && !busy && results && !results.length && (
         <Appear>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 20 }}>Nada claro todavía</Text>
+            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 20 }}>{tr('Nada claro todavía')}</Text>
             <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22, marginTop: 6 }}>
               No encontré pasajes para «{asked}». Prueba a decirlo con otras palabras o con lo que recuerdes del versículo.
             </Text>
@@ -678,7 +679,7 @@ export default function Search() {
               <Text style={[styles.credit, { color: colors.muted, marginTop: 0 }]}>
                 {mode === 'ia'
                   ? `Búsqueda con IA. La licencia de la ${searchedLicensed.abbr} no permite pasarle su texto a la IA: la IA buscó con la Reina-Valera 1909`
-                  : 'Búsqueda rápida, sin IA: se buscó en la Reina-Valera 1909'}{' '}
+                  : tr('Búsqueda rápida, sin IA: se buscó en la Reina-Valera 1909')}{' '}
                 y aquí ves cada pasaje en tu {searchedLicensed.abbr}
                 {results.some((r) => r.version !== searchedIn) ? ' (los que dicen RV1909 no se pudieron mostrar en ella ahora)' : ''}.
               </Text>
@@ -691,8 +692,8 @@ export default function Search() {
                 : mode === 'sin-conexion'
                   ? `Sin conexión: buscado por palabras en la ${abbrOf(searchedIn)} descargada en este dispositivo.`
                   : mode === 'palabras'
-                    ? 'Búsqueda rápida por palabras, sin IA.'
-                    : 'Búsqueda rápida por el sentido y las palabras, sin IA: encuentra pasajes que dicen lo mismo con otras palabras.'}
+                    ? tr('Búsqueda rápida por palabras, sin IA.')
+                    : tr('Búsqueda rápida por el sentido y las palabras, sin IA: encuentra pasajes que dicen lo mismo con otras palabras.')}
             </Text>
           )}
           {otraPregunta && !arriba && <EraPregunta colors={colors} pregunta={otraPregunta} onAsk={(q) => runIdea(q)} />}
@@ -841,7 +842,7 @@ function EraPregunta({ colors, pregunta, onAsk }: { colors: Colors; pregunta: st
           <SparkIcon color={colors.accent} size={16} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>¿Era una pregunta?</Text>
+          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>{tr('¿Era una pregunta?')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }} numberOfLines={2}>
             Pregúntale a la Biblia: <Text style={{ color: colors.text, fontFamily: serif, fontStyle: 'italic' }}>{pregunta}</Text>
           </Text>
@@ -878,7 +879,7 @@ function AiHint({
       <View style={styles.aiNote}>
         <SparkIcon color={colors.accent} size={14} />
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, flex: 1 }}>
-          La búsqueda rápida no encontró algo claro, así que la afiné con IA.
+          {tr('La búsqueda rápida no encontró algo claro, así que la afiné con IA.')}
         </Text>
       </View>
     );
@@ -893,7 +894,7 @@ function AiHint({
         <SparkIcon color={colors.accent} size={16} />
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, flex: 1 }}>
           Con una cuenta gratuita, la IA afina las búsquedas que no salen claras.{' '}
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Crear cuenta</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Crear cuenta')}</Text>
         </Text>
       </Pressable>
     );
@@ -902,14 +903,14 @@ function AiHint({
       onPress={onRefine}
       style={({ pressed }) => [styles.refine, { backgroundColor: colors.accentSoft, borderColor: colors.accent }, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel="Afinar con la IA"
+      accessibilityLabel={tr('Afinar con la IA')}
     >
       <View style={[styles.refineIcon, { backgroundColor: colors.surface }]}>
         <SparkIcon color={colors.accent} size={16} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Afinar con la IA</Text>
-        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 1 }}>No encontré algo muy claro. La IA lee los pasajes y elige los mejores.</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Afinar con la IA')}</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 1 }}>{tr('No encontré algo muy claro. La IA lee los pasajes y elige los mejores.')}</Text>
       </View>
       <ChevronRightIcon color={colors.accent} size={18} />
     </Pressable>
@@ -935,7 +936,7 @@ function Refining({ colors }: { colors: Colors }) {
       <Animated.View style={{ opacity }}>
         <SparkIcon color={colors.accent} size={14} />
       </Animated.View>
-      <Text style={{ color: colors.text, fontSize: 13, lineHeight: 18, flex: 1 }}>Afinando la búsqueda con IA…</Text>
+      <Text style={{ color: colors.text, fontSize: 13, lineHeight: 18, flex: 1 }}>{tr('Afinando la búsqueda con IA…')}</Text>
     </View>
   );
 }
@@ -1023,19 +1024,19 @@ function Listening({ colors, heard, onStop }: { colors: Colors; heard: string; o
             onPress={onStop}
             style={[styles.bigMic, { backgroundColor: colors.accent }]}
             accessibilityRole="button"
-            accessibilityLabel="Dejar de escuchar"
+            accessibilityLabel={tr('Dejar de escuchar')}
           >
             <MicIcon color={colors.surface} size={30} />
           </Pressable>
         </View>
         <Text style={[styles.heard, { color: heard ? colors.text : colors.muted, fontFamily: serif }]}>
-          {heard || 'Te escucho…'}
+          {heard || tr('Te escucho…')}
         </Text>
         <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center', lineHeight: 20 }}>
-          Di una cita, como «Juan tres dieciséis», o lo que recuerdes del versículo.
+          {tr('Di una cita, como «Juan tres dieciséis», o lo que recuerdes del versículo.')}
         </Text>
         <Pressable onPress={onStop} style={[styles.secondary, { backgroundColor: colors.accentSoft }]}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Listo</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Listo')}</Text>
         </Pressable>
       </View>
     </Appear>

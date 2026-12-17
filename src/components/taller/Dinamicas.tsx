@@ -8,6 +8,7 @@ import { dinamicaAlLlegar, dinamicaSugerida } from '@/lib/guion';
 import { type Mensaje, type Seccion, actualizarSeccion } from '@/lib/taller';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** Una dinámica con sus pasos. Compacta muestra solo el nombre y el resumen hasta que se abre. */
 export function DinamicaCard({ d, compact, action }: { d: Dinamica; compact?: boolean; action?: { label: string; onPress: () => void } }) {
   const colors = useColors();
@@ -115,7 +116,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
           accessibilityRole="button"
           style={({ pressed }) => [styles.anadir, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>+ Añadir dinámica</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('+ Añadir dinámica')}</Text>
           {m.tipo !== 'encuentro' && <Text style={{ color: colors.muted, fontSize: 13 }}>opcional</Text>}
         </Pressable>
         {picker}
@@ -131,7 +132,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
         <Text style={[styles.kicker, { color: colors.muted }]}>DINÁMICA · {d.minutos} MIN</Text>
         <View style={[styles.estado, { backgroundColor: sale ? colors.accent : colors.background, borderColor: sale ? colors.accent : colors.border }]}>
           <Text style={{ color: sale ? colors.background : colors.muted, fontSize: 11.5, fontWeight: '700' }}>
-            {sale ? 'Sale sola al llegar' : sugerida ? 'Sugerida por la IA' : 'Solo si la muestras'}
+            {sale ? t('Sale sola al llegar') : sugerida ? t('Sugerida por la IA') : t('Solo si la muestras')}
           </Text>
         </View>
       </View>
@@ -139,7 +140,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
         <Text style={[styles.name, { color: colors.text, marginTop: 6 }]}>{d.nombre}</Text>
         <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 4 }}>{d.objetivo}</Text>
         <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700', marginTop: 6 }}>
-          {abierta ? 'Ocultar los pasos' : `Ver los ${pasos.length} pasos`}
+          {abierta ? t('Ocultar los pasos') : `Ver los ${pasos.length} pasos`}
         </Text>
       </Pressable>
       {abierta &&
@@ -152,8 +153,8 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
       {!sale && (
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 }}>
           {sugerida
-            ? 'La IA la propuso para esta parte. No aparece en las pantallas de nadie a menos que la elijas aquí o la muestres tú al presentar.'
-            : 'Al presentar la verás en tus notas y sale en las pantallas solo cuando la muestres.'}
+            ? t('La IA la propuso para esta parte. No aparece en las pantallas de nadie a menos que la elijas aquí o la muestres tú al presentar.')
+            : t('Al presentar la verás en tus notas y sale en las pantallas solo cuando la muestres.')}
         </Text>
       )}
       <View style={styles.botones}>
@@ -163,7 +164,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
             accessibilityRole="button"
             style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent, borderColor: colors.accent }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13.5 }}>Usar esta</Text>
+            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13.5 }}>{t('Usar esta')}</Text>
           </Pressable>
         )}
         <Pressable
@@ -171,7 +172,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
           accessibilityRole="button"
           style={({ pressed }) => [styles.boton, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>Cambiar</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{t('Cambiar')}</Text>
         </Pressable>
         <Pressable
           onPress={() => quitarDinamica(m, s)}
@@ -179,7 +180,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
           accessibilityLabel={`Quitar la dinámica ${d.nombre}`}
           style={({ pressed }) => [styles.boton, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>Quitar</Text>
+          <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{t('Quitar')}</Text>
         </Pressable>
       </View>
       {picker}
@@ -193,20 +194,20 @@ export function DinamicaPicker({ onPick, onClear, onClose, initial }: { onPick: 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable style={{ height: '8%', minHeight: 32 }} onPress={onClose} accessibilityLabel="Cerrar" />
+        <Pressable style={{ height: '8%', minHeight: 32 }} onPress={onClose} accessibilityLabel={t('Cerrar')} />
         <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border }]}>
           <View style={styles.sheetHead}>
-            <Text style={[styles.sheetTitle, { color: colors.text }]}>Elegir dinámica</Text>
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>{t('Elegir dinámica')}</Text>
             {onClear && (
               <Pressable onPress={onClear} hitSlop={8} style={{ marginRight: 16 }}>
-                <Text style={{ color: colors.muted }}>Sin dinámica</Text>
+                <Text style={{ color: colors.muted }}>{t('Sin dinámica')}</Text>
               </Pressable>
             )}
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={t('Cerrar')}>
               <CloseIcon color={colors.muted} size={22} />
             </Pressable>
           </View>
-          <Text style={{ color: colors.muted, paddingHorizontal: 20, marginBottom: 8 }}>Todas se hacen sin materiales.</Text>
+          <Text style={{ color: colors.muted, paddingHorizontal: 20, marginBottom: 8 }}>{t('Todas se hacen sin materiales.')}</Text>
           <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}>
             <Catalogo onPick={onPick} initial={initial} />
           </ScrollView>

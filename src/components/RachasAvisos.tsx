@@ -26,6 +26,7 @@ import {
 } from '@/lib/rachaTexto';
 import { Colors, isDark, sans, serif } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 const horaCorta = (m: number) => {
   const { hora, parte } = horaLabel(m);
   return `${hora} ${parte}`;
@@ -67,16 +68,16 @@ export function RachasAvisos({ colors, onError }: Props) {
         colors={colors}
         icon={<FlameIcon color={colors.warm} size={20} filled={on} />}
         tono="warm"
-        title="Avisos de racha"
+        title={tr('Avisos de racha')}
         detail="Solo el día en que una racha está por perderse y si aún no la cuidaste. Como mucho, dos avisos ese día."
       >
-        <Interruptor colors={colors} value={on} onChange={(v) => update({ avisos: { racha: v } })} label="Avisos de racha" />
+        <Interruptor colors={colors} value={on} onChange={(v) => update({ avisos: { racha: v } })} label={tr('Avisos de racha')} />
       </Fila>
 
       {on && (
         <>
           <View style={[styles.bloque, { borderColor: colors.border }]}>
-            <Text style={[styles.kicker, { color: colors.muted }]}>QUÉ RACHAS</Text>
+            <Text style={[styles.kicker, { color: colors.muted }]}>{tr('QUÉ RACHAS')}</Text>
             <View style={styles.rachas}>
               {TIPOS_RACHA.map((t) => (
                 <RachaOpcion
@@ -90,7 +91,7 @@ export function RachasAvisos({ colors, onError }: Props) {
               ))}
             </View>
             <Text style={[styles.nota, { color: colors.muted }]}>
-              Una cabe dentro de otra: el devocional cuida las tres, y leer un capítulo cuida también tus días en Zarza.
+              {tr('Una cabe dentro de otra: el devocional cuida las tres, y leer un capítulo cuida también tus días en Zarza.')}
             </Text>
           </View>
 
@@ -98,36 +99,36 @@ export function RachasAvisos({ colors, onError }: Props) {
             colors={colors}
             borde
             icon={<ClockIcon color={colors.accent} size={20} />}
-            title="A tu hora de siempre"
+            title={tr('A tu hora de siempre')}
             detail={
               r.habitual != null
                 ? `Sueles abrir la Biblia cerca de las ${horaCorta(r.habitual)}. Si ese día aún no lo hiciste, te escribimos a las ${horaCorta(horaAviso)}.`
                 : `Cuando sepamos a qué hora sueles leer, te escribiremos un rato después. Mientras tanto, a las ${horaCorta(horaAviso)}.`
             }
-            aviso={prefs.habitual && callado(horaAviso) ? 'Esa hora cae en tu horario de silencio: este aviso no llegará.' : undefined}
+            aviso={prefs.habitual && callado(horaAviso) ? tr('Esa hora cae en tu horario de silencio: este aviso no llegará.') : undefined}
             colorsAviso={colors.warm}
           >
-            <Interruptor colors={colors} value={prefs.habitual} onChange={(v) => update({ rachas: { habitual: v } })} label="A tu hora de siempre" />
+            <Interruptor colors={colors} value={prefs.habitual} onChange={(v) => update({ rachas: { habitual: v } })} label={tr('A tu hora de siempre')} />
           </Fila>
 
           <Fila
             colors={colors}
             borde
             icon={<MoonIcon color={colors.accent} size={20} />}
-            title="Último aviso antes de dormir"
+            title={tr('Último aviso antes de dormir')}
             detail={
               prefs.final.activo
-                ? 'Una última invitación, con tiempo para un devocional corto antes de medianoche.'
-                : 'Apagado: ese día solo llega el aviso de tu hora de siempre.'
+                ? tr('Una última invitación, con tiempo para un devocional corto antes de medianoche.')
+                : tr('Apagado: ese día solo llega el aviso de tu hora de siempre.')
             }
-            aviso={prefs.final.activo && callado(prefs.final.hora) ? 'Esa hora cae en tu horario de silencio: este aviso no llegará.' : undefined}
+            aviso={prefs.final.activo && callado(prefs.final.hora) ? tr('Esa hora cae en tu horario de silencio: este aviso no llegará.') : undefined}
             colorsAviso={colors.warm}
           >
             <Interruptor
               colors={colors}
               value={prefs.final.activo}
               onChange={(v) => update({ rachas: { final: { activo: v } } })}
-              label="Último aviso antes de dormir"
+              label={tr('Último aviso antes de dormir')}
             />
           </Fila>
           {prefs.final.activo && (
@@ -171,10 +172,10 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
   const ultimoLibre = dev.descansos.filter((d) => d > sumarDias(hoy, -7)).at(-1);
   const libreTexto =
     dev.actual === 0
-      ? 'Cuando tengas una racha, un día sin abrir la Biblia no la rompe: tienes un día libre cada semana.'
+      ? tr('Cuando tengas una racha, un día sin abrir la Biblia no la rompe: tienes un día libre cada semana.')
       : ultimoLibre
         ? `Usaste tu día libre el ${nombreDia(ultimoLibre)}. Vuelve a estar libre el ${nombreDia(sumarDias(ultimoLibre, 7))}.`
-        : 'Tu día libre de esta semana está disponible. Si un día no puedes, tu racha sigue.';
+        : tr('Tu día libre de esta semana está disponible. Si un día no puedes, tu racha sigue.');
   const hacer = (fn: () => Promise<void>) => {
     setBusy(true);
     fn().finally(() => setBusy(false));
@@ -182,7 +183,7 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="proteger-racha">
-      <Fila colors={colors} icon={<MoonIcon color={colors.accent} size={20} />} title="Un día libre cada semana" detail={libreTexto} />
+      <Fila colors={colors} icon={<MoonIcon color={colors.accent} size={20} />} title={tr('Un día libre cada semana')} detail={libreTexto} />
 
       <View style={[styles.bloque, { borderColor: colors.border }]}>
         <View style={styles.filaTop}>
@@ -205,14 +206,14 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
             accessibilityRole="button"
             style={({ pressed }) => [styles.reanudar, { backgroundColor: colors.accent }, (pressed || busy) && { opacity: 0.8 }]}
           >
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Reanudar desde hoy</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{tr('Reanudar desde hoy')}</Text>
           </Pressable>
         ) : (
           <View style={styles.pausas}>
             {[
-              { dias: 3, label: '3 días' },
-              { dias: 7, label: '1 semana' },
-              { dias: 14, label: '2 semanas' },
+              { dias: 3, label: tr('3 días') },
+              { dias: 7, label: tr('1 semana') },
+              { dias: 14, label: tr('2 semanas') },
             ].map((o) => (
               <Pressable
                 key={o.dias}
@@ -306,7 +307,7 @@ function Ejemplos({
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>ZARZA</Text>
+                  <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('ZARZA')}</Text>
                   <Text style={{ color: colors.muted, fontSize: 11 }}>{horaLabel(horas[m]).hora}</Text>
                 </View>
                 <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, marginTop: 3, fontFamily: sans }}>{aviso.title}</Text>
@@ -316,7 +317,7 @@ function Ejemplos({
           );
         })}
       </View>
-      <Text style={[styles.nota, { color: colors.muted, marginTop: 10 }]}>Cada día cambian las palabras. Si ya cuidaste tu racha, no llega nada.</Text>
+      <Text style={[styles.nota, { color: colors.muted, marginTop: 10 }]}>{tr('Cada día cambian las palabras. Si ya cuidaste tu racha, no llega nada.')}</Text>
     </View>
   );
 }

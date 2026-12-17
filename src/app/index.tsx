@@ -63,6 +63,7 @@ import { ordenar, useUso } from '@/lib/usoFunciones';
 import { compilacion, etiqueta } from '@/lib/version';
 import { voiceSupported } from '@/lib/voz';
 
+import { idiomaActual, t } from '@/lib/i18n';
 /**
  * Inicio («Hoy»). En el Modo Jóvenes, su propio Hoy con la misión del día (src/components/jovenes/HoyJovenes.tsx);
  * en el Espacio Niños, la historia que sigue y el versículo de la semana (src/components/ninos/HoyNinos.tsx).
@@ -196,10 +197,10 @@ function Today() {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.date, { color: colors.muted }]}>
-              {capitalize(new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }))}
+              {capitalize(new Date().toLocaleDateString(idiomaActual(), { weekday: 'long', day: 'numeric', month: 'long' }))}
             </Text>
             <Text style={[styles.hello, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
-              {greeting()}
+              {t(greeting())}
               {saludo ? (
                 <>
                   ,{' '}
@@ -216,7 +217,7 @@ function Today() {
             }}
               style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel="Notificaciones"
+              accessibilityLabel={t('Notificaciones')}
             >
               <BellIcon color={colors.text} size={20} />
             </Pressable>
@@ -228,7 +229,7 @@ function Today() {
             }}
             style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={nube ? `Tu perfil · ${nube}` : 'Tu perfil'}
+            accessibilityLabel={nube ? `Tu perfil · ${nube}` : t('Tu perfil')}
           >
             {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} size={38} /> : <PersonIcon color={colors.text} />}
             <NubeEstado />
@@ -246,15 +247,15 @@ function Today() {
             }}
             style={styles.searchField}
             accessibilityRole="search"
-            accessibilityLabel="Buscar una cita, unas palabras o una idea"
+            accessibilityLabel={t('Buscar una cita, unas palabras o una idea')}
           >
             <SearchIcon color={colors.muted} size={22} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.searchTitle, { color: colors.text }]} numberOfLines={1}>
-                Buscar en la Biblia
+                {t('Buscar en la Biblia')}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }} numberOfLines={1}>
-                Una cita, unas palabras o una idea
+                {t('Una cita, unas palabras o una idea')}
               </Text>
             </View>
           </Pressable>
@@ -266,7 +267,7 @@ function Today() {
             }}
               style={({ pressed }) => [styles.searchMic, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel="Dictar la búsqueda"
+              accessibilityLabel={t('Dictar la búsqueda')}
             >
               <MicIcon color={colors.text} size={20} />
             </Pressable>
@@ -286,15 +287,15 @@ function Today() {
             <View style={[styles.hero, { borderColor: colors.border, backgroundColor: colors.surface }]} testID="hoy-versiculo">
               <CieloHoy colors={colors} hora={hora} />
               <View style={styles.heroHead}>
-                <Text style={[styles.kicker, { color: colors.warm }]}>Versículo del día</Text>
-                <Text style={[styles.heroHora, { color: colors.muted }]}>{HORA_TEXTO[hora]}</Text>
+                <Text style={[styles.kicker, { color: colors.warm }]}>{t('Versículo del día')}</Text>
+                <Text style={[styles.heroHora, { color: colors.muted }]}>{t(HORA_TEXTO[hora])}</Text>
               </View>
               <Text style={[styles.verse, { color: colors.text, fontFamily: serif }]}>{verseText ? `«${verseText}»` : ' '}</Text>
               <View style={styles.refRow}>
                 <View style={[styles.refLine, { backgroundColor: colors.warm }]} />
                 <Text style={[styles.ref, { color: colors.text, flex: 1 }]}>{dailyRef}</Text>
                 <SmallButton
-                  label="Leer"
+                  label={t('Leer')}
                   a11y="Leer el capítulo"
                   icon={OpenBookIcon}
                   colors={colors}
@@ -305,7 +306,7 @@ function Today() {
                 />
                 {verseText && (
                   <SmallButton
-                    label="Compartir"
+                    label={t('Compartir')}
                     icon={ShareIcon}
                     colors={colors}
                     onPress={() => {
@@ -331,13 +332,13 @@ function Today() {
                   <View style={styles.devotionalLabel}>
                     <HeartIcon color={racha.hoyHecho ? colors.text : colors.background} size={18} strokeWidth={2} />
                     <Text style={{ color: racha.hoyHecho ? colors.text : colors.background, fontWeight: '700', fontSize: 15 }}>
-                      {racha.hoyHecho ? 'Devocional de hoy hecho' : 'Haz el devocional de hoy'}
+                      {racha.hoyHecho ? t('Devocional de hoy hecho') : t('Haz el devocional de hoy')}
                     </Text>
                   </View>
                   {racha.actual > 0 ? (
                     <RachaChip dias={racha.actual} hecha={racha.hoyHecho} colors={colors} claro={!racha.hoyHecho} />
                   ) : (
-                    <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8 }}>10 min</Text>
+                    <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8 }}>{t('10 min')}</Text>
                   )}
                 </Pressable>
               )}
@@ -350,15 +351,15 @@ function Today() {
                 key="leer"
                 colors={colors}
                 icono={<OpenBookIcon color={colors.text} size={24} />}
-                kicker={last ? 'Seguir leyendo' : 'Empieza aquí'}
+                kicker={last ? t('Seguir leyendo') : t('Empieza aquí')}
                 titulo={`${name(continueTo.book)} ${continueTo.chapter}`}
-                detalle={libroActual ? `Cap. ${continueTo.chapter} de ${libroActual.chapters}` : undefined}
+                detalle={libroActual ? t('Cap. {c} de {n}', { c: continueTo.chapter, n: libroActual.chapters }) : undefined}
                 avance={libroActual ? continueTo.chapter / libroActual.chapters : undefined}
                 onPress={() => {
                   tocar('hoy', 'seguir-leyendo');
                   navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
                 }}
-                label={`${last ? 'Seguir leyendo' : 'Empieza aquí'}: ${name(continueTo.book)} ${continueTo.chapter}`}
+                label={`${last ? t('Seguir leyendo') : t('Empieza aquí')}: ${name(continueTo.book)} ${continueTo.chapter}`}
                 testID="hoy-seguir-leyendo"
                 destacada
               />
@@ -382,7 +383,7 @@ function Today() {
                   accion={
                     reto.tipo === 'semana'
                       ? {
-                          label: 'Reta a alguien',
+                          label: t('Reta a alguien'),
                           icono: <ShareIcon color={colors.warm} size={14} />,
                           testID: 'reto-retar-hoy',
                           onPress: () => {
@@ -401,7 +402,7 @@ function Today() {
                   key="tarea"
                   colors={colors}
                   icono={<CheckIcon color={colors.text} size={20} />}
-                  kicker="Te sumaste · esta semana"
+                  kicker={t('Te sumaste · esta semana')}
                   titulo={tarea.tarea}
                   onPress={() => {
                     tocar('hoy', 'reto');
@@ -420,9 +421,9 @@ function Today() {
                   key="repaso"
                   colors={colors}
                   icono={<RepeatIcon color={colors.text} size={20} />}
-                  kicker="Repaso de hoy"
+                  kicker={t('Repaso de hoy')}
                   titulo={due === 1 ? '1 tarjeta te espera' : `${due} tarjetas te esperan`}
-                  detalle="Para no olvidar lo que estudiaste"
+                  detalle={t('Para no olvidar lo que estudiaste')}
                   onPress={() => {
                     tocar('hoy', 'repaso');
                     navigate(() => router.push('/repaso' as never), 'forward');
@@ -542,7 +543,7 @@ function SemanaTira({ week, dias, colors }: { week: ReturnType<typeof weekDays>;
   const lista = sellosPara();
   const ganados = ganadosRecientes(estado, lista).length;
   const meta = dias >= WEEKLY_GOAL;
-  const texto = `${meta ? '¡Meta cumplida!' : `${dias} de ${WEEKLY_GOAL} días`}${ganados ? ` · ${ganados} ${ganados === 1 ? 'sello' : 'sellos'}` : ''}`;
+  const texto = `${meta ? t('¡Meta cumplida!') : t('{n} de {meta} días', { n: dias, meta: WEEKLY_GOAL })}${ganados ? ` · ${ganados === 1 ? t('1 sello') : t('{n} sellos', { n: ganados })}` : ''}`;
   return (
     <Pressable
       onPress={() => {
@@ -611,7 +612,7 @@ function RetoTemporada({
       <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85, flexGrow: 1 }}>{upcoming.def.description}</Text>
       <RetoJuntos def={upcoming.def.id} color={tint.accent} />
       <View style={[styles.retoButton, { backgroundColor: tint.accent }]}>
-        <Text style={{ color: tint.soft, fontWeight: '700' }}>Ver el reto ›</Text>
+        <Text style={{ color: tint.soft, fontWeight: '700' }}>{t('Ver el reto ›')}</Text>
       </View>
     </Pressable>
   );
@@ -622,7 +623,7 @@ function InvitacionAvisosHoy({ colors }: { colors: C }) {
   return (
     <View style={[styles.invitacion, { backgroundColor: colors.accentSoft }]} testID="invitacion-avisos">
       <BellIcon color={colors.text} size={20} />
-      <Text style={{ flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' }}>¿Te recordamos leer cada día?</Text>
+      <Text style={{ flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' }}>{t('¿Te recordamos leer cada día?')}</Text>
       <Pressable
         onPress={() => {
           tocar('hoy', 'notificaciones');
@@ -631,9 +632,9 @@ function InvitacionAvisosHoy({ colors }: { colors: C }) {
         style={({ pressed }) => [styles.invitacionBoton, { backgroundColor: colors.text }, pressed && styles.pressed]}
         accessibilityRole="button"
       >
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13 }}>Elegir hora</Text>
+        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13 }}>{t('Elegir hora')}</Text>
       </Pressable>
-      <Pressable onPress={cerrarInvitacion} hitSlop={8} style={styles.invitacionCerrar} accessibilityRole="button" accessibilityLabel="Ahora no">
+      <Pressable onPress={cerrarInvitacion} hitSlop={8} style={styles.invitacionCerrar} accessibilityRole="button" accessibilityLabel={t('Ahora no')}>
         <Text style={{ color: colors.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
       </Pressable>
     </View>
@@ -692,11 +693,11 @@ function PalabraSemana({ colors, estilo }: { colors: C; estilo?: object }) {
       <Text style={[styles.palabraOriginal, { color: colors.text, fontFamily: serif }]} numberOfLines={1} aria-hidden>
         {p.original}
       </Text>
-      <Text style={[styles.kicker, { color: colors.muted }]}>Palabra de la semana</Text>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{t('Palabra de la semana')}</Text>
       <Text style={[styles.palabraNombre, { color: colors.text, fontFamily: serif }]}>{p.nombre}</Text>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2, maxWidth: '70%' }}>{p.resumen}</Text>
       <View style={styles.palabraLink}>
-        <Text style={{ color: colors.text, fontWeight: '700' }}>Seguir su historia</Text>
+        <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Seguir su historia')}</Text>
         <ArrowRightIcon color={colors.warm} size={16} />
       </View>
     </Pressable>

@@ -11,6 +11,7 @@ import VistaCompartida, { Accion } from '@/components/VistaCompartida';
 import { type Guardado, borrarGuardado, guardadoPorClave, paraLeer } from '@/lib/compartirEstudio';
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export default function GuardadoPantalla() {
   const colors = useColors();
   const { clave } = useLocalSearchParams<{ clave: string }>();
@@ -33,24 +34,24 @@ export default function GuardadoPantalla() {
       await Share.share({ message: `${g.titulo} · en Zarza\n${g.enlace}`, url: g.enlace, title: g.titulo });
     } catch {
       await Clipboard.setStringAsync(g.enlace);
-      setAviso('Enlace copiado');
+      setAviso(t('Enlace copiado'));
     }
   };
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina}>
-      <Stack.Screen options={{ title: g?.titulo ?? 'Estudio guardado' , headerTitle: '' }} />
+      <Stack.Screen options={{ title: g?.titulo ?? t('Estudio guardado') , headerTitle: '' }} />
       {g ? (
         <VistaCompartida
           lectura={{ ...g, turnos: paraLeer(g), fecha: g.guardado }}
           colors={colors}
           acciones={
             <>
-              <Accion icono={<ShareIcon color={colors.text} size={17} />} texto="Compartir" onPress={compartir} colors={colors} />
+              <Accion icono={<ShareIcon color={colors.text} size={17} />} texto={t('Compartir')} onPress={compartir} colors={colors} />
               {borrar ? (
                 <Accion
                   icono={<TrashIcon color={colors.warm} size={17} />}
-                  texto="Sí, quitar de guardados"
+                  texto={t('Sí, quitar de guardados')}
                   activa
                   colors={colors}
                   onPress={async () => {
@@ -60,7 +61,7 @@ export default function GuardadoPantalla() {
                   }}
                 />
               ) : (
-                <Accion icono={<TrashIcon color={colors.muted} size={17} />} texto="Quitar" onPress={() => setBorrar(true)} colors={colors} />
+                <Accion icono={<TrashIcon color={colors.muted} size={17} />} texto={t('Quitar')} onPress={() => setBorrar(true)} colors={colors} />
               )}
               {aviso && <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13, alignSelf: 'center' }}>{aviso}</Text>}
             </>

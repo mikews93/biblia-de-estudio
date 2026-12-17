@@ -34,6 +34,7 @@ import { nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 const monthShort = (d: string) => parseDate(d).toLocaleDateString('es', { month: 'short' }).replace('.', '');
@@ -95,11 +96,11 @@ function Hero({
       ? `Terminó el ${shortDate(run.end)}`
       : run.start > today
         ? run.daysToStart === 1
-          ? 'Empieza mañana'
+          ? t('Empieza mañana')
           : `Empieza en ${run.daysToStart} días`
         : index >= 0
           ? `Hoy es el día ${index + 1} de ${run.dates.length}`
-          : 'Hoy es día de descanso';
+          : t('Hoy es día de descanso');
   return (
     <Appear>
       <View style={[styles.hero, { backgroundColor: tint.soft }]}>
@@ -123,7 +124,7 @@ function Hero({
         <View style={styles.facts}>
           <Fact label={range(run.start, run.end)} tint={tint} colors={colors} />
           <Fact label={`${run.dates.length} lecturas`} tint={tint} colors={colors} />
-          <Fact label="~5 min al día" tint={tint} colors={colors} />
+          <Fact label={t('~5 min al día')} tint={tint} colors={colors} />
         </View>
         <Text style={[styles.status, { color: tint.accent }]}>{status}</Text>
         <Text style={[styles.meaning, { color: colors.muted }]}>{tint.meaning}</Text>
@@ -156,14 +157,14 @@ function Invitation({
   running: boolean;
 }) {
   const steps = [
-    ['1', 'Un capítulo al día, unos cinco minutos, con la misma fecha para todos los que se unen.'],
-    ['2', 'Una pregunta para pensar cada día. Lo que respondas se queda solo en tu dispositivo.'],
-    ['3', 'Si un día no puedes, la lectura te espera. Aquí no se pierde nada ni se compite con nadie.'],
+    ['1', t('Un capítulo al día, unos cinco minutos, con la misma fecha para todos los que se unen.')],
+    ['2', t('Una pregunta para pensar cada día. Lo que respondas se queda solo en tu dispositivo.')],
+    ['3', t('Si un día no puedes, la lectura te espera. Aquí no se pierde nada ni se compite con nadie.')],
   ];
   return (
     <Appear delay={40}>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 16 }]}>
-        <Text style={[styles.kicker, { color: tint.accent }]}>Cómo funciona</Text>
+        <Text style={[styles.kicker, { color: tint.accent }]}>{t('Cómo funciona')}</Text>
         {steps.map(([n, t]) => (
           <View key={n} style={styles.step}>
             <View style={[styles.stepN, { backgroundColor: tint.soft }]}>
@@ -174,7 +175,7 @@ function Invitation({
         ))}
         {running && (
           <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
-            Ya empezó, pero puedes unirte hoy y leer a tu paso: las lecturas anteriores te esperan.
+            {t('Ya empezó, pero puedes unirte hoy y leer a tu paso: las lecturas anteriores te esperan.')}
           </Text>
         )}
         <Pressable
@@ -182,18 +183,18 @@ function Invitation({
           style={({ pressed }) => [styles.primary, { backgroundColor: tint.accent }, pressed && styles.pressed]}
           accessibilityRole="button"
         >
-          <Text style={{ color: tint.soft, fontWeight: '700', fontSize: 16 }}>Unirme al reto</Text>
+          <Text style={{ color: tint.soft, fontWeight: '700', fontSize: 16 }}>{t('Unirme al reto')}</Text>
         </Pressable>
         <Pressable
           onPress={() => navigate(() => router.push(`/grupos/nuevo?reto=${def.id}` as never), 'forward')}
           style={({ pressed }) => [styles.secondary, { borderColor: tint.accent }, pressed && styles.pressed]}
           accessibilityRole="button"
         >
-          <Text style={{ color: tint.accent, fontWeight: '700', fontSize: 15 }}>Hacerlo con mi grupo</Text>
+          <Text style={{ color: tint.accent, fontWeight: '700', fontSize: 15 }}>{t('Hacerlo con mi grupo')}</Text>
         </Pressable>
       </View>
 
-      <SectionTitle>El camino</SectionTitle>
+      <SectionTitle>{t('El camino')}</SectionTitle>
       <Calendar dates={dates} tint={tint} colors={colors} />
       <View style={{ marginTop: 8 }}>
         {def.days!.slice(0, 3).map((title, i) => (
@@ -238,7 +239,7 @@ function Joined({
   const celebration = progress.celebrate ? CELEBRATIONS[progress.celebrate] : null;
 
   const leave = async () => {
-    if (await confirm('¿Dejar este reto?', 'Se borrará tu avance y tus respuestas del reto. Tus notas y capítulos leídos se quedan.', 'Dejar'))
+    if (await confirm(t('¿Dejar este reto?'), t('Se borrará tu avance y tus respuestas del reto. Tus notas y capítulos leídos se quedan.'), t('Dejar')))
       removePlan(plan.id);
   };
 
@@ -261,7 +262,7 @@ function Joined({
 
       <Appear delay={40}>
         <View style={styles.sectionHead}>
-          <SectionTitle>Tu camino</SectionTitle>
+          <SectionTitle>{t('Tu camino')}</SectionTitle>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 18 }}>
             {progress.done} de {progress.total}
           </Text>
@@ -270,7 +271,7 @@ function Joined({
         {progress.behind > 0 && !plan.finished && (
           <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]}>
             {progress.behind === 1
-              ? 'Una lectura de días anteriores te espera.'
+              ? t('Una lectura de días anteriores te espera.')
               : `${progress.behind} lecturas de días anteriores te esperan.`}{' '}
             Léelas cuando puedas, sin prisa.
           </Text>
@@ -292,7 +293,7 @@ function Joined({
         />
       </Appear>
 
-      <SectionTitle>Hitos</SectionTitle>
+      <SectionTitle>{t('Hitos')}</SectionTitle>
       <View style={styles.marks}>
         {progress.marks.map((m) => (
           <View
@@ -318,10 +319,10 @@ function Joined({
         <Stat value={markCount} label={markCount === 1 ? 'versículo resaltado' : 'versículos resaltados'} tint={tint} colors={colors} />
       </View>
 
-      <SectionTitle>En compañía</SectionTitle>
+      <SectionTitle>{t('En compañía')}</SectionTitle>
       <Company def={def} plan={plan} together={together} tint={tint} colors={colors} />
 
-      <Button label={plan.finished ? 'Quitar de mis planes' : 'Dejar este reto'} kind="quiet" onPress={leave} style={{ marginTop: 28 }} />
+      <Button label={plan.finished ? t('Quitar de mis planes') : t('Dejar este reto')} kind="quiet" onPress={leave} style={{ marginTop: 28 }} />
     </>
   );
 }
@@ -371,15 +372,15 @@ function Calendar({
         </View>
       ))}
       <View style={styles.legend}>
-        <Legend swatch={<View style={[styles.legendDot, { backgroundColor: tint.accent }]} />} label="Leído" colors={colors} />
-        <Legend swatch={<View style={[styles.legendDot, { borderWidth: 2, borderColor: tint.accent }]} />} label="Hoy" colors={colors} />
+        <Legend swatch={<View style={[styles.legendDot, { backgroundColor: tint.accent }]} />} label={t('Leído')} colors={colors} />
+        <Legend swatch={<View style={[styles.legendDot, { borderWidth: 2, borderColor: tint.accent }]} />} label={t('Hoy')} colors={colors} />
         <Legend
           swatch={<View style={[styles.legendDot, { borderWidth: 1.5, borderColor: colors.muted, borderStyle: 'dashed' }]} />}
-          label="Te espera"
+          label={t('Te espera')}
           colors={colors}
         />
         {weeks.some((w) => w.some((c) => c.index === null && !c.outside)) && (
-          <Legend swatch={<MoonIcon color={colors.muted} size={14} />} label="Descanso" colors={colors} />
+          <Legend swatch={<MoonIcon color={colors.muted} size={14} />} label={t('Descanso')} colors={colors} />
         )}
       </View>
     </View>
@@ -526,22 +527,22 @@ function DayCard({
 
       {def.questions?.[index] && (
         <View style={[styles.think, { borderColor: colors.border }]}>
-          <Text style={[styles.kicker, { color: colors.muted }]}>Para pensar</Text>
+          <Text style={[styles.kicker, { color: colors.muted }]}>{t('Para pensar')}</Text>
           <Text style={[styles.question, { color: colors.text }]}>{def.questions[index]}</Text>
           <View style={{ marginTop: 12 }}>
             <Field
               value={draft}
               onChangeText={setDraft}
-              placeholder="Escribe lo que Dios te muestra… (solo tú lo verás)"
+              placeholder={t('Escribe lo que Dios te muestra… (solo tú lo verás)')}
               multiline
               maxLength={2000}
-              accessibilityLabel="Tu respuesta"
+              accessibilityLabel={t('Tu respuesta')}
             />
           </View>
           {(changed || justSaved || saved) && (
             <View style={styles.saveRow}>
               <Text style={{ color: colors.muted, fontSize: 12, flex: 1 }}>
-                {justSaved ? 'Guardado en tu dispositivo.' : saved && !changed ? 'Tu respuesta está guardada.' : ' '}
+                {justSaved ? t('Guardado en tu dispositivo.') : saved && !changed ? t('Tu respuesta está guardada.') : ' '}
               </Text>
               {changed && (
                 <Pressable
@@ -549,7 +550,7 @@ function DayCard({
                   style={({ pressed }) => [styles.save, { backgroundColor: tint.soft }, pressed && styles.pressed]}
                   accessibilityRole="button"
                 >
-                  <Text style={{ color: tint.accent, fontWeight: '700' }}>Guardar respuesta</Text>
+                  <Text style={{ color: tint.accent, fontWeight: '700' }}>{t('Guardar respuesta')}</Text>
                 </Pressable>
               )}
             </View>
@@ -611,7 +612,7 @@ function Company({
         ))
       ) : (
         <Text style={[text.body, { color: colors.text }]}>
-          Los retos se disfrutan más acompañados. Hazlo con tu célula o tu familia y conversen cada semana sobre las preguntas.
+          {t('Los retos se disfrutan más acompañados. Hazlo con tu célula o tu familia y conversen cada semana sobre las preguntas.')}
         </Text>
       )}
       <View style={styles.companyActions}>
@@ -620,7 +621,7 @@ function Company({
           style={({ pressed }) => [styles.secondary, styles.flex, { borderColor: tint.accent, marginTop: 0 }, pressed && styles.pressed]}
           accessibilityRole="button"
         >
-          <Text style={{ color: tint.accent, fontWeight: '700' }}>Crear un grupo para el reto</Text>
+          <Text style={{ color: tint.accent, fontWeight: '700' }}>{t('Crear un grupo para el reto')}</Text>
         </Pressable>
         <Pressable
           onPress={invite}
@@ -632,7 +633,7 @@ function Company({
       </View>
       {plan.finished && (
         <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
-          ¿Quién te acompañó en el camino? Cuéntale lo que más te habló estos días.
+          {t('¿Quién te acompañó en el camino? Cuéntale lo que más te habló estos días.')}
         </Text>
       )}
     </View>

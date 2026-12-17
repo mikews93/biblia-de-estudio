@@ -23,6 +23,7 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Personas muy nombradas (Abraham, David): se destacan en el linaje. */
 const NOTABLE = 100;
 
@@ -77,7 +78,7 @@ export default function Genealogia() {
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>ÁRBOL FAMILIAR</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('ÁRBOL FAMILIAR')}</Text>
           <Text style={[styles.title, { color: colors.text }]}>La familia de {persona.nombre}</Text>
           {!!sub && <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 17, lineHeight: 24, marginTop: 2 }}>{sub.charAt(0).toUpperCase() + sub.slice(1)}.</Text>}
         </View>
@@ -99,7 +100,7 @@ export default function Genealogia() {
           onPress={() => navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward')}
           style={({ pressed }) => [styles.cita, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.muted, fontSize: 12 }}>Primera mención</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Primera mención')}</Text>
           <Text style={{ color: colors.accent, fontWeight: '700' }}>
             {books.length ? formatRef(persona.cita, books) : persona.cita} ›
           </Text>
@@ -110,20 +111,20 @@ export default function Genealogia() {
             style={({ pressed }) => [styles.cita, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
             accessibilityRole="link"
           >
-            <Text style={{ color: colors.muted, fontSize: 12 }}>Quién fue, mapa y época</Text>
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver la ficha ›</Text>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Quién fue, mapa y época')}</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Ver la ficha ›')}</Text>
           </Pressable>
         )}
       </View>
 
       <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         <FamilyTree persona={persona} all={all} colors={colors} onSelect={select} retrato={retrato} />
-        <Text style={[styles.hint, { color: colors.muted }]}>Toca a cualquier persona para ver su familia.</Text>
+        <Text style={[styles.hint, { color: colors.muted }]}>{t('Toca a cualquier persona para ver su familia.')}</Text>
       </View>
 
       {line.length > 2 && (
         <View style={[styles.lineCard, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <Text style={[styles.h2, { color: colors.text }]}>Linaje</Text>
+          <Text style={[styles.h2, { color: colors.text }]}>{t('Linaje')}</Text>
           <Text style={{ color: colors.muted, marginBottom: 12 }}>
             {line.length - 1} generaciones hasta {line[line.length - 1].nombre}, de padre a hijo según el texto bíblico.
             {persona.id === JESUS ? ' Sigue la genealogía de Mateo 1, por José; Lucas 3 da la línea por Natán.' : ''}
@@ -180,10 +181,10 @@ export default function Genealogia() {
         </View>
       )}
 
-      <Group title="Padres" ids={[...persona.padres, ...persona.madres]} all={all} colors={colors} onSelect={select} retrato={retrato} />
-      <Group title="Cónyuges" ids={persona.conyuges} all={all} colors={colors} onSelect={select} retrato={retrato} />
-      <Group title="Hermanos" ids={hermanosDe(persona, all)} all={all} colors={colors} onSelect={select} retrato={retrato} />
-      <Group title="Hijos" ids={persona.hijos} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title={t('Padres')} ids={[...persona.padres, ...persona.madres]} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title={t('Cónyuges')} ids={persona.conyuges} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title={t('Hermanos')} ids={hermanosDe(persona, all)} all={all} colors={colors} onSelect={select} retrato={retrato} />
+      <Group title={t('Hijos')} ids={persona.hijos} all={all} colors={colors} onSelect={select} retrato={retrato} />
 
       <Text style={[styles.source, { color: colors.muted }]}>
         {FUENTE_GENEALOGIA} Algunas personas con el mismo nombre pueden estar unidas o separadas de forma discutible.

@@ -1,7 +1,7 @@
 // Entiende citas escritas o dictadas: «1 reyes 2:5 nbla», «Jn 3,16-18», «primera de Reyes capítulo dos versículo cinco».
 // Sin dependencias de React Native.
 
-type CitaBook = { id: string; name: string; abbr: string; chapters: number };
+type CitaBook = { id: string; name: string; abbr: string; chapters: number; nombreEs?: string };
 
 /** Versión que la persona nombró. `id` es null si todavía no está en la app. */
 export type AskedVersion = { abbr: string; name: string; id: string | null };
@@ -196,7 +196,7 @@ function aliases(books: CitaBook[]): Alias[] {
   const list: Alias[] = [];
   for (const book of books) {
     const num = /^\d/.test(book.id) ? book.id[0] : '';
-    const keys = new Set([norm(book.name), norm(book.abbr), ...(ALIASES[book.id] ?? []).map((a) => (num ? `${num} ${a}` : a))]);
+    const keys = new Set([norm(book.name), norm(book.abbr), ...(book.nombreEs ? [norm(book.nombreEs)] : []), ...(ALIASES[book.id] ?? []).map((a) => (num ? `${num} ${a}` : a))]);
     for (const key of keys) list.push({ key: key.replace(/\s+/g, ' ').trim(), book });
   }
   aliasCache.set(books, list);

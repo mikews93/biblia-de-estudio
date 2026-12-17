@@ -12,6 +12,7 @@ import { contar, evento } from '@/lib/medir';
 import { type Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const KEY = 'invitar-app';
 /** Se deja leer un momento antes de ofrecer nada: primero la página que la persona buscó. */
 const ESPERA_MS = 4000;
@@ -111,10 +112,10 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
             <Qr value={ENLACE_QR} size={64} />
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={[styles.tituloTarjeta, { color: colors.text }]}>Zarza en tu teléfono</Text>
+            <Text style={[styles.tituloTarjeta, { color: colors.text }]}>{tr('Zarza en tu teléfono')}</Text>
             <Text style={[styles.sub, { color: colors.muted }]}>
               Escanea el código con la cámara: en Android se abre Google Play y en iPhone te enseña a dejarla en tu inicio.{' '}
-              <Text style={{ color: colors.warm, fontWeight: '700' }}>Gratis, sin anuncios.</Text>
+              <Text style={{ color: colors.warm, fontWeight: '700' }}>{tr('Gratis, sin anuncios.')}</Text>
             </Text>
           </View>
           <Cerrar colors={colors} onPress={() => cerrar('cerrar')} />
@@ -135,15 +136,15 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
       <Image source={require('../../assets/icon.png')} style={styles.icono} accessibilityIgnoresInvertColors />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.titulo, { color: colors.text }]} numberOfLines={1}>
-          {android ? 'Lee mejor en la app' : 'Tenla en tu iPhone'}
+          {android ? tr('Lee mejor en la app') : tr('Tenla en tu iPhone')}
         </Text>
         {android ? (
           <Text style={[styles.sub, { color: colors.muted }]} numberOfLines={1}>
-            Gratis en Google Play
+            {tr('Gratis en Google Play')}
           </Text>
         ) : (
           <Text style={[styles.sub, { color: colors.muted }]} numberOfLines={2}>
-            Toca <ShareIcon color={colors.muted} size={13} /> y «Agregar a inicio»
+            {tr('Toca')} <ShareIcon color={colors.muted} size={13} /> {tr('y «Agregar a inicio»')}
           </Text>
         )}
       </View>
@@ -153,7 +154,7 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
         testID="invitar-app-abrir"
         style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
       >
-        <Text style={[styles.botonTexto, { color: colors.background }]}>{android ? 'Abrir app' : 'Ver cómo'}</Text>
+        <Text style={[styles.botonTexto, { color: colors.background }]}>{android ? tr('Abrir app') : tr('Ver cómo')}</Text>
       </Pressable>
       <Cerrar colors={colors} onPress={() => cerrar('cerrar')} />
     </Animated.View>
@@ -166,7 +167,7 @@ function Cerrar({ colors, onPress, style }: { colors: Colors; onPress: () => voi
       onPress={onPress}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel="Cerrar, ahora no"
+      accessibilityLabel={tr('Cerrar, ahora no')}
       testID="invitar-app-cerrar"
       style={({ pressed }) => [styles.cerrar, style, pressed && { opacity: 0.5 }]}
     >

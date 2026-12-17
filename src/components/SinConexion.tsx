@@ -7,6 +7,7 @@ import { useOnline } from '@/lib/conexion';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const toDownloads = () => navigate(() => router.push('/descargas' as never), 'forward');
 
 /** Aviso en lo que necesita internet (la IA, la comunidad): qué pasa y qué sí se puede hacer sin conexión. */
@@ -26,7 +27,7 @@ export function NeedsConnection({ title, intro }: { title: string; intro: string
       </View>
       <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       <Text style={[text.body, styles.intro, { color: colors.muted }]}>{intro}</Text>
-      <Button label="Ver lo que puedes leer sin conexión" kind="outline" onPress={toDownloads} style={{ alignSelf: 'stretch' }} />
+      <Button label={t('Ver lo que puedes leer sin conexión')} kind="outline" onPress={toDownloads} style={{ alignSelf: 'stretch' }} />
     </View>
   );
 }
@@ -44,13 +45,13 @@ export function OfflineBanner() {
       disabled={here}
       style={[styles.banner, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}
       accessibilityRole={here ? 'text' : 'link'}
-      accessibilityLabel="Sin conexión. Ver lo descargado"
+      accessibilityLabel={t('Sin conexión. Ver lo descargado')}
     >
       <OfflineIcon color={colors.accent} size={16} />
       <Text style={{ color: colors.text, fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
-        <Text style={{ fontWeight: '700' }}>Sin conexión</Text> · lees lo guardado
+        <Text style={{ fontWeight: '700' }}>{t('Sin conexión')}</Text> {t('· lees lo guardado')}
       </Text>
-      {!here && <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13, flexShrink: 0 }} numberOfLines={1}>Descargas ›</Text>}
+      {!here && <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13, flexShrink: 0 }} numberOfLines={1}>{t('Descargas ›')}</Text>}
     </Pressable>
   );
 }

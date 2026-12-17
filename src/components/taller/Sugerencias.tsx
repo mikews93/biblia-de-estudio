@@ -18,6 +18,7 @@ import {
 } from '@/lib/taller';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Hecho = { destino: string; previo: Record<string, string | undefined> };
 
 const etiqueta = (d: Destino) => (d.id === 'idea' ? 'la idea central' : `«${d.label}»`);
@@ -89,8 +90,8 @@ export default function Sugerencias({
                   </Text>
                 </IconText>
               </View>
-              <Pressable onPress={undo} hitSlop={8} accessibilityRole="button" accessibilityLabel="Deshacer">
-                <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Deshacer</Text>
+              <Pressable onPress={undo} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Deshacer')}>
+                <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{t('Deshacer')}</Text>
               </Pressable>
             </>
           ) : (
@@ -115,8 +116,8 @@ export default function Sugerencias({
           )}
         </View>
         {abierto === i && !hecho && (
-          <View style={[styles.picker, { borderColor: colors.border, backgroundColor: colors.surface }]} accessibilityLabel="Elegir campo">
-            {(['Pasaje', 'Idea central', 'Bosquejo'] as const).map((grupo) => {
+          <View style={[styles.picker, { borderColor: colors.border, backgroundColor: colors.surface }]} accessibilityLabel={t('Elegir campo')}>
+            {([t('Pasaje'), t('Idea central'), t('Bosquejo')] as const).map((grupo) => {
               const opciones = destinos.filter((x) => x.grupo === grupo && (x.id !== 'idea' || s.idea));
               if (!opciones.length) return null;
               return (
@@ -153,7 +154,7 @@ export default function Sugerencias({
       {listo && hayIdeas && (
         <IconText icon={PlusIcon} color={colors.accent} size={15} gap={8} style={{ ...styles.tip, backgroundColor: colors.accentSoft }}>
           <Text style={{ color: colors.text, fontSize: 13, lineHeight: 19, flex: 1 }}>
-            Lleva a tu borrador las ideas que te sirvan y termínalas con tus palabras. Lo que ya escribiste no se borra.
+            {t('Lleva a tu borrador las ideas que te sirvan y termínalas con tus palabras. Lo que ya escribiste no se borra.')}
           </Text>
         </IconText>
       )}

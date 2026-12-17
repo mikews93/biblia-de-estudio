@@ -98,7 +98,7 @@ Versión: la persona lee la Biblia en la versión «${name}» (${abbr}), que tie
   if (idioma)
     return `
 
-Versión: la persona lee la Biblia en ${idioma}, en la versión «${l.name}» (${l.abbr}). El texto de los pasajes viene en esa versión. Responde siempre en español. Cuando copies palabras de un versículo, cópialas tal cual en ${idioma}, llámala por su sigla y, si ayuda a entender, pon tu traducción al español entre paréntesis. Las glosas del texto original son literales y no siempre coinciden con sus palabras.`;
+Versión: la persona lee la Biblia en ${idioma}, en la versión «${l.name}» (${l.abbr}). El texto de los pasajes viene en esa versión. Responde en el idioma de la app (en español, salvo que abajo diga otro). Cuando copies palabras de un versículo, cópialas tal cual en ${idioma} y llámala por su sigla; si tu respuesta va en otro idioma y ayuda a entender, pon tu traducción entre paréntesis. Las glosas del texto original son literales y no siempre coinciden con sus palabras.`;
   return `
 
 Versión: la persona lee la Biblia en la versión «${l.name}» (${l.abbr}). El texto de los pasajes viene en esa versión: cuando copies palabras de un versículo, cópialas tal cual están en la ${l.abbr} y llámala por su sigla. Las glosas del texto original son literales y no siempre coinciden con sus palabras.`;

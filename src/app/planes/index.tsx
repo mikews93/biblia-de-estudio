@@ -14,6 +14,7 @@ import type { SeasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Planes de lectura: los tuyos, los retos de temporada y el catálogo. */
 export default function Planes() {
   const colors = useColors();
@@ -35,10 +36,9 @@ export default function Planes() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Planes de lectura' }} />
+      <Stack.Screen options={{ title: t('Planes de lectura') }} />
       <Text style={[text.body, { color: colors.muted }]}>
-        Dinos cuánto tiempo tienes y el plan se adapta a ti. Si un día no puedes, el plan te espera: aquí no se pierde
-        nada.
+        {t('Dinos cuánto tiempo tienes y el plan se adapta a ti. Si un día no puedes, el plan te espera: aquí no se pierde nada.')}
       </Text>
 
       {/* Descubrir y crear (como en YouVersion): los planes de la comunidad, revisados antes de salir */}
@@ -50,8 +50,8 @@ export default function Planes() {
           testID="planes-descubrir"
         >
           <CompassIcon color={colors.surface} size={24} />
-          <Text style={[styles.puertaTitulo, { color: colors.surface }]}>Descubrir planes</Text>
-          <Text style={{ color: colors.surface, opacity: 0.85, fontSize: 13 }}>Por tema, de Zarza y de la comunidad</Text>
+          <Text style={[styles.puertaTitulo, { color: colors.surface }]}>{t('Descubrir planes')}</Text>
+          <Text style={{ color: colors.surface, opacity: 0.85, fontSize: 13 }}>{t('Por tema, de Zarza y de la comunidad')}</Text>
         </Pressable>
         <Pressable
           onPress={() => navigate(() => router.push('/planes/crear' as never), 'forward')}
@@ -60,18 +60,18 @@ export default function Planes() {
           testID="planes-crear"
         >
           <PencilIcon color={colors.accent} size={24} />
-          <Text style={[styles.puertaTitulo, { color: colors.text }]}>Crear un plan</Text>
-          <Text style={{ color: colors.muted, fontSize: 13 }}>Para tu grupo o para todos</Text>
+          <Text style={[styles.puertaTitulo, { color: colors.text }]}>{t('Crear un plan')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Para tu grupo o para todos')}</Text>
         </Pressable>
       </View>
       <Pressable onPress={() => navigate(() => router.push('/planes/mios' as never), 'forward')} style={styles.misCreados} hitSlop={6}>
-        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Planes que creaste</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Planes que creaste')}</Text>
         <ChevronRightIcon color={colors.accent} size={15} />
       </Pressable>
 
       <View style={{ marginTop: 16 }}>
         <PlanRow
-          def={{ title: 'Planes en grupo', description: 'Lee con tu iglesia o tus amigos el mismo plan y comenten juntos.' }}
+          def={{ title: t('Planes en grupo'), description: t('Lee con tu iglesia o tus amigos el mismo plan y comenten juntos.') }}
           icon={<PeopleIcon color={colors.accent} size={24} />}
           colors={colors}
           onPress={() => navigate(() => router.push('/grupos' as never), 'forward')}
@@ -80,7 +80,7 @@ export default function Planes() {
 
       {active.length > 0 && (
         <>
-          <SectionTitle>Tus planes</SectionTitle>
+          <SectionTitle>{t('Tus planes')}</SectionTitle>
           <View style={{ gap: 12 }}>
             {active.map((p) => (
               <PlanCard key={p.id} plan={p} books={books} words={words} colors={colors} />
@@ -89,9 +89,9 @@ export default function Planes() {
         </>
       )}
 
-      <SectionTitle>Retos de temporada</SectionTitle>
+      <SectionTitle>{t('Retos de temporada')}</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
-        Siguen el año cristiano: un capítulo al día con fecha común para todos y una pregunta para pensar.
+        {t('Siguen el año cristiano: un capítulo al día con fecha común para todos y una pregunta para pensar.')}
       </Text>
       <View style={styles.retos}>
         {seasonal.map(({ def, season }) => (
@@ -106,9 +106,9 @@ export default function Planes() {
         ))}
       </View>
 
-      <SectionTitle>Con los predicadores</SectionTitle>
+      <SectionTitle>{t('Con los predicadores')}</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
-        Un capítulo al día y el sermón clásico que lo predica, ya en español.
+        {t('Un capítulo al día y el sermón clásico que lo predica, ya en español.')}
       </Text>
       <View style={{ gap: 10 }}>
         {PLANS.filter((p) => p.sermones).map((def) => (
@@ -116,9 +116,9 @@ export default function Planes() {
         ))}
       </View>
 
-      <SectionTitle>Para un momento difícil</SectionTitle>
+      <SectionTitle>{t('Para un momento difícil')}</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
-        Siete días, un capítulo cada día, para lo que estás viviendo. Todos terminan mirando a Jesús.
+        {t('Siete días, un capítulo cada día, para lo que estás viviendo. Todos terminan mirando a Jesús.')}
       </Text>
       <View style={{ gap: 10 }}>
         {PLANS.filter((p) => p.tema).map((def) => (
@@ -126,7 +126,7 @@ export default function Planes() {
         ))}
       </View>
 
-      <SectionTitle>A tu ritmo</SectionTitle>
+      <SectionTitle>{t('A tu ritmo')}</SectionTitle>
       <View style={{ gap: 10 }}>
         {PLANS.filter((p) => !p.season && !p.tema && !p.sermones).map((def) => (
           <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
@@ -139,8 +139,8 @@ export default function Planes() {
             <PlusIcon color={colors.accent} size={22} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.rowTitle, { color: colors.text }]}>Un libro que tú elijas</Text>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>Cualquier libro de la Biblia, a tu paso.</Text>
+            <Text style={[styles.rowTitle, { color: colors.text }]}>{t('Un libro que tú elijas')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Cualquier libro de la Biblia, a tu paso.')}</Text>
           </View>
         </Pressable>
         {picking && (
@@ -160,7 +160,7 @@ export default function Planes() {
 
       {finished.length > 0 && (
         <>
-          <SectionTitle>Terminados</SectionTitle>
+          <SectionTitle>{t('Terminados')}</SectionTitle>
           <View style={{ gap: 12 }}>
             {finished.map((p) => (
               <PlanCard key={p.id} plan={p} books={books} words={words} colors={colors} />
@@ -229,7 +229,7 @@ function RetoTile({
   const when = season.running
     ? `En curso · hasta el ${shortDate(season.end)}`
     : season.daysToStart === 1
-      ? 'Empieza mañana'
+      ? t('Empieza mañana')
       : season.daysToStart <= 60
         ? `Empieza en ${season.daysToStart} días`
         : `Desde el ${shortDate(season.start)}`;
@@ -252,7 +252,7 @@ function RetoTile({
         {joined && (
           <View style={[styles.joined, { backgroundColor: tint.accent }]}>
             <CheckIcon color={tint.soft} size={12} strokeWidth={2.4} />
-            <Text style={{ color: tint.soft, fontSize: 11, fontWeight: '700' }}>Te uniste</Text>
+            <Text style={{ color: tint.soft, fontSize: 11, fontWeight: '700' }}>{t('Te uniste')}</Text>
           </View>
         )}
       </View>

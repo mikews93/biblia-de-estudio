@@ -6,6 +6,7 @@ import { callar, narrar } from '@/lib/narrador';
 import { useColors } from '@/lib/theme';
 import { Papel, Voz, elegirVoz, useVoces, useVozElegida, vocesParaPapel } from '@/lib/voces';
 
+import { t as tr } from '@/lib/i18n';
 /** Cuántas voces se ven antes de «Ver todas». */
 const PRIMERAS = 4;
 
@@ -51,7 +52,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
   if (voces && !voces.length) {
     return (
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, padding: 18 }]} testID={testID}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Este dispositivo no tiene voces en español</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Este dispositivo no tiene voces en español')}</Text>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 }}>{consejoVoz()}</Text>
       </View>
     );
@@ -83,7 +84,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{v ? v.nombre : 'Automática'}</Text>
               {v?.calidad === 'natural' && (
                 <View style={[styles.badge, { backgroundColor: colors.warmSoft }]}>
-                  <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>NATURAL</Text>
+                  <Text style={{ color: colors.warm, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 }}>{tr('NATURAL')}</Text>
                 </View>
               )}
             </View>
@@ -92,14 +93,14 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
                 ? [v.genero && GENERO[v.genero], v.acento, v.sinInternet && 'sin internet'].filter(Boolean).join(' · ')
                 : auto
                   ? `La más natural de aquí: ${auto.nombre}, ${auto.acento}`
-                  : 'Buscando voces…'}
+                  : tr('Buscando voces…')}
             </Text>
           </View>
         </Pressable>
         <Pressable
           onPress={() => escuchar(v ?? auto, clave)}
           accessibilityRole="button"
-          accessibilityLabel={suena ? 'Parar' : `Escuchar ${v ? v.nombre : 'la voz automática'}`}
+          accessibilityLabel={suena ? tr('Parar') : `Escuchar ${v ? v.nombre : 'la voz automática'}`}
           hitSlop={6}
           style={({ pressed }) => [
             styles.escuchar,
@@ -135,7 +136,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
       {!sinNota && (
         <Text style={[styles.nota, { color: colors.muted }]}>
           {actual?.calidad === 'natural'
-            ? 'Habla tu propio dispositivo: no tiene costo ni gasta nada del servidor.'
+            ? tr('Habla tu propio dispositivo: no tiene costo ni gasta nada del servidor.')
             : `Habla tu propio dispositivo, sin costo. ${consejoVoz()}`}
         </Text>
       )}
@@ -156,9 +157,9 @@ function useVocesPara(papel: Papel) {
 export function consejoVoz() {
   const ua = Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.userAgent : '';
   if (Platform.OS === 'android' || /android/i.test(ua))
-    return 'Para una voz más natural: Ajustes › Accesibilidad › Texto a voz, elige «Servicios de voz de Google» y descarga el español en alta calidad.';
+    return tr('Para una voz más natural: Ajustes › Accesibilidad › Texto a voz, elige «Servicios de voz de Google» y descarga el español en alta calidad.');
   if (Platform.OS === 'ios' || /iphone|ipad|macintosh/i.test(ua))
-    return 'Para una voz más natural: Ajustes › Accesibilidad › Contenido leído › Voces › Español, y descarga una voz «Mejorada».';
+    return tr('Para una voz más natural: Ajustes › Accesibilidad › Contenido leído › Voces › Español, y descarga una voz «Mejorada».');
   return 'En el computador, Microsoft Edge trae voces muy naturales en español.';
 }
 

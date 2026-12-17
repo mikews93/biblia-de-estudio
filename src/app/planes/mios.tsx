@@ -12,6 +12,7 @@ import { type PlanMio, misPlanes } from '@/lib/planesComunidad';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Los planes que escribí: en qué están (solo con enlace, en revisión, en Descubrir) y cuántos los leen, sin nombres. */
 export default function MisPlanesCreados() {
   const colors = useColors();
@@ -30,20 +31,20 @@ export default function MisPlanesCreados() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Planes que creaste' }} />
+      <Stack.Screen options={{ title: t('Planes que creaste') }} />
       {!ready ? (
         <ActivityIndicator color={colors.accent} />
       ) : !usuario ? (
-        <Welcome intro="Escribe tus propios planes de lectura y compártelos con tu grupo o con toda la comunidad." />
+        <Welcome intro={t('Escribe tus propios planes de lectura y compártelos con tu grupo o con toda la comunidad.')} />
       ) : (
         <>
-          <Button label="Crear un plan" icon={PlusIcon} onPress={() => navigate(() => router.push('/planes/crear' as never), 'forward')} />
+          <Button label={t('Crear un plan')} icon={PlusIcon} onPress={() => navigate(() => router.push('/planes/crear' as never), 'forward')} />
           {error && <ErrorText>{error}</ErrorText>}
           {planes === null && !error ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
           ) : planes?.length === 0 ? (
             <Text style={[text.body, { color: colors.muted, marginTop: 20 }]}>
-              Todavía no has escrito ningún plan. Piensa en un camino por la Biblia que te haya ayudado: alguien más lo necesita.
+              {t('Todavía no has escrito ningún plan. Piensa en un camino por la Biblia que te haya ayudado: alguien más lo necesita.')}
             </Text>
           ) : (
             <View style={{ gap: 12, marginTop: 20 }}>
@@ -51,7 +52,7 @@ export default function MisPlanesCreados() {
             </View>
           )}
           <Text style={[text.small, { color: colors.muted, marginTop: 24 }]}>
-            Solo ves cuántas personas empezaron y terminaron cada plan, desde 3. Nunca quiénes: lo que cada uno lee es suyo.
+            {t('Solo ves cuántas personas empezaron y terminaron cada plan, desde 3. Nunca quiénes: lo que cada uno lee es suyo.')}
           </Text>
         </>
       )}

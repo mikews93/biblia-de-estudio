@@ -8,6 +8,7 @@ import { Publicacion, REACCIONES, Reaccion, like, resumenReacciones } from '@/li
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const ICONO: Record<Reaccion, typeof HeartIcon> = { amen: FlameIcon, ore: PrayIcon, mehablo: HeartIcon };
 
 /** Lo que se ofrece escribir según la reacción: «Oré por ti» lleva una línea, como un regalo. */
@@ -51,7 +52,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
           testID="mis-reacciones"
         >
           <Text style={{ color: resumen ? colors.warm : colors.muted, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
-            {resumen ? `${resumen} ›` : 'Solo tú ves las reacciones'}
+            {resumen ? `${resumen} ›` : t('Solo tú ves las reacciones')}
           </Text>
         </Pressable>
         {extra}
@@ -146,7 +147,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
             onPress={enviar}
             disabled={!linea.trim() || enviando}
             accessibilityRole="button"
-            accessibilityLabel="Enviar"
+            accessibilityLabel={t('Enviar')}
             style={[styles.enviar, { backgroundColor: linea.trim() ? colors.warm : colors.border }]}
           >
             <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{enviando ? '…' : 'Enviar'}</Text>

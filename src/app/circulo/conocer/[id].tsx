@@ -15,6 +15,7 @@ import { useCapitulo } from '@/lib/enVersion';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Vista = 'dias' | 'charla';
 /** Abre donde hay algo que hacer: la pregunta de hoy si falta responderla, si no la conversación con mensajes nuevos. */
 function vistaInicial(c: Conocer): Vista {
@@ -55,7 +56,7 @@ export default function ConocerScreen() {
   );
 
   let contenido;
-  if (ready && !usuario) contenido = <Welcome intro="Entra con tu cuenta para ver «Conocernos»." />;
+  if (ready && !usuario) contenido = <Welcome intro={tr('Entra con tu cuenta para ver «Conocernos».')} />;
   else if (!c)
     contenido = error ? (
       <Text style={[text.body, { color: colors.text, marginTop: 40 }]}>{error}</Text>
@@ -69,13 +70,13 @@ export default function ConocerScreen() {
       <>
         <Appear style={styles.pair}>
           <View style={styles.avatars}>
-            <Avatar name={usuario?.nombre ?? 'Tú'} foto={usuario?.foto} size={52} />
+            <Avatar name={usuario?.nombre ?? tr('Tú')} foto={usuario?.foto} size={52} />
             <View style={[styles.avatarB, { borderColor: colors.background, backgroundColor: colors.background }]}>
               <Avatar name={c.otro.nombre} foto={c.otro.foto} size={52} />
             </View>
           </View>
           <Text style={[styles.kicker, { color: colors.warm, marginTop: 12 }]}>
-            CONOCERNOS · {c.terminado ? 'CERRADO' : c.progreso.terminado ? 'SEMANA COMPLETA' : `DÍA ${c.progreso.dia} DE ${DIAS_CONOCER}`}
+            CONOCERNOS · {c.terminado ? 'CERRADO' : c.progreso.terminado ? tr('SEMANA COMPLETA') : `DÍA ${c.progreso.dia} DE ${DIAS_CONOCER}`}
           </Text>
           <Text style={[styles.pairTitle, { color: colors.text }]}>Tú y {nombre}</Text>
           <Puntos hechos={c.dias.filter((d) => d.mia && d.suya).length} colors={colors} />
@@ -84,15 +85,15 @@ export default function ConocerScreen() {
         {c.terminado ? (
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[text.body, { color: colors.text }]}>
-              «Conocernos» terminó. Puedes releer lo que escribieron. Gracias por vivirlo con respeto.
+              {tr('«Conocernos» terminó. Puedes releer lo que escribieron. Gracias por vivirlo con respeto.')}
             </Text>
           </View>
         ) : (
           <View style={{ marginBottom: 14 }}>
             <Chips
               options={[
-                { value: 'dias' as Vista, label: 'Los siete días' },
-                { value: 'charla' as Vista, label: c.mensajesNuevos ? `Conversación (${c.mensajesNuevos})` : 'Conversación' },
+                { value: 'dias' as Vista, label: tr('Los siete días') },
+                { value: 'charla' as Vista, label: c.mensajesNuevos ? `Conversación (${c.mensajesNuevos})` : tr('Conversación') },
               ]}
               value={actual}
               onChange={setVista}
@@ -113,7 +114,7 @@ export default function ConocerScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Conocernos' }} />
+      <Stack.Screen options={{ title: tr('Conocernos') }} />
       {contenido}
     </ScrollView>
   );
@@ -187,7 +188,7 @@ function Hoy({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; colors
     <View style={[styles.today, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={[styles.stripe, { backgroundColor: colors.warm }]} />
       <Text style={[styles.kicker, { color: colors.warm }]}>
-        {c.progreso.abierto || r.mia ? 'HOY' : 'MAÑANA'} · DÍA {dia} DE {DIAS_CONOCER}
+        {c.progreso.abierto || r.mia ? 'HOY' : tr('MAÑANA')} · DÍA {dia} DE {DIAS_CONOCER}
       </Text>
       <Text style={[styles.todayTitle, { color: colors.text }]}>{contenido.titulo}</Text>
       {!c.progreso.abierto && !r.mia ? (
@@ -199,7 +200,7 @@ function Hoy({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; colors
             <View style={[styles.aviso, { backgroundColor: colors.warmSoft }]}>
               <PeopleIcon color={colors.warm} size={16} />
               <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
-                Hoy es para verse en persona: después del culto, en una actividad del círculo o con amigos. Respondan después.
+                {tr('Hoy es para verse en persona: después del culto, en una actividad del círculo o con amigos. Respondan después.')}
               </Text>
             </View>
           )}
@@ -208,8 +209,8 @@ function Hoy({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; colors
             <>
               <Field value={borrador} onChangeText={setBorrador} multiline maxLength={1200} placeholder={`Escribe con calma. ${nombre} lo verá cuando también responda.`} style={{ marginTop: 10 }} />
               <View style={[styles.rowButtons, { marginTop: 10 }]}>
-                <Button label="Guardar mi respuesta" onPress={guardar} busy={act.busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
-                {!!r.mia && <Button label="Cancelar" kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />}
+                <Button label={tr('Guardar mi respuesta')} onPress={guardar} busy={act.busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
+                {!!r.mia && <Button label={tr('Cancelar')} kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />}
               </View>
               <ErrorText>{act.error}</ErrorText>
             </>
@@ -224,7 +225,7 @@ function Hoy({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; colors
                   <Text style={[text.small, { color: colors.text, flex: 1 }]}>Tu respuesta está guardada. Verás la de {nombre} cuando responda.</Text>
                 </View>
               )}
-              {!r.suya && <Button label="Cambiar mi respuesta" kind="quiet" onPress={() => setEditando(true)} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}
+              {!r.suya && <Button label={tr('Cambiar mi respuesta')} kind="quiet" onPress={() => setEditando(true)} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}
             </>
           )}
           {r.suyaEspera && <Text style={[text.small, { color: colors.warm, marginTop: 10 }]}>{nombre} ya respondió. Responde para ver lo que escribió.</Text>}
@@ -267,22 +268,22 @@ function QueSigue({ c, nombre, colors, onCharla }: { c: Conocer; nombre: string;
     if (await act.run(() => cambiarEtapa('relacion'))) go('/pareja');
   };
   const cerrar = async () => {
-    if (await confirm('¿Cerrar «Conocernos»?', `Se le avisará a ${nombre} con delicadeza. Podrán seguir siendo hermanos en el círculo.`, 'Cerrar')) {
+    if (await confirm(tr('¿Cerrar «Conocernos»?'), `Se le avisará a ${nombre} con delicadeza. Podrán seguir siendo hermanos en el círculo.`, tr('Cerrar'))) {
       await act.run(() => cerrarConocer(c.id));
       router.back();
     }
   };
   return (
     <View style={[styles.today, { backgroundColor: colors.warmSoft, borderColor: colors.warm }]}>
-      <Text style={[styles.kicker, { color: colors.warm }]}>¡COMPLETARON LA SEMANA!</Text>
-      <Text style={[styles.todayTitle, { color: colors.text }]}>¿Qué sigue?</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{tr('¡COMPLETARON LA SEMANA!')}</Text>
+      <Text style={[styles.todayTitle, { color: colors.text }]}>{tr('¿Qué sigue?')}</Text>
       <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-        Conversen con calma y oren. No hay prisa: pueden seguir conociéndose como amigos, dar el paso de ser novios o cerrar con gratitud.
+        {tr('Conversen con calma y oren. No hay prisa: pueden seguir conociéndose como amigos, dar el paso de ser novios o cerrar con gratitud.')}
       </Text>
       <View style={{ gap: 10, marginTop: 14 }}>
-        <Button label="Somos novios: ir a «En pareja»" icon={HeartIcon} onPress={novios} busy={act.busy} />
-        <Button label="Seguir conversando" icon={CommentIcon} kind="outline" onPress={onCharla} />
-        <Button label="Cerrar con gratitud" kind="quiet" onPress={cerrar} />
+        <Button label={tr('Somos novios: ir a «En pareja»')} icon={HeartIcon} onPress={novios} busy={act.busy} />
+        <Button label={tr('Seguir conversando')} icon={CommentIcon} kind="outline" onPress={onCharla} />
+        <Button label={tr('Cerrar con gratitud')} kind="quiet" onPress={cerrar} />
       </View>
       <ErrorText>{act.error}</ErrorText>
     </View>
@@ -306,7 +307,7 @@ function Charla({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; col
       <View style={[styles.aviso, { backgroundColor: colors.accentSoft, marginTop: 0 }]}>
         <ShieldIcon color={colors.accent} size={16} />
         <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
-          Las primeras veces, véanse en la iglesia o en grupo. Nunca envíes dinero, fotos íntimas ni tu dirección.
+          {tr('Las primeras veces, véanse en la iglesia o en grupo. Nunca envíes dinero, fotos íntimas ni tu dirección.')}
         </Text>
       </View>
       <View style={{ gap: 8, marginTop: 14 }}>
@@ -335,7 +336,7 @@ function Charla({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; col
         <View style={{ flex: 1 }}>
           <Field value={texto} onChangeText={setTexto} multiline maxLength={1000} placeholder={`Mensaje para ${nombre}`} style={{ minHeight: 44 }} />
         </View>
-        <Button label="Enviar" onPress={enviar} busy={act.busy} disabled={!texto.trim()} />
+        <Button label={tr('Enviar')} onPress={enviar} busy={act.busy} disabled={!texto.trim()} />
       </View>
       <ErrorText>{act.error}</ErrorText>
       {reportando ? (
@@ -357,7 +358,7 @@ function Cuidados({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; c
     if (await act.run(() => pedirAcompanamiento(c.id))) onDone();
   };
   const cerrar = async () => {
-    if (await confirm('¿Cerrar «Conocernos»?', `Se le avisará a ${nombre} con delicadeza y la conversación terminará.`, 'Cerrar')) {
+    if (await confirm(tr('¿Cerrar «Conocernos»?'), `Se le avisará a ${nombre} con delicadeza y la conversación terminará.`, tr('Cerrar'))) {
       if (await act.run(() => cerrarConocer(c.id))) router.back();
     }
   };
@@ -366,17 +367,17 @@ function Cuidados({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; c
       {c.acompanado ? (
         <View style={styles.row}>
           <CheckIcon color={colors.warm} size={16} strokeWidth={2.2} />
-          <Text style={[text.small, { color: colors.text, flex: 1 }]}>Los líderes del círculo saben que quieren compañía. Les escribirán pronto.</Text>
+          <Text style={[text.small, { color: colors.text, flex: 1 }]}>{tr('Los líderes del círculo saben que quieren compañía. Les escribirán pronto.')}</Text>
         </View>
       ) : (
         <>
           <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
             ¿Les gustaría que un líder del círculo los acompañe, para verse en grupo o conversar? Solo se le avisa que se están conociendo; no ve sus mensajes.
           </Text>
-          <Button label="Pedir que un líder nos acompañe" icon={ShieldIcon} kind="outline" onPress={acompanar} busy={act.busy} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
+          <Button label={tr('Pedir que un líder nos acompañe')} icon={ShieldIcon} kind="outline" onPress={acompanar} busy={act.busy} style={{ marginTop: 10, alignSelf: 'flex-start' }} />
         </>
       )}
-      <Button label="Cerrar «Conocernos»" kind="quiet" onPress={cerrar} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
+      <Button label={tr('Cerrar «Conocernos»')} kind="quiet" onPress={cerrar} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
       <ErrorText>{act.error}</ErrorText>
     </View>
   );

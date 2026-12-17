@@ -14,6 +14,7 @@ import { useGuardados, usePlanesDescubrir } from '@/lib/planesComunidad';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Descubrir planes, como en YouVersion: los de Zarza y los que publicó la comunidad (revisados antes), por tema,
  * duración o buscando. Sin filtros se ve por filas: destacados, «Porque terminaste…», guardados y lo nuevo.
@@ -47,21 +48,21 @@ export default function Descubrir() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Descubrir planes' }} />
+      <Stack.Screen options={{ title: t('Descubrir planes') }} />
 
       <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <SearchIcon color={colors.muted} size={18} />
         <TextInput
           value={filtro.texto}
           onChangeText={(texto) => setFiltro({ ...filtro, texto })}
-          placeholder="Buscar: perdón, matrimonio, Juan…"
+          placeholder={t('Buscar: perdón, matrimonio, Juan…')}
           placeholderTextColor={colors.muted}
           style={[styles.searchInput, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           returnKeyType="search"
           testID="descubrir-buscar"
         />
         {filtro.texto ? (
-          <Pressable onPress={() => setFiltro({ ...filtro, texto: '' })} hitSlop={8} accessibilityLabel="Borrar búsqueda">
+          <Pressable onPress={() => setFiltro({ ...filtro, texto: '' })} hitSlop={8} accessibilityLabel={t('Borrar búsqueda')}>
             <CloseIcon color={colors.muted} size={16} />
           </Pressable>
         ) : null}
@@ -101,13 +102,13 @@ export default function Descubrir() {
               <Fila key={p.id} plan={p} empezado={empezados.has(p.id)} colors={colors} onPress={() => open(p.id)} />
             ))}
           </View>
-          {resultados.length === 0 && <CrearTuyo colors={colors} texto="¿No encuentras lo que buscas? Escríbelo tú." />}
+          {resultados.length === 0 && <CrearTuyo colors={colors} texto={t('¿No encuentras lo que buscas? Escríbelo tú.')} />}
         </>
       ) : (
         <>
           {destacados.length > 0 && (
             <>
-              <Titulo colors={colors}>Destacados</Titulo>
+              <Titulo colors={colors}>{t('Destacados')}</Titulo>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={styles.carrusel}>
                 {destacados.map((p) => (
                   <Grande key={p.id} plan={p} colors={colors} onPress={() => open(p.id)} />
@@ -129,7 +130,7 @@ export default function Descubrir() {
 
           {misGuardados.length > 0 && (
             <>
-              <Titulo colors={colors}>Guardados para después</Titulo>
+              <Titulo colors={colors}>{t('Guardados para después')}</Titulo>
               <View style={{ gap: 10 }}>
                 {misGuardados.map((p) => (
                   <Fila key={p.id} plan={p} empezado={empezados.has(p.id)} colors={colors} onPress={() => open(p.id)} />
@@ -138,7 +139,7 @@ export default function Descubrir() {
             </>
           )}
 
-          <Titulo colors={colors}>De la comunidad</Titulo>
+          <Titulo colors={colors}>{t('De la comunidad')}</Titulo>
           {comunidad === null ? (
             <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start', marginVertical: 12 }} />
           ) : deLaComunidad.length ? (
@@ -149,12 +150,12 @@ export default function Descubrir() {
             </View>
           ) : (
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-              {error ?? 'Todavía no hay planes de la comunidad. El tuyo puede ser el primero.'}
+              {error ?? t('Todavía no hay planes de la comunidad. El tuyo puede ser el primero.')}
             </Text>
           )}
-          <CrearTuyo colors={colors} texto="¿Dios te ha hablado por un camino en su Palabra? Conviértelo en un plan para otros." />
+          <CrearTuyo colors={colors} texto={t('¿Dios te ha hablado por un camino en su Palabra? Conviértelo en un plan para otros.')} />
 
-          <Titulo colors={colors}>Por tema</Titulo>
+          <Titulo colors={colors}>{t('Por tema')}</Titulo>
           <View style={styles.temas}>
             {CATEGORIAS.map((c) => {
               const n = todos.filter((p) => p.categorias.includes(c.id)).length;
@@ -231,7 +232,7 @@ function Fila({ plan, empezado, colors, onPress }: { plan: PlanDescubrir; empeza
           {plan.descripcion}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 }}>
-          {empezado && <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '700' }}>Lo estás leyendo ·</Text>}
+          {empezado && <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '700' }}>{t('Lo estás leyendo ·')}</Text>}
           <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
             {detalle(plan)}
           </Text>
@@ -262,7 +263,7 @@ function Grande({ plan, colors, onPress }: { plan: PlanDescubrir; colors: Colors
       )}
       <View style={con ? styles.grandeTexto : { flex: 1 }}>
         <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>
-          {(plan.deZarza ? 'DE ZARZA' : 'DE LA COMUNIDAD') + ` · ${duracionTexto(plan).toUpperCase()}`}
+          {(plan.deZarza ? t('DE ZARZA') : t('DE LA COMUNIDAD')) + ` · ${duracionTexto(plan).toUpperCase()}`}
         </Text>
         <Text style={{ color: colors.text, fontFamily: serif, fontSize: 21, lineHeight: 26, marginTop: 8 }} numberOfLines={2}>
           {plan.titulo}
@@ -288,7 +289,7 @@ function CrearTuyo({ colors, texto }: { colors: Colors; texto: string }) {
         <PlusIcon color={colors.surface} size={18} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Crear un plan</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Crear un plan')}</Text>
         <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{texto}</Text>
       </View>
     </Pressable>

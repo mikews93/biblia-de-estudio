@@ -11,6 +11,7 @@ import { CORREO_SOSTENER, ENLACE_CANCELAR, PAGO_PLAY, enlacePlaySuscripciones } 
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Gracias: a donde vuelve Stripe después de un aporte (zarzabiblia.com/gracias), o la app de Android tras sembrar con Google Play. Solo agradece, sin pedir más:
  * desde aquí, a esta persona no se le vuelve a invitar a sembrar en este dispositivo.
@@ -26,7 +27,7 @@ export default function Gracias() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Gracias' }} />
+      <Stack.Screen options={{ title: t('Gracias') }} />
       <Appear>
         <View
           style={[
@@ -39,16 +40,15 @@ export default function Gracias() {
           <View style={[styles.emblem, { backgroundColor: colors.accentSoft }]}>
             <LampIcon color={colors.accent} size={32} />
           </View>
-          <Text style={[styles.title, { color: colors.text }]}>Gracias por sembrar</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('Gracias por sembrar')}</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 440 }]}>
-            Con tu aporte, alguien que no puede pagar sigue estudiando la Biblia con todo abierto. Eres parte de lo que mantiene
-            encendida la lámpara.
+            {t('Con tu aporte, alguien que no puede pagar sigue estudiando la Biblia con todo abierto. Eres parte de lo que mantiene encendida la lámpara.')}
           </Text>
           <View style={[styles.verse, { borderColor: colors.border }]}>
             <Text style={[styles.verseText, { color: colors.text }]}>
-              «Cada uno dé como propuso en su corazón: no con tristeza, ni por necesidad, porque Dios ama al dador alegre».
+              {t('«Cada uno dé como propuso en su corazón: no con tristeza, ni por necesidad, porque Dios ama al dador alegre».')}
             </Text>
-            <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>2 Corintios 9:7</Text>
+            <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{t('2 Corintios 9:7')}</Text>
           </View>
         </View>
       </Appear>
@@ -56,9 +56,9 @@ export default function Gracias() {
       <Appear delay={80}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {[
-            PAGO_PLAY ? 'Google Play te manda el recibo a tu correo.' : 'Stripe te manda el recibo a tu correo.',
-            'En Sostén Zarza contamos en qué se usa lo que llega.',
-            'No te volveremos a invitar a aportar. Ya eres parte.',
+            PAGO_PLAY ? t('Google Play te manda el recibo a tu correo.') : t('Stripe te manda el recibo a tu correo.'),
+            t('En Sostén Zarza contamos en qué se usa lo que llega.'),
+            t('No te volveremos a invitar a aportar. Ya eres parte.'),
           ].map((p) => (
             <View key={p} style={styles.point}>
               <HeartIcon color={colors.accent} size={16} />
@@ -75,14 +75,14 @@ export default function Gracias() {
             accessibilityRole="button"
             style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
           >
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>Volver a Hoy</Text>
+            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{t('Volver a Hoy')}</Text>
           </Pressable>
           <Pressable
             onPress={() => navigate(() => router.push('/sostener'), 'forward')}
             accessibilityRole="link"
             style={({ pressed }) => [styles.button, { borderColor: colors.accent, borderWidth: 1 }, pressed && { opacity: 0.8 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>Ver en qué se usa</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{t('Ver en qué se usa')}</Text>
           </Pressable>
           <Pressable onPress={cancelar} accessibilityRole="link" style={styles.cancel}>
             <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>

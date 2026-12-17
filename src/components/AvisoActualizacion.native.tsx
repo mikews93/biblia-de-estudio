@@ -5,6 +5,7 @@ import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from '
 
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 // No vuelve a preguntar a EAS más de una vez cada 15 minutos al volver a la app.
 const CADA = 15 * 60 * 1000;
 
@@ -54,17 +55,17 @@ export default function AvisoActualizacion() {
         { backgroundColor: colors.accentSoft, borderColor: colors.border, opacity: pressed ? 0.8 : 1 },
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Hay una versión nueva de Zarza. Toca para actualizar"
+      accessibilityLabel={t('Hay una versión nueva de Zarza. Toca para actualizar')}
     >
       <View style={[styles.punto, { backgroundColor: colors.accent }]} />
       <Text style={{ color: colors.text, fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
-        <Text style={{ fontWeight: '700' }}>Versión nueva lista</Text> · toma un segundo
+        <Text style={{ fontWeight: '700' }}>{t('Versión nueva lista')}</Text> {t('· toma un segundo')}
       </Text>
       {reiniciando ? (
         <ActivityIndicator size="small" color={colors.accent} />
       ) : (
         <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13, flexShrink: 0 }} numberOfLines={1}>
-          Actualizar ›
+          {t('Actualizar ›')}
         </Text>
       )}
     </Pressable>

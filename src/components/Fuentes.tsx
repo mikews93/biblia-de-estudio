@@ -21,6 +21,7 @@ import {
   revisarCitas,
 } from '@/lib/verificarCitas';
 
+import { t } from '@/lib/i18n';
 const sigla = (v: string) => licensedById(v)?.abbr ?? v.toUpperCase();
 
 /** De varias revisiones de un mismo pasaje, la que más importa: un aviso antes que un «dice eso». */
@@ -108,7 +109,7 @@ export default function Fuentes({
     : problemas
       ? `${problemas === 1 ? 'Una cita' : `${problemas} citas`} para mirar de ${n}`
       : n === 1
-        ? 'Revisamos la cita con el texto de la Biblia'
+        ? t('Revisamos la cita con el texto de la Biblia')
         : `Revisamos las ${n} citas con el texto de la Biblia`;
 
   const titulo = sources.length ? 'Fuentes' : 'Citas';
@@ -185,7 +186,7 @@ export default function Fuentes({
           ))}
           {!!sueltas.length && (
             <>
-              {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>CITADAS EN EL TEXTO</Text>}
+              {!!sources.length && <Text style={[styles.sub, { color: colors.muted }]}>{t('CITADAS EN EL TEXTO')}</Text>}
               {sueltas.map((r, i) => (
                 <Fila key={`c${i}`} numero="·" label={r.cita.texto} r={r} ref_={refDe(r.cita.pasaje)} colors={colors} onOpen={onOpen} />
               ))}

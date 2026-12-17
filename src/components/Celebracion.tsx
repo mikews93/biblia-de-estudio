@@ -27,6 +27,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t as tr } from '@/lib/i18n';
 /** Cuánto se queda a la vista (ms). */
 const DURA = 7000;
 
@@ -128,7 +129,7 @@ function Fiesta() {
           </Animated.View>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>Nuevo sello</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Nuevo sello')}</Text>
           <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
             {sello.titulo}
           </Text>
@@ -136,7 +137,7 @@ function Fiesta() {
             {sello.logro} <Text style={{ fontStyle: 'italic' }}>{sello.versiculo.ref}</Text>
           </Text>
         </View>
-        <Pressable onPress={() => cerrar(sello.id)} hitSlop={10} style={styles.cerrar} accessibilityRole="button" accessibilityLabel="Cerrar">
+        <Pressable onPress={() => cerrar(sello.id)} hitSlop={10} style={styles.cerrar} accessibilityRole="button" accessibilityLabel={tr('Cerrar')}>
           <CloseIcon color={colors.muted} size={18} />
         </Pressable>
       </Pressable>

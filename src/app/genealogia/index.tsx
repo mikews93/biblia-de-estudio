@@ -10,6 +10,7 @@ import { HALLAZGOS } from '@/lib/patrones';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const plain = (s: string) =>
   s
     .normalize('NFD')
@@ -37,22 +38,22 @@ export default function Genealogias() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Genealogías' }} />
+      <Stack.Screen options={{ title: t('Genealogías') }} />
       <View style={styles.hero}>
         <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}>
           <TreeIcon color={colors.accent} size={26} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.text }]}>Las familias de la Biblia</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('Las familias de la Biblia')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-            {all ? `${all.size.toLocaleString('es')} personas` : 'Personas'} con sus padres, hijos y linaje.
+            {all ? `${all.size.toLocaleString('es')} personas` : t('Personas')} con sus padres, hijos y linaje.
           </Text>
         </View>
       </View>
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Busca una persona: Rut, Isaí, Zorobabel…"
+        placeholder={t('Busca una persona: Rut, Isaí, Zorobabel…')}
         placeholderTextColor={colors.muted}
         autoFocus
         style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
@@ -61,7 +62,7 @@ export default function Genealogias() {
       {!all ? (
         <ActivityIndicator color={colors.accent} />
       ) : !results.length ? (
-        <Text style={{ color: colors.muted }}>No hay nadie con ese nombre entre las personas con familia conocida.</Text>
+        <Text style={{ color: colors.muted }}>{t('No hay nadie con ese nombre entre las personas con familia conocida.')}</Text>
       ) : (
         results.map((p) => (
           <Pressable
@@ -88,7 +89,7 @@ export default function Genealogias() {
       )}
       {!query.trim() && (
         <>
-          <Text style={[styles.section, { color: colors.muted }]}>LO QUE MUESTRAN LAS GENEALOGÍAS</Text>
+          <Text style={[styles.section, { color: colors.muted }]}>{t('LO QUE MUESTRAN LAS GENEALOGÍAS')}</Text>
           {HALLAZGOS.filter((h) => h.grafica?.tipo === 'edades' || h.grafica?.tipo === 'terminaciones').map((h) => (
             <HallazgoTarjeta key={h.id} h={h} colors={colors} />
           ))}

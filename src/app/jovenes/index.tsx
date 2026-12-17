@@ -10,6 +10,7 @@ import { RUTAS } from '@/lib/jovenesRutas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Misiones del Modo Jóvenes: las estrellas, los sellos y las cinco rutas. */
 export default function Misiones() {
   const colors = useColors();
@@ -24,7 +25,7 @@ export default function Misiones() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Misiones' }} />
+      <Stack.Screen options={{ title: tr('Misiones') }} />
 
       <Appear>
         <View style={[styles.resumen, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -41,15 +42,15 @@ export default function Misiones() {
             ))}
           </ScrollView>
           <Text style={[styles.nota, { color: colors.muted }]}>
-            Las estrellas miden lo que entiendes, piensas y vives, no lo rápido que vas. Un día sin misión no borra nada.
+            {tr('Las estrellas miden lo que entiendes, piensas y vives, no lo rápido que vas. Un día sin misión no borra nada.')}
           </Text>
           <Pressable onPress={() => navigate(() => router.push('/sellos' as never), 'forward')} style={styles.album} accessibilityRole="link">
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver el álbum de sellos ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{tr('Ver el álbum de sellos ›')}</Text>
           </Pressable>
         </View>
       </Appear>
 
-      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>Rutas</Text>
+      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>{tr('Rutas')}</Text>
 
       {RUTAS.map((ruta, i) => {
         const t = tinte(ruta, colors);

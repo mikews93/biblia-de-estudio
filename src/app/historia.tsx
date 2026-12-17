@@ -49,6 +49,7 @@ import { chapterHref, verseHref } from '@/lib/routes';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // Del vecino más cercano de Israel hacia los confines del mundo conocido
 const CARRILES: Region[] = [
   'Levante',
@@ -315,26 +316,26 @@ export default function Historia() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: 'Línea de tiempo' }} />
+      <Stack.Screen options={{ title: tr('Línea de tiempo') }} />
 
       <View style={[styles.cabecera, { borderColor: colors.border }]}>
         <View style={styles.tituloFila}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.intro, { color: colors.text }, !ancho2 && { fontSize: 18 }]} numberOfLines={1}>
-              La Biblia y el mundo, siglo a siglo
+              {tr('La Biblia y el mundo, siglo a siglo')}
             </Text>
             <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }} numberOfLines={ancho2 ? 1 : 2}>
               {ancho2
-                ? 'Recorre el tiempo de izquierda a derecha y toca un hecho para ver qué pasaba a la vez en el mundo.'
-                : 'Desliza a los lados y toca un hecho para ver qué pasaba a la vez.'}
+                ? tr('Recorre el tiempo de izquierda a derecha y toca un hecho para ver qué pasaba a la vez en el mundo.')
+                : tr('Desliza a los lados y toca un hecho para ver qué pasaba a la vez.')}
             </Text>
           </View>
           <View style={[styles.zoom, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-            <Pressable accessibilityLabel="Alejar" onPress={() => cambiarZoom(-1)} style={styles.zoomBtn} hitSlop={4}>
+            <Pressable accessibilityLabel={tr('Alejar')} onPress={() => cambiarZoom(-1)} style={styles.zoomBtn} hitSlop={4}>
               <Text style={[styles.zoomTxt, { color: zoom === 0 ? colors.border : colors.text }]}>−</Text>
             </Pressable>
             <View style={{ width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: colors.border }} />
-            <Pressable accessibilityLabel="Acercar" onPress={() => cambiarZoom(1)} style={styles.zoomBtn} hitSlop={4}>
+            <Pressable accessibilityLabel={tr('Acercar')} onPress={() => cambiarZoom(1)} style={styles.zoomBtn} hitSlop={4}>
               <Text style={[styles.zoomTxt, { color: zoom === ZOOMS.length - 1 ? colors.border : colors.text }]}>+</Text>
             </Pressable>
           </View>
@@ -465,7 +466,7 @@ export default function Historia() {
               <View style={[styles.carril, { top: 0, height: alturas.altoBiblia, borderColor: colors.border, backgroundColor: `${colors.surface}B0` }]} />
               <Animated.View style={[styles.rotulo, { top: ROTULO + 1, backgroundColor: colors.background }, pegado]}>
                 <View style={[styles.rotuloPunto, { backgroundColor: colors.accent }]} />
-                <Text style={[styles.rotuloTxt, { color: colors.accent }]}>HISTORIA BÍBLICA</Text>
+                <Text style={[styles.rotuloTxt, { color: colors.accent }]}>{tr('HISTORIA BÍBLICA')}</Text>
               </Animated.View>
               {ERAS.map((era) => {
                 const x0 = escala.x(era.desde);
@@ -540,7 +541,7 @@ export default function Historia() {
                 })}
                 <Animated.Text numberOfLines={2} style={[styles.origenesTxt, { color: colors.text }, deslizante(escala.x(ORIGENES.desde), X(ORIGENES.hasta) - X(ORIGENES.desde) - 8, 150)]}>
                   Génesis 1–11{'\n'}
-                  <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '700' }}>Vidas de Adán a Noé ›</Text>
+                  <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '700' }}>{tr('Vidas de Adán a Noé ›')}</Text>
                 </Animated.Text>
               </Pressable>
               {plano.biblia.colocados.map(({ item: p, x, w, fila }) => {
@@ -579,7 +580,7 @@ export default function Historia() {
                         <IconoHistoria icono={icono} color={here || on ? colors.accent : colors.text} size={15} />
                       </View>
                     )}
-                    {here && <Text style={[styles.aqui, { color: colors.accent }]}>AQUÍ ESTÁS</Text>}
+                    {here && <Text style={[styles.aqui, { color: colors.accent }]}>{tr('AQUÍ ESTÁS')}</Text>}
                     <Text numberOfLines={1} style={[styles.chipTxt, { color: colors.text }]}>
                       {corto(p.titulo)}
                     </Text>
@@ -763,7 +764,7 @@ function Detalle({
     fecha = fechaPeriodo(p);
     texto = p.nota;
     ref = p.ref;
-    relacion = 'Mientras tanto en el mundo';
+    relacion = tr('Mientras tanto en el mundo');
     relacionados = (p.sinFecha ? EVENTOS.filter((e) => e.desde < p.hasta).slice(0, 6) : eventosDe(p, 6)).map((e) => ({ kind: 'evento', e }));
   } else {
     const e = sel.e;
@@ -772,7 +773,7 @@ function Detalle({
     fecha = fechaEvento(e);
     texto = e.texto;
     ref = e.ref;
-    relacion = 'En la Biblia, por esos años';
+    relacion = tr('En la Biblia, por esos años');
     promesas = e.ref ? hilosEn(...refCapVers(e.ref)).map((x) => x.hilo) : [];
     const periodos = Object.values(PERIODOS).filter((p) => !p.sinFecha);
     const cruzan = periodos.filter((p) => p.desde <= fin(e) && p.hasta >= e.desde);
@@ -784,7 +785,7 @@ function Detalle({
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={[styles.rotuloPunto, { backgroundColor: color }]} />
         <Text style={[styles.kicker, { color, flex: 1 }]}>{kicker.toUpperCase()}</Text>
-        <Pressable accessibilityLabel="Cerrar" onPress={onCerrar} hitSlop={10} style={styles.cerrar}>
+        <Pressable accessibilityLabel={tr('Cerrar')} onPress={onCerrar} hitSlop={10} style={styles.cerrar}>
           <CloseIcon color={colors.muted} size={20} />
         </Pressable>
       </View>
@@ -809,7 +810,7 @@ function Detalle({
           style={({ pressed }) => [styles.vidas, { borderColor: colors.warm, backgroundColor: colors.warmSoft }, pressed && { opacity: 0.75 }]}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>Vidas que se cruzan, desde Adán</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{tr('Vidas que se cruzan, desde Adán')}</Text>
             <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 2 }}>
               {sel.p.id === 'origenes' ? 'Quién alcanzó a conocer a quién, de Adán a José' : 'Con quién de los primeros padres coincidió'}
             </Text>
@@ -828,7 +829,7 @@ function Detalle({
         ))}
       {promesas.length > 0 && (
         <>
-          <Text style={[styles.relacion, { color: colors.muted }]}>PROMESA Y CUMPLIMIENTO</Text>
+          <Text style={[styles.relacion, { color: colors.muted }]}>{tr('PROMESA Y CUMPLIMIENTO')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
             {promesas.map((h) => (
               <Pressable
@@ -878,7 +879,7 @@ function PasoCadena({ paso, refLabel, onRef }: { paso: Paso; refLabel: (ref: str
   const colors = useColors();
   return (
     <View style={[styles.paso, { borderColor: colors.border, backgroundColor: colors.background }]}>
-      <Text style={[styles.relacion, { color: colors.warm, marginTop: 0, marginBottom: 4 }]}>CONTANDO DESDE ADÁN</Text>
+      <Text style={[styles.relacion, { color: colors.warm, marginTop: 0, marginBottom: 4 }]}>{tr('CONTANDO DESDE ADÁN')}</Text>
       <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>{paso.salto}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
         {paso.citas.map((c) => (
@@ -892,7 +893,7 @@ function PasoCadena({ paso, refLabel, onRef }: { paso: Paso; refLabel: (ref: str
         onPress={() => navigate(() => router.push('/desde-adan' as never), 'forward')}
         style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }, pressed && { opacity: 0.7 }]}
       >
-        <Text style={{ color: colors.text, fontSize: 13.5, fontWeight: '700' }}>Las vidas desde Adán</Text>
+        <Text style={{ color: colors.text, fontSize: 13.5, fontWeight: '700' }}>{tr('Las vidas desde Adán')}</Text>
         <ChevronRightIcon color={colors.text} size={16} />
       </Pressable>
     </View>

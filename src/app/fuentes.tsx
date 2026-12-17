@@ -7,18 +7,17 @@ import Appear from '@/components/Appear';
 import { type Credito, GRUPOS, LICENCIAS } from '@/lib/fuentesCreditos';
 import { Colors, serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export default function FuentesScreen() {
   const colors = useColors();
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Fuentes y créditos' }} />
+      <Stack.Screen options={{ title: t('Fuentes y créditos') }} />
       <Appear>
-        <Text style={[styles.overline, { color: colors.warm }]}>Gracias a quienes las escribieron</Text>
-        <Text style={[styles.title, { color: colors.text }]}>Fuentes y créditos</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{t('Gracias a quienes las escribieron')}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('Fuentes y créditos')}</Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
-          Zarza se apoya en obras de dominio público y en obras con licencia libre. Las de dominio público se pueden usar
-          sin permiso. Las de licencia Creative Commons piden nombrar al autor y decir qué se cambió, y las «CC BY-SA» además
-          piden compartir lo derivado con la misma licencia: por eso nuestras traducciones de esas obras también son libres.
+          {t('Zarza se apoya en obras de dominio público y en obras con licencia libre. Las de dominio público se pueden usar sin permiso. Las de licencia Creative Commons piden nombrar al autor y decir qué se cambió, y las «CC BY-SA» además piden compartir lo derivado con la misma licencia: por eso nuestras traducciones de esas obras también son libres.')}
         </Text>
       </Appear>
       {GRUPOS.map((g, gi) => (
@@ -32,9 +31,7 @@ export default function FuentesScreen() {
         </Appear>
       ))}
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Las obras con derechos (NBLA, LBLA, NTV, NVI y NIV) se leen con permiso de sus editores y llevan su aviso en cada
-        capítulo. Este listado no da permiso sobre ellas. ¿Ves un crédito que falta o está mal? Escríbenos a
-        soporte@zarzabiblia.com.
+        {t('Las obras con derechos (NBLA, LBLA, NTV, NVI y NIV) se leen con permiso de sus editores y llevan su aviso en cada capítulo. Este listado no da permiso sobre ellas. ¿Ves un crédito que falta o está mal? Escríbenos a soporte@zarzabiblia.com.')}
       </Text>
     </ScrollView>
   );
@@ -59,7 +56,7 @@ function Item({ c, colors, primero }: { c: Credito; colors: Colors; primero: boo
         </Pressable>
         {!!c.url && (
           <Pressable onPress={() => Linking.openURL(c.url!)} accessibilityRole="link" hitSlop={6}>
-            <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>Ver la obra original ›</Text>
+            <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>{t('Ver la obra original ›')}</Text>
           </Pressable>
         )}
       </View>

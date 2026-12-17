@@ -8,6 +8,7 @@ import { CATEGORIAS, type Categoria, NIVELES, RULETA } from '@/lib/repaso';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { TONOS } from '@/lib/vivo';
 
+import { t } from '@/lib/i18n';
 /** El color de cada categoría, igual en la ruleta, la leyenda y la pregunta. */
 export const TONO_CATEGORIA: Record<Categoria, (typeof TONOS)[number]> = {
   texto: TONOS[0],
@@ -67,7 +68,7 @@ export function Rueda({ casilla, giro, size = 230, onParada }: { casilla: number
   const r = size / 2;
   const rotate = angulo.interpolate({ inputRange: [-360, 360], outputRange: ['-360deg', '360deg'], extrapolate: 'extend' });
   return (
-    <View style={{ width: size, height: size + 10, alignSelf: 'center' }} accessibilityLabel="Ruleta de preguntas">
+    <View style={{ width: size, height: size + 10, alignSelf: 'center' }} accessibilityLabel={t('Ruleta de preguntas')}>
       <Animated.View style={{ width: size, height: size, marginTop: 10, transform: [{ rotate }] }}>
         <Svg width={size} height={size}>
           {RULETA.map((c, i) => {

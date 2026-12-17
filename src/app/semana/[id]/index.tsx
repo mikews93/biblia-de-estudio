@@ -10,6 +10,7 @@ import { DIAS, type Dia, type Semana, borrarSemana, diaDeHoy, fechaDia, hechos, 
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Una semana del sermón: el resumen, los cinco días y las notas del domingo. */
@@ -25,7 +26,7 @@ export default function SemanaScreen() {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        {ready ? <Text style={{ color: colors.muted }}>No encontramos esta semana.</Text> : <ActivityIndicator color={colors.accent} />}
+        {ready ? <Text style={{ color: colors.muted }}>{t('No encontramos esta semana.')}</Text> : <ActivityIndicator color={colors.accent} />}
       </View>
     );
   }
@@ -62,13 +63,13 @@ export default function SemanaScreen() {
                 Día {sig + 1} · {s.dias[sig].titulo}
               </Text>
             </View>
-            <Text style={{ color: colors.accentSoft, fontSize: 13 }}>10 min ›</Text>
+            <Text style={{ color: colors.accentSoft, fontSize: 13 }}>{t('10 min ›')}</Text>
           </Pressable>
         ) : (
           <View style={[styles.complete, { backgroundColor: colors.accentSoft }]}>
             <CheckIcon color={colors.accent} size={18} strokeWidth={2.4} />
             <Text style={{ color: colors.text, flex: 1, fontSize: 15 }}>
-              Terminaste la semana. Lo que escribiste cada día está en tu diario.
+              {t('Terminaste la semana. Lo que escribiste cada día está en tu diario.')}
             </Text>
           </View>
         )}
@@ -86,7 +87,7 @@ export default function SemanaScreen() {
       <Appear delay={320} style={[styles.notas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Pressable onPress={() => setNotas(!notas)} style={styles.notasHead} accessibilityRole="button" aria-expanded={notas}>
           <IconText icon={PencilIcon} color={colors.accent} size={15}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Tus notas del domingo</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Tus notas del domingo')}</Text>
           </IconText>
           <Text style={{ color: colors.accent, fontWeight: '600' }}>{notas ? 'Ocultar' : 'Ver'}</Text>
         </Pressable>
@@ -95,7 +96,7 @@ export default function SemanaScreen() {
 
       <View style={styles.footer}>
         <IconText icon={LockIcon} color={colors.muted} size={12}>
-          <Text style={{ color: colors.muted, fontSize: 12, flexShrink: 1 }}>Preparada con IA a partir de tus notas y del texto · Solo tú la ves</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, flexShrink: 1 }}>{t('Preparada con IA a partir de tus notas y del texto · Solo tú la ves')}</Text>
         </IconText>
         <Pressable
           onPress={async () => {
@@ -108,7 +109,7 @@ export default function SemanaScreen() {
           accessibilityRole="button"
         >
           <Text style={{ color: confirm ? '#B3261E' : colors.muted, fontSize: 13, fontWeight: confirm ? '700' : '500' }}>
-            {confirm ? 'Toca otra vez para borrar la semana' : 'Borrar esta semana'}
+            {confirm ? t('Toca otra vez para borrar la semana') : t('Borrar esta semana')}
           </Text>
         </Pressable>
       </View>
@@ -174,7 +175,7 @@ function DiaCard({
           </Text>
           {hecho && (
             <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
-              <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700' }}>HECHO</Text>
+              <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700' }}>{t('HECHO')}</Text>
             </View>
           )}
         </View>

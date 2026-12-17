@@ -13,6 +13,7 @@ import { RUTAS } from '@/lib/jovenesRutas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // El camino de una ruta: las seis misiones como paradas en zigzag y, al final, el sello.
 const FILA = 138;
 const NODO = 68;
@@ -34,7 +35,7 @@ export default function RutaScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
         <Stack.Screen options={{ title: '' }} />
-        <Text style={{ color: colors.muted }}>Esta ruta no existe.</Text>
+        <Text style={{ color: colors.muted }}>{tr('Esta ruta no existe.')}</Text>
       </View>
     );
   }

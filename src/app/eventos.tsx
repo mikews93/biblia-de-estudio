@@ -12,6 +12,7 @@ import { pasajeLabel } from '@/lib/taller';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Unirse a un evento con el código que se ve en la iglesia, y los eventos que ya se siguieron con sus notas. */
 export default function EventosScreen() {
   const colors = useColors();
@@ -33,14 +34,14 @@ export default function EventosScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Eventos' }} />
+      <Stack.Screen options={{ title: tr('Eventos') }} />
       <View style={[styles.join, { backgroundColor: colors.surface, borderColor: colors.border }, !isDark(colors) && styles.shadow]}>
         <View style={[styles.emblem, { backgroundColor: colors.warmSoft }]}>
           <ChurchIcon color={colors.warm} size={26} />
         </View>
-        <Text style={[styles.joinTitle, { color: colors.text }]}>¿Estás en la iglesia?</Text>
+        <Text style={[styles.joinTitle, { color: colors.text }]}>{tr('¿Estás en la iglesia?')}</Text>
         <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 400 }]}>
-          Escribe el código que ves en la pantalla para seguir el mensaje, abrir los versículos y tomar tus notas.
+          {tr('Escribe el código que ves en la pantalla para seguir el mensaje, abrir los versículos y tomar tus notas.')}
         </Text>
         <TextInput
           value={codigoLegible(codigo).trim()}
@@ -48,12 +49,12 @@ export default function EventosScreen() {
           onSubmitEditing={() => listo && abrir()}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          placeholder="ABC 234"
+          placeholder={tr('ABC 234')}
           placeholderTextColor={colors.border}
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={CODIGO_LARGO + 1}
-          accessibilityLabel="Código del evento"
+          accessibilityLabel={tr('Código del evento')}
           style={[
             styles.code,
             { color: colors.text, borderColor: focused ? colors.accent : colors.border, backgroundColor: colors.background },
@@ -61,16 +62,16 @@ export default function EventosScreen() {
             { outlineStyle: 'none' } as object,
           ]}
         />
-        <Button label="Seguir el evento" onPress={() => abrir()} disabled={!listo} style={{ alignSelf: 'stretch' }} />
+        <Button label={tr('Seguir el evento')} onPress={() => abrir()} disabled={!listo} style={{ alignSelf: 'stretch' }} />
         <View style={styles.qrHint}>
           <QrIcon color={colors.muted} size={16} />
-          <Text style={{ color: colors.muted, fontSize: 13 }}>Si hay un código QR, ábrelo con la cámara del teléfono.</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Si hay un código QR, ábrelo con la cámara del teléfono.')}</Text>
         </View>
       </View>
 
       {usuario && mios && mios.length > 0 && (
         <>
-          <SectionTitle>Publicados por mí</SectionTitle>
+          <SectionTitle>{tr('Publicados por mí')}</SectionTitle>
           <View style={{ gap: 10 }}>
             {mios.map((e) => (
               <Pressable key={e.codigo} onPress={() => abrir(e.codigo)} accessibilityRole="link">
@@ -91,7 +92,7 @@ export default function EventosScreen() {
 
       {ready && lista.length > 0 && (
         <>
-          <SectionTitle>Eventos que seguí</SectionTitle>
+          <SectionTitle>{tr('Eventos que seguí')}</SectionTitle>
           <View style={{ gap: 10 }}>
             {lista.map((s) => {
               const n = cuantasNotas(s);
@@ -116,13 +117,12 @@ export default function EventosScreen() {
         </>
       )}
 
-      <SectionTitle>¿Predicas o diriges?</SectionTitle>
+      <SectionTitle>{tr('¿Predicas o diriges?')}</SectionTitle>
       <Card style={{ gap: 10 }}>
         <Text style={[text.body, { color: colors.text }]}>
-          Prepara tu mensaje en el Taller y, en el paso «Presentar», publícalo como evento. La congregación lo sigue en vivo con un
-          código o un QR mientras tú avanzas.
+          {tr('Prepara tu mensaje en el Taller y, en el paso «Presentar», publícalo como evento. La congregación lo sigue en vivo con un código o un QR mientras tú avanzas.')}
         </Text>
-        <Button label="Ir al Taller" kind="outline" onPress={() => go('/taller')} style={{ alignSelf: 'flex-start' }} />
+        <Button label={tr('Ir al Taller')} kind="outline" onPress={() => go('/taller')} style={{ alignSelf: 'flex-start' }} />
       </Card>
     </ScrollView>
   );

@@ -9,6 +9,7 @@ import { PlayIcon } from '@/components/audioIcons';
 import { BooksIcon, CheckIcon, RefreshIcon, SparkIcon, TalkIcon } from '@/components/icons';
 import { Colors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 /** Lo que suele tardar el guion (medido en el servidor: entre 40 y 55 s). */
 const GUION_S = 50;
 /** Lo que suele tardar la grabación con voces naturales. */
@@ -50,9 +51,9 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
   const sVoces = useSegundos(desdeVoces, fase === 'grabando');
 
   const pasos = [
-    { texto: palabra ? 'Siguiendo la palabra en el original y sus pasajes' : 'Leyendo el capítulo, el original y las fuentes', icon: BooksIcon },
-    { texto: 'Ana y Tomás escriben la conversación', icon: TalkIcon },
-    ...(conVoces ? [{ texto: 'Grabando sus voces naturales', icon: SparkIcon }] : []),
+    { texto: palabra ? tr('Siguiendo la palabra en el original y sus pasajes') : tr('Leyendo el capítulo, el original y las fuentes'), icon: BooksIcon },
+    { texto: tr('Ana y Tomás escriben la conversación'), icon: TalkIcon },
+    ...(conVoces ? [{ texto: tr('Grabando sus voces naturales'), icon: SparkIcon }] : []),
   ];
   const paso = fase === 'leyendo' ? 0 : fase === 'escribiendo' ? 1 : fase === 'grabando' ? 2 : pasos.length;
 
@@ -76,10 +77,10 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
   const listo = fase === 'listo';
   const cuenta = listo
     ? conVoces
-      ? 'Con voces naturales'
-      : 'Con la voz del teléfono'
+      ? tr('Con voces naturales')
+      : tr('Con la voz del teléfono')
     : !enGuion && falta === 0
-      ? 'Ya casi: dando los últimos toques'
+      ? tr('Ya casi: dando los últimos toques')
       : `Faltan unos ${reloj(falta)}`;
 
   return (
@@ -93,7 +94,7 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
           {retomando && enGuion ? (
             <View style={styles.row}>
               <RefreshIcon color={colors.warm} size={16} />
-              <Text style={[styles.title, { color: colors.text }]}>Se cortó la conexión. Retomando…</Text>
+              <Text style={[styles.title, { color: colors.text }]}>{tr('Se cortó la conexión. Retomando…')}</Text>
             </View>
           ) : (
             <Text style={[styles.title, { color: colors.text }]}>{listo ? 'Listo: ya empieza a sonar' : 'Preparando el pódcast'}</Text>
@@ -162,19 +163,19 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
         <Pressable
           onPress={onTelefono}
           accessibilityRole="button"
-          accessibilityLabel="Escuchar ya con la voz del teléfono"
+          accessibilityLabel={tr('Escuchar ya con la voz del teléfono')}
           style={({ pressed }) => [styles.telefono, { borderColor: colors.border }, pressed && styles.pressed]}
         >
           <PlayIcon color={colors.text} size={15} />
-          <Text style={[styles.telefonoTexto, { color: colors.text }]}>Escuchar ya con la voz del teléfono</Text>
+          <Text style={[styles.telefonoTexto, { color: colors.text }]}>{tr('Escuchar ya con la voz del teléfono')}</Text>
         </Pressable>
       )}
 
       {!listo && (
         <Text style={[styles.small, { color: colors.muted, marginTop: 12 }]}>
           {fase === 'grabando' && onTelefono
-            ? 'Si empiezas ya, pasa a las voces naturales en cuanto estén, desde la misma frase.'
-            : 'Suena solo al terminar. Puedes salir de la app: se sigue preparando.'}
+            ? tr('Si empiezas ya, pasa a las voces naturales en cuanto estén, desde la misma frase.')
+            : tr('Suena solo al terminar. Puedes salir de la app: se sigue preparando.')}
         </Text>
       )}
     </View>

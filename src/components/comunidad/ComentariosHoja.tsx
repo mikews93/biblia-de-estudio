@@ -13,6 +13,7 @@ import HojaAbajo from './HojaAbajo';
 import { usePausa } from './Pausa';
 import { Avatar } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * Los comentarios de un video sin salir de él, como en las apps de videos: la hoja sube, el video sigue arriba.
  * Usa lo mismo que la página de la publicación (comentar, borrar lo mío, la pausa antes de algo áspero).
@@ -44,7 +45,7 @@ export default function ComentariosHoja({
         setLista(r.comentarios);
         onCuantos?.(r.comentarios.length);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'No se pudieron cargar'));
+      .catch((e) => setError(e instanceof Error ? e.message : t('No se pudieron cargar')));
 
   useEffect(() => {
     if (visible && usuario) cargar();
@@ -59,14 +60,14 @@ export default function ComentariosHoja({
         setBorrador('');
         await cargar();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'No se pudo comentar');
+        setError(e instanceof Error ? e.message : t('No se pudo comentar'));
       } finally {
         setEnviando(false);
       }
     });
 
   const borrar = async (c: Comentario) => {
-    if (!(await confirm('¿Borrar este comentario?', '', 'Borrar'))) return;
+    if (!(await confirm(t('¿Borrar este comentario?'), '', t('Borrar')))) return;
     await deleteComment(c.id).catch(() => {});
     cargar();
   };
@@ -77,14 +78,14 @@ export default function ComentariosHoja({
     <HojaAbajo visible={visible} onClose={onClose} titulo={titulo} alto={0.68} testID="comentarios-video">
       {!usuario ? (
         <View style={styles.vacio}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>Entra para comentar</Text>
-          <Text style={{ color: colors.muted, textAlign: 'center' }}>Con una cuenta puedes ver lo que otros dijeron y dejar tu comentario.</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>{t('Entra para comentar')}</Text>
+          <Text style={{ color: colors.muted, textAlign: 'center' }}>{t('Con una cuenta puedes ver lo que otros dijeron y dejar tu comentario.')}</Text>
           <Pressable
             onPress={() => (onClose(), navigate(() => router.push('/entrar' as never), 'forward'))}
             style={[styles.entrar, { backgroundColor: colors.accent }]}
             accessibilityRole="button"
           >
-            <Text style={{ color: colors.surface, fontWeight: '700' }}>Entrar</Text>
+            <Text style={{ color: colors.surface, fontWeight: '700' }}>{t('Entrar')}</Text>
           </Pressable>
         </View>
       ) : (
@@ -93,13 +94,13 @@ export default function ComentariosHoja({
             {lista === null && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} /> : null}
             {lista && !lista.length ? (
               <View style={styles.vacio}>
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>Sé el primero en comentar</Text>
-                <Text style={{ color: colors.muted, textAlign: 'center' }}>¿Qué te dejó este video? Cuéntalo con cariño.</Text>
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{t('Sé el primero en comentar')}</Text>
+                <Text style={{ color: colors.muted, textAlign: 'center' }}>{t('¿Qué te dejó este video? Cuéntalo con cariño.')}</Text>
               </View>
             ) : null}
             {jovenes && lista ? (
               <Text style={{ color: colors.muted, fontSize: 12.5 }} testID="jovenes-solo-amigos">
-                En el Modo Jóvenes solo ves los comentarios de tus amigos, y solo ellos ven los tuyos.
+                {t('En el Modo Jóvenes solo ves los comentarios de tus amigos, y solo ellos ven los tuyos.')}
               </Text>
             ) : null}
             {lista?.map((c) => (
@@ -114,7 +115,7 @@ export default function ComentariosHoja({
                     <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(c.creado)}</Text>
                     {c.mio ? (
                       <Pressable onPress={() => borrar(c)} hitSlop={8} accessibilityRole="button">
-                        <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>Borrar</Text>
+                        <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700' }}>{t('Borrar')}</Text>
                       </Pressable>
                     ) : null}
                   </View>
@@ -131,11 +132,11 @@ export default function ComentariosHoja({
                 <TextInput
                   value={borrador}
                   onChangeText={setBorrador}
-                  placeholder="Añade un comentario…"
+                  placeholder={t('Añade un comentario…')}
                   placeholderTextColor={colors.muted}
                   maxLength={500}
                   multiline
-                  accessibilityLabel="Tu comentario"
+                  accessibilityLabel={t('Tu comentario')}
                   testID="comentario-video-campo"
                   style={[styles.campo, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
                 />
@@ -143,7 +144,7 @@ export default function ComentariosHoja({
                   onPress={enviar}
                   disabled={!borrador.trim() || enviando}
                   accessibilityRole="button"
-                  accessibilityLabel="Comentar"
+                  accessibilityLabel={t('Comentar')}
                   testID="comentario-video-enviar"
                   style={[styles.enviar, { backgroundColor: borrador.trim() ? colors.warm : colors.border }]}
                 >

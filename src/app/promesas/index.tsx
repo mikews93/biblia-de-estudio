@@ -13,6 +13,7 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function Promesas() {
   const colors = useColors();
   const { width } = useWindowDimensions();
@@ -35,31 +36,31 @@ export default function Promesas() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Promesa y cumplimiento' }} />
+      <Stack.Screen options={{ title: tr('Promesa y cumplimiento') }} />
 
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.heroHead}>
           <View style={[styles.heroIcon, { backgroundColor: colors.warmSoft }]}>
             <PromiseIcon color={colors.warm} size={24} />
           </View>
-          <Text style={[styles.kicker, { color: colors.warm }]}>PROMESA Y CUMPLIMIENTO</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('PROMESA Y CUMPLIMIENTO')}</Text>
         </View>
-        <Text style={[styles.title, { color: colors.text }]}>Todas las promesas de Dios son en él Sí</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{tr('Todas las promesas de Dios son en él Sí')}</Text>
         <Pressable
           onPress={() => navigate(() => router.push(verseHref('2co', 1, 20)), 'forward')}
           hitSlop={6}
           style={({ pressed }) => pressed && { opacity: 0.6 }}
         >
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 4 }}>2 Corintios 1:20 ›</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 4 }}>{tr('2 Corintios 1:20 ›')}</Text>
         </Pressable>
         <Text style={[styles.lead, { color: colors.text }]}>
-          Cada arco sale de una promesa y cae donde se cumplió. Mira cómo casi todos convergen en Cristo.
+          {tr('Cada arco sale de una promesa y cae donde se cumplió. Mira cómo casi todos convergen en Cristo.')}
         </Text>
         <ArcoPromesas hilos={HILOS} colors={colors} tema={tema} onHilo={abrirHilo} alto={dos ? 210 : 176} />
         <View style={styles.stats}>
           <Stat value={String(HILOS.length)} label="hilos" colors={colors} />
-          <Stat value={String(citadas)} label="citados por el NT" colors={colors} />
-          <Stat value={`${siglos} siglos`} label="de espera, en promedio" colors={colors} />
+          <Stat value={String(citadas)} label={tr('citados por el NT')} colors={colors} />
+          <Stat value={`${siglos} siglos`} label={tr('de espera, en promedio')} colors={colors} />
         </View>
       </Appear>
 
@@ -72,16 +73,16 @@ export default function Promesas() {
           <ArcsIcon color={colors.warm} size={20} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontSize: 15.5, fontWeight: '600' }}>Todas las referencias cruzadas</Text>
+          <Text style={{ color: colors.text, fontSize: 15.5, fontWeight: '600' }}>{tr('Todas las referencias cruzadas')}</Text>
           <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>
-            Aquí van los hilos elegidos. Mira las más de 286 000 conexiones de toda la Biblia en arcos
+            {tr('Aquí van los hilos elegidos. Mira las más de 286 000 conexiones de toda la Biblia en arcos')}
           </Text>
         </View>
         <ArrowRightIcon color={colors.muted} size={18} />
       </Pressable>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipsWrap}>
-        <Chip label="Todas" on={!tema} color={colors.accent} colors={colors} onPress={() => setTema(undefined)} />
+        <Chip label={tr('Todas')} on={!tema} color={colors.accent} colors={colors} onPress={() => setTema(undefined)} />
         {ORDEN_TEMAS.map((t) => (
           <Chip key={t} label={TEMAS[t].corto} on={tema === t} color={TEMAS[t].color} colors={colors} onPress={() => setTema(tema === t ? undefined : t)} />
         ))}
@@ -98,7 +99,7 @@ export default function Promesas() {
             </View>
             {t === 'esperanza' && (
               <Text style={[styles.aviso, { color: colors.muted }]}>
-                Sin fechas ni cálculos: «del día y hora nadie sabe» (Mateo 24:36). Cada promesa ya cumplida es la garantía de estas.
+                {tr('Sin fechas ni cálculos: «del día y hora nadie sabe» (Mateo 24:36). Cada promesa ya cumplida es la garantía de estas.')}
               </Text>
             )}
             <View style={[styles.grid, dos && styles.gridDos]}>

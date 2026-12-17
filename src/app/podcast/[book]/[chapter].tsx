@@ -13,6 +13,7 @@ import { elegirVersionPodcast } from '@/lib/podcastVersion';
 import { bookIdFromParam } from '@/lib/routes';
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export default function Podcast() {
   const params = useLocalSearchParams<{ book: string; chapter: string; seguir?: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -35,7 +36,7 @@ export default function Podcast() {
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Resumen en audio' }} />
+      <Stack.Screen options={{ title: t('Resumen en audio') }} />
       {elegida ? (
         <PodcastCapitulo
           key={`${bookId}-${chapter}-${elegida}`}
@@ -48,7 +49,7 @@ export default function Podcast() {
         />
       ) : (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-          <ActivityIndicator color={colors.accent} accessibilityLabel="Buscando el pódcast del capítulo" />
+          <ActivityIndicator color={colors.accent} accessibilityLabel={t('Buscando el pódcast del capítulo')} />
         </View>
       )}
     </>
@@ -109,7 +110,7 @@ function PodcastCapitulo({
       book={bookId}
       chapter={chapter}
       title={title}
-      subtitle="Ana y Tomás conversan sobre el capítulo"
+      subtitle={t('Ana y Tomás conversan sobre el capítulo')}
       tool={tool}
       version={version}
       recorded={recorded}

@@ -35,6 +35,7 @@ import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 import { useTecladoPantalla } from '@/lib/teclado';
 
+import { t as tr } from '@/lib/i18n';
 const ICONOS: Record<Tipo, (p: IconProps) => React.ReactNode> = { reflexion: LampIcon, encuentro: PeopleIcon, sermon: LecternIcon };
 
 type Etapa = 'contar' | 'explorar' | 'maqueta';
@@ -188,12 +189,12 @@ export default function TemaScreen() {
   const conv = etapa === 'maqueta' ? maq : exp;
   const fallo =
     conv.error === NEEDS_CONNECTION ? (
-      <NeedsConnection title="La IA necesita internet" intro="Lo que contaste queda guardado en este dispositivo. Cuando vuelvas a tener conexión, búscalo de nuevo." />
+      <NeedsConnection title={tr('La IA necesita internet')} intro={tr('Lo que contaste queda guardado en este dispositivo. Cuando vuelvas a tener conexión, búscalo de nuevo.')} />
     ) : conv.error === NEEDS_ACCOUNT ? (
       <Welcome
         kind="ia"
-        title="Prepara con IA"
-        intro="Busca pasajes, comentarios y teologías sobre lo que quieres tratar, y te arma la maqueta; el mensaje lo escribes tú. Solo necesitas una cuenta gratuita."
+        title={tr('Prepara con IA')}
+        intro={tr('Busca pasajes, comentarios y teologías sobre lo que quieres tratar, y te arma la maqueta; el mensaje lo escribes tú. Solo necesitas una cuenta gratuita.')}
         onReady={() => convs.retry(etapa === 'maqueta' ? 'maqueta' : 'explorar')}
       />
     ) : !conv.busy && !conv.error && conv.turns[conv.turns.length - 1]?.cortada ? (
@@ -201,18 +202,18 @@ export default function TemaScreen() {
         <Text style={{ color: colors.muted, textAlign: 'center' }}>
           {etapa === 'maqueta' ? 'La maqueta se cortó antes de terminar.' : 'La búsqueda se cortó antes de terminar.'}
         </Text>
-        <Button label="Continuar" kind="outline" onPress={() => convs.retry(etapa === 'maqueta' ? 'maqueta' : 'explorar')} style={{ marginTop: 12 }} />
+        <Button label={tr('Continuar')} kind="outline" onPress={() => convs.retry(etapa === 'maqueta' ? 'maqueta' : 'explorar')} style={{ marginTop: 12 }} />
       </View>
     ) : conv.error ? (
       <View style={styles.center}>
         <Text style={{ color: colors.text, textAlign: 'center' }}>{conv.error}</Text>
-        <Button label="Reintentar" kind="outline" onPress={() => convs.retry(etapa === 'maqueta' ? 'maqueta' : 'explorar')} style={{ marginTop: 12 }} />
+        <Button label={tr('Reintentar')} kind="outline" onPress={() => convs.retry(etapa === 'maqueta' ? 'maqueta' : 'explorar')} style={{ marginTop: 12 }} />
       </View>
     ) : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: teclado }}>
-      <Stack.Screen options={{ title: 'Desde un tema' }} />
+      <Stack.Screen options={{ title: tr('Desde un tema') }} />
       <ScrollView ref={scroll} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {etapa === 'contar' && (
           <Contar
@@ -229,7 +230,7 @@ export default function TemaScreen() {
 
         {etapa === 'explorar' && (
           <>
-            <Paso n={1} total={2} titulo="Pasajes y fuentes" colors={colors} onBack={() => setEtapa('contar')} backLabel="Lo que contaste" />
+            <Paso n={1} total={2} titulo={tr('Pasajes y fuentes')} colors={colors} onBack={() => setEtapa('contar')} backLabel={tr('Lo que contaste')} />
             <View style={[styles.quote, { borderColor: colors.accent }]}>
               <Text style={[styles.quoteText, { color: colors.text }]} numberOfLines={4}>
                 {texto.trim()}
@@ -244,20 +245,20 @@ export default function TemaScreen() {
               <View style={styles.center}>
                 <ActivityIndicator color={colors.accent} />
                 <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>
-                  {ultima?.pasos?.length ? 'Leyendo lo que encontró…' : 'Buscando en la Biblia, los comentarios y las teologías…'}
+                  {ultima?.pasos?.length ? tr('Leyendo lo que encontró…') : tr('Buscando en la Biblia, los comentarios y las teologías…')}
                 </Text>
               </View>
             )}
             {!!exploracion.entiendo && (
               <Appear>
-                <Text style={[styles.label, { color: colors.muted }]}>LO QUE ENTIENDO</Text>
+                <Text style={[styles.label, { color: colors.muted }]}>{tr('LO QUE ENTIENDO')}</Text>
                 <Markdown text={exploracion.entiendo} colors={colors} sources={ultima?.sources} onCite={setPeek} />
               </Appear>
             )}
 
             {exploracion.pasajes.length > 0 && (
               <>
-                <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>PASAJES · ELIGE EL PRINCIPAL</Text>
+                <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>{tr('PASAJES · ELIGE EL PRINCIPAL')}</Text>
                 <View style={{ gap: 10 }}>
                   {exploracion.pasajes.map((p, i) => {
                     const idx = pasajes.indexOf(p);
@@ -281,7 +282,7 @@ export default function TemaScreen() {
 
             {exploracion.fuentes.length > 0 && (
               <>
-                <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>LO QUE DICEN LOS COMENTARIOS Y LAS TEOLOGÍAS</Text>
+                <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>{tr('LO QUE DICEN LOS COMENTARIOS Y LAS TEOLOGÍAS')}</Text>
                 <View style={[styles.fuentes, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   {exploracion.fuentes.map((f, i) => (
                     <View key={i} style={[styles.fuente, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
@@ -297,14 +298,14 @@ export default function TemaScreen() {
 
             {exploracion.preguntas.length > 0 && (
               <>
-                <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>PARA AFINAR</Text>
+                <Text style={[styles.label, { color: colors.muted, marginTop: 24 }]}>{tr('PARA AFINAR')}</Text>
                 {exploracion.preguntas.map((q, i) => (
                   <Text key={i} style={[styles.pregunta, { color: colors.text }]}>
                     <Text style={{ color: colors.accent, fontWeight: '700' }}>? </Text>
                     {q}
                   </Text>
                 ))}
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>Respóndelas abajo y la búsqueda se ajusta.</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>{tr('Respóndelas abajo y la búsqueda se ajusta.')}</Text>
               </>
             )}
 
@@ -313,13 +314,13 @@ export default function TemaScreen() {
 
             {listo && pasajes.length > 0 && (
               <Appear style={[styles.armar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <Text style={[styles.label, { color: colors.muted }]}>ESTRUCTURA</Text>
+                <Text style={[styles.label, { color: colors.muted }]}>{tr('ESTRUCTURA')}</Text>
                 <Chips
-                  options={PLANTILLAS.filter((p) => p.tipo === tipo).map((p) => ({ value: p.id, label: p.nombre }))}
+                  options={PLANTILLAS.filter((p) => p.tipo === tipo).map((p) => ({ value: p.id, label: tr(p.nombre) }))}
                   value={plantillaId}
                   onChange={setPlantillaId}
                 />
-                <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 }}>{plantillaDe(plantillaId)?.descripcion}</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8 }}>{tr(plantillaDe(plantillaId)?.descripcion ?? '')}</Text>
                 <Button
                   label={`Armar la maqueta con ${pasajes[elegido] ? pasajes[elegido].cita : 'el pasaje'}`}
                   icon={SparkIcon}
@@ -333,7 +334,7 @@ export default function TemaScreen() {
 
         {etapa === 'maqueta' && pedidoVisto && (
           <>
-            <Paso n={2} total={2} titulo="La maqueta" colors={colors} onBack={() => setEtapa('explorar')} backLabel="Pasajes y fuentes" />
+            <Paso n={2} total={2} titulo={tr('La maqueta')} colors={colors} onBack={() => setEtapa('explorar')} backLabel={tr('Pasajes y fuentes')} />
             <Text style={[styles.lead, { color: colors.muted }]}>
               {pasajeLabel(pedidoVisto.pasaje, books)} · {plantillaDe(pedidoVisto.plantilla)?.nombre}. Cada punto en una frase para que la edites y
               desarrolles el mensaje con tus palabras.
@@ -346,13 +347,13 @@ export default function TemaScreen() {
             {maq.busy && !maqueta.ideas.length && (
               <View style={styles.center}>
                 <ActivityIndicator color={colors.accent} />
-                <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>Leyendo el pasaje y armando las partes…</Text>
+                <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>{tr('Leyendo el pasaje y armando las partes…')}</Text>
               </View>
             )}
 
             {maqueta.ideas.length > 0 && (
               <>
-                <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>IDEA CENTRAL · ELIGE UNA</Text>
+                <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>{tr('IDEA CENTRAL · ELIGE UNA')}</Text>
                 <View style={{ gap: 8 }}>
                   {maqueta.ideas.map((x, i) => (
                     <Opcion key={i} on={idea === i} onPress={() => setIdea(i)} colors={colors}>
@@ -362,7 +363,7 @@ export default function TemaScreen() {
                     </Opcion>
                   ))}
                   <Opcion on={idea === null} onPress={() => setIdea(null)} colors={colors}>
-                    <Text style={{ fontSize: 15, color: colors.muted }}>Prefiero escribirla yo</Text>
+                    <Text style={{ fontSize: 15, color: colors.muted }}>{tr('Prefiero escribirla yo')}</Text>
                   </Opcion>
                 </View>
               </>
@@ -393,7 +394,7 @@ export default function TemaScreen() {
                     onPress={() => p.apoyoPasaje && leer(p.apoyoPasaje)}
                     style={({ pressed }) => [styles.apoyo, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
                   >
-                    <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>PASAJE DE APOYO</Text>
+                    <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('PASAJE DE APOYO')}</Text>
                     <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
                       <Text style={{ fontWeight: '700' }}>{p.apoyo}</Text>
                     </Text>
@@ -401,7 +402,7 @@ export default function TemaScreen() {
                   </Pressable>
                 )}
                 <Text style={[styles.vacio, { color: colors.muted, borderColor: colors.border }]}>
-                  {p.frase ? 'La frase queda en tu borrador: edítala y sigue tú' : 'Aquí escribes tú'}
+                  {p.frase ? tr('La frase queda en tu borrador: edítala y sigue tú') : tr('Aquí escribes tú')}
                 </Text>
               </Appear>
             ))}
@@ -411,16 +412,15 @@ export default function TemaScreen() {
 
             {!maq.busy && maqueta.partes.length > 0 && (
               <View style={{ gap: 10, marginTop: 22 }}>
-                <Button label="Crear el mensaje con esta maqueta" icon={CheckIcon} onPress={crear} busy={creando} />
-                <Button label="Otra maqueta" icon={RefreshIcon} kind="quiet" onPress={() => convs.run('maqueta', [])} />
+                <Button label={tr('Crear el mensaje con esta maqueta')} icon={CheckIcon} onPress={crear} busy={creando} />
+                <Button label={tr('Otra maqueta')} icon={RefreshIcon} kind="quiet" onPress={() => convs.run('maqueta', [])} />
               </View>
             )}
           </>
         )}
 
         <Text style={[styles.disclaimer, { color: colors.muted }]}>
-          La IA busca en la Biblia, en los comentarios libres de la app y en teologías clásicas de dominio público, y cita cada fuente.
-          No escribe tu mensaje: la preparación y la oración son tuyas.
+          {tr('La IA busca en la Biblia, en los comentarios libres de la app y en teologías clásicas de dominio público, y cita cada fuente. No escribe tu mensaje: la preparación y la oración son tuyas.')}
         </Text>
       </ScrollView>
 
@@ -430,11 +430,11 @@ export default function TemaScreen() {
           value={respuesta}
           onChange={setRespuesta}
           onSend={afinar}
-          placeholder="Responde o pide otro enfoque"
+          placeholder={tr('Responde o pide otro enfoque')}
           busy={exp.busy}
           onStop={exp.turns.length > 1 ? () => convs.stop('explorar') : undefined}
           disabled={!ultima?.text}
-          sendLabel="Enviar"
+          sendLabel={tr('Enviar')}
           colors={colors}
         />
       )}
@@ -466,16 +466,15 @@ function Contar({
     <>
       <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <IconText icon={SparkIcon} color={colors.accent} size={13}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>DESDE UN TEMA</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{tr('DESDE UN TEMA')}</Text>
         </IconText>
-        <Text style={[styles.heroTitle, { color: colors.text }]}>¿De qué quieres hablar?</Text>
+        <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('¿De qué quieres hablar?')}</Text>
         <Text style={[styles.lead, { color: colors.muted }]}>
-          Cuéntalo como te salga: una situación de tu iglesia, una pregunta que te hicieron, algo que Dios te está mostrando. La IA busca pasajes,
-          lo que dicen los comentarios y las teologías, y te arma la maqueta.
+          {tr('Cuéntalo como te salga: una situación de tu iglesia, una pregunta que te hicieron, algo que Dios te está mostrando. La IA busca pasajes, lo que dicen los comentarios y las teologías, y te arma la maqueta.')}
         </Text>
       </Appear>
 
-      <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>QUÉ VAS A PREPARAR</Text>
+      <Text style={[styles.label, { color: colors.muted, marginTop: 22 }]}>{tr('QUÉ VAS A PREPARAR')}</Text>
       <View style={styles.tipos}>
         {TIPOS.map((t) => {
           const on = t.tipo === tipo;
@@ -493,7 +492,7 @@ function Contar({
               ]}
             >
               <Icon color={on ? colors.accent : colors.muted} size={22} />
-              <Text style={{ color: on ? colors.accent : colors.text, fontWeight: '700', fontSize: 14, marginTop: 6 }}>{t.nombre}</Text>
+              <Text style={{ color: on ? colors.accent : colors.text, fontWeight: '700', fontSize: 14, marginTop: 6 }}>{tr(t.nombre)}</Text>
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 1 }}>{t.duracion}</Text>
             </Pressable>
           );
@@ -506,14 +505,14 @@ function Contar({
         onChange={setTexto}
         colors={colors}
         max={MAX_TEMA}
-        label="Lo que quieres tratar"
-        placeholder={'Por ejemplo: «Varios jóvenes del grupo están ansiosos por el futuro y sienten que Dios no los escucha. Quiero hablarles de la confianza sin minimizar lo que sienten.»'}
-        accessibilityLabel="Lo que quieres tratar"
-        dictarLabel="Grabar"
+        label={tr('Lo que quieres tratar')}
+        placeholder={tr('Por ejemplo: «Varios jóvenes del grupo están ansiosos por el futuro y sienten que Dios no los escucha. Quiero hablarles de la confianza sin minimizar lo que sienten.»')}
+        accessibilityLabel={tr('Lo que quieres tratar')}
+        dictarLabel={tr('Grabar')}
         minHeight={170}
       />
-      <Button label="Buscar pasajes y fuentes" icon={SparkIcon} onPress={onBuscar} disabled={corto} style={{ marginTop: 16 }} />
-      {hayResultados && <Button label="Volver a los resultados" kind="quiet" onPress={onVolver} style={{ marginTop: 6 }} />}
+      <Button label={tr('Buscar pasajes y fuentes')} icon={SparkIcon} onPress={onBuscar} disabled={corto} style={{ marginTop: 16 }} />
+      {hayResultados && <Button label={tr('Volver a los resultados')} kind="quiet" onPress={onVolver} style={{ marginTop: 6 }} />}
     </>
   );
 }
@@ -559,12 +558,12 @@ function PasajeCard({
         <Text style={[styles.cita, { color: colors.text }]}>{valido ? pasajeLabel(p.pasaje, books) || p.cita : p.cita}</Text>
         {valido && (
           <Pressable onPress={onLeer} hitSlop={8} accessibilityRole="link" accessibilityLabel={`Leer ${p.cita}`}>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Leer ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Leer ›')}</Text>
           </Pressable>
         )}
       </View>
       {!!p.porque && <Markdown text={p.porque} colors={colors} sources={sources} onCite={onCite} />}
-      {!valido && <Text style={{ color: colors.muted, fontSize: 12 }}>No reconozco esta cita en la app.</Text>}
+      {!valido && <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('No reconozco esta cita en la app.')}</Text>}
     </Opcion>
   );
 }

@@ -13,6 +13,7 @@ import { navigate } from '@/lib/transition';
 
 import { Avatar, Card } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * «Cerca de ti», lo primero de Comunidad (doc «Comunidad sana en Zarza», paso 3): tus amigos que leyeron hoy, los
  * capítulos que leyeron contigo (con su charla), quién necesita oración y tus peticiones de hace una semana. Lo que
@@ -37,14 +38,13 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
   if (!cerca.amigos) {
     return (
       <Card style={styles.card}>
-        <Text style={[styles.titulo, { color: colors.text }]}>Tu círculo empieza con una persona</Text>
+        <Text style={[styles.titulo, { color: colors.text }]}>{t('Tu círculo empieza con una persona')}</Text>
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-          Lo que hace bien no es ver a todos, sino a los tuyos: quién leyó lo mismo que tú, quién oró por ti. Agrega a tu
-          familia y a tus amigos de la iglesia.
+          {t('Lo que hace bien no es ver a todos, sino a los tuyos: quién leyó lo mismo que tú, quién oró por ti. Agrega a tu familia y a tus amigos de la iglesia.')}
         </Text>
         <View style={styles.fila}>
-          <Boton label="Agregar amigos" onPress={() => go('/comunidades/amigos')} primario />
-          <Boton label="Invitar a Zarza" onPress={() => go('/invitar')} icono={<InviteIcon color={colors.accent} size={16} />} />
+          <Boton label={t('Agregar amigos')} onPress={() => go('/comunidades/amigos')} primario />
+          <Boton label={t('Invitar a Zarza')} onPress={() => go('/invitar')} icono={<InviteIcon color={colors.accent} size={16} />} />
         </View>
       </Card>
     );
@@ -55,7 +55,7 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
   return (
     <Card style={styles.card}>
       <View style={styles.cabeza}>
-        <Text style={[styles.titulo, { color: colors.text }]}>Cerca de ti</Text>
+        <Text style={[styles.titulo, { color: colors.text }]}>{t('Cerca de ti')}</Text>
         {!tranquila && cerca.semana.dias > 0 && (
           <View style={styles.semana} accessibilityLabel={`Esta semana leíste junto a tus amigos ${cerca.semana.dias} de 7 días`} testID="semana-juntos">
             {Array.from({ length: cerca.semana.de }, (_, i) => (
@@ -66,13 +66,13 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
       </View>
       {!tranquila && cerca.semana.dias > 0 && (
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: -6 }}>
-          Esta semana leíste junto a tus amigos {cerca.semana.dias} de 7 días
+          {t('Esta semana leíste junto a tus amigos {n} de 7 días', { n: cerca.semana.dias })}
         </Text>
       )}
 
       {cerca.leyeron.length > 0 && (
         <>
-          <Text style={[styles.etiqueta, { color: colors.muted }]}>LEYERON HOY</Text>
+          <Text style={[styles.etiqueta, { color: colors.muted }]}>{t('LEYERON HOY')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingRight: 8 }}>
             {cerca.leyeron.map((a) => (
               <Pressable
@@ -98,7 +98,7 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
 
       {cerca.juntos.length > 0 && (
         <View style={{ gap: 8 }}>
-          <Text style={[styles.etiqueta, { color: colors.muted }]}>LEYERON CONTIGO</Text>
+          <Text style={[styles.etiqueta, { color: colors.muted }]}>{t('LEYERON CONTIGO')}</Text>
           {cerca.juntos.map((j) => (
             <Pressable
               key={`${j.libro}-${j.capitulo}`}
@@ -134,7 +134,7 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
         >
           <PrayIcon color={colors.warm} size={18} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>¿Sigue vigente tu petición?</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{t('¿Sigue vigente tu petición?')}</Text>
             <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>
               {p.orando ? `${p.orando} ${p.orando === 1 ? 'persona ora' : 'personas oran'} · ` : ''}
               {p.texto}
@@ -146,7 +146,7 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
 
       {cerca.oracion.length > 0 && (
         <View style={{ gap: 8 }}>
-          <Text style={[styles.etiqueta, { color: colors.muted }]}>NECESITAN ORACIÓN</Text>
+          <Text style={[styles.etiqueta, { color: colors.muted }]}>{t('NECESITAN ORACIÓN')}</Text>
           {cerca.oracion.map((p) => {
             const hecho = orado.has(p.id);
             return (
@@ -156,13 +156,13 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
                     {p.texto}
                   </Text>
                   <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
-                    {p.autor ? p.autor.split(' ')[0] : 'Alguien'} · {p.grupo}
+                    {p.autor ? p.autor.split(' ')[0] : t('Alguien')} · {p.grupo}
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={() => !hecho && orar(p.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={hecho ? 'Estás orando' : 'Estoy orando'}
+                  accessibilityLabel={hecho ? t('Estás orando') : t('Estoy orando')}
                   style={[styles.ore, hecho ? { backgroundColor: colors.warm } : { borderColor: colors.warm, borderWidth: 1.5 }]}
                 >
                   {hecho ? <CheckIcon color="#FFFFFF" size={14} /> : <PrayIcon color={colors.warm} size={14} />}
@@ -176,13 +176,13 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
 
       {nada && (
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-          Hoy tus amigos aún no leen. Lo que tú leas también lo verán ellos, y si leen el mismo capítulo, podrán conversar.
+          {t('Hoy tus amigos aún no leen. Lo que tú leas también lo verán ellos, y si leen el mismo capítulo, podrán conversar.')}
         </Text>
       )}
 
       <Pressable onPress={pedirOracion} style={styles.pedir} accessibilityRole="button" testID="cerca-pedir">
         <PrayIcon color={colors.accent} size={16} />
-        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Pedir oración a los míos</Text>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Pedir oración a los míos')}</Text>
       </Pressable>
     </Card>
   );

@@ -57,6 +57,7 @@ import { firmar } from './_firma';
 import { Registro, detener, reanudar } from './_reanudar';
 import { SIN_BUFFER } from './_porPartes';
 import { LATIDO_MS, esperarOtra, soltar, tomar } from './_preparando';
+import { EN_OTRO_IDIOMA, conIdioma, idiomaDe, idiomaSystem } from './_idioma';
 import { waitUntil } from './_seguir';
 import { DINAMICAS } from '../src/lib/dinamicas';
 import { describeMorph } from '../src/lib/morph';
@@ -211,6 +212,7 @@ Reglas:
 - Responde desde la lectura evangélica del texto. Cuando las tradiciones evangélicas y protestantes lo entienden distinto (el bautismo, la elección, los últimos tiempos), muestra cada postura con respeto y sin tomar partido. No presentes las posturas católica u ortodoxa como opciones; si la persona pregunta por ellas, explícalas con respeto y di con honestidad cuando no se apoyan con claridad en el texto bíblico.
 - Sobre los dones del Espíritu (si siguen hoy los apóstoles, la profecía, las lenguas o el don de sanidad) los evangélicos leen distinto: unos creen que esos dones cesaron con los apóstoles y otros que siguen, con orden y examinados por la Biblia. Cuando la pregunta toque eso, explica las dos lecturas con respeto, con sus pasajes (por ejemplo 1 Corintios 12-14, 13:8-10, Efesios 2:20, Hebreos 2:3-4), sin tomar partido ni burlarte de ninguna iglesia, porque muchos lectores son pentecostales. Sé claro y firme donde los evangélicos coinciden: la Escritura basta y toda enseñanza o «palabra» se examina con ella (1 Juan 4:1-6, Deuteronomio 13 y 18, Hechos 17:11); el Espíritu glorifica a Cristo y produce santidad y dominio propio; prometer salud o dinero a cambio de ofrendas es otro evangelio; Dios escucha la oración por los enfermos y sana cuando él quiere, y nadie es culpable de no sanarse por falta de fe. No nombres a predicadores ni ministerios de hoy para criticarlos.
 - No uses ni presentes como interpretación cristiana las enseñanzas de grupos que niegan doctrinas centrales del cristianismo histórico, como la Trinidad o la divinidad de Cristo (por ejemplo, Testigos de Jehová o mormones).
+- Si la persona te escribe en otro idioma, respóndele en el suyo.
 - Escribe en español claro y cálido para alguien sin formación teológica: párrafos cortos, títulos con "## ", listas con "- " y **negritas** solo para palabras clave. Sin tablas.
 - En las preguntas de seguimiento responde a lo que se pregunta, con la misma regla de fuentes. Si la pregunta no tiene que ver con la Biblia o con el estudio, redirígela con amabilidad.`;
 
@@ -1603,7 +1605,7 @@ async function temaPost(request: Request, body: Body) {
     ...turns.map((t) => ({ role: t.role, content: t.text })),
   ];
   const preparar = body.tema.preparar === true;
-  const system = SYSTEM + (preparar ? BORRADOR_SYSTEM : TALLER_SYSTEM) + TEMA_SYSTEM + versionSystem(version) + TOOLS_SYSTEM + (preparar ? WEB_SYSTEM : '');
+  const system = SYSTEM + (preparar ? BORRADOR_SYSTEM : TALLER_SYSTEM) + TEMA_SYSTEM + versionSystem(version) + TOOLS_SYSTEM + (preparar ? WEB_SYSTEM : '') + idiomaSystem(idiomaDe(request));
   return streamAnswer(request, { fn: 'tema', nombre: 'Taller desde un tema' }, docs, messages, system, await modeloPara(request), async () => {}, biblia, false, undefined, Registro.de(request, body.seguir), preparar);
 }
 
@@ -1649,11 +1651,11 @@ async function preguntaPost(request: Request, body: Body) {
   // La preparada se guarda con su texto del catálogo, no con lo que escribió la persona.
   const preparada = turns.length === 0 ? PREPARADAS.find((q) => q.id === p.preparada) : undefined;
   const clave = preparada
-    ? [
+    ? conIdioma([
         'preg1' + (version.id === 'rv1909' ? '' : `-${version.id}`) + (version.licensed ? `-${MARCAS}` : ''),
         p.nivel + (jovenes ? '-jovenes' : ''),
         preparada.id,
-      ].join(':')
+      ].join(':'), idiomaDe(request))
     : null;
   if (clave) {
     const saved = await savedStudy(clave);
@@ -1671,7 +1673,7 @@ async function preguntaPost(request: Request, body: Body) {
     { role: 'user', content: preguntaTask(preparada ? { ...p, texto: preparada.texto } : p) },
     ...turns.map((t) => ({ role: t.role, content: t.text })),
   ];
-  const system = SYSTEM + PREGUNTA_SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM + (jovenes ? JOVENES_SYSTEM : '');
+  const system = SYSTEM + PREGUNTA_SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM + (jovenes ? JOVENES_SYSTEM : '') + idiomaSystem(idiomaDe(request));
   const modelo = await modeloPara(request);
   return streamAnswer(
     request,
@@ -1845,8 +1847,10 @@ export async function POST(request: Request) {
   // El guion del pódcast del capítulo también, con su propia investigación (PODCAST_SYSTEM).
   const podcast = herramienta === 'podcast';
 
+  // El idioma de la app de quien pide: lo que se guarda para todos se guarda aparte en cada idioma.
+  const idioma = herramienta ? 'es' : idiomaDe(request);
   // El primer estudio de un pasaje (sin preguntas ni Taller) se guarda para todos. La semana es de cada persona.
-  const clave = frecuente
+  const claveEs = frecuente
     ? `faq:${Number(body.frecuente)}` + (version.id === 'rv1909' ? '' : `:${version.id}`) + (version.licensed ? `:${MARCAS}` : '')
     : !herramienta && !taller && !semana && turns.length === 0
       ? [
@@ -1859,6 +1863,7 @@ export async function POST(request: Request) {
           word ?? '',
         ].join(':')
       : null;
+  const clave = claveEs && conIdioma(claveEs, idioma);
 
   if (body.senales !== undefined || body.senal !== undefined) {
     if (!clave || frecuente) return badRequest('Pedido no válido');
@@ -1960,7 +1965,9 @@ export async function POST(request: Request) {
     versionSystem(version, !taller && !semana) +
     (investiga ? TOOLS_SYSTEM : '') +
     (detallado ? PROFUNDO_SYSTEM : preguntaPodcast ? PODCAST_PREGUNTA_SYSTEM : podcast ? PODCAST_SYSTEM : '') +
-    (jovenes ? JOVENES_SYSTEM : '');
+    (jovenes ? JOVENES_SYSTEM : '') +
+    // Las herramientas y el pódcast se guardan para todos en español (api/_idioma.ts).
+    (herramienta ? '' : idiomaSystem(idioma));
   const fn = frecuente ? 'frecuente' : semana ? 'semana' : taller ? 'taller' : preguntaPodcast ? 'pregunta-podcast' : herramienta ? herramienta : turns.length ? 'seguimiento' : focus && verse ? 'palabra-del-versiculo' : devocional ? 'devocional' : 'estudio';
   const pasaje = `${book.name} ${chapter}${verse ? `:${verse}${hasta ? `-${hasta}` : ''}` : ''}`;
   const nombre =
@@ -2392,7 +2399,13 @@ function streamAnswer(
             const leer = lector ?? biblia;
             // Las gráficas solo con cifras de la app: se quitan las marcas que no dio una herramienta (src/lib/patrones.ts).
             const conGraficas = soloMarcasDadas(texto, marcas, messages.map((m) => textoDe(m.content)).join('\n'));
-            const corregido = leer ? await corregirRespuesta(request, conGraficas, fuentes, leer, system.includes(CON_MARCAS)) : await sinIngles(conGraficas);
+            // En otro idioma no se revisa: la revisión compara las citas con la RV1909 en español y traduce al español
+            // lo que vea en inglés (api/_idioma.ts).
+            const corregido = system.includes(EN_OTRO_IDIOMA)
+              ? conGraficas
+              : leer
+                ? await corregirRespuesta(request, conGraficas, fuentes, leer, system.includes(CON_MARCAS))
+                : await sinIngles(conGraficas);
             if (corregido !== texto) {
               texto = corregido;
               send({ type: 'correccion', text: texto });

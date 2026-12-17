@@ -10,6 +10,7 @@ import { todayKey } from '@/lib/temporadas';
 import { Colors, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * La invitación a sembrar en Hoy: una vez al año como mucho, después de un buen momento (src/lib/sembrarTexto.ts).
  * «Quiero sembrar» y «Ahora no» pesan lo mismo, y cualquiera de los dos la guarda por un año.
@@ -36,7 +37,7 @@ export default function InvitacionSembrar({ chaptersRead, colors }: { chaptersRe
         <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
           <LampIcon color={colors.accent} size={20} />
         </View>
-        <Text style={[styles.kicker, { color: colors.accent }]}>Sostén Zarza</Text>
+        <Text style={[styles.kicker, { color: colors.accent }]}>{t('Sostén Zarza')}</Text>
       </View>
       <Text style={[styles.title, { color: colors.text }]}>{inv.titulo}</Text>
       <Text style={[styles.body, { color: colors.muted }]}>{inv.texto}</Text>
@@ -49,14 +50,14 @@ export default function InvitacionSembrar({ chaptersRead, colors }: { chaptersRe
           accessibilityRole="button"
           style={({ pressed }) => [styles.button, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, { color: colors.accent }]}>Quiero sembrar</Text>
+          <Text style={[styles.label, { color: colors.accent }]}>{t('Quiero sembrar')}</Text>
         </Pressable>
         <Pressable
           onPress={responderInvitacion}
           accessibilityRole="button"
           style={({ pressed }) => [styles.button, { borderColor: colors.border, borderWidth: 1 }, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, { color: colors.text }]}>Ahora no</Text>
+          <Text style={[styles.label, { color: colors.text }]}>{t('Ahora no')}</Text>
         </Pressable>
       </View>
     </View>

@@ -7,6 +7,7 @@ import { IDIOMAS, enOtroIdioma, porIdioma } from '@/lib/idiomas';
 import { OFFLINE_DAYS } from '@/lib/licenciadas';
 import { serif, useColors, useSettings } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   versions: Version[];
   onClose: () => void;
@@ -24,12 +25,12 @@ export default function VersionPicker({ versions, onClose, estudio }: Props) {
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar versiones" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar versiones')} />
       <Appear style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.label, { color: colors.muted }]}>{estudio ? 'Versión del estudio' : 'Versión'}</Text>
         {estudio && (
           <Text style={[styles.intro, { color: colors.text }]}>
-            La IA responde y cita con la versión que elijas. También cambia la del lector.
+            {t('La IA responde y cita con la versión que elijas. También cambia la del lector.')}
           </Text>
         )}
         <ScrollView style={styles.list} contentContainerStyle={{ gap: 8 }}>
@@ -64,9 +65,9 @@ export default function VersionPicker({ versions, onClose, estudio }: Props) {
                       <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>{v.name}</Text>
                       <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>
                         {estudio && v.licensed
-                          ? 'Los versículos del estudio se muestran en esta; la IA trabaja con la RV1909'
+                          ? t('Los versículos del estudio se muestran en esta; la IA trabaja con la RV1909')
                           : estudio && otro
-                            ? 'La IA responde en español y cita esta versión'
+                            ? t('La IA cita esta versión tal cual')
                             : v.licensed
                               ? `${v.credit.split(' · ')[1]}${otro ? ' · en línea' : ''}`
                               : v.credit.split(' · ').slice(1).join(' · ')}
@@ -79,7 +80,7 @@ export default function VersionPicker({ versions, onClose, estudio }: Props) {
                 if (otro || !v.licensed || versiones[i - 1]?.licensed) return pressable;
                 return (
                   <View key={v.id} style={{ gap: 8 }}>
-                    <Text style={[styles.label, styles.group, { color: colors.muted }]}>Con permiso de sus editores · en línea</Text>
+                    <Text style={[styles.label, styles.group, { color: colors.muted }]}>{t('Con permiso de sus editores · en línea')}</Text>
                     {pressable}
                   </View>
                 );

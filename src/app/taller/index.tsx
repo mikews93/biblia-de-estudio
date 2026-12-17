@@ -33,6 +33,7 @@ import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import EnlaceExportar from '@/components/EnlaceExportar';
 
+import { t as tr } from '@/lib/i18n';
 const fold = (s: string) =>
   s
     .normalize('NFD')
@@ -108,17 +109,16 @@ export default function TallerScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Taller' }} />
-        <Text style={[text.title, { color: colors.text }]}>Taller</Text>
+        <Stack.Screen options={{ title: tr('Taller') }} />
+        <Text style={[text.title, { color: colors.text }]}>{tr('Taller')}</Text>
         <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-          Prepara lo que vas a compartir y preséntalo en vivo. La IA investiga contigo y te escribe un borrador que revisas, cambias
-          y haces tuyo; o lo armas tú paso a paso.
+          {tr('Prepara lo que vas a compartir y preséntalo en vivo. La IA investiga contigo y te escribe un borrador que revisas, cambias y haces tuyo; o lo armas tú paso a paso.')}
         </Text>
 
         {pasaje && books.length > 0 && (
           <View style={[styles.banner, { backgroundColor: colors.accentSoft }]}>
             <Text style={{ color: colors.text }}>
-              Preparar con <Text style={{ fontWeight: '700' }}>{pasajeLabel(pasaje, books)}</Text>. Elige qué quieres preparar.
+              {tr('Preparar con')} <Text style={{ fontWeight: '700' }}>{pasajeLabel(pasaje, books)}</Text>. Elige qué quieres preparar.
             </Text>
           </View>
         )}
@@ -128,30 +128,29 @@ export default function TallerScreen() {
             <Pressable
               onPress={() => navigate(() => router.push('/taller/preparar'), 'forward')}
               accessibilityRole="button"
-              accessibilityHint="Ora, cuenta lo que Dios te puso y la IA investiga y te escribe un borrador para revisar"
+              accessibilityHint={tr('Ora, cuenta lo que Dios te puso y la IA investiga y te escribe un borrador para revisar')}
               style={({ pressed }) => [styles.tema, { backgroundColor: colors.surface, borderColor: colors.accent }, pressed && { opacity: 0.8 }]}
             >
               <View style={[styles.temaMic, { backgroundColor: colors.accent }]}>
                 <MicIcon color={colors.surface} size={22} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.temaTitle, { color: colors.text }]}>Preparar un mensaje</Text>
+                <Text style={[styles.temaTitle, { color: colors.text }]}>{tr('Preparar un mensaje')}</Text>
                 <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
-                  Ora y cuenta lo que Dios te puso. La IA investiga con comentarios, diccionario, teologías y predicaciones, y te escribe
-                  un borrador para revisar y practicar.
+                  {tr('Ora y cuenta lo que Dios te puso. La IA investiga con comentarios, diccionario, teologías y predicaciones, y te escribe un borrador para revisar y practicar.')}
                 </Text>
               </View>
               <ChevronRightIcon color={colors.accent} size={20} />
             </Pressable>
             <Pressable onPress={() => navigate(() => router.push('/taller/tema'), 'forward')} style={{ marginTop: 10 }} accessibilityRole="link">
               <Text style={{ color: colors.muted, fontSize: 14 }}>
-                ¿Prefieres escribirlo tú? <Text style={{ color: colors.accent, fontWeight: '700' }}>Solo la maqueta ›</Text>
+                {tr('¿Prefieres escribirlo tú?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Solo la maqueta ›')}</Text>
               </Text>
             </Pressable>
           </>
         )}
 
-        <SectionTitle>Preparar</SectionTitle>
+        <SectionTitle>{tr('Preparar')}</SectionTitle>
         <View style={{ gap: 10 }}>
           {TIPOS.map((t) => (
             <Pressable
@@ -168,9 +167,9 @@ export default function TallerScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.typeName, { color: colors.text }]}>
-                  {t.nombre} <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '400' }}>· {t.duracion}</Text>
+                  {tr(t.nombre)} <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '400' }}>· {tr(t.duracion)}</Text>
                 </Text>
-                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>{t.descripcion}</Text>
+                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>{tr(t.descripcion)}</Text>
               </View>
               <PlusIcon color={colors.accent} size={22} />
             </Pressable>
@@ -178,12 +177,12 @@ export default function TallerScreen() {
         </View>
 
         <Pressable onPress={() => navigate(() => router.push('/taller/dinamicas'), 'forward')} style={{ marginTop: 14 }}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver las 23 dinámicas para grupos ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver las 23 dinámicas para grupos ›')}</Text>
         </Pressable>
 
         {ready && borradores.length > 0 && (
           <>
-            <SectionTitle>Borradores</SectionTitle>
+            <SectionTitle>{tr('Borradores')}</SectionTitle>
             <View style={{ gap: 10 }}>
               {borradores.map((m) => {
                 const mins = duracion(m);
@@ -199,7 +198,7 @@ export default function TallerScreen() {
                     <Card>
                       <View style={styles.cardHead}>
                         <Text style={[styles.kicker, { color: colors.muted, flex: 1 }]}>
-                          {tipoInfo(m.tipo).nombre.toUpperCase()}
+                          {tr(tipoInfo(m.tipo).nombre).toUpperCase()}
                           {m.pasaje && m.titulo ? ` · ${pasajeLabel(m.pasaje, books).toUpperCase()}` : ''}
                         </Text>
                         {conBoton && <Mas onPress={() => setOpciones(m)} />}
@@ -228,9 +227,9 @@ export default function TallerScreen() {
 
         {ready && terminados.length > 0 && (
           <>
-            <SectionTitle>Mis sermones</SectionTitle>
+            <SectionTitle>{tr('Mis sermones')}</SectionTitle>
             {terminados.length > 4 && (
-              <Field value={buscar} onChangeText={setBuscar} placeholder="Buscar por título, pasaje o tema" accessibilityLabel="Buscar en Mis sermones" style={{ marginBottom: 10 }} />
+              <Field value={buscar} onChangeText={setBuscar} placeholder={tr('Buscar por título, pasaje o tema')} accessibilityLabel={tr('Buscar en Mis sermones')} style={{ marginBottom: 10 }} />
             )}
             <View style={{ gap: 10 }}>
               {terminados
@@ -250,7 +249,7 @@ export default function TallerScreen() {
                         <View style={[styles.lomo, { backgroundColor: colors.warm }]} />
                         <View style={{ flex: 1, paddingVertical: 14, paddingRight: conBoton ? 4 : 14 }}>
                           <Text style={[styles.kicker, { color: colors.muted }]}>
-                            {tipoInfo(m.tipo).nombre.toUpperCase()}
+                            {tr(tipoInfo(m.tipo).nombre).toUpperCase()}
                             {m.pasaje ? ` · ${pasajeLabel(m.pasaje, books).toUpperCase()}` : ''}
                           </Text>
                           <Text style={[styles.msgTitle, { color: colors.text }]}>{tituloDe(m, books)}</Text>
@@ -277,10 +276,9 @@ export default function TallerScreen() {
         )}
         {ready && terminados.length > 0 && borradores.length === 0 && <Pista conBoton={conBoton} />}
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 28, lineHeight: 17 }}>
-          Los borradores se guardan mientras escribes, en este dispositivo y en tu cuenta si entraste. Al terminarlos pasan a
-          «Mis sermones». Los encuentros se pueden enviar a tus grupos.
+          {tr('Los borradores se guardan mientras escribes, en este dispositivo y en tu cuenta si entraste. Al terminarlos pasan a «Mis sermones». Los encuentros se pueden enviar a tus grupos.')}
         </Text>
-        {ready && terminados.length + borradores.length > 0 && <EnlaceExportar texto="Guardar todos tus mensajes en un documento" />}
+        {ready && terminados.length + borradores.length > 0 && <EnlaceExportar texto={tr('Guardar todos tus mensajes en un documento')} />}
         {opciones && <OpcionesMensaje m={opciones} books={books} onElegir={(o) => elegir(opciones, o)} onClose={() => setOpciones(null)} />}
         {presentar && <ComoPresentar m={presentar} books={books} onClose={() => setPresentar(null)} />}
       </ScrollView>
@@ -300,7 +298,7 @@ function Mas({ onPress }: { onPress: () => void }) {
       }}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="Opciones"
+      accessibilityLabel={tr('Opciones')}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.mas, (pressed || hovered) && { backgroundColor: colors.accentSoft }]}
     >
       <Text style={{ color: colors.muted, fontSize: 18, fontWeight: '800', lineHeight: 18, marginTop: -6 }}>···</Text>
@@ -313,7 +311,7 @@ function Pista({ conBoton }: { conBoton: boolean }) {
   const colors = useColors();
   return (
     <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 10, textAlign: 'center' }}>
-      {conBoton ? 'Clic derecho o «···» para ver las opciones: copiar, presentar, borrar…' : 'Mantén pulsado o desliza a la izquierda para ver las opciones'}
+      {conBoton ? tr('Clic derecho o «···» para ver las opciones: copiar, presentar, borrar…') : tr('Mantén pulsado o desliza a la izquierda para ver las opciones')}
     </Text>
   );
 }
@@ -354,7 +352,7 @@ function AvisoBorrado({ titulo, terminado, deshacer, confirmar, onFin }: { titul
           accessibilityRole="button"
           style={({ pressed }) => [styles.deshacer, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: isDark(colors) ? PELIGRO.claro : '#F2C48D', fontWeight: '800', fontSize: 14.5 }}>Deshacer</Text>
+          <Text style={{ color: isDark(colors) ? PELIGRO.claro : '#F2C48D', fontWeight: '800', fontSize: 14.5 }}>{tr('Deshacer')}</Text>
         </Pressable>
       </View>
     </Animated.View>

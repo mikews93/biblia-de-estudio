@@ -12,6 +12,7 @@ import { DICCIONARIO_TYNDALE, TIPOS, buscarArticulos, diccionarioHref, resumen }
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Props = { book: Book; books: Book[]; chapter: number; verse: number; colors: Colors; onNavigate: () => void };
 
 export default function DiccionarioVersiculo({ book, books, chapter, verse, colors, onNavigate }: Props) {
@@ -63,7 +64,7 @@ export default function DiccionarioVersiculo({ book, books, chapter, verse, colo
           </Pressable>
         ))
       ) : (
-        <Text style={{ color: colors.muted }}>El diccionario no tiene artículos sobre este versículo.</Text>
+        <Text style={{ color: colors.muted }}>{t('El diccionario no tiene artículos sobre este versículo.')}</Text>
       )}
       <Pressable
         onPress={() => abrir('/diccionario')}
@@ -71,7 +72,7 @@ export default function DiccionarioVersiculo({ book, books, chapter, verse, colo
         style={({ pressed }) => [styles.buscar, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
       >
         <DictionaryIcon color={colors.text} size={18} />
-        <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>Buscar en el diccionario bíblico</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>{t('Buscar en el diccionario bíblico')}</Text>
         <ChevronRightIcon color={colors.muted} size={16} />
       </Pressable>
       <Text style={[styles.credit, { color: colors.muted }]}>{DICCIONARIO_TYNDALE.nombre} (Tyndale House, Mission Mutual) · CC BY-SA 4.0</Text>
@@ -129,7 +130,7 @@ export function DiccionarioBusqueda({ q, colors }: { q: string; colors: Colors }
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.cardHead}>
           <DictionaryIcon color={colors.warm} size={15} />
-          <Text style={[styles.kicker, { color: colors.warm }]}>Diccionario bíblico Tyndale</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Diccionario bíblico Tyndale')}</Text>
         </View>
         {loaded.articulos.map((a) => (
           <Pressable
@@ -152,7 +153,7 @@ export function DiccionarioBusqueda({ q, colors }: { q: string; colors: Colors }
           </Pressable>
         ))}
         <Pressable onPress={() => ir(`/diccionario?q=${encodeURIComponent(q)}`)} accessibilityRole="link" hitSlop={6}>
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14, marginTop: 10 }}>Más en el diccionario ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14, marginTop: 10 }}>{t('Más en el diccionario ›')}</Text>
         </Pressable>
       </View>
     </Appear>

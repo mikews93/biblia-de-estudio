@@ -13,6 +13,7 @@ import { DIAS, fechaDia, marcarHecho, siguiente, useSemanas } from '@/lib/semana
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Un día de la semana del sermón: la frase del domingo y el devocional guiado de su pasaje. */
 export default function DiaScreen() {
   const colors = useColors();
@@ -34,7 +35,7 @@ export default function DiaScreen() {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        {ready && (!s || !d) ? <Text style={{ color: colors.muted }}>No encontramos este día.</Text> : <ActivityIndicator color={colors.accent} />}
+        {ready && (!s || !d) ? <Text style={{ color: colors.muted }}>{t('No encontramos este día.')}</Text> : <ActivityIndicator color={colors.accent} />}
       </View>
     );
   }
@@ -73,7 +74,7 @@ export default function DiaScreen() {
         <Text style={[styles.title, { color: colors.text }]}>{d.titulo}</Text>
         {!!d.domingo && (
           <View style={[styles.domingo, { borderColor: colors.warm }]}>
-            <Text style={[styles.domingoLabel, { color: colors.muted }]}>EL DOMINGO ANOTASTE</Text>
+            <Text style={[styles.domingoLabel, { color: colors.muted }]}>{t('EL DOMINGO ANOTASTE')}</Text>
             <Text style={[styles.domingoText, { color: colors.text }]}>«{d.domingo}»</Text>
           </View>
         )}

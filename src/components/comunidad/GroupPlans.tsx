@@ -10,6 +10,7 @@ import { navigate } from '@/lib/transition';
 import Welcome from './Welcome';
 import { Button, Card, Field, Meter, text } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * Planes de lectura en grupo: tus grupos con la lectura de hoy, crear uno o unirte con un código.
  * Vive en la pestaña Planes, junto a los planes personales.
@@ -30,7 +31,7 @@ export default function GroupPlans() {
   if (!ready) return <ActivityIndicator color={colors.accent} style={{ marginTop: 20 }} />;
   if (!usuario) {
     return (
-      <Welcome intro="Lee en compañía: crea un grupo privado para tu iglesia, tu célula o tu familia, sigan un plan de lectura juntos y oren unos por otros." />
+      <Welcome intro={t('Lee en compañía: crea un grupo privado para tu iglesia, tu célula o tu familia, sigan un plan de lectura juntos y oren unos por otros.')} />
     );
   }
   return (
@@ -39,8 +40,7 @@ export default function GroupPlans() {
         <ActivityIndicator color={colors.accent} />
       ) : grupos.length === 0 ? (
         <Text style={[text.body, { color: colors.muted }]}>
-          Todavía no estás en ningún grupo. Crea uno e invita a tu célula o a tu familia, o únete con el código que te
-          compartieron.
+          {t('Todavía no estás en ningún grupo. Crea uno e invita a tu célula o a tu familia, o únete con el código que te compartieron.')}
         </Text>
       ) : (
         <View style={{ gap: 12 }}>
@@ -51,22 +51,22 @@ export default function GroupPlans() {
       )}
 
       <View style={styles.actions}>
-        <Button label="Crear un grupo" onPress={() => navigate(() => router.push('/grupos/nuevo'), 'forward')} />
+        <Button label={t('Crear un grupo')} onPress={() => navigate(() => router.push('/grupos/nuevo'), 'forward')} />
         {joining ? (
           <View style={styles.joinRow}>
             <Field
               value={code}
               onChangeText={setCode}
-              placeholder="Código de invitación"
+              placeholder={t('Código de invitación')}
               autoCapitalize="characters"
               autoFocus
               onSubmitEditing={join}
               style={{ letterSpacing: 2 }}
             />
-            <Button label="Unirme" onPress={join} disabled={!code.trim()} />
+            <Button label={t('Unirme')} onPress={join} disabled={!code.trim()} />
           </View>
         ) : (
-          <Button label="Unirme con un código" kind="outline" onPress={() => setJoining(true)} />
+          <Button label={t('Unirme con un código')} kind="outline" onPress={() => setJoining(true)} />
         )}
         <Pressable
           onPress={() => navigate(() => router.push('/vivo'), 'forward')}
@@ -77,8 +77,8 @@ export default function GroupPlans() {
             <LiveIcon color={colors.warm} size={20} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Lectura en vivo</Text>
-            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>Guía la lectura de la reunión o entra con un código</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Lectura en vivo')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{t('Guía la lectura de la reunión o entra con un código')}</Text>
           </View>
           <ChevronRightIcon color={colors.muted} size={18} />
         </Pressable>
@@ -109,7 +109,7 @@ function GroupCard({ group }: { group: ResumenGrupo }) {
           <Meter value={group.leyeronHoy} max={group.miembros} colors={colors} />
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
             {group.leyeronHoy === 0
-              ? 'Nadie ha leído todavía hoy'
+              ? t('Nadie ha leído todavía hoy')
               : `${group.leyeronHoy} de ${group.miembros} ${reading?.estado === 'activo' ? 'leyeron la lectura de hoy' : 'leyeron hoy'}`}
           </Text>
         </View>

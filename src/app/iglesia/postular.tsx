@@ -11,6 +11,7 @@ import { DECLARACION_FE, DatosPostulacion, Postulacion, miEncargo, postularIgles
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const VACIO: DatosPostulacion = {
   nombre: '',
   ciudad: '',
@@ -60,30 +61,29 @@ export default function PostularIglesia() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Postular mi iglesia' }} />
+      <Stack.Screen options={{ title: t('Postular mi iglesia') }} />
       <Appear>
         <View style={styles.hero}>
           <View style={[styles.emblem, { backgroundColor: colors.accentSoft }]}>
             <ChurchIcon color={colors.accent} size={30} />
           </View>
-          <Text style={[styles.title, { color: colors.text }]}>Postula tu iglesia</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{t('Postula tu iglesia')}</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 460 }]}>
-            Las iglesias anfitrionas ayudan a sostener Zarza, y sus miembros tienen más preguntas a la IA cada día. Si eres pastor o
-            líder, cuéntanos de tu iglesia.
+            {t('Las iglesias anfitrionas ayudan a sostener Zarza, y sus miembros tienen más preguntas a la IA cada día. Si eres pastor o líder, cuéntanos de tu iglesia.')}
           </Text>
         </View>
       </Appear>
 
       <Appear delay={40}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-          <Paso colors={colors} n={1} icon={ChurchIcon} title="Nos envías sus datos" done={!!postulacion}>
-            El nombre, dónde está y cómo contactarla.
+          <Paso colors={colors} n={1} icon={ChurchIcon} title={t('Nos envías sus datos')} done={!!postulacion}>
+            {t('El nombre, dónde está y cómo contactarla.')}
           </Paso>
-          <Paso colors={colors} n={2} icon={ClockIcon} title="Comprobamos que exista" done={postulacion?.estado === 'aprobada'}>
-            Una persona revisa su sitio, el mapa o sus redes, y puede llamar al contacto. Suele tardar unos días.
+          <Paso colors={colors} n={2} icon={ClockIcon} title={t('Comprobamos que exista')} done={postulacion?.estado === 'aprobada'}>
+            {t('Una persona revisa su sitio, el mapa o sus redes, y puede llamar al contacto. Suele tardar unos días.')}
           </Paso>
-          <Paso colors={colors} n={3} icon={QrIcon} title="Recibes el código y el QR" done={postulacion?.estado === 'aprobada'} last>
-            Quedas como encargado: lo compartes con tu congregación y ves cuántos entraron.
+          <Paso colors={colors} n={3} icon={QrIcon} title={t('Recibes el código y el QR')} done={postulacion?.estado === 'aprobada'} last>
+            {t('Quedas como encargado: lo compartes con tu congregación y ves cuántos entraron.')}
           </Paso>
         </View>
       </Appear>
@@ -92,12 +92,12 @@ export default function PostularIglesia() {
         <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
       ) : !usuario ? (
         <Appear delay={80}>
-          <Welcome intro="Para postular tu iglesia necesitas una cuenta gratuita. Así te avisamos cuando la revisemos." />
+          <Welcome intro={t('Para postular tu iglesia necesitas una cuenta gratuita. Así te avisamos cuando la revisemos.')} />
         </Appear>
       ) : estado?.encargado || postulacion?.estado === 'aprobada' ? (
         <Appear delay={80}>
-          <Estado colors={colors} tone="ok" title="Tu iglesia ya es anfitriona" body="Su código, el QR y cuántos entraron están en tu iglesia.">
-            <Button label="Ver mi iglesia" onPress={() => navigate(() => router.replace('/iglesia'), 'forward')} style={{ marginTop: 14 }} />
+          <Estado colors={colors} tone="ok" title={t('Tu iglesia ya es anfitriona')} body="Su código, el QR y cuántos entraron están en tu iglesia.">
+            <Button label={t('Ver mi iglesia')} onPress={() => navigate(() => router.replace('/iglesia'), 'forward')} style={{ marginTop: 14 }} />
           </Estado>
         </Appear>
       ) : postulacion?.estado === 'pendiente' ? (
@@ -114,33 +114,33 @@ export default function PostularIglesia() {
           {postulacion?.estado === 'rechazada' && (
             <Appear delay={60}>
               <Estado colors={colors} tone="warn" title={`Aún no pudimos aprobar ${postulacion.nombre}`} body={postulacion.motivo ?? ''}>
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>Corrige lo que haga falta y envíala de nuevo.</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>{t('Corrige lo que haga falta y envíala de nuevo.')}</Text>
               </Estado>
             </Appear>
           )}
           <Appear delay={80}>
-            <Seccion colors={colors} title="La iglesia">
-              <Field label="Nombre" value={datos.nombre} onChangeText={campo('nombre')} placeholder="Iglesia Bautista La Roca" maxLength={80} />
-              <Field label="Ciudad y país" value={datos.ciudad} onChangeText={campo('ciudad')} placeholder="Cali, Colombia" maxLength={80} />
+            <Seccion colors={colors} title={t('La iglesia')}>
+              <Field label={t('Nombre')} value={datos.nombre} onChangeText={campo('nombre')} placeholder={t('Iglesia Bautista La Roca')} maxLength={80} />
+              <Field label={t('Ciudad y país')} value={datos.ciudad} onChangeText={campo('ciudad')} placeholder={t('Cali, Colombia')} maxLength={80} />
               <Field
-                label="Dirección (opcional)"
+                label={t('Dirección (opcional)')}
                 value={datos.direccion}
                 onChangeText={campo('direccion')}
-                placeholder="Calle 5 # 10-20"
+                placeholder={t('Calle 5 # 10-20')}
                 maxLength={160}
               />
               <Field
-                label="Denominación (opcional)"
+                label={t('Denominación (opcional)')}
                 value={datos.denominacion}
                 onChangeText={campo('denominacion')}
-                placeholder="Bautista, pentecostal, independiente…"
+                placeholder={t('Bautista, pentecostal, independiente…')}
                 maxLength={80}
               />
               <Field
-                label="Sitio web o redes (opcional)"
+                label={t('Sitio web o redes (opcional)')}
                 value={datos.enlace}
                 onChangeText={campo('enlace')}
-                placeholder="facebook.com/tu-iglesia"
+                placeholder={t('facebook.com/tu-iglesia')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
@@ -149,22 +149,22 @@ export default function PostularIglesia() {
             </Seccion>
           </Appear>
           <Appear delay={110}>
-            <Seccion colors={colors} title="Quién la postula">
-              <Field label="Tu nombre" value={responsable} onChangeText={campo('responsable')} maxLength={80} />
-              <Field label="Tu cargo (opcional)" value={datos.cargo} onChangeText={campo('cargo')} placeholder="Pastor, anciano, líder de jóvenes…" maxLength={60} />
+            <Seccion colors={colors} title={t('Quién la postula')}>
+              <Field label={t('Tu nombre')} value={responsable} onChangeText={campo('responsable')} maxLength={80} />
+              <Field label={t('Tu cargo (opcional)')} value={datos.cargo} onChangeText={campo('cargo')} placeholder={t('Pastor, anciano, líder de jóvenes…')} maxLength={60} />
               <Field
-                label="Teléfono o correo de la iglesia"
+                label={t('Teléfono o correo de la iglesia')}
                 value={datos.contacto}
                 onChangeText={campo('contacto')}
-                placeholder="Para confirmar que existe"
+                placeholder={t('Para confirmar que existe')}
                 autoCapitalize="none"
                 maxLength={120}
               />
               <Field
-                label="¿Algo más? (opcional)"
+                label={t('¿Algo más? (opcional)')}
                 value={datos.mensaje}
                 onChangeText={campo('mensaje')}
-                placeholder="Cuántas personas se congregan, cómo conocieron Zarza…"
+                placeholder={t('Cuántas personas se congregan, cómo conocieron Zarza…')}
                 multiline
                 maxLength={600}
               />
@@ -182,15 +182,15 @@ export default function PostularIglesia() {
                 {fe && <CheckIcon color={colors.surface} size={14} />}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.kicker, { color: colors.accent }]}>DECLARACIÓN DE FE</Text>
+                <Text style={[styles.kicker, { color: colors.accent }]}>{t('DECLARACIÓN DE FE')}</Text>
                 <Text style={{ color: colors.text, fontSize: 14, lineHeight: 21, marginTop: 4 }}>{DECLARACION_FE}</Text>
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>Nuestra iglesia está de acuerdo con esta declaración.</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>{t('Nuestra iglesia está de acuerdo con esta declaración.')}</Text>
               </View>
             </Pressable>
-            <Button label="Enviar postulación" icon={ChurchIcon} onPress={enviar} busy={send.busy} disabled={!listo} style={{ marginTop: 16 }} />
+            <Button label={t('Enviar postulación')} icon={ChurchIcon} onPress={enviar} busy={send.busy} disabled={!listo} style={{ marginTop: 16 }} />
             <ErrorText>{send.error}</ErrorText>
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 10 }}>
-              Solo quienes cuidan Zarza ven estos datos, para comprobar que la iglesia existe.
+              {t('Solo quienes cuidan Zarza ven estos datos, para comprobar que la iglesia existe.')}
             </Text>
           </Appear>
         </>

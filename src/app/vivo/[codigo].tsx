@@ -28,6 +28,7 @@ import { type PreguntaSala, type Sala, cleanCode, liveUrl, spacedCode, touchesBy
 import { usePantallaEncendida } from '@/lib/pantalla';
 import { pedirCuenta } from '@/lib/volver';
 
+import { t as tr } from '@/lib/i18n';
 type Open = null | 'pasaje' | 'pantalla' | 'personas' | 'invitar' | 'preguntas';
 /** La respuesta del estudio a una duda del grupo mientras se escribe (solo la ve quien guía). */
 type Respondiendo = { pregunta: PreguntaSala; texto: string };
@@ -328,9 +329,9 @@ export default function SalaEnVivo() {
             <View style={[styles.bigIcon, { backgroundColor: colors.accentSoft }]}>
               <LiveIcon color={colors.muted} size={30} />
             </View>
-            <Text style={[styles.endTitle, { color: colors.text }]}>No encontramos esa lectura</Text>
+            <Text style={[styles.endTitle, { color: colors.text }]}>{tr('No encontramos esa lectura')}</Text>
             <Text style={[styles.endText, { color: colors.muted }]}>{error.message}</Text>
-            <Button label="Escribir otro código" onPress={() => router.replace('/vivo')} style={{ marginTop: 20, alignSelf: 'stretch' }} />
+            <Button label={tr('Escribir otro código')} onPress={() => router.replace('/vivo')} style={{ marginTop: 20, alignSelf: 'stretch' }} />
           </Appear>
         ) : (
           <>
@@ -349,11 +350,11 @@ export default function SalaEnVivo() {
         <Stack.Screen options={{ headerShown: false }} />
         <Appear style={{ alignItems: 'center' }}>
           <LiveBadge live={false} />
-          <Text style={[styles.endTitle, { color: colors.text, marginTop: 18 }]}>La lectura terminó</Text>
+          <Text style={[styles.endTitle, { color: colors.text, marginTop: 18 }]}>{tr('La lectura terminó')}</Text>
           <Text style={[styles.endText, { color: colors.muted }]}>
             {sala.sala.titulo}. Gracias por leer en compañía.
           </Text>
-          <Text style={[vivoText.kicker, { color: colors.muted, marginTop: 28 }]}>LEYERON JUNTOS</Text>
+          <Text style={[vivoText.kicker, { color: colors.muted, marginTop: 28 }]}>{tr('LEYERON JUNTOS')}</Text>
           <View style={styles.route}>
             {sala.estado.recorrido.map((key) => {
               const [b, c] = key.split('.');
@@ -377,7 +378,7 @@ export default function SalaEnVivo() {
             {sala.sala.grupo && (
               <Button label={`Volver a ${sala.sala.grupo.nombre}`} onPress={() => router.replace(`/grupos/${sala.sala.grupo!.id}`)} />
             )}
-            <Button label="Ir a Hoy" kind={sala.sala.grupo ? 'outline' : 'primary'} onPress={() => router.replace('/')} />
+            <Button label={tr('Ir a Hoy')} kind={sala.sala.grupo ? 'outline' : 'primary'} onPress={() => router.replace('/')} />
           </View>
         </Appear>
       </ScrollView>
@@ -419,14 +420,14 @@ export default function SalaEnVivo() {
         />
       ) : (
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 14 }}>
-          Tus notas están en el teléfono donde escribiste el mensaje. Ábrelo ahí para verlas mientras presentas.
+          {tr('Tus notas están en el teléfono donde escribiste el mensaje. Ábrelo ahí para verlas mientras presentas.')}
         </Text>
       )
     ) : null;
   const loQueVen = presentando && (
     <View style={styles.loQueVen}>
       <View style={[styles.linea, { backgroundColor: colors.border }]} />
-      <Text style={[vivoText.kicker, { color: colors.muted }]}>LO QUE VEN TODOS</Text>
+      <Text style={[vivoText.kicker, { color: colors.muted }]}>{tr('LO QUE VEN TODOS')}</Text>
       <View style={[styles.linea, { backgroundColor: colors.border }]} />
     </View>
   );
@@ -439,7 +440,7 @@ export default function SalaEnVivo() {
       <View style={[styles.top, { paddingTop: insets.top + 8, borderColor: colors.border, backgroundColor: colors.background }]}>
         <View style={styles.topInner}>
           <View style={styles.topRow}>
-            <Pressable accessibilityRole="button" onPress={close} hitSlop={10} accessibilityLabel="Salir de la lectura en vivo" style={[styles.iconButton, { backgroundColor: colors.accentSoft }]}>
+            <Pressable accessibilityRole="button" onPress={close} hitSlop={10} accessibilityLabel={tr('Salir de la lectura en vivo')} style={[styles.iconButton, { backgroundColor: colors.accentSoft }]}>
               <CloseIcon color={colors.text} size={18} />
             </Pressable>
             <View style={{ flex: 1 }}>
@@ -447,13 +448,13 @@ export default function SalaEnVivo() {
                 {sala.sala.titulo}
               </Text>
               <Text style={{ color: lead ? colors.warm : colors.muted, fontSize: 12.5, fontWeight: lead ? '700' : '500' }} numberOfLines={1}>
-                {lead ? 'Tú guías la lectura' : `Guía: ${sala.sala.guia.nombre}`}
+                {lead ? tr('Tú guías la lectura') : `Guía: ${sala.sala.guia.nombre}`}
               </Text>
             </View>
             <LiveBadge />
           </View>
           <View style={styles.topRow}>
-            <Pressable onPress={() => setOpen('personas')} style={styles.people} accessibilityRole="button" accessibilityLabel="Ver quiénes están">
+            <Pressable onPress={() => setOpen('personas')} style={styles.people} accessibilityRole="button" accessibilityLabel={tr('Ver quiénes están')}>
               <Faces people={sala.presentes} />
               <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }} numberOfLines={1}>
                 {sala.presentes.length + (sala.invitados ?? 0)} leyendo
@@ -594,16 +595,16 @@ export default function SalaEnVivo() {
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]} pointerEvents="box-none">
         {lead ? (
           <View style={[styles.dock, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Pressable accessibilityRole="button" onPress={() => turn(-1)} accessibilityLabel="Capítulo anterior" style={[styles.dockRound, { backgroundColor: colors.accentSoft }]}>
+            <Pressable accessibilityRole="button" onPress={() => turn(-1)} accessibilityLabel={tr('Capítulo anterior')} style={[styles.dockRound, { backgroundColor: colors.accentSoft }]}>
               <ChevronLeftIcon color={colors.text} size={20} />
             </Pressable>
-            <Pressable onPress={() => setOpen('pasaje')} style={styles.passage} accessibilityRole="button" accessibilityLabel="Elegir pasaje">
-              <Text style={[vivoText.kicker, { color: colors.muted, fontSize: 10 }]}>PASAJE</Text>
+            <Pressable onPress={() => setOpen('pasaje')} style={styles.passage} accessibilityRole="button" accessibilityLabel={tr('Elegir pasaje')}>
+              <Text style={[vivoText.kicker, { color: colors.muted, fontSize: 10 }]}>{tr('PASAJE')}</Text>
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
                 {book?.name} {capitulo}
               </Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => turn(1)} accessibilityLabel="Capítulo siguiente" style={[styles.dockRound, { backgroundColor: colors.accent }]}>
+            <Pressable accessibilityRole="button" onPress={() => turn(1)} accessibilityLabel={tr('Capítulo siguiente')} style={[styles.dockRound, { backgroundColor: colors.accent }]}>
               <ChevronRightIcon color={colors.surface} size={20} />
             </Pressable>
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -614,7 +615,7 @@ export default function SalaEnVivo() {
               accessibilityRole="button"
             >
               <LiveIcon color={colors.warm} size={18} strokeWidth={2} />
-              <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13.5 }}>Mostrar</Text>
+              <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13.5 }}>{tr('Mostrar')}</Text>
             </Pressable>
           </View>
         ) : (
@@ -624,14 +625,14 @@ export default function SalaEnVivo() {
               <Text style={{ color: colors.muted, fontSize: 13, flexShrink: 1 }} numberOfLines={2}>
                 {me ? (
                   <>
-                    Sigues a <Text style={{ color: colors.text, fontWeight: '700' }}>{sala.sala.guia.nombre.split(' ')[0]}</Text>. Toca un
+                    {tr('Sigues a')} <Text style={{ color: colors.text, fontWeight: '700' }}>{sala.sala.guia.nombre.split(' ')[0]}</Text>. Toca un
                     versículo para iluminarlo para todos.
                   </>
                 ) : (
                   <>
-                    Sigues a <Text style={{ color: colors.text, fontWeight: '700' }}>{sala.sala.guia.nombre.split(' ')[0]}</Text>.{' '}
+                    {tr('Sigues a')} <Text style={{ color: colors.text, fontWeight: '700' }}>{sala.sala.guia.nombre.split(' ')[0]}</Text>.{' '}
                     <Text onPress={() => pedirCuenta('entrar')} style={{ color: colors.accent, fontWeight: '700' }}>
-                      Entra
+                      {tr('Entra')}
                     </Text>{' '}
                     para iluminar versículos.
                   </>
@@ -727,7 +728,7 @@ function Invitar({ sala, onClose }: { sala: Sala; onClose: () => void }) {
   const message = `Estamos leyendo la Biblia en vivo (${sala.sala.titulo}). Entra aquí: ${url}`;
   const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && 'share' in navigator);
   return (
-    <Sheet title="Invitar a la lectura" kicker="EN VIVO" onClose={onClose}>
+    <Sheet title={tr('Invitar a la lectura')} kicker={tr('EN VIVO')} onClose={onClose}>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21 }}>
         Quien tenga la app entra en «Unirme con un código» o abre el enlace. Sin cuenta puede seguir la lectura; con cuenta
         también ilumina versículos.
@@ -739,7 +740,7 @@ function Invitar({ sala, onClose }: { sala: Sala; onClose: () => void }) {
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button
-          label={copied ? 'Enlace copiado' : 'Copiar enlace'}
+          label={copied ? tr('Enlace copiado') : tr('Copiar enlace')}
           kind="outline"
           style={{ flex: 1 }}
           onPress={async () => {
@@ -748,7 +749,7 @@ function Invitar({ sala, onClose }: { sala: Sala; onClose: () => void }) {
             setTimeout(() => setCopied(false), 1800);
           }}
         />
-        {canShare && <Button label="Compartir" style={{ flex: 1 }} onPress={() => shareMessage(message)} />}
+        {canShare && <Button label={tr('Compartir')} style={{ flex: 1 }} onPress={() => shareMessage(message)} />}
       </View>
     </Sheet>
   );

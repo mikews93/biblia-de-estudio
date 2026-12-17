@@ -37,6 +37,7 @@ import { serif, useColors, useSettings } from '@/lib/theme';
 import { enVersion } from '@/lib/enVersion';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   verse: VerseToShare;
   onClose: () => void;
@@ -161,7 +162,7 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
       if (t) setContexto(t);
       setBuscandoContexto(t ? 'no' : 'sin-notas');
     } catch (e) {
-      setBuscandoContexto(e instanceof Error ? e.message : 'No se pudo traer el contexto');
+      setBuscandoContexto(e instanceof Error ? e.message : tr('No se pudo traer el contexto'));
     }
   };
 
@@ -219,7 +220,7 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
       }
       huella('compartir', `${verse.book}.${verse.chapter}.${verse.verse}`);
     } catch (e) {
-      setNote(e instanceof Error ? e.message : 'No se pudo compartir la imagen');
+      setNote(e instanceof Error ? e.message : tr('No se pudo compartir la imagen'));
     } finally {
       setBusy(false);
     }
@@ -263,7 +264,7 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       {/* Este contenedor centra la hoja: con position absolute, alignSelf no la centraba en pantallas anchas. */}
       <View style={styles.sheetWrap} pointerEvents="box-none">
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -287,7 +288,7 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
                   onWordPress={destacar}
                 />
                 <Text style={[styles.hint, { color: colors.muted }]}>
-                  {destacadas.length ? 'Toca otra vez una palabra para quitarle el color' : 'Toca una palabra del versículo para destacarla'}
+                  {destacadas.length ? tr('Toca otra vez una palabra para quitarle el color') : tr('Toca una palabra del versículo para destacarla')}
                 </Text>
               </>
             )}
@@ -298,7 +299,7 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
               {Platform.OS === 'web' && chip('Carrusel', carrusel, abrirCarrusel)}
               <Pressable onPress={sorprender} style={[styles.chip, styles.surprise, { borderColor: colors.border }]} accessibilityRole="button">
                 <IconText icon={SparkIcon} color={colors.text} size={16}>
-                  <Text style={{ color: colors.text, fontWeight: '600' }}>Sorpréndeme</Text>
+                  <Text style={{ color: colors.text, fontWeight: '600' }}>{tr('Sorpréndeme')}</Text>
                 </IconText>
               </Pressable>
             </View>
@@ -322,11 +323,11 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
 
             {tab === 'fondo' && (
               <View style={styles.panel}>
-                <Text style={[styles.section, { color: colors.muted }]}>ILUSTRACIONES</Text>
+                <Text style={[styles.section, { color: colors.muted }]}>{tr('ILUSTRACIONES')}</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.stripScroll} contentContainerStyle={styles.strip}>
                   {FONDOS.filter((f) => f.grupo === 'ilustracion').map(muestra)}
                 </ScrollView>
-                <Text style={[styles.section, { color: colors.muted }]}>COLORES</Text>
+                <Text style={[styles.section, { color: colors.muted }]}>{tr('COLORES')}</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.stripScroll} contentContainerStyle={styles.strip}>
                   {FONDOS.filter((f) => f.grupo === 'color').map(muestra)}
                 </ScrollView>
@@ -358,16 +359,16 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
 
             {tab === 'dedicar' && (
               <View style={styles.panel}>
-                <Text style={[styles.ask, { color: colors.text }]}>¿A quién le hace falta hoy este versículo?</Text>
-                <Text style={[styles.hint, { color: colors.muted }]}>Escríbele unas palabras: van arriba de la imagen, como una nota a mano.</Text>
+                <Text style={[styles.ask, { color: colors.text }]}>{tr('¿A quién le hace falta hoy este versículo?')}</Text>
+                <Text style={[styles.hint, { color: colors.muted }]}>{tr('Escríbele unas palabras: van arriba de la imagen, como una nota a mano.')}</Text>
                 <TextInput
                   value={dedicatoria}
                   onChangeText={setDedicatoria}
-                  placeholder="Para Ana, me acordé de ti"
+                  placeholder={tr('Para Ana, me acordé de ti')}
                   placeholderTextColor={colors.muted}
                   maxLength={40}
                   style={[styles.input, styles.line, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-                  accessibilityLabel="Dedicatoria"
+                  accessibilityLabel={tr('Dedicatoria')}
                 />
                 <View style={styles.row}>
                   {DEDICATORIAS.map((d) => chip(d, dedicatoria === d, () => setDedicatoria(dedicatoria === d ? '' : d), styles.small))}
@@ -377,19 +378,19 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
 
             {tab === 'estudio' && (
               <View style={styles.panel}>
-                <Text style={[styles.ask, { color: colors.text }]}>Una línea de contexto</Text>
+                <Text style={[styles.ask, { color: colors.text }]}>{tr('Una línea de contexto')}</Text>
                 <Text style={[styles.hint, { color: colors.muted }]}>
-                  Quién lo dice, a quién y cuándo, para que el versículo no viaje fuera de su contexto.
+                  {tr('Quién lo dice, a quién y cuándo, para que el versículo no viaje fuera de su contexto.')}
                 </Text>
                 <TextInput
                   value={contexto}
                   onChangeText={setContexto}
-                  placeholder="Por ejemplo: Pablo lo escribe desde la cárcel"
+                  placeholder={tr('Por ejemplo: Pablo lo escribe desde la cárcel')}
                   placeholderTextColor={colors.muted}
                   maxLength={MAX_CONTEXTO}
                   multiline
                   style={[styles.input, styles.line, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-                  accessibilityLabel="Contexto"
+                  accessibilityLabel={tr('Contexto')}
                 />
                 <Pressable
                   onPress={sugerirContexto}
@@ -404,18 +405,18 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
                   </IconText>
                 </Pressable>
                 {buscandoContexto === 'sin-notas' ? (
-                  <Text style={[styles.hint, { color: colors.muted }]}>Los comentarios no tienen notas de este versículo: escribe la tuya.</Text>
+                  <Text style={[styles.hint, { color: colors.muted }]}>{tr('Los comentarios no tienen notas de este versículo: escribe la tuya.')}</Text>
                 ) : buscandoContexto !== 'no' && buscandoContexto !== 'buscando' ? (
                   <Text style={[styles.hint, { color: '#B3412E' }]}>{buscandoContexto}</Text>
                 ) : null}
 
                 <View style={[styles.divider, { backgroundColor: colors.border }]} />
-                <Text style={[styles.ask, { color: colors.text }]}>Una palabra del idioma original</Text>
-                <Text style={[styles.hint, { color: colors.muted }]}>Elige una y se pone al pie de la imagen, con lo que significa.</Text>
+                <Text style={[styles.ask, { color: colors.text }]}>{tr('Una palabra del idioma original')}</Text>
+                <Text style={[styles.hint, { color: colors.muted }]}>{tr('Elige una y se pone al pie de la imagen, con lo que significa.')}</Text>
                 {originales === null ? (
                   <ActivityIndicator color={colors.muted} />
                 ) : originales.length === 0 ? (
-                  <Text style={[styles.hint, { color: colors.muted }]}>Este versículo no tiene palabras originales todavía.</Text>
+                  <Text style={[styles.hint, { color: colors.muted }]}>{tr('Este versículo no tiene palabras originales todavía.')}</Text>
                 ) : (
                   <View style={styles.row}>
                     {originales.map((o) => {
@@ -449,25 +450,25 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
             >
               <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
                 {busy
-                  ? 'Preparando…'
+                  ? tr('Preparando…')
                   : carrusel
                     ? `Compartir ${laminas?.length ?? 0} láminas`
                     : dedicatoria.trim()
-                      ? 'Enviar imagen'
-                      : 'Compartir imagen'}
+                      ? tr('Enviar imagen')
+                      : tr('Compartir imagen')}
               </Text>
             </Pressable>
             <View style={styles.row}>
               {Platform.OS === 'web' && (
                 <Pressable onPress={() => share(true)} disabled={busy} hitSlop={8}>
-                  <Text style={{ color: colors.accent, fontWeight: '600' }}>Descargar</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Descargar')}</Text>
                 </Pressable>
               )}
               <Pressable onPress={() => shareVerse(verse)} hitSlop={8}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Compartir como texto</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Compartir como texto')}</Text>
               </Pressable>
               <Pressable onPress={copy} hitSlop={8}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Copiar</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Copiar')}</Text>
               </Pressable>
             </View>
             {note && <Text style={{ color: colors.muted, textAlign: 'center' }}>{note}</Text>}
@@ -530,7 +531,7 @@ function PublishToCommunity({
       setState('publicado');
       huella('compartir', `${verse.book}.${verse.chapter}.${verse.verse}`);
     } catch (e) {
-      setState(e instanceof Error ? e.message : 'No se pudo publicar');
+      setState(e instanceof Error ? e.message : tr('No se pudo publicar'));
     }
   };
 
@@ -550,7 +551,7 @@ function PublishToCommunity({
     return (
       <Pressable onPress={() => setOpen(true)} style={[styles.publish, { borderColor: colors.border }]} accessibilityRole="button">
         <IconText icon={PeopleIcon} color={colors.accent} size={18} gap={8}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Publicar en Comunidad</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Publicar en Comunidad')}</Text>
         </IconText>
       </Pressable>
     );
@@ -558,9 +559,9 @@ function PublishToCommunity({
   if (!usuario) {
     return (
       <View style={[styles.publishBox, { borderColor: colors.border }]}>
-        <Text style={{ color: colors.text, textAlign: 'center' }}>Para publicar en Comunidad necesitas una cuenta gratuita.</Text>
+        <Text style={{ color: colors.text, textAlign: 'center' }}>{tr('Para publicar en Comunidad necesitas una cuenta gratuita.')}</Text>
         <Pressable onPress={() => router.push('/registro')} hitSlop={8}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Crear mi cuenta</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Crear mi cuenta')}</Text>
         </Pressable>
       </View>
     );
@@ -568,16 +569,16 @@ function PublishToCommunity({
   if (state === 'publicado') {
     return (
       <View style={[styles.publishBox, { borderColor: colors.border }]}>
-        <Text style={{ color: colors.text, fontWeight: '600' }}>Publicado en Comunidad</Text>
+        <Text style={{ color: colors.text, fontWeight: '600' }}>{tr('Publicado en Comunidad')}</Text>
         <Pressable onPress={goToCommunity} hitSlop={8}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver en Comunidad</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver en Comunidad')}</Text>
         </Pressable>
       </View>
     );
   }
   return (
     <View style={[styles.publishBox, { borderColor: colors.border }]}>
-      <Text style={{ color: colors.text, fontWeight: '700' }}>Publicar en Comunidad</Text>
+      <Text style={{ color: colors.text, fontWeight: '700' }}>{tr('Publicar en Comunidad')}</Text>
       <View style={styles.row}>
         {option('Esta imagen', as === 'imagen', () => setAs('imagen'))}
         {option('Como resaltado', as === 'resaltado', () => setAs('resaltado'))}
@@ -585,7 +586,7 @@ function PublishToCommunity({
       <TextInput
         value={comment}
         onChangeText={setComment}
-        placeholder="¿Qué te dice este versículo? (opcional)"
+        placeholder={tr('¿Qué te dice este versículo? (opcional)')}
         placeholderTextColor={colors.muted}
         multiline
         maxLength={1000}

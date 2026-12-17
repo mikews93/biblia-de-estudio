@@ -13,6 +13,7 @@ import { tipoLabel } from '@/lib/comunidad';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** El perfil de alguien de la comunidad: su nombre, la amistad y lo que comparte contigo. */
 export default function PersonScreen() {
   const colors = useColors();
@@ -33,15 +34,15 @@ export default function PersonScreen() {
   useEffect(load, [load]);
 
   const unfriend = async () => {
-    if (!(await confirm(`¿Quitar a ${person?.nombre} de tus amigos?`, 'Dejarán de ver lo que comparten solo con amigos.', 'Quitar'))) return;
+    if (!(await confirm(`¿Quitar a ${person?.nombre} de tus amigos?`, t('Dejarán de ver lo que comparten solo con amigos.'), t('Quitar')))) return;
     run(() => removeFriend(id).then(load));
   };
 
   const blockPerson = async () => {
     const ok = await confirm(
       `¿Bloquear a ${person?.nombre}?`,
-      'Dejarán de verse: sus publicaciones, comentarios y solicitudes no te llegarán, y tampoco verá las tuyas. Si son amigos, la amistad se quita. No se le avisa.',
-      'Bloquear',
+      t('Dejarán de verse: sus publicaciones, comentarios y solicitudes no te llegarán, y tampoco verá las tuyas. Si son amigos, la amistad se quita. No se le avisa.'),
+      t('Bloquear'),
     );
     if (ok) run(() => block(id).then(load));
   };
@@ -57,11 +58,11 @@ export default function PersonScreen() {
 
   const action = {
     yo: null,
-    amigos: <Button label="Amigos" icon={CheckIcon} kind="outline" onPress={unfriend} busy={busy} />,
-    enviada: <Button label="Solicitud enviada" kind="outline" onPress={() => run(() => removeFriend(id).then(load))} busy={busy} />,
-    recibida: <Button label="Aceptar amistad" onPress={() => run(() => answerFriend(id, true).then(load))} busy={busy} />,
-    none: <Button label="Agregar como amigo" onPress={() => run(() => askFriend({ usuario: id }).then(load))} busy={busy} />,
-    bloqueada: <Button label="Desbloquear" kind="outline" onPress={() => run(() => unblock(id).then(load))} busy={busy} />,
+    amigos: <Button label={t('Amigos')} icon={CheckIcon} kind="outline" onPress={unfriend} busy={busy} />,
+    enviada: <Button label={t('Solicitud enviada')} kind="outline" onPress={() => run(() => removeFriend(id).then(load))} busy={busy} />,
+    recibida: <Button label={t('Aceptar amistad')} onPress={() => run(() => answerFriend(id, true).then(load))} busy={busy} />,
+    none: <Button label={t('Agregar como amigo')} onPress={() => run(() => askFriend({ usuario: id }).then(load))} busy={busy} />,
+    bloqueada: <Button label={t('Desbloquear')} kind="outline" onPress={() => run(() => unblock(id).then(load))} busy={busy} />,
   }[person.relacion ?? 'none'];
 
   return (
@@ -94,7 +95,7 @@ export default function PersonScreen() {
         {action && <View style={{ alignSelf: 'stretch', marginTop: 8 }}>{action}</View>}
         {person.relacion === 'yo' && (
           <Button
-            label="Editar mi perfil"
+            label={t('Editar mi perfil')}
             kind="outline"
             onPress={() => navigate(() => router.push('/cuenta'), 'forward')}
             style={{ alignSelf: 'stretch', marginTop: 8 }}
@@ -107,13 +108,13 @@ export default function PersonScreen() {
 
       {person.relacion === 'bloqueada' ? (
         <Text style={[text.body, styles.blocked, { color: colors.muted }]}>
-          Bloqueaste a esta persona. No ves lo que comparte y ella no ve lo tuyo.
+          {t('Bloqueaste a esta persona. No ves lo que comparte y ella no ve lo tuyo.')}
         </Text>
       ) : (
         <PersonPosts person={person} posts={posts} />
       )}
       {person.relacion !== 'yo' && person.relacion !== 'bloqueada' && (
-        <Button label="Bloquear a esta persona" kind="quiet" onPress={blockPerson} busy={busy} style={styles.block} />
+        <Button label={t('Bloquear a esta persona')} kind="quiet" onPress={blockPerson} busy={busy} style={styles.block} />
       )}
     </ScrollView>
   );
@@ -125,7 +126,7 @@ function SharedGroups({ person }: { person: Persona }) {
   const yo = person.relacion === 'yo';
   return (
     <View testID="grupos-en-comun">
-      <SectionTitle>{yo ? 'Tus grupos' : 'Grupos en común'}</SectionTitle>
+      <SectionTitle>{yo ? t('Tus grupos') : t('Grupos en común')}</SectionTitle>
       <View style={styles.groups}>
         {person.grupos!.map((g) => (
           <Pressable
@@ -149,7 +150,7 @@ function SharedGroups({ person }: { person: Persona }) {
         ))}
       </View>
       {!yo && (
-        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>Solo ves los grupos en que están los dos.</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>{t('Solo ves los grupos en que están los dos.')}</Text>
       )}
     </View>
   );
@@ -164,8 +165,8 @@ function PersonPosts({ person, posts }: { person: Persona; posts: Publicacion[] 
       {posts.length === 0 ? (
         <Text style={[text.body, { color: colors.muted }]}>
           {person.relacion === 'amigos' || person.relacion === 'yo'
-            ? 'Todavía no hay publicaciones.'
-            : 'Cuando sean amigos verás lo que lee y comparte con sus amigos.'}
+            ? t('Todavía no hay publicaciones.')
+            : t('Cuando sean amigos verás lo que lee y comparte con sus amigos.')}
         </Text>
       ) : (
         <View style={{ gap: 14 }}>

@@ -10,6 +10,7 @@ import { type Rango, type Toque, toneOf } from '@/lib/vivo';
 
 import { CreditoVersion, useVersion } from './Guion';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   bookName: string;
   chapter: number;
@@ -75,7 +76,7 @@ export default function TextoVivo({ bookName, chapter, verses: all, toques, foco
             onLayout={(e) => onVerseLayout(n, e.nativeEvent.layout.y)}
             accessibilityRole="button"
             accessibilityLabel={`Versículo ${label ?? n}${focused ? `, señalado por ${guia}` : ''}${who.length ? `, iluminado por ${who.map((t) => t.nombre).join(', ')}` : ''}`}
-            accessibilityHint={lead ? 'Señalarlo para todos' : mine ? 'Apagar tu luz' : 'Iluminarlo para todos'}
+            accessibilityHint={lead ? tr('Señalarlo para todos') : mine ? tr('Apagar tu luz') : tr('Iluminarlo para todos')}
             style={({ pressed }) => [
               styles.verse,
               tone && { backgroundColor: dark ? tone.dark : tone.light },

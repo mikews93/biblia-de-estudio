@@ -17,6 +17,7 @@ import {
 } from '@/lib/escuchaCompleta';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** Segundos de la cuenta atrás entre el capítulo y la conversación. */
 const PUENTE_S = 7;
 
@@ -108,9 +109,9 @@ export function PuenteConversacion({ escucha, colors, desdePodcast }: { escucha:
           <TalkIcon color={colors.warm} size={22} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>Sigue la conversación</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Sigue la conversación')}</Text>
           <Text style={[styles.tarjetaTitulo, { color: colors.text, fontFamily: serif }]}>Ana y Tomás conversan sobre {escucha.title}</Text>
-          <Text style={[styles.tarjetaTexto, { color: colors.muted }]}>Lo que acabas de oír, de dónde viene y qué te dice hoy.</Text>
+          <Text style={[styles.tarjetaTexto, { color: colors.muted }]}>{t('Lo que acabas de oír, de dónde viene y qué te dice hoy.')}</Text>
         </View>
       </View>
       {!quieto && (
@@ -124,7 +125,7 @@ export function PuenteConversacion({ escucha, colors, desdePodcast }: { escucha:
           accessibilityRole="button"
           style={({ pressed }) => [styles.secundario, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && styles.pressed]}
         >
-          <Text style={[styles.secundarioTexto, { color: colors.text }]}>Ahora no</Text>
+          <Text style={[styles.secundarioTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
         </Pressable>
         <Pressable
           onPress={() => ir.current()}
@@ -133,7 +134,7 @@ export function PuenteConversacion({ escucha, colors, desdePodcast }: { escucha:
           style={({ pressed }) => [styles.primario, { backgroundColor: colors.warm }, pressed && styles.pressed]}
         >
           <PlayIcon color={colors.surface} size={16} />
-          <Text style={[styles.primarioTexto, { color: colors.surface }]}>Escuchar ya</Text>
+          <Text style={[styles.primarioTexto, { color: colors.surface }]}>{t('Escuchar ya')}</Text>
         </Pressable>
       </View>
     </Appear>
@@ -164,8 +165,8 @@ export function FinalEscucha({
       : []),
     {
       key: 'estudiar',
-      titulo: 'Estudiar',
-      texto: 'Todo el capítulo',
+      titulo: t('Estudiar'),
+      texto: t('Todo el capítulo'),
       icono: <OpenBookIcon color={colors.accent} size={19} />,
       onPress: () => {
         irAlEstudio();
@@ -178,7 +179,7 @@ export function FinalEscucha({
           {
             key: 'siguiente',
             titulo: siguiente,
-            texto: 'Escuchar completo',
+            texto: t('Escuchar completo'),
             icono: <NextChapterIcon color={colors.accent} size={19} />,
             onPress: () => siguienteCapitulo(version),
             fuerte: false,
@@ -190,7 +191,7 @@ export function FinalEscucha({
   return (
     <Appear from={10} style={[styles.final, { borderColor: colors.border }]}>
       <Text style={[styles.kicker, { color: colors.warm, textAlign: 'center' }]}>Escuchaste {escucha.title}</Text>
-      <Text style={[styles.finalTitulo, { color: colors.text, fontFamily: serif }]}>¿Te quedó alguna pregunta?</Text>
+      <Text style={[styles.finalTitulo, { color: colors.text, fontFamily: serif }]}>{t('¿Te quedó alguna pregunta?')}</Text>
       <View style={styles.opciones}>
         {opciones.map((o) => (
           <Pressable
