@@ -43,7 +43,7 @@ export default function HoyNinos() {
             onPress={() => go('/ninos')}
             style={({ pressed }) => [styles.estrellas, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={`${totalEstrellas(s)} estrellas. Ver el camino`}
+            accessibilityLabel={t('{totalEstrellas} estrellas. Ver el camino', { totalEstrellas: totalEstrellas(s) })}
           >
             <StarIcon filled color={colors.warm} size={20} />
             <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 18 }}>{totalEstrellas(s)}</Text>

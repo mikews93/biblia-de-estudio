@@ -411,7 +411,7 @@ export default function Reader() {
               onPress={() => openFicha({ id: t.ficha![0], nombre: t.ficha![1] })}
               style={{ color: colors.accent, fontWeight: '700', textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.accent }}
               accessibilityRole="link"
-              accessibilityLabel={`Ficha de ${t.ficha[1]}`}
+              accessibilityLabel={tr('Ficha de {ficha}', { ficha: t.ficha[1] })}
             >
               {t.texto}
             </Text>
@@ -561,7 +561,7 @@ export default function Reader() {
               {
                 key: 'interlineal',
                 label: tr('Interlineal'),
-                hint: `Ver cada palabra en ${original(book).name} debajo del texto, con su significado`,
+                hint: tr('Ver cada palabra en {original} debajo del texto, con su significado', { original: original(book).name }),
                 icon: (c: string) => <InterlinearIcon color={c} size={22} letter={original(book).icon} />,
                 onPress: () => update({ study: !settings.study }),
                 on: settings.study,
@@ -573,7 +573,7 @@ export default function Reader() {
               {
                 key: 'original',
                 label: `Oír en ${original(book).rtl ? 'hebreo' : 'griego'}`,
-                hint: `Escuchar el capítulo en ${original(book).name}, con cada palabra iluminada en el interlineal`,
+                hint: tr('Escuchar el capítulo en {original}, con cada palabra iluminada en el interlineal', { original: original(book).name }),
                 icon: (c: string) => <OriginalIcon color={c} size={20} letter={original(book).icon} />,
                 onPress: () => playOriginal(bookId, chapter, title),
               },
@@ -588,7 +588,7 @@ export default function Reader() {
             key: 'recorrido',
             label: journeysFor(bookId, chapter).length ? tr('Recorrido') : tr('En el mapa'),
             hint: journeysFor(bookId, chapter).length
-              ? `Seguir en el mapa: ${journeysFor(bookId, chapter)[0].title}`
+              ? tr('Seguir en el mapa: {journeysFor}', { journeysFor: journeysFor(bookId, chapter)[0].title })
               : tr('Seguir en el mapa los lugares del capítulo mientras lees o escuchas'),
             icon: (c: string) => <RouteIcon color={c} size={20} />,
             onPress: () => navigate(() => router.push(recorridoHref(bookId, chapter) as never), 'forward'),
@@ -837,8 +837,8 @@ export default function Reader() {
             {interlinearOn && (
               <Text style={[styles.studyHint, { color: colors.muted }]}>
                 {listening
-                  ? `Cada ${original(book).word} se ilumina mientras suena. Tócala para saltar a ella.`
-                  : `Toca una ${original(book).word} para ver su significado y gramática.`}
+                  ? tr('Cada {original} se ilumina mientras suena. Tócala para saltar a ella.', { original: original(book).word })
+                  : tr('Toca una {original} para ver su significado y gramática.', { original: original(book).word })}
               </Text>
             )}
           </View>
@@ -1028,7 +1028,7 @@ export default function Reader() {
                   onPress={() => paint(c)}
                   hitSlop={6}
                   accessibilityRole="button"
-                  accessibilityLabel={pintado(c) ? `Quitar resaltado ${c}` : `Resaltar en ${c}`}
+                  accessibilityLabel={pintado(c) ? tr('Quitar resaltado {c}', { c }) : tr('Resaltar en {c}', { c })}
                   style={({ pressed }) => [
                     styles.swatch,
                     { backgroundColor: HIGHLIGHT_COLORS[c], borderColor: pintado(c) ? colors.accent : colors.border },
@@ -1051,7 +1051,7 @@ export default function Reader() {
           </View>
           {varios ? (
             <Text style={[styles.consejo, { color: colors.muted }]}>
-              {multi ? `${sel.length} versículos elegidos · toca otros para sumarlos o quitarlos` : tr('Toca otros versículos para sumarlos')}
+              {multi ? tr('{length} versículos elegidos · toca otros para sumarlos o quitarlos', { length: sel.length }) : tr('Toca otros versículos para sumarlos')}
             </Text>
           ) : (
             <>

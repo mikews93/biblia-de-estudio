@@ -66,7 +66,7 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
     <Modal visible animationType="fade" onRequestClose={() => terminar(false)}>
       <View style={[styles.fondo, { backgroundColor: colors.background }]}>
         <View style={styles.barra}>
-          <View style={styles.puntos} accessibilityLabel={`Paso ${paso + 1} de ${PASOS}`}>
+          <View style={styles.puntos} accessibilityLabel={tr('Paso {paso} de {PASOS}', { paso: paso + 1, PASOS })}>
             {Array.from({ length: PASOS }, (_, i) => (
               <View key={i} style={[styles.punto, { backgroundColor: i <= paso ? colors.accent : colors.border }, i === paso && styles.puntoActivo]} />
             ))}
@@ -143,7 +143,7 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
                 >
                   <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>A</Text>
                 </Pressable>
-                <View style={styles.regla} accessibilityLabel={`Tamaño de letra ${settings.fontSize}`}>
+                <View style={styles.regla} accessibilityLabel={tr('Tamaño de letra {fontSize}', { fontSize: settings.fontSize })}>
                   {Array.from({ length: 9 }, (_, i) => 14 + i * 2).map((n) => (
                     <View key={n} style={[styles.marca, { backgroundColor: settings.fontSize >= n ? colors.accent : colors.border, height: 6 + (n - 14) * 0.8 }]} />
                   ))}

@@ -173,7 +173,7 @@ function Quien({ p, colors }: { p: PersonaLider; colors: Colors }) {
         <View style={[styles.row, { gap: 5, marginTop: 3 }]}>
           {p.caminoTerminado ? <CheckIcon color={colors.accent} size={13} strokeWidth={2.6} /> : <RouteIcon color={colors.muted} size={13} />}
           <Text style={[text.small, { color: p.caminoTerminado ? colors.accent : colors.muted }]}>
-            {p.caminoTerminado ? `Terminó el camino el ${fechaCorta(p.caminoTerminado)}` : t('Camino de preparación sin terminar')}
+            {p.caminoTerminado ? t('Terminó el camino el {fechaCorta}', { fechaCorta: fechaCorta(p.caminoTerminado) }) : t('Camino de preparación sin terminar')}
             {p.solteria ? ' · Llamado/a a la soltería por ahora' : ''}
           </Text>
         </View>

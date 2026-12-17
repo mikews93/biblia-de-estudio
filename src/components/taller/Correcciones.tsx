@@ -154,7 +154,7 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
                 ? tr('Ninguna corrección elegida')
                 : elegidas.length === 1
                   ? tr('Aplicar 1 corrección')
-                  : `Aplicar ${elegidas.length} correcciones`}
+                  : tr('Aplicar {length} correcciones', { length: elegidas.length })}
             </Text>
           </Pressable>
         )}

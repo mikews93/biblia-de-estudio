@@ -197,7 +197,7 @@ export function CreditoCapitulo({ version, colors, deLaApi }: CreditoProps) {
                     pressed && { opacity: 0.7 },
                   ]}
                   accessibilityRole="link"
-                  accessibilityLabel={`Conocer más en ${principal.label}`}
+                  accessibilityLabel={t('Conocer más en {label}', { label: principal.label })}
                 >
                   <Text style={[creditoStyles.botonTexto, { color: colors.text }]}>{t('Conocer más')}</Text>
                 </Pressable>

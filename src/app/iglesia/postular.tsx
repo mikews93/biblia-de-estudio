@@ -105,7 +105,7 @@ export default function PostularIglesia() {
           <Estado
             colors={colors}
             tone="wait"
-            title={`${postulacion.nombre} está en revisión`}
+            title={t('{nombre} está en revisión', { nombre: postulacion.nombre })}
             body="Te avisaremos con una notificación cuando la revisemos. Si hace falta algo, te escribiremos al contacto que nos diste."
           />
         </Appear>
@@ -113,7 +113,7 @@ export default function PostularIglesia() {
         <>
           {postulacion?.estado === 'rechazada' && (
             <Appear delay={60}>
-              <Estado colors={colors} tone="warn" title={`Aún no pudimos aprobar ${postulacion.nombre}`} body={postulacion.motivo ?? ''}>
+              <Estado colors={colors} tone="warn" title={t('Aún no pudimos aprobar {nombre}', { nombre: postulacion.nombre })} body={postulacion.motivo ?? ''}>
                 <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>{t('Corrige lo que haga falta y envíala de nuevo.')}</Text>
               </Estado>
             </Appear>

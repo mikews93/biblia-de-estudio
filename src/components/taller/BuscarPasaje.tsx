@@ -297,7 +297,7 @@ export default function BuscarPasaje({ books, pasaje, onElegir }: { books: Book[
           </View>
           {resultados.length > 0 && (
             <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 10 }}>
-              Búsqueda con IA{abbr ? `: buscó en la RV1909 y ves el texto en tu ${abbr}` : ''}. Tú eliges el pasaje; luego puedes ajustar los versículos.
+              Búsqueda con IA{abbr ? tr(': buscó en la RV1909 y ves el texto en tu {abbr}', { abbr }) : ''}. Tú eliges el pasaje; luego puedes ajustar los versículos.
             </Text>
           )}
         </View>

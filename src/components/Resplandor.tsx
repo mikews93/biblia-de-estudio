@@ -102,7 +102,7 @@ export default function Resplandor({ nivel, dias, onClose }: Props) {
 
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={`${nivel.titulo}. Toca para cerrar`}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr('{titulo}. Toca para cerrar', { titulo: nivel.titulo })}>
         <Animated.View
           style={[
             StyleSheet.absoluteFill,

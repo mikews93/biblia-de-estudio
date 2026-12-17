@@ -160,7 +160,7 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
                       onPress={() => cambiar(i, { correcta: n })}
                       accessibilityRole="radio"
                       accessibilityState={{ selected: q.correcta === n }}
-                      accessibilityLabel={`La correcta es la ${LETRAS[n]}`}
+                      accessibilityLabel={tr('La correcta es la {n}', { n: LETRAS[n] })}
                       style={[styles.letra, { borderColor: q.correcta === n ? colors.warm : colors.border, backgroundColor: q.correcta === n ? colors.warm : 'transparent' }]}
                     >
                       {q.correcta === n ? <CheckIcon color={colors.background} size={15} strokeWidth={3} /> : <Text style={{ color: colors.text, fontWeight: '700' }}>{LETRAS[n]}</Text>}

@@ -133,11 +133,11 @@ export default function AccountScreen() {
 
   const connect = (p: Proveedor) => {
     setViaje(p);
-    extAction.run(async () => (await entrarCon(p, 'conectar')) && flash(`${NOMBRE[p]} quedó conectado`)).finally(() => setViaje(null));
+    extAction.run(async () => (await entrarCon(p, 'conectar')) && flash(t('{p} quedó conectado', { p: NOMBRE[p] }))).finally(() => setViaje(null));
   };
 
   const disconnect = async (p: Proveedor) => {
-    const msg = `Ya no podrás entrar con ${NOMBRE[p]}. Tu foto y tu nombre se quedan como están.`;
+    const msg = t('Ya no podrás entrar con {p}. Tu foto y tu nombre se quedan como están.', { p: NOMBRE[p] });
     if (!(await confirm(`¿Desconectar ${NOMBRE[p]}?`, msg, t('Desconectar')))) return;
     setViaje(p);
     extAction.run(() => desconectar(p)).finally(() => setViaje(null));
@@ -147,7 +147,7 @@ export default function AccountScreen() {
     const msg = hasPassword
       ? t('Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con tu correo y tu contraseña.')
       : cuentas.length
-        ? `Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con ${NOMBRE[cuentas[0].proveedor]}.`
+        ? t('Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con {proveedor}.', { proveedor: NOMBRE[cuentas[0].proveedor] })
         : t('Tu cuenta no tiene correo: si sales, no podrás volver a entrar en ella.');
     if (!(await confirm(t('¿Cerrar sesión en este dispositivo?'), msg, t('Cerrar sesión')))) return;
     await signOut();
@@ -180,7 +180,7 @@ export default function AccountScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.filaTitulo, { color: colors.text }]}>{NOMBRE[p]}</Text>
                   <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
-                    {c ? (c.nombre ? `Conectado como ${c.nombre}` : t('Conectado')) : t('Sin conectar')}
+                    {c ? (c.nombre ? t('Conectado como {nombre}', { nombre: c.nombre }) : t('Conectado')) : t('Sin conectar')}
                   </Text>
                 </View>
                 {c ? (
@@ -212,7 +212,7 @@ export default function AccountScreen() {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[styles.filaTitulo, { color: colors.text }]}>{t('Correo y contraseña')}</Text>
                 <Text style={[styles.filaDetalle, { color: colors.muted }]} numberOfLines={1}>
-                  {hasPassword ? usuario.correo : usuario.correo ? `${usuario.correo} · sin contraseña` : t('Para entrar desde otro dispositivo')}
+                  {hasPassword ? usuario.correo : usuario.correo ? t('{correo} · sin contraseña', { correo: usuario.correo }) : t('Para entrar desde otro dispositivo')}
                 </Text>
               </View>
               {clave ? <ChevronUpIcon color={colors.muted} size={18} /> : <ChevronDownIcon color={colors.muted} size={18} />}
@@ -263,7 +263,7 @@ export default function AccountScreen() {
             colors={colors}
             Icon={ChurchIcon}
             titulo={anfitriona ? anfitriona.nombre : t('Iglesia anfitriona')}
-            detalle={anfitriona ? `Anfitriona · ${anfitriona.lampara} preguntas al día` : t('Entra con el código de tu iglesia')}
+            detalle={anfitriona ? t('Anfitriona · {lampara} preguntas al día', { lampara: anfitriona.lampara }) : t('Entra con el código de tu iglesia')}
             onPress={() => go('/iglesia')}
           />
           {modo !== 'jovenes' && (
@@ -286,7 +286,7 @@ export default function AccountScreen() {
         <Lista colors={colors}>
           <Fila colors={colors} Icon={LockIcon} titulo={t('Privacidad')} detalle={t('Qué guardamos y cómo borrarlo')} onPress={() => go('/privacidad')} quieta />
           <Fila colors={colors} Icon={DocumentIcon} titulo={t('Términos')} detalle={t('Las reglas, en palabras sencillas')} onPress={() => go('/terminos')} quieta />
-          <Fila colors={colors} Icon={FlameIcon} titulo={t('Acerca de Zarza')} detalle={`Versión ${etiqueta(version)} · reportar un fallo`} onPress={() => go('/acerca')} quieta />
+          <Fila colors={colors} Icon={FlameIcon} titulo={t('Acerca de Zarza')} detalle={t('Versión {etiqueta} · reportar un fallo', { etiqueta: etiqueta(version) })} onPress={() => go('/acerca')} quieta />
         </Lista>
       </Appear>
 

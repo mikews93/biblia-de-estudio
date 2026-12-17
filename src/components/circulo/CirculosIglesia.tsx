@@ -97,7 +97,7 @@ function Circulo({ c, colors, onDone }: { c: CirculoCuidado; colors: Colors; onD
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }}>{c.nombre}</Text>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>
             {rangoEdad(c)} · {c.miembros}/{c.max} personas{c.miembros ? ` (${c.hombres} H, ${c.mujeres} M)` : ''}
-            {c.pendientes ? ` · ${c.pendientes} por aprobar` : ''}
+            {c.pendientes ? tr(' · {pendientes} por aprobar', { pendientes: c.pendientes }) : ''}
           </Text>
           {c.hermanas.length > 0 && <Text style={{ color: colors.warm, fontSize: 12, marginTop: 2 }}>Con {c.hermanas.join(', ')}</Text>}
         </View>
@@ -107,7 +107,7 @@ function Circulo({ c, colors, onDone }: { c: CirculoCuidado; colors: Colors; onD
         {c.lideres.map((l) => (
           <View key={l.id} style={[styles.lider, { borderColor: colors.border, backgroundColor: colors.surface }]}>
             <Text style={{ color: colors.text, fontSize: 13 }}>{l.nombre}</Text>
-            <Pressable onPress={() => act.run(() => quitarLider(c.id, l.id)).then(onDone)} hitSlop={8} accessibilityLabel={`Quitar a ${l.nombre} como líder`}>
+            <Pressable onPress={() => act.run(() => quitarLider(c.id, l.id)).then(onDone)} hitSlop={8} accessibilityLabel={tr('Quitar a {nombre} como líder', { nombre: l.nombre })}>
               <CloseIcon color={colors.muted} size={14} />
             </Pressable>
           </View>

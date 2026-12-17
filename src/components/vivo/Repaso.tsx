@@ -273,7 +273,7 @@ export function TarjetaRepaso({ tarjeta: t, respuestas, presentes, guia, me, lea
         {verPregunta && q && (
         <>
         {/* Una marca por pregunta: verde si el grupo la acertó, la de ahora con borde */}
-        {!ruleta && <View style={styles.dots} accessibilityLabel={`Pregunta ${t.paso + 1} de ${preguntas.length}`}>
+        {!ruleta && <View style={styles.dots} accessibilityLabel={tr('Pregunta {t} de {length}', { t: t.paso + 1, length: preguntas.length })}>
           {preguntas.map((p, i) => {
             const shown = reveladas.includes(i);
             const ok = shown && acertoElGrupo(respuestas?.votos?.[i] ?? [], p.correcta);
@@ -660,7 +660,7 @@ function Final({
         <Text style={[vivoText.kicker, { color: colors.warm }]}>{tr('RESULTADO')}</Text>
         {modo === 'grupo' && (
           <Text style={[styles.finalTitle, { color: colors.text }]}>
-            {ruleta ? `${quien} sumó ${(puntosGrupo ?? 0).toLocaleString('es')} puntos` : `${quien} acertó ${aciertos} de ${total}`}
+            {ruleta ? `${quien} sumó ${(puntosGrupo ?? 0).toLocaleString('es')} puntos` : tr('{quien} acertó {aciertos} de {total}', { quien, aciertos, total })}
           </Text>
         )}
         {modo === 'equipos' && (

@@ -45,7 +45,7 @@ export default function ReaderHeader({ title, progress, onSettings, toolbar }: P
           <Pressable
             onPress={() => navigate(() => router.push('/libros'))}
             accessibilityRole="button"
-            accessibilityLabel={`${title}. Elegir libro y capítulo`}
+            accessibilityLabel={t('{title}. Elegir libro y capítulo', { title })}
             style={({ pressed }) => [styles.title, pressed && styles.pressed]}
           >
             <Text style={[styles.titleText, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>

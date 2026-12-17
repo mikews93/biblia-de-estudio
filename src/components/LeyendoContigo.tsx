@@ -6,6 +6,7 @@ import { apiSinCuenta } from '@/lib/comunidad';
 import type { Colors } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
+import { t } from '@/lib/i18n';
 
 /** Cada cuánto el capítulo abierto dice «sigo aquí». El servidor cuenta 3 minutos: caben dos latidos. */
 const LATIDO_MS = 90_000;
@@ -65,7 +66,7 @@ export default function LeyendoContigo({ libro, capitulo, colors }: { libro: str
       }}
       style={({ pressed }) => [styles.chip, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.7 }]}
       accessibilityRole="link"
-      accessibilityLabel={`${frase}. Abrir la charla del capítulo`}
+      accessibilityLabel={t('{frase}. Abrir la charla del capítulo', { frase })}
       testID="leyendo-contigo"
     >
       <View style={[styles.punto, { backgroundColor: colors.warm }]} />

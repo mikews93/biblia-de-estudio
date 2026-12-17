@@ -76,7 +76,7 @@ export default function ConocerScreen() {
             </View>
           </View>
           <Text style={[styles.kicker, { color: colors.warm, marginTop: 12 }]}>
-            CONOCERNOS · {c.terminado ? 'CERRADO' : c.progreso.terminado ? tr('SEMANA COMPLETA') : `DÍA ${c.progreso.dia} DE ${DIAS_CONOCER}`}
+            CONOCERNOS · {c.terminado ? 'CERRADO' : c.progreso.terminado ? tr('SEMANA COMPLETA') : tr('DÍA {dia} DE {DIAS_CONOCER}', { dia: c.progreso.dia, DIAS_CONOCER })}
           </Text>
           <Text style={[styles.pairTitle, { color: colors.text }]}>Tú y {nombre}</Text>
           <Puntos hechos={c.dias.filter((d) => d.mia && d.suya).length} colors={colors} />
@@ -122,7 +122,7 @@ export default function ConocerScreen() {
 
 function Puntos({ hechos, colors }: { hechos: number; colors: Colors }) {
   return (
-    <View style={styles.dots} accessibilityLabel={`${hechos} de ${DIAS_CONOCER} días hechos`}>
+    <View style={styles.dots} accessibilityLabel={tr('{hechos} de {DIAS_CONOCER} días hechos', { hechos, DIAS_CONOCER })}>
       {Array.from({ length: DIAS_CONOCER }, (_, i) => (
         <View key={i} style={[styles.dot, { backgroundColor: i < hechos ? colors.warm : colors.border }, i === DIAS_CONOCER - 1 && styles.dotLast]} />
       ))}
@@ -207,7 +207,7 @@ function Hoy({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; colors
           <Text style={[styles.pregunta, { color: colors.text }]}>{contenido.pregunta}</Text>
           {editando ? (
             <>
-              <Field value={borrador} onChangeText={setBorrador} multiline maxLength={1200} placeholder={`Escribe con calma. ${nombre} lo verá cuando también responda.`} style={{ marginTop: 10 }} />
+              <Field value={borrador} onChangeText={setBorrador} multiline maxLength={1200} placeholder={tr('Escribe con calma. {nombre} lo verá cuando también responda.', { nombre })} style={{ marginTop: 10 }} />
               <View style={[styles.rowButtons, { marginTop: 10 }]}>
                 <Button label={tr('Guardar mi respuesta')} onPress={guardar} busy={act.busy} disabled={!borrador.trim()} style={{ flex: 1 }} />
                 {!!r.mia && <Button label={tr('Cancelar')} kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />}
@@ -268,7 +268,7 @@ function QueSigue({ c, nombre, colors, onCharla }: { c: Conocer; nombre: string;
     if (await act.run(() => cambiarEtapa('relacion'))) go('/pareja');
   };
   const cerrar = async () => {
-    if (await confirm(tr('¿Cerrar «Conocernos»?'), `Se le avisará a ${nombre} con delicadeza. Podrán seguir siendo hermanos en el círculo.`, tr('Cerrar'))) {
+    if (await confirm(tr('¿Cerrar «Conocernos»?'), tr('Se le avisará a {nombre} con delicadeza. Podrán seguir siendo hermanos en el círculo.', { nombre }), tr('Cerrar'))) {
       await act.run(() => cerrarConocer(c.id));
       router.back();
     }
@@ -334,7 +334,7 @@ function Charla({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; col
       </View>
       <View style={[styles.composer, { borderTopColor: colors.border }]}>
         <View style={{ flex: 1 }}>
-          <Field value={texto} onChangeText={setTexto} multiline maxLength={1000} placeholder={`Mensaje para ${nombre}`} style={{ minHeight: 44 }} />
+          <Field value={texto} onChangeText={setTexto} multiline maxLength={1000} placeholder={tr('Mensaje para {nombre}', { nombre })} style={{ minHeight: 44 }} />
         </View>
         <Button label={tr('Enviar')} onPress={enviar} busy={act.busy} disabled={!texto.trim()} />
       </View>
@@ -358,7 +358,7 @@ function Cuidados({ c, nombre, colors, onDone }: { c: Conocer; nombre: string; c
     if (await act.run(() => pedirAcompanamiento(c.id))) onDone();
   };
   const cerrar = async () => {
-    if (await confirm(tr('¿Cerrar «Conocernos»?'), `Se le avisará a ${nombre} con delicadeza y la conversación terminará.`, tr('Cerrar'))) {
+    if (await confirm(tr('¿Cerrar «Conocernos»?'), tr('Se le avisará a {nombre} con delicadeza y la conversación terminará.', { nombre }), tr('Cerrar'))) {
       if (await act.run(() => cerrarConocer(c.id))) router.back();
     }
   };

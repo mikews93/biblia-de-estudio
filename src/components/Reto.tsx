@@ -91,15 +91,15 @@ function Hero({
 }) {
   const index = run.dates.indexOf(today);
   const status = plan?.finished
-    ? `Terminado el ${shortDate(plan.finished)}`
+    ? t('Terminado el {shortDate}', { shortDate: shortDate(plan.finished) })
     : run.end < today
-      ? `Terminó el ${shortDate(run.end)}`
+      ? t('Terminó el {shortDate}', { shortDate: shortDate(run.end) })
       : run.start > today
         ? run.daysToStart === 1
           ? t('Empieza mañana')
-          : `Empieza en ${run.daysToStart} días`
+          : t('Empieza en {daysToStart} días', { daysToStart: run.daysToStart })
         : index >= 0
-          ? `Hoy es el día ${index + 1} de ${run.dates.length}`
+          ? t('Hoy es el día {index} de {length}', { index: index + 1, length: run.dates.length })
           : t('Hoy es día de descanso');
   return (
     <Appear>
@@ -272,7 +272,7 @@ function Joined({
           <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]}>
             {progress.behind === 1
               ? t('Una lectura de días anteriores te espera.')
-              : `${progress.behind} lecturas de días anteriores te esperan.`}{' '}
+              : t('{behind} lecturas de días anteriores te esperan.', { behind: progress.behind })}{' '}
             Léelas cuando puedas, sin prisa.
           </Text>
         )}
@@ -603,7 +603,7 @@ function Company({
               <Text style={{ color: colors.text, fontWeight: '700' }}>{g.nombre}</Text>
               <Text style={{ color: colors.muted, fontSize: 13 }}>
                 {g.lectura?.estado === 'activo'
-                  ? `${g.leyeronHoy} de ${g.miembros} leyeron la lectura de hoy`
+                  ? t('{leyeronHoy} de {miembros} leyeron la lectura de hoy', { leyeronHoy: g.leyeronHoy, miembros: g.miembros })
                   : `${g.miembros} ${g.miembros === 1 ? 'persona' : 'personas'} en el reto`}
               </Text>
             </View>

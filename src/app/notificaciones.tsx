@@ -103,7 +103,7 @@ export default function NotificationsScreen() {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.clock}>
             <RoundButton label="−" a11y="Quince minutos antes" colors={colors} onPress={() => step(-15)} />
-            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={`Hora del recordatorio: ${hora} ${parte}`}>
+            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={tr('Hora del recordatorio: {hora} {parte}', { hora, parte })}>
               <Text style={[styles.time, { color: colors.text }]} testID="hora-recordatorio">
                 {hora}
               </Text>
@@ -199,7 +199,7 @@ export default function NotificationsScreen() {
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('No molestar')}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
                 {avisos.silencio.activo
-                  ? `De ${horaCorta(avisos.silencio.desde)} a ${horaCorta(avisos.silencio.hasta)} no llegan avisos de la comunidad ni los de la racha.`
+                  ? tr('De {horaCorta} a {horaCorta2} no llegan avisos de la comunidad ni los de la racha.', { horaCorta: horaCorta(avisos.silencio.desde), horaCorta2: horaCorta(avisos.silencio.hasta) })
                   : tr('Elige unas horas sin avisos de la comunidad ni de las rachas. El recordatorio y el despertador siguen a su hora.')}
               </Text>
             </View>

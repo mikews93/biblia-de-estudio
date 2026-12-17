@@ -138,11 +138,11 @@ function FilaEtapa({
   const actual = prog.siguiente === n;
   const abierta = !!fecha || (actual && prog.abierta);
   const estado = fecha
-    ? `Terminada el ${fechaCorta(fecha)}`
+    ? t('Terminada el {fechaCorta}', { fechaCorta: fechaCorta(fecha) })
     : actual
       ? prog.abierta
         ? t('Te espera hoy')
-        : `Se abre el ${fechaCorta(prog.abreEl!)}`
+        : t('Se abre el {fechaCorta}', { fechaCorta: fechaCorta(prog.abreEl!) })
       : t('Después de la anterior');
   return (
     <Pressable

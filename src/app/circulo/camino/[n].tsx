@@ -61,8 +61,8 @@ export default function EtapaScreen() {
           {estado.progreso.completo
             ? tr('Terminaste el camino. Puedes volver a tus respuestas cuando quieras: siguen aquí, solo para ti.')
             : sigue && !estado.progreso.abierta
-              ? `La etapa ${sigue} se abre el ${fechaCorta(estado.progreso.abreEl!)}. Mientras tanto, vuelve a leer y ora con lo que escribiste.`
-              : `La etapa ${sigue} ya te espera.`}
+              ? tr('La etapa {sigue} se abre el {fechaCorta}. Mientras tanto, vuelve a leer y ora con lo que escribiste.', { sigue, fechaCorta: fechaCorta(estado.progreso.abreEl!) })
+              : tr('La etapa {sigue} ya te espera.', { sigue })}
         </Text>
         <Button
           label={estado.progreso.completo ? tr('Volver al camino') : sigue && estado.progreso.abierta ? `Ir a la etapa ${sigue}` : tr('Volver al camino')}
@@ -84,7 +84,7 @@ export default function EtapaScreen() {
           <LockIcon color={colors.muted} size={16} />
           <Text style={[text.body, { color: colors.text, flex: 1 }]}>
             {estado.progreso.siguiente === etapa.n && estado.progreso.abreEl
-              ? `Podrás terminar esta etapa desde el ${fechaCorta(estado.progreso.abreEl)}. Puedes ir leyendo y escribiendo.`
+              ? tr('Podrás terminar esta etapa desde el {fechaCorta}. Puedes ir leyendo y escribiendo.', { fechaCorta: fechaCorta(estado.progreso.abreEl) })
               : tr('Primero termina las etapas anteriores.')}
           </Text>
         </View>
@@ -95,7 +95,7 @@ export default function EtapaScreen() {
       <View style={{ marginTop: 20 }}>
         <Button label={tr('Terminé esta etapa')} icon={CheckIcon} onPress={terminar} busy={act.busy} disabled={!completas} />
         <Text style={[text.small, { color: colors.muted, marginTop: 8, textAlign: 'center' }]}>
-          {completas ? tr('Solo se guarda que la terminaste, no lo que escribiste.') : `Responde las ${etapa.preguntas.length} preguntas para terminarla.`}
+          {completas ? tr('Solo se guarda que la terminaste, no lo que escribiste.') : tr('Responde las {length} preguntas para terminarla.', { length: etapa.preguntas.length })}
         </Text>
         <ErrorText>{act.error}</ErrorText>
       </View>

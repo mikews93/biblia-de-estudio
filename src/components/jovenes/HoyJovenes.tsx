@@ -71,7 +71,7 @@ export default function HoyJovenes() {
             onPress={() => go('/jovenes')}
             style={({ pressed }) => [styles.estrellas, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={`${total} estrellas. Ver misiones`}
+            accessibilityLabel={tr('{total} estrellas. Ver misiones', { total })}
           >
             <StarIcon filled color={colors.warm} size={16} />
             <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 15 }}>{total}</Text>
@@ -111,7 +111,7 @@ export default function HoyJovenes() {
               <IconoRuta icono={hoy.ruta.id} color={t.soft} size={170} strokeWidth={1} />
             </View>
             <Text style={[styles.kicker, { color: t.soft, opacity: 0.85 }]}>
-              {yaHoy ? tr('Cumpliste hoy · ¿otra más?') : `Misión de hoy · ${hoy.ruta.titulo}`}
+              {yaHoy ? tr('Cumpliste hoy · ¿otra más?') : tr('Misión de hoy · {titulo}', { titulo: hoy.ruta.titulo })}
             </Text>
             <Text style={[styles.misionTitulo, { color: t.soft, fontFamily: serif }]}>{hoy.mision.titulo}</Text>
             <Text style={{ color: t.soft, opacity: 0.85, marginTop: 2 }}>
@@ -181,7 +181,7 @@ export default function HoyJovenes() {
             ))}
           </View>
           <Text style={{ color: colors.text, fontSize: 14, marginTop: 10, textAlign: 'center' }}>
-            {dias >= WEEKLY_GOAL ? `¡Meta cumplida! ${dias} días esta semana.` : `${dias} de ${WEEKLY_GOAL} días esta semana. Saltarte un día no borra nada.`}
+            {dias >= WEEKLY_GOAL ? tr('¡Meta cumplida! {dias} días esta semana.', { dias }) : tr('{dias} de {WEEKLY_GOAL} días esta semana. Saltarte un día no borra nada.', { dias, WEEKLY_GOAL })}
           </Text>
         </View>
       </Appear>

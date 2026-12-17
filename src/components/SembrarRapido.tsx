@@ -31,7 +31,7 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
                   key={monto}
                   onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
                   accessibilityRole="link"
-                  accessibilityLabel={`Sembrar ${monto} dólares cada mes`}
+                  accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
                   testID={`sembrar-rapido-${monto}`}
                   style={({ pressed }) => [
                     styles.monto,

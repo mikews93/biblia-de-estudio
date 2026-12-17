@@ -256,7 +256,7 @@ export default function EventoScreen() {
             >
               <LiveDot color={colors.warm} size={6} />
               <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>
-                {esAnuncios(evento.puntos[evento.punto], evento.punto, evento.total) ? tr('Anuncios') : `Punto ${evento.punto + 1} de ${evento.total}`}
+                {esAnuncios(evento.puntos[evento.punto], evento.punto, evento.total) ? tr('Anuncios') : tr('Punto {evento} de {total}', { evento: evento.punto + 1, total: evento.total })}
               </Text>
             </Pressable>
           </View>
@@ -386,7 +386,7 @@ function Controles({ evento, books, onCambio, colors }: { evento: Evento; books:
             </Pressable>
             {evento.punto < ultimo ? (
               <Button
-                label={evento.punto < 0 ? tr('Mostrar el punto 1') : `Siguiente: punto ${evento.punto + 2}`}
+                label={evento.punto < 0 ? tr('Mostrar el punto 1') : tr('Siguiente: punto {evento}', { evento: evento.punto + 2 })}
                 icon={ChevronRightIcon}
                 iconAfter
                 onPress={() => mover({ punto: evento.punto + 1 })}

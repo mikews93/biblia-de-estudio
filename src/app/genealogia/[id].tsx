@@ -68,7 +68,7 @@ export default function Genealogia() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: `Familia de ${persona.nombre}` }} />
+      <Stack.Screen options={{ title: t('Familia de {nombre}', { nombre: persona.nombre }) }} />
       <View style={styles.hero}>
         <View style={[styles.heroMedalla, { borderColor: colors.warm, backgroundColor: colors.background }]}>
           {retrato(persona.id) ? (
@@ -87,7 +87,7 @@ export default function Genealogia() {
         {[
           `${persona.versiculos.toLocaleString('es')} ${persona.versiculos === 1 ? 'versículo' : 'versículos'}`,
           `${persona.hijos.length} ${persona.hijos.length === 1 ? 'hijo' : 'hijos'}`,
-          `${line.length - 1} generaciones atrás`,
+          t('{line} generaciones atrás', { line: line.length - 1 }),
         ].map((d, i) => (
           <Text key={d} style={{ color: colors.muted, fontSize: 11.5, fontWeight: '700', letterSpacing: 1.1 }}>
             {i > 0 ? <Text style={{ color: colors.warm }}>{'  ✦  '}</Text> : null}

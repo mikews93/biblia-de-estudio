@@ -219,7 +219,7 @@ function Hoja({
                     { backgroundColor: colors.surface, borderColor: colors.border },
                     !isDark(colors) && { boxShadow: '0 1px 2px rgba(40, 30, 20, 0.04), 0 6px 18px rgba(40, 30, 20, 0.05)' },
                   ]}
-                  accessibilityLabel={`En pausa cuando ${SPEAKERS[linea.speaker]} decía: ${linea.text}`}
+                  accessibilityLabel={tr('En pausa cuando {speaker} decía: {text}', { speaker: SPEAKERS[linea.speaker], text: linea.text })}
                 >
                   <View style={styles.pausaHead}>
                     <View style={[styles.pausaIcono, { backgroundColor: colors.accentSoft }]}>
@@ -242,7 +242,7 @@ function Hoja({
                     {tr('Pregunta lo que no entendiste o lo que te despertó curiosidad. Te responde la IA del Estudio con el capítulo, el original y los comentarios, y sabe lo que dijeron Ana y Tomás.')}
                   </Text>
                   <View style={styles.sugerencias}>
-                    {[...(linea ? [`¿Qué quiso decir ${SPEAKERS[linea.speaker]} con eso?`] : []), ...SUGERENCIAS].map((s, i) => (
+                    {[...(linea ? [tr('¿Qué quiso decir {speaker} con eso?', { speaker: SPEAKERS[linea.speaker] })] : []), ...SUGERENCIAS].map((s, i) => (
                       <Pressable
                         key={s}
                         onPress={() => preguntar(s)}
@@ -307,7 +307,7 @@ function Hoja({
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.seguirTitulo, { color: colors.text }]}>{tr('Seguir escuchando')}</Text>
                       <Text style={[styles.seguirPista, { color: colors.muted }]}>
-                        {linea ? `Desde donde ${SPEAKERS[linea.speaker]} se quedó. ` : ''}Tus preguntas quedan guardadas aquí.
+                        {linea ? tr('Desde donde {speaker} se quedó. ', { speaker: SPEAKERS[linea.speaker] }) : ''}Tus preguntas quedan guardadas aquí.
                       </Text>
                     </View>
                     <ChevronRightIcon color={colors.muted} size={18} />

@@ -80,7 +80,7 @@ export default function DiaParejaScreen() {
       <Appear style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.bannerHead}>
           <Text style={[styles.kicker, { color: colors.warm }]}>
-            {encuentro ? `ENCUENTRO · ${plan.encuentro.minutos} MINUTOS JUNTOS` : `DÍA ${n} DE ${DIAS_PLAN} · 5 MINUTOS`}
+            {encuentro ? t('ENCUENTRO · {minutos} MINUTOS JUNTOS', { minutos: plan.encuentro.minutos }) : t('DÍA {n} DE {DIAS_PLAN} · 5 MINUTOS', { n, DIAS_PLAN })}
           </Text>
           <View style={styles.dots}>
             {Array.from({ length: DIAS_PLAN }, (_, i) => (
@@ -156,7 +156,7 @@ export default function DiaParejaScreen() {
         <Paso numero={4} titulo={t('Oren el uno por el otro')} colors={colors} ultimo>
           <Text style={[text.body, { color: colors.text }]}>{dia!.ora}</Text>
           <Button
-            label={pareja?.oreHoy ? `Oraste hoy por ${nombre}` : `Oré por ${nombre}`}
+            label={pareja?.oreHoy ? t('Oraste hoy por {nombre}', { nombre }) : t('Oré por {nombre}', { nombre })}
             icon={pareja?.oreHoy ? CheckIcon : PrayIcon}
             kind={pareja?.oreHoy ? 'outline' : 'primary'}
             disabled={!!pareja?.oreHoy || !pareja?.otro}
@@ -317,7 +317,7 @@ function Respuestas({
     }
   };
   const borrar = async () => {
-    if (!(await confirm(t('¿Borrar tu respuesta?'), `${nombre} dejará de verla.`, t('Borrar')))) return;
+    if (!(await confirm(t('¿Borrar tu respuesta?'), t('{nombre} dejará de verla.', { nombre }), t('Borrar')))) return;
     await borrarRespuesta(plan, dia).catch(() => {});
     onCambio();
   };
@@ -368,11 +368,11 @@ function Respuestas({
           <Burbuja autor="Tú" nombre={usuario?.nombre ?? t('Tú')} foto={usuario?.foto ?? null} texto={r.mia.texto} colors={colors}>
             {r.mia.adivino && (
               <Adivinanza
-                titulo={`Lo que creíste de ${nombre}`}
+                titulo={t('Lo que creíste de {nombre}', { nombre })}
                 texto={r.mia.adivino}
                 // Lo que marcó el otro solo existe cuando ya respondió
                 acierto={r.suya ? r.mia.acierto : null}
-                espera={r.suya ? `${nombre} todavía no marca si acertaste.` : undefined}
+                espera={r.suya ? t('{nombre} todavía no marca si acertaste.', { nombre }) : undefined}
                 colors={colors}
               />
             )}
@@ -394,7 +394,7 @@ function Respuestas({
             <Burbuja autor={nombre} nombre={nombre} foto={foto} texto={r.suya.texto} colors={colors} suya>
               {r.suya.adivino && (
                 <Adivinanza
-                  titulo={`Lo que ${nombre} creyó de ti`}
+                  titulo={t('Lo que {nombre} creyó de ti', { nombre })}
                   texto={r.suya.adivino}
                   acierto={r.suya.acierto}
                   marcar={async (v) => {

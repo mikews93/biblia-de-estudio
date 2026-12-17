@@ -58,13 +58,13 @@ export default function PersonajesScreen() {
     if (q.trim().length > 0) {
       if (q.trim().length < 2) out.push({ k: 'msg', key: 'corta', t: 'Escribe al menos dos letras.' });
       else if (!indice) out.push({ k: 'spin', key: 'spin' });
-      else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: `No hay nadie con «${q.trim()}».` });
+      else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: tr('No hay nadie con «{q}».', { q: q.trim() }) });
       else resultados.forEach((r, i) => out.push({ k: 'fila', key: r[0], r, n: undefined, primera: i === 0, retrato: !!r[6] }));
       return out;
     }
     if (!lista) return [{ k: 'spin', key: 'spin' }];
     if (conLecciones.length) {
-      out.push({ k: 'sec', key: 'sec-lecciones', t: `Con lecciones de su vida · ${conLecciones.length}` });
+      out.push({ k: 'sec', key: 'sec-lecciones', t: tr('Con lecciones de su vida · {length}', { length: conLecciones.length }) });
       for (let i = 0; i < conLecciones.length; i += columnas) {
         out.push({ k: 'tarjetas', key: `t-${conLecciones[i][0]}`, rs: conLecciones.slice(i, i + columnas) });
       }

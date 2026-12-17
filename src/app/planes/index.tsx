@@ -227,12 +227,12 @@ function RetoTile({
 }) {
   const tint = seasonTint(def.season!, colors);
   const when = season.running
-    ? `En curso · hasta el ${shortDate(season.end)}`
+    ? t('En curso · hasta el {shortDate}', { shortDate: shortDate(season.end) })
     : season.daysToStart === 1
       ? t('Empieza mañana')
       : season.daysToStart <= 60
-        ? `Empieza en ${season.daysToStart} días`
-        : `Desde el ${shortDate(season.start)}`;
+        ? t('Empieza en {daysToStart} días', { daysToStart: season.daysToStart })
+        : t('Desde el {shortDate}', { shortDate: shortDate(season.start) });
   return (
     <Pressable
       onPress={onPress}

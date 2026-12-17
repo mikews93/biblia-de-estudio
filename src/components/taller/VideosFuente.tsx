@@ -130,7 +130,7 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
 
       <View style={[styles.estado, { backgroundColor: lista ? colors.accentSoft : colors.warmSoft }]}>
         <Text style={{ color: lista ? colors.text : colors.warm, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>
-          {lista ? `La IA lo usará como fuente · ${miles(n)} palabras` : tr('La IA no puede ver videos: necesita lo que se dice en él.')}
+          {lista ? tr('La IA lo usará como fuente · {miles} palabras', { miles: miles(n) }) : tr('La IA no puede ver videos: necesita lo que se dice en él.')}
         </Text>
       </View>
 

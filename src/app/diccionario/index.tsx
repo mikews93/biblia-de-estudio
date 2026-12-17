@@ -93,7 +93,7 @@ export default function DiccionarioScreen() {
             resultados.map((f) => <Fila key={f[0]} f={f} colors={colors} onPress={() => abrir(f[0])} />)
           ) : (
             <Text style={[styles.vacio, { color: colors.muted }]}>
-              {q.trim().length < 3 ? tr('Escribe al menos tres letras.') : `No hay artículos con «${q.trim()}».`}
+              {q.trim().length < 3 ? tr('Escribe al menos tres letras.') : tr('No hay artículos con «{q}».', { q: q.trim() })}
             </Text>
           )}
         </View>

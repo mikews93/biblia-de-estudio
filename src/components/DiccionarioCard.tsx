@@ -55,7 +55,7 @@ export default function DiccionarioCard({
   const diccionarios = ex?.fuentes.filter((f) => f !== 'nave').map((f) => OBRAS[f]) ?? [];
   const credito = [
     diccionarios.length ? `${diccionarios.length > 1 ? 'los diccionarios bíblicos de' : 'el diccionario bíblico de'} ${diccionarios.join(' y ')}` : '',
-    ex?.fuentes.includes('nave') ? `el índice por temas de ${OBRAS.nave}` : '',
+    ex?.fuentes.includes('nave') ? t('el índice por temas de {nave}', { nave: OBRAS.nave }) : '',
   ]
     .filter(Boolean)
     .join(' y ');

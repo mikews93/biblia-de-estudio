@@ -47,7 +47,7 @@ export default function CompartirHoja({ visible, onClose, video, enlace, texto, 
   const e = encodeURIComponent;
   const redes: { nombre: string; logo: React.ReactNode; ir: () => void }[] = [
     { nombre: 'WhatsApp', logo: <WhatsAppLogo />, ir: () => abrir(`https://wa.me/?text=${e(mensaje)}`) },
-    { nombre: tr('Facebook'), logo: <FacebookLogo size={46} />, ir: () => abrir(`https://www.facebook.com/sharer/sharer.php?u=${e(enlace)}`) },
+    { nombre: tr('Facebook'), logo: <FacebookLogo size={46} />, ir: () => abrir(tr('https://www.facebook.com/sharer/sharer.php?u={e}', { e: e(enlace) })) },
     { nombre: 'X', logo: <XLogo />, ir: () => abrir(`https://twitter.com/intent/tweet?text=${e(texto)}&url=${e(enlace)}`) },
     { nombre: tr('Telegram'), logo: <TelegramLogo />, ir: () => abrir(`https://t.me/share/url?url=${e(enlace)}&text=${e(texto)}`) },
     {

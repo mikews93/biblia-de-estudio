@@ -158,7 +158,7 @@ export default function Review() {
               </Text>
               <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
                 {reviewed.size ? `Repasaste ${reviewed.size} ${reviewed.size === 1 ? 'tarjeta' : 'tarjetas'}. ` : ''}
-                {upcoming ? `La próxima tarjeta toca ${upcomingLabel(upcoming.due)}.` : ''}
+                {upcoming ? t('La próxima tarjeta toca {upcomingLabel}.', { upcomingLabel: upcomingLabel(upcoming.due) }) : ''}
               </Text>
               {book && chapter && (
                 <Pressable onPress={() => navigate(() => router.push(chapterHref(book, chapter)), 'back')} style={{ marginTop: 14 }}>

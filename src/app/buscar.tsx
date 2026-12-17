@@ -678,7 +678,7 @@ export default function Search() {
             <View style={styles.creditBox}>
               <Text style={[styles.credit, { color: colors.muted, marginTop: 0 }]}>
                 {mode === 'ia'
-                  ? `Búsqueda con IA. La licencia de la ${searchedLicensed.abbr} no permite pasarle su texto a la IA: la IA buscó con la Reina-Valera 1909`
+                  ? tr('Búsqueda con IA. La licencia de la {abbr} no permite pasarle su texto a la IA: la IA buscó con la Reina-Valera 1909', { abbr: searchedLicensed.abbr })
                   : tr('Búsqueda rápida, sin IA: se buscó en la Reina-Valera 1909')}{' '}
                 y aquí ves cada pasaje en tu {searchedLicensed.abbr}
                 {results.some((r) => r.version !== searchedIn) ? ' (los que dicen RV1909 no se pudieron mostrar en ella ahora)' : ''}.
@@ -688,9 +688,9 @@ export default function Search() {
           ) : (
             <Text style={[styles.credit, { color: colors.muted }]}>
               {mode === 'ia'
-                ? `Búsqueda con IA. Los textos son los de la ${abbrOf(searchedIn)} (${searchedName}) tal como están en la app; la IA solo los elige y explica por qué responden a tu búsqueda.`
+                ? tr('Búsqueda con IA. Los textos son los de la {abbrOf} ({searchedName}) tal como están en la app; la IA solo los elige y explica por qué responden a tu búsqueda.', { abbrOf: abbrOf(searchedIn), searchedName })
                 : mode === 'sin-conexion'
-                  ? `Sin conexión: buscado por palabras en la ${abbrOf(searchedIn)} descargada en este dispositivo.`
+                  ? tr('Sin conexión: buscado por palabras en la {abbrOf} descargada en este dispositivo.', { abbrOf: abbrOf(searchedIn) })
                   : mode === 'palabras'
                     ? tr('Búsqueda rápida por palabras, sin IA.')
                     : tr('Búsqueda rápida por el sentido y las palabras, sin IA: encuentra pasajes que dicen lo mismo con otras palabras.')}
@@ -1063,7 +1063,7 @@ function Searching({ colors, asked, ai }: { colors: Colors; asked: string; ai: b
   return (
     <View>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: 12 }}>
-        {ai ? `La IA está leyendo los pasajes para quedarse con los que responden a «${asked}»…` : `Buscando «${asked}»…`}
+        {ai ? tr('La IA está leyendo los pasajes para quedarse con los que responden a «{asked}»…', { asked }) : `Buscando «${asked}»…`}
       </Text>
       {[0, 1, 2].map((i) => (
         <Animated.View key={i} style={[styles.result, { backgroundColor: colors.surface, borderColor: colors.border, opacity }]}>

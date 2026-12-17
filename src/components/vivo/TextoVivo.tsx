@@ -111,7 +111,7 @@ export default function TextoVivo({ bookName, chapter, verses: all, toques, foco
       {!!rango && elegidos.length > 0 && onTodo && (
         <Pressable onPress={() => onTodo(!todo)} accessibilityRole="button" style={[styles.todo, { borderColor: colors.border }]}>
           <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>
-            {todo ? `Ver ${soloRango(rango)}` : `Leer todo ${bookName} ${chapter}`}
+            {todo ? `Ver ${soloRango(rango)}` : tr('Leer todo {bookName} {chapter}', { bookName, chapter })}
           </Text>
         </Pressable>
       )}

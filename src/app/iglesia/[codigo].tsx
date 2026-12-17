@@ -68,7 +68,7 @@ export default function IglesiaInvitacion() {
                     Ahora entras con {data.otra}. Al unirte aquí, dejas esa iglesia.
                   </Text>
                 )}
-                <Button label={`Unirme como ${usuario.nombre}`} onPress={join} busy={busy} />
+                <Button label={t('Unirme como {nombre}', { nombre: usuario.nombre })} onPress={join} busy={busy} />
                 <ErrorText>{error}</ErrorText>
               </>
             ) : (

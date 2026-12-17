@@ -150,7 +150,7 @@ export default function DespertadorScreen() {
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.clock}>
             <RoundButton label="−" a11y="Cinco minutos antes" colors={colors} onPress={() => update({ hora: (d.hora - 5 + 1440) % 1440 })} />
-            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={`Hora del despertador: ${hora} ${parte}`}>
+            <View style={{ alignItems: 'center', minWidth: 150 }} accessibilityLabel={t('Hora del despertador: {hora} {parte}', { hora, parte })}>
               <Text style={[styles.time, { color: colors.text }]} testID="hora-despertador">
                 {hora}
               </Text>

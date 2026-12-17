@@ -96,7 +96,7 @@ function Fiesta() {
         ]).start();
       });
     lanzarConfeti('confeti');
-    AccessibilityInfo.announceForAccessibility?.(`Nuevo sello: ${sello.titulo}. ${sello.logro}`);
+    AccessibilityInfo.announceForAccessibility?.(tr('Nuevo sello: {titulo}. {logro}', { titulo: sello.titulo, logro: sello.logro }));
     // Se va sola: celebra sin interrumpir la lectura ni el audio
     const id = setTimeout(() => cerrar(sello.id), DURA);
     return () => clearTimeout(id);
@@ -118,7 +118,7 @@ function Fiesta() {
         onPress={() => cerrar(sello.id, true)}
         style={({ pressed }) => [styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.warm }, pressed && styles.pressed]}
         accessibilityRole="button"
-        accessibilityLabel={`Nuevo sello: ${sello.titulo}. ${sello.logro} Ver mis sellos`}
+        accessibilityLabel={tr('Nuevo sello: {titulo}. {logro} Ver mis sellos', { titulo: sello.titulo, logro: sello.logro })}
       >
         <View style={styles.medalla}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.centro, { opacity: giro }]}>

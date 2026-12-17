@@ -430,7 +430,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                         onPress={() => setPicking(true)}
                         hitSlop={6}
                         accessibilityRole="button"
-                        accessibilityLabel={`Versión del estudio: ${aiVersion.name}. Cambiar versión`}
+                        accessibilityLabel={tr('Versión del estudio: {name}. Cambiar versión', { name: aiVersion.name })}
                         style={({ pressed }) => [styles.versionChip, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.6 }]}
                       >
                         <Text style={[styles.versionAbbr, { color: colors.accent }]}>{licensed ? licensed.abbr : aiVersion.abbr}</Text>
@@ -444,11 +444,11 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                           onPress={() => setWhole(!whole)}
                           hitSlop={6}
                           accessibilityRole="button"
-                          accessibilityLabel={whole ? (hastaDado ? `Estudiar solo los versículos ${given}-${hastaDado}` : `Estudiar solo el versículo ${given}`) : `Estudiar todo el capítulo ${chapter}`}
+                          accessibilityLabel={whole ? (hastaDado ? tr('Estudiar solo los versículos {given}-{hastaDado}', { given, hastaDado }) : tr('Estudiar solo el versículo {given}', { given })) : tr('Estudiar todo el capítulo {chapter}', { chapter })}
                           style={({ pressed }) => [styles.versionChip, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.6 }]}
                         >
                           <Text style={[styles.versionText, { color: colors.muted }]} numberOfLines={1}>
-                            {whole ? (hastaDado ? `Solo los versículos ${given}-${hastaDado}` : `Solo el versículo ${given}`) : tr('Todo el capítulo')}
+                            {whole ? (hastaDado ? tr('Solo los versículos {given}-{hastaDado}', { given, hastaDado }) : tr('Solo el versículo {given}', { given })) : tr('Todo el capítulo')}
                           </Text>
                           <ChevronRightIcon color={colors.muted} size={13} />
                         </Pressable>
@@ -561,10 +561,10 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                     }}
                   >
                     {word
-                      ? `Comparando el ${original(book).name} con la traducción y buscando dónde más aparece…`
+                      ? tr('Comparando el {original} con la traducción y buscando dónde más aparece…', { original: original(book).name })
                       : mode === 'profundo'
-                        ? `Preparando el estudio con el texto, el ${original(book).name}, el diccionario y las referencias…`
-                        : `Preparando el estudio con el texto, el ${original(book).name} y las referencias…`}
+                        ? tr('Preparando el estudio con el texto, el {original}, el diccionario y las referencias…', { original: original(book).name })
+                        : tr('Preparando el estudio con el texto, el {original} y las referencias…', { original: original(book).name })}
                   </Text>
                 </View>
               )}
@@ -626,7 +626,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                 Generado con IA solo a partir de la {aiVersion.name}, el {original(book).name} de STEPBible, las referencias de
                 OpenBible.info y los comentarios de la app; al responder preguntas también consulta teologías clásicas de dominio
                 público (Hodge, Strong, Calvino…). Toca los números para ver de dónde sale cada idea.
-                {licensed && ` La ${licensed.abbr} tiene derechos de autor y no se le pasa a la IA: al tocar una cita ves el versículo en tu ${licensed.abbr}.`}
+                {licensed && tr(' La {abbr} tiene derechos de autor y no se le pasa a la IA: al tocar una cita ves el versículo en tu {abbr}.', { abbr: licensed.abbr })}
               </Text>
               )}
             </ScrollView>
@@ -677,10 +677,10 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                 onSend={() => ask(question)}
                 placeholder={
                   word
-                    ? `Pregunta sobre ${word.greek}`
+                    ? tr('Pregunta sobre {greek}', { greek: word.greek })
                     : mode === 'devocional'
-                      ? `¿Qué no entiendes de ${title}?`
-                      : `Pregunta sobre ${title}`
+                      ? tr('¿Qué no entiendes de {title}?', { title })
+                      : tr('Pregunta sobre {title}', { title })
                 }
                 busy={busy}
                 onStop={turns.length > 1 ? () => convs.stop(mode) : undefined}

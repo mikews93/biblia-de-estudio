@@ -57,7 +57,7 @@ export default function Ocasiones() {
     if (!ocasion || !historia.trim()) return;
     setIa({ estado: 'buscando', items: [] });
     try {
-      const { results } = await searchByIdea(`${ocasion.consulta}. Lo que está pasando: ${historia.trim()}`, 'rv1909');
+      const { results } = await searchByIdea(t('{consulta}. Lo que está pasando: {historia}', { consulta: ocasion.consulta, historia: historia.trim() }), 'rv1909');
       const items = results.map((r): Sugerido => {
         const { start } = parseRef(r.ref);
         return { book: start.book, chapter: start.chapter, verse: start.verse, text: r.text, reference: r.label, version: r.version.toUpperCase(), razon: r.reason };

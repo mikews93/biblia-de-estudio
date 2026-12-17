@@ -330,7 +330,7 @@ function Entrar({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
           <Chips options={opciones} value={estado.importa.solteria ? 'soltero' : etapa} onChange={setEtapa} />
           <Text style={[text.small, { color: colors.muted, marginTop: 6, lineHeight: 19 }]}>
             {etapa === 'abierto' && !estado.importa.solteria
-              ? `Las personas de tu círculo verán que estás abierto o abierta a conocer a alguien. Con el camino terminado podrás usar «Me gustaría conocerte».`
+              ? tr('Las personas de tu círculo verán que estás abierto o abierta a conocer a alguien. Con el camino terminado podrás usar «Me gustaría conocerte».', {  })
               : tr('Participas en las lecturas y conversaciones. Nadie podrá marcarte con «Me gustaría conocerte».')}
           </Text>
 
@@ -516,7 +516,7 @@ function Dentro({ estado, colors, onDone }: { estado: EstadoCirculo; colors: Col
               <Avatar name={estado.conocer.otro.nombre} foto={estado.conocer.otro.foto} size={46} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.kicker, { color: colors.warm }]}>
-                  CONOCERNOS · {estado.conocer.progreso.terminado ? tr('SEMANA COMPLETA') : `DÍA ${estado.conocer.progreso.dia} DE 7`}
+                  CONOCERNOS · {estado.conocer.progreso.terminado ? tr('SEMANA COMPLETA') : tr('DÍA {dia} DE 7', { dia: estado.conocer.progreso.dia })}
                 </Text>
                 <Text style={[styles.cardTitle, { color: colors.text, marginTop: 2 }]}>Tú y {estado.conocer.otro.nombre.split(' ')[0]}</Text>
                 <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>
@@ -665,10 +665,10 @@ function Marcas({ estado, colors }: { estado: EstadoCirculo; colors: Colors }) {
         {estado.etapa !== 'abierto'
           ? tr('Para usar «Me gustaría conocerte», elige arriba que estás abierto o abierta a conocer a alguien.')
           : !estado.camino.completo
-            ? `Para usar «Me gustaría conocerte», termina el camino de preparación (llevas ${estado.camino.hechas} de ${ETAPAS_CAMINO}). Mientras tanto, conózcanse leyendo juntos.`
+            ? tr('Para usar «Me gustaría conocerte», termina el camino de preparación (llevas {hechas} de {ETAPAS_CAMINO}). Mientras tanto, conózcanse leyendo juntos.', { hechas: estado.camino.hechas, ETAPAS_CAMINO })
             : estado.conocer
             ? tr('Mientras estés en «Conocernos» no puedes marcar a nadie más.')
-              : `«Me gustaría conocerte» es secreto. Tienes ${m.maxAbiertas - m.abiertas} de ${m.maxAbiertas} marcas libres y ${Math.max(0, m.maxMes - m.mes)} de ${m.maxMes} este mes. Se puede marcar a alguien después de responder los dos ${m.semanasEnComun} preguntas de la semana, y cada marca vence en ${m.dias} días.`}
+              : tr('«Me gustaría conocerte» es secreto. Tienes {m} de {maxAbiertas} marcas libres y {Math} de {maxMes} este mes. Se puede marcar a alguien después de responder los dos {semanasEnComun} preguntas de la semana, y cada marca vence en {dias} días.', { m: m.maxAbiertas - m.abiertas, maxAbiertas: m.maxAbiertas, Math: Math.max(0, m.maxMes - m.mes), maxMes: m.maxMes, semanasEnComun: m.semanasEnComun, dias: m.dias })}
       </Text>
     </View>
   );
@@ -697,7 +697,7 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
   if (!p.marcada && !p.puedoMarcar && estado.etapa === 'abierto') {
     if (p.etapa !== 'abierto' || !p.coincidencias) motivo = `${nombre} participa solo para hacer amistades.`;
     else if (!estado.camino.completo) motivo = tr('Podrás marcar a alguien cuando termines el camino de preparación.');
-    else if (p.coincidencias.choca) motivo = `Por lo que respondieron, van hacia lugares distintos en algo que no se negocia. Pueden ser buenos amigos en el círculo.`;
+    else if (p.coincidencias.choca) motivo = tr('Por lo que respondieron, van hacia lugares distintos en algo que no se negocia. Pueden ser buenos amigos en el círculo.', {  });
     else if (faltan > 0) motivo = `Para poder marcarse, respondan los dos ${faltan === 1 ? 'una pregunta más' : `${faltan} preguntas más`} de la semana.`;
     else if (estado.conocer) motivo = null;
     else motivo = tr('Ahora no puedes marcar a esta persona.');
@@ -775,8 +775,8 @@ function FilaPersona({ p, estado, colors, onDone }: { p: PersonaCirculo; estado:
               />
               <Text style={[text.small, { color: colors.muted, marginTop: 8, lineHeight: 19 }]}>
                 {p.marcada
-                  ? `${nombre} no lo sabe. Si también te marca, se avisará a los dos.`
-                  : `${nombre} no se enterará a menos que también te marque.`}
+                  ? tr('{nombre} no lo sabe. Si también te marca, se avisará a los dos.', { nombre })
+                  : tr('{nombre} no se enterará a menos que también te marque.', { nombre })}
               </Text>
             </>
           ) : (

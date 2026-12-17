@@ -58,7 +58,7 @@ export default function Join() {
           <View style={{ marginTop: 24 }}>
             {usuario ? (
               <>
-                <Button label={`Unirme como ${usuario.nombre}`} onPress={join} busy={busy} />
+                <Button label={t('Unirme como {nombre}', { nombre: usuario.nombre })} onPress={join} busy={busy} />
                 <ErrorText>{error}</ErrorText>
               </>
             ) : (

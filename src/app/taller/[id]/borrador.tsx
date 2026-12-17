@@ -294,7 +294,7 @@ export default function BorradorScreen() {
                     onChangeText={(t) => actualizarSeccion(m.id, s.id, { texto: t })}
                     multiline
                     autoFocus
-                    accessibilityLabel={`Texto de ${s.titulo}`}
+                    accessibilityLabel={tr('Texto de {titulo}', { titulo: s.titulo })}
                     style={{ fontFamily: serif, fontSize: 17, lineHeight: 26, minHeight: 160 }}
                   />
                   <Button label={tr('Listo')} icon={CheckIcon} kind="outline" onPress={() => setEditando(null)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />

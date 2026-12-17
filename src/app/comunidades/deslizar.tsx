@@ -250,7 +250,7 @@ export default function Deslizar() {
       }
     : juntos
       ? {
-          label: `Conversar sobre ${juntos.libroNombre} ${juntos.capitulo} con ${nombresJuntos(juntos.amigos)}`,
+          label: t('Conversar sobre {libroNombre} {capitulo} con {nombresJuntos}', { libroNombre: juntos.libroNombre, capitulo: juntos.capitulo, nombresJuntos: nombresJuntos(juntos.amigos) }),
           onPress: () => go(`/comunidades/charla/${juntos.libro}/${juntos.capitulo}`),
         }
       : null;
@@ -302,7 +302,7 @@ export default function Deslizar() {
           titulo={error ? t('No se pudo cargar') : t('Nada nuevo por ahora')}
           texto={
             error ??
-            `Tus amigos no han compartido nada en los últimos ${DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.`
+            t('Tus amigos no han compartido nada en los últimos {DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.', { DIAS_DESLIZAR })
           }
           botones={[
             { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo },

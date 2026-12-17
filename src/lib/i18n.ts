@@ -26,7 +26,7 @@ export function resolverIdioma(ajuste: AjusteIdioma | undefined, etiquetas?: str
 /** El idioma de la app ahora mismo, fuera de React (para las cabeceras de la IA). */
 export const idiomaActual = (): IdiomaApp => resolverIdioma(getSettings().idioma);
 
-type Valores = Record<string, string | number>;
+type Valores = Record<string, string | number | null | undefined>;
 
 /** Traduce un texto escrito en español. {nombre} se cambia por su valor. */
 export function traducir(idioma: IdiomaApp, es: string, valores?: Valores): string {

@@ -38,7 +38,7 @@ function estadoTexto(r: Racha) {
       return tr('Tus rachas están en pausa: hoy no suma ni se pierde. Descansa, aquí te esperan.');
     default:
       return r.mejor
-        ? `Tu racha se reinició, pero lo vivido no se pierde: tu mejor racha fue de ${diasLabel(r.mejor)}. Hoy puede empezar otra.`
+        ? tr('Tu racha se reinició, pero lo vivido no se pierde: tu mejor racha fue de {diasLabel}. Hoy puede empezar otra.', { diasLabel: diasLabel(r.mejor) })
         : tr('Haz tu devocional cada día. Si un día no puedes, tienes un día libre por semana.');
   }
 }
@@ -142,7 +142,7 @@ function Tarjeta({ racha, colors, onHoy }: Props) {
           onPress={() => navigate(() => router.push(`/sellos?sello=${proxima.id}` as never), 'forward')}
           style={({ pressed }) => [styles.proxima, pressed && { opacity: 0.75 }]}
           accessibilityRole="link"
-          accessibilityLabel={`Próxima insignia: ${proxima.titulo}, ${racha.actual} de ${meta} días`}
+          accessibilityLabel={tr('Próxima insignia: {titulo}, {actual} de {meta} días', { titulo: proxima.titulo, actual: racha.actual, meta })}
         >
           <Sello dibujo={proxima.dibujo} colors={colors} ganado={false} parte={racha.actual / meta} size={44} />
           <View style={{ flex: 1 }}>

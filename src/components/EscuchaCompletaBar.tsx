@@ -37,7 +37,7 @@ export function PasosEscucha({ escucha, colors }: { escucha: EscuchaCompleta; co
     <View
       style={styles.pasos}
       accessibilityRole="progressbar"
-      accessibilityLabel={`Escucha completa: paso ${ahora + 1} de 3, ${PASOS[ahora].label.toLowerCase()}`}
+      accessibilityLabel={t('Escucha completa: paso {ahora} de 3, {PASOS}', { ahora: ahora + 1, PASOS: PASOS[ahora].label.toLowerCase() })}
     >
       {PASOS.map((p, i) => {
         const hecho = i < ahora;
@@ -130,7 +130,7 @@ export function PuenteConversacion({ escucha, colors, desdePodcast }: { escucha:
         <Pressable
           onPress={() => ir.current()}
           accessibilityRole="button"
-          accessibilityLabel={`Escuchar ya la conversación sobre ${escucha.title}`}
+          accessibilityLabel={t('Escuchar ya la conversación sobre {title}', { title: escucha.title })}
           style={({ pressed }) => [styles.primario, { backgroundColor: colors.warm }, pressed && styles.pressed]}
         >
           <PlayIcon color={colors.surface} size={16} />

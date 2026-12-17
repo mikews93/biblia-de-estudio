@@ -504,8 +504,8 @@ function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensa
       <Button label={m.tipo === 'sermon' ? '+ Añadir punto' : '+ Añadir parte'} kind="outline" onPress={() => set({ secciones: [...m.secciones, nuevaSeccion(m.tipo)] })} />
       <Text style={{ color: total > m.minutos && m.minutos ? '#B3412E' : colors.muted, fontSize: 14 }}>
         {encuentro
-          ? `Duración planeada: ${total} min de ${m.minutos} disponibles.`
-          : `Lo escrito se lee en unos ${total} min (a unas 130 palabras por minuto) de ${m.minutos} disponibles.`}
+          ? tr('Duración planeada: {total} min de {minutos} disponibles.', { total, minutos: m.minutos })
+          : tr('Lo escrito se lee en unos {total} min (a unas 130 palabras por minuto) de {minutos} disponibles.', { total, minutos: m.minutos })}
       </Text>
     </View>
   );
@@ -723,7 +723,7 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
             <Button
               label={tr('Enviar antes la pregunta para conectar')}
               kind="quiet"
-              onPress={() => share(`Para nuestro próximo encuentro, vayan pensando: ${preguntaConexion}`)}
+              onPress={() => share(tr('Para nuestro próximo encuentro, vayan pensando: {preguntaConexion}', { preguntaConexion }))}
             />
           )}
         </>

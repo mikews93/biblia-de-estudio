@@ -166,7 +166,7 @@ function GroupRow({
 
   const leave = async () => {
     const ok = await confirm(
-      `¿Darte de baja de ${g.nombre}?`,
+      t('¿Darte de baja de {nombre}?', { nombre: g.nombre }),
       g.soyAdmin
         ? t('Dejarás de ver sus notas, peticiones y lecturas. Si nadie más lo administra, pasa a quien lleva más tiempo. Podrás volver con el enlace de invitación.')
         : t('Dejarás de ver sus notas, peticiones y lecturas. Podrás volver con el enlace de invitación.'),

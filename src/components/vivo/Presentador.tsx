@@ -85,11 +85,11 @@ export function MandosPresentador({
   return (
     <View
       style={[styles.mandos, { backgroundColor: colors.surface, borderColor: colors.border }]}
-      accessibilityLabel={p ? `Parte ${g.parte + 1} de ${g.partes.length}: ${p.titulo}` : `Antes de empezar: ${g.titulo}`}
+      accessibilityLabel={p ? tr('Parte {g} de {length}: {titulo}', { g: g.parte + 1, length: g.partes.length, titulo: p.titulo }) : tr('Antes de empezar: {titulo}', { titulo: g.titulo })}
     >
       <View style={styles.fila}>
         <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-          {p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : tr('ANTES DE EMPEZAR')}
+          {p ? tr('PARTE {g} DE {length}', { g: g.parte + 1, length: g.partes.length }) : tr('ANTES DE EMPEZAR')}
         </Text>
         <Pressable
           onPress={() => onSize(-2)}
@@ -505,7 +505,7 @@ export function NotasPresentador({
                     <Pressable
                       onPress={() => onPregunta(q, true)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Que cada uno responda: ${q}`}
+                      accessibilityLabel={tr('Que cada uno responda: {q}', { q })}
                       style={({ pressed }) => [styles.accion, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
                     >
                       <PeopleIcon color={colors.text} size={15} />
@@ -611,7 +611,7 @@ export function NotasPresentador({
                 onDinamicaCambiada?.({ ...s, dinamica: undefined, dinamicaPasos: undefined, dinamicaElegida: undefined });
               }}
               accessibilityRole="button"
-              accessibilityLabel={`Quitar la dinámica ${d.nombre}`}
+              accessibilityLabel={tr('Quitar la dinámica {nombre}', { nombre: d.nombre })}
               style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
             >
               <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{tr('Quitar')}</Text>
@@ -687,7 +687,7 @@ function ChipCita({ label, activa, onPress }: { label: string; activa: boolean; 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={activa ? `${label}, en las pantallas de todos` : `Mostrar ${label} a todos`}
+      accessibilityLabel={activa ? tr('{label}, en las pantallas de todos', { label }) : `Mostrar ${label} a todos`}
       style={({ pressed }) => [
         styles.chip,
         activa ? { backgroundColor: colors.warm, borderColor: colors.warm } : { borderColor: colors.border, backgroundColor: colors.background },

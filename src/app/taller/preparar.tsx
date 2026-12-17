@@ -226,11 +226,11 @@ export default function PrepararScreen() {
     const lineas: string[] = [];
     exp.pasajes.forEach((p, i) => marcadas.includes(`p${i}`) && lineas.push(`- Pasaje: ${p.cita}: ${c(p.porque)}`));
     exp.fuentes.forEach((f, i) => marcadas.includes(`f${i}`) && lineas.push(`- Fuentes: ${c(f)}`));
-    exp.vistas.forEach((v, i) => marcadas.includes(`v${i}`) && lineas.push(`- Punto de vista: ${v.pregunta}: ${c(v.texto)}`));
+    exp.vistas.forEach((v, i) => marcadas.includes(`v${i}`) && lineas.push(tr('- Punto de vista: {pregunta}: {c}', { pregunta: v.pregunta, c: c(v.texto) })));
     exp.predicaciones.forEach((p, i) => marcadas.includes(`r${i}`) && lineas.push(`- Predicación «${p.titulo}»: ${c(p.idea)}`));
-    exp.contexto.forEach((x, i) => marcadas.includes(`c${i}`) && lineas.push(`- Momento histórico: ${c(x)}`));
+    exp.contexto.forEach((x, i) => marcadas.includes(`c${i}`) && lineas.push(tr('- Momento histórico: {c}', { c: c(x) })));
     exp.protagonistas.forEach((x, i) => marcadas.includes(`h${i}`) && lineas.push(`- Protagonista ${x.nombre}: ${c(x.texto)}`));
-    exp.deEstudio.forEach((x, i) => marcadas.includes(`q${i}`) && lineas.push(`- Pregunta de mi estudio «${x.pregunta}»: ${c(x.texto)}`));
+    exp.deEstudio.forEach((x, i) => marcadas.includes(`q${i}`) && lineas.push(tr('- Pregunta de mi estudio «{pregunta}»: {c}', { pregunta: x.pregunta, c: c(x.texto) })));
     // Las preguntas que hizo al estudiar van siempre: son las que también tendrá la gente.
     return [lineas.join('\n'), estudio ? preguntasParaBorrador(estudio) : ''].filter(Boolean).join('\n\n');
   };
@@ -247,7 +247,7 @@ export default function PrepararScreen() {
     const pasaje = pasajeBase();
     if (!pasaje) return;
     const e = enfoque !== null ? exp.enfoques[enfoque] : undefined;
-    const dir = [e && `Enfoque elegido: «${e.titulo}»: ${conCitas(e.idea, fuentesInv)}`, direccion.trim()].filter(Boolean).join('\n');
+    const dir = [e && tr('Enfoque elegido: «{titulo}»: {conCitas}', { titulo: e.titulo, conCitas: conCitas(e.idea, fuentesInv) }), direccion.trim()].filter(Boolean).join('\n');
     pedido.current = { pasaje, plantilla: plantillaId, investigacion: investigacionMarcada(), direccion: dir };
     setPedidoVisto({ pasaje, plantilla: plantillaId });
     irA('borrador');

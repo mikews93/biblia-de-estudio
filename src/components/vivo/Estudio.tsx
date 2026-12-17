@@ -733,8 +733,8 @@ export function PreguntasSheet({
       {vistas.length > 0 && (
         <Segmented
           options={[
-            ['abiertas', `Por ver (${abiertas.length})`],
-            ['vistas', `Ya las vimos (${vistas.length})`],
+            ['abiertas', tr('Por ver ({length})', { length: abiertas.length })],
+            ['vistas', tr('Ya las vimos ({length})', { length: vistas.length })],
           ]}
           value={tab}
           onChange={setTab}

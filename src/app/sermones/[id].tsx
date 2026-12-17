@@ -197,7 +197,7 @@ export default function SermonScreen() {
             <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{sermon.es || sermon.titulo}</Text>
             {sermon.es !== '' && <Text style={[styles.titleEn, { color: colors.muted, fontFamily: serif }]}>{sermon.titulo}</Text>}
             <Text style={[styles.meta, { color: colors.muted }]}>
-              {[fechaLarga(sermon.fecha), sermon.lugar, `${minutos(sermon.palabras)} min de lectura`].filter(Boolean).join(' · ')}
+              {[fechaLarga(sermon.fecha), sermon.lugar, tr('{minutos} min de lectura', { minutos: minutos(sermon.palabras) })].filter(Boolean).join(' · ')}
             </Text>
           </Appear>
 
@@ -207,7 +207,7 @@ export default function SermonScreen() {
               <Pressable
                 onPress={() => abrirRef(sermon.libro, sermon.cap, sermon.v || 1)}
                 accessibilityRole="link"
-                accessibilityLabel={`Leer ${pasaje} en la Biblia`}
+                accessibilityLabel={tr('Leer {pasaje} en la Biblia', { pasaje })}
                 style={({ pressed }) => [styles.texto, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
               >
                 <View style={styles.textoHead}>
@@ -290,7 +290,7 @@ export default function SermonScreen() {
                       <Text style={{ color: colors.muted, fontSize: 14 }}>
                         {parts.length === 0
                           ? tr('Traduciendo el sermón al español… la primera vez tarda un poco y queda para todos.')
-                          : `Traduciendo la parte ${parts.length + 1} de ${sermon.partes}…`}
+                          : tr('Traduciendo la parte {parts} de {partes}…', { parts: parts.length + 1, partes: sermon.partes })}
                       </Text>
                     </View>
                   ) : (

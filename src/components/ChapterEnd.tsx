@@ -145,7 +145,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   const mapaHref = `/mapa/${slug}/${chapter}`;
   const sermonesHref = `/sermones?libro=${book.id}&cap=${chapter}`;
   const mapaEtiqueta = `Ver en el mapa ${places.length === 1 ? 'el lugar' : `los ${places.length} lugares`} de este capítulo ›`;
-  const invitar = () => shareMessage(`Estoy leyendo ${book.name} ${chapter} en Zarza. ¿Lo leemos juntos? ${SITE}${chapterHref(book.id, chapter)}`);
+  const invitar = () => shareMessage(t('Estoy leyendo {name} {chapter} en Zarza. ¿Lo leemos juntos? {SITE}{chapterHref}', { name: book.name, chapter, SITE, chapterHref: chapterHref(book.id, chapter) }));
   /** Las filas de la hoja la cierran antes de ir a su destino. */
   const deHoja = (fn: () => void) => () => {
     setMas(false);
@@ -164,7 +164,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           {
             key: 'sermones',
             label: sermones === 1 ? '1 sermón' : `${sermones} sermones`,
-            a11y: `Sermones clásicos sobre ${book.name} ${chapter}`,
+            a11y: t('Sermones clásicos sobre {name} {chapter}', { name: book.name, chapter }),
             onPress: () => ir(sermonesHref),
           },
         ]
@@ -193,7 +193,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
               <CheckIcon color={colors.accent} size={16} />
               <Text style={[styles.leido, { color: colors.accent }]}>{t('Capítulo leído')}</Text>
               <View style={{ flex: 1 }} />
-              <View style={styles.week} accessibilityLabel={`${daysThisWeek} de ${WEEKLY_GOAL} días esta semana`}>
+              <View style={styles.week} accessibilityLabel={t('{daysThisWeek} de {WEEKLY_GOAL} días esta semana', { daysThisWeek, WEEKLY_GOAL })}>
                 {week.map((d, i) => (
                   <View
                     key={i}
@@ -213,12 +213,12 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             </View>
             <View style={styles.franjaFila}>
               <Text style={[styles.small, { color: colors.muted, flex: 1 }]}>
-                {daysThisWeek >= WEEKLY_GOAL ? t('¡Meta de la semana cumplida!') : `${daysThisWeek} de ${WEEKLY_GOAL} días esta semana`}
+                {daysThisWeek >= WEEKLY_GOAL ? t('¡Meta de la semana cumplida!') : t('{daysThisWeek} de {WEEKLY_GOAL} días esta semana', { daysThisWeek, WEEKLY_GOAL })}
               </Text>
               <Text style={[styles.small, { color: colors.muted }]}>
                 {readInBook.length === book.chapters
                   ? `Terminaste ${book.name}`
-                  : `${readInBook.length} de ${book.chapters} capítulos de ${book.name}`}
+                  : t('{length} de {chapters} capítulos de {name}', { length: readInBook.length, chapters: book.chapters, name: book.name })}
               </Text>
             </View>
             <View style={[styles.bar, { backgroundColor: colors.accentSoft }]}>
@@ -242,7 +242,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                   onPress={() => ir(sig === -1 || (nb === book.id && nc === chapter + 1) ? `/planes/${p.def}` : chapterHref(nb, nc))}
                   texto={
                     p.finished
-                      ? `¡Terminaste el plan «${p.title}»! Ver tu recorrido ›`
+                      ? t('¡Terminaste el plan «{title}»! Ver tu recorrido ›', { title: p.title })
                       : `${p.title}: ${Object.keys(p.done).length} de ${p.readings.length}` +
                         (nb === book.id && nc === chapter + 1 ? ' · ver el plan ›' : ` · Sigue con ${name(nb)} ${nc} ›`)
                   }
@@ -254,7 +254,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
                 key={g.id}
                 colors={colors}
                 onPress={() => ir(`/grupos/${g.id}`)}
-                texto={`${g.nombre}: ${g.leyeronHoy} de ${g.miembros} leyeron hoy ›`}
+                texto={t('{nombre}: {leyeronHoy} de {miembros} leyeron hoy ›', { nombre: g.nombre, leyeronHoy: g.leyeronHoy, miembros: g.miembros })}
               />
             ))}
           </View>
@@ -368,7 +368,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <Pressable
             onPress={() => setMas(true)}
             accessibilityRole="button"
-            accessibilityLabel={`Más de ${book.name} ${chapter}`}
+            accessibilityLabel={t('Más de {name} {chapter}', { name: book.name, chapter })}
             style={({ pressed }) => [
               styles.chip,
               {
@@ -383,13 +383,13 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
       )}
 
       {mas && (
-        <HojaMas colors={colors} titulo={`Más de ${book.name} ${chapter}`} onClose={() => setMas(false)}>
+        <HojaMas colors={colors} titulo={t('Más de {name} {chapter}', { name: book.name, chapter })} onClose={() => setMas(false)}>
           {sermones > 0 && (
             <FilaHoja
               colors={colors}
               icono={<LecternIcon color={colors.accent} size={20} />}
               titulo={sermones === 1 ? 'Un sermón clásico' : `${sermones} sermones clásicos`}
-              detalle={`Lo que predicaron sobre ${book.name} ${chapter}`}
+              detalle={t('Lo que predicaron sobre {name} {chapter}', { name: book.name, chapter })}
               onPress={deHoja(() => ir(sermonesHref))}
             />
           )}

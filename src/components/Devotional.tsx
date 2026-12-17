@@ -163,7 +163,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           step={step}
           onStep={(i) => i < step && setStep(i)}
           colors={colors}
-          kicker={`PASO ${step + 1} DE ${STEPS.length} · ${meta.min} MIN`}
+          kicker={tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
           title={meta.title}
           hint={meta.hint}
         />

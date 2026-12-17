@@ -140,12 +140,12 @@ export function BarraGuion({
   return (
     <View
       style={[styles.barra, { backgroundColor: colors.surface, borderColor: colors.border }]}
-      accessibilityLabel={p ? `Parte ${g.parte + 1} de ${g.partes.length}: ${p.titulo}` : `Antes de empezar: ${g.titulo}`}
+      accessibilityLabel={p ? tr('Parte {g} de {length}: {titulo}', { g: g.parte + 1, length: g.partes.length, titulo: p.titulo }) : tr('Antes de empezar: {titulo}', { titulo: g.titulo })}
     >
       <Tramos partes={g.partes} parte={g.parte} enLaParte={enLaParte} />
       <View style={styles.fila}>
         <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-          {p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : tr('ANTES DE EMPEZAR')}
+          {p ? tr('PARTE {g} DE {length}', { g: g.parte + 1, length: g.partes.length }) : tr('ANTES DE EMPEZAR')}
         </Text>
         {p && (
           <View
@@ -212,7 +212,7 @@ export function ChipGuion({ guion: g, skew }: { guion: Guion; skew: number }) {
   return (
     <View style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.fila}>
-        <Text style={[vivoText.kicker, { color: colors.warm }]}>{p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : 'EMPIEZA PRONTO'}</Text>
+        <Text style={[vivoText.kicker, { color: colors.warm }]}>{p ? tr('PARTE {g} DE {length}', { g: g.parte + 1, length: g.partes.length }) : 'EMPIEZA PRONTO'}</Text>
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14, flex: 1 }} numberOfLines={1}>
           {p ? p.titulo : g.titulo}
         </Text>

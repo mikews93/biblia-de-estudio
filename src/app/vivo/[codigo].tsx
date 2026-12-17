@@ -294,7 +294,7 @@ export default function SalaEnVivo() {
     const c = leerCita(label, books);
     if (!c) return;
     if (c.book !== estado?.libro || c.chapter !== estado?.capitulo) setPending({ libro: c.book, capitulo: c.chapter });
-    act('moverSala', { libro: c.book, capitulo: c.chapter, rango: rangoDe(c), foco: null }).then((ok) => ok && setToast(`${label} en las pantallas de todos`));
+    act('moverSala', { libro: c.book, capitulo: c.chapter, rango: rangoDe(c), foco: null }).then((ok) => ok && setToast(tr('{label} en las pantallas de todos', { label })));
   };
   const enPantalla = (label: string) => {
     const c = books.length ? leerCita(label, books) : null;
@@ -465,7 +465,7 @@ export default function SalaEnVivo() {
               onPress={() => setOpen('invitar')}
               style={[styles.code, { borderColor: colors.border, backgroundColor: colors.surface }]}
               accessibilityRole="button"
-              accessibilityLabel={`Código ${spacedCode(sala.sala.codigo)}. Invitar`}
+              accessibilityLabel={tr('Código {spacedCode}. Invitar', { spacedCode: spacedCode(sala.sala.codigo) })}
             >
               <Text style={[styles.codeText, { color: colors.text }]}>{spacedCode(sala.sala.codigo)}</Text>
               <ShareIcon color={colors.muted} size={15} />

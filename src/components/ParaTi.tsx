@@ -209,8 +209,8 @@ const motivoTexto = (t: TemaVivo) =>
   t.motivo.tipo === 'elegido'
     ? tr('Lo elegiste en «Mis temas».')
     : t.motivo.tipo === 'respondida'
-      ? `Marcaste como respondida «${t.motivo.titulo}».`
-      : `Lo reconocimos en tu petición «${t.motivo.titulo}».`;
+      ? tr('Marcaste como respondida «{titulo}».', { titulo: t.motivo.titulo })
+      : tr('Lo reconocimos en tu petición «{titulo}».', { titulo: t.motivo.titulo });
 
 /** «¿Por qué veo esto?»: de dónde sale cada cosa, y cómo quitarla. */
 function Porque({
@@ -323,14 +323,14 @@ export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () 
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 4 }}>{linea.linea}</Text>
             <Text style={{ color: colors.accent, fontSize: 30, fontFamily: serif, marginTop: 2 }}>{telefonoLegible(linea.tel)}</Text>
             {linea.nota && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>{linea.nota}</Text>}
-            <Button label={`Llamar al ${telefonoLegible(linea.tel)}`} onPress={() => llamar(linea.tel)} style={{ marginTop: 12 }} />
+            <Button label={tr('Llamar al {telefonoLegible}', { telefonoLegible: telefonoLegible(linea.tel) })} onPress={() => llamar(linea.tel)} style={{ marginTop: 12 }} />
           </>
         ) : (
           <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
             {tr('Elige tu país para ver una línea gratuita. Si no está en la lista, busca la del ministerio de salud de tu país.')}
           </Text>
         )}
-        <Button label={`Si estás en peligro ahora: ${emergencias}`} kind="outline" onPress={() => llamar(emergencias)} style={{ marginTop: 10 }} />
+        <Button label={tr('Si estás en peligro ahora: {emergencias}', { emergencias })} kind="outline" onPress={() => llamar(emergencias)} style={{ marginTop: 10 }} />
         <Pressable onPress={() => setEligiendo(!eligiendo)} hitSlop={6} style={{ alignSelf: 'center', marginTop: 12 }} accessibilityRole="button">
           <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>{eligiendo ? 'Cerrar la lista' : linea ? 'Otro país' : 'Elegir país'}</Text>
         </Pressable>

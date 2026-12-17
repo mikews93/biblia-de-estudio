@@ -57,7 +57,7 @@ async function cargar(g: Grafica): Promise<Datos | null> {
     const libros = porLibro(filas.map(([r]) => r), orden);
     return {
       barras: libros.map((l) => ({ etiqueta: books.find((b) => b.id === l.libro)?.abbr ?? l.libro, valor: l.n, ref: l.primera, detalle: `${l.n} ${l.n === 1 ? 'vez' : 'veces'} en ${books.find((b) => b.id === l.libro)?.name}` })),
-      resumen: `${filas.length} veces en ${libros.length} libros`,
+      resumen: t('{length} veces en {length2} libros', { length: filas.length, length2: libros.length }),
     };
   }
   if (g.tipo === 'contar') {
@@ -66,7 +66,7 @@ async function cargar(g: Grafica): Promise<Datos | null> {
     const r = (await res.json()) as { total: number; libros: [string, number, string][] };
     return {
       barras: r.libros.map(([libro, n, primera]) => ({ etiqueta: books.find((b) => b.id === libro)?.abbr ?? libro, valor: n, ref: primera, detalle: `${n} ${n === 1 ? 'versículo' : 'versículos'} en ${books.find((b) => b.id === libro)?.name}` })),
-      resumen: `${r.total} versículos en ${r.libros.length} libros`,
+      resumen: t('{total} versículos en {length} libros', { total: r.total, length: r.libros.length }),
     };
   }
   if (g.tipo === 'terminaciones') {
@@ -279,7 +279,7 @@ function Barras({
         <Pressable
           onPress={() => onOpenRef?.(b.ref)}
           accessibilityRole="link"
-          accessibilityLabel={`${b.etiqueta}, ${b.detalle}. Leer el versículo`}
+          accessibilityLabel={t('{etiqueta}, {detalle}. Leer el versículo', { etiqueta: b.etiqueta, detalle: b.detalle })}
           style={({ pressed }) => [styles.elegida, { backgroundColor: colors.highlight }, pressed && { opacity: 0.7 }]}
         >
           <View style={{ flex: 1 }}>

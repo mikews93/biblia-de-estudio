@@ -4,6 +4,7 @@ import { NOMBRE, Proveedor } from '@/lib/proveedores';
 import { isDark, useColors } from '@/lib/theme';
 
 import { AppleLogo, FacebookLogo, GoogleLogo } from './icons';
+import { t } from '@/lib/i18n';
 
 /** El logo de cada proveedor; el de Apple toma el color del texto de su botón. */
 export function ProviderLogo({ proveedor, size = 22, color }: { proveedor: Proveedor; size?: number; color?: string }) {
@@ -40,7 +41,7 @@ export default function ProviderButtons({
             // Se puede volver a tocar mientras espera, por si se cerró la ventana del proveedor.
             onPress={() => onPress(p)}
             accessibilityRole="button"
-            accessibilityLabel={`Continuar con ${NOMBRE[p]}`}
+            accessibilityLabel={t('Continuar con {p}', { p: NOMBRE[p] })}
             style={({ pressed }) => [
               styles.button,
               { backgroundColor: bg, borderColor: solid ? bg : colors.border },

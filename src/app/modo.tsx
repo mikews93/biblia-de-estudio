@@ -88,7 +88,7 @@ export default function ModoScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <LockIcon color={colors.accent} size={18} />
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>
-              {pin ? t('Un adulto puso un PIN para cambiar de modo') : `Para papás: ${pregunta.q}`}
+              {pin ? t('Un adulto puso un PIN para cambiar de modo') : t('Para papás: {q}', { q: pregunta.q })}
             </Text>
           </View>
           <Field

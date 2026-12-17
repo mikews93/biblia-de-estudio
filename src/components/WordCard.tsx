@@ -190,7 +190,7 @@ export function PalabraButton({ strong, onOpen }: { strong: string; onOpen?: () 
       <WordJourneyIcon color={colors.warm} size={20} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{t('La historia de esta palabra')}</Text>
-        <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>{`${palabra.nombre} por toda la Biblia, con pódcast`}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 1 }}>{t('{nombre} por toda la Biblia, con pódcast', { nombre: palabra.nombre })}</Text>
       </View>
       <ChevronRightIcon color={colors.muted} size={18} strokeWidth={2} />
     </Pressable>

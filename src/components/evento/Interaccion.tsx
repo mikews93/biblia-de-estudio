@@ -517,7 +517,7 @@ function DinamicasParaLanzar({ evento, onLanzar, busy }: { evento: Evento; onLan
     <Pressable
       key={`${sub}${d.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`Mandar «${d.nombre}» a los teléfonos`}
+      accessibilityLabel={tr('Mandar «{nombre}» a los teléfonos', { nombre: d.nombre })}
       disabled={busy}
       onPress={() => onLanzar(d.id)}
       style={({ pressed }) => [styles.dinamica, { backgroundColor: colors.surface, borderColor: ahora ? colors.warm : colors.border }, pressed && { opacity: 0.75 }]}
@@ -546,7 +546,7 @@ function DinamicasParaLanzar({ evento, onLanzar, busy }: { evento: Evento; onLan
       <Pressable onPress={() => setTodas(!todas)} accessibilityRole="button" aria-expanded={todas} style={styles.verTodas} hitSlop={6}>
         <PeopleIcon color={colors.accent} size={15} />
         <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>
-          {delMensaje.length ? tr('Otra dinámica del catálogo') : `Elegir entre las ${DINAMICAS.length} dinámicas`}
+          {delMensaje.length ? tr('Otra dinámica del catálogo') : tr('Elegir entre las {length} dinámicas', { length: DINAMICAS.length })}
         </Text>
         <Chevron color={colors.accent} size={14} />
       </Pressable>
@@ -649,7 +649,7 @@ export function InteraccionProyector({ evento, width }: { evento: Evento; width:
       <Text style={proy.count}>
         {revelada
           ? ultimo
-            ? `La iglesia acertó ${aciertos} de ${total_}`
+            ? tr('La iglesia acertó {aciertos} de {total_}', { aciertos, total_ })
             : acertoElGrupo(votos, q.correcta)
               ? tr('¡La iglesia acertó!')
               : `${votos[q.correcta]} de ${total} acertaron${q.cita ? ` · ${q.cita}` : ''}`
@@ -681,7 +681,7 @@ function RuletaProyector({ evento, big, contados }: { evento: Evento; big: numbe
   return (
     <View style={proy.box}>
       <Text style={proy.kicker}>
-        RULETA DE PREGUNTAS{giro > 0 ? ` · GIRO ${giro} DE ${giros}` : ''}
+        RULETA DE PREGUNTAS{giro > 0 ? tr(' · GIRO {giro} DE {giros}', { giro, giros }) : ''}
       </Text>
       {fin ? (
         <Text style={[proy.q, { fontSize: big, lineHeight: big * 1.22 }]}>

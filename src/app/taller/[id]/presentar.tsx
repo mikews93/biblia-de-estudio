@@ -250,7 +250,7 @@ export default function PresentarScreen() {
                   <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" hitSlop={6}>
                     <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{tr('Cambiar dinámica')}</Text>
                   </Pressable>
-                  <Pressable onPress={() => quitarDinamica(m, s)} accessibilityRole="button" accessibilityLabel={`Quitar la dinámica ${d.nombre}`} hitSlop={6}>
+                  <Pressable onPress={() => quitarDinamica(m, s)} accessibilityRole="button" accessibilityLabel={tr('Quitar la dinámica {nombre}', { nombre: d.nombre })} hitSlop={6}>
                     <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{tr('Quitar')}</Text>
                   </Pressable>
                 </View>
@@ -328,7 +328,7 @@ export default function PresentarScreen() {
                       <Pressable
                         onPress={() => preguntar(q)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Mandar a los teléfonos: ${q}`}
+                        accessibilityLabel={tr('Mandar a los teléfonos: {q}', { q })}
                         style={({ pressed }) => [styles.mandar, { backgroundColor: colors.warm, marginTop: 0 }, pressed && { opacity: 0.8 }]}
                       >
                         <PeopleIcon color="#FFFFFF" size={15} />

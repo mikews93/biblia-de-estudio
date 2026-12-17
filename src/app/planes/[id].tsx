@@ -206,7 +206,7 @@ function Setup({
         <Text style={[text.body, { color: colors.text }]}>
           {readings.length} capítulos en {days} {days === 1 ? 'día' : 'días'} de lectura. A este ritmo terminarías hacia el{' '}
           {end.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}
-          {weeks >= 1 ? ` (unas ${Math.round(weeks)} semanas)` : ''}.
+          {weeks >= 1 ? t(' (unas {Math} semanas)', { Math: Math.round(weeks) }) : ''}.
         </Text>
         <Text style={[text.small, { color: colors.muted, marginTop: 8 }]}>
           {t('No hay fechas que cumplir: cada día lees lo siguiente. Puedes cambiar el tiempo cuando quieras.')}
@@ -341,7 +341,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
       ))}
       {days.length > 45 && (
         <Pressable onPress={() => setAll(!all)} style={{ paddingVertical: 12, alignItems: 'center' }}>
-          <Text style={{ color: colors.accent, fontWeight: '600' }}>{all ? 'Ver menos' : `Ver los ${days.length} días`}</Text>
+          <Text style={{ color: colors.accent, fontWeight: '600' }}>{all ? 'Ver menos' : t('Ver los {length} días', { length: days.length })}</Text>
         </Pressable>
       )}
 

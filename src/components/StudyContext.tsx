@@ -97,7 +97,7 @@ export default function StudyContext({ book, chapter, verse, onOpen, onOpenMap }
                 key={p.id}
                 onPress={() => setZoom(p)}
                 style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                accessibilityLabel={`Ver imagen: ${p.title}`}
+                accessibilityLabel={t('Ver imagen: {title}', { title: p.title })}
               >
                 <Thumb picture={p} colors={colors} />
                 <View style={styles.cardBody}>

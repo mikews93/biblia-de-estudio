@@ -33,7 +33,7 @@ export default function AmbienteBoton({ colors, label = true }: { colors: Colors
         onLongPress={toggleAmbiente}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={on ? `Música de ambiente: ${pista?.nombre}. Cambiar o apagar` : t('Poner música de ambiente')}
+        accessibilityLabel={on ? t('Música de ambiente: {nombre}. Cambiar o apagar', { nombre: pista?.nombre }) : t('Poner música de ambiente')}
         style={({ pressed }) => [
           styles.button,
           on

@@ -68,7 +68,7 @@ export function TarjetaPanorama({
         pressed && { opacity: 0.85 },
       ]}
       accessibilityRole="button"
-      accessibilityLabel={`Antes de empezar: ${nombre}, de un vistazo. ${panorama.lema} Abrir la introducción del libro`}
+      accessibilityLabel={t('Antes de empezar: {nombre}, de un vistazo. {lema} Abrir la introducción del libro', { nombre, lema: panorama.lema })}
     >
       <View style={styles.kickerFila}>
         <CompassIcon color={colors.warm} size={14} strokeWidth={2} />
@@ -108,7 +108,7 @@ export function ParteActual({ panorama, chapter, colors }: { panorama: Panorama;
       onPress={() => navigate(() => router.push(panoramaHref(panorama.book) as never), 'forward')}
       style={({ pressed }) => [styles.parteActual, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"
-      accessibilityLabel={`Parte ${i + 1} de ${panorama.partes.length}: ${parte.titulo}. Ver el libro de un vistazo`}
+      accessibilityLabel={t('Parte {i} de {length}: {titulo}. Ver el libro de un vistazo', { i: i + 1, length: panorama.partes.length, titulo: parte.titulo })}
     >
       <View style={{ width: 64 }}>
         <BarraPartes partes={panorama.partes} colors={colors} alto={4} activa={i} />

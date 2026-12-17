@@ -45,7 +45,7 @@ function Versiculo({ refe, books, colors }: { refe: string; books: Book[]; color
     <Pressable
       onPress={() => navigate(() => router.push(verseHref(start.book, start.chapter, start.verse)), 'forward')}
       accessibilityRole="link"
-      accessibilityLabel={`Leer ${formatRef(refe, books)} en contexto`}
+      accessibilityLabel={tr('Leer {formatRef} en contexto', { formatRef: formatRef(refe, books) })}
       style={({ pressed }) => [styles.verse, { borderLeftColor: colors.warm }, pressed && { opacity: 0.7 }]}
     >
       {texto ? <Text style={[styles.verseText, { color: colors.text }]}>«{texto.trim()}»</Text> : null}
