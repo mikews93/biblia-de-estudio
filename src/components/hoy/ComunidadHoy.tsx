@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import Reacciones from '@/components/comunidad/Reacciones';
 import { AvatarZarza } from '@/components/comunidad/ui';
-import { ChevronRightIcon, CloseIcon } from '@/components/icons';
+import { ArrowUpIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { type ComunidadHoy, comunidadHoy, cifrasComunidad, fraseAyudaste } from '@/lib/comunidadHoy';
 import { comment } from '@/lib/social';
 import type { Colors } from '@/lib/theme';
@@ -65,6 +65,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
     setOculta(true);
     AsyncStorage.setItem(OCULTA, hoyLocal()).catch(() => {});
   };
+  const listo = texto.trim().length > 0;
   const vida = z ? lineaVida(z.amigosReaccion, z.presencia) : null;
 
   const responder = async () => {
@@ -116,48 +117,60 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
               <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>{vida}</Text>
             </View>
           )}
-          {conCuenta ? (
-            enviada ? (
-              <Pressable onPress={abrir} style={styles.gracias} accessibilityRole="button">
-                <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>{t('Gracias por responder. Mira qué dijeron los demás')}</Text>
-                <ChevronRightIcon color={colors.muted} size={18} />
-              </Pressable>
-            ) : (
-              <View style={[styles.caja, { borderColor: colors.border, backgroundColor: colors.background }]}>
-                <TextInput
-                  value={texto}
-                  onChangeText={setTexto}
-                  placeholder={t('Tu respuesta, en una línea')}
-                  placeholderTextColor={colors.muted}
-                  style={[styles.input, { color: colors.text }]}
-                  maxLength={280}
-                  onSubmitEditing={responder}
-                  returnKeyType="send"
-                  testID="comunidad-hoy-input"
-                />
-                <Pressable
-                  onPress={responder}
-                  disabled={!texto.trim() || enviando}
-                  style={[styles.enviar, { backgroundColor: texto.trim() ? colors.text : colors.accentSoft }]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('Responder')}
-                  testID="comunidad-hoy-enviar"
-                >
-                  <Text style={{ color: texto.trim() ? colors.background : colors.muted, fontWeight: '600', fontSize: 14 }}>{t('Responder')}</Text>
+          {conCuenta && (
+            // Un solo bloque (Mike, 2026-12-17: «más integrado, no como botones separados»): la caja de respuesta
+            // arriba y Amén / Oré / Me habló como su barra de abajo, divididos por una línea fina.
+            <View style={[styles.panel, { borderColor: colors.border, backgroundColor: colors.background }]} testID="comunidad-hoy-panel">
+              {enviada ? (
+                <Pressable onPress={abrir} style={styles.gracias} accessibilityRole="button">
+                  <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>{t('Gracias por responder. Mira qué dijeron los demás')}</Text>
+                  <ChevronRightIcon color={colors.muted} size={18} />
                 </Pressable>
+              ) : (
+                <View style={styles.caja}>
+                  <TextInput
+                    value={texto}
+                    onChangeText={setTexto}
+                    placeholder={t('Tu respuesta, en una línea')}
+                    placeholderTextColor={colors.muted}
+                    style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+                    maxLength={280}
+                    onSubmitEditing={responder}
+                    returnKeyType="send"
+                    testID="comunidad-hoy-input"
+                  />
+                  <Pressable
+                    onPress={responder}
+                    disabled={!listo || enviando}
+                    hitSlop={6}
+                    style={({ pressed }) => [
+                      styles.enviar,
+                      { backgroundColor: listo ? colors.warm : 'transparent', borderColor: listo ? colors.warm : colors.border },
+                      pressed && { transform: [{ scale: 0.94 }] },
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Responder')}
+                    testID="comunidad-hoy-enviar"
+                  >
+                    <ArrowUpIcon color={listo ? '#FFFFFF' : colors.muted} size={17} />
+                  </Pressable>
+                </View>
+              )}
+              <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
+                <Reacciones post={z} barra />
               </View>
-            )
-          ) : null}
-          {conCuenta && <View style={{ marginTop: 10 }}><Reacciones post={z} /></View>}
+            </View>
+          )}
         </View>
       )}
 
       {cifras.length > 0 && (
         <View style={[styles.cifras, z && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, paddingTop: 14 }]} testID="comunidad-hoy-numeros">
           {cifras.map((c) => (
+            // Número y texto en la misma línea de base: se leen como una frase y quedan alineados entre sí.
             <View key={c.texto} style={styles.cifra}>
               <Text style={[styles.valor, { color: colors.text }]}>{c.valor}</Text>
-              <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 15 }}>{c.texto}</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{c.texto}</Text>
             </View>
           ))}
         </View>
@@ -186,13 +199,14 @@ const styles = StyleSheet.create({
   pregunta: { fontFamily: serif, fontSize: 20, lineHeight: 27 },
   vida: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   punto: { width: 6, height: 6, borderRadius: 3 },
-  caja: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 6, paddingLeft: 12, marginTop: 12 },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, overflow: 'hidden', marginTop: 14 },
+  caja: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: 7, paddingVertical: 6 },
   input: { flex: 1, minWidth: 0, width: 0, fontSize: 15, paddingVertical: 8, minHeight: 36 },
-  enviar: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
-  gracias: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
-  cifras: { flexDirection: 'row', gap: 12, marginTop: 4 },
-  cifra: { flex: 1 },
-  valor: { fontFamily: serif, fontSize: 26, lineHeight: 30 },
+  enviar: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  gracias: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 14 },
+  cifras: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 6, marginTop: 4 },
+  cifra: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  valor: { fontFamily: serif, fontSize: 24, lineHeight: 28 },
   ayudaste: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   ver: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
 });
