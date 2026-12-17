@@ -1,0 +1,8 @@
+[
+ {"id":"luna","caja":[220,80,340,190],"anim":"brillo"},
+ {"id":"enredadera","caja":[340,430,580,800],"anim":"mecer","pivote":[0.3,1]},
+ {"id":"maceta","caja":[0,600,110,810],"anim":"mecer","pivote":[0.5,1]},
+ {"id":"manta","caja":[690,520,1080,860],"anim":"tela","pivote":[0.5,0]},
+ {"id":"papel","caja":[180,1075,800,1355],"anim":"papel","pivote":[0,0.6]},
+ {"id":"pluma","caja":[495,1140,720,1235],"anim":"rodar","pivote":[0.5,0.5]}
+]

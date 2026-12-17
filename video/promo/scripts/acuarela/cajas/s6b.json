@@ -1,0 +1,8 @@
+[
+ {"id":"olivo1","caja":[0,370,250,900],"anim":"mecer","pivote":[0.4,1]},
+ {"id":"olivo2","caja":[870,550,1080,950],"anim":"mecer","pivote":[0.5,1]},
+ {"id":"mata","caja":[300,50,520,300],"anim":"mecer","pivote":[0.5,1]},
+ {"id":"flores1","caja":[0,1100,200,1570],"anim":"pasto","pivote":[0.5,1]},
+ {"id":"flores2","caja":[800,1180,1080,1600],"anim":"pasto","pivote":[0.5,1]},
+ {"id":"hierba","caja":[220,820,450,980],"anim":"pasto","pivote":[0.5,1]}
+]

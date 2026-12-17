@@ -1,0 +1,6 @@
+[
+ {"id":"proyector","caja":[880,220,1060,390],"anim":"vibrar"},
+ {"id":"aplique1","caja":[100,600,170,700],"anim":"titilar"},
+ {"id":"aplique2","caja":[780,630,850,700],"anim":"titilar"},
+ {"id":"aplique3","caja":[930,600,1000,680],"anim":"titilar"}
+]

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "olivo1",
+  "anim": "mecer",
+  "pivote": [
+   0.4,
+   1
+  ],
+  "archivo": "s6b-olivo1.webp",
+  "x": 0,
+  "y": 334,
+  "w": 286,
+  "h": 602,
+  "capa": 1,
+  "prof": 0.283
+ },
+ {
+  "id": "olivo2",
+  "anim": "mecer",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6b-olivo2.webp",
+  "x": 846,
+  "y": 554,
+  "w": 234,
+  "h": 388,
+  "capa": 3,
+  "prof": 0.448
+ },
+ {
+  "id": "mata",
+  "anim": "mecer",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6b-mata.webp",
+  "x": 274,
+  "y": 91,
+  "w": 146,
+  "h": 220,
+  "capa": 0,
+  "prof": 0.057
+ },
+ {
+  "id": "flores1",
+  "anim": "pasto",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6b-flores1.webp",
+  "x": 0,
+  "y": 1186,
+  "w": 230,
+  "h": 404,
+  "capa": 4,
+  "prof": 0.767
+ },
+ {
+  "id": "flores2",
+  "anim": "pasto",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6b-flores2.webp",
+  "x": 778,
+  "y": 1157,
+  "w": 302,
+  "h": 476,
+  "capa": 4,
+  "prof": 0.674
+ },
+ {
+  "id": "hierba",
+  "anim": "pasto",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6b-hierba.webp",
+  "x": 201,
+  "y": 821,
+  "w": 285,
+  "h": 184,
+  "capa": 1,
+  "prof": 0.252
+ }
+]

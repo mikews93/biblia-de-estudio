@@ -1,0 +1,46 @@
+[
+ {
+  "id": "proyector",
+  "anim": "vibrar",
+  "archivo": "s2-proyector.webp",
+  "x": 888,
+  "y": 215,
+  "w": 180,
+  "h": 200,
+  "capa": 1,
+  "prof": 0.115
+ },
+ {
+  "id": "aplique1",
+  "anim": "titilar",
+  "archivo": "s2-aplique1.webp",
+  "x": 96,
+  "y": 600,
+  "w": 81,
+  "h": 112,
+  "capa": 0,
+  "prof": 0.052
+ },
+ {
+  "id": "aplique2",
+  "anim": "titilar",
+  "archivo": "s2-aplique2.webp",
+  "x": 769,
+  "y": 612,
+  "w": 93,
+  "h": 102,
+  "capa": 0,
+  "prof": 0.027
+ },
+ {
+  "id": "aplique3",
+  "anim": "titilar",
+  "archivo": "s2-aplique3.webp",
+  "x": 928,
+  "y": 594,
+  "w": 90,
+  "h": 105,
+  "capa": 1,
+  "prof": 0.071
+ }
+]

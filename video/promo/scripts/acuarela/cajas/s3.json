@@ -1,0 +1,5 @@
+[
+ {"id":"leon","caja":[150,400,880,1400],"anim":"respirar","pivote":[0.5,1]},
+ {"id":"planta","caja":[800,1050,1050,1400],"anim":"mecer","pivote":[0.55,1]},
+ {"id":"micro","caja":[40,0,120,920],"anim":"pendulo","pivote":[0.5,0]}
+]

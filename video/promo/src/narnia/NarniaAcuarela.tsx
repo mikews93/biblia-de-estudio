@@ -2,6 +2,17 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Caption, k, out, Particles, rnd, S8, Snow, NARNIA_FRAMES} from './NarniaB';
 import {c, fonts} from '../theme';
+import o2 from './objetos/s2.json';
+import o3 from './objetos/s3.json';
+import o4a from './objetos/s4a.json';
+import o4b from './objetos/s4b.json';
+import o5 from './objetos/s5.json';
+import o6a from './objetos/s6a.json';
+import o6b from './objetos/s6b.json';
+
+/** Objetos recortados con SAM 2.1: cada uno con su plano de profundidad y su movimiento. */
+type Obj = {id: string; anim: string; pivote?: number[]; archivo: string; x: number; y: number; w: number; h: number; capa: number};
+const OBJETOS: Record<string, Obj[]> = {s2: o2, s3: o3, s4a: o4a, s4b: o4b, s5: o5, s6a: o6a, s6b: o6b};
 
 /**
  * Reel «Le cambiaron la voz al león» en acuarela cálida (prueba 2026-12-17).
@@ -235,6 +246,57 @@ const Plano = ({z, s, x, y, foco, cx, cy, t, children}: {z: number; s: number; x
   return <g transform={`translate(${W / 2 + tx} ${H / 2 + ty}) scale(${sc}) translate(${-W / 2} ${-H / 2})`}>{children}</g>;
 };
 
+const fase = (id: string) => [...id].reduce((a, ch) => a + ch.charCodeAt(0), 0) * 0.37;
+
+const Objeto = ({o, esc, t}: {o: Obj; esc: string; t: number}) => {
+  const ph = fase(o.id);
+  const [pa, pb] = o.pivote ?? [0.5, 1];
+  const px = o.x + o.w * pa;
+  const py = o.y + o.h * pb;
+  const img = <image href={staticFile(`acuarela/obj/${o.archivo}`)} x={o.x} y={o.y} width={o.w} height={o.h} />;
+  const giro = (deg: number) => `rotate(${deg} ${px} ${py})`;
+  const sesgo = (sx: number, sy = 1) => `translate(${px} ${py}) skewX(${sx}) scale(1 ${sy}) translate(${-px} ${-py})`;
+  const brilloCirc = (col: string, r: number, op: number) => <circle cx={o.x + o.w / 2} cy={o.y + o.h / 2} r={r} fill={`url(#${col})`} opacity={op} style={{mixBlendMode: 'screen'}} />;
+  switch (o.anim) {
+    case 'mecer':
+      return <g transform={giro(Math.sin(t * 1.1 + ph) * 2.2 + Math.sin(t * 2.7 + ph) * 0.6)}>{img}</g>;
+    case 'pendulo':
+      return <g transform={giro(Math.sin(t * 1.3 + ph) * 1.6)}>{img}</g>;
+    case 'pasto':
+      return <g transform={sesgo(Math.sin(t * 1.7 + ph) * 3.5 + Math.sin(t * 3.1 + ph) * 1.2)}>{img}</g>;
+    case 'papel':
+      return <g transform={`${giro(Math.sin(t * 0.9 + ph) * 0.8)} ${sesgo(0, 1 + Math.sin(t * 1.3 + ph) * 0.01)}`}>{img}</g>;
+    case 'tela':
+      return <g transform={sesgo(Math.sin(t * 0.8 + ph) * 1.4, 1 + Math.sin(t * 1.1 + ph) * 0.012)}>{img}</g>;
+    case 'rodar':
+      return <g transform={`translate(${Math.sin(t * 0.6 + ph) * 10} 0) ${giro(Math.sin(t * 0.6 + ph) * 2)}`}>{img}</g>;
+    case 'respirar': {
+      const sc = 1 + Math.sin(t * 1.5 + ph) * 0.006;
+      return <g transform={`translate(${px} ${py}) scale(${sc}) translate(${-px} ${-py})`}>{img}</g>;
+    }
+    case 'vibrar': {
+      const f = Math.floor(t * 24);
+      return <g transform={`translate(${(rnd(f) - 0.5) * 2.4} ${(rnd(f + 99) - 0.5) * 2.4})`}>{img}</g>;
+    }
+    case 'titilar':
+      return (
+        <g>
+          {img}
+          {brilloCirc('bCalido', o.w * 1.6, 0.35 + 0.25 * Math.sin(t * 7 + ph) * Math.sin(t * 2.3 + ph))}
+        </g>
+      );
+    case 'brillo':
+      return (
+        <g>
+          {img}
+          {brilloCirc('bBlanco', o.w * 1.3, 0.3 + 0.2 * Math.sin(t * 1.2 + ph))}
+        </g>
+      );
+    default:
+      return img;
+  }
+};
+
 const Capa = ({e, t, i}: {e: Escena; t: number; i: number}) => {
   // movimiento continuo desde un poco antes de entrar hasta un poco después de salir
   const p = k(t, e.a - BLEED, e.b + BLEED, (x) => x);
@@ -293,6 +355,9 @@ const Capa = ({e, t, i}: {e: Escena; t: number; i: number}) => {
           Array.from({length: CAPAS}, (_, j) => (
             <Plano key={j} z={j / (CAPAS - 1)} {...cam}>
               <image href={staticFile(`acuarela/capas/${e.img.split('-')[0]}-c${j}.webp`)} x={0} y={0} width={W} height={H} preserveAspectRatio="none" />
+              {(OBJETOS[e.img.split('-')[0]] ?? []).filter((o) => o.capa === j).map((o) => (
+                <Objeto key={o.id} o={o} esc={e.img} t={t} />
+              ))}
             </Plano>
           ))}
         {/* sin recorte, la vida de la escena va pegada al plano en foco, encima de todo */}

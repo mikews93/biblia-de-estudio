@@ -20,6 +20,7 @@ img, prof, salida, n = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 rgb=cv2.imread(img).astype(np.float32)/255; H,W=rgb.shape[:2]
 d=cv2.imread(prof,-1).astype(np.float32)/65535; d=cv2.resize(d,(W,H))
 cortes=kcortes(d,n); print('cortes',np.round(cortes,3))
+import json; json.dump([float(c) for c in cortes],open(f'{salida}-cortes.json','w'))
 bordes=[-1]+list(cortes)+[2]; suave=0.012
 for i in range(n):
     lo=bordes[i]

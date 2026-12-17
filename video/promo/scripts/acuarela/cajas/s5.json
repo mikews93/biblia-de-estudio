@@ -1,0 +1,6 @@
+[
+ {"id":"olivo1","caja":[0,780,320,1080],"anim":"mecer","pivote":[0.4,1]},
+ {"id":"olivo2","caja":[800,880,1060,1060],"anim":"mecer","pivote":[0.5,1]},
+ {"id":"olivo3","caja":[320,1000,450,1110],"anim":"mecer","pivote":[0.5,1]},
+ {"id":"rollo","caja":[40,1180,1080,1720],"anim":"papel","pivote":[1,0.8]}
+]

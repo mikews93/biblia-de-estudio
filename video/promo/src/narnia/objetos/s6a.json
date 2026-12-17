@@ -1,0 +1,32 @@
+[
+ {
+  "id": "cuadro",
+  "anim": "pendulo",
+  "pivote": [
+   0.6,
+   0
+  ],
+  "archivo": "s6a-cuadro.webp",
+  "x": 0,
+  "y": 596,
+  "w": 130,
+  "h": 259,
+  "capa": 2,
+  "prof": 0.325
+ },
+ {
+  "id": "ramas",
+  "anim": "pasto",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s6a-ramas.webp",
+  "x": 489,
+  "y": 1220,
+  "w": 546,
+  "h": 350,
+  "capa": 3,
+  "prof": 0.361
+ }
+]

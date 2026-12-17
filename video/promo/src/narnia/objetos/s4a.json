@@ -1,0 +1,88 @@
+[
+ {
+  "id": "luna",
+  "anim": "brillo",
+  "archivo": "s4a-luna.webp",
+  "x": 218,
+  "y": 72,
+  "w": 119,
+  "h": 133,
+  "capa": 0,
+  "prof": 0.045
+ },
+ {
+  "id": "enredadera",
+  "anim": "mecer",
+  "pivote": [
+   0.3,
+   1
+  ],
+  "archivo": "s4a-enredadera.webp",
+  "x": 326,
+  "y": 419,
+  "w": 271,
+  "h": 385,
+  "capa": 2,
+  "prof": 0.235
+ },
+ {
+  "id": "maceta",
+  "anim": "mecer",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s4a-maceta.webp",
+  "x": 0,
+  "y": 582,
+  "w": 131,
+  "h": 243,
+  "capa": 2,
+  "prof": 0.267
+ },
+ {
+  "id": "manta",
+  "anim": "tela",
+  "pivote": [
+   0.5,
+   0
+  ],
+  "archivo": "s4a-manta.webp",
+  "x": 664,
+  "y": 513,
+  "w": 416,
+  "h": 372,
+  "capa": 2,
+  "prof": 0.247
+ },
+ {
+  "id": "papel",
+  "anim": "papel",
+  "pivote": [
+   0,
+   0.6
+  ],
+  "archivo": "s4a-papel.webp",
+  "x": 180,
+  "y": 1067,
+  "w": 628,
+  "h": 294,
+  "capa": 5,
+  "prof": 0.751
+ },
+ {
+  "id": "pluma",
+  "anim": "rodar",
+  "pivote": [
+   0.5,
+   0.5
+  ],
+  "archivo": "s4a-pluma.webp",
+  "x": 486,
+  "y": 1135,
+  "w": 243,
+  "h": 113,
+  "capa": 4,
+  "prof": 0.641
+ }
+]

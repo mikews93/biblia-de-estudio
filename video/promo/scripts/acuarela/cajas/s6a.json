@@ -1,0 +1,4 @@
+[
+ {"id":"cuadro","caja":[0,600,110,830],"anim":"pendulo","pivote":[0.6,0]},
+ {"id":"ramas","caja":[500,1220,1000,1540],"anim":"pasto","pivote":[0.5,1]}
+]

@@ -1,0 +1,4 @@
+[
+ {"id":"flores","caja":[0,1500,1080,1920],"anim":"pasto","pivote":[0.5,1]},
+ {"id":"pasto","caja":[880,1100,1080,1400],"anim":"pasto","pivote":[0.5,1]}
+]

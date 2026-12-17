@@ -1,0 +1,62 @@
+[
+ {
+  "id": "olivo1",
+  "anim": "mecer",
+  "pivote": [
+   0.4,
+   1
+  ],
+  "archivo": "s5-olivo1.webp",
+  "x": 0,
+  "y": 777,
+  "w": 343,
+  "h": 339,
+  "capa": 2,
+  "prof": 0.164
+ },
+ {
+  "id": "olivo2",
+  "anim": "mecer",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s5-olivo2.webp",
+  "x": 791,
+  "y": 861,
+  "w": 289,
+  "h": 214,
+  "capa": 2,
+  "prof": 0.138
+ },
+ {
+  "id": "olivo3",
+  "anim": "mecer",
+  "pivote": [
+   0.5,
+   1
+  ],
+  "archivo": "s5-olivo3.webp",
+  "x": 323,
+  "y": 983,
+  "w": 160,
+  "h": 148,
+  "capa": 1,
+  "prof": 0.078
+ },
+ {
+  "id": "rollo",
+  "anim": "papel",
+  "pivote": [
+   1,
+   0.8
+  ],
+  "archivo": "s5-rollo.webp",
+  "x": 37,
+  "y": 1173,
+  "w": 1043,
+  "h": 565,
+  "capa": 5,
+  "prof": 0.773
+ }
+]
