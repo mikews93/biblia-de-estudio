@@ -172,11 +172,36 @@ export async function correoVueltaAutomatico(sql: Sql, libros: Libros, horaDePru
     on conflict (clave) do update set valor = excluded.valor where ajustes.valor <> excluded.valor
     returning 1`;
   if (!turno) return null;
-  const lista = await elegibles(sql);
-  const r = lista.length ? await enviarLista(sql, lista, ahora.hoy, libros) : { enviados: 0, error: false };
-  // Si Resend falló, se suelta el día para reintentar en la próxima ronda (lo ya enviado no se repite: quedó anotado).
+  let r = { enviados: 0, error: false, personas: 0 };
+  try {
+    const lista = await elegibles(sql);
+    r = { personas: lista.length, ...(lista.length ? await enviarLista(sql, lista, ahora.hoy, libros) : { enviados: 0, error: false }) };
+  } catch (err) {
+    console.error('correo de regreso automático: falló antes de enviar', err);
+    r.error = true;
+  }
+  // Lo que hizo hoy, para verlo en /cuidar y en los registros (Quilate).
+  await anotarUltimo(sql, { dia: ahora.hoy, personas: r.personas, enviados: r.enviados, error: r.error });
+  console.warn(`correo de regreso automático: ${r.enviados} de ${r.personas} enviados${r.error ? ' (falló)' : ''}`);
+  // Si algo falló, se suelta el día para reintentar en la próxima ronda (lo ya enviado no se repite: quedó anotado).
   if (r.error) await sql`update ajustes set valor = '' where clave = 'correo_vuelta_dia'`;
   return r;
+}
+
+export type UltimoAutomatico = { dia: string; personas: number; enviados: number; error: boolean; hora?: string };
+
+async function anotarUltimo(sql: Sql, u: UltimoAutomatico) {
+  const valor = JSON.stringify({ ...u, hora: new Date().toISOString() });
+  await sql`insert into ajustes (clave, valor) values ('correo_vuelta_ultimo', ${valor}) on conflict (clave) do update set valor = excluded.valor`;
+}
+
+async function leerUltimo(sql: Sql): Promise<UltimoAutomatico | null> {
+  const [row] = await sql<{ valor: string }[]>`select valor from ajustes where clave = 'correo_vuelta_ultimo'`.catch(() => []);
+  try {
+    return row ? (JSON.parse(row.valor) as UltimoAutomatico) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function correoVueltaActions(deps: {
@@ -228,6 +253,7 @@ export function correoVueltaActions(deps: {
       return {
         personas: lista.length,
         enviados30,
+        ultimoAutomatico: await leerUltimo(sql),
         horaAutomatico: HORA_AUTOMATICO,
         maxSinRespuesta: MAX_SIN_RESPUESTA,
         bajas,
