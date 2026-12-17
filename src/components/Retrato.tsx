@@ -1,6 +1,6 @@
 // Retratos en acuarela de los personajes con «Lecciones de su vida» (public/retratos/<id>.webp, hechos con
 // pipeline/personajes/retratos/). Mientras carga, sin conexión o si falla, se ve el icono de siempre (la inicial).
-// Jesús no lleva rostro. En el tema oscuro se les pone un velo suave para que no encandilen.
+// Jesús va de espaldas, sin rostro. En el tema oscuro se les pone un velo suave para que no encandilen.
 import { useState } from 'react';
 import { Image, Platform, View } from 'react-native';
 

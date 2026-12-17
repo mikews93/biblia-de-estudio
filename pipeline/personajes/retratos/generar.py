@@ -1,6 +1,6 @@
 """Retratos en acuarela de los personajes con «Lecciones de su vida» (Mike, 2026-12-16), con los mismos modelos de
-Cloudflare AI Gateway que las ilustraciones del Espacio Niños (pipeline/ilustraciones/generar.py). Jesús no lleva
-retrato (decisión de Mike).
+Cloudflare AI Gateway que las ilustraciones del Espacio Niños (pipeline/ilustraciones/generar.py). Jesús va de
+espaldas, sin rostro (Mike, 2026-12-17), con su indicación en «aparte».
 
 Cada persona de retratos.json se describe con lo que dice la Biblia de su aspecto (si dice algo) y con su época y su
 tierra. Con el modelo elegido (nano, el estilo de acuarela) los guarda en public/retratos/<id>.webp a 640 px; con
@@ -34,14 +34,14 @@ def main():
     cfg = json.loads((AQUI / 'retratos.json').read_text())
     args = sys.argv[1:]
     probar = '--probar' in args
-    ids = [a for a in args if not a.startswith('--')] or list(cfg['personas'])
+    ids = [a for a in args if not a.startswith('--')] or [*cfg['personas'], *cfg.get('aparte', {})]
     modelos = MODELOS if probar else {ELEGIDO: MODELOS[ELEGIDO]}
     (CANDIDATAS if probar else RETRATOS).mkdir(exist_ok=True)
     fallos = 0
     for id_ in ids:
-        if id_ == 'g2424g':
-            continue  # sin retrato de Jesús
-        prompt = f'{cfg["estilo"]}\n\nPerson: {cfg["personas"][id_]}'
+        # Jesús va aparte (Mike, 2026-12-17): de espaldas, sin rostro, con su propia indicación completa
+        aparte = cfg.get('aparte', {}).get(id_)
+        prompt = aparte or f'{cfg["estilo"]}\n\nPerson: {cfg["personas"][id_]}'
         for nombre, (modelo, encuadre) in modelos.items():
             destino = CANDIDATAS / f'{id_}-{nombre}.webp' if probar else RETRATOS / f'{id_}.webp'
             if destino.exists():

@@ -118,7 +118,7 @@ COMUN = {"h1555": "Goliat", "h1339": "Betsabé", "h0121g": "Adán", "h5416h": "N
 PERSONAJES = Path(__file__).resolve().parent / "personajes"
 PERSONAJES_MIN = 10  # menciones para salir en /personajes sin lecciones
 LECCIONES = ("virtudes", "caidas", "aprender")
-# Retratos en acuarela (pipeline/personajes/retratos): public/retratos/<id>.webp. Jesús no lleva rostro.
+# Retratos en acuarela (pipeline/personajes/retratos): public/retratos/<id>.webp. Jesús, de espaldas y sin rostro.
 RETRATOS = Path(__file__).resolve().parent.parent / "public" / "retratos"
 
 
