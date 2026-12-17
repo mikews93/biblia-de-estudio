@@ -26,6 +26,7 @@ import { instalarEscuchado } from '@/lib/escuchado';
 import { avisarAppAbierta, contarPantalla, enviarUso } from '@/lib/medir';
 import { fixedInTransition } from '@/lib/transition';
 import { usarRuta } from '@/lib/usoFunciones';
+import { t } from '@/lib/i18n';
 import { ESPACIO_NINOS, SettingsProvider, ajustesListos, isDark, useColors, useSettings } from '@/lib/theme';
 
 // La cabecera queda quieta en las transiciones (src/lib/transition.ts). headerStyle descarta los estilos
@@ -127,115 +128,115 @@ function AppStack() {
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="[book]/[chapter]/index" options={{ title: '' }} />
           <Stack.Screen name="[book]/[chapter]/[verse]" options={{ title: '' }} />
-          <Stack.Screen name="mapa/[book]/[chapter]" options={{ title: 'Lugares' }} />
-          <Stack.Screen name="recorrido/[book]/[chapter]" options={{ title: 'En el mapa' }} />
-          <Stack.Screen name="recorridos" options={{ title: 'Recorridos' }} />
-          <Stack.Screen name="ocasiones" options={{ title: 'Para alguien' }} />
-          <Stack.Screen name="recibidos" options={{ title: 'Versículos para ti' }} />
-          <Stack.Screen name="mi-ano" options={{ title: 'Mi año' }} />
-          <Stack.Screen name="podcast/[book]/[chapter]" options={{ title: 'Resumen en audio' }} />
-          <Stack.Screen name="comparar/[book]/[chapter]" options={{ title: 'Comparar versiones' }} />
-          <Stack.Screen name="concordancia/[strong]" options={{ title: 'Concordancia' }} />
-          <Stack.Screen name="diccionario/index" options={{ title: 'Diccionario bíblico' }} />
-          <Stack.Screen name="diccionario/[id]" options={{ title: 'Diccionario bíblico' }} />
-          <Stack.Screen name="fuentes" options={{ title: 'Fuentes y créditos' }} />
+          <Stack.Screen name="mapa/[book]/[chapter]" options={{ title: t('Lugares') }} />
+          <Stack.Screen name="recorrido/[book]/[chapter]" options={{ title: t('En el mapa') }} />
+          <Stack.Screen name="recorridos" options={{ title: t('Recorridos') }} />
+          <Stack.Screen name="ocasiones" options={{ title: t('Para alguien') }} />
+          <Stack.Screen name="recibidos" options={{ title: t('Versículos para ti') }} />
+          <Stack.Screen name="mi-ano" options={{ title: t('Mi año') }} />
+          <Stack.Screen name="podcast/[book]/[chapter]" options={{ title: t('Resumen en audio') }} />
+          <Stack.Screen name="comparar/[book]/[chapter]" options={{ title: t('Comparar versiones') }} />
+          <Stack.Screen name="concordancia/[strong]" options={{ title: t('Concordancia') }} />
+          <Stack.Screen name="diccionario/index" options={{ title: t('Diccionario bíblico') }} />
+          <Stack.Screen name="diccionario/[id]" options={{ title: t('Diccionario bíblico') }} />
+          <Stack.Screen name="fuentes" options={{ title: t('Fuentes y créditos') }} />
           <Stack.Screen name="objeto/[id]" options={{ title: '' }} />
-          <Stack.Screen name="palabras/index" options={{ title: 'La historia de una palabra' }} />
-          <Stack.Screen name="palabras/[id]/index" options={{ title: 'La historia de una palabra' }} />
-          <Stack.Screen name="palabras/[id]/podcast" options={{ title: 'Pódcast de la palabra' }} />
-          <Stack.Screen name="mapa-mental/[book]/[chapter]" options={{ title: 'Mapa mental' }} />
-          <Stack.Screen name="tarjetas/[book]/[chapter]" options={{ title: 'Tarjetas de repaso' }} />
-          <Stack.Screen name="repaso" options={{ title: 'Repaso' }} />
+          <Stack.Screen name="palabras/index" options={{ title: t('La historia de una palabra') }} />
+          <Stack.Screen name="palabras/[id]/index" options={{ title: t('La historia de una palabra') }} />
+          <Stack.Screen name="palabras/[id]/podcast" options={{ title: t('Pódcast de la palabra') }} />
+          <Stack.Screen name="mapa-mental/[book]/[chapter]" options={{ title: t('Mapa mental') }} />
+          <Stack.Screen name="tarjetas/[book]/[chapter]" options={{ title: t('Tarjetas de repaso') }} />
+          <Stack.Screen name="repaso" options={{ title: t('Repaso') }} />
           <Stack.Screen name="buscar" options={{ title: '' }} />
           <Stack.Screen name="preguntar" options={{ title: '' }} />
-          <Stack.Screen name="libros" options={{ title: 'Libros', presentation: 'modal' }} />
-          <Stack.Screen name="genealogia/index" options={{ title: 'Genealogías' }} />
+          <Stack.Screen name="libros" options={{ title: t('Libros'), presentation: 'modal' }} />
+          <Stack.Screen name="genealogia/index" options={{ title: t('Genealogías') }} />
           <Stack.Screen name="genealogia/[id]" options={{ title: '' }} />
           <Stack.Screen name="ficha/[id]" options={{ title: '' }} />
-          <Stack.Screen name="historia" options={{ title: 'Línea de tiempo' }} />
-          <Stack.Screen name="promesas/index" options={{ title: 'Promesa y cumplimiento' }} />
+          <Stack.Screen name="historia" options={{ title: t('Línea de tiempo') }} />
+          <Stack.Screen name="promesas/index" options={{ title: t('Promesa y cumplimiento') }} />
           <Stack.Screen name="promesas/[id]" options={{ title: '' }} />
-          <Stack.Screen name="conexiones" options={{ title: 'Conexiones' }} />
-          <Stack.Screen name="comunidades/index" options={{ title: 'Comunidad' }} />
-          <Stack.Screen name="comunidades/amigos" options={{ title: 'Amigos' }} />
-          <Stack.Screen name="comunidades/publicar" options={{ title: 'Publicar' }} />
-          <Stack.Screen name="comunidades/deslizar" options={{ headerShown: false, title: 'Deslizar lo de hoy' }} />
-          <Stack.Screen name="video/[id]" options={{ headerShown: false, title: 'Video de Zarza' }} />
+          <Stack.Screen name="conexiones" options={{ title: t('Conexiones') }} />
+          <Stack.Screen name="comunidades/index" options={{ title: t('Comunidad') }} />
+          <Stack.Screen name="comunidades/amigos" options={{ title: t('Amigos') }} />
+          <Stack.Screen name="comunidades/publicar" options={{ title: t('Publicar') }} />
+          <Stack.Screen name="comunidades/deslizar" options={{ headerShown: false, title: t('Deslizar lo de hoy') }} />
+          <Stack.Screen name="video/[id]" options={{ headerShown: false, title: t('Video de Zarza') }} />
           <Stack.Screen name="comunidades/publicacion/[id]" options={{ title: '' }} />
           <Stack.Screen name="comunidades/persona/[id]" options={{ title: '' }} />
-          <Stack.Screen name="comunidades/charla/[libro]/[capitulo]" options={{ title: 'Leer juntos' }} />
-          <Stack.Screen name="comunidades/privacidad" options={{ title: 'Tu privacidad' }} />
-          <Stack.Screen name="amigo/[codigo]" options={{ title: 'Amistad' }} />
-          <Stack.Screen name="i/[codigo]" options={{ title: 'Invitación' }} />
+          <Stack.Screen name="comunidades/charla/[libro]/[capitulo]" options={{ title: t('Leer juntos') }} />
+          <Stack.Screen name="comunidades/privacidad" options={{ title: t('Tu privacidad') }} />
+          <Stack.Screen name="amigo/[codigo]" options={{ title: t('Amistad') }} />
+          <Stack.Screen name="i/[codigo]" options={{ title: t('Invitación') }} />
           <Stack.Screen name="r/[codigo]" options={{ headerShown: false }} />
-          <Stack.Screen name="reto/[codigo]/index" options={{ headerShown: false, title: 'Reto de preguntas' }} />
-          <Stack.Screen name="reto/[codigo]/como-va" options={{ title: 'Cómo va el reto' }} />
-          <Stack.Screen name="reto/nuevo" options={{ title: 'Nuevo reto' }} />
-          <Stack.Screen name="invitar" options={{ title: 'Invitar amigos' }} />
-          <Stack.Screen name="grupos/index" options={{ title: 'Planes en grupo' }} />
+          <Stack.Screen name="reto/[codigo]/index" options={{ headerShown: false, title: t('Reto de preguntas') }} />
+          <Stack.Screen name="reto/[codigo]/como-va" options={{ title: t('Cómo va el reto') }} />
+          <Stack.Screen name="reto/nuevo" options={{ title: t('Nuevo reto') }} />
+          <Stack.Screen name="invitar" options={{ title: t('Invitar amigos') }} />
+          <Stack.Screen name="grupos/index" options={{ title: t('Planes en grupo') }} />
           <Stack.Screen name="grupos/[id]" options={{ title: '' }} />
-          <Stack.Screen name="grupos/nuevo" options={{ title: 'Nuevo grupo' }} />
-          <Stack.Screen name="cuenta" options={{ title: 'Tu cuenta' }} />
-          <Stack.Screen name="notificaciones" options={{ title: 'Notificaciones' }} />
-          <Stack.Screen name="despertador" options={{ title: 'Despertador' }} />
+          <Stack.Screen name="grupos/nuevo" options={{ title: t('Nuevo grupo') }} />
+          <Stack.Screen name="cuenta" options={{ title: t('Tu cuenta') }} />
+          <Stack.Screen name="notificaciones" options={{ title: t('Notificaciones') }} />
+          <Stack.Screen name="despertador" options={{ title: t('Despertador') }} />
           <Stack.Screen name="despertar" options={{ headerShown: false }} />
           <Stack.Screen name="entrar" options={{ title: '' }} />
           <Stack.Screen name="registro" options={{ title: '' }} />
           <Stack.Screen name="recuperar/index" options={{ title: '' }} />
           <Stack.Screen name="recuperar/[enlace]" options={{ title: '' }} />
-          <Stack.Screen name="unirse/[codigo]" options={{ title: 'Invitación' }} />
-          <Stack.Screen name="vivo/index" options={{ title: 'Lectura en vivo' }} />
+          <Stack.Screen name="unirse/[codigo]" options={{ title: t('Invitación') }} />
+          <Stack.Screen name="vivo/index" options={{ title: t('Lectura en vivo') }} />
           <Stack.Screen name="vivo/[codigo]" options={{ headerShown: false }} />
-          <Stack.Screen name="planes/index" options={{ title: 'Planes de lectura' }} />
+          <Stack.Screen name="planes/index" options={{ title: t('Planes de lectura') }} />
           <Stack.Screen name="planes/[id]" options={{ title: '' }} />
-          <Stack.Screen name="planes/descubrir" options={{ title: 'Descubrir planes' }} />
-          <Stack.Screen name="planes/crear" options={{ title: 'Crear un plan' }} />
-          <Stack.Screen name="planes/mios" options={{ title: 'Planes que creaste' }} />
+          <Stack.Screen name="planes/descubrir" options={{ title: t('Descubrir planes') }} />
+          <Stack.Screen name="planes/crear" options={{ title: t('Crear un plan') }} />
+          <Stack.Screen name="planes/mios" options={{ title: t('Planes que creaste') }} />
           <Stack.Screen name="p/[codigo]" options={{ headerShown: false }} />
-          <Stack.Screen name="notas" options={{ title: 'Mis resaltados y notas' }} />
-          <Stack.Screen name="diario" options={{ title: 'Mi diario' }} />
-          <Stack.Screen name="descargas" options={{ title: 'Sin conexión' }} />
-          <Stack.Screen name="privacidad" options={{ title: 'Privacidad' }} />
-          <Stack.Screen name="terminos" options={{ title: 'Términos' }} />
-          <Stack.Screen name="acerca" options={{ title: 'Acerca de Zarza' }} />
+          <Stack.Screen name="notas" options={{ title: t('Mis resaltados y notas') }} />
+          <Stack.Screen name="diario" options={{ title: t('Mi diario') }} />
+          <Stack.Screen name="descargas" options={{ title: t('Sin conexión') }} />
+          <Stack.Screen name="privacidad" options={{ title: t('Privacidad') }} />
+          <Stack.Screen name="terminos" options={{ title: t('Términos') }} />
+          <Stack.Screen name="acerca" options={{ title: t('Acerca de Zarza') }} />
           <Stack.Screen name="todo" options={{ title: '' }} />
           <Stack.Screen name="exportar" options={{ title: '' }} />
-          <Stack.Screen name="sostener" options={{ title: 'Sostén Zarza' }} />
-          <Stack.Screen name="gracias" options={{ title: 'Gracias' }} />
-          <Stack.Screen name="iglesia/index" options={{ title: 'Iglesia anfitriona' }} />
-          <Stack.Screen name="iglesia/postular" options={{ title: 'Postular mi iglesia' }} />
-          <Stack.Screen name="iglesia/[codigo]" options={{ title: 'Iglesia anfitriona' }} />
-          <Stack.Screen name="cuidar" options={{ title: 'Cuidar Zarza' }} />
+          <Stack.Screen name="sostener" options={{ title: t('Sostén Zarza') }} />
+          <Stack.Screen name="gracias" options={{ title: t('Gracias') }} />
+          <Stack.Screen name="iglesia/index" options={{ title: t('Iglesia anfitriona') }} />
+          <Stack.Screen name="iglesia/postular" options={{ title: t('Postular mi iglesia') }} />
+          <Stack.Screen name="iglesia/[codigo]" options={{ title: t('Iglesia anfitriona') }} />
+          <Stack.Screen name="cuidar" options={{ title: t('Cuidar Zarza') }} />
           <Stack.Screen name="modo" options={{ title: '' }} />
-          <Stack.Screen name="jovenes/index" options={{ title: 'Misiones' }} />
+          <Stack.Screen name="jovenes/index" options={{ title: t('Misiones') }} />
           <Stack.Screen name="jovenes/[ruta]/index" options={{ title: '' }} />
           <Stack.Screen name="jovenes/[ruta]/[mision]" options={{ title: '' }} />
           <Stack.Screen name="ninos/index" options={{ title: '' }} />
           <Stack.Screen name="ninos/memoria" options={{ title: '' }} />
           <Stack.Screen name="ninos/[historia]" options={{ title: '' }} />
-          <Stack.Screen name="taller/index" options={{ title: 'Taller' }} />
-          <Stack.Screen name="taller/dinamicas" options={{ title: 'Dinámicas' }} />
+          <Stack.Screen name="taller/index" options={{ title: t('Taller') }} />
+          <Stack.Screen name="taller/dinamicas" options={{ title: t('Dinámicas') }} />
           <Stack.Screen name="taller/[id]/index" options={{ title: '' }} />
           <Stack.Screen name="taller/[id]/presentar" options={{ headerShown: false }} />
-          <Stack.Screen name="taller/[id]/documento" options={{ title: 'Documento' }} />
-          <Stack.Screen name="semana/index" options={{ title: 'Del sermón a tu semana' }} />
-          <Stack.Screen name="semana/nueva" options={{ title: 'Del sermón a tu semana' }} />
+          <Stack.Screen name="taller/[id]/documento" options={{ title: t('Documento') }} />
+          <Stack.Screen name="semana/index" options={{ title: t('Del sermón a tu semana') }} />
+          <Stack.Screen name="semana/nueva" options={{ title: t('Del sermón a tu semana') }} />
           <Stack.Screen name="semana/[id]/index" options={{ title: '' }} />
           <Stack.Screen name="semana/[id]/[dia]" options={{ title: '' }} />
-          <Stack.Screen name="eventos" options={{ title: 'Eventos' }} />
-          <Stack.Screen name="sellos" options={{ title: 'Mis sellos' }} />
-          <Stack.Screen name="pareja/index" options={{ title: 'En pareja' }} />
+          <Stack.Screen name="eventos" options={{ title: t('Eventos') }} />
+          <Stack.Screen name="sellos" options={{ title: t('Mis sellos') }} />
+          <Stack.Screen name="pareja/index" options={{ title: t('En pareja') }} />
           <Stack.Screen name="pareja/[plan]/[dia]" options={{ title: '' }} />
-          <Stack.Screen name="pareja/unirse/[codigo]" options={{ title: 'Invitación' }} />
-          <Stack.Screen name="pareja/ayuda" options={{ title: 'Ayuda' }} />
-          <Stack.Screen name="circulo/index" options={{ title: 'Círculo de solteros' }} />
-          <Stack.Screen name="circulo/conocer/[id]" options={{ title: 'Conocernos' }} />
-          <Stack.Screen name="circulo/lider/[id]" options={{ title: 'Liderar el círculo' }} />
-          <Stack.Screen name="circulo/camino/index" options={{ title: 'Camino de preparación' }} />
-          <Stack.Screen name="circulo/camino/[n]" options={{ title: 'Etapa' }} />
-          <Stack.Screen name="circulo/importa" options={{ title: 'Lo que sí importa' }} />
-          <Stack.Screen name="hombres/index" options={{ title: 'Hombres de pie' }} />
-          <Stack.Screen name="hombres/[n]" options={{ title: 'Semana' }} />
+          <Stack.Screen name="pareja/unirse/[codigo]" options={{ title: t('Invitación') }} />
+          <Stack.Screen name="pareja/ayuda" options={{ title: t('Ayuda') }} />
+          <Stack.Screen name="circulo/index" options={{ title: t('Círculo de solteros') }} />
+          <Stack.Screen name="circulo/conocer/[id]" options={{ title: t('Conocernos') }} />
+          <Stack.Screen name="circulo/lider/[id]" options={{ title: t('Liderar el círculo') }} />
+          <Stack.Screen name="circulo/camino/index" options={{ title: t('Camino de preparación') }} />
+          <Stack.Screen name="circulo/camino/[n]" options={{ title: t('Etapa') }} />
+          <Stack.Screen name="circulo/importa" options={{ title: t('Lo que sí importa') }} />
+          <Stack.Screen name="hombres/index" options={{ title: t('Hombres de pie') }} />
+          <Stack.Screen name="hombres/[n]" options={{ title: t('Semana') }} />
           <Stack.Screen name="evento/[codigo]/index" options={{ title: '' }} />
           <Stack.Screen name="evento/[codigo]/proyectar" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" options={{ title: '' }} />

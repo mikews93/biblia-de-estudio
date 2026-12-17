@@ -51,6 +51,7 @@ import StudyBackground from '@/components/StudyBackground';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
 import { useTecladoPanel } from '@/lib/teclado';
 
+import { t as tr } from '@/lib/i18n';
 export { Markdown, Sources };
 
 type Props = {
@@ -297,7 +298,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   const problem =
     error === NEEDS_CONNECTION ? (
                 <View style={styles.waiting}>
-                  <NeedsConnection title="Estudiar con IA necesita internet" intro="La IA prepara el estudio en el servidor. Sin conexión puedes seguir leyendo, ver el texto original y las referencias que descargaste." />
+                  <NeedsConnection title={tr('Estudiar con IA necesita internet')} intro="La IA prepara el estudio en el servidor. Sin conexión puedes seguir leyendo, ver el texto original y las referencias que descargaste." />
                 </View>
               ) : error === NEEDS_ACCOUNT ? (
                 <View style={styles.waiting}>
@@ -306,8 +307,8 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                     title={mode === 'devocional' ? 'Devocional guiado' : 'Estudia con IA'}
                     intro={
                       mode === 'devocional'
-                        ? 'Te ayuda a meditar el pasaje con preguntas, pistas para orar y un paso para hoy, sacados del texto. Solo necesitas una cuenta gratuita.'
-                        : 'Te explica el pasaje con el texto original y las referencias, y responde tus preguntas. Solo necesitas una cuenta gratuita.'
+                        ? tr('Te ayuda a meditar el pasaje con preguntas, pistas para orar y un paso para hoy, sacados del texto. Solo necesitas una cuenta gratuita.')
+                        : tr('Te explica el pasaje con el texto original y las referencias, y responde tus preguntas. Solo necesitas una cuenta gratuita.')
                     }
                     onReady={retry}
                   />
@@ -322,7 +323,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                       onPress={retry}
                       style={[styles.retry, { borderColor: colors.accent }]}
                     >
-                      <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+                      <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Reintentar')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -334,17 +335,17 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
     <View style={[styles.followUps, { borderColor: colors.border }]}>
       <View style={styles.mineHead}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.followKicker, { color: colors.accent }]}>TUS PREGUNTAS</Text>
-          <Text style={[styles.mineHint, { color: colors.muted }]}>Se guardan en este dispositivo: solo tú las ves.</Text>
+          <Text style={[styles.followKicker, { color: colors.accent }]}>{tr('TUS PREGUNTAS')}</Text>
+          <Text style={[styles.mineHint, { color: colors.muted }]}>{tr('Se guardan en este dispositivo: solo tú las ves.')}</Text>
         </View>
         {!busy &&
           (clearing ? (
             <View style={styles.confirm}>
-              <Pressable onPress={clearMine} hitSlop={6} accessibilityRole="button" accessibilityLabel="Sí, borrar mis preguntas">
-                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Borrar</Text>
+              <Pressable onPress={clearMine} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr('Sí, borrar mis preguntas')}>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Borrar')}</Text>
               </Pressable>
               <Pressable onPress={() => setClearing(false)} hitSlop={6} accessibilityRole="button">
-                <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Cancelar</Text>
+                <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{tr('Cancelar')}</Text>
               </Pressable>
             </View>
           ) : (
@@ -352,10 +353,10 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
               onPress={() => setClearing(true)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Borrar mis preguntas"
+              accessibilityLabel={tr('Borrar mis preguntas')}
               style={({ pressed }) => [styles.clear, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
             >
-              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 12.5 }}>Borrar</Text>
+              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 12.5 }}>{tr('Borrar')}</Text>
             </Pressable>
           ))}
       </View>
@@ -374,7 +375,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
               !turn.pasos?.length && (
                 <View style={styles.waiting}>
                   <ActivityIndicator color={colors.accent} />
-                  <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>Pensando por dónde buscar…</Text>
+                  <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>{tr('Pensando por dónde buscar…')}</Text>
                 </View>
               )
             )}
@@ -392,7 +393,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   return (
     <Modal transparent animationType="slide" visible={focused} onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <Pressable style={styles.backdropTop} onPress={onClose} accessibilityLabel="Cerrar estudio" />
+        <Pressable style={styles.backdropTop} onPress={onClose} accessibilityLabel={tr('Cerrar estudio')} />
         <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border }]}>
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, minHeight: 0, paddingBottom: teclado }}>
             {/* La cabecera va encima del texto y se aparta deslizándose: así no cambia el alto de lo que se desplaza.
@@ -434,7 +435,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                       >
                         <Text style={[styles.versionAbbr, { color: colors.accent }]}>{licensed ? licensed.abbr : aiVersion.abbr}</Text>
                         <Text style={[styles.versionText, { color: colors.muted }]} numberOfLines={1}>
-                          {licensed ? 'Versículos en tu versión' : 'Cambiar versión'}
+                          {licensed ? tr('Versículos en tu versión') : tr('Cambiar versión')}
                         </Text>
                         <ChevronDownIcon color={colors.muted} size={13} />
                       </Pressable>
@@ -447,7 +448,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                           style={({ pressed }) => [styles.versionChip, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.6 }]}
                         >
                           <Text style={[styles.versionText, { color: colors.muted }]} numberOfLines={1}>
-                            {whole ? (hastaDado ? `Solo los versículos ${given}-${hastaDado}` : `Solo el versículo ${given}`) : 'Todo el capítulo'}
+                            {whole ? (hastaDado ? `Solo los versículos ${given}-${hastaDado}` : `Solo el versículo ${given}`) : tr('Todo el capítulo')}
                           </Text>
                           <ChevronRightIcon color={colors.muted} size={13} />
                         </Pressable>
@@ -460,7 +461,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                         onPress={() => setSharing(true)}
                         hitSlop={10}
                         accessibilityRole="button"
-                        accessibilityLabel="Compartir o guardar este estudio"
+                        accessibilityLabel={tr('Compartir o guardar este estudio')}
                         testID="compartir-estudio-boton"
                         style={({ pressed }) => pressed && { opacity: 0.6 }}
                       >
@@ -468,7 +469,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                       </Pressable>
                     )}
                     <AmbienteBoton colors={colors} />
-                    <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar estudio">
+                    <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tr('Cerrar estudio')}>
                       <CloseIcon color={colors.muted} size={22} />
                     </Pressable>
                   </View>
@@ -515,7 +516,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
               ) : null}
               {mode === 'devocional' && !!pensar && (
                 <View style={[styles.pensar, { borderColor: colors.border }]} testID="devocional-pensar">
-                  <Text style={[styles.kicker, { color: colors.muted }]}>PARA PENSAR HOY</Text>
+                  <Text style={[styles.kicker, { color: colors.muted }]}>{tr('PARA PENSAR HOY')}</Text>
                   <Text style={{ color: colors.text, fontSize: 17, lineHeight: 25, marginTop: 6, fontFamily: serif, fontStyle: 'italic' }}>{pensar}</Text>
                 </View>
               )}
@@ -533,7 +534,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                   pasos={first.pasos}
                   working={!first.text && busy && turns.length <= 1}
                   colors={colors}
-                  hint="Escribirá el estudio cuando termine de investigar."
+                  hint={tr('Escribirá el estudio cuando termine de investigar.')}
                 />
               )}
               {first?.text ? (
@@ -587,7 +588,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                       style={[styles.chip, { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}
                     >
                       <IconText icon={HeartIcon} color={colors.accent} size={14}>
-                        <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>Hacer el devocional de este pasaje</Text>
+                        <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>{tr('Hacer el devocional de este pasaje')}</Text>
                       </IconText>
                     </Pressable>
                   )}
@@ -599,18 +600,18 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                   <Pressable
                     onPress={aSermon}
                     accessibilityRole="button"
-                    accessibilityLabel="Convertir este estudio en un sermón"
+                    accessibilityLabel={tr('Convertir este estudio en un sermón')}
                     style={({ pressed }) => [styles.aSermon, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.8 }]}
                   >
                     <View style={[styles.aSermonIcon, { backgroundColor: colors.accentSoft }]}>
                       <LecternIcon color={colors.accent} size={20} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.aSermonTitle, { color: colors.text }]}>Convertirlo en un sermón</Text>
+                      <Text style={[styles.aSermonTitle, { color: colors.text }]}>{tr('Convertirlo en un sermón')}</Text>
                       <Text style={[styles.aSermonHint, { color: colors.muted }]}>
                         {preguntas
                           ? `Lleva el estudio y ${preguntas === 1 ? 'tu pregunta' : `tus ${preguntas} preguntas`} al Taller: la IA investiga más y te escribe un borrador.`
-                          : 'Lleva el estudio al Taller: la IA investiga más y te escribe un borrador. Tus preguntas también lo enriquecen.'}
+                          : tr('Lleva el estudio al Taller: la IA investiga más y te escribe un borrador. Tus preguntas también lo enriquecen.')}
                       </Text>
                     </View>
                     <ChevronRightIcon color={colors.muted} size={18} />
@@ -638,10 +639,10 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                     { backgroundColor: colors.accent, opacity: pressed ? 0.85 : 1 },
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel="Ir al final de la respuesta"
+                  accessibilityLabel={tr('Ir al final de la respuesta')}
                 >
                   <ArrowDownIcon color={colors.background} size={14} />
-                  <Text style={[styles.toEndText, { color: colors.background }]}>Ir al final</Text>
+                  <Text style={[styles.toEndText, { color: colors.background }]}>{tr('Ir al final')}</Text>
                 </Pressable>
               </Appear>
             )}
@@ -653,8 +654,8 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
               <View style={[styles.shareRow, { backgroundColor: colors.background, borderTopColor: colors.border }]}>
                 <Text style={[styles.shareText, { color: colors.muted }]}>
                   {settings.compartirPreguntas
-                    ? 'Tus preguntas pueden ayudar a otros a estudiar este pasaje: se guardan limpias y sin tu nombre.'
-                    : 'Tus preguntas no se comparten.'}
+                    ? tr('Tus preguntas pueden ayudar a otros a estudiar este pasaje: se guardan limpias y sin tu nombre.')
+                    : tr('Tus preguntas no se comparten.')}
                 </Text>
                 <Pressable
                   onPress={() => update({ compartirPreguntas: !settings.compartirPreguntas })}
@@ -663,7 +664,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
                   aria-checked={settings.compartirPreguntas}
                 >
                   <Text style={[styles.shareText, { color: colors.accent, fontWeight: '700' }]}>
-                    {settings.compartirPreguntas ? 'No compartir' : 'Compartir'}
+                    {settings.compartirPreguntas ? tr('No compartir') : tr('Compartir')}
                   </Text>
                 </Pressable>
               </View>

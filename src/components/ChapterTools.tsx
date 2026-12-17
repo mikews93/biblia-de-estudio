@@ -5,6 +5,7 @@ import Appear from '@/components/Appear';
 import { ChevronRightIcon, GridIcon, ListenIcon, SparkIcon } from '@/components/icons';
 import { Colors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 export type ChapterTool = {
   key: string;
   label: string;
@@ -43,8 +44,8 @@ export default function ChapterTools({ groups, onStudy, onSheet, colors }: Props
     { key: 'estudiar', label: 'Estudiar', hint: 'Estudiar este capítulo con IA: contexto, preguntas y fuentes', icon: (c) => <SparkIcon color={c} size={21} />, onPress: onStudy, strong: true },
     {
       key: 'escuchar',
-      label: 'Escuchar',
-      hint: listen.length > 1 ? 'Escuchar el capítulo: dramatizado, escucha completa, lectura o idioma original' : 'Escuchar la lectura del capítulo',
+      label: tr('Escuchar'),
+      hint: listen.length > 1 ? tr('Escuchar el capítulo: dramatizado, escucha completa, lectura o idioma original') : tr('Escuchar la lectura del capítulo'),
       icon: (c) => <ListenIcon color={c} size={21} />,
       onPress: () => {
         onSheet?.('escuchar');
@@ -94,7 +95,7 @@ function Item({ tool, strong, colors, index }: { tool: ChapterTool; strong?: boo
         style={styles.item}
         accessibilityRole={isSwitch ? 'switch' : 'button'}
         aria-checked={isSwitch ? on : undefined}
-        accessibilityLabel={tool.hint}
+        accessibilityLabel={tr(tool.hint)}
       >
         {(state) => {
           const hovered = (state as { hovered?: boolean }).hovered;
@@ -117,7 +118,7 @@ function Item({ tool, strong, colors, index }: { tool: ChapterTool; strong?: boo
                 style={[styles.label, { color: on ? colors.warm : strong || hovered ? colors.text : colors.muted }, strong && styles.labelStrong]}
                 numberOfLines={1}
               >
-                {tool.label}
+                {tr(tool.label)}
               </Text>
             </>
           );
@@ -132,10 +133,10 @@ function Sheet({ colors, title, tools, onClose }: { colors: Colors; title: strin
   const wide = width >= 700;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       <Appear from={24} style={[styles.sheet, wide ? styles.sheetWide : styles.sheetPhone, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {!wide && <View style={[styles.grabber, { backgroundColor: colors.border }]} />}
-        <Text style={[styles.sheetTitle, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.sheetTitle, { color: colors.text }]}>{tr(title)}</Text>
         <View style={{ gap: 2 }}>
           {tools.map((t) => (
             <Pressable
@@ -146,13 +147,13 @@ function Sheet({ colors, title, tools, onClose }: { colors: Colors; title: strin
               }}
               style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.row, (hovered || pressed) && { backgroundColor: colors.accentSoft }]}
               accessibilityRole="button"
-              accessibilityLabel={t.hint}
+              accessibilityLabel={tr(t.hint)}
             >
               <View style={[styles.rowIcon, { backgroundColor: colors.accentSoft }]}>{t.icon(colors.accent)}</View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.rowTitle, { color: colors.text }]}>{t.label}</Text>
+                <Text style={[styles.rowTitle, { color: colors.text }]}>{tr(t.label)}</Text>
                 <Text style={[styles.rowHint, { color: colors.muted }]} numberOfLines={2}>
-                  {t.hint}
+                  {tr(t.hint)}
                 </Text>
               </View>
               <ChevronRightIcon color={colors.muted} size={18} />

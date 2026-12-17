@@ -9,6 +9,7 @@ import { Source, askStudy } from '@/lib/estudio';
 import { Frecuente, MOTIVOS, Motivo, Pasaje, Senales, leerSenales, marcarAyudo, quitarRaro, reportarRaro } from '@/lib/senales';
 import { Colors, getSettings } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   pasaje: Pasaje;
   colors: Colors;
@@ -55,10 +56,10 @@ function FaqList({ items, pasaje, colors, onOpen, onCite }: { items: Frecuente[]
   return (
     <View style={[styles.faq, { borderColor: colors.border }]}>
       <IconText icon={PeopleIcon} color={colors.accent} size={14}>
-        <Text style={[styles.kicker, { color: colors.accent }]}>PREGUNTAS QUE OTROS HICIERON</Text>
+        <Text style={[styles.kicker, { color: colors.accent }]}>{t('PREGUNTAS QUE OTROS HICIERON')}</Text>
       </IconText>
       <Text style={[styles.hint, { color: colors.muted }]}>
-        Varias personas preguntaron lo mismo al estudiar este pasaje. La respuesta se prepara una vez para todos.
+        {t('Varias personas preguntaron lo mismo al estudiar este pasaje. La respuesta se prepara una vez para todos.')}
       </Text>
       <View style={{ gap: 8, marginTop: 12 }}>
         {items.map((f) => (
@@ -88,7 +89,7 @@ function FaqItem({ item, pasaje, colors, onOpen, onCite }: { item: Frecuente; pa
     )
       .then(setAnswer)
       .catch((e) => {
-        if (!abort.current?.signal.aborted) setError(e instanceof Error ? e.message : 'No se pudo preparar la respuesta.');
+        if (!abort.current?.signal.aborted) setError(e instanceof Error ? e.message : t('No se pudo preparar la respuesta.'));
       })
       .finally(() => setBusy(false));
   };
@@ -124,13 +125,13 @@ function FaqItem({ item, pasaje, colors, onOpen, onCite }: { item: Frecuente; pa
           ) : error ? (
             <Pressable onPress={load} accessibilityRole="button">
               <Text style={{ color: colors.text, fontSize: 14 }}>
-                {error} <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+                {error} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Reintentar')}</Text>
               </Text>
             </Pressable>
           ) : (
             <View style={styles.loading}>
               <ActivityIndicator color={colors.accent} size="small" />
-              <Text style={{ color: colors.muted, fontSize: 13 }}>Buscando la respuesta en las fuentes…</Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Buscando la respuesta en las fuentes…')}</Text>
             </View>
           )}
         </View>
@@ -154,7 +155,7 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
       if (d) setData(d);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo enviar.');
+      setError(e instanceof Error ? e.message : t('No se pudo enviar.'));
       return false;
     } finally {
       setSending(false);
@@ -187,7 +188,7 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
           onPress={ayudo}
           accessibilityRole="button"
           aria-selected={helped}
-          accessibilityLabel={helped ? 'Quitar «Me ayudó»' : 'Me ayudó'}
+          accessibilityLabel={helped ? t('Quitar «Me ayudó»') : t('Me ayudó')}
           style={({ pressed }) => [
             styles.pill,
             { borderColor: helped ? colors.accent : colors.border, backgroundColor: helped ? colors.accentSoft : 'transparent' },
@@ -205,11 +206,11 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
             onPress={() => run(() => quitarRaro(pasaje))}
             disabled={sending}
             accessibilityRole="button"
-            accessibilityLabel="Quitar mi aviso"
+            accessibilityLabel={t('Quitar mi aviso')}
             style={({ pressed }) => [styles.pill, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
           >
             <IconText icon={CheckIcon} color={colors.muted} size={15}>
-              <Text style={[styles.pillText, { color: colors.muted }]}>Avisaste · Quitar</Text>
+              <Text style={[styles.pillText, { color: colors.muted }]}>{t('Avisaste · Quitar')}</Text>
             </IconText>
           </Pressable>
         ) : (
@@ -220,18 +221,18 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
               style={({ pressed }) => [styles.pill, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
             >
               <IconText icon={FlagIcon} color={colors.muted} size={15}>
-                <Text style={[styles.pillText, { color: colors.muted }]}>Algo suena raro</Text>
+                <Text style={[styles.pillText, { color: colors.muted }]}>{t('Algo suena raro')}</Text>
               </IconText>
             </Pressable>
           )
         )}
       </View>
       {data.mio.raro && (
-        <Text style={[styles.thanks, { color: colors.muted }]}>Gracias. Quienes cuidan Zarza lo revisan con la Biblia en la mano.</Text>
+        <Text style={[styles.thanks, { color: colors.muted }]}>{t('Gracias. Quienes cuidan Zarza lo revisan con la Biblia en la mano.')}</Text>
       )}
       {reporting && (
         <Appear style={[styles.report, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.reportTitle, { color: colors.text }]}>¿Qué suena raro?</Text>
+          <Text style={[styles.reportTitle, { color: colors.text }]}>{t('¿Qué suena raro?')}</Text>
           <View style={styles.motivos}>
             {MOTIVOS.map((m) => {
               const on = m.value === motivo;
@@ -251,7 +252,7 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
           <TextInput
             value={nota}
             onChangeText={setNota}
-            placeholder="Cuéntalo en una línea (opcional)"
+            placeholder={t('Cuéntalo en una línea (opcional)')}
             placeholderTextColor={colors.muted}
             maxLength={300}
             style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
@@ -259,7 +260,7 @@ function Feedback({ data, setData, pasaje, colors }: { data: Senales; setData: (
           {error && <Text style={{ color: colors.text, fontSize: 13 }}>{error}</Text>}
           <View style={styles.actions}>
             <Pressable onPress={() => setReporting(false)} hitSlop={8} accessibilityRole="button">
-              <Text style={{ color: colors.muted, fontWeight: '600' }}>Cancelar</Text>
+              <Text style={{ color: colors.muted, fontWeight: '600' }}>{t('Cancelar')}</Text>
             </Pressable>
             <Pressable
               onPress={send}

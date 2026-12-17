@@ -10,6 +10,7 @@ import type { Funcion } from '@/lib/todo';
 import { CORTO } from '@/lib/usoFunciones';
 import { serif, type Colors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 export type Acceso = { icon: (p: IconProps) => React.ReactNode; label: string; detalle?: string; go: () => void };
 
 type Props = { funciones: Funcion[]; abrir: (f: Funcion) => void; todo: () => void; colors: Colors };
@@ -41,7 +42,7 @@ export default function Accesos({ funciones, abrir, todo, colors }: Props) {
   );
   return (
     <View>
-      <Text style={[s.kicker, { color: colors.muted }]}>Accesos</Text>
+      <Text style={[s.kicker, { color: colors.muted }]}>{tr('Accesos')}</Text>
       <View style={s.fila}>
         <Pressable
           onPress={grande.go}
@@ -75,12 +76,12 @@ export default function Accesos({ funciones, abrir, todo, colors }: Props) {
         onPress={todo}
         style={({ pressed }) => [s.todo, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && s.pressed]}
         accessibilityRole="button"
-        accessibilityLabel="Todo en Zarza"
+        accessibilityLabel={tr('Todo en Zarza')}
       >
         <GridIcon color={colors.warm} size={20} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Todo en Zarza</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>Más de 40 funciones, por grupos</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Todo en Zarza')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{tr('Más de 40 funciones, por grupos')}</Text>
         </View>
         <ArrowRightIcon color={colors.warm} size={18} />
       </Pressable>

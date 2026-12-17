@@ -8,6 +8,7 @@ import { PREDICADORES, type SermonInfo, minutos, pasajeDe, sermonDelDia, tituloD
 import { type Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** «Una palabra de…» en Hoy: el sermón clásico del día, de un predicador distinto cada día (sermones/dia.json). */
 export default function SermonDelDia({ books, colors, estilo }: { books: Book[]; colors: Colors; estilo?: object }) {
   const [s, setS] = useState<SermonInfo | null>(null);
@@ -53,7 +54,7 @@ export default function SermonDelDia({ books, colors, estilo }: { books: Book[];
         <Text style={{ color: colors.muted, fontSize: 14, flex: 1 }} numberOfLines={1}>
           {libro ? pasajeDe(s, libro) : ''} · {minutos(s.palabras)} min{leido ? ' · leído' : ''}
         </Text>
-        <Text style={{ color: colors.text, fontWeight: '700' }}>Leer</Text>
+        <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Leer')}</Text>
         <ArrowRightIcon color={colors.warm} size={16} />
       </View>
     </Pressable>

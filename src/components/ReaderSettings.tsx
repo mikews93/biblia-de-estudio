@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronRightIcon, ContrastIcon, DevicesIcon, DownloadIcon } from '@/components/icons';
-import { IDIOMAS_APP, idiomaDelDispositivo, t, type AjusteIdioma } from '@/lib/i18n';
+import { IDIOMAS_APP, idiomaDelDispositivo, resolverIdioma, t, type AjusteIdioma } from '@/lib/i18n';
+import { BIBLIA_POR_IDIOMA } from '@/lib/idiomaDispositivo';
 import { reiniciarApp } from '@/lib/reiniciar';
 import { navigate } from '@/lib/transition';
 
@@ -125,14 +126,17 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
 
         <SoloAqui label={t('Idioma')} />
         <View style={styles.idiomas}>
-          {([['auto', t('Del teléfono')], ...IDIOMAS_APP] as [AjusteIdioma, string][]).map(([valor, nombre]) => {
+          {([['auto', t('Automático')], ...IDIOMAS_APP] as [AjusteIdioma, string][]).map(([valor, nombre]) => {
             const on = (settings.idioma ?? 'auto') === valor;
             return (
               <Pressable
                 key={valor}
                 onPress={async () => {
                   if (on) return;
-                  await guardarAjustesYa({ idioma: valor });
+                  // Quien leía la Biblia de su idioma pasa a la del idioma nuevo; una elegida a mano se queda.
+                  const antes = BIBLIA_POR_IDIOMA[resolverIdioma(settings.idioma)];
+                  const version = settings.version === antes ? BIBLIA_POR_IDIOMA[resolverIdioma(valor)] : settings.version;
+                  await guardarAjustesYa({ idioma: valor, version });
                   await reiniciarApp();
                 }}
                 style={[styles.idioma, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accentSoft : 'transparent' }]}

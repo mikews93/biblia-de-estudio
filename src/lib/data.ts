@@ -8,6 +8,8 @@ import { isOnline } from './conexion';
 import type { VerseVariants } from './diferencias';
 import { reportView } from './fums';
 import { porIdioma } from './idiomas';
+import { idiomaActual } from './i18n';
+import { LIBROS_EN, LIBROS_PT } from '../i18n/libros';
 import { OFFLINE_DAYS, OFFLINE_MAX_VERSES, licensedById } from './licenciadas';
 
 // En web los datos se sirven desde public/data; en el teléfono, desde EXPO_PUBLIC_DATA_URL o la web publicada.
@@ -23,6 +25,8 @@ export type Book = {
   testament: 'AT' | 'NT';
   interlinear: boolean;
   ewSlug: string;
+  /** Con la app en otro idioma (src/lib/i18n.ts), el nombre en español, que se sigue entendiendo al buscar. */
+  nombreEs?: string;
 };
 
 /** [número, texto, etiqueta si la versión une versículos («9-20»)] */
@@ -102,7 +106,19 @@ export function load<T>(path: string, optional = false): Promise<T> {
   return p as Promise<T>;
 }
 
-export const getBooks = () => load<Book[]>('books.json');
+let librosTraducidos: Promise<Book[]> | null = null;
+
+/** Los libros, con su nombre en el idioma de la app (books.json los trae en español). */
+export function getBooks(): Promise<Book[]> {
+  const idioma = idiomaActual();
+  if (idioma === 'es') return load<Book[]>('books.json');
+  librosTraducidos ??= load<Book[]>('books.json').then((books) => {
+    const nombres = idioma === 'en' ? LIBROS_EN : LIBROS_PT;
+    return books.map((b) => (nombres[b.id] ? { ...b, name: nombres[b.id][0], abbr: nombres[b.id][1], nombreEs: b.name } : b));
+  });
+  librosTraducidos.catch(() => (librosTraducidos = null));
+  return librosTraducidos;
+}
 let licensedVersions: Promise<Version[]> | null = null;
 
 /** Versiones con derechos que la clave de API.Bible tiene (api/biblia.ts); sin red o sin clave, ninguna. */

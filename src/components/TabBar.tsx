@@ -8,6 +8,7 @@ import { chrome, setChromeHidden } from '@/lib/chrome';
 import { chapterHref, enLector } from '@/lib/routes';
 import { Colors, getLastRead, useColors, useSettings } from '@/lib/theme';
 import { useTecladoAbierto } from '@/lib/teclado';
+import { t as tr } from '@/lib/i18n';
 import { fixedInTransition, navigate } from '@/lib/transition';
 
 type Tab = { key: 'hoy' | 'leer' | 'planes' | 'taller' | 'misiones' | 'comunidad' | 'historias' | 'memoria'; label: string; icon: typeof HomeIcon };
@@ -128,7 +129,7 @@ function TabButton({ tab, on, colors, onPress }: { tab: Tab; on: boolean; colors
       style={({ pressed }) => [styles.tab, pressed && { opacity: 0.6 }]}
       accessibilityRole="tab"
       aria-selected={on}
-      accessibilityLabel={tab.label}
+      accessibilityLabel={tr(tab.label)}
     >
       <View style={styles.iconSlot}>
         <Animated.View
@@ -142,7 +143,7 @@ function TabButton({ tab, on, colors, onPress }: { tab: Tab; on: boolean; colors
           <Icon color={color} size={22} />
         </View>
       </View>
-      <Text style={[styles.label, { color, fontWeight: on ? '700' : '500' }]}>{tab.label}</Text>
+      <Text style={[styles.label, { color, fontWeight: on ? '700' : '500' }]}>{tr(tab.label)}</Text>
     </Pressable>
   );
 }

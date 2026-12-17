@@ -16,6 +16,7 @@ import { navigate } from '@/lib/transition';
 import { readingsLabel } from '@/components/PlanCard';
 import { filasVisibles } from '@/lib/sigueFilas';
 
+import { t } from '@/lib/i18n';
 /**
  * «Sigue donde ibas» (Mike, 2026-12-15: Hoy menos cargado): todo lo que la persona dejó a medias en una sola tarjeta de
  * filas, en vez de una tarjeta por cosa: seguir leyendo, sus planes y retos, la semana del sermón, el repaso. Lo nuevo
@@ -29,7 +30,7 @@ export default function SigueDondeIbas({ colors, children }: { colors: Colors; c
   return (
     <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="sigue-donde-ibas">
       <View style={s.head}>
-        <Text style={[s.kicker, { color: colors.muted }]}>Sigue donde ibas</Text>
+        <Text style={[s.kicker, { color: colors.muted }]}>{t('Sigue donde ibas')}</Text>
         {filas.length > 1 && (
           <Text style={{ color: colors.muted, fontSize: 12 }}>
             {filas.length} {filas.length === 1 ? 'cosa' : 'cosas'}

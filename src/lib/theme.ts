@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, createElement, ReactNode, useContext, useEffect, useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
+import { BIBLIA_POR_IDIOMA, idiomaDelDispositivo } from './idiomaDispositivo';
 import { PARA_TI_INICIAL, type AjustesParaTi } from './paraTi';
 import { cambio, registrar } from './sincronia';
 
@@ -92,12 +93,21 @@ const SettingsContext = createContext<Ctx>({ settings: DEFAULTS, update: () => {
 export const ESPACIO_NINOS = Platform.OS === 'web';
 const ajustar = (s: Settings): Settings => (!ESPACIO_NINOS && s.modo === 'ninos' ? { ...s, modo: 'general' } : s);
 
+/**
+ * Los ajustes guardados sobre los de siempre. Quien aún no eligió versión empieza con la Biblia libre del idioma de la
+ * app (src/lib/idiomaDispositivo.ts): en inglés la BSB, en portugués la Bíblia Livre.
+ */
+function conBibliaDelIdioma(guardados: Partial<Settings>): Settings {
+  const idioma = guardados.idioma && guardados.idioma !== 'auto' ? guardados.idioma : idiomaDelDispositivo();
+  return { ...DEFAULTS, version: BIBLIA_POR_IDIOMA[idioma], ...guardados };
+}
+
 /** En la web los ajustes se leen ya en el primer render: si no, la app se pinta un instante con el tema por defecto. */
 function initialSettings(): Settings {
   if (Platform.OS !== 'web') return DEFAULTS;
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    return conBibliaDelIdioma(raw ? { ...JSON.parse(raw) } : {});
   } catch {
     return DEFAULTS;
   }
@@ -111,7 +121,7 @@ const listeners = new Set<() => void>();
 function load() {
   loaded ??= AsyncStorage.getItem(KEY)
     .then((raw) => {
-      if (raw) current = ajustar({ ...current, ...JSON.parse(raw) });
+      current = ajustar(conBibliaDelIdioma(raw ? JSON.parse(raw) : {}));
     })
     .catch(() => {})
     .then(() => listeners.forEach((l) => l()));

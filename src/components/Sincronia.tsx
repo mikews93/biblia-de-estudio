@@ -20,6 +20,7 @@ import '@/lib/compartirEstudio';
 import { useOraciones } from '@/lib/oraciones';
 import '@/lib/taller';
 
+import { t as tr } from '@/lib/i18n';
 /** Cada cuánto se mira si otro dispositivo cambió algo, con la app abierta. */
 const CADA = 4 * 60_000;
 
@@ -39,7 +40,7 @@ export default function SincroniaCuenta() {
   useEffect(
     () =>
       alUnirseALaCuenta((traidas) => {
-        setAviso(traidas ? 'Trajimos tu progreso de la cuenta' : 'Tu progreso quedó guardado en tu cuenta');
+        setAviso(traidas ? tr('Trajimos tu progreso de la cuenta') : tr('Tu progreso quedó guardado en tu cuenta'));
         setTimeout(() => setAviso(null), 3500);
       }),
     [],
@@ -159,12 +160,12 @@ export function ProgresoCuenta({ compacto }: { compacto?: boolean } = {}) {
   const t = estado === 'sin-cuenta' ? TEXTOS['al-dia'] : TEXTOS[estado];
   const detalle =
     estado === 'error'
-      ? (error ?? 'Lo intentaremos otra vez en un momento.')
+      ? (error ?? tr('Lo intentaremos otra vez en un momento.'))
       : estado === 'sin-conexion'
-        ? 'Lo que hagas se queda en este dispositivo y se guarda al volver la conexión.'
+        ? tr('Lo que hagas se queda en este dispositivo y se guarda al volver la conexión.')
         : ultima && !girando
           ? `Sincronizado ${ago(new Date(ultima).toISOString())}`
-          : 'Tu progreso viaja contigo a todos tus dispositivos.';
+          : tr('Tu progreso viaja contigo a todos tus dispositivos.');
 
   const refrescar = (
     <Pressable
@@ -172,7 +173,7 @@ export function ProgresoCuenta({ compacto }: { compacto?: boolean } = {}) {
       disabled={girando}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="Sincronizar ahora"
+      accessibilityLabel={tr('Sincronizar ahora')}
       style={({ pressed }) => [compacto ? styles.refreshChico : styles.refresh, { borderColor: colors.border }, pressed && styles.pressed]}
     >
       {girando ? <ActivityIndicator size="small" color={colors.accent} /> : <RefreshIcon color={colors.accent} size={compacto ? 15 : 18} />}
@@ -220,7 +221,7 @@ export function ProgresoCuenta({ compacto }: { compacto?: boolean } = {}) {
           disabled={girando}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Sincronizar ahora"
+          accessibilityLabel={tr('Sincronizar ahora')}
           style={({ pressed }) => [styles.refresh, { borderColor: colors.border }, pressed && styles.pressed]}
         >
           {girando ? <ActivityIndicator size="small" color={colors.accent} /> : <RefreshIcon color={colors.accent} size={18} />}
@@ -239,7 +240,7 @@ export function ProgresoCuenta({ compacto }: { compacto?: boolean } = {}) {
       <View style={styles.foot}>
         <DevicesIcon color={colors.muted} size={18} />
         <Text style={{ flex: 1, color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-          {extra.length ? `También ${extra.slice(0, -1).join(', ')}${extra.length > 1 ? ' y ' : ''}${extra[extra.length - 1]}, ` : 'También '}
+          {extra.length ? `También ${extra.slice(0, -1).join(', ')}${extra.length > 1 ? ' y ' : ''}${extra[extra.length - 1]}, ` : tr('También ')}
           tus ajustes de lectura, el Taller y tus preguntas del Estudio. Solo tú los ves.
         </Text>
       </View>
@@ -273,7 +274,7 @@ export function InvitacionCuenta({ chapters }: { chapters: number }) {
         <CloudCheckIcon color={colors.accent} size={24} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>Guarda tu progreso</Text>
+        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{tr('Guarda tu progreso')}</Text>
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 4 }}>
           {chapters === 1 ? 'Ya leíste un capítulo.' : `Ya leíste ${chapters} capítulos.`} Con una cuenta gratis, lo leído, tus planes, notas y
           resaltados quedan a salvo y te siguen en el teléfono y el computador.
@@ -284,13 +285,13 @@ export function InvitacionCuenta({ chapters }: { chapters: number }) {
             style={({ pressed }) => [styles.inviteButton, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
             accessibilityRole="button"
           >
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Crear cuenta</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Crear cuenta')}</Text>
           </Pressable>
           <Pressable onPress={() => navigate(() => router.push('/entrar'), 'forward')} style={styles.inviteQuiet} accessibilityRole="button">
-            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Ya tengo cuenta</Text>
+            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{tr('Ya tengo cuenta')}</Text>
           </Pressable>
           <Pressable onPress={close} style={styles.inviteQuiet} accessibilityRole="button">
-            <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Ahora no</Text>
+            <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{tr('Ahora no')}</Text>
           </Pressable>
         </View>
       </View>

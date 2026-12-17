@@ -10,6 +10,7 @@ import { useColors, useSettings } from '@/lib/theme';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function BookPicker() {
   const colors = useColors();
   const { settings } = useSettings();
@@ -39,9 +40,9 @@ export default function BookPicker() {
               <Text style={[styles.bookName, { color: colors.text }]}>{b.name}</Text>
               <View style={styles.badges}>
                 {saved.includes(b.id) && (
-                  <View style={styles.saved} accessibilityLabel="Descargado para leer sin conexión">
+                  <View style={styles.saved} accessibilityLabel={tr('Descargado para leer sin conexión')}>
                     <CheckIcon color={colors.muted} size={13} />
-                    <Text style={[styles.badge, { color: colors.muted }]}>Sin conexión</Text>
+                    <Text style={[styles.badge, { color: colors.muted }]}>{tr('Sin conexión')}</Text>
                   </View>
                 )}
                 {b.interlinear && <Text style={[styles.badge, { color: colors.accent }]}>{original(b).name}</Text>}
@@ -70,7 +71,7 @@ export default function BookPicker() {
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Buscar libro o cita (Jn 3:16)"
+        placeholder={tr('Buscar libro o cita (Jn 3:16)')}
         placeholderTextColor={colors.muted}
         autoCorrect={false}
         style={[styles.search, { backgroundColor: colors.accentSoft, color: colors.text }]}
@@ -104,8 +105,8 @@ export default function BookPicker() {
           {query.trim() && !books.some(matches) && !cita ? `✦ Buscar «${query.trim()}» por palabras o idea ›` : '✦ Buscar por cita, palabras o idea ›'}
         </Text>
       </Pressable>
-      {section('AT', 'Antiguo Testamento')}
-      {section('NT', 'Nuevo Testamento')}
+      {section('AT', tr('Antiguo Testamento'))}
+      {section('NT', tr('Nuevo Testamento'))}
     </ScrollView>
   );
 }

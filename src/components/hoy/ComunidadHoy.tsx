@@ -14,6 +14,7 @@ import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 import { lineaVida } from '@/lib/vidaComunidad';
 
+import { t } from '@/lib/i18n';
 /**
  * «Hoy en la comunidad» (Mike, 2026-12-15: que se sienta que hay gente, sin volverlo una competencia). La pregunta de
  * Zarza para responder sin salir de Hoy, frases de toda la comunidad que no son de nadie y, solo para quien compartió,
@@ -88,12 +89,12 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo]} testID="comunidad-hoy">
       <View style={styles.cabeza}>
-        <Text style={[styles.kicker, { color: colors.warm, flex: 1 }]}>Hoy en la comunidad</Text>
+        <Text style={[styles.kicker, { color: colors.warm, flex: 1 }]}>{t('Hoy en la comunidad')}</Text>
         <Pressable
           onPress={ocultar}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Ocultar hasta mañana"
+          accessibilityLabel={t('Ocultar hasta mañana')}
           testID="comunidad-hoy-ocultar"
           style={({ pressed }) => [styles.cerrar, pressed && { opacity: 0.6 }]}
         >
@@ -105,7 +106,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
         <View>
           <View style={styles.zarza}>
             <AvatarZarza size={28} />
-            <Text style={{ color: colors.muted, fontSize: 13 }}>Zarza pregunta</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Zarza pregunta')}</Text>
           </View>
           <Text style={[styles.pregunta, { color: colors.text }]}>{z.texto}</Text>
           {z.cita && <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{z.cita}</Text>}
@@ -118,7 +119,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
           {conCuenta ? (
             enviada ? (
               <Pressable onPress={abrir} style={styles.gracias} accessibilityRole="button">
-                <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>Gracias por responder. Mira qué dijeron los demás</Text>
+                <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>{t('Gracias por responder. Mira qué dijeron los demás')}</Text>
                 <ChevronRightIcon color={colors.muted} size={18} />
               </Pressable>
             ) : (
@@ -126,7 +127,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
                 <TextInput
                   value={texto}
                   onChangeText={setTexto}
-                  placeholder="Tu respuesta, en una línea"
+                  placeholder={t('Tu respuesta, en una línea')}
                   placeholderTextColor={colors.muted}
                   style={[styles.input, { color: colors.text }]}
                   maxLength={280}
@@ -139,10 +140,10 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
                   disabled={!texto.trim() || enviando}
                   style={[styles.enviar, { backgroundColor: texto.trim() ? colors.text : colors.accentSoft }]}
                   accessibilityRole="button"
-                  accessibilityLabel="Responder"
+                  accessibilityLabel={t('Responder')}
                   testID="comunidad-hoy-enviar"
                 >
-                  <Text style={{ color: texto.trim() ? colors.background : colors.muted, fontWeight: '600', fontSize: 14 }}>Responder</Text>
+                  <Text style={{ color: texto.trim() ? colors.background : colors.muted, fontWeight: '600', fontSize: 14 }}>{t('Responder')}</Text>
                 </Pressable>
               </View>
             )

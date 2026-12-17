@@ -21,6 +21,7 @@ import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTecladoPantalla } from '@/lib/teclado';
 
+import { t as tr } from '@/lib/i18n';
 export default function Preguntar() {
   const teclado = useTecladoPantalla();
   const colors = useColors();
@@ -62,15 +63,15 @@ export default function Preguntar() {
       <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Appear style={styles.top}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.overline, { color: colors.muted }]}>Pregúntale a la Biblia</Text>
-            {!c && <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>¿Qué quieres saber?</Text>}
+            <Text style={[styles.overline, { color: colors.muted }]}>{tr('Pregúntale a la Biblia')}</Text>
+            {!c && <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué quieres saber?')}</Text>}
           </View>
           {lista && (
             <Pressable
               onPress={() => setSharing(true)}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Compartir o guardar esta conversación"
+              accessibilityLabel={tr('Compartir o guardar esta conversación')}
               style={({ pressed }) => [styles.icono, { borderColor: colors.border }, pressed && styles.pressed]}
             >
               <ShareIcon color={colors.text} size={19} />
@@ -82,10 +83,9 @@ export default function Preguntar() {
         {!c && (
           <>
             <Text style={[styles.intro, { color: colors.muted }]}>
-              Escribe o dicta tu pregunta. Zarza la investiga en la Biblia, los comentarios y las teologías de la app, y te responde
-              con citas que puedes tocar.
+              {tr('Escribe o dicta tu pregunta. Zarza la investiga en la Biblia, los comentarios y las teologías de la app, y te responde con citas que puedes tocar.')}
             </Text>
-            <Text style={[styles.section, { color: colors.muted }]}>Preguntas que muchos hacen</Text>
+            <Text style={[styles.section, { color: colors.muted }]}>{tr('Preguntas que muchos hacen')}</Text>
             <Preparadas colors={colors} onPick={(t) => navigate(() => router.push(preguntarHref(t) as never), 'forward')} />
           </>
         )}
@@ -113,7 +113,7 @@ export default function Preguntar() {
                   <Markdown text={cuerpo} colors={colors} ornate escribiendo={working} sources={t.sources} onCite={setPeek} onOpenRef={openRef} />
                 )}
                 {working && !cuerpo.trim() && !t.pasos?.length && <Esperando colors={colors} />}
-                {t.cortada && <Text style={[styles.note, { color: colors.muted }]}>La respuesta se cortó.</Text>}
+                {t.cortada && <Text style={[styles.note, { color: colors.muted }]}>{tr('La respuesta se cortó.')}</Text>}
                 {!working && !!cuerpo.trim() && <Sources sources={t.sources} text={cuerpo} colors={colors} onOpen={openRef} />}
               </View>
             );
@@ -124,7 +124,7 @@ export default function Preguntar() {
         {estado?.error === NEEDS_ACCOUNT ? (
           <Welcome
             kind="ia"
-            title="Pregúntale a la Biblia"
+            title={tr('Pregúntale a la Biblia')}
             intro="Para responder tus propias preguntas, Zarza necesita una cuenta gratuita. Las preguntas que muchos hacen se leen sin cuenta."
             onReady={() => c?.preguntar()}
           />
@@ -135,7 +135,7 @@ export default function Preguntar() {
               <SembrarTope error={estado.error} colors={colors} />
             ) : (
               <Pressable onPress={() => c?.preguntar()} style={[styles.retry, { backgroundColor: colors.accentSoft }]} accessibilityRole="button">
-                <Text style={{ color: colors.accent, fontWeight: '700' }}>Intentar otra vez</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar otra vez')}</Text>
               </Pressable>
             )}
           </Appear>
@@ -150,7 +150,7 @@ export default function Preguntar() {
               style={({ pressed }) => [styles.compartir, { backgroundColor: colors.warmSoft }, pressed && styles.pressed]}
             >
               <ShareIcon color={colors.warm} size={17} />
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Compartir</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{tr('Compartir')}</Text>
             </Pressable>
             <Pressable
               onPress={() => setSharing(true)}
@@ -158,7 +158,7 @@ export default function Preguntar() {
               style={({ pressed }) => [styles.compartir, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }, pressed && styles.pressed]}
             >
               <BookmarkIcon color={colors.text} size={17} />
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Guardar</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{tr('Guardar')}</Text>
             </Pressable>
           </Appear>
         )}
@@ -199,7 +199,7 @@ export default function Preguntar() {
             value={question}
             onChange={setQuestion}
             onSend={() => preguntar(question)}
-            placeholder={c ? 'Sigue preguntando…' : '¿Qué dice la Biblia sobre…?'}
+            placeholder={c ? tr('Sigue preguntando…') : tr('¿Qué dice la Biblia sobre…?')}
             busy={!!estado?.working}
             onStop={c && turns.length > 1 ? () => c.detener() : undefined}
             colors={colors}
