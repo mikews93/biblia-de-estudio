@@ -86,29 +86,12 @@ export const LICENSED: Licensed[] = [
     links: [{ label: 'Lockman.org', url: 'https://www.lockman.org' }],
   },
   {
-    id: 'nasb1995',
-    abbr: 'NASB1995',
-    name: 'New American Standard Bible 1995 (inglés)',
-    yvIds: [100],
-    credit:
-      'New American Standard Bible 1995 · Copyright © 1960, 1962, 1963, 1968, 1971, 1972, 1973, 1975, 1977, 1995 by The Lockman Foundation · Used by permission. All rights reserved',
-    links: [{ label: 'Lockman.org', url: 'https://www.lockman.org' }],
-  },
-  {
     id: 'amp',
     abbr: 'AMP',
     name: 'Amplified Bible (inglés)',
     yvIds: [1588],
     credit: 'Amplified Bible · Copyright © 2015 by The Lockman Foundation · Used by permission. All rights reserved',
     links: [{ label: 'Lockman.org', url: 'https://www.lockman.org' }],
-  },
-  {
-    id: 'nirv',
-    abbr: 'NIrV',
-    name: "New International Reader's Version (inglés)",
-    yvIds: [110],
-    credit: "New International Reader's Version · NIrV® Copyright © 1995, 1996, 1998, 2014 by Biblica, Inc.® · Used by permission",
-    links: [{ label: 'Biblica.com', url: 'https://www.biblica.com' }],
   },
 ];
 
