@@ -112,7 +112,7 @@ for (const tema of ['claro', 'oscuro']) {
   await carrusel(p);
   await p.screenshot({ path: `${OUT}/${tema}-1-pantalla.png` });
   await tarjeta(p, `${OUT}/${tema}-2-tarjeta.png`);
-  await p.getByTestId('comunidad-hoy-input').fill('Hebreos. Quiero entender el sacerdocio de Cristo.');
+  await p.getByTestId('comunidad-hoy-input').fill(tema === 'claro' ? 'Hebreos. Quiero entender el sacerdocio de Cristo y por qué el autor insiste tanto en que es mejor que el de Aarón. Me gustaría leerlo despacio, con alguien más.' : 'Hebreos.');
   await p.getByTestId(tema === 'claro' ? 'reaccion-amen' : 'reaccion-ore').click();
   await wait(600);
   await tarjeta(p, `${OUT}/${tema}-3-escribiendo-amen.png`);

@@ -25,6 +25,9 @@ import { t } from '@/lib/i18n';
  * la quita hasta mañana.
  */
 const OCULTA = 'comunidad-hoy-oculta';
+/** Alto de la caja de respuesta: dos líneas vacía, hasta unas cinco con texto (luego se desplaza). */
+const ALTO_MIN = 52;
+const ALTO_MAX = 128;
 const hoyLocal = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -36,6 +39,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
   const [enviada, setEnviada] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [oculta, setOculta] = useState(false);
+  const [alto, setAlto] = useState(ALTO_MIN);
 
   useEffect(() => {
     AsyncStorage.getItem(OCULTA)
@@ -76,6 +80,7 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
       await comment(z.id, texto.trim());
       setEnviada(true);
       setTexto('');
+      setAlto(ALTO_MIN);
     } catch {
       /* sin red: se queda el texto para intentar otra vez */
     } finally {
@@ -131,12 +136,34 @@ export default function ComunidadHoyCard({ colors, conCuenta, estilo }: { colors
                   <TextInput
                     value={texto}
                     onChangeText={setTexto}
-                    placeholder={t('Tu respuesta, en una línea')}
+                    placeholder={t('Escribe tu respuesta…')}
                     placeholderTextColor={colors.muted}
-                    style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+                    // Crece con lo que se escribe (Mike, 2026-12-17): en la web con field-sizing, en el teléfono con la
+                    // altura del contenido. Vacía tiene el alto fijo, para que el placeholder no la estire.
+                    multiline
+                    onContentSizeChange={
+                      Platform.OS === 'web' ? undefined : (e) => setAlto(Math.min(ALTO_MAX, Math.max(ALTO_MIN, Math.ceil(e.nativeEvent.contentSize.height))))
+                    }
+                    onKeyPress={(e) => {
+                      if (Platform.OS !== 'web') return;
+                      const ev = e.nativeEvent as { key: string; shiftKey?: boolean; isComposing?: boolean };
+                      if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+                        e.preventDefault();
+                        responder();
+                      }
+                    }}
+                    style={[
+                      styles.input,
+                      { color: colors.text },
+                      Platform.OS === 'web'
+                        ? ({
+                            outlineStyle: 'none',
+                            resize: 'none',
+                            ...(texto ? { fieldSizing: 'content', minHeight: ALTO_MIN, maxHeight: ALTO_MAX } : { fieldSizing: 'fixed', height: ALTO_MIN }),
+                          } as object)
+                        : { height: alto },
+                    ]}
                     maxLength={280}
-                    onSubmitEditing={responder}
-                    returnKeyType="send"
                     testID="comunidad-hoy-input"
                   />
                   <Pressable
@@ -200,9 +227,9 @@ const styles = StyleSheet.create({
   vida: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   punto: { width: 6, height: 6, borderRadius: 3 },
   panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, overflow: 'hidden', marginTop: 14 },
-  caja: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: 7, paddingVertical: 6 },
-  input: { flex: 1, minWidth: 0, width: 0, fontSize: 15, paddingVertical: 8, minHeight: 36 },
-  enviar: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  caja: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingLeft: 14, paddingRight: 8, paddingVertical: 8 },
+  input: { flex: 1, minWidth: 0, width: 0, fontSize: 15, lineHeight: 21, paddingTop: 7, paddingBottom: 7, textAlignVertical: 'top' },
+  enviar: { marginBottom: 4, width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   gracias: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 14 },
   cifras: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 6, marginTop: 4 },
   cifra: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },

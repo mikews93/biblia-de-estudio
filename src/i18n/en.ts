@@ -2957,7 +2957,7 @@ const en: Record<string, string> = {
   "Tu respuesta está guardada": "Your answer is saved",
   "Tu respuesta está guardada.": "Your answer is saved.",
   "Tu respuesta ·": "Your answer ·",
-  "Tu respuesta, en una línea": "Your answer, in one line",
+  "Escribe tu respuesta…": "Write your answer…",
   "Tu respuesta…": "Your answer…",
   "Tu resultado lo ves solo tú. Aquí nadie compite: hacemos el repaso juntos.": "Only you see your result. No one competes here: we review together.",
   "Tu reto de esta semana": "Your challenge this week",
