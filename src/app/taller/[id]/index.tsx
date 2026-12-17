@@ -55,6 +55,7 @@ import {
 } from '@/lib/taller';
 import { guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
 import { serif, useColors } from '@/lib/theme';
+import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
 import { t as tr } from '@/lib/i18n';
@@ -107,6 +108,11 @@ export default function MensajeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m?.id]);
 
+  // Hasta qué paso llega la gente (src/lib/toquesClaves.ts), una vez al día por teléfono.
+  useEffect(() => {
+    if (restaurado) tocar('taller', `paso-${step}`);
+  }, [restaurado, step]);
+
   useEffect(() => {
     if (restaurado && m) guardarTallerIa(m.id, { vista: { paso: step, ia } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,7 +131,10 @@ export default function MensajeScreen() {
 
   const set = (patch: Partial<Mensaje>) => actualizarMensaje(m.id, patch);
   const iaPaso: Paso = step === 'compartir' || step === 'documento' ? 'revisar' : step;
-  const askAI = (modo: Modo) => setIa({ modo, paso: iaPaso });
+  const askAI = (modo: Modo) => {
+    tocar('taller', 'ia');
+    setIa({ modo, paso: iaPaso });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
