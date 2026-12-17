@@ -16,10 +16,10 @@ const W = 1080;
 const H = 1920;
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const io = Easing.bezier(0.45, 0, 0.2, 1);
-const out = Easing.bezier(0.16, 1, 0.3, 1);
+export const out = Easing.bezier(0.16, 1, 0.3, 1);
 /** 0→1 entre a y b (segundos), con curva suave. */
-const k = (t: number, a: number, b: number, e = io) => interpolate(t, [a, b], [0, 1], {...cl, easing: e});
-const rnd = (i: number) => {
+export const k = (t: number, a: number, b: number, e = io) => interpolate(t, [a, b], [0, 1], {...cl, easing: e});
+export const rnd = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
@@ -38,7 +38,7 @@ const Stars = ({t, n = 90, top = 1100}: {t: number; n?: number; top?: number}) =
   </g>
 );
 
-const Particles = ({t, n = 40, color = '#FFD27A', rise = 60, seed = 0}: {t: number; n?: number; color?: string; rise?: number; seed?: number}) => (
+export const Particles = ({t, n = 40, color = '#FFD27A', rise = 60, seed = 0}: {t: number; n?: number; color?: string; rise?: number; seed?: number}) => (
   <g>
     {Array.from({length: n}, (_, i) => {
       const s = i + seed;
@@ -50,7 +50,7 @@ const Particles = ({t, n = 40, color = '#FFD27A', rise = 60, seed = 0}: {t: numb
   </g>
 );
 
-const Snow = ({t, n = 120}: {t: number; n?: number}) => (
+export const Snow = ({t, n = 120}: {t: number; n?: number}) => (
   <g>
     {Array.from({length: n}, (_, i) => {
       const x = (rnd(i) * W + Math.sin(t * 1.3 + i) * 40 + t * 25) % W;
@@ -156,7 +156,7 @@ const Kid = ({x, y, s = 1, hair = '#2B1A10', coat = '#7B2E22', t, bob = 0}: {x: 
   </g>
 );
 
-const Caption = ({t}: {t: number}) => {
+export const Caption = ({t}: {t: number}) => {
   const i = cues.findIndex(([a, b]) => t >= a - 0.05 && t < b + 0.25);
   if (i < 0) return null;
   // muestra la frase corta actual y la anterior si es de la misma oración
@@ -186,7 +186,7 @@ const Caption = ({t}: {t: number}) => {
   );
 };
 
-const Title = ({t, a, b, kicker, text}: {t: number; a: number; b: number; kicker?: string; text: string}) => {
+export const Title = ({t, a, b, kicker, text}: {t: number; a: number; b: number; kicker?: string; text: string}) => {
   const p = k(t, a, a + 0.5, out) * (1 - k(t, b - 0.4, b));
   return (
     <div style={{position: 'absolute', top: 190, left: 70, right: 70, textAlign: 'center', opacity: p, transform: `translateY(${(1 - p) * -20}px)`}}>
@@ -662,7 +662,7 @@ const S7 = ({t}: {t: number}) => {
 };
 
 /** 55.9 – 58 s: cierre con la llama de Zarza. */
-const S8 = ({t}: {t: number}) => {
+export const S8 = ({t}: {t: number}) => {
   const p = k(t, 55.9, 56.5, out);
   return (
     <AbsoluteFill style={{background: c.night, alignItems: 'center', justifyContent: 'center', opacity: p}}>

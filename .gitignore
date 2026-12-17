@@ -63,3 +63,4 @@ pipeline/ilustraciones/candidatas/
 .eas/.env/
 pipeline/personajes/retratos/candidatas/
 video/promo/public/narnia/
+video/promo/public/acuarela/*.mp4
