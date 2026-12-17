@@ -2957,7 +2957,7 @@ const pt: Record<string, string> = {
   "Tu respuesta está guardada": "Sua resposta está salva",
   "Tu respuesta está guardada.": "Sua resposta está salva.",
   "Tu respuesta ·": "Sua resposta ·",
-  "Tu respuesta, en una línea": "Sua resposta, em uma linha",
+  "Escribe tu respuesta…": "Escreva sua resposta…",
   "Tu respuesta…": "Sua resposta…",
   "Tu resultado lo ves solo tú. Aquí nadie compite: hacemos el repaso juntos.": "Só você vê seu resultado. Aqui ninguém compete: fazemos a revisão juntos.",
   "Tu reto de esta semana": "Seu desafio desta semana",
