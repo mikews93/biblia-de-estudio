@@ -116,6 +116,8 @@ export type Uso = {
   capitulos: { semana: number; mes: number } | null;
   /** Devocionales terminados por cuentas (Mi diario): personas y cuántos, en 7 y 30 días; repiten = 2+ días en 30. */
   devocionales?: { personas: number; hechos: number; personasMes: number; hechosMes: number; repiten: number } | null;
+  /** El Taller en cuentas: personas con mensajes guardados (en 30 días = los tocaron), mensajes y cuántos se dieron por terminados. */
+  taller?: { personas: number; personasMes: number; mensajes: number; sermones: number; conSermon: number } | null;
   invitadas: number | null;
   avisos: { total: number; sinCuenta: number } | null;
   enIglesias: number | null;
