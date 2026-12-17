@@ -2,6 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { GroupAvatar } from '@/components/comunidad/MisGrupos';
 import Welcome from '@/components/comunidad/Welcome';
 import { Button, Card, ErrorText, text, useAction } from '@/components/comunidad/ui';
 import { TipoGrupo, api, refreshGroups, tipoLabel, useAccount } from '@/lib/comunidad';
@@ -9,7 +10,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
-type Invitation = { nombre: string; tipo: TipoGrupo; miembros: number };
+type Invitation = { nombre: string; tipo: TipoGrupo; foto?: string | null; miembros: number };
 
 /** Página del enlace de invitación: muestra el grupo y deja unirse (creando la cuenta si hace falta). */
 export default function Join() {
@@ -47,6 +48,9 @@ export default function Join() {
       ) : (
         <>
           <Card>
+            <View style={{ marginBottom: 14 }}>
+              <GroupAvatar foto={invitation.foto} tipo={invitation.tipo} size={64} colors={colors} />
+            </View>
             <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
               TE INVITARON A UN GRUPO · {tipoLabel(invitation.tipo).toUpperCase()}
             </Text>

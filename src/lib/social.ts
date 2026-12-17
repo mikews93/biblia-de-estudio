@@ -123,7 +123,7 @@ export type Persona = PersonaBreve & {
   amigos: number;
   relacion: Relacion;
   /** Los grupos que compartes con esta persona (en tu propio perfil, todos los tuyos). */
-  grupos?: { id: string; nombre: string; tipo: TipoGrupo; miembros: number }[];
+  grupos?: { id: string; nombre: string; tipo: TipoGrupo; foto?: string | null; miembros: number }[];
 };
 
 export type NuevaPublicacion = {

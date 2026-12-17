@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronRightIcon, LiveIcon } from '@/components/icons';
+import { GroupAvatar } from '@/components/comunidad/MisGrupos';
 import { ResumenGrupo, tipoLabel, useAccount } from '@/lib/comunidad';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -93,10 +94,15 @@ function GroupCard({ group }: { group: ResumenGrupo }) {
   return (
     <Pressable onPress={() => navigate(() => router.push(`/grupos/${group.id}`), 'forward')} accessibilityRole="link">
       <Card>
-        <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
-          {tipoLabel(group.tipo).toUpperCase()} · {group.miembros} {group.miembros === 1 ? 'PERSONA' : 'PERSONAS'}
-        </Text>
-        <Text style={[styles.groupName, { color: colors.text }]}>{group.nombre}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <GroupAvatar foto={group.foto} tipo={group.tipo} size={44} colors={colors} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
+              {tipoLabel(group.tipo).toUpperCase()} · {group.miembros} {group.miembros === 1 ? 'PERSONA' : 'PERSONAS'}
+            </Text>
+            <Text style={[styles.groupName, { color: colors.text }]} numberOfLines={2}>{group.nombre}</Text>
+          </View>
+        </View>
         {reading?.estado === 'activo' && (
           <Text style={{ color: colors.text, marginTop: 6 }}>
             Hoy: {reading.nombre} {reading.capitulos.join('–')}

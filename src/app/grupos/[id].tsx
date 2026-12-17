@@ -11,13 +11,15 @@ import Welcome from '@/components/comunidad/Welcome';
 import { confirm } from '@/components/comunidad/confirm';
 import EnVivoGrupo from '@/components/vivo/EnVivoGrupo';
 import { Avatar, Button, Card, ErrorText, Meter, SectionTitle, text, useAction } from '@/components/comunidad/ui';
-import { BellIcon, BellOffIcon, ChevronRightIcon } from '@/components/icons';
+import { BellIcon, BellOffIcon, CameraIcon, ChevronRightIcon } from '@/components/icons';
+import { GroupAvatar } from '@/components/comunidad/MisGrupos';
 import { Grupo, Miembro, api, chapterHref, refreshGroups, setGroupAlerts, tipoLabel, useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
 import { planById } from '@/lib/planesCatalogo';
 import { seasonTint } from '@/lib/retos';
 import { parseRetoId, todayKey } from '@/lib/temporadas';
 import { huella, semanasConMeta } from '@/lib/sellos';
+import { pickGroupPhoto, removeGroupPhoto } from '@/lib/perfil';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -37,6 +39,7 @@ export default function GroupScreen() {
   // Un aviso abre la pestaña de lo que llegó: una nota, una petición o una guía para la reunión.
   const [tab, setTab] = useState<Tab>(TABS.includes(tabParam as Tab) ? (tabParam as Tab) : 'notas');
   const alertsAction = useAction();
+  const photoAction = useAction();
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
@@ -84,6 +87,20 @@ export default function GroupScreen() {
     load();
   };
 
+  // La foto del grupo: quien lo administra toca el cuadro para elegirla (o quitarla, si ya hay una).
+  const choosePhoto = () =>
+    photoAction.run(async () => {
+      const foto = await pickGroupPhoto(id);
+      if (foto) setGroup((g) => (g ? { ...g, foto } : g));
+    });
+  const dropPhoto = async () => {
+    if (!(await confirm(t('¿Quitar la foto del grupo?'), t('Se verá el ícono del grupo en su lugar.'), t('Quitar foto')))) return;
+    photoAction.run(async () => {
+      await removeGroupPhoto(id);
+      setGroup((g) => (g ? { ...g, foto: null } : g));
+    });
+  };
+
   const makeAdmin = async (m: Miembro) => {
     await api('hacerAdmin', { grupo: id, usuario: m.id }).catch((e) => setError(e.message));
     load();
@@ -128,10 +145,39 @@ export default function GroupScreen() {
             ) : null,
         }}
       />
-      <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
-        {tipoLabel(group.tipo).toUpperCase()}
-      </Text>
-      <Text style={[text.title, { color: colors.text }]}>{group.nombre}</Text>
+      <View style={styles.cabecera}>
+        {group.soyAdmin ? (
+          <Pressable
+            onPress={choosePhoto}
+            disabled={photoAction.busy}
+            accessibilityRole="button"
+            accessibilityLabel={group.foto ? t('Cambiar la foto del grupo') : t('Poner una foto al grupo')}
+            testID="foto-grupo"
+            style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+          >
+            <GroupAvatar foto={group.foto} tipo={group.tipo} size={72} colors={colors} />
+            <View style={[styles.camara, { backgroundColor: colors.text, borderColor: colors.background }]}>
+              {photoAction.busy ? <ActivityIndicator color={colors.surface} size="small" /> : <CameraIcon color={colors.surface} size={14} />}
+            </View>
+          </Pressable>
+        ) : (
+          <GroupAvatar foto={group.foto} tipo={group.tipo} size={72} colors={colors} />
+        )}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
+            {tipoLabel(group.tipo).toUpperCase()}
+          </Text>
+          <Text style={[text.title, { color: colors.text }]}>{group.nombre}</Text>
+          {group.soyAdmin && (
+            <Pressable onPress={group.foto ? dropPhoto : choosePhoto} disabled={photoAction.busy} accessibilityRole="button" hitSlop={6}>
+              <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 2 }}>
+                {group.foto ? t('Quitar la foto') : t('Ponle una foto al grupo')}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+      <ErrorText>{photoAction.error}</ErrorText>
 
       {nuevo && (
         <View style={{ marginTop: 20 }}>
@@ -441,6 +487,18 @@ function RetoReading({
 }
 
 const styles = StyleSheet.create({
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  camara: {
+    position: 'absolute',
+    right: -6,
+    bottom: -6,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   retoFila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14, marginTop: 14 },
   stripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
