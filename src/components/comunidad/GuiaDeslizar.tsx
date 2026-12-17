@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '@/lib/i18n';
 /**
  * Mientras la persona no ha deslizado nunca, como en TikTok: la pantalla asoma la siguiente y abajo aparece un aviso
  * suave con una flecha que sube. No tapa nada (no recibe toques) y deja de salir en cuanto desliza una vez.
@@ -36,7 +37,7 @@ export default function GuiaDeslizar({ visible, abajo }: { visible: boolean; aba
           <View style={styles.flecha} />
           <View style={[styles.flecha, { opacity: 0.5, marginTop: -4 }]} />
         </Animated.View>
-        <Text style={styles.texto}>Desliza hacia arriba para ver más</Text>
+        <Text style={styles.texto}>{t('Desliza hacia arriba para ver más')}</Text>
       </View>
     </Animated.View>
   );

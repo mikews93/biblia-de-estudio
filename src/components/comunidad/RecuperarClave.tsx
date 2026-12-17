@@ -11,6 +11,7 @@ import { navigate } from '@/lib/transition';
 import { KeyIcon } from './icons';
 import { Button, Field, text, useAction } from './ui';
 
+import { t } from '@/lib/i18n';
 /**
  * «¿Olvidaste tu contraseña?» (api/_recuperar.ts). En /recuperar se pide el enlace con el correo; el enlace del correo
  * abre /recuperar/<enlace>, donde se elige la nueva y se entra. Mismo aspecto que /entrar (AccountForm).
@@ -34,36 +35,36 @@ export function PedirEnlace() {
     <Page
       colors={colors}
       icon={<KeyIcon color={colors.accent} size={32} />}
-      title={sent ? 'Revisa tu correo' : '¿Olvidaste tu contraseña?'}
+      title={sent ? t('Revisa tu correo') : t('¿Olvidaste tu contraseña?')}
       subtitle={
         sent
-          ? 'Si hay una cuenta con ese correo, te llegó un enlace para elegir una contraseña nueva.'
-          : 'Escribe el correo de tu cuenta y te enviamos un enlace para elegir una nueva.'
+          ? t('Si hay una cuenta con ese correo, te llegó un enlace para elegir una contraseña nueva.')
+          : t('Escribe el correo de tu cuenta y te enviamos un enlace para elegir una nueva.')
       }
     >
       {sent ? (
         <View style={{ gap: 14 }}>
           <View style={[styles.sentTo, { backgroundColor: colors.accentSoft }]}>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>Enviado a</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Enviado a')}</Text>
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }} selectable>
               {sent}
             </Text>
           </View>
           <Text style={[text.small, { color: colors.muted, lineHeight: 20 }]}>
-            El enlace sirve una vez y vence en una hora. Si no lo ves en unos minutos, busca en «Spam» o «Promociones».
+            {t('El enlace sirve una vez y vence en una hora. Si no lo ves en unos minutos, busca en «Spam» o «Promociones».')}
           </Text>
-          <Button label="Volver a entrar" onPress={() => navigate(() => router.replace('/entrar'), 'back')} />
+          <Button label={t('Volver a entrar')} onPress={() => navigate(() => router.replace('/entrar'), 'back')} />
           <Pressable onPress={() => setSent(null)} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'center' }}>
-            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>Usar otro correo</Text>
+            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 14 }}>{t('Usar otro correo')}</Text>
           </Pressable>
         </View>
       ) : (
         <View style={{ gap: 16 }}>
           <Field
-            label="Correo"
+            label={t('Correo')}
             value={email}
             onChangeText={setEmail}
-            placeholder="tu@correo.com"
+            placeholder={t('tu@correo.com')}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete="email"
@@ -73,10 +74,10 @@ export function PedirEnlace() {
             onSubmitEditing={submit}
             autoFocus
           />
-          <Button label="Enviar el enlace" onPress={submit} busy={busy} disabled={!valid} />
+          <Button label={t('Enviar el enlace')} onPress={submit} busy={busy} disabled={!valid} />
           {error ? <ErrorNote colors={colors}>{error}</ErrorNote> : null}
           <Link href="/entrar" replace style={{ color: colors.accent, fontWeight: '600', fontSize: 14, textAlign: 'center' }}>
-            Ya la recordé
+            {t('Ya la recordé')}
           </Link>
         </View>
       )}
@@ -109,8 +110,8 @@ export function ElegirClave({ enlace }: { enlace: string }) {
 
   if (vencido) {
     return (
-      <Page colors={colors} icon={<LockIcon color={colors.accent} size={30} />} title="Este enlace ya no sirve" subtitle={vencido}>
-        <Button label="Pedir un enlace nuevo" onPress={() => navigate(() => router.replace('/recuperar'), 'forward')} />
+      <Page colors={colors} icon={<LockIcon color={colors.accent} size={30} />} title={t('Este enlace ya no sirve')} subtitle={vencido}>
+        <Button label={t('Pedir un enlace nuevo')} onPress={() => navigate(() => router.replace('/recuperar'), 'forward')} />
       </Page>
     );
   }
@@ -127,13 +128,13 @@ export function ElegirClave({ enlace }: { enlace: string }) {
     <Page
       colors={colors}
       icon={<KeyIcon color={colors.accent} size={32} />}
-      title="Elige una contraseña nueva"
+      title={t('Elige una contraseña nueva')}
       subtitle={`Para ${correo}. Al guardarla entras en este dispositivo y se cierra la sesión en los demás.`}
     >
       <View style={{ gap: 16 }}>
         <View style={{ gap: 8 }}>
           <Field
-            label="Contraseña nueva"
+            label={t('Contraseña nueva')}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!show}
@@ -141,7 +142,7 @@ export function ElegirClave({ enlace }: { enlace: string }) {
             autoCorrect={false}
             autoComplete="new-password"
             textContentType="newPassword"
-            placeholder="Elige una contraseña"
+            placeholder={t('Elige una contraseña')}
             returnKeyType="go"
             onSubmitEditing={submit}
             autoFocus
@@ -160,10 +161,10 @@ export function ElegirClave({ enlace }: { enlace: string }) {
             >
               {longEnough && <CheckIcon color={colors.surface} size={12} strokeWidth={2.6} />}
             </View>
-            <Text style={{ color: longEnough ? colors.text : colors.muted, fontSize: 13 }}>Al menos 8 caracteres</Text>
+            <Text style={{ color: longEnough ? colors.text : colors.muted, fontSize: 13 }}>{t('Al menos 8 caracteres')}</Text>
           </View>
         </View>
-        <Button label="Guardar y entrar" onPress={submit} busy={busy} disabled={!longEnough} />
+        <Button label={t('Guardar y entrar')} onPress={submit} busy={busy} disabled={!longEnough} />
         {error ? <ErrorNote colors={colors}>{error}</ErrorNote> : null}
       </View>
     </Page>

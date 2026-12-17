@@ -13,6 +13,7 @@ import { Colors, serif } from '@/lib/theme';
 import { datosDeVideo, transcribeSolo, transcribirVideo } from '@/lib/transcribir';
 import { MAX_TRANSCRIPCION, enlacesDeYoutube, idDeYoutube, miniatura } from '@/lib/videos';
 
+import { t as tr } from '@/lib/i18n';
 /** Lo que se sabe de cada video, por su id de YouTube. */
 export type VideoInfo = { transcripcion: string; titulo?: string; canal?: string };
 export type Videos = Record<string, VideoInfo>;
@@ -44,7 +45,7 @@ export default function VideosFuente({ texto, videos, onCambiar, colors }: { tex
   if (!enlaces.length)
     return (
       <Text style={[styles.nota, { color: colors.muted, marginTop: 8 }]}>
-        ¿Te inspiró una predicación de YouTube? Pega aquí su enlace y la IA la usará como fuente.
+        {tr('¿Te inspiró una predicación de YouTube? Pega aquí su enlace y la IA la usará como fuente.')}
       </Text>
     );
   return (
@@ -115,9 +116,9 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
           </View>
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[styles.kicker, { color: colors.muted }]}>YOUTUBE</Text>
+          <Text style={[styles.kicker, { color: colors.muted }]}>{tr('YOUTUBE')}</Text>
           <Text style={[styles.titulo, { color: colors.text }]} numberOfLines={2}>
-            {titulo ?? 'Video de YouTube'}
+            {titulo ?? tr('Video de YouTube')}
           </Text>
           {!!canal && (
             <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }} numberOfLines={1}>
@@ -129,7 +130,7 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
 
       <View style={[styles.estado, { backgroundColor: lista ? colors.accentSoft : colors.warmSoft }]}>
         <Text style={{ color: lista ? colors.text : colors.warm, fontSize: 13, lineHeight: 18, fontWeight: '600' }}>
-          {lista ? `La IA lo usará como fuente · ${miles(n)} palabras` : 'La IA no puede ver videos: necesita lo que se dice en él.'}
+          {lista ? `La IA lo usará como fuente · ${miles(n)} palabras` : tr('La IA no puede ver videos: necesita lo que se dice en él.')}
         </Text>
       </View>
 
@@ -139,9 +140,9 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
             «{vista(info!.transcripcion)}»
           </Text>
           <View style={styles.acciones}>
-            <Pressable onPress={() => setEditando(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cambiar la transcripción">
+            <Pressable onPress={() => setEditando(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Cambiar la transcripción')}>
               <IconText icon={PencilIcon} color={colors.accent} size={14}>
-                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Cambiar</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Cambiar')}</Text>
               </IconText>
             </Pressable>
             <Pressable
@@ -152,10 +153,10 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
               }}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Quitar la transcripción"
+              accessibilityLabel={tr('Quitar la transcripción')}
             >
               <IconText icon={TrashIcon} color={colors.muted} size={14}>
-                <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>Quitar</Text>
+                <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{tr('Quitar')}</Text>
               </IconText>
             </Pressable>
           </View>
@@ -164,33 +165,33 @@ function Video({ url, id, info, onCambiar, solo, colors }: { url: string; id: st
         <>
           {solo && (
             <>
-              <Button label={viendo ? 'Viendo el video…' : 'Sacar la transcripción'} icon={SparkIcon} onPress={sacar} busy={viendo} style={{ marginTop: 12 }} />
+              <Button label={viendo ? tr('Viendo el video…') : tr('Sacar la transcripción')} icon={SparkIcon} onPress={sacar} busy={viendo} style={{ marginTop: 12 }} />
               <Text style={[styles.nota, { color: colors.muted, textAlign: 'center' }]}>
-                {viendo ? 'Puede tardar un minuto si el video es largo.' : 'La app escucha el video y escribe lo que se dice.'}
+                {viendo ? tr('Puede tardar un minuto si el video es largo.') : tr('La app escucha el video y escribe lo que se dice.')}
               </Text>
               <View style={styles.o}>
                 <View style={[styles.linea, { backgroundColor: colors.border }]} />
-                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>o pégala tú</Text>
+                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{tr('o pégala tú')}</Text>
                 <View style={[styles.linea, { backgroundColor: colors.border }]} />
               </View>
             </>
           )}
           <Text style={[styles.pasos, { color: colors.text, marginTop: solo ? 0 : 12 }]}>
             {Platform.OS === 'web' && typeof window !== 'undefined' && window.innerWidth >= 700
-              ? 'En YouTube, debajo del video abre la descripción («…más») y toca «Mostrar transcripción». Selecciona el texto, cópialo y pégalo aquí.'
-              : 'En la app de YouTube, toca la descripción del video, baja hasta «Transcripción» y toca «Mostrar transcripción». Mantén pulsado el texto, cópialo y pégalo aquí.'}
+              ? tr('En YouTube, debajo del video abre la descripción («…más») y toca «Mostrar transcripción». Selecciona el texto, cópialo y pégalo aquí.')
+              : tr('En la app de YouTube, toca la descripción del video, baja hasta «Transcripción» y toca «Mostrar transcripción». Mantén pulsado el texto, cópialo y pégalo aquí.')}
           </Text>
           <Field
             value={pegado}
             onChangeText={(t) => setPegado(t.slice(0, MAX_TRANSCRIPCION))}
             multiline
-            placeholder="Pega aquí la transcripción del video"
-            accessibilityLabel="Transcripción del video"
+            placeholder={tr('Pega aquí la transcripción del video')}
+            accessibilityLabel={tr('Transcripción del video')}
             style={{ maxHeight: 200, marginTop: 10, fontSize: 15, lineHeight: 21 }}
           />
           <View style={styles.acciones}>
-            <Button label="Usar esta transcripción" kind="outline" onPress={usar} disabled={palabras(pegado) < MIN_PALABRAS} style={{ flex: 1 }} />
-            {!!info?.transcripcion && <Button label="Cancelar" kind="quiet" onPress={() => (setPegado(info.transcripcion), setEditando(false))} />}
+            <Button label={tr('Usar esta transcripción')} kind="outline" onPress={usar} disabled={palabras(pegado) < MIN_PALABRAS} style={{ flex: 1 }} />
+            {!!info?.transcripcion && <Button label={tr('Cancelar')} kind="quiet" onPress={() => (setPegado(info.transcripcion), setEditando(false))} />}
           </View>
         </>
       )}

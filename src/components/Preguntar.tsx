@@ -60,7 +60,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
         <Welcome
           kind="ia"
           title={t('Pregúntale a la Biblia')}
-          intro="Con tu cuenta gratis, Zarza investiga tu pregunta en la Biblia, los comentarios y las teologías de la app, y te responde con citas que puedes tocar. Mientras tanto, abajo tienes los pasajes que hablan de esto."
+          intro={t('Con tu cuenta gratis, Zarza investiga tu pregunta en la Biblia, los comentarios y las teologías de la app, y te responde con citas que puedes tocar. Mientras tanto, abajo tienes los pasajes que hablan de esto.')}
           onReady={abrir}
         />
       </Appear>

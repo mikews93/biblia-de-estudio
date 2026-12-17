@@ -11,6 +11,7 @@ import { nivelDe } from '@/lib/servicio';
 import { Colors, sans, serif, useColors } from '@/lib/theme';
 import { useTranquila } from '@/lib/tranquila';
 
+import { t } from '@/lib/i18n';
 /** Un ícono de línea delante de un texto corto (títulos pequeños, enlaces): mismo color, centrados. */
 export function IconText({
   icon: Icon,
@@ -289,7 +290,7 @@ export function AvatarZarza({ size = 40 }: { size?: number }) {
     <Image
       source={require('../../../assets/icono/avatar-zarza.png')}
       style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#1A1210' }}
-      accessibilityLabel="Zarza"
+      accessibilityLabel={t('Zarza')}
       accessibilityIgnoresInvertColors
       testID="avatar-zarza"
     />
@@ -301,7 +302,7 @@ export function SelloOficial() {
   const colors = useColors();
   return (
     <View style={{ backgroundColor: colors.warmSoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, marginLeft: 6 }}>
-      <Text style={{ color: colors.warm, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 }}>OFICIAL</Text>
+      <Text style={{ color: colors.warm, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 }}>{t('OFICIAL')}</Text>
     </View>
   );
 }

@@ -402,7 +402,7 @@ function Today() {
                   key="tarea"
                   colors={colors}
                   icono={<CheckIcon color={colors.text} size={20} />}
-                  kicker="Te sumaste · esta semana"
+                  kicker={t('Te sumaste · esta semana')}
                   titulo={tarea.tarea}
                   onPress={() => {
                     tocar('hoy', 'reto');
@@ -421,7 +421,7 @@ function Today() {
                   key="repaso"
                   colors={colors}
                   icono={<RepeatIcon color={colors.text} size={20} />}
-                  kicker="Repaso de hoy"
+                  kicker={t('Repaso de hoy')}
                   titulo={due === 1 ? '1 tarjeta te espera' : `${due} tarjetas te esperan`}
                   detalle={t('Para no olvidar lo que estudiaste')}
                   onPress={() => {

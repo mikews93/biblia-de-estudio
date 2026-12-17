@@ -9,6 +9,7 @@ import { navigate } from '@/lib/transition';
 import { confirm } from './confirm';
 import { Button, Card, SectionTitle, text } from './ui';
 
+import { t } from '@/lib/i18n';
 /** Guías de encuentro que los líderes prepararon en el Taller y enviaron al grupo. */
 export default function Guides({ group, admin }: { group: string; admin: boolean }) {
   const colors = useColors();
@@ -29,7 +30,7 @@ export default function Guides({ group, admin }: { group: string; admin: boolean
   }, [group]);
 
   const remove = async (g: Guia) => {
-    if (!(await confirm('¿Quitar esta guía del grupo?', 'Quien la preparó la conserva en su Taller.', 'Quitar'))) return;
+    if (!(await confirm(t('¿Quitar esta guía del grupo?'), t('Quien la preparó la conserva en su Taller.'), t('Quitar')))) return;
     await api('borrarGuia', { guia: g.id }).catch(() => {});
     load();
   };
@@ -62,7 +63,7 @@ export default function Guides({ group, admin }: { group: string; admin: boolean
                         </Text>
                       ) : null,
                     )}
-                  {(g.mia || admin) && <Button label="Quitar del grupo" kind="quiet" onPress={() => remove(g)} style={{ alignSelf: 'flex-start', marginTop: 6 }} />}
+                  {(g.mia || admin) && <Button label={t('Quitar del grupo')} kind="quiet" onPress={() => remove(g)} style={{ alignSelf: 'flex-start', marginTop: 6 }} />}
                 </View>
               )}
             </Card>
@@ -71,17 +72,17 @@ export default function Guides({ group, admin }: { group: string; admin: boolean
       ) : (
         guides && (
           <Text style={[text.body, { color: colors.muted }]}>
-            Prepara el próximo encuentro en el Taller, con dinámicas y preguntas, y envíaselo al grupo.
+            {t('Prepara el próximo encuentro en el Taller, con dinámicas y preguntas, y envíaselo al grupo.')}
           </Text>
         )
       )}
       <Button
-        label="Preparar un encuentro en el Taller"
+        label={t('Preparar un encuentro en el Taller')}
         kind="outline"
         onPress={() => navigate(() => router.push('/taller'), 'forward')}
         style={{ marginTop: 12 }}
       />
-      <SectionTitle>Preguntas rápidas</SectionTitle>
+      <SectionTitle>{t('Preguntas rápidas')}</SectionTitle>
     </View>
   );
 }

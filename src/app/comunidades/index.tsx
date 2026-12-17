@@ -23,6 +23,7 @@ import { Audiencia, Publicacion, type Red, askFriend, network, wall } from '@/li
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * La pestaña Comunidad. Primero «Cerca de ti» (tus amigos, lo que leyeron contigo, quién necesita oración), después
  * deslizar lo de hoy y, al fondo, el muro de lo que comparten tus amigos o toda la comunidad (doc «Comunidad sana»).
@@ -140,10 +141,10 @@ export default function Comunidad() {
     >
       <Stack.Screen
         options={{
-          title: 'Comunidad',
+          title: t('Comunidad'),
           headerRight: () =>
             usuario ? (
-              <Pressable onPress={() => go('/cuenta')} hitSlop={8} style={{ marginRight: 16 }} accessibilityLabel="Tu cuenta">
+              <Pressable onPress={() => go('/cuenta')} hitSlop={8} style={{ marginRight: 16 }} accessibilityLabel={t('Tu cuenta')}>
                 <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={30} />
               </Pressable>
             ) : null,
@@ -152,15 +153,15 @@ export default function Comunidad() {
 
       {!online ? (
         <NeedsConnection
-          title="La comunidad necesita internet"
-          intro="Las publicaciones, los amigos y los grupos viven en el servidor. Cuando vuelvas a tener conexión los verás aquí; mientras, puedes seguir leyendo lo que descargaste."
+          title={t('La comunidad necesita internet')}
+          intro={t('Las publicaciones, los amigos y los grupos viven en el servidor. Cuando vuelvas a tener conexión los verás aquí; mientras, puedes seguir leyendo lo que descargaste.')}
         />
       ) : !ready ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
       ) : !usuario ? (
         <>
-          <Text style={[text.title, { color: colors.text, marginBottom: 12 }]}>La comunidad</Text>
-          <Welcome intro="Mira lo que leen tus amigos, comparte los versículos que resaltas y las imágenes que creas, haz preguntas y anímense unos a otros." />
+          <Text style={[text.title, { color: colors.text, marginBottom: 12 }]}>{t('La comunidad')}</Text>
+          <Welcome intro={t('Mira lo que leen tus amigos, comparte los versículos que resaltas y las imágenes que creas, haz preguntas y anímense unos a otros.')} />
           <EntradaEventos style={{ marginTop: 14 }} />
         </>
       ) : (
@@ -168,16 +169,16 @@ export default function Comunidad() {
           {/* Dos pestañas: el muro (aquí) y Deslizar, con el aviso de lo nuevo (Mike, 2026-12-15). */}
           <View style={[styles.tabs, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
             <View style={[styles.tab, { backgroundColor: colors.surface }]} accessibilityRole="tab" accessibilityState={{ selected: true }}>
-              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>Muro</Text>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>{t('Muro')}</Text>
             </View>
             <Pressable
               onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
               accessibilityRole="tab"
               testID="entrada-deslizar"
-              accessibilityLabel={nuevas ? `Deslizar, ${nuevas} nuevas` : 'Deslizar'}
+              accessibilityLabel={nuevas ? `Deslizar, ${nuevas} nuevas` : t('Deslizar')}
               style={({ pressed }) => [styles.tab, pressed && { opacity: 0.7 }]}
             >
-              <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 15 }}>Deslizar</Text>
+              <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 15 }}>{t('Deslizar')}</Text>
               {posts !== null && vistas !== null && nuevas > 0 && (
                 <View style={[styles.badge, { backgroundColor: colors.warm }]} testID="deslizar-nuevas">
                   <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>{nuevas > 99 ? '99+' : nuevas}</Text>
@@ -200,7 +201,7 @@ export default function Comunidad() {
                 style={({ pressed }) => [styles.cercaLinea, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
               >
                 <View style={[styles.punto, { backgroundColor: cerca.leyeron.length || cerca.oracion.length ? colors.warm : colors.border }]} />
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Cerca de ti</Text>
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{t('Cerca de ti')}</Text>
                 <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }} numberOfLines={1}>
                   {resumenCerca(cerca)}
                 </Text>
@@ -215,7 +216,7 @@ export default function Comunidad() {
           {/* Conocer gente sin competir: quienes leen lo mismo que tú. */}
           {lectores.length > 0 && !jovenes && (
             <View style={[styles.lectores, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="leen-lo-mismo">
-              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Leen lo mismo que tú</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{t('Leen lo mismo que tú')}</Text>
               {lectores.slice(0, 3).map((p) => (
                 <View key={p.id} style={styles.lector}>
                   <Pressable onPress={() => go(`/comunidades/persona/${p.id}`)} style={styles.lectorQuien} accessibilityRole="link">
@@ -226,7 +227,7 @@ export default function Comunidad() {
                     </View>
                   </Pressable>
                   {pedidos.has(p.id) ? (
-                    <Text style={{ color: colors.muted, fontSize: 13 }}>Enviada</Text>
+                    <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Enviada')}</Text>
                   ) : (
                     <Pressable
                       onPress={() => {
@@ -237,7 +238,7 @@ export default function Comunidad() {
                       accessibilityRole="button"
                       accessibilityLabel={`Agregar a ${p.nombre}`}
                     >
-                      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>Agregar</Text>
+                      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{t('Agregar')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -248,32 +249,32 @@ export default function Comunidad() {
           {/* Accesos como una fila de botones pequeños, para que el muro se vea sin bajar. */}
           <View style={styles.accesos}>
             <Acceso
-              label="Eventos"
+              label={t('Eventos')}
               onPress={() => go('/eventos')}
               icon={<ChurchIcon color={colors.warm} size={16} />}
-              accessibilityLabel="Eventos de la iglesia"
+              accessibilityLabel={t('Eventos de la iglesia')}
             />
             <Acceso
-              label="Para ti"
+              label={t('Para ti')}
               onPress={() => go('/recibidos')}
               icon={<HeartIcon color={colors.warm} size={16} />}
               badge={versos}
-              accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : 'Versículos para ti'}
+              accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : t('Versículos para ti')}
             />
             <Acceso
-              label="Invitar"
+              label={t('Invitar')}
               onPress={() => go('/invitar')}
               icon={<InviteIcon color={colors.warm} size={16} />}
               testID="entrada-invitar"
-              accessibilityLabel="Invitar amigos a Zarza"
+              accessibilityLabel={t('Invitar amigos a Zarza')}
             />
           </View>
 
-          <Text style={[styles.seccion, { color: colors.text }]}>Lo que comparten</Text>
+          <Text style={[styles.seccion, { color: colors.text }]}>{t('Lo que comparten')}</Text>
           <Pressable onPress={() => go('/comunidades/publicar')} accessibilityRole="button">
             <Card style={styles.composer}>
               <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={36} filled />
-              <Text style={{ color: colors.muted, flex: 1, fontSize: 15 }}>Comparte algo o pregúntales a tus amigos…</Text>
+              <Text style={{ color: colors.muted, flex: 1, fontSize: 15 }}>{t('Comparte algo o pregúntales a tus amigos…')}</Text>
             </Card>
           </Pressable>
 
@@ -281,14 +282,14 @@ export default function Comunidad() {
             {jovenes ? (
               <Pressable onPress={() => go('/grupos')} hitSlop={8} accessibilityRole="link" testID="jovenes-grupos">
                 <Text style={{ color: colors.muted, fontSize: 13 }}>
-                  Solo tus amigos y <Text style={{ color: colors.accent, fontWeight: '700' }}>tus grupos ›</Text>
+                  {t('Solo tus amigos y')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('tus grupos ›')}</Text>
                 </Text>
               </Pressable>
             ) : (
               <Chips
                 options={[
-                  { value: 'amigos', label: 'Amigos' },
-                  { value: 'todos', label: 'Todos' },
+                  { value: 'amigos', label: t('Amigos') },
+                  { value: 'todos', label: t('Todos') },
                 ]}
                 value={filter}
                 onChange={(f) => {
@@ -298,7 +299,7 @@ export default function Comunidad() {
               />
             )}
             <Pressable onPress={() => go('/comunidades/amigos')} hitSlop={8} style={styles.friends} accessibilityRole="link">
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>＋ Amigos</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('＋ Amigos')}</Text>
               {requests > 0 && (
                 <View style={[styles.badge, { backgroundColor: colors.accent }]}>
                   <Text style={{ color: colors.surface, fontSize: 11, fontWeight: '700' }}>{requests}</Text>
@@ -316,12 +317,12 @@ export default function Comunidad() {
             <Card style={{ gap: 12, marginTop: 4 }}>
               <Text style={[text.body, { color: colors.text }]}>
                 {filter === 'amigos'
-                  ? 'Aquí verás lo que leen tus amigos, los versículos que resaltan, las imágenes que crean y sus preguntas.'
-                  : 'Todavía nadie ha publicado para toda la comunidad. ¡Sé el primero con una pregunta o un versículo!'}
+                  ? t('Aquí verás lo que leen tus amigos, los versículos que resaltan, las imágenes que crean y sus preguntas.')
+                  : t('Todavía nadie ha publicado para toda la comunidad. ¡Sé el primero con una pregunta o un versículo!')}
               </Text>
-              {filter === 'amigos' && <Button label="Agregar amigos" kind="outline" onPress={() => go('/comunidades/amigos')} />}
+              {filter === 'amigos' && <Button label={t('Agregar amigos')} kind="outline" onPress={() => go('/comunidades/amigos')} />}
               <Text style={[text.small, { color: colors.muted }]}>
-                Para compartir un versículo, tócalo mientras lees y elige «Compartir» y luego «Publicar en Comunidad».
+                {t('Para compartir un versículo, tócalo mientras lees y elige «Compartir» y luego «Publicar en Comunidad».')}
               </Text>
             </Card>
           ) : (
@@ -338,7 +339,7 @@ export default function Comunidad() {
                 </View>
               ))}
               {more && (
-                <Button label="Ver más" kind="quiet" onPress={() => load(filter, posts[posts.length - 1].actualizado)} />
+                <Button label={t('Ver más')} kind="quiet" onPress={() => load(filter, posts[posts.length - 1].actualizado)} />
               )}
             </View>
           )}
@@ -352,7 +353,7 @@ export default function Comunidad() {
           >
             <LockIcon color={colors.muted} size={16} />
             <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>
-              Tus oraciones y lo que compartes no se venden ni se analizan para anuncios.
+              {t('Tus oraciones y lo que compartes no se venden ni se analizan para anuncios.')}
             </Text>
             <ChevronRightIcon color={colors.muted} size={16} />
           </Pressable>

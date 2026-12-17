@@ -73,7 +73,7 @@ export default function AccountScreen() {
     proveedoresDisponibles().then(setProveedores);
   }, []);
   // Si se fue al proveedor en esta misma pestaña, o el teléfono pausó la app, al volver se termina de conectar.
-  useViajePendiente(extAction.run, () => flash('Cuenta conectada'));
+  useViajePendiente(extAction.run, () => flash(t('Cuenta conectada')));
 
   if (ready && !usuario) {
     return (
@@ -107,7 +107,7 @@ export default function AccountScreen() {
       .then((ok) => {
         if (ok) {
           setEditando(false);
-          flash('Perfil guardado');
+          flash(t('Perfil guardado'));
         }
       });
 
@@ -117,12 +117,12 @@ export default function AccountScreen() {
         const r = await cambiarEtapa(v === 'nada' ? null : v);
         updateUser({ ...usuario, etapa: r.etapa });
       })
-      .then((ok) => ok && flash('Etapa guardada'));
+      .then((ok) => ok && flash(t('Etapa guardada')));
 
-  const choosePhoto = () => photoAction.run(pickPhoto).then((ok) => ok && flash('Foto actualizada'));
+  const choosePhoto = () => photoAction.run(pickPhoto).then((ok) => ok && flash(t('Foto actualizada')));
 
   const dropPhoto = async () => {
-    if (!(await confirm('¿Quitar tu foto?', t('Se verán tus iniciales en su lugar.'), t('Quitar foto')))) return;
+    if (!(await confirm(t('¿Quitar tu foto?'), t('Se verán tus iniciales en su lugar.'), t('Quitar foto')))) return;
     photoAction.run(removePhoto);
   };
 
@@ -149,7 +149,7 @@ export default function AccountScreen() {
       : cuentas.length
         ? `Tu progreso queda guardado en tu cuenta. Podrás volver a entrar con ${NOMBRE[cuentas[0].proveedor]}.`
         : t('Tu cuenta no tiene correo: si sales, no podrás volver a entrar en ella.');
-    if (!(await confirm('¿Cerrar sesión en este dispositivo?', msg, t('Cerrar sesión')))) return;
+    if (!(await confirm(t('¿Cerrar sesión en este dispositivo?'), msg, t('Cerrar sesión')))) return;
     await signOut();
     navigate(() => router.replace('/comunidades'), 'back');
   };
@@ -241,7 +241,7 @@ export default function AccountScreen() {
                       if (ok) {
                         setPassword('');
                         setClave(false);
-                        flash('Listo: ya puedes entrar desde otro dispositivo');
+                        flash(t('Listo: ya puedes entrar desde otro dispositivo'));
                       }
                     })
                   }

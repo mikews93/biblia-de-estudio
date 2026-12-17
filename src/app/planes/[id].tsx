@@ -44,6 +44,7 @@ import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function PlanScreen() {
   const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
   const colors = useColors();
@@ -77,9 +78,9 @@ export default function PlanScreen() {
     return (
       <View style={[styles.page, { flex: 1, backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: '' }} />
-        <Text style={[text.title, { color: colors.text }]}>Plan retirado</Text>
-        <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>Ya no se abre con su enlace. Quienes lo empezaron lo conservan.</Text>
-        <Button label="Ver mis planes creados" onPress={() => navigate(() => router.replace('/planes/mios' as never), 'back')} style={{ marginTop: 20 }} />
+        <Text style={[text.title, { color: colors.text }]}>{t('Plan retirado')}</Text>
+        <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>{t('Ya no se abre con su enlace. Quienes lo empezaron lo conservan.')}</Text>
+        <Button label={t('Ver mis planes creados')} onPress={() => navigate(() => router.replace('/planes/mios' as never), 'back')} style={{ marginTop: 20 }} />
       </View>
     );
   }
@@ -90,7 +91,7 @@ export default function PlanScreen() {
       <View style={[styles.page, { flex: 1, backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: '' }} />
         <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 23 }}>{cerrado ?? 'No encontramos este plan.'}</Text>
-        <Button label="Descubrir otros planes" kind="outline" onPress={() => navigate(() => router.replace('/planes/descubrir' as never), 'forward')} style={{ marginTop: 18 }} />
+        <Button label={t('Descubrir otros planes')} kind="outline" onPress={() => navigate(() => router.replace('/planes/descubrir' as never), 'forward')} style={{ marginTop: 18 }} />
       </View>
     );
   }
@@ -141,7 +142,7 @@ export default function PlanScreen() {
           accessibilityRole="link"
           style={({ pressed }) => [styles.alEstudio, pressed && { opacity: 0.7 }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Leer el estudio completo</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Leer el estudio completo')}</Text>
           <ChevronRightIcon color={colors.accent} size={15} />
         </Pressable>
       )}
@@ -197,9 +198,9 @@ function Setup({
 
   return (
     <>
-      <SectionTitle>¿Cuánto tiempo tienes al día?</SectionTitle>
+      <SectionTitle>{t('¿Cuánto tiempo tienes al día?')}</SectionTitle>
       <Chips options={MINUTE_OPTIONS.map((m) => ({ value: m, label: `${m} min` }))} value={minutes} onChange={setMinutes} />
-      <SectionTitle>¿Cuántos días a la semana?</SectionTitle>
+      <SectionTitle>{t('¿Cuántos días a la semana?')}</SectionTitle>
       <Chips options={DAYS_OPTIONS.map((d) => ({ value: d, label: d === 7 ? 'Todos' : String(d) }))} value={daysPerWeek} onChange={setDaysPerWeek} />
       <Card style={{ marginTop: 20 }}>
         <Text style={[text.body, { color: colors.text }]}>
@@ -208,9 +209,9 @@ function Setup({
           {weeks >= 1 ? ` (unas ${Math.round(weeks)} semanas)` : ''}.
         </Text>
         <Text style={[text.small, { color: colors.muted, marginTop: 8 }]}>
-          No hay fechas que cumplir: cada día lees lo siguiente. Puedes cambiar el tiempo cuando quieras.
+          {t('No hay fechas que cumplir: cada día lees lo siguiente. Puedes cambiar el tiempo cuando quieras.')}
         </Text>
-        <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes, daysPerWeek })} style={{ marginTop: 16 }} />
+        <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes, daysPerWeek })} style={{ marginTop: 16 }} />
       </Card>
     </>
   );
@@ -223,7 +224,7 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
   if (def.porDia) return <SetupPropio def={def} books={books} colors={colors} />;
   return (
     <>
-      <SectionTitle>{def.sermones ? 'Un capítulo y un sermón al día' : 'Un capítulo al día'}</SectionTitle>
+      <SectionTitle>{def.sermones ? t('Un capítulo y un sermón al día') : t('Un capítulo al día')}</SectionTitle>
       <Card>
         {readings.map(([b, c], i) => (
           <View key={i} style={[styles.temaDia, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
@@ -239,10 +240,10 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
         ))}
         <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
           {def.sermones
-            ? 'Primero el capítulo y después lo que un predicador de otro siglo vio en él, ya en español. Cada día trae una pregunta para la oración. Si un día no puedes, el plan te espera.'
-            : 'Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.'}
+            ? t('Primero el capítulo y después lo que un predicador de otro siglo vio en él, ya en español. Cada día trae una pregunta para la oración. Si un día no puedes, el plan te espera.')
+            : t('Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.')}
         </Text>
-        <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
+        <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
       </Card>
       {/* En los que escribe la gente, una probada del primer día */}
       {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
@@ -273,7 +274,7 @@ function SetupPropio({ def, books, colors }: { def: NonNullable<ReturnType<typeo
           Cada día trae lo que {def.autor ? def.autor.split(' ')[0] : 'su autor'} vio en el pasaje y una pregunta para la oración. Si un día no puedes, el
           plan te espera.
         </Text>
-        <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
+        <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
       </Card>
       {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
     </>
@@ -302,7 +303,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
   const offset = all || days.length <= 45 ? 0 : from;
 
   const leave = async () => {
-    if (await confirm('¿Dejar este plan?', 'Se borrará tu avance en el plan. Tus notas y capítulos leídos se quedan.', 'Dejar'))
+    if (await confirm(t('¿Dejar este plan?'), t('Se borrará tu avance en el plan. Tus notas y capítulos leídos se quedan.'), t('Dejar')))
       removePlan(plan.id);
   };
 
@@ -334,7 +335,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
         />
       )}
 
-      <SectionTitle>Lecturas</SectionTitle>
+      <SectionTitle>{t('Lecturas')}</SectionTitle>
       {shown.map((d, i) => (
         <DayRow key={offset + i} n={offset + i} day={d} plan={plan} books={books} colors={colors} words={words} today={today} current={status.next === offset + i} />
       ))}
@@ -346,13 +347,13 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
 
       {!plan.finished && !def?.season && !def?.tema && !def?.sermones && (
         <>
-          <SectionTitle>Tu ritmo</SectionTitle>
+          <SectionTitle>{t('Tu ritmo')}</SectionTitle>
           <Chips
             options={MINUTE_OPTIONS.map((m) => ({ value: m, label: `${m} min` }))}
             value={plan.minutes}
             onChange={(m) => updatePlan(plan.id, { minutes: m })}
           />
-          <Text style={[text.small, { color: colors.muted, marginTop: 14, marginBottom: 8 }]}>Días por semana</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 14, marginBottom: 8 }]}>{t('Días por semana')}</Text>
           <Chips
             options={DAYS_OPTIONS.map((d) => ({ value: d, label: d === 7 ? 'Todos' : String(d) }))}
             value={plan.daysPerWeek}
@@ -360,7 +361,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
           />
         </>
       )}
-      <Button label={plan.finished ? 'Quitar de mis planes' : 'Dejar este plan'} kind="quiet" onPress={leave} style={{ marginTop: 28 }} />
+      <Button label={plan.finished ? t('Quitar de mis planes') : t('Dejar este plan')} kind="quiet" onPress={leave} style={{ marginTop: 28 }} />
     </>
   );
 }

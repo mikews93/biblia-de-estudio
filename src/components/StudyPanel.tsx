@@ -298,7 +298,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   const problem =
     error === NEEDS_CONNECTION ? (
                 <View style={styles.waiting}>
-                  <NeedsConnection title={tr('Estudiar con IA necesita internet')} intro="La IA prepara el estudio en el servidor. Sin conexión puedes seguir leyendo, ver el texto original y las referencias que descargaste." />
+                  <NeedsConnection title={tr('Estudiar con IA necesita internet')} intro={tr('La IA prepara el estudio en el servidor. Sin conexión puedes seguir leyendo, ver el texto original y las referencias que descargaste.')} />
                 </View>
               ) : error === NEEDS_ACCOUNT ? (
                 <View style={styles.waiting}>

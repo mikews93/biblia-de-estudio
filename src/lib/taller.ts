@@ -11,6 +11,7 @@ import { huella } from './sellos';
 import { cambio, registrar } from './sincronia';
 import { alCerrarLaApp, borrarTallerIa } from './tallerIa';
 
+import { t } from './i18n';
 export type Tipo = 'reflexion' | 'encuentro' | 'sermon';
 
 export type Pasaje = { book: string; chapter: number; from?: number; to?: number };
@@ -228,7 +229,7 @@ export const TIPOS: { tipo: Tipo; nombre: string; duracion: string; descripcion:
   },
 ];
 
-export const tipoInfo = (t: Tipo) => TIPOS.find((x) => x.tipo === t)!;
+export const tipoInfo = (tipo: Tipo) => TIPOS.find((x) => x.tipo === tipo)!;
 export const plantilla = (id: string) => PLANTILLAS.find((p) => p.id === id);
 
 /** Lista de verificación de calidad (§2.3 del diseño). */
@@ -245,12 +246,12 @@ export const REVISION: { id: string; texto: string; solo?: Tipo[] }[] = [
   { id: 'tiempo', texto: '¿Cabe en el tiempo disponible?' },
 ];
 
-export const revisionPara = (t: Tipo) => REVISION.filter((r) => !r.solo || r.solo.includes(t));
+export const revisionPara = (tipo: Tipo) => REVISION.filter((r) => !r.solo || r.solo.includes(tipo));
 
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 const fromTemplate = (p: Plantilla): Seccion[] =>
-  p.secciones.map((s) => ({ id: uid(), titulo: s.titulo, ayuda: s.ayuda, texto: '', minutos: s.minutos, dinamica: s.dinamica }));
+  p.secciones.map((s) => ({ id: uid(), titulo: t(s.titulo), ayuda: t(s.ayuda), texto: '', minutos: s.minutos, dinamica: s.dinamica }));
 
 /** Cambia de plantilla conservando lo escrito en las secciones que coinciden por posición. */
 export function applyTemplate(m: Mensaje, id: string): Partial<Mensaje> {

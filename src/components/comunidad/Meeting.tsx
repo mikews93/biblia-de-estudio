@@ -8,6 +8,7 @@ import { serif, useColors } from '@/lib/theme';
 
 import { Button, Chips, ErrorText, Field, text, useAction } from './ui';
 
+import { t } from '@/lib/i18n';
 type Props = { group: string; books: Book[]; suggested?: { book: string; chapters: number[] } };
 
 /** Preguntas para la reunión sugeridas por la IA. Solo preguntas: quien guía es el líder. */
@@ -43,8 +44,7 @@ export default function Meeting({ group, books, suggested }: Props) {
   return (
     <View style={{ gap: 12 }}>
       <Text style={[text.body, { color: colors.text }]}>
-        Elige el pasaje de la reunión y la IA te propone preguntas para conversar. No da respuestas ni escribe la enseñanza:
-        el grupo descubre el texto por sí mismo.
+        {t('Elige el pasaje de la reunión y la IA te propone preguntas para conversar. No da respuestas ni escribe la enseñanza: el grupo descubre el texto por sí mismo.')}
       </Text>
       {recent.length > 0 && book && (
         <Chips
@@ -63,11 +63,11 @@ export default function Meeting({ group, books, suggested }: Props) {
           onChangeText={setChapter}
           keyboardType="number-pad"
           style={styles.num}
-          accessibilityLabel="Capítulo"
+          accessibilityLabel={t('Capítulo')}
         />
       </View>
       <Button
-        label={questions ? 'Otras preguntas' : 'Sugerir preguntas'}
+        label={questions ? t('Otras preguntas') : t('Sugerir preguntas')}
         kind={questions ? 'outline' : 'primary'}
         onPress={() => ask(!!questions)}
         busy={busy}
@@ -99,8 +99,8 @@ export default function Meeting({ group, books, suggested }: Props) {
               </Text>
             ) : null;
           })}
-          <Button label={copied ? 'Copiadas' : 'Copiar preguntas'} kind="quiet" onPress={copy} style={{ marginTop: 8 }} />
-          <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Sugeridas por IA a partir de la Reina-Valera 1909.</Text>
+          <Button label={copied ? t('Copiadas') : t('Copiar preguntas')} kind="quiet" onPress={copy} style={{ marginTop: 8 }} />
+          <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{t('Sugeridas por IA a partir de la Reina-Valera 1909.')}</Text>
         </View>
       )}
     </View>

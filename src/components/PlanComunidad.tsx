@@ -16,6 +16,7 @@ import { alternarGuardado, despublicarPlan, enlacePlan, publicarPlan, reportarPl
 import { type Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** «Por Ana Gómez · Iglesia Vida Nueva» y los temas del plan. */
 export function AutorPlan({ plan, colors }: { plan: PlanUsuario; colors: Colors }) {
   return (
@@ -56,21 +57,21 @@ export function AccionesPlan({ id, titulo, codigo, colors }: { id: string; titul
     <>
       <View style={styles.acciones}>
         <Accion
-          label={guardado ? 'Guardado' : 'Guardar'}
+          label={guardado ? t('Guardado') : t('Guardar')}
           on={guardado}
           onPress={() => alternarGuardado(id)}
           icon={<BookmarkIcon color={guardado ? colors.surface : colors.accent} size={16} lleno={guardado} />}
           colors={colors}
         />
         <Accion
-          label="Compartir"
+          label={t('Compartir')}
           onPress={() => shareMessage(`Te invito a leer conmigo «${titulo}» en Zarza:\n${enlace}`)}
           icon={<ShareIcon color={colors.accent} size={16} />}
           colors={colors}
         />
         {codigo && (
           <Accion
-            label="Reportar"
+            label={t('Reportar')}
             quiet
             onPress={() => setReportando(!reportando)}
             icon={<FlagIcon color={colors.muted} size={15} />}
@@ -111,8 +112,8 @@ function Reportar({ codigo, colors, onDone }: { codigo: string; colors: Colors; 
     return (
       <Appear>
         <View style={[styles.reporte, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={{ color: colors.text, fontSize: 14 }}>Para reportar un plan necesitas una cuenta.</Text>
-          <Button label="Entrar" kind="outline" onPress={() => navigate(() => router.push('/entrar' as never), 'forward')} style={{ marginTop: 10 }} />
+          <Text style={{ color: colors.text, fontSize: 14 }}>{t('Para reportar un plan necesitas una cuenta.')}</Text>
+          <Button label={t('Entrar')} kind="outline" onPress={() => navigate(() => router.push('/entrar' as never), 'forward')} style={{ marginTop: 10 }} />
         </View>
       </Appear>
     );
@@ -122,7 +123,7 @@ function Reportar({ codigo, colors, onDone }: { codigo: string; colors: Colors; 
       <Appear>
         <View style={[styles.reporte, { backgroundColor: colors.surface, borderColor: colors.border, flexDirection: 'row', gap: 10, alignItems: 'center' }]}>
           <CheckIcon color={colors.accent} size={18} />
-          <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>Gracias. Quienes cuidan Zarza lo van a revisar.</Text>
+          <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>{t('Gracias. Quienes cuidan Zarza lo van a revisar.')}</Text>
         </View>
       </Appear>
     );
@@ -130,7 +131,7 @@ function Reportar({ codigo, colors, onDone }: { codigo: string; colors: Colors; 
   return (
     <Appear>
       <View style={[styles.reporte, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14, marginBottom: 8 }}>¿Qué pasa con este plan?</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14, marginBottom: 8 }}>{t('¿Qué pasa con este plan?')}</Text>
         {MOTIVOS.map((m) => (
           <Pressable
             key={m}
@@ -142,7 +143,7 @@ function Reportar({ codigo, colors, onDone }: { codigo: string; colors: Colors; 
           </Pressable>
         ))}
         {error && <ErrorText>{error}</ErrorText>}
-        <Button label="Cancelar" kind="quiet" onPress={onDone} />
+        <Button label={t('Cancelar')} kind="quiet" onPress={onDone} />
       </View>
     </Appear>
   );
@@ -160,7 +161,7 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
 
   const tono = estado === 'publicado' ? colors.accent : estado === 'rechazado' ? colors.warm : colors.muted;
   const retirar = async () => {
-    if (!(await confirm('¿Retirar el plan?', 'Ya no se podrá abrir con su enlace ni saldrá en Descubrir. Quienes ya lo empezaron lo conservan.', 'Retirar')))
+    if (!(await confirm(t('¿Retirar el plan?'), t('Ya no se podrá abrir con su enlace ni saldrá en Descubrir. Quienes ya lo empezaron lo conservan.'), t('Retirar'))))
       return;
     if (await run(() => retirarPlan(plan.codigo))) onCambio(null);
   };
@@ -175,11 +176,11 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
 
       <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 8 }}>
         {estado === 'borrador' &&
-          'Solo lo ven quienes tienen el enlace. Compártelo con tu grupo o tus amigos, o pide que salga en Descubrir para que cualquiera lo encuentre.'}
+          t('Solo lo ven quienes tienen el enlace. Compártelo con tu grupo o tus amigos, o pide que salga en Descubrir para que cualquiera lo encuentre.')}
         {estado === 'revision' &&
           (recienRevision
-            ? 'Guardamos tus cambios. Como el plan está en Descubrir, vuelve a revisión antes de que otros los vean. Mientras tanto, el enlace sigue funcionando.'
-            : 'Quienes cuidan Zarza lo están leyendo. Te avisamos cuando salga en Descubrir. Mientras tanto, el enlace ya funciona.')}
+            ? t('Guardamos tus cambios. Como el plan está en Descubrir, vuelve a revisión antes de que otros los vean. Mientras tanto, el enlace sigue funcionando.')
+            : t('Quienes cuidan Zarza lo están leyendo. Te avisamos cuando salga en Descubrir. Mientras tanto, el enlace ya funciona.'))}
         {estado === 'publicado' && 'Cualquiera lo puede encontrar en Descubrir. Si lo cambias, vuelve a revisión.'}
         {estado === 'rechazado' && 'No salió en Descubrir. Puedes cambiarlo y volver a pedirlo; el enlace sigue funcionando.'}
       </Text>
@@ -190,9 +191,9 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
       )}
 
       <View style={styles.mioBotones}>
-        <Button label="Compartir el enlace" icon={ShareIcon} onPress={() => shareMessage(`Te invito a leer conmigo «${plan.titulo}» en Zarza:\n${enlace}`)} style={{ flexGrow: 1 }} />
+        <Button label={t('Compartir el enlace')} icon={ShareIcon} onPress={() => shareMessage(`Te invito a leer conmigo «${plan.titulo}» en Zarza:\n${enlace}`)} style={{ flexGrow: 1 }} />
         <Button
-          label="Cambiar"
+          label={t('Cambiar')}
           icon={PencilIcon}
           kind="outline"
           onPress={() => navigate(() => router.push(`/planes/crear?editar=${plan.codigo}` as never), 'forward')}
@@ -200,7 +201,7 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
         />
       </View>
       <Button
-        label="Leerlo con mi grupo"
+        label={t('Leerlo con mi grupo')}
         icon={PeopleIcon}
         kind="quiet"
         onPress={() => navigate(() => router.push(`/grupos/nuevo?plan=${plan.codigo}` as never), 'forward')}
@@ -210,7 +211,7 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
         <View style={[styles.publicar, { borderColor: colors.border }]}>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <CompassIcon color={colors.accent} size={20} />
-            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, flex: 1 }}>Que otros lo encuentren</Text>
+            <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, flex: 1 }}>{t('Que otros lo encuentren')}</Text>
           </View>
           <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 6 }}>
             Para salir en Descubrir, quienes cuidan Zarza leen cada plan antes. Se publica con tu nombre{plan.autor.iglesia ? ' y tu iglesia' : ''}.
@@ -222,7 +223,7 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
             </Text>
           ))}
           <Button
-            label="Pedir que salga en Descubrir"
+            label={t('Pedir que salga en Descubrir')}
             onPress={() => run(async () => onCambio(await publicarPlan(plan.codigo)))}
             busy={busy}
             disabled={faltas.length > 0}
@@ -240,7 +241,7 @@ export function MiPlan({ plan, colors, onCambio, recienRevision }: { plan: PlanU
         />
       )}
       {error && <ErrorText>{error}</ErrorText>}
-      <Button label="Retirar el plan" kind="quiet" onPress={retirar} />
+      <Button label={t('Retirar el plan')} kind="quiet" onPress={retirar} />
     </View>
   );
 }
@@ -270,7 +271,7 @@ export function ReflexionDelDia({
       {nota && autor ? <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>— {autor}</Text> : null}
       {pregunta ? (
         <View style={[styles.pregunta, { backgroundColor: colors.surface }]}>
-          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>PARA PENSAR</Text>
+          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{t('PARA PENSAR')}</Text>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 22, marginTop: 4 }}>{pregunta}</Text>
         </View>
       ) : null}

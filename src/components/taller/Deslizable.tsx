@@ -7,6 +7,7 @@ import { AccessibilityInfo, Animated, PanResponder, Platform, Pressable, StyleSh
 import type { IconProps } from '@/components/iconLine';
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export type AccionFila = { label: string; icon: (p: IconProps) => ReactNode; color: string; fondo: string; onPress: () => void };
 
 const ANCHO = 78;
@@ -136,8 +137,8 @@ export default function Deslizable({
           delayLongPress={380}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
-          accessibilityHint="Mantén pulsado o desliza a la izquierda para ver más opciones"
-          accessibilityActions={[{ name: 'opciones', label: 'Opciones' }]}
+          accessibilityHint={t('Mantén pulsado o desliza a la izquierda para ver más opciones')}
+          accessibilityActions={[{ name: 'opciones', label: t('Opciones') }]}
           onAccessibilityAction={(e) => e.nativeEvent.actionName === 'opciones' && onOpciones()}
           style={({ pressed }) => pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }}
         >

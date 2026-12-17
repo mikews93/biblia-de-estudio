@@ -125,7 +125,7 @@ export default function Preguntar() {
           <Welcome
             kind="ia"
             title={tr('Pregúntale a la Biblia')}
-            intro="Para responder tus propias preguntas, Zarza necesita una cuenta gratuita. Las preguntas que muchos hacen se leen sin cuenta."
+            intro={tr('Para responder tus propias preguntas, Zarza necesita una cuenta gratuita. Las preguntas que muchos hacen se leen sin cuenta.')}
             onReady={() => c?.preguntar()}
           />
         ) : estado?.error ? (

@@ -286,7 +286,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />
         )}
         {sugerencia === 'mapa' && (
-          <Tarjeta colors={colors} over="En el mapa" icono={<PinIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('mapa')}>
+          <Tarjeta colors={colors} over={t('En el mapa')} icono={<PinIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('mapa')}>
             <Text style={[styles.titulo, { color: colors.text }]}>
               {places.length === 1 ? `Un lugar de ${book.name} ${chapter}` : `${places.length} lugares de ${book.name} ${chapter}`}
             </Text>
@@ -310,7 +310,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
         {sugerencia === 'juntos' && (
           <Tarjeta
             colors={colors}
-            over="Leer juntos"
+            over={t('Leer juntos')}
             icono={<InviteIcon color={colors.warm} size={18} />}
             onCerrar={() => cerrar('juntos')}
             testID="leer-juntos"

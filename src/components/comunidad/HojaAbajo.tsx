@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CloseIcon } from '@/components/icons';
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /**
  * Una hoja que sube desde abajo sobre el video (comentarios, compartir), como en las apps de videos: el video sigue
  * a la vista arriba, tocar fuera la cierra. En el computador queda centrada y de ancho limitado.
@@ -30,7 +31,7 @@ export default function HojaAbajo({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel="Cerrar" accessibilityRole="button" />
+        <Pressable style={styles.fondo} onPress={onClose} accessibilityLabel={t('Cerrar')} accessibilityRole="button" />
         <View
           style={[
             styles.hoja,
@@ -43,7 +44,7 @@ export default function HojaAbajo({
           <View style={[styles.asa, { backgroundColor: colors.border }]} />
           <View style={styles.cabeza}>
             <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16, flex: 1, textAlign: 'center', marginLeft: 36 }}>{titulo}</Text>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cerrar" style={styles.cerrar}>
+            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Cerrar')} style={styles.cerrar}>
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
           </View>

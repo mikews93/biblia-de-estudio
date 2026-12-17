@@ -581,7 +581,7 @@ export default function Search() {
           <Welcome
             kind="ia"
             title={tr('Que la IA afine la búsqueda')}
-            intro="La IA lee los pasajes, se queda con los que de verdad hablan de lo que buscas y te explica por qué. Necesitas una cuenta gratuita; la búsqueda rápida y las citas no la necesitan."
+            intro={tr('La IA lee los pasajes, se queda con los que de verdad hablan de lo que buscas y te explica por qué. Necesitas una cuenta gratuita; la búsqueda rápida y las citas no la necesitan.')}
             onReady={() => asked && runIdea(asked, true)}
           />
         </Appear>
