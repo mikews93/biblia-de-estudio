@@ -1,4 +1,6 @@
 import '@/lib/polyfills';
+// Los planes que escribe la gente: trae la copia de un plan empezado en otro dispositivo y sincroniza «Guardados».
+import '@/lib/planesComunidad';
 
 import { Stack, router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -37,7 +39,7 @@ const fixedHeader = {
 };
 
 // En el Espacio Niños no hay comunidad, cuentas, Taller ni lecturas en vivo: si un enlace lleva ahí, vuelve a Hoy.
-const SIN_NINOS = /^\/(comunidades|amigo|grupos|unirse|cuenta|entrar|registro|recuperar|taller|vivo|eventos?|semana|notificaciones|jovenes|pareja|circulo|iglesia|cuidar)(\/|$)/;
+const SIN_NINOS = /^\/(comunidades|amigo|grupos|unirse|cuenta|entrar|registro|recuperar|taller|vivo|eventos?|semana|notificaciones|jovenes|pareja|circulo|iglesia|cuidar|p)(\/|$)/;
 
 // Los fallos se escuchan desde que carga el código, antes de la primera pantalla.
 instalarAvisosDeErrores();
@@ -186,6 +188,10 @@ function AppStack() {
           <Stack.Screen name="vivo/[codigo]" options={{ headerShown: false }} />
           <Stack.Screen name="planes/index" options={{ title: 'Planes de lectura' }} />
           <Stack.Screen name="planes/[id]" options={{ title: '' }} />
+          <Stack.Screen name="planes/descubrir" options={{ title: 'Descubrir planes' }} />
+          <Stack.Screen name="planes/crear" options={{ title: 'Crear un plan' }} />
+          <Stack.Screen name="planes/mios" options={{ title: 'Planes que creaste' }} />
+          <Stack.Screen name="p/[codigo]" options={{ headerShown: false }} />
           <Stack.Screen name="notas" options={{ title: 'Mis resaltados y notas' }} />
           <Stack.Screen name="diario" options={{ title: 'Mi diario' }} />
           <Stack.Screen name="descargas" options={{ title: 'Sin conexión' }} />

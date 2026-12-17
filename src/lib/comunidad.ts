@@ -46,6 +46,8 @@ export type Lectura = {
   reto?: string | null;
   /** En un reto que aún no empieza o en un día de descanso: el capítulo que sigue. */
   siguiente?: number;
+  /** Si el grupo sigue un plan que escribió alguien (src/lib/planUsuario.ts): su título y el del día, y la pregunta. */
+  propio?: { codigo: string; titulo: string; dia: string; pregunta: string };
 };
 export type ResumenGrupo = {
   id: string;
@@ -59,7 +61,7 @@ export type ResumenGrupo = {
   /** Si te llegan sus avisos: notas, peticiones, guías y lo que empieza en vivo. */
   avisos?: boolean;
 };
-export type Plan = { libro: string | null; inicio: string | null; porDia: number; reto?: string | null };
+export type Plan = { libro: string | null; inicio: string | null; porDia: number; reto?: string | null; propio?: string | null };
 export type Miembro = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number; rol: 'admin' | 'miembro'; leyoHoy: boolean; soyYo: boolean };
 export type Grupo = {
   id: string;

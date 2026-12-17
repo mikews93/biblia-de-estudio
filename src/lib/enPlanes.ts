@@ -31,3 +31,16 @@ export function useEnPlan(def: string | undefined) {
 
 export const fraseEnPlan = (n: number, reto = false) =>
   n >= 3 ? `${n} personas ${reto ? 'están en este reto' : 'están haciendo este plan'}` : null;
+
+/** Cuántas personas van en cada plan, todos a la vez (para Descubrir). */
+export function useEnPlanes() {
+  const [m, setM] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let vivo = true;
+    enPlanes().then((x) => vivo && setM(x));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return m;
+}

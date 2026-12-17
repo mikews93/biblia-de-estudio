@@ -39,15 +39,15 @@ export function imageType(bytes: Uint8Array): 'image/jpeg' | 'image/png' | 'imag
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
 
 /** Guarda la foto de perfil y devuelve su dirección pública. Cada foto lleva un nombre nuevo, así no queda en caché la vieja. */
-export async function storePhoto(userId: string, bytes: Uint8Array, type: keyof typeof EXT) {
-  const name = `${userId}-${randomBytes(6).toString('hex')}.${EXT[type]}`;
+export async function storePhoto(userId: string, bytes: Uint8Array, type: keyof typeof EXT, carpeta = 'fotos') {
+  const name = `${carpeta === 'fotos' ? '' : `${carpeta}-`}${userId}-${randomBytes(6).toString('hex')}.${EXT[type]}`;
   if (STORE_DIR) {
     await mkdir(STORE_DIR, { recursive: true });
     await writeFile(path.join(STORE_DIR, name), bytes);
     return `${STORE_URL}/${name}`;
   }
   if (!BLOB_TOKEN) throw new Error('Falta conectar el almacén de fotos (Vercel Blob)');
-  const blob = await put(`fotos/${name}`, Buffer.from(bytes), {
+  const blob = await put(`${carpeta}/${name}`, Buffer.from(bytes), {
     access: 'public',
     contentType: type,
     addRandomSuffix: false,
