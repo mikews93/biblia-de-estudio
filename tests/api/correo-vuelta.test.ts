@@ -129,6 +129,9 @@ describe.skipIf(!DB_URL)('/api/comunidades: correo de regreso', () => {
     const r = await correoVueltaAutomatico(sql, libros, 11);
     expect(r?.error).toBe(false);
     expect(lotes.flat().map((c) => c.to[0])).toContain(lejana.correo);
+    // Queda anotado lo que hizo, para verlo en /cuidar.
+    const [ult] = await sql<{ valor: string }[]>`select valor from ajustes where clave = 'correo_vuelta_ultimo'`;
+    expect(JSON.parse(ult.valor)).toMatchObject({ error: false, enviados: r!.enviados });
     // La segunda ronda del día ya no envía.
     lotes = [];
     expect(await correoVueltaAutomatico(sql, libros, 15)).toBeNull();
