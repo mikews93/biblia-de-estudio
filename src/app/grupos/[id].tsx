@@ -148,7 +148,8 @@ export default function GroupScreen() {
             <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
               LECTURA DE HOY · DÍA {reading.dia} DE {reading.total}
             </Text>
-            <Text style={[styles.reading, { color: colors.text }]}>
+            {reading.propio?.dia ? <Text style={[styles.reading, { color: colors.text }]}>{reading.propio.dia}</Text> : null}
+            <Text style={reading.propio?.dia ? { color: colors.muted, marginTop: 2 } : [styles.reading, { color: colors.text }]}>
               {reading.nombre} {reading.capitulos.join('–')}
             </Text>
             <Button
@@ -156,10 +157,12 @@ export default function GroupScreen() {
               onPress={() => navigate(() => router.push(chapterHref(reading.libro, firstChapter)), 'forward')}
               style={{ marginTop: 12 }}
             />
+            {reading.propio && <PlanPropioDelGrupo propio={reading.propio} />}
           </>
         ) : reading?.estado === 'pronto' && group.plan.inicio ? (
           <Text style={[text.body, { color: colors.text }]}>
-            El plan empieza el {longDate(group.plan.inicio)} con {reading.nombre} 1.
+            El plan {reading.propio ? `«${reading.propio.titulo}» ` : ''}empieza el {longDate(group.plan.inicio)} con {reading.nombre}{' '}
+            {reading.siguiente ?? 1}.
           </Text>
         ) : reading?.estado === 'terminado' ? (
           <>
@@ -337,6 +340,24 @@ export default function GroupScreen() {
       </View>
       {error && <Text style={{ color: '#B3412E' }}>{error}</Text>}
     </ScrollView>
+  );
+}
+
+/** En un plan de la comunidad: la pregunta del día para conversar y el plan completo, con la reflexión de su autor. */
+function PlanPropioDelGrupo({ propio }: { propio: NonNullable<NonNullable<Grupo['lectura']>['propio']> }) {
+  const colors = useColors();
+  return (
+    <>
+      {propio.pregunta ? (
+        <View style={[styles.talk, { backgroundColor: colors.accentSoft }]}>
+          <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>PARA CONVERSAR</Text>
+          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{propio.pregunta}</Text>
+        </View>
+      ) : null}
+      <Pressable onPress={() => navigate(() => router.push(`/planes/c-${propio.codigo}` as never), 'forward')} style={{ marginTop: 12 }} accessibilityRole="link">
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver «{propio.titulo}» y la reflexión del día</Text>
+      </Pressable>
+    </>
   );
 }
 

@@ -5,6 +5,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { CheckIcon, ChevronRightIcon } from '@/components/icons';
 import PlanCard, { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
+import { AccionesPlan, AutorPlan, MiPlan, ReflexionDelDia } from '@/components/PlanComunidad';
+import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { TarjetaPanorama } from '@/components/Panorama';
 import Reto from '@/components/Reto';
 import { confirm } from '@/components/comunidad/confirm';
@@ -32,6 +34,9 @@ import {
   useWords,
 } from '@/lib/planes';
 import { libroDelPlan, panoramaDe } from '@/lib/panoramas';
+import { type PlanUsuario, codigoDePlanId, lecturasPorDia } from '@/lib/planUsuario';
+import { verPlan } from '@/lib/planesComunidad';
+import { copiaDe, usePlanesPropios } from '@/lib/planesPropios';
 import { WEEKLY_GOAL } from '@/lib/progress';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { chapterHref } from '@/lib/routes';
@@ -40,9 +45,24 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 export default function PlanScreen() {
-  const { id, dia } = useLocalSearchParams<{ id: string; dia?: string }>();
+  const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
   const colors = useColors();
   const plans = usePlans();
+  usePlanesPropios();
+  // Un plan que escribió alguien de la comunidad: se trae fresco del servidor (y queda la copia en el teléfono)
+  const codigo = codigoDePlanId(id);
+  const [comunidad, setComunidad] = useState<PlanUsuario | null>(null);
+  const [cerrado, setCerrado] = useState<string | null>(null);
+  const [retirado, setRetirado] = useState(false);
+  const empezado = plans.some((p) => p.def === id);
+  useEffect(() => {
+    if (!codigo) return;
+    verPlan(codigo, empezado)
+      .then((p) => (setComunidad(p), setCerrado(null)))
+      .catch((e: Error) => setCerrado(e.message));
+    // Solo al abrir: empezar el plan no hace falta volver a pedirlo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codigo]);
   const words = useWords();
   const [books, setBooks] = useState<Book[] | null>(null);
   const [minutes, setMinutes] = useState(10);
@@ -53,8 +73,28 @@ export default function PlanScreen() {
   }, []);
 
   if (!books) return <ActivityIndicator color={colors.accent} style={{ marginTop: 48 }} />;
+  if (retirado) {
+    return (
+      <View style={[styles.page, { flex: 1, backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ title: '' }} />
+        <Text style={[text.title, { color: colors.text }]}>Plan retirado</Text>
+        <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>Ya no se abre con su enlace. Quienes lo empezaron lo conservan.</Text>
+        <Button label="Ver mis planes creados" onPress={() => navigate(() => router.replace('/planes/mios' as never), 'back')} style={{ marginTop: 20 }} />
+      </View>
+    );
+  }
   const def = planDef(id, books);
-  if (!def) return <Text style={{ color: colors.muted, padding: 24 }}>No encontramos este plan.</Text>;
+  if (!def) {
+    if (codigo && !cerrado) return <ActivityIndicator color={colors.accent} style={{ marginTop: 48 }} />;
+    return (
+      <View style={[styles.page, { flex: 1, backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ title: '' }} />
+        <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 23 }}>{cerrado ?? 'No encontramos este plan.'}</Text>
+        <Button label="Descubrir otros planes" kind="outline" onPress={() => navigate(() => router.replace('/planes/descubrir' as never), 'forward')} style={{ marginTop: 18 }} />
+      </View>
+    );
+  }
+  const propio = comunidad ?? (codigo ? (copiaDe(codigo) ?? null) : null);
 
   // Los retos de temporada tienen su propia pantalla, con el calendario del año cristiano
   if (def.season) {
@@ -73,12 +113,27 @@ export default function PlanScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen options={{ title: '' }} />
-      <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-        <PlanIcon icono={def.icono} color={colors.accent} size={30} />
-      </View>
+      {tienePortada(def.id) ? (
+        <PortadaPlan id={def.id} colors={colors} style={[styles.portada, { backgroundColor: colors.accentSoft }]} testID="plan-portada" />
+      ) : (
+        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+          <PlanIcon icono={def.icono} color={colors.accent} size={30} />
+        </View>
+      )}
       <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
       <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
+      {propio && <AutorPlan plan={propio} colors={colors} />}
       <EnPlan def={def.id} reto={!!def.season} colors={colors} />
+      {propio?.mio && comunidad ? (
+        <MiPlan
+          plan={comunidad}
+          colors={colors}
+          recienRevision={revision === '1'}
+          onCambio={(p) => (p ? setComunidad(p) : setRetirado(true))}
+        />
+      ) : (
+        !id.startsWith('estudio-') && <AccionesPlan id={def.id} titulo={def.title} codigo={codigo ?? undefined} colors={colors} />
+      )}
       {/* El plan corto de un estudio de reel lleva de vuelta a su estudio. */}
       {id.startsWith('estudio-') && (
         <Pressable
@@ -165,6 +220,7 @@ function Setup({
 function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof planDef>>; books: Book[]; colors: Colors }) {
   const readings = expand(def, books);
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
+  if (def.porDia) return <SetupPropio def={def} books={books} colors={colors} />;
   return (
     <>
       <SectionTitle>{def.sermones ? 'Un capítulo y un sermón al día' : 'Un capítulo al día'}</SectionTitle>
@@ -188,6 +244,38 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
         </Text>
         <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
       </Card>
+      {/* En los que escribe la gente, una probada del primer día */}
+      {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
+    </>
+  );
+}
+
+/** Un plan de la comunidad antes de empezarlo: sus días, cada uno con sus capítulos. */
+function SetupPropio({ def, books, colors }: { def: NonNullable<ReturnType<typeof planDef>>; books: Book[]; colors: Colors }) {
+  const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
+  const dias = lecturasPorDia(def.spec, def.porDia ?? []);
+  return (
+    <>
+      <SectionTitle>{dias.length === 1 ? 'Un día' : `${dias.length} días`}</SectionTitle>
+      <Card>
+        {dias.map((lecturas, i) => (
+          <View key={i} style={[styles.temaDia, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
+            <Text style={[styles.temaN, { color: colors.accent, fontFamily: serif }]}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              {def.days?.[i] ? <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16 }}>{def.days[i]}</Text> : null}
+              <Text style={{ color: def.days?.[i] ? colors.muted : colors.text, fontSize: def.days?.[i] ? 13 : 15, marginTop: 1 }}>
+                {lecturas.map(([b, c]) => `${name(b)} ${c}`).join(' · ')}
+              </Text>
+            </View>
+          </View>
+        ))}
+        <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
+          Cada día trae lo que {def.autor ? def.autor.split(' ')[0] : 'su autor'} vio en el pasaje y una pregunta para la oración. Si un día no puedes, el
+          plan te espera.
+        </Text>
+        <Button label="Empezar el plan" onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
+      </Card>
+      {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
     </>
   );
 }
@@ -233,6 +321,17 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
         <Text style={[text.small, { color: colors.muted, textAlign: 'center', marginTop: 10 }]}>
           A este ritmo terminas hacia el {shortDate(status.estimatedEnd)}.
         </Text>
+      )}
+
+      {def?.notas && status.next !== null && (
+        <ReflexionDelDia
+          n={status.next}
+          titulo={def.days?.[status.next]}
+          nota={def.notas[status.next]}
+          pregunta={def.questions?.[status.next]}
+          autor={def.autor}
+          colors={colors}
+        />
       )}
 
       <SectionTitle>Lecturas</SectionTitle>
@@ -357,6 +456,7 @@ function Stat({ value, label, colors }: { value: number; label: string; colors: 
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  portada: { width: '100%', aspectRatio: 3 / 2, maxHeight: 300, borderRadius: 20, marginBottom: 16 },
   icon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },

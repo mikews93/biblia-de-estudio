@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, Text, Tex
 import Appear from '@/components/Appear';
 import { Icono } from '@/components/FichaChips';
 import { ChevronRightIcon, SearchIcon } from '@/components/icons';
-import Retrato from '@/components/Retrato';
+import Retrato, { Cara } from '@/components/Retrato';
 import { FUENTE_FICHAS, IndiceRow, PersonajeRow, Tipo, buscarFichas, fichaHref, getIndice, getPersonajes } from '@/lib/fichas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -58,7 +58,7 @@ export default function PersonajesScreen() {
       if (q.trim().length < 2) out.push({ k: 'msg', key: 'corta', t: 'Escribe al menos dos letras.' });
       else if (!indice) out.push({ k: 'spin', key: 'spin' });
       else if (!resultados.length) out.push({ k: 'msg', key: 'nadie', t: `No hay nadie con «${q.trim()}».` });
-      else resultados.forEach((r, i) => out.push({ k: 'fila', key: r[0], r, n: undefined, primera: i === 0 }));
+      else resultados.forEach((r, i) => out.push({ k: 'fila', key: r[0], r, n: undefined, primera: i === 0, retrato: !!r[6] }));
       return out;
     }
     if (!lista) return [{ k: 'spin', key: 'spin' }];
@@ -70,7 +70,7 @@ export default function PersonajesScreen() {
     }
     if (otros.length) {
       out.push({ k: 'sec', key: 'sec-otros', t: 'Más personajes', aparte: conLecciones.length > 0 });
-      otros.slice(0, mostrar).forEach((r) => out.push({ k: 'fila', key: r[0], r, n: r[4] }));
+      otros.slice(0, mostrar).forEach((r) => out.push({ k: 'fila', key: r[0], r, n: r[4], retrato: !!r[6] }));
       if (otros.length > mostrar) out.push({ k: 'mas', key: 'mas', n: otros.length - mostrar });
     }
     return out;
@@ -99,7 +99,7 @@ export default function PersonajesScreen() {
       case 'fila':
         return (
           <View style={item.primera && { marginTop: 18 }}>
-            <Fila id={item.r[0]} nombre={item.r[1]} tipo={item.r[2]} breve={item.r[3]} n={item.n} colors={colors} onPress={() => abrir(item.r)} />
+            <Fila id={item.r[0]} nombre={item.r[1]} tipo={item.r[2]} breve={item.r[3]} n={item.n} retrato={item.retrato} colors={colors} onPress={() => abrir(item.r)} />
           </View>
         );
       case 'mas':
@@ -187,7 +187,7 @@ type Item =
   | { k: 'spin'; key: string }
   | { k: 'sec'; key: string; t: string; aparte?: boolean }
   | { k: 'tarjetas'; key: string; rs: PersonajeRow[] }
-  | { k: 'fila'; key: string; r: Fila3; n?: number; primera?: boolean }
+  | { k: 'fila'; key: string; r: Fila3; n?: number; primera?: boolean; retrato?: boolean }
   | { k: 'mas'; key: string; n: number };
 
 function Tarjeta({ r, colors, onPress }: { r: PersonajeRow; colors: Colors; onPress: () => void }) {
@@ -216,7 +216,7 @@ function Tarjeta({ r, colors, onPress }: { r: PersonajeRow; colors: Colors; onPr
   );
 }
 
-function Fila({ id, nombre, tipo, breve, n, colors, onPress }: { id: string; nombre: string; tipo: Tipo; breve: string; n?: number; colors: Colors; onPress: () => void }) {
+function Fila({ id, nombre, tipo, breve, n, retrato, colors, onPress }: { id: string; nombre: string; tipo: Tipo; breve: string; n?: number; retrato?: boolean; colors: Colors; onPress: () => void }) {
   return (
     <Pressable
       key={id}
@@ -228,7 +228,7 @@ function Fila({ id, nombre, tipo, breve, n, colors, onPress }: { id: string; nom
         (pressed || hovered) && { backgroundColor: colors.accentSoft },
       ]}
     >
-      <Icono tipo={tipo} nombre={nombre} colors={colors} size={32} />
+      <Cara id={id} retrato={retrato} tipo={tipo} nombre={nombre} colors={colors} size={32} />
       <View style={{ flex: 1 }}>
         <Text style={[styles.filaTitulo, { color: colors.text }]}>{nombre}</Text>
         <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>

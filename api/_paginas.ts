@@ -12,6 +12,7 @@
 
 import { ETIQUETA, type EstudioCompartido, descripcion, textoPlano } from '../src/lib/estudioCompartidoTexto';
 import { BOOK_SLUGS, bookIdFromParam } from '../src/lib/routes';
+import { grafias } from './_grafias';
 
 export const SITIO = 'https://zarzabiblia.com';
 
@@ -301,6 +302,9 @@ export async function paginaPalabra(leer: Leer, param: string): Promise<Pagina |
   const lang = lengua === 'griego' ? 'grc' : 'he';
   const lema = conc.lemma;
   const translit = conc.translit || conc.uses[0]?.[1] || '';
+  // Otras formas de escribirla (katalyma, katályma…): la principal va en el título; todas, en el texto y en los datos
+  const otras = grafias(lema, translit, lengua);
+  const nombres = [translit, otras[0]].filter(Boolean).join(' o ');
   const ruta = `/concordancia/${strong}`;
   const numero = `${strong[0]}${parseInt(strong.slice(1), 10)}`;
 
@@ -309,7 +313,8 @@ export async function paginaPalabra(leer: Leer, param: string): Promise<Pagina |
   const principales = [...glosas.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
 
   let cuerpo = `<p><small>Palabra ${esc(lengua)} · Strong ${esc(numero)}</small></p>`;
-  cuerpo += `<h1><span lang="${lang}">${esc(lema)}</span>${translit ? ` (${esc(translit)})` : ''}: significado en ${esc(lengua)}</h1>`;
+  cuerpo += `<h1><span lang="${lang}">${esc(lema)}</span>${nombres ? ` (${esc(nombres)})` : ''}: significado en ${esc(lengua)}</h1>`;
+  if (otras.length) cuerpo += `<p>También se escribe ${otras.map((o) => `<em>${esc(o)}</em>`).join(', ')}.</p>`;
   const sentidos = (lex ?? []).flatMap((e) => e.s.map((s) => ({ l: e.l, glosas: s[0], def: s[1], nota: s[2] })));
   if (sentidos.length) {
     cuerpo += '<h2>Qué significa</h2><ol>';
@@ -355,8 +360,8 @@ export async function paginaPalabra(leer: Leer, param: string): Promise<Pagina |
 
   const sentido = sentidos[0]?.glosas.join(', ') || principales.map(([g]) => g).slice(0, 3).join(', ');
   return {
-    titulo: `${lema}${translit ? ` (${translit})` : ''}: significado en ${lengua} · ${numero}`,
-    descripcion: `Qué significa ${lema}${translit ? ` (${translit})` : ''} en el ${lengua} de la Biblia: ${recorte(sentido, 80)}. Aparece ${conc.uses.length} veces; todos los versículos y cómo se traduce.`,
+    titulo: `${lema}${nombres ? ` (${nombres})` : ''}: significado en ${lengua} · ${numero}`,
+    descripcion: `Qué significa ${lema}${nombres ? ` (${nombres})` : ''} en el ${lengua} de la Biblia: ${recorte(sentido, 80)}. Aparece ${conc.uses.length} ${conc.uses.length === 1 ? 'vez' : 'veces'}; todos los versículos y cómo se traduce.${otras.length > 1 ? ` También se escribe ${otras.slice(1).join(', ')}.` : ''}`,
     ruta,
     cuerpo,
     ld: [
@@ -368,7 +373,7 @@ export async function paginaPalabra(leer: Leer, param: string): Promise<Pagina |
         '@context': 'https://schema.org',
         '@type': 'DefinedTerm',
         name: lema,
-        alternateName: translit || undefined,
+        alternateName: [translit, ...otras].filter(Boolean).length ? [translit, ...otras].filter(Boolean) : undefined,
         termCode: numero,
         description: sentido,
         inLanguage: lang,

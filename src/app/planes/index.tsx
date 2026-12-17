@@ -2,9 +2,10 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon, ChevronRightIcon, PeopleIcon, PlusIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, CompassIcon, PeopleIcon, PencilIcon, PlusIcon } from '@/components/icons';
 import PlanCard, { shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { SectionTitle, text } from '@/components/comunidad/ui';
 import { Book, getBooks } from '@/lib/data';
 import { PLANS, PlanDef, nextSeason, usePlans, useWords } from '@/lib/planes';
@@ -39,6 +40,34 @@ export default function Planes() {
         Dinos cuánto tiempo tienes y el plan se adapta a ti. Si un día no puedes, el plan te espera: aquí no se pierde
         nada.
       </Text>
+
+      {/* Descubrir y crear (como en YouVersion): los planes de la comunidad, revisados antes de salir */}
+      <View style={styles.puertas}>
+        <Pressable
+          onPress={() => navigate(() => router.push('/planes/descubrir' as never), 'forward')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.puerta, { backgroundColor: colors.accent }, pressed && styles.pressed]}
+          testID="planes-descubrir"
+        >
+          <CompassIcon color={colors.surface} size={24} />
+          <Text style={[styles.puertaTitulo, { color: colors.surface }]}>Descubrir planes</Text>
+          <Text style={{ color: colors.surface, opacity: 0.85, fontSize: 13 }}>Por tema, de Zarza y de la comunidad</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigate(() => router.push('/planes/crear' as never), 'forward')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.puerta, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
+          testID="planes-crear"
+        >
+          <PencilIcon color={colors.accent} size={24} />
+          <Text style={[styles.puertaTitulo, { color: colors.text }]}>Crear un plan</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>Para tu grupo o para todos</Text>
+        </Pressable>
+      </View>
+      <Pressable onPress={() => navigate(() => router.push('/planes/mios' as never), 'forward')} style={styles.misCreados} hitSlop={6}>
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Planes que creaste</Text>
+        <ChevronRightIcon color={colors.accent} size={15} />
+      </Pressable>
 
       <View style={{ marginTop: 16 }}>
         <PlanRow
@@ -150,7 +179,7 @@ function PlanRow({
   colors,
   onPress,
 }: {
-  def: Pick<PlanDef, 'title' | 'description'> & Partial<Pick<PlanDef, 'icono'>>;
+  def: Pick<PlanDef, 'title' | 'description'> & Partial<Pick<PlanDef, 'icono' | 'id'>>;
   icon?: React.ReactNode;
   note?: string;
   colors: Colors;
@@ -162,9 +191,14 @@ function PlanRow({
       style={({ pressed }) => [styles.row, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && styles.pressed]}
       accessibilityRole="button"
     >
-      <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+      <PortadaPlan
+        id={def.id ?? ''}
+        mini
+        colors={colors}
+        style={[def.id && tienePortada(def.id) ? styles.thumb : styles.icon, { backgroundColor: colors.accentSoft }]}
+      >
         {icon ?? (def.icono && <PlanIcon icono={def.icono} color={colors.accent} size={24} />)}
-      </View>
+      </PortadaPlan>
       <View style={{ flex: 1 }}>
         <Text style={[styles.rowTitle, { color: colors.text }]}>{def.title}</Text>
         {note && <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600', marginTop: 1 }}>{note}</Text>}
@@ -206,9 +240,13 @@ function RetoTile({
       accessibilityRole="button"
       accessibilityLabel={`${def.title}. ${when}${joined ? '. Te uniste' : ''}`}
     >
-      <View style={styles.retoGlyph} aria-hidden>
-        <PlanIcon icono={def.icono} color={tint.accent} size={92} strokeWidth={1.3} />
-      </View>
+      {tienePortada(def.id) ? (
+        <PortadaPlan id={def.id} mini colors={colors} style={[styles.retoPortada, { backgroundColor: tint.accent + '22' }]} />
+      ) : (
+        <View style={styles.retoGlyph} aria-hidden>
+          <PlanIcon icono={def.icono} color={tint.accent} size={92} strokeWidth={1.3} />
+        </View>
+      )}
       <View style={styles.retoHead}>
         <Text style={[styles.retoKicker, { color: tint.accent }]}>{tint.name}</Text>
         {joined && (
@@ -240,6 +278,7 @@ const range = (a: string, b: string) => `${shortDate(a)} – ${shortDate(b)}`;
 const styles = StyleSheet.create({
   retos: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   reto: { flexGrow: 1, flexBasis: '45%', minWidth: 150, borderRadius: 20, padding: 16, overflow: 'hidden', minHeight: 150 },
+  retoPortada: { height: 96, marginHorizontal: -16, marginTop: -16, marginBottom: 12 },
   retoGlyph: { position: 'absolute', right: -6, bottom: -14, opacity: 0.16 },
   retoHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   retoKicker: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.9 },
@@ -248,8 +287,13 @@ const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 76, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 16, fontWeight: '600' },
   books: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   book: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 7 },
   pressed: { opacity: 0.8 },
+  puertas: { flexDirection: 'row', gap: 12, marginTop: 18 },
+  puerta: { flex: 1, borderRadius: 20, padding: 16, gap: 4, minHeight: 124 },
+  puertaTitulo: { fontFamily: serif, fontSize: 19, marginTop: 8 },
+  misCreados: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 12 },
 });

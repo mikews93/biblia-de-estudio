@@ -38,6 +38,7 @@ import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { RETOS_SCHEMA, retosActions } from './_retos';
+import { PLANES_SCHEMA, planesActions } from './_planes';
 import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
@@ -171,6 +172,7 @@ create table if not exists uso_ia (
 alter table usuarios add column if not exists codigo text unique;
 alter table usuarios add column if not exists compartir_lecturas boolean not null default true;
 alter table grupos add column if not exists plan_reto text;
+alter table grupos add column if not exists plan_propio text;
 alter table usuarios add column if not exists foto text;
 alter table usuarios add column if not exists bio text;
 alter table usuarios add column if not exists iglesia text;
@@ -397,7 +399,7 @@ const USER_COLUMNS = `u.id, u.nombre, u.correo, u.foto, u.bio, u.iglesia, u.ciud
     from cuentas_externas c where c.usuario_id = u.id), '[]'::json) as cuentas,
   case when u.racha_vence >= current_date - 1 then u.racha else 0 end as racha, u.etapa, u.servicio`;
 /** El plan del grupo: un libro a un ritmo fijo, o un reto de temporada («adviento-2026») con sus fechas. */
-type Plan = { libro: string | null; inicio: string | null; porDia: number; reto: string | null };
+type Plan = { libro: string | null; inicio: string | null; porDia: number; reto: string | null; propio?: string | null };
 
 class Fail extends Error {
   status: number;
@@ -415,7 +417,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -546,6 +548,7 @@ function retoOf(id: unknown) {
 /** Los capítulos que tocan hoy según el plan del grupo. */
 async function todaysReading(plan: Plan, today: string) {
   if (plan.reto) return retoReading(plan.reto, today);
+  if (plan.propio && plan.inicio) return propioReading(plan.propio, plan.inicio, today);
   if (!plan.libro || !plan.inicio) return null;
   const book = await bookOf(plan.libro);
   const elapsed = daysBetween(plan.inicio, today);
@@ -578,8 +581,35 @@ async function retoReading(id: string, today: string) {
   return { ...base, capitulos: [capitulo], estado: 'activo', dia: index + 1 };
 }
 
+/**
+ * Un plan que escribió alguien (api/_planes.ts): un día tras otro desde la fecha de inicio. La lectura de hoy son los
+ * capítulos del primer libro del día (casi siempre el único); el título y la pregunta van para conversar.
+ */
+async function propioReading(codigo: string, inicio: string, today: string) {
+  const [p] = await (await db())<{ titulo: string; dias: { titulo: string; lecturas: [string, number][]; pregunta: string }[] }[]>`
+    select titulo, dias from planes_usuario where codigo = ${codigo}`;
+  if (!p?.dias.length) return null;
+  const total = p.dias.length;
+  const elapsed = daysBetween(inicio, today);
+  const i = Math.min(Math.max(elapsed, 0), total - 1);
+  const d = p.dias[i];
+  const libro = d.lecturas[0][0];
+  const book = await bookOf(libro);
+  const capitulos = d.lecturas.filter(([b]) => b === libro).map(([, c]) => c);
+  const base = { libro: book.id, nombre: book.name, total, propio: { codigo, titulo: p.titulo, dia: d.titulo, pregunta: d.pregunta } };
+  if (elapsed < 0) return { ...base, capitulos: [] as number[], estado: 'pronto', dia: 0, siguiente: capitulos[0] };
+  if (elapsed >= total) return { ...base, capitulos: [], estado: 'terminado', dia: total };
+  return { ...base, capitulos, estado: 'activo', dia: elapsed + 1 };
+}
+
 async function readPlan(body: Json): Promise<Plan> {
   const plan = (body.plan ?? null) as Json | null;
+  if (typeof plan?.propio === 'string') {
+    const [p] = await (await db())<{ codigo: string }[]>`
+      select codigo from planes_usuario where codigo = ${plan.propio} and estado <> 'retirado' and not oculto`;
+    if (!p) throw new Fail('Ese plan ya no está disponible');
+    return { libro: null, inicio: day(plan.inicio), porDia: 1, reto: null, propio: p.codigo };
+  }
   if (plan?.reto) {
     const { id, run } = retoOf(plan.reto);
     return { libro: null, inicio: run.start, porDia: 1, reto: id };
@@ -682,9 +712,10 @@ type GroupRow = {
   plan_inicio: string | null;
   plan_por_dia: number;
   plan_reto: string | null;
+  plan_propio?: string | null;
 };
 
-const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto });
+const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, ...(g.plan_propio ? { propio: g.plan_propio } : {}) });
 
 async function summary(sql: Sql, g: GroupRow, today: string) {
   const reading = await todaysReading(planOf(g), today);
@@ -693,7 +724,7 @@ async function summary(sql: Sql, g: GroupRow, today: string) {
   return { id: g.id, nombre: g.nombre, tipo: g.tipo, miembros: n, leyeronHoy: read.size, lectura: reading };
 }
 
-const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto';
+const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio';
 
 async function getGroup(sql: Sql, id: string) {
   const [g] = await sql.unsafe<GroupRow[]>(`select ${GROUP_COLUMNS} from grupos g where g.id = $1`, [id]);
@@ -704,8 +735,8 @@ async function getGroup(sql: Sql, id: string) {
 async function insertGroupWithCode(sql: Sql, fields: Omit<GroupRow, 'id' | 'codigo'>) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const [row] = await sql<{ id: string }[]>`
-      insert into grupos (nombre, tipo, codigo, plan_libro, plan_inicio, plan_por_dia, plan_reto)
-      values (${fields.nombre}, ${fields.tipo}, ${newCode()}, ${fields.plan_libro}, ${fields.plan_inicio}, ${fields.plan_por_dia}, ${fields.plan_reto})
+      insert into grupos (nombre, tipo, codigo, plan_libro, plan_inicio, plan_por_dia, plan_reto, plan_propio)
+      values (${fields.nombre}, ${fields.tipo}, ${newCode()}, ${fields.plan_libro}, ${fields.plan_inicio}, ${fields.plan_por_dia}, ${fields.plan_reto}, ${fields.plan_propio ?? null})
       on conflict (codigo) do nothing returning id`;
     if (row) return row.id;
   }
@@ -1184,6 +1215,7 @@ const actions: Record<string, Handler> = {
       plan_inicio: plan.inicio,
       plan_por_dia: plan.porDia,
       plan_reto: plan.reto,
+      plan_propio: plan.propio ?? null,
     });
     await sql`insert into miembros (grupo_id, usuario_id, rol) values (${id}, ${user.id}, 'admin')`;
     return { id };
@@ -1244,7 +1276,7 @@ const actions: Record<string, Handler> = {
     const plan = await readPlan(body);
     await sql`
       update grupos set nombre = ${nombre}, tipo = ${tipo}, plan_libro = ${plan.libro},
-        plan_inicio = ${plan.inicio}, plan_por_dia = ${plan.porDia}, plan_reto = ${plan.reto}
+        plan_inicio = ${plan.inicio}, plan_por_dia = ${plan.porDia}, plan_reto = ${plan.reto}, plan_propio = ${plan.propio ?? null}
       where id = ${id}`;
     return {};
   },
@@ -1662,9 +1694,15 @@ const actions: Record<string, Handler> = {
               where p.usuario_id = ${user.id} and c.creado > now() - interval '7 days'
           ) x where x.u <> ${user.id}`)
       : null;
+    // Si ya respondió la pregunta de Zarza, la tarjeta de Hoy no se la vuelve a pedir (Mike, 2026-12-16: «¿nunca se va?»).
+    const respondi =
+      user && zarza
+        ? Boolean(await uno(() => sql`select 1 from comentarios where publicacion_id = ${zarza!.id as string} and usuario_id = ${user.id} limit 1`))
+        : false;
     const all = await books();
     return {
       zarza: zarza ?? null,
+      respondi,
       numeros: {
         leyeron: Math.max(leyeron?.cuentas ?? 0, leyeron?.aparatos ?? 0),
         capitulo: capitulo && capitulo.n > 1 ? { ...capitulo, nombre: all.find((b) => b.id === capitulo.libro)?.name ?? capitulo.libro } : null,
@@ -2293,6 +2331,17 @@ Object.assign(
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
     codigoDe: friendCode,
+  }),
+);
+// «Planes de la comunidad» (api/_planes.ts): crear, compartir por enlace, publicar en Descubrir con revisión.
+Object.assign(
+  actions,
+  planesActions({
+    auth,
+    quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
+    fail: (message, status) => new Fail(message, status),
+    libros: books,
+    modeloDe,
   }),
 );
 // «Círculo de solteros» (api/_circulo.ts): sus acciones empiezan por «circulo» (y las de /cuidar, por «cuidar»).

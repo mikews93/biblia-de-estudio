@@ -9,6 +9,7 @@ import FuncionesCuidar from '@/components/cuidar/FuncionesCuidar';
 import CorreoVueltaCuidar from '@/components/cuidar/CorreoVueltaCuidar';
 import ComunidadCuidar from '@/components/cuidar/ComunidadCuidar';
 import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
+import PlanesCuidar from '@/components/cuidar/PlanesCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
@@ -23,6 +24,7 @@ import {
   HeartIcon,
   type IconProps,
   PeopleIcon,
+  PlansIcon,
   PlayIcon,
   QrIcon,
   SparkIcon,
@@ -58,13 +60,14 @@ import {
   resumen,
 } from '@/lib/cuidar';
 import { Book, getBooks } from '@/lib/data';
+import { cuidarPlanes } from '@/lib/planesComunidad';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { MOTIVOS } from '@/lib/senales';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
-type Tab = 'avisos' | 'preguntas' | 'iglesias' | 'fallos' | 'uso' | 'comunidad' | 'redes' | 'audio';
-const TABS: Tab[] = ['avisos', 'preguntas', 'iglesias', 'fallos', 'uso', 'comunidad', 'redes', 'audio'];
+type Tab = 'avisos' | 'preguntas' | 'planes' | 'iglesias' | 'fallos' | 'uso' | 'comunidad' | 'redes' | 'audio';
+const TABS: Tab[] = ['avisos', 'preguntas', 'planes', 'iglesias', 'fallos', 'uso', 'comunidad', 'redes', 'audio'];
 
 /**
  * «Cuidar Zarza»: lo que revisan quienes cuidan la app (CUIDADORES en Vercel). Los avisos de «Algo suena raro», las
@@ -80,8 +83,9 @@ export default function Cuidar() {
   const [tab, setTab] = useState<Tab>(TABS.find((t) => t === params.tab) ?? 'avisos');
   const [errores, setErrores] = useState<FalloApp[]>([]);
   const [reportes, setReportes] = useState<ReporteApp[]>([]);
+  const [planesN, setPlanesN] = useState(0);
   const load = useAction();
-  // Con siete pestañas, en el teléfono van en dos filas (cuatro y tres) y solo con las palabras.
+  // Con nueve pestañas, en el teléfono van en filas y solo con las palabras.
   const estrecho = useWindowDimensions().width < 560;
 
   const refresh = () =>
@@ -90,6 +94,10 @@ export default function Cuidar() {
       setData(r);
       setErrores(f.errores);
       setReportes(f.reportes ?? []);
+      // Los planes de la comunidad que esperan revisión (o se ocultaron por reportes)
+      cuidarPlanes()
+        .then((p) => setPlanesN(p.filter((x) => x.estado === 'revision' || x.oculto).length))
+        .catch(() => {});
     });
   const refreshFallos = () =>
     fallos()
@@ -131,6 +139,7 @@ export default function Cuidar() {
   const tabs: { value: Tab; label: string; icon: (p: IconProps) => ReactNode; n: number }[] = [
     { value: 'avisos', label: 'Avisos', icon: FlagIcon, n: data.raros.length },
     { value: 'preguntas', label: 'Preguntas', icon: PeopleIcon, n: data.pasajes.length },
+    { value: 'planes', label: 'Planes', icon: PlansIcon, n: planesN },
     // Lo que espera a alguien: postulaciones nuevas e iglesias que se pausaron solas.
     { value: 'iglesias', label: 'Iglesias', icon: ChurchIcon, n: data.postulaciones.length + data.iglesias.filter((i) => i.pausa).length },
     { value: 'fallos', label: 'Fallos', icon: FlameIcon, n: errores.filter((e) => !e.resuelto).length + reportes.filter((r) => !r.resuelto).length },
@@ -222,6 +231,8 @@ export default function Cuidar() {
           <FuncionesCuidar colors={colors} />
         </>
       )}
+
+      {tab === 'planes' && <PlanesCuidar colors={colors} onCuenta={setPlanesN} />}
 
       {tab === 'comunidad' && <ComunidadCuidar colors={colors} />}
 

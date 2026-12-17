@@ -193,6 +193,39 @@ function answer(body: Body): { text: string; cite: boolean; segments?: Segment[]
     return { text: 'Traducción simulada: Dios amó al mundo de tal manera que dio a su Hijo.', cite: false };
   }
   if (system.startsWith('Revisas traducciones')) return { text: 'SIN CAMBIOS', cite: false };
+  // Planes de la comunidad (api/_planes.ts): la revisión antes de Descubrir y los días que propone la IA
+  if (system.startsWith('Describes en inglés, en una o dos frases, la escena para la portada')) {
+    return { text: 'A clay oil lamp burning on a stone windowsill at dawn, olive trees and soft hills of Galilee beyond.', cite: false };
+  }
+  if (system.startsWith('Eres quien revisa los planes de lectura')) {
+    const raro = first.includes('purgatorio');
+    return {
+      text: JSON.stringify(
+        raro
+          ? { veredicto: 'revisar', motivos: ['Habla del purgatorio como enseñanza bíblica (día 3).'], resumen: 'Un plan sobre la esperanza tras la muerte.' }
+          : { veredicto: 'bien', motivos: [], resumen: 'Siete días sobre el perdón, de Mateo 18 a la cruz.' },
+      ),
+      cite: false,
+    };
+  }
+  if (system.startsWith('Ayudas a armar planes de lectura bíblica')) {
+    return {
+      text: JSON.stringify({
+        titulo: 'Aprender a perdonar',
+        descripcion: 'Siete días para soltar lo que te hirieron, de la mano de Jesús.',
+        dias: [
+          { titulo: 'Setenta veces siete', lecturas: [['mat', 18]], pregunta: '¿A quién te cuesta perdonar hoy?' },
+          { titulo: 'José y sus hermanos', lecturas: [['gen', 45]], pregunta: '¿Qué vio José que sus hermanos no veían?' },
+          { titulo: 'El padre que corre', lecturas: [['luk', 15]], pregunta: '¿Con cuál de los dos hijos te identificas?' },
+          { titulo: 'Perdonados para perdonar', lecturas: [['eph', 4]], pregunta: '¿Qué amargura necesitas soltar?' },
+          { titulo: 'La oración que perdona', lecturas: [['mat', 6]], pregunta: '¿Qué pides cuando dices «perdónanos»?' },
+          { titulo: 'Amar al enemigo', lecturas: [['luk', 6]], pregunta: '¿Por quién puedes orar esta semana?' },
+          { titulo: 'Padre, perdónalos', lecturas: [['luk', 23]], pregunta: '¿Qué te dice la cruz sobre tu propio perdón?' },
+        ],
+      }),
+      cite: false,
+    };
+  }
   if (system.startsWith('Preparas preguntas')) {
     return { text: '1. ¿Qué nos enseña este pasaje sobre Dios?\n2. ¿Cómo lo viviremos esta semana?', cite: false };
   }

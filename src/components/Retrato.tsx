@@ -1,10 +1,10 @@
 // Retratos en acuarela de los personajes con «Lecciones de su vida» (public/retratos/<id>.webp, hechos con
 // pipeline/personajes/retratos/). Mientras carga, sin conexión o si falla, se ve el icono de siempre (la inicial).
-// Jesús no lleva rostro. En el tema oscuro se les pone un velo suave para que no encandilen.
+// Jesús va de espaldas, sin rostro. En el tema oscuro se les pone un velo suave para que no encandilen.
 import { useState } from 'react';
 import { Image, Platform, View } from 'react-native';
 
-import { Icono } from '@/components/FichaChips';
+import { Icono } from '@/components/Icono';
 import type { Tipo } from '@/lib/fichas';
 import { Colors, isDark } from '@/lib/theme';
 
@@ -47,5 +47,14 @@ export default function Retrato({ id, tipo, nombre, colors, size, radio = size *
       />
       {isDark(colors) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0b0d14', opacity: 0.14 }} />}
     </View>
+  );
+}
+
+/** En listas y búsquedas: el retrato en círculo si la ficha lo tiene; si no, el icono de siempre. */
+export function Cara({ id, retrato, tipo, nombre, colors, size }: { id: string; retrato?: boolean; tipo: Tipo; nombre: string; colors: Colors; size: number }) {
+  return retrato ? (
+    <Retrato id={id} tipo={tipo} nombre={nombre} colors={colors} size={size} radio={size / 2} />
+  ) : (
+    <Icono tipo={tipo} nombre={nombre} colors={colors} size={size} />
   );
 }

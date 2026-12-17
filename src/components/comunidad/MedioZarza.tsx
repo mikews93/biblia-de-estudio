@@ -2,11 +2,13 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Image, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { FlameIcon } from '@/components/icons';
 import { imagenLigera } from '@/lib/imagenLigera';
 import { medirPublicacion } from '@/lib/medirComunidad';
 import type { FormaMedio, Publicacion } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
+
+/** El fondo del ícono de la app, para que el logo no deje borde. */
+const FONDO_LOGO = '#1A1210';
 
 const PROPORCION: Record<FormaMedio, number> = {
   historia: 9 / 16,
@@ -57,16 +59,20 @@ function Video({ url, w, h, activo, portada }: { url: string; w: number; h: numb
   return (
     <Pressable
       onPress={() => setTocado(true)}
-      style={({ pressed }) => [styles.marco, styles.centro, { width: w, height: h, backgroundColor: colors.warm }, pressed && { opacity: 0.9 }]}
+      style={({ pressed }) => [styles.marco, styles.centro, { width: w, height: h, backgroundColor: FONDO_LOGO }, pressed && { opacity: 0.9 }]}
       accessibilityRole="button"
       accessibilityLabel="Ver el video"
       testID="zarza-video"
     >
-      <View style={[StyleSheet.absoluteFill, styles.velo]} />
-      <FlameIcon color="rgba(255,255,255,0.16)" size={w * 0.9} filled />
-      <View style={[StyleSheet.absoluteFill, styles.portada]}>
+      {/* El logo de Zarza (assets/icon.png) sobre su mismo fondo oscuro, en vez de una llama genérica. */}
+      <Image
+        source={require('../../../assets/icono/logo-512.png')}
+        style={{ position: 'absolute', top: h * 0.07, width: Math.min(w * 0.72, h * 0.42), height: Math.min(w * 0.72, h * 0.42) }}
+        accessibilityIgnoresInvertColors
+      />
+      <View style={[StyleSheet.absoluteFill, styles.portada, { paddingBottom: Math.max(56, h * 0.1) }]}>
         {portada ? (
-          <Text style={styles.portadaTexto} numberOfLines={5}>
+          <Text style={styles.portadaTexto} numberOfLines={4}>
             {portada}
           </Text>
         ) : null}
@@ -75,7 +81,7 @@ function Video({ url, w, h, activo, portada }: { url: string; w: number; h: numb
         </View>
       </View>
       <View style={styles.sello}>
-        <FlameIcon color="#FFFFFF" size={13} filled />
+        <Image source={require('../../../assets/icono/avatar-zarza.png')} style={styles.selloLogo} accessibilityIgnoresInvertColors />
         <Text style={styles.selloTexto}>Video de Zarza</Text>
       </View>
     </Pressable>
@@ -199,8 +205,7 @@ const Puntos = memo(function Puntos({ total, actual }: { total: number; actual: 
 const styles = StyleSheet.create({
   marco: { borderRadius: 16, overflow: 'hidden', alignSelf: 'center' },
   centro: { alignItems: 'center', justifyContent: 'center' },
-  velo: { backgroundColor: 'rgba(0,0,0,0.18)' },
-  portada: { alignItems: 'center', justifyContent: 'center', gap: 18, padding: 22 },
+  portada: { alignItems: 'center', justifyContent: 'flex-end', gap: 18, padding: 22 },
   portadaTexto: { color: '#FFFFFF', fontFamily: serif, fontSize: 19, lineHeight: 26, fontWeight: '700', textAlign: 'center' },
   play: {
     width: 64,
@@ -223,6 +228,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
+  selloLogo: { width: 16, height: 16, borderRadius: 8 },
   selloTexto: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   puntos: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   punto: { width: 7, height: 7, borderRadius: 4 },

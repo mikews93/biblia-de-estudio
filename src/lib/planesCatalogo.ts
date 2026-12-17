@@ -40,6 +40,15 @@ export type PlanDef = {
    * Se lee como los de un tema: un capítulo al día, sin fechas ni ritmo.
    */
   sermones?: string[];
+  /**
+   * Solo en los planes que crea la gente (src/lib/planUsuario.ts): cuántos capítulos lleva cada día (si falta, uno), la
+   * reflexión de quien lo escribió para cada día y su nombre.
+   */
+  porDia?: number[];
+  notas?: string[];
+  autor?: string;
+  /** Planes de la comunidad: «zarza:<id>» o la dirección de su foto (src/lib/planUsuario.ts). */
+  portada?: string;
 };
 
 const OT = [
