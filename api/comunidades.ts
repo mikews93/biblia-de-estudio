@@ -715,7 +715,7 @@ type GroupRow = {
   plan_propio?: string | null;
 };
 
-const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, propio: g.plan_propio ?? null });
+const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, ...(g.plan_propio ? { propio: g.plan_propio } : {}) });
 
 async function summary(sql: Sql, g: GroupRow, today: string) {
   const reading = await todaysReading(planOf(g), today);
