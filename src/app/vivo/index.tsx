@@ -144,7 +144,7 @@ export default function LecturaEnVivo() {
           {taller && (
             <View style={[styles.taller, { backgroundColor: colors.warmSoft }]}>
               <Text style={{ color: colors.warm, fontSize: 11.5, fontWeight: '800', letterSpacing: 0.8 }}>
-                {`${tipoInfo(taller.tipo).nombre} del Taller`.toUpperCase()}
+                {tr('{tipoInfo} del Taller', { tipoInfo: tipoInfo(taller.tipo).nombre }).toUpperCase()}
               </Text>
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '700', marginTop: 3 }}>{guion!.titulo}</Text>
               <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 4 }}>

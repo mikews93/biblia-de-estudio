@@ -248,7 +248,7 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
               ? tr('Esta semana ya cuenta. Lo demás es regalo.')
               : c.gracia
                 ? tr('Una semana floja no rompe el cordón: la racha sigue.')
-                : `Una semana cuenta con ${DIAS_SEMANA} días respondidos por los dos.`}
+                : tr('Una semana cuenta con {DIAS_SEMANA} días respondidos por los dos.', { DIAS_SEMANA })}
           </Text>
           {!!pareja.adivinanzas?.marcadas && (
             <View style={[styles.conocen, { borderTopColor: colors.border }]}>
@@ -302,7 +302,7 @@ function Hoy({ pareja, plan, nombre, colors }: { pareja: Pareja; plan: PlanParej
         <Text style={[styles.kicker, { color: colors.warm }]}>{tr('¡TERMINARON EL PLAN!')}</Text>
         <Text style={[styles.todayTitle, { color: colors.text }]}>{plan.titulo}</Text>
         <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-          {tr('Siete días de la mano.')} {siguiente ? `¿Siguen con «${siguiente.titulo}»?` : tr('Pueden repasar lo que escribieron cuando quieran.')}
+          {tr('Siete días de la mano.')} {siguiente ? tr('¿Siguen con «{titulo}»?', { titulo: siguiente.titulo }) : tr('Pueden repasar lo que escribieron cuando quieran.')}
         </Text>
         {siguiente && <Button label={`Empezar «${siguiente.titulo}»`} onPress={() => elegirPlan(siguiente.id).catch(() => {})} style={{ marginTop: 14 }} />}
       </View>
@@ -322,11 +322,11 @@ function Hoy({ pareja, plan, nombre, colors }: { pareja: Pareja; plan: PlanParej
     >
       <View style={[styles.stripe, { backgroundColor: colors.warm }]} />
       <Text style={[styles.kicker, { color: colors.warm }]}>
-        {prog.abierto ? 'HOY' : tr('MAÑANA')} · {encuentro ? tr('ENCUENTRO DE LA SEMANA') : `DÍA ${prog.dia} DE ${DIAS_PLAN}`}
+        {prog.abierto ? 'HOY' : tr('MAÑANA')} · {encuentro ? tr('ENCUENTRO DE LA SEMANA') : tr('DÍA {dia} DE {DIAS_PLAN}', { dia: prog.dia, DIAS_PLAN })}
       </Text>
       <Text style={[styles.todayTitle, { color: colors.text }]}>{dia.titulo}</Text>
       <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>
-        {dia.referencia} · {encuentro ? `${plan.encuentro.minutos} minutos juntos` : tr('5 minutos')} · {plan.titulo}
+        {dia.referencia} · {encuentro ? tr('{minutos} minutos juntos', { minutos: plan.encuentro.minutos }) : tr('5 minutos')} · {plan.titulo}
       </Text>
       {!prog.abierto ? (
         <Text style={[text.body, { color: colors.text, marginTop: 12 }]}>{tr('Hoy ya hicieron su día. El siguiente se abre mañana.')}</Text>
@@ -385,7 +385,7 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
         {pedidos.suyo ? `«${pedidos.suyo}»` : tr('Todavía no dejó un pedido. Puedes orar por su día.')}
       </Text>
       <Button
-        label={pareja.oreHoy ? `Oraste hoy por ${nombre}` : `Oré por ${nombre}`}
+        label={pareja.oreHoy ? tr('Oraste hoy por {nombre}', { nombre }) : tr('Oré por {nombre}', { nombre })}
         icon={pareja.oreHoy ? CheckIcon : PrayIcon}
         kind={pareja.oreHoy ? 'outline' : 'primary'}
         disabled={pareja.oreHoy}
@@ -452,7 +452,7 @@ function PlanItem({ plan, actual, hechos, colors }: { plan: PlanPareja; actual: 
 function Ajustes({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; colors: Colors }) {
   const desvincular = async () => {
     const ok = await confirm(
-      `¿Desvincularte de ${nombre}?`,
+      tr('¿Desvincularte de {nombre}?', { nombre }),
       tr('Se borra todo lo que compartían: respuestas, pedidos y su cordón. No se puede deshacer.'),
       tr('Desvincular'),
     );

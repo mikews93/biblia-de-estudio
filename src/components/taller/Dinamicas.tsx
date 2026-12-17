@@ -140,7 +140,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
         <Text style={[styles.name, { color: colors.text, marginTop: 6 }]}>{d.nombre}</Text>
         <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 4 }}>{d.objetivo}</Text>
         <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700', marginTop: 6 }}>
-          {abierta ? t('Ocultar los pasos') : `Ver los ${pasos.length} pasos`}
+          {abierta ? t('Ocultar los pasos') : t('Ver los {length} pasos', { length: pasos.length })}
         </Text>
       </Pressable>
       {abierta &&
@@ -177,7 +177,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
         <Pressable
           onPress={() => quitarDinamica(m, s)}
           accessibilityRole="button"
-          accessibilityLabel={`Quitar la dinámica ${d.nombre}`}
+          accessibilityLabel={t('Quitar la dinámica {nombre}', { nombre: d.nombre })}
           style={({ pressed }) => [styles.boton, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
         >
           <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{t('Quitar')}</Text>

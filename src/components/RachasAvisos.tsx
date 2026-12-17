@@ -102,8 +102,8 @@ export function RachasAvisos({ colors, onError }: Props) {
             title={tr('A tu hora de siempre')}
             detail={
               r.habitual != null
-                ? `Sueles abrir la Biblia cerca de las ${horaCorta(r.habitual)}. Si ese día aún no lo hiciste, te escribimos a las ${horaCorta(horaAviso)}.`
-                : `Cuando sepamos a qué hora sueles leer, te escribiremos un rato después. Mientras tanto, a las ${horaCorta(horaAviso)}.`
+                ? tr('Sueles abrir la Biblia cerca de las {horaCorta}. Si ese día aún no lo hiciste, te escribimos a las {horaCorta2}.', { horaCorta: horaCorta(r.habitual), horaCorta2: horaCorta(horaAviso) })
+                : tr('Cuando sepamos a qué hora sueles leer, te escribiremos un rato después. Mientras tanto, a las {horaCorta}.', { horaCorta: horaCorta(horaAviso) })
             }
             aviso={prefs.habitual && callado(horaAviso) ? tr('Esa hora cae en tu horario de silencio: este aviso no llegará.') : undefined}
             colorsAviso={colors.warm}
@@ -174,7 +174,7 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
     dev.actual === 0
       ? tr('Cuando tengas una racha, un día sin abrir la Biblia no la rompe: tienes un día libre cada semana.')
       : ultimoLibre
-        ? `Usaste tu día libre el ${nombreDia(ultimoLibre)}. Vuelve a estar libre el ${nombreDia(sumarDias(ultimoLibre, 7))}.`
+        ? tr('Usaste tu día libre el {nombreDia}. Vuelve a estar libre el {nombreDia2}.', { nombreDia: nombreDia(ultimoLibre), nombreDia2: nombreDia(sumarDias(ultimoLibre, 7)) })
         : tr('Tu día libre de esta semana está disponible. Si un día no puedes, tu racha sigue.');
   const hacer = (fn: () => Promise<void>) => {
     setBusy(true);
@@ -194,8 +194,8 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
             <Text style={[styles.titulo, { color: colors.text }]}>{r.pausa ? 'Tus rachas están en pausa' : 'Pausar mis rachas'}</Text>
             <Text style={[styles.detalle, { color: colors.muted }]}>
               {r.pausa
-                ? `Hasta el ${nombreDia(r.pausa.hasta)}. No suman, no se pierden y no te escribimos. Descansa: aquí te esperan.`
-                : `¿Un viaje, una enfermedad, una semana difícil? Pausa tus rachas hasta ${PAUSA_MAXIMA} días: no suman, no se pierden y no te escribimos.`}
+                ? tr('Hasta el {nombreDia}. No suman, no se pierden y no te escribimos. Descansa: aquí te esperan.', { nombreDia: nombreDia(r.pausa.hasta) })
+                : tr('¿Un viaje, una enfermedad, una semana difícil? Pausa tus rachas hasta {PAUSA_MAXIMA} días: no suman, no se pierden y no te escribimos.', { PAUSA_MAXIMA })}
             </Text>
           </View>
         </View>

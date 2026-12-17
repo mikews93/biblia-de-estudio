@@ -106,7 +106,7 @@ export default function ApologeticaScreen() {
               key={l.id}
               onPress={() => Linking.openURL(libroHref(l))}
               accessibilityRole="link"
-              accessibilityLabel={`Buscar ${l.titulo}, de ${l.autor}`}
+              accessibilityLabel={tr('Buscar {titulo}, de {autor}', { titulo: l.titulo, autor: l.autor })}
               style={({ pressed }) => [
                 styles.libro,
                 i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
@@ -227,7 +227,7 @@ function ClasicoCard({ c, colors, ancho }: { c: Clasico; colors: Colors; ancho: 
     <Pressable
       onPress={() => go(obraHref(c.id))}
       accessibilityRole="link"
-      accessibilityLabel={`Leer ${c.titulo}, de ${c.autor}`}
+      accessibilityLabel={tr('Leer {titulo}, de {autor}', { titulo: c.titulo, autor: c.autor })}
       style={({ pressed }) => [
         styles.clasico,
         ancho && styles.cardAncho,

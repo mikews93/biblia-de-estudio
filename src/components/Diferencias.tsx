@@ -247,7 +247,7 @@ function DifferenceCard({ d, base, colors, onWord }: { d: Difference; base: stri
           onPress={onWord}
           disabled={!onWord}
           accessibilityRole={onWord ? 'button' : undefined}
-          accessibilityLabel={onWord ? `Ver la palabra ${d.original[0][1]}` : undefined}
+          accessibilityLabel={onWord ? tr('Ver la palabra {original}', { original: d.original[0][1] }) : undefined}
           style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
             styles.wordRow,
             onWord && (hovered || pressed) && { backgroundColor: colors.accentSoft },

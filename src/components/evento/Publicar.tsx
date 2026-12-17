@@ -47,7 +47,7 @@ export default function PublicarEvento({ m, books }: { m: Mensaje; books: Book[]
 
   const compartir = async () => {
     if (!evento) return;
-    const message = `Sigue el mensaje «${evento.titulo}» en tu teléfono: ${enlaceEvento(evento.codigo)}`;
+    const message = tr('Sigue el mensaje «{titulo}» en tu teléfono: {enlaceEvento}', { titulo: evento.titulo, enlaceEvento: enlaceEvento(evento.codigo) });
     try {
       if (Platform.OS === 'web' && !navigator.share) throw new Error('web');
       await Share.share({ message });
@@ -153,7 +153,7 @@ export default function PublicarEvento({ m, books }: { m: Mensaje; books: Book[]
                       value={s.paraGrupo ?? ''}
                       onChangeText={(t) => actualizarSeccion(m.id, s.id, { paraGrupo: t })}
                       placeholder={encuentro ? tr('Lo que ve el grupo en esta parte') : tr('Para la congregación: una frase, una pregunta o un espacio para llenar (opcional)')}
-                      accessibilityLabel={`Para la congregación, punto ${i + 1}`}
+                      accessibilityLabel={tr('Para la congregación, punto {i}', { i: i + 1 })}
                       multiline
                       style={{ minHeight: 56 }}
                     />

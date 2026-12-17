@@ -39,7 +39,7 @@ export default function MiCamino({ entradas, oraciones }: { entradas: Entrada[];
     <View>
       <Appear style={[styles.hero, sombra(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.kicker, { color: colors.warm }]}>
-          {desde ? `DESDE ${MESES[desde.getMonth()].toUpperCase()} DE ${desde.getFullYear()}` : t('MI CAMINO')}
+          {desde ? t('DESDE {MESES} DE {desde}', { MESES: MESES[desde.getMonth()].toUpperCase(), desde: desde.getFullYear() }) : t('MI CAMINO')}
         </Text>
         <Text style={[styles.heroTitle, { color: colors.text }]}>
           {versiculos === 1 ? 'Un versículo te ha acompañado' : `${versiculos} versículos te han acompañado`}

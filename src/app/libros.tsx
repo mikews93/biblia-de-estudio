@@ -102,7 +102,7 @@ export default function BookPicker() {
         accessibilityRole="link"
       >
         <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 15 }}>
-          {query.trim() && !books.some(matches) && !cita ? `✦ Buscar «${query.trim()}» por palabras o idea ›` : '✦ Buscar por cita, palabras o idea ›'}
+          {query.trim() && !books.some(matches) && !cita ? tr('✦ Buscar «{query}» por palabras o idea ›', { query: query.trim() }) : '✦ Buscar por cita, palabras o idea ›'}
         </Text>
       </Pressable>
       {section('AT', tr('Antiguo Testamento'))}

@@ -408,7 +408,7 @@ function Today() {
                     tocar('hoy', 'reto');
                     navigate(() => router.push(`/reto/${tarea.codigo}` as never), 'forward');
                   }}
-                  label={`Te sumaste esta semana: ${tarea.tarea}`}
+                  label={t('Te sumaste esta semana: {tarea}', { tarea: tarea.tarea })}
                   testID="reto-tarea-hoy"
                 />
               )}
@@ -452,7 +452,7 @@ function Today() {
       <Pressable
         onPress={() => navigate(() => router.push('/acerca' as never), 'forward')}
         accessibilityRole="link"
-        accessibilityLabel={`Acerca de Zarza. Versión ${etiqueta(version)}`}
+        accessibilityLabel={t('Acerca de Zarza. Versión {etiqueta}', { etiqueta: etiqueta(version) })}
         hitSlop={8}
         style={({ pressed }) => [styles.version, pressed && { opacity: 0.6 }]}
       >
@@ -519,7 +519,7 @@ function SemanaFila({ semana, colors, primera }: { semana: NonNullable<ReturnTyp
       colors={colors}
       primera={primera}
       icono={<LecternIcon color={colors.text} size={22} />}
-      kicker={`Del sermón · ${semana.referencia}`}
+      kicker={t('Del sermón · {referencia}', { referencia: semana.referencia })}
       titulo={titulo}
       detalle={`${sig === hoy ? 'El día de hoy' : `Sigue con el día ${sig + 1}`} · 10 min`}
       avance={sig / semana.dias.length}
@@ -528,7 +528,7 @@ function SemanaFila({ semana, colors, primera }: { semana: NonNullable<ReturnTyp
         tocar('hoy', 'semana');
         navigate(() => router.push(`/semana/${semana.id}/${sig + 1}` as never), 'forward');
       }}
-      label={`Del sermón · ${semana.referencia}. ${titulo}`}
+      label={t('Del sermón · {referencia}. {titulo}', { referencia: semana.referencia, titulo })}
       testID="hoy-semana-sermon"
     />
   );
@@ -552,7 +552,7 @@ function SemanaTira({ week, dias, colors }: { week: ReturnType<typeof weekDays>;
       }}
       style={({ pressed }) => [styles.tira, pressed && { opacity: 0.6 }]}
       accessibilityRole="button"
-      accessibilityLabel={`Tu semana: ${texto}. Ver Mis sellos`}
+      accessibilityLabel={t('Tu semana: {texto}. Ver Mis sellos', { texto })}
       testID="hoy-semana"
     >
       <View style={styles.tiraDias}>
@@ -603,10 +603,10 @@ function RetoTemporada({
       </View>
       <Text style={[styles.kicker, { color: tint.accent }]}>
         {upcoming.season.running
-          ? `Reto de ${tint.name} · en curso`
+          ? t('Reto de {name} · en curso', { name: tint.name })
           : upcoming.season.daysToStart === 1
-            ? `Reto de ${tint.name} · empieza mañana`
-            : `Reto de ${tint.name} · empieza en ${upcoming.season.daysToStart} días`}
+            ? t('Reto de {name} · empieza mañana', { name: tint.name })
+            : t('Reto de {name} · empieza en {daysToStart} días', { name: tint.name, daysToStart: upcoming.season.daysToStart })}
       </Text>
       <Text style={[styles.continueTitle, { color: colors.text, fontFamily: serif, fontSize: 22 }]}>{upcoming.def.title}</Text>
       <Text style={{ color: colors.text, marginTop: 6, opacity: 0.85, flexGrow: 1 }}>{upcoming.def.description}</Text>
@@ -687,7 +687,7 @@ function PalabraSemana({ colors, estilo }: { colors: C; estilo?: object }) {
             }}
       style={({ pressed }) => [styles.card, styles.palabra, { backgroundColor: colors.surface, borderColor: colors.border }, estilo, pressed && styles.pressed]}
       accessibilityRole="link"
-      accessibilityLabel={`Palabra de la semana: ${p.nombre}. ${p.resumen}`}
+      accessibilityLabel={t('Palabra de la semana: {nombre}. {resumen}', { nombre: p.nombre, resumen: p.resumen })}
     >
       {/* La palabra original, grande y de fondo, en el tono del texto (sin colores fuera de la paleta). */}
       <Text style={[styles.palabraOriginal, { color: colors.text, fontFamily: serif }]} numberOfLines={1} aria-hidden>

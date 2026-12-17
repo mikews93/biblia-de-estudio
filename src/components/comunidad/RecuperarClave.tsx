@@ -129,7 +129,7 @@ export function ElegirClave({ enlace }: { enlace: string }) {
       colors={colors}
       icon={<KeyIcon color={colors.accent} size={32} />}
       title={t('Elige una contraseña nueva')}
-      subtitle={`Para ${correo}. Al guardarla entras en este dispositivo y se cierra la sesión en los demás.`}
+      subtitle={t('Para {correo}. Al guardarla entras en este dispositivo y se cierra la sesión en los demás.', { correo })}
     >
       <View style={{ gap: 16 }}>
         <View style={{ gap: 8 }}>

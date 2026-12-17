@@ -399,7 +399,7 @@ export default function Historia() {
                   <Pressable
                     key={`salto-${paso.id}`}
                     accessibilityRole="button"
-                    accessibilityLabel={`${años} años hasta ${paso.titulo}`}
+                    accessibilityLabel={tr('{años} años hasta {titulo}', { años, titulo: paso.titulo })}
                     onPress={() => periodo && elegir({ kind: 'periodo', p: periodo })}
                     style={[styles.salto, { left: a, width: w }]}
                   >

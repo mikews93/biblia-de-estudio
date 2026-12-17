@@ -162,7 +162,7 @@ const Carrusel = memo(function Carrusel({
               url={u}
               w={w}
               h={h}
-              etiqueta={urls.length > 1 ? `Imagen ${i + 1} de ${urls.length}` : t('Imagen de Zarza')}
+              etiqueta={urls.length > 1 ? t('Imagen {i} de {length}', { i: i + 1, length: urls.length }) : t('Imagen de Zarza')}
             />
           ) : (
             <View key={u} style={{ width: w, height: h }} testID="zarza-carrusel-hueco" />

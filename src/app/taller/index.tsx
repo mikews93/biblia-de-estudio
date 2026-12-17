@@ -261,7 +261,7 @@ export default function TallerScreen() {
                           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
                             {veces
                               ? `Predicado ${veces === 1 ? 'una vez' : `${veces} veces`} · la última el ${fechaLarga(ultima!.fecha)}${ultima!.lugar ? `, ${ultima!.lugar}` : ''}`
-                              : `Terminado el ${fechaLarga(m.terminado!)}`}
+                              : tr('Terminado el {fechaLarga}', { fechaLarga: fechaLarga(m.terminado!) })}
                           </Text>
                         </View>
                         <View style={{ justifyContent: conBoton ? 'flex-start' : 'center', paddingRight: 12, paddingTop: conBoton ? 10 : 0 }}>

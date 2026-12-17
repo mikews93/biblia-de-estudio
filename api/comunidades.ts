@@ -22,6 +22,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
 
+import { idiomaDe } from './_idioma';
 import { nonceAppleValido, nuevoNonceApple, revocarApple, tokenDeCodigoApple, verificarTokenApple } from './_appleNativo';
 import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
 import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
@@ -187,6 +188,8 @@ alter table usuarios add column if not exists racha_vence date;
 alter table usuarios add column if not exists servicio int not null default 0;
 -- Quién le pasó a la persona su enlace de invitación a Zarza (/i/CODIGO), para contarle cuántos se unieron.
 alter table usuarios add column if not exists invitado_por uuid references usuarios on delete set null;
+-- El idioma de la app la última vez que usó su cuenta (cabecera X-Idioma): los correos salen en ese idioma.
+alter table usuarios add column if not exists idioma text not null default 'es';
 -- Cada quien puede silenciar los avisos de un grupo sin salir de él.
 alter table miembros add column if not exists avisos boolean not null default true;
 create table if not exists cuentas_externas (
@@ -627,6 +630,11 @@ async function auth(sql: Sql, request: Request): Promise<User> {
     [hash(key)],
   );
   if (!user) throw new Fail('Tu sesión terminó. Vuelve a entrar.', 401);
+  // Las apps viejas no mandan el idioma: entonces no se toca.
+  if (request.headers.has('x-idioma')) {
+    const idioma = idiomaDe(request);
+    await sql`update usuarios set idioma = ${idioma} where id = ${user.id} and idioma <> ${idioma}`;
+  }
   return user;
 }
 

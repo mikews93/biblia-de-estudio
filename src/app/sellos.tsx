@@ -65,7 +65,7 @@ export default function MisSellos() {
               onPress={() => setAbierto(proximo.sello.id)}
               style={({ pressed }) => [styles.proximo, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Más cerca: ${proximo.sello.titulo}, ${proximo.n} de ${proximo.meta}`}
+              accessibilityLabel={t('Más cerca: {titulo}, {n} de {meta}', { titulo: proximo.sello.titulo, n: proximo.n, meta: proximo.meta })}
             >
               <Sello dibujo={proximo.sello.dibujo} colors={colors} ganado={false} parte={proximo.parte} size={44} />
               <View style={{ flex: 1 }}>
@@ -162,7 +162,7 @@ function Detalle({ sello, estado, colors, onClose }: { sello: SelloDef; estado: 
           </Pressable>
           <Sello dibujo={sello.dibujo} colors={colors} ganado={ganado} parte={sello.sinCuenta ? 0 : a.parte} size={120} />
           <Text style={[styles.kicker, { color: ganado ? colors.warm : colors.muted }]}>
-            {ganado ? `Ganado el ${fechaLarga(a.ganado!.fecha)}` : t('Por ganar')}
+            {ganado ? t('Ganado el {fechaLarga}', { fechaLarga: fechaLarga(a.ganado!.fecha) }) : t('Por ganar')}
           </Text>
           <Text style={[styles.detalleTitulo, { color: colors.text, fontFamily: serif }]}>{sello.titulo}</Text>
           <Text style={{ color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 4 }}>{ganado ? sello.logro : sello.como}</Text>

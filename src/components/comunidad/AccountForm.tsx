@@ -127,7 +127,7 @@ export default function AccountForm({ mode }: { mode: Mode }) {
                 <>
                   {dentro && proveedores.includes('google') ? (
                     <ErrorNote colors={colors}>
-                      {`Estás dentro de ${dentro}, y Google no deja entrar desde aquí. Toca ••• arriba y elige «Abrir en el navegador» (Safari o Chrome), o entra con tu correo.`}
+                      {t('Estás dentro de {dentro}, y Google no deja entrar desde aquí. Toca ••• arriba y elige «Abrir en el navegador» (Safari o Chrome), o entra con tu correo.', { dentro })}
                     </ErrorNote>
                   ) : null}
                   <ProviderButtons proveedores={proveedores} busy={ext.busy ? viaje : null} onPress={withProvider} />

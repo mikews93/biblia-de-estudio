@@ -175,7 +175,7 @@ export default function Comunidad() {
               onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
               accessibilityRole="tab"
               testID="entrada-deslizar"
-              accessibilityLabel={nuevas ? `Deslizar, ${nuevas} nuevas` : t('Deslizar')}
+              accessibilityLabel={nuevas ? t('Deslizar, {nuevas} nuevas', { nuevas }) : t('Deslizar')}
               style={({ pressed }) => [styles.tab, pressed && { opacity: 0.7 }]}
             >
               <Text style={{ color: colors.muted, fontWeight: '800', fontSize: 15 }}>{t('Deslizar')}</Text>
@@ -259,7 +259,7 @@ export default function Comunidad() {
               onPress={() => go('/recibidos')}
               icon={<HeartIcon color={colors.warm} size={16} />}
               badge={versos}
-              accessibilityLabel={versos ? `Versículos para ti, ${versos} nuevos` : t('Versículos para ti')}
+              accessibilityLabel={versos ? t('Versículos para ti, {versos} nuevos', { versos }) : t('Versículos para ti')}
             />
             <Acceso
               label={t('Invitar')}
@@ -426,5 +426,5 @@ function resumenCerca(c: Cerca) {
   if (c.oracion.length) return c.oracion.length === 1 ? 'Alguien de los tuyos pidió oración' : `${c.oracion.length} de los tuyos pidieron oración`;
   if (c.leyeron.length) return c.leyeron.length === 1 ? 'Un amigo leyó hoy' : `${c.leyeron.length} amigos leyeron hoy`;
   if (c.juntos.length) return 'Leyeron lo mismo que tú';
-  return c.semana.dias ? `Leíste con tus amigos ${c.semana.dias} de 7 días` : 'Lee hoy y tus amigos lo verán';
+  return c.semana.dias ? t('Leíste con tus amigos {dias} de 7 días', { dias: c.semana.dias }) : 'Lee hoy y tus amigos lo verán';
 }

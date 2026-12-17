@@ -13,6 +13,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 
+import { idiomaDe } from './_idioma';
+
 type Sql = ReturnType<typeof postgres>;
 type Json = Record<string, unknown>;
 type Ctx = { sql: Sql; body: Json; request: Request };
@@ -34,25 +36,50 @@ create index if not exists recuperar_clave_usuario on recuperar_clave (usuario_i
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
-/** El correo con el enlace, en texto y en HTML sencillo (se ve bien en Gmail, Outlook y el correo del teléfono). */
-export function correoRecuperar(nombre: string, enlace: string) {
-  const saludo = `Hola, ${nombre}:`;
-  const cuerpo = 'Pediste cambiar la contraseña de tu cuenta de Zarza. Toca el botón para elegir una nueva.';
-  const aviso = `El enlace sirve una sola vez y vence en ${ENLACE_MINUTOS} minutos. Si no lo pediste tú, ignora este correo: tu contraseña sigue igual.`;
+const TEXTOS = {
+  es: {
+    saludo: (n: string) => `Hola, ${n}:`,
+    cuerpo: 'Pediste cambiar la contraseña de tu cuenta de Zarza. Toca el botón para elegir una nueva.',
+    aviso: (m: number) => `El enlace sirve una sola vez y vence en ${m} minutos. Si no lo pediste tú, ignora este correo: tu contraseña sigue igual.`,
+    boton: 'Elegir una contraseña nueva',
+    asunto: 'Tu enlace para cambiar la contraseña',
+  },
+  en: {
+    saludo: (n: string) => `Hi, ${n}:`,
+    cuerpo: 'You asked to change the password of your Zarza account. Tap the button to choose a new one.',
+    aviso: (m: number) => `The link works only once and expires in ${m} minutes. If you didn't ask for it, ignore this email: your password stays the same.`,
+    boton: 'Choose a new password',
+    asunto: 'Your link to change your password',
+  },
+  pt: {
+    saludo: (n: string) => `Olá, ${n}:`,
+    cuerpo: 'Você pediu para mudar a senha da sua conta do Zarza. Toque no botão para escolher uma nova.',
+    aviso: (m: number) => `O link funciona uma só vez e vence em ${m} minutos. Se não foi você que pediu, ignore este e-mail: sua senha continua igual.`,
+    boton: 'Escolher uma senha nova',
+    asunto: 'Seu link para mudar a senha',
+  },
+} as const;
+
+/** El correo con el enlace, en el idioma de la app de quien lo pidió (cabecera X-Idioma). */
+export function correoRecuperar(nombre: string, enlace: string, idioma: keyof typeof TEXTOS = 'es') {
+  const t = TEXTOS[idioma] ?? TEXTOS.es;
+  const saludo = t.saludo(nombre);
+  const cuerpo = t.cuerpo;
+  const aviso = t.aviso(ENLACE_MINUTOS);
   const text = `${saludo}\n\n${cuerpo}\n\n${enlace}\n\n${aviso}\n\nZarza · zarzabiblia.com`;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F9F8F6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1C1B19">
+  const html = `<!doctype html><html lang="${idioma}"><body style="margin:0;background:#F9F8F6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1C1B19">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:16px;padding:32px 28px">
 <tr><td style="font-family:Georgia,serif;font-size:22px;font-weight:700;padding-bottom:16px">Zarza</td></tr>
 <tr><td style="font-size:16px;line-height:24px;padding-bottom:8px">${esc(saludo)}</td></tr>
 <tr><td style="font-size:16px;line-height:24px;padding-bottom:24px">${esc(cuerpo)}</td></tr>
-<tr><td style="padding-bottom:24px"><a href="${esc(enlace)}" style="display:inline-block;background:#2A2826;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:24px">Elegir una contraseña nueva</a></td></tr>
+<tr><td style="padding-bottom:24px"><a href="${esc(enlace)}" style="display:inline-block;background:#2A2826;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 22px;border-radius:24px">${esc(t.boton)}</a></td></tr>
 <tr><td style="font-size:13px;line-height:20px;color:#625E58">${esc(aviso)}</td></tr>
 </table>
 <p style="font-size:12px;color:#625E58;margin-top:16px">Zarza · zarzabiblia.com</p>
 </td></tr></table></body></html>`;
-  return { subject: 'Tu enlace para cambiar la contraseña', text, html };
+  return { subject: t.asunto, text, html };
 }
 
 export function recuperarActions(deps: {
@@ -64,7 +91,7 @@ export function recuperarActions(deps: {
   fail: (message: string, status?: number) => Error;
 }) {
   return {
-    async olvideClave({ sql, body }: Ctx) {
+    async olvideClave({ sql, body, request }: Ctx) {
       const correo = deps.email(body.correo);
       const key = process.env.RESEND_API_KEY;
       if (!key) throw deps.fail('Recuperar la contraseña por correo aún no está listo. Escríbenos a soporte@zarzabiblia.com.', 503);
@@ -76,7 +103,7 @@ export function recuperarActions(deps: {
 
       const enlace = randomBytes(24).toString('base64url');
       await sql`insert into recuperar_clave (enlace_hash, usuario_id) values (${hash(enlace)}, ${user.id})`;
-      const { subject, text, html } = correoRecuperar(user.nombre, `${SITIO}/recuperar/${enlace}`);
+      const { subject, text, html } = correoRecuperar(user.nombre, `${SITIO}/recuperar/${enlace}`, idiomaDe(request));
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

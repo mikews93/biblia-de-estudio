@@ -327,7 +327,7 @@ function Filters({
           {tooMany && (
             <Pressable onPress={() => setAllBooks(!allBooks)} style={[styles.more, { alignSelf: 'flex-start', marginTop: 4 }]} accessibilityRole="button">
               <Text style={[styles.moreText, { color: colors.muted }]}>
-                {allBooks ? t('Ver solo donde más aparece') : `Ver los ${summary.books.length} libros`}
+                {allBooks ? t('Ver solo donde más aparece') : t('Ver los {length} libros', { length: summary.books.length })}
               </Text>
             </Pressable>
           )}

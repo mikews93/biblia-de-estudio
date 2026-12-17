@@ -83,7 +83,7 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
       </Text>
 
       {/* Cómo se ve el aviso: el de mañana, tal cual. */}
-      <View style={[styles.muestra, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityLabel={`Ejemplo de aviso: ${dato.titulo}`}>
+      <View style={[styles.muestra, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityLabel={t('Ejemplo de aviso: {titulo}', { titulo: dato.titulo })}>
         <View style={styles.muestraCabeza}>
           <View style={[styles.punto, { backgroundColor: colors.warm }]} />
           <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.4 }}>ZARZA · {h}</Text>

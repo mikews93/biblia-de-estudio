@@ -205,7 +205,7 @@ export default function Recorrido() {
       <Appear style={styles.overlay} key={journey?.id ?? 'lugares'}>
         <View style={[styles.overlayCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Text style={[styles.kicker, { color: colors.warm }]} numberOfLines={1}>
-            {journey ? `${journey.title}${stops && shown >= 0 ? `  ·  ${shown + 1} de ${stops.length}` : ''}` : `Lugares de ${title}`}
+            {journey ? `${journey.title}${stops && shown >= 0 ? `  ·  ${shown + 1} de ${stops.length}` : ''}` : tr('Lugares de {title}', { title })}
           </Text>
           <Text style={[styles.overlayName, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
             {journey
@@ -287,7 +287,7 @@ export default function Recorrido() {
             onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
             onPress={(e) => trackWidth && total && seekChapter((e.nativeEvent.locationX / trackWidth) * total)}
             accessibilityRole="adjustable"
-            accessibilityLabel={`Posición ${clock(now)} de ${clock(total)}`}
+            accessibilityLabel={tr('Posición {clock} de {clock2}', { clock: clock(now), clock2: clock(total) })}
           >
             <View style={[styles.track, { backgroundColor: colors.border }]}>
               <View style={[styles.fill, { backgroundColor: colors.warm, width: `${total ? Math.min(1, now / total) * 100 : 0}%` }]} />
@@ -320,7 +320,7 @@ export default function Recorrido() {
         <View style={styles.section}>
           <View style={styles.stats}>
             <Stat value={`${Math.max(0, shown + 1)}`} label={`de ${stops.length} paradas`} colors={colors} />
-            <Stat value={`${formatKm(km)} km`} label={`de unos ${formatKm(totalKm)} km`} colors={colors} />
+            <Stat value={`${formatKm(km)} km`} label={tr('de unos {formatKm} km', { formatKm: formatKm(totalKm) })} colors={colors} />
           </View>
           <Text style={[styles.small, { color: colors.muted }]}>Distancias en línea recta entre paradas; el camino real era más largo.</Text>
           <Text style={[styles.intro, { color: colors.text }]}>{journey.intro}</Text>
@@ -439,7 +439,7 @@ function Itinerary({
         }}
         onPress={() => onStop(i)}
         accessibilityRole="button"
-        accessibilityLabel={`Parada ${i + 1}: ${st.name}, capítulo ${st.chapter} versículo ${st.verse}`}
+        accessibilityLabel={tr('Parada {i}: {name}, capítulo {chapter} versículo {verse}', { i: i + 1, name: st.name, chapter: st.chapter, verse: st.verse })}
         style={({ pressed }) => [
           vertical ? styles.row : styles.chip,
           { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : colors.surface },

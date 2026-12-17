@@ -222,7 +222,7 @@ export default function MisionScreen() {
 function Pasos({ actual, t, colors }: { actual: Paso; t: Tinte; colors: Colors }) {
   const i = PASOS.findIndex((p) => p.id === actual);
   return (
-    <View style={styles.pasos} accessibilityLabel={`Paso ${i + 1} de 4: ${PASOS[i].label}`}>
+    <View style={styles.pasos} accessibilityLabel={tr('Paso {i} de 4: {label}', { i: i + 1, label: PASOS[i].label })}>
       {PASOS.map((p, j) => (
         <View key={p.id} style={{ flex: 1, gap: 6 }}>
           <View style={[styles.barra, { backgroundColor: j <= i ? t.accent : colors.border }]} />

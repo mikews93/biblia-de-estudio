@@ -237,7 +237,7 @@ function Cell({
   if (!found) return <Text style={[styles.missing, { color: colors.muted }]}>—</Text>;
   // Versión que une versículos: el texto va en el primero y los demás lo señalan
   if (found[0] !== n)
-    return <Text style={[styles.missing, { color: colors.muted }]}>{`En el versículo ${found[2]} (${version.abbr} los une)`}</Text>;
+    return <Text style={[styles.missing, { color: colors.muted }]}>{t('En el versículo {found} ({abbr} los une)', { found: found[2], abbr: version.abbr })}</Text>;
   return <DiffText base={base} text={found[1]} marks={marks} colors={colors} style={[styles.text, { color: colors.text }]} />;
 }
 
@@ -246,7 +246,7 @@ function VerseNumber({ n, colors, onPress }: { n: number; colors: Colors; onPres
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
-      accessibilityLabel={`Abrir el versículo ${n} en el lector`}
+      accessibilityLabel={t('Abrir el versículo {n} en el lector', { n })}
       hitSlop={6}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.gutter,

@@ -268,7 +268,7 @@ function PasoCard({
         {paso.ref && (
           <View style={styles.acciones}>
             <Accion label={tr('Leer en contexto')} onPress={abrir} colors={colors} principal />
-            {periodo && !periodo.sinFecha && <Accion label={`Línea de tiempo · ${corto(periodo.titulo)}`} onPress={verHistoria} colors={colors} />}
+            {periodo && !periodo.sinFecha && <Accion label={tr('Línea de tiempo · {corto}', { corto: corto(periodo.titulo) })} onPress={verHistoria} colors={colors} />}
           </View>
         )}
       </View>

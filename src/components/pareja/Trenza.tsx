@@ -7,6 +7,7 @@ import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { DIAS_PLAN } from '@/lib/parejaPlanes';
 import { Colors, serif } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 type Props = {
   colors: Colors;
@@ -42,7 +43,7 @@ export default function Trenza({ colors, hechos, hoy, decorativa, alto = 72 }: P
     <View
       onLayout={(e) => setAncho(Math.round(e.nativeEvent.layout.width))}
       style={{ height: alto, width: '100%' }}
-      accessibilityLabel={decorativa ? undefined : `${hechos.length} de ${n} días hechos juntos`}
+      accessibilityLabel={decorativa ? undefined : t('{length} de {n} días hechos juntos', { length: hechos.length, n })}
     >
       {ancho > 0 && (
         <Svg width={ancho} height={alto}>

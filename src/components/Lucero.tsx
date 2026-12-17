@@ -78,7 +78,7 @@ export default function Lucero({ nivel, cuenta, onClose }: Props) {
         style={StyleSheet.absoluteFill}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel={`${nivel.titulo}. Toca para cerrar`}
+        accessibilityLabel={tr('{titulo}. Toca para cerrar', { titulo: nivel.titulo })}
       >
         <Animated.View
           style={[StyleSheet.absoluteFill, { backgroundColor: NOCHE, opacity: entra.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }) }]}

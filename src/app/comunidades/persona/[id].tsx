@@ -34,7 +34,7 @@ export default function PersonScreen() {
   useEffect(load, [load]);
 
   const unfriend = async () => {
-    if (!(await confirm(`¿Quitar a ${person?.nombre} de tus amigos?`, t('Dejarán de ver lo que comparten solo con amigos.'), t('Quitar')))) return;
+    if (!(await confirm(t('¿Quitar a {nombre} de tus amigos?', { nombre: person?.nombre }), t('Dejarán de ver lo que comparten solo con amigos.'), t('Quitar')))) return;
     run(() => removeFriend(id).then(load));
   };
 

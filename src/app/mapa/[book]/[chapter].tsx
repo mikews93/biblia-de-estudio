@@ -29,7 +29,7 @@ export default function ChapterMap() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: book ? `Lugares de ${book.name} ${chapter}` : t('Lugares') }} />
+      <Stack.Screen options={{ title: book ? t('Lugares de {name} {chapter}', { name: book.name, chapter }) : t('Lugares') }} />
       {!places ? (
         <ActivityIndicator color={colors.accent} />
       ) : !places.length ? (

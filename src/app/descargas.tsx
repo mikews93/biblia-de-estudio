@@ -186,7 +186,7 @@ export default function Descargas() {
           accessibilityRole="button"
         >
           <Text style={{ color: confirmAll ? '#B3412E' : colors.muted, fontWeight: '600' }}>
-            {confirmAll ? `Toca otra vez para borrar ${formatBytes(saved)}` : tr('Borrar todo lo descargado')}
+            {confirmAll ? tr('Toca otra vez para borrar {formatBytes}', { formatBytes: formatBytes(saved) }) : tr('Borrar todo lo descargado')}
           </Text>
         </Pressable>
       )}

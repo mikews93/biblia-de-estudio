@@ -205,7 +205,7 @@ export default function DocumentoScreen() {
         kind="quiet"
         onPress={async () => {
           const que = m.terminado ? 'sermón' : 'borrador';
-          if (await confirm(`¿Borrar este ${que}?`, tr('Se borra de este dispositivo y de tu cuenta. No se puede deshacer.'), tr('Borrar'))) {
+          if (await confirm(tr('¿Borrar este {que}?', { que }), tr('Se borra de este dispositivo y de tu cuenta. No se puede deshacer.'), tr('Borrar'))) {
             borrarMensaje(m.id);
             navigate(() => router.replace('/taller'), 'back');
           }

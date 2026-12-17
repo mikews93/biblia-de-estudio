@@ -157,7 +157,7 @@ export default function Instalar() {
             <CardHead colors={colors} Icon={PlusSquareIcon} titulo={tr('Tenla como app')} />
             <Text style={[text.body, { color: colors.muted, marginTop: 8 }]}>
               {dentro
-                ? `Estás dentro de ${dentro}, que no deja agregarla a inicio ni entrar con Google. Ábrela primero en Safari:`
+                ? tr('Estás dentro de {dentro}, que no deja agregarla a inicio ni entrar con Google. Ábrela primero en Safari:', { dentro })
                 : tr('Desde Safari queda en tu pantalla de inicio con su ícono, como cualquier app:')}
             </Text>
             <View style={{ gap: 10, marginTop: 12 }} testID={dentro ? 'pasos-dentro' : undefined}>
@@ -166,7 +166,7 @@ export default function Instalar() {
                   colors={colors}
                   n={1}
                   titulo={tr('Ábrela en Safari')}
-                  detalle={`Toca ••• arriba a la derecha y elige «Abrir en el navegador externo» (o «Abrir en Safari»).`}
+                  detalle={tr('Toca ••• arriba a la derecha y elige «Abrir en el navegador externo» (o «Abrir en Safari»).', {  })}
                 />
               )}
               <Paso

@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CheckIcon, LecternIcon } from '@/components/icons';
 import { DIAS, type Semana, diaDeHoy, fechaDia } from '@/lib/semanas';
 import { Colors, serif } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 const INICIAL = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 
@@ -18,7 +19,7 @@ export function Ruta({ semana, colors, size = 34 }: { semana?: Semana; colors: C
     ? Array.from({ length: DIAS }, (_, i) => INICIAL[fechaDia(semana, i).getDay()])
     : ['L', 'M', 'X', 'J', 'V'];
   return (
-    <View style={styles.ruta} accessibilityLabel={semana ? `${Object.keys(semana.hechos).length} de ${DIAS} días hechos` : undefined}>
+    <View style={styles.ruta} accessibilityLabel={semana ? t('{Object} de {DIAS} días hechos', { Object: Object.keys(semana.hechos).length, DIAS }) : undefined}>
       <View style={[styles.linea, { backgroundColor: colors.border, top: size / 2 - 1, left: size / 2, right: size / 2 }]} />
       <View style={styles.paso}>
         <View style={[styles.punto, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.warm }]}>

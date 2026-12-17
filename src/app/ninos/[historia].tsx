@@ -92,7 +92,7 @@ export default function HistoriaScreen() {
 function Pasos({ actual, colors }: { actual: Paso; colors: Colors }) {
   const i = PASOS.findIndex((p) => p.id === actual);
   return (
-    <View style={styles.pasos} accessibilityLabel={`Paso ${i + 1} de 3: ${PASOS[i].label}`}>
+    <View style={styles.pasos} accessibilityLabel={tr('Paso {i} de 3: {label}', { i: i + 1, label: PASOS[i].label })}>
       {PASOS.map((p, j) => (
         <View key={p.id} style={styles.paso}>
           <View style={[styles.pasoPunto, { backgroundColor: j < i ? colors.warm : j === i ? colors.warmSoft : colors.accentSoft, borderColor: j <= i ? colors.warm : 'transparent' }]}>

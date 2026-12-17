@@ -110,7 +110,7 @@ export default function Fuentes({
       ? `${problemas === 1 ? 'Una cita' : `${problemas} citas`} para mirar de ${n}`
       : n === 1
         ? t('Revisamos la cita con el texto de la Biblia')
-        : `Revisamos las ${n} citas con el texto de la Biblia`;
+        : t('Revisamos las {n} citas con el texto de la Biblia', { n });
 
   const titulo = sources.length ? 'Fuentes' : 'Citas';
   const cuantas = sources.length || sueltas.length;
@@ -232,13 +232,13 @@ function Fila({
   let detalle: string | null = null;
   switch (r?.estado) {
     case 'no-existe':
-      detalle = `Este pasaje no existe: ${r.detalle}`;
+      detalle = t('Este pasaje no existe: {detalle}', { detalle: r.detalle });
       break;
     case 'otro-versiculo':
-      detalle = `Esas palabras están en el versículo ${r.verso}, no en el que se cita.`;
+      detalle = t('Esas palabras están en el versículo {verso}, no en el que se cita.', { verso: r.verso });
       break;
     case 'no-coincide':
-      detalle = `El versículo no dice eso. En la ${sigla(r.version)} dice:`;
+      detalle = t('El versículo no dice eso. En la {sigla} dice:', { sigla: sigla(r.version) });
       break;
   }
   const marca = !r ? null : mal ? (

@@ -148,7 +148,7 @@ export default function ComoVaReto() {
 
       {reto.abierta ? (
         <Appear delay={180}>
-          <Seccion titulo={`Lo que escribieron (${comoVa.muro.length})`} colors={colors}>
+          <Seccion titulo={t('Lo que escribieron ({length})', { length: comoVa.muro.length })} colors={colors}>
             <Text style={[text.small, { color: colors.muted, marginBottom: 6 }]}>{reto.abierta}</Text>
             {comoVa.muro.length ? (
               comoVa.muro.map((r) => (

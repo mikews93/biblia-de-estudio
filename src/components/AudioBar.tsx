@@ -341,8 +341,8 @@ function Bar() {
               accessibilityRole="adjustable"
               accessibilityLabel={
                 speech
-                  ? `Intervención ${speech.index + 1} de ${speech.lines.length}`
-                  : `Posición ${clock(now)} de ${clock(total)}, faltan ${clock(total - now)}`
+                  ? tr('Intervención {speech} de {length}', { speech: speech.index + 1, length: speech.lines.length })
+                  : tr('Posición {clock} de {clock2}, faltan {clock3}', { clock: clock(now), clock2: clock(total), clock3: clock(total - now) })
               }
             >
               <View style={[styles.track, { backgroundColor: colors.border }]}>
@@ -377,7 +377,7 @@ function Bar() {
               onPress={() => seekBy(-step)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={speech ? tr('Intervención anterior') : `Atrás ${step} segundos`}
+              accessibilityLabel={speech ? tr('Intervención anterior') : tr('Atrás {step} segundos', { step })}
               style={({ pressed }) => [styles.small, pressed && styles.pressed]}
             >
               {speech ? <BackIcon color={colors.text} size={26} /> : <SkipBackIcon color={colors.text} size={28} seconds={step} />}
@@ -400,7 +400,7 @@ function Bar() {
               onPress={() => seekBy(step)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={speech ? tr('Intervención siguiente') : `Adelante ${step} segundos`}
+              accessibilityLabel={speech ? tr('Intervención siguiente') : tr('Adelante {step} segundos', { step })}
               style={({ pressed }) => [styles.small, pressed && styles.pressed]}
             >
               {speech ? <ForwardIcon color={colors.text} size={26} /> : <SkipForwardIcon color={colors.text} size={28} seconds={step} />}
@@ -589,7 +589,7 @@ function Subtitle({ audio, now, colors, canPick, onPick }: { audio: AudioState; 
       onPress={onPick}
       disabled={!canPick}
       accessibilityRole={canPick ? 'button' : undefined}
-      accessibilityLabel={canPick ? `Versión del audio: ${text}. Cambiar` : text}
+      accessibilityLabel={canPick ? tr('Versión del audio: {text}. Cambiar', { text }) : text}
     >
       <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
         {text}

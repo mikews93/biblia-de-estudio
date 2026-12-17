@@ -176,7 +176,7 @@ function OracionCard({
           {r ? <CheckIcon color={colors.warm} size={16} strokeWidth={2.4} /> : <PrayIcon color={colors.accent} size={16} />}
         </View>
         <Text style={[styles.kickerSmall, { color: r ? colors.warm : colors.muted, flex: 1 }]} numberOfLines={1}>
-          {r ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}` : `ORANDO DESDE EL ${corta(o.created).toUpperCase()}`}
+          {r ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}` : tr('ORANDO DESDE EL {corta}', { corta: corta(o.created).toUpperCase() })}
         </Text>
         <Pressable onPress={onEditar} hitSlop={10} accessibilityLabel={tr('Editar petición')} style={styles.iconBtn}>
           <PencilIcon color={colors.muted} size={17} />

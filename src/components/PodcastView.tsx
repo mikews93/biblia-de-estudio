@@ -250,7 +250,7 @@ export default function PodcastView({
         <Text style={{ color: colors.muted, marginTop: 4 }}>
           {subtitle}
           {` · ${version.sigla}`}
-          {ready ? ` · unos ${minutes(lines)} min` : ''}
+          {ready ? tr(' · unos {minutes} min', { minutes: minutes(lines) }) : ''}
         </Text>
 
         {/* El reproductor es la barra de abajo; aquí solo se empieza. Mientras suena, la transcripción lo sigue. */}

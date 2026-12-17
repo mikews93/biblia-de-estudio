@@ -84,7 +84,7 @@ export default function PanoramaScreen() {
         <View style={styles.kickerFila}>
           <CompassIcon color={colors.warm} size={14} strokeWidth={2} />
           <Text style={[styles.kicker, { color: colors.warm }]}>
-            PANORAMA{posicion > 0 ? ` · LIBRO ${posicion} DE 66` : ''}
+            PANORAMA{posicion > 0 ? tr(' · LIBRO {posicion} DE 66', { posicion }) : ''}
           </Text>
         </View>
         <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]} accessibilityRole="header">
@@ -114,7 +114,7 @@ export default function PanoramaScreen() {
         onPress={() => ir(verseHref(bookId, p.clave.capitulo, p.clave.versiculo))}
         style={({ pressed }) => [styles.clave, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.85 }]}
         accessibilityRole="button"
-        accessibilityLabel={`${p.clave.etiqueta}: ${cita}. Abrir en el lector`}
+        accessibilityLabel={tr('{etiqueta}: {cita}. Abrir en el lector', { etiqueta: p.clave.etiqueta, cita })}
       >
         <Text style={[styles.claveEtiqueta, { color: colors.warm }]}>{p.clave.etiqueta.toUpperCase()}</Text>
         <Text style={[styles.claveTexto, { color: colors.text, fontFamily: serif }]}>{clave?.texto ? `«${clave.texto}»` : ' '}</Text>
@@ -141,7 +141,7 @@ export default function PanoramaScreen() {
               (pressed || hovered) && { backgroundColor: colors.accentSoft },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`${parte.titulo}, capítulos ${parte.rango}. ${parte.texto} Leer desde el capítulo ${parte.desde}`}
+            accessibilityLabel={tr('{titulo}, capítulos {rango}. {texto} Leer desde el capítulo {desde}', { titulo: parte.titulo, rango: parte.rango, texto: parte.texto, desde: parte.desde })}
           >
             <View style={[styles.muestra, { backgroundColor: colors.warm, opacity: tonoDe(i) }]} />
             <View style={{ flex: 1 }}>

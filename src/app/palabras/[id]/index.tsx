@@ -109,7 +109,7 @@ function Palabra({ palabra }: { palabra: PalabraEnTema }) {
           icon={<TalkIcon color={colors.surface} size={20} />}
           filled
           title={t('Escúchala como pódcast')}
-          detail={`Ana y Tomás siguen ${palabra.nombre} por la Biblia`}
+          detail={t('Ana y Tomás siguen {nombre} por la Biblia', { nombre: palabra.nombre })}
           onPress={() => navigate(() => router.push(palabraPodcastHref(palabra.id) as never), 'forward')}
         />
         <LinkCard
@@ -136,7 +136,7 @@ function Palabra({ palabra }: { palabra: PalabraEnTema }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: `${palabra.nombre[0].toUpperCase()}${palabra.nombre.slice(1)} · La historia de una palabra` }} />
+      <Stack.Screen options={{ title: t('{palabra}{palabra2} · La historia de una palabra', { palabra: palabra.nombre[0].toUpperCase(), palabra2: palabra.nombre.slice(1) }) }} />
       {wide ? (
         <View style={styles.columns}>
           <ScrollView style={[styles.side, { borderColor: colors.border }]} contentContainerStyle={styles.sideContent}>
@@ -307,7 +307,7 @@ function Historia({
     <View style={styles.historia}>
       <Text style={[styles.historiaTitle, { color: colors.text, fontFamily: serif }]}>{t('El relato')}</Text>
       <Text style={[styles.historiaSub, { color: colors.muted }]}>
-        {`Cómo ${palabra.nombre} va mostrando algo nuevo de un pasaje a otro`}
+        {t('Cómo {nombre} va mostrando algo nuevo de un pasaje a otro', { nombre: palabra.nombre })}
       </Text>
 
       {relato.error || (relato.busy && empty) ? (
@@ -316,7 +316,7 @@ function Historia({
             colors={colors}
             busy={relato.busy}
             error={relato.error}
-            waiting={`Siguiendo ${palabra.nombre} por la Biblia con el léxico, la concordancia y la RV1909…`}
+            waiting={t('Siguiendo {nombre} por la Biblia con el léxico, la concordancia y la RV1909…', { nombre: palabra.nombre })}
             onRetry={relato.retry}
           />
           {!relato.error && (

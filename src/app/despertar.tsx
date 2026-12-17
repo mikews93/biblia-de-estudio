@@ -91,7 +91,7 @@ export default function DespertarScreen() {
     const voz = await vozDespertar();
     const cita = citaHablada(name(daily.book), daily.chapter, daily.verse);
     narrar(
-      [`${saludo}.`, `El versículo de hoy está en ${cita}.`, verseText],
+      [`${saludo}.`, tr('El versículo de hoy está en {cita}.', { cita }), verseText],
       (i) => {
         if (i !== null) return;
         setLeyendo(false);
@@ -193,7 +193,7 @@ export default function DespertarScreen() {
           <Text style={[styles.hello, { color: ink }]}>{saludo}</Text>
           <Text style={[styles.lead, { color: soft }]}>
             {modo === 'lectura' && lecturaTitulo
-              ? `Respira. En un momento empieza ${lecturaTitulo}.`
+              ? tr('Respira. En un momento empieza {lecturaTitulo}.', { lecturaTitulo })
               : modo === 'musica'
                 ? tr('Respira. Unos minutos de quietud antes de empezar.')
                 : tr('Respira. En un momento te leemos el versículo de hoy.')}

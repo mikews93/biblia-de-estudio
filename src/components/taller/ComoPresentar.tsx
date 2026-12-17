@@ -46,7 +46,7 @@ export default function ComoPresentar({ m, books, onClose }: { m: Mensaje; books
         <Opcion
           icon={ChurchIcon}
           titulo={t('En la iglesia, en vivo')}
-          detalle={`La congregación lo sigue en el teléfono con un código o un QR: ve el punto en que vas, abre los versículos en ${abbr} y hace las dinámicas que le mandes.`}
+          detalle={t('La congregación lo sigue en el teléfono con un código o un QR: ve el punto en que vas, abre los versículos en {abbr} y hace las dinámicas que le mandes.', { abbr })}
           extra={evento ? `Evento ${codigoLegible(evento.codigo)}` : undefined}
           onPress={usuario ? enLaIglesia : () => ir('/entrar')}
           busy={busy}

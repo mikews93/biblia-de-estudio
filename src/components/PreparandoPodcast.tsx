@@ -81,7 +81,7 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
       : tr('Con la voz del teléfono')
     : !enGuion && falta === 0
       ? tr('Ya casi: dando los últimos toques')
-      : `Faltan unos ${reloj(falta)}`;
+      : tr('Faltan unos {reloj}', { reloj: reloj(falta) });
 
   return (
     <View
@@ -100,7 +100,7 @@ export default function PreparandoPodcast({ colors, fase, desdeGuion, desdeVoces
             <Text style={[styles.title, { color: colors.text }]}>{listo ? 'Listo: ya empieza a sonar' : 'Preparando el pódcast'}</Text>
           )}
           <Text style={[styles.small, styles.tabular, { color: colors.muted, marginTop: 2 }]}>
-            {listo ? cuenta : `Paso ${Math.min(paso + 1, pasos.length)} de ${pasos.length} · ${cuenta}`}
+            {listo ? cuenta : tr('Paso {Math} de {length} · {cuenta}', { Math: Math.min(paso + 1, pasos.length), length: pasos.length, cuenta })}
           </Text>
         </View>
         {listo && (

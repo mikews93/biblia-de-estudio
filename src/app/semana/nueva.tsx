@@ -195,7 +195,7 @@ export default function NuevaSemana() {
               onPress={() => setNotas((n) => `${n.trimEnd()}${n.trim() ? '\n\n' : ''}${p}: `)}
               style={({ pressed }) => [styles.pista, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.7 }]}
               accessibilityRole="button"
-              accessibilityLabel={`Añadir «${p}» a las notas`}
+              accessibilityLabel={tr('Añadir «{p}» a las notas', { p })}
             >
               <Text style={{ color: colors.text, fontSize: 13 }}>
                 <Text style={{ color: colors.accent, fontWeight: '700' }}>＋ </Text>

@@ -33,7 +33,7 @@ export default function SermonDelDia({ books, colors, estilo }: { books: Book[];
       onPress={() => navigate(() => router.push(`/sermones/${s.id}` as never), 'forward')}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, estilo, pressed && { opacity: 0.85 }]}
       accessibilityRole="link"
-      accessibilityLabel={`Una palabra de ${p?.nombre}: ${titulo}, sobre ${pasajeDe(s, libro)}`}
+      accessibilityLabel={t('Una palabra de {nombre}: {titulo}, sobre {pasajeDe}', { nombre: p?.nombre, titulo, pasajeDe: pasajeDe(s, libro) })}
     >
       <View style={styles.head}>
         <View style={[styles.mono, { backgroundColor: colors.warmSoft }]}>

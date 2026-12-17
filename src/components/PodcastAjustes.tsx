@@ -70,7 +70,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
           on={grabando}
           icon={grabando ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.text} size={16} />}
           label={grabando ? reloj : grabado?.estado === 'error' ? 'Reintentar' : 'Voz natural'}
-          a11y={grabando ? `Grabando con voces naturales, lleva ${reloj}` : t('Grabar este pódcast con voces naturales')}
+          a11y={grabando ? t('Grabando con voces naturales, lleva {reloj}', { reloj }) : t('Grabar este pódcast con voces naturales')}
           onPress={() => setHoja('grabar')}
         />
       )}
@@ -98,7 +98,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
         <Hoja colors={colors} kicker={t('Voces naturales')} title={t('Escuchar con voces naturales')} onClose={() => setHoja(null)}>
           <Text style={[styles.nota, { color: colors.muted }]}>
             {grabando
-              ? `Se está grabando (lleva ${reloj}). Suele tardar un minuto y medio; puedes seguir escuchando, leyendo o incluso salir de la app: al volver la encuentras lista.`
+              ? t('Se está grabando (lleva {reloj}). Suele tardar un minuto y medio; puedes seguir escuchando, leyendo o incluso salir de la app: al volver la encuentras lista.', { reloj })
               : grabado.estado === 'error'
                 ? grabado.error
                 : t('Nadie lo ha grabado aún. Se graba una vez, en uno o dos minutos, y queda lista para todos. Mientras tanto sigue sonando con la voz del teléfono.')}

@@ -191,7 +191,7 @@ export default function GroupScreen() {
             ? t('Nadie ha leído todavía hoy.')
             : readCount === group.miembros.length
               ? t('Hoy leyeron todos.')
-              : `${readCount} de ${group.miembros.length} ya leyeron hoy.`}
+              : t('{readCount} de {length} ya leyeron hoy.', { readCount, length: group.miembros.length })}
         </Text>
       </Card>
 
@@ -219,8 +219,8 @@ export default function GroupScreen() {
       <Meter value={group.semana.dias} max={group.semana.meta} colors={colors} />
       <Text style={[text.small, { color: colors.text, marginTop: 8 }]}>
         {weekDone
-          ? `¡Meta de la semana cumplida entre todos! ${group.semana.dias} días con la Palabra.`
-          : `Entre todos llevan ${group.semana.dias} de ${group.semana.meta} días de lectura esta semana (5 por persona).`}
+          ? t('¡Meta de la semana cumplida entre todos! {dias} días con la Palabra.', { dias: group.semana.dias })
+          : t('Entre todos llevan {dias} de {meta} días de lectura esta semana (5 por persona).', { dias: group.semana.dias, meta: group.semana.meta })}
       </Text>
 
       <View style={[styles.tabs, { borderColor: colors.border }]}>
@@ -281,7 +281,7 @@ export default function GroupScreen() {
           <Pressable
             onPress={() => navigate(() => router.push(`/comunidades/persona/${m.id}`), 'forward')}
             accessibilityRole="link"
-            accessibilityLabel={`Ver el perfil de ${m.nombre}`}
+            accessibilityLabel={t('Ver el perfil de {nombre}', { nombre: m.nombre })}
             style={({ pressed }) => [styles.personLink, pressed && { opacity: 0.7 }]}
           >
             <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} size={32} />
@@ -378,7 +378,7 @@ function RetoReading({
   const { def, tint } = reto;
   const i = reading.dia - 1;
   const open = (chapter: number) => navigate(() => router.push(chapterHref(reading.libro, chapter)), 'forward');
-  const kicker = `Reto de ${tint.name}`.toUpperCase();
+  const kicker = t('Reto de {name}', { name: tint.name }).toUpperCase();
   if (reading.estado === 'activo' && reading.capitulos[0]) {
     return (
       <>

@@ -54,7 +54,7 @@ export default function AyudaScreen() {
             <Text style={[styles.linea, { color: colors.text }]}>{linea.linea}</Text>
             <Text style={[styles.numero, { color: colors.accent }]}>{telefonoBonito(linea.tel)}</Text>
             {linea.nota && <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>{linea.nota}</Text>}
-            <Button label={`Llamar al ${telefonoBonito(linea.tel)}`} onPress={() => llamar(linea.tel)} style={{ marginTop: 14 }} />
+            <Button label={t('Llamar al {telefonoBonito}', { telefonoBonito: telefonoBonito(linea.tel) })} onPress={() => llamar(linea.tel)} style={{ marginTop: 14 }} />
           </>
         ) : (
           <Text style={[text.body, { color: colors.text }]}>{t('Elige tu país para ver la línea de ayuda gratuita.')}</Text>

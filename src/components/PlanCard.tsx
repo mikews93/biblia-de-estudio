@@ -65,7 +65,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
         <PortadaPlan id={plan.def} colors={colors} style={[styles.portada, { backgroundColor: tint?.soft ?? colors.accentSoft }]} />
       )}
       <View style={styles.head}>
-        <Text style={[styles.kicker, { color: accent }]}>{tint ? `Reto de ${tint.name}` : 'Tu plan'}</Text>
+        <Text style={[styles.kicker, { color: accent }]}>{tint ? t('Reto de {name}', { name: tint.name }) : 'Tu plan'}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           {status.doneDays} de {days.length} {days.length === 1 ? 'día' : 'días'}
         </Text>

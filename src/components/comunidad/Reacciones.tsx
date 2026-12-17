@@ -96,7 +96,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
               onPress={() => reaccionar(r.valor)}
               accessibilityRole="button"
               aria-selected={on}
-              accessibilityLabel={on ? `${r.hecho}. Tocar para quitar` : r.nombre}
+              accessibilityLabel={on ? t('{hecho}. Tocar para quitar', { hecho: r.hecho }) : r.nombre}
               testID={`reaccion-${r.valor}`}
               style={({ pressed }) => [
                 grande ? styles.pildoraGrande : styles.pildora,
@@ -140,7 +140,7 @@ export default function Reacciones({ post, grande, extra }: Props) {
             autoFocus
             onSubmitEditing={enviar}
             returnKeyType="send"
-            accessibilityLabel={`Unas palabras para ${nombre}`}
+            accessibilityLabel={t('Unas palabras para {nombre}', { nombre })}
             style={[styles.input, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
           />
           <Pressable

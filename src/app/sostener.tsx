@@ -326,7 +326,7 @@ function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
               key={monto}
               onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
               accessibilityRole="link"
-              accessibilityLabel={`Sembrar ${monto} dólares cada mes`}
+              accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
               style={({ pressed }) => [
                 styles.monto,
                 lleno ? { backgroundColor: colors.accent } : { borderColor: colors.accent, borderWidth: 1 },
@@ -364,7 +364,7 @@ function BotonPago({ pago, colors }: { pago: Pago; colors: Colors }) {
         onPress={() => pago.enlace && Linking.openURL(pago.enlace)}
         disabled={!abierto}
         accessibilityRole="link"
-        accessibilityLabel={abierto ? pago.boton : `${pago.boton}: muy pronto`}
+        accessibilityLabel={abierto ? pago.boton : t('{boton}: muy pronto', { boton: pago.boton })}
         style={({ pressed }) => [
           styles.button,
           styles.pago,

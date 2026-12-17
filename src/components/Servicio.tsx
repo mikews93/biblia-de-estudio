@@ -42,7 +42,7 @@ function Tarjeta({ colors }: { colors: Colors }) {
             pressed && { transform: [{ scale: 0.94 }] },
           ]}
           accessibilityRole={nivel ? 'button' : undefined}
-          accessibilityLabel={nivel ? `Estrella del servicio: ${nivel.titulo}` : undefined}
+          accessibilityLabel={nivel ? t('Estrella del servicio: {titulo}', { titulo: nivel.titulo }) : undefined}
           testID="servicio-estrella"
         >
           <StarIcon color={nivel ? colors.warm : colors.muted} size={34} filled={!!nivel} strokeWidth={1.6} />
@@ -71,7 +71,7 @@ function Tarjeta({ colors }: { colors: Colors }) {
       </View>
 
       {siguiente && (
-        <View style={styles.proxima} accessibilityLabel={`Próximo nivel: ${siguiente.titulo}, ${s.total} de ${siguiente.meta}`}>
+        <View style={styles.proxima} accessibilityLabel={t('Próximo nivel: {titulo}, {total} de {meta}', { titulo: siguiente.titulo, total: s.total, meta: siguiente.meta })}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{t('PRÓXIMO NIVEL')}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>

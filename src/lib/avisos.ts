@@ -18,6 +18,7 @@ import { EstadoAvisos, HORA_POR_DEFECTO, Silencio, SILENCIO_POR_DEFECTO } from '
 import { HORA_FINAL, type EstadoRacha, type TipoRacha } from './rachaTexto';
 import { DESPERTADOR_POR_DEFECTO, Despertador } from './despertarTexto';
 import { sessionKey } from './comunidad';
+import { idiomaActual } from './i18n';
 import { Book } from './data';
 import { MyPlan, planDays, planDef } from './planes';
 import { PUSH_NATIVO, tokenNativo } from './pushNativo';
@@ -152,7 +153,7 @@ async function api<T = Record<string, unknown>>(accion: string, body: Record<str
   try {
     res = await fetch(`${API}/api/notificaciones`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(llave ? { Authorization: `Bearer ${llave}` } : {}) },
+      headers: { 'Content-Type': 'application/json', 'X-Idioma': idiomaActual(), ...(llave ? { Authorization: `Bearer ${llave}` } : {}) },
       body: JSON.stringify({ accion, ...body }),
     });
   } catch {

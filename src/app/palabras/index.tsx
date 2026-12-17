@@ -47,7 +47,7 @@ export default function Palabras() {
           <Pressable
             onPress={() => open(semana.id)}
             accessibilityRole="link"
-            accessibilityLabel={`Palabra de la semana: ${semana.nombre}`}
+            accessibilityLabel={tr('Palabra de la semana: {nombre}', { nombre: semana.nombre })}
             style={({ pressed, hovered }: Hover) => [
               styles.feature,
               { backgroundColor: colors.surface, borderColor: colors.border },

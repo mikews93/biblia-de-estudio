@@ -153,7 +153,7 @@ function Avance({ colors, hechas, total }: { colors: Colors; hechas: number; tot
       <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel={t('Salir del reto')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <CloseIcon color={colors.text} size={18} />
       </Pressable>
-      <View style={styles.rayas} accessibilityLabel={`Pregunta ${hechas} de ${total}`}>
+      <View style={styles.rayas} accessibilityLabel={t('Pregunta {hechas} de {total}', { hechas, total })}>
         {Array.from({ length: total }, (_, n) => (
           <View key={n} style={[styles.raya, { backgroundColor: n < hechas ? colors.warm : colors.border }]} />
         ))}
@@ -183,7 +183,7 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
     reto.tipo === 'mensaje'
       ? `Del mensaje${reto.pasaje && reto.pasaje !== reto.titulo ? ` sobre ${reto.pasaje}` : ''}. Repasa lo que escuchaste y mira cómo respondió tu iglesia.`
       : reto.tipo === 'semana'
-        ? `Cada semana, un capítulo para repasar con toda la comunidad de Zarza. Esta semana, ${reto.pasaje}.`
+        ? t('Cada semana, un capítulo para repasar con toda la comunidad de Zarza. Esta semana, {pasaje}.', { pasaje: reto.pasaje })
         : `${reto.pasaje ?? t('El capítulo')} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
   const filas: { icono: ReactNode; titulo: string; detalle: string }[] = [
     {
@@ -777,7 +777,7 @@ function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso:
                     ? res.elegida === res.correcta
                       ? t('La recordaste. Ya es tuya.')
                       : t('Esta vez sí. Así se aprende: volviendo.')
-                    : `Era la ${LETRAS[res.correcta]}. Ahora sí se queda.`}
+                    : t('Era la {correcta}. Ahora sí se queda.', { correcta: LETRAS[res.correcta] })}
                 </Text>
                 {res.solucion && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>{res.solucion}</Text>}
                 {res.cita && (

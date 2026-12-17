@@ -145,10 +145,10 @@ export function PlanFila({ plan, books, words, colors, primera }: { plan: MyPlan
   const dia = status.next !== null ? days[status.next] : null;
   const pendiente = dia?.readings.find((i) => !plan.done[i]);
   const hoy = dia ? readingsLabel(plan, dia.readings, books) : '';
-  const kicker = tint ? `Reto de ${tint.name}` : 'Tu plan';
+  const kicker = tint ? t('Reto de {name}', { name: tint.name }) : 'Tu plan';
   const detalle = esperando
-    ? `Empieza el ${fecha(plan.started)}`
-    : [dia ? `Hoy: ${hoy}` : null, days.length ? `día ${Math.min(status.doneDays + 1, days.length)} de ${days.length}` : null, juntos].filter(Boolean).join(' · ');
+    ? t('Empieza el {fecha}', { fecha: fecha(plan.started) })
+    : [dia ? `Hoy: ${hoy}` : null, days.length ? t('día {Math} de {length}', { Math: Math.min(status.doneDays + 1, days.length), length: days.length }) : null, juntos].filter(Boolean).join(' · ');
   const abrir = () => {
     tocar('hoy', 'plan');
     if (esperando || pendiente === undefined) return navigate(() => router.push(`/planes/${plan.def}`), 'forward');

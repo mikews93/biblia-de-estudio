@@ -117,14 +117,14 @@ export default function Invitacion() {
             {relacion === 'yo'
               ? t('Este es tu enlace de invitación')
               : amigos
-                ? `Tú y ${first} leen la Biblia juntos`
-                : `${host.nombre} te invita a leer la Biblia en Zarza`}
+                ? t('Tú y {first} leen la Biblia juntos', { first })
+                : t('{nombre} te invita a leer la Biblia en Zarza', { nombre: host.nombre })}
           </Text>
           <Text style={[text.body, styles.center, { color: colors.muted, maxWidth: 440 }]}>
             {relacion === 'yo'
               ? t('Así lo verán tus amigos. Quien se una con él quedará como tu amigo.')
               : amigos
-                ? `Verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten. ${first} ya lo sabe.`
+                ? t('Verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten. {first} ya lo sabe.', { first })
                 : t('Una Biblia de estudio gratis, en español, sin anuncios. Para leer cada día y en compañía.')}
           </Text>
 

@@ -151,7 +151,7 @@ export default function AcercaScreen() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[styles.graciasTitulo, { color: colors.text }]}>{t('Gracias, ya nos llegó')}</Text>
                 <Text style={[text.small, { color: colors.muted, lineHeight: 18 }]}>
-                  {contacto.trim() ? `Si hace falta, te escribimos a ${contacto.trim()}.` : t('Lo revisamos con la versión y la pantalla donde estabas.')}
+                  {contacto.trim() ? t('Si hace falta, te escribimos a {contacto}.', { contacto: contacto.trim() }) : t('Lo revisamos con la versión y la pantalla donde estabas.')}
                 </Text>
               </View>
               <Button label={t('Contar otro')} kind="quiet" onPress={() => setEnviado(false)} />
@@ -233,8 +233,8 @@ function EstadoCard({
         ? t('Todo lo que ya corregimos está en tu teléfono.')
         : nueva
           ? nativa
-            ? `Publicados el ${fechaLegible(publicada!.fecha)}. Llegarán a esta app con su próxima versión; mientras, la web ya los tiene.`
-            : `Publicada el ${fechaLegible(publicada!.fecha)}. Actualiza para tener lo último que corregimos.`
+            ? t('Publicados el {fechaLegible}. Llegarán a esta app con su próxima versión; mientras, la web ya los tiene.', { fechaLegible: fechaLegible(publicada!.fecha) })
+            : t('Publicada el {fechaLegible}. Actualiza para tener lo último que corregimos.', { fechaLegible: fechaLegible(publicada!.fecha) })
           : t('Revisa tu conexión e inténtalo de nuevo.');
 
   return (

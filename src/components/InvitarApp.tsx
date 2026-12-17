@@ -78,7 +78,7 @@ export default function InvitarApp() {
   const cerrar = (accion: 'cerrar' | 'abrir') => {
     guardar(recordar(leer(), accion, hoy()));
     evento('Invitar app', { accion, donde });
-    contar(`funcion:invitar-app-${accion}`).catch(() => {});
+    contar(tr('funcion:invitar-app-{accion}', { accion })).catch(() => {});
     if (accion === 'cerrar') setCerrado(true);
   };
 
@@ -91,7 +91,7 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
   const [entra] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    contar(`funcion:invitar-app-ver`).catch(() => {});
+    contar(tr('funcion:invitar-app-ver', {  })).catch(() => {});
     evento('Invitar app', { accion: 'ver', donde });
     Animated.spring(entra, { toValue: 1, speed: 14, bounciness: 4, useNativeDriver: false }).start();
   }, [donde, entra]);

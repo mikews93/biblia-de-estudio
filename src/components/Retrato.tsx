@@ -7,6 +7,7 @@ import { Image, Platform, View } from 'react-native';
 import { Icono } from '@/components/Icono';
 import type { Tipo } from '@/lib/fichas';
 import { Colors, isDark } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 const BASE = process.env.EXPO_PUBLIC_DATA_URL?.replace(/\/data\/?$/, '') ?? (Platform.OS === 'web' ? '' : 'https://zarzabiblia.com');
 export const retratoUrl = (id: string) => `${BASE}/retratos/${id}.webp`;
@@ -28,7 +29,7 @@ export default function Retrato({ id, tipo, nombre, colors, size, radio = size *
     <View
       style={{ width: size, height: size, borderRadius: radio, overflow: 'hidden', backgroundColor: colors.accentSoft }}
       accessibilityRole="image"
-      accessibilityLabel={`Retrato en acuarela de ${nombre}`}
+      accessibilityLabel={t('Retrato en acuarela de {nombre}', { nombre })}
     >
       {!listo && (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>

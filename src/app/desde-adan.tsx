@@ -335,12 +335,12 @@ function Ficha({
         <Text style={[styles.fichaAños, { color: colors.warm }]}>{v.años} años</Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13.5, marginTop: 2 }}>
-        {v.padre ? `Hijo de ${v.padre} · ` : ''}Del año {v.nace.toLocaleString('es')} al {v.muere.toLocaleString('es')} desde Adán{v.llevado ? ', cuando Dios se lo llevó' : ''}
+        {v.padre ? t('Hijo de {padre} · ', { padre: v.padre }) : ''}Del año {v.nace.toLocaleString('es')} al {v.muere.toLocaleString('es')} desde Adán{v.llevado ? ', cuando Dios se lo llevó' : ''}
       </Text>
 
       <View style={styles.dato}>
         <Text style={[styles.datoTxt, { color: colors.text }]}>
-          {v.vidaRefs.length > 1 ? `${v.años} años: lo que vivió antes y después de tener al hijo` : `Vivió ${v.años} años`}
+          {v.vidaRefs.length > 1 ? t('{años} años: lo que vivió antes y después de tener al hijo', { años: v.años }) : t('Vivió {años} años', { años: v.años })}
         </Text>
         <Citas refs={v.vidaRefs} colors={colors} etiqueta={etiqueta} abrir={abrir} />
       </View>
@@ -374,7 +374,7 @@ function Ficha({
       )}
 
       <Text style={[styles.seccion, { color: colors.muted, marginTop: 14 }]}>
-        {conocio.length ? `VIVIÓ A LA VEZ QUE ${conocio.length} DE ESTA LÍNEA` : t('NO COINCIDIÓ CON NADIE DE ESTA LÍNEA')}
+        {conocio.length ? t('VIVIÓ A LA VEZ QUE {length} DE ESTA LÍNEA', { length: conocio.length }) : t('NO COINCIDIÓ CON NADIE DE ESTA LÍNEA')}
       </Text>
       <View style={styles.conocio}>
         {conocio.map(({ vida, años }) => (

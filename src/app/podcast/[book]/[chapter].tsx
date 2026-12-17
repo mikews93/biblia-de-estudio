@@ -116,7 +116,7 @@ function PodcastCapitulo({
       recorded={recorded}
       waiting="Escribiendo la conversación con el texto, el griego y las referencias…"
       seguir={seguir}
-      disclaimer={`Generado con IA solo a partir de la ${version.sigla}, el texto original de STEPBible y las referencias de OpenBible.info. Los números llevan a la fuente de cada idea.`}
+      disclaimer={t('Generado con IA solo a partir de la {sigla}, el texto original de STEPBible y las referencias de OpenBible.info. Los números llevan a la fuente de cada idea.', { sigla: version.sigla })}
     />
   );
 }

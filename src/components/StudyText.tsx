@@ -339,7 +339,7 @@ function VerseQuote({ cita, colors, onOpen }: { cita: string; colors: Colors; on
     <Pressable
       onPress={() => onOpen(quoted.ref)}
       accessibilityRole="link"
-      accessibilityLabel={`${quoted.label}: leer en su capítulo`}
+      accessibilityLabel={tr('{label}: leer en su capítulo', { label: quoted.label })}
       style={({ pressed }) => [...style, pressed && { opacity: 0.7 }]}
     >
       {body}

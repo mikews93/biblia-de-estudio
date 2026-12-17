@@ -46,6 +46,14 @@ describe('el correo para recuperar la contraseña', () => {
     expect(c.html).toContain('Ana &lt;b&gt;');
     expect(c.html).not.toContain('<b>');
   });
+
+  it('sale en el idioma de la app de quien lo pidió', () => {
+    const en = correoRecuperar('Ana', 'https://zarzabiblia.com/recuperar/abc', 'en');
+    expect(en.subject).toBe('Your link to change your password');
+    expect(en.html).toContain('lang="en"');
+    expect(en.html).toContain('Choose a new password');
+    expect(correoRecuperar('Ana', 'https://zarzabiblia.com/recuperar/abc', 'pt').text).toMatch(/^Olá, Ana:/);
+  });
 });
 
 describe.skipIf(!DB_URL)('/api/comunidades: recuperar la contraseña', () => {

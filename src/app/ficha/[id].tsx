@@ -541,7 +541,7 @@ function LeccionesVida({ ficha, lecciones, books, colors, onRef }: { ficha: Fich
   return (
     <Appear style={{ marginTop: 36 }}>
       <Text style={[styles.kicker, { color: colors.warm, letterSpacing: 2.4 }]}>{tr('LECCIONES DE SU VIDA')}</Text>
-      <Text style={[styles.tituloCamino, { color: colors.text }]}>{lecciones.caidas.length ? `Luces y sombras de ${nombre}` : `El camino de ${nombre}`}</Text>
+      <Text style={[styles.tituloCamino, { color: colors.text }]}>{lecciones.caidas.length ? tr('Luces y sombras de {nombre}', { nombre }) : tr('El camino de {nombre}', { nombre })}</Text>
       <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>{tr('En el orden en que lo cuenta la Biblia. Toca la cita para leerla.')}</Text>
       <View style={{ marginTop: 22 }}>
         {camino.map((l, i) => {
@@ -840,7 +840,7 @@ function MapaLugar({ ficha, colors, onOpen }: { ficha: Ficha; colors: Colors; on
     <Section
       title={tr('Dónde estaba')}
       colors={colors}
-      hint={ficha.mapa.cercaDe ? `Se ubica cerca de ${ficha.mapa.cercaDe}; el punto es el de ese lugar.` : tr('En gris, otros lugares que se nombran con este. Toca uno para ver su ficha.')}
+      hint={ficha.mapa.cercaDe ? tr('Se ubica cerca de {cercaDe}; el punto es el de ese lugar.', { cercaDe: ficha.mapa.cercaDe }) : tr('En gris, otros lugares que se nombran con este. Toca uno para ver su ficha.')}
     >
       <PlaceMap
         places={places}

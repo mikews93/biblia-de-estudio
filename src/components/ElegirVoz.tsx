@@ -92,7 +92,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
               {v
                 ? [v.genero && GENERO[v.genero], v.acento, v.sinInternet && 'sin internet'].filter(Boolean).join(' · ')
                 : auto
-                  ? `La más natural de aquí: ${auto.nombre}, ${auto.acento}`
+                  ? tr('La más natural de aquí: {nombre}, {acento}', { nombre: auto.nombre, acento: auto.acento })
                   : tr('Buscando voces…')}
             </Text>
           </View>
@@ -126,7 +126,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
             accessibilityRole="button"
             style={({ pressed }) => [styles.verTodas, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{todas ? 'Ver menos' : `Ver todas (${voces.length})`}</Text>
+            <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13 }}>{todas ? 'Ver menos' : tr('Ver todas ({length})', { length: voces.length })}</Text>
             <View style={todas && { transform: [{ rotate: '180deg' }] }}>
               <ChevronDownIcon color={colors.warm} size={16} />
             </View>
@@ -137,7 +137,7 @@ export default function ElegirVoz({ papel, muestra, ritmo, automatica, sinNota, 
         <Text style={[styles.nota, { color: colors.muted }]}>
           {actual?.calidad === 'natural'
             ? tr('Habla tu propio dispositivo: no tiene costo ni gasta nada del servidor.')
-            : `Habla tu propio dispositivo, sin costo. ${consejoVoz()}`}
+            : tr('Habla tu propio dispositivo, sin costo. {consejoVoz}', { consejoVoz: consejoVoz() })}
         </Text>
       )}
     </View>

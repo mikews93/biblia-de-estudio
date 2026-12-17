@@ -109,7 +109,7 @@ export default function Conexiones() {
         <Text style={[styles.title, { color: colors.text }]}>{t('Toda la Biblia, conectada')}</Text>
         <Text style={[styles.lead, { color: colors.text }]}>
           Cada arco une dos capítulos que se citan o se explican uno al otro.
-          {resumen ? ` Son ${miles(resumen.versiculos)} conexiones, de Génesis a Apocalipsis.` : ''}
+          {resumen ? t(' Son {miles} conexiones, de Génesis a Apocalipsis.', { miles: miles(resumen.versiculos) }) : ''}
         </Text>
 
         <View style={styles.grafico}>

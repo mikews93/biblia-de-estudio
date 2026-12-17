@@ -55,7 +55,7 @@ export default function EnVivoGrupo({ group, books, passage }: { group: string; 
       <Pressable
         onPress={() => enter(sala.codigo)}
         accessibilityRole="button"
-        accessibilityLabel={`En vivo ahora: ${name} ${sala.estado.capitulo}. Entrar a la lectura`}
+        accessibilityLabel={tr('En vivo ahora: {name} {capitulo}. Entrar a la lectura', { name, capitulo: sala.estado.capitulo })}
         style={({ pressed }) => [styles.live, { backgroundColor: colors.surface, borderColor: LIVE_RED }, pressed && { opacity: 0.9 }]}
       >
         <View style={styles.liveHead}>
@@ -91,7 +91,7 @@ export default function EnVivoGrupo({ group, books, passage }: { group: string; 
         </View>
       </View>
       <Button
-        label={name ? `Empezar con ${name} ${passage!.chapter}` : tr('Empezar en vivo')}
+        label={name ? tr('Empezar con {name} {chapter}', { name, chapter: passage!.chapter }) : tr('Empezar en vivo')}
         icon={LiveIcon}
         onPress={start}
         busy={busy}

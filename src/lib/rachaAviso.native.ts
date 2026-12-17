@@ -16,6 +16,8 @@ import { enSilencio, Silencio } from './avisosTexto';
 import { useRachas } from './racha';
 import { EstadoRacha, fechaLocal, horaDelAviso, MomentoRacha, rachaMessage, rachaParaAvisos, TIPOS_RACHA } from './rachaTexto';
 import { useTranquila } from './tranquila';
+import { traducirAviso } from './avisosIdioma';
+import { idiomaActual } from './i18n';
 
 const TIPO = 'racha';
 
@@ -35,7 +37,8 @@ async function programar(rachas: EstadoRacha[], habitual: number | null, prefs: 
       if (silencio.activo && enSilencio(minutos, silencio.desde, silencio.hasta)) continue;
       const [y, m, d] = fecha.split('-').map(Number);
       const cuando = new Date(y, m - 1, d, Math.floor(minutos / 60), minutos % 60);
-      const aviso = rachaMessage(rachas, momento, fecha);
+      const r = rachaMessage(rachas, momento, fecha);
+      const aviso = r && traducirAviso(r, idiomaActual());
       if (!aviso || cuando.getTime() <= Date.now()) continue;
       await Notifications.scheduleNotificationAsync({
         content: { title: aviso.title, body: aviso.body, data: { tipo: TIPO, url: aviso.url } },

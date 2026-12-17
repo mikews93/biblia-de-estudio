@@ -107,7 +107,7 @@ export default function CrearPlan() {
   const quitarDia = async (i: number) => {
     const d = plan.dias[i];
     const lleno = d.nota || d.pregunta || d.titulo || d.lecturas.length;
-    if (lleno && !(await confirm(`¿Quitar el día ${i + 1}?`, tr('Se borra lo que escribiste en ese día.'), tr('Quitar')))) return;
+    if (lleno && !(await confirm(tr('¿Quitar el día {i}?', { i: i + 1 }), tr('Se borra lo que escribiste en ese día.'), tr('Quitar')))) return;
     cambiar({ dias: plan.dias.filter((_, j) => j !== i) });
   };
 
@@ -337,7 +337,7 @@ function Dia({
     }
     const juntas = [...dia.lecturas, ...nuevas.filter(([b, c]) => !dia.lecturas.some(([x, y]) => x === b && y === c))];
     if (juntas.length > MAX_LECTURAS_DIA) {
-      setAviso(`Un día lleva hasta ${MAX_LECTURAS_DIA} capítulos.`);
+      setAviso(tr('Un día lleva hasta {MAX_LECTURAS_DIA} capítulos.', { MAX_LECTURAS_DIA }));
       return;
     }
     onChange({ lecturas: juntas });
