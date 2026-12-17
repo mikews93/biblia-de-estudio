@@ -110,9 +110,11 @@ function Hero({
             <PlanIcon icono={def.icono} color={tint.accent} size={200} strokeWidth={1.1} />
           </View>
         )}
-        <View style={[styles.badge, { backgroundColor: tint.accent }]}>
-          <PlanIcon icono={def.icono} color={tint.soft} size={26} />
-        </View>
+        {!tienePortada(def.id) && (
+          <View style={[styles.badge, { backgroundColor: tint.accent }]}>
+            <PlanIcon icono={def.icono} color={tint.soft} size={26} />
+          </View>
+        )}
         <Text style={[styles.kicker, { color: tint.accent, marginTop: 16 }]}>
           Reto de temporada · {tint.name} {run.year}
         </Text>

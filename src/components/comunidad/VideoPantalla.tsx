@@ -3,7 +3,7 @@ import { useEvent } from 'expo';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { type ReactNode, memo, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -156,7 +156,11 @@ export default memo(function VideoPantalla({
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.centro]}>
-            <FlameIcon color="rgba(255,255,255,0.12)" size={Math.min(w, h) * 0.5} filled />
+            <Image
+              source={require('../../../assets/icono/logo-512.png')}
+              style={{ width: Math.min(w, h) * 0.6, height: Math.min(w, h) * 0.6, opacity: 0.5 }}
+              accessibilityIgnoresInvertColors
+            />
           </View>
         )}
 
