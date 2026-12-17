@@ -194,6 +194,8 @@ export async function GET(request: Request) {
       return json({
         muestra,
         apiBible: api,
+        // De la lista de la app, cuáles salen por YouVersion (las demás faltan o van por API.Bible)
+        enYouversion: LICENSED.filter((v) => yvIdOf(v, yv)).map((v) => v.abbr),
         youversion: YV_KEY ? { respuestas: yvLog, biblias: yv.map((b) => `${b.id} ${b.abbreviation ?? ''} ${b.title ?? ''}`) } : 'sin YVP_APP_KEY',
       });
     }
