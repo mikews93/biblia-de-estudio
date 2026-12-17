@@ -19,6 +19,16 @@ Fuente: archivos USFM de eBible.org (ebible.org no se puede abrir desde todos lo
 Fuente: scrollmapper/bible_databases (módulos de CrossWire, ya con la numeración de la RV).
 - rv1865: Reina-Valera 1865 con arreglos ortográficos. Dominio público.
 
+Otros idiomas, de los USFM de eBible.org (solo los 66 libros):
+- bsb: Berean Standard Bible (inglés), dominio público desde 2023.
+- kjv: King James Version 1769 (inglés), dominio público.
+- web: World English Bible (inglés), dominio público.
+- blivre: Bíblia Livre (portugués, revisión de la Almeida), © 2018 Diego Santos, Mario Sérgio y Marco Teles,
+  redistribuible.
+- lsg: Louis Segond 1910 (francés), dominio público.
+- lut: Lutherbibel 1912 (alemán), dominio público.
+- riv: Riveduta 1927 de Giovanni Luzzi (italiano), dominio público.
+
 No se incluye la Versión Biblia Libre (de Jonathan Gallagher, adventista): la app evita esas fuentes.
 """
 
@@ -44,7 +54,12 @@ EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main/"
 CHECK_CORPUS = {"pdt": "corpus/spa-spapddpt.txt", "bes": "corpus/spa-spabes.txt"}
 ALT_NAMES = {"nam": ["nahum"]}  # nombres de carpeta que en alguna versión no siguen la regla general
 USFM = "https://ebible.org/Scriptures/{id}_usfm.zip"
-USFM_VERSIONS = {"blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt"}
+USFM_VERSIONS = {
+    "blm": "spablm", "rvg": "sparvg", "pdt": "spapddpt",
+    # Otros idiomas (todas de dominio público salvo la Bíblia Livre, redistribuible), sin los deuterocanónicos
+    "bsb": "engbsb", "kjv": "eng-kjv2006", "web": "engwebp",
+    "blivre": "porbr2018", "lsg": "fraLSG", "lut": "deu1912", "riv": "ita1927",
+}
 SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/{name}.json"
 SCROLLMAPPER_VERSIONS = {"rv1865": "SpaRV1865"}
 # Códigos USFM de los 66 libros, en el orden de BOOKS
