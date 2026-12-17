@@ -13,6 +13,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import EnlaceExportar from '@/components/EnlaceExportar';
 
+import { t } from '@/lib/i18n';
 type Filter = 'todo' | 'notas' | HighlightColor;
 
 /** «Mis resaltados y notas»: todo lo que la persona marcó o escribió, lo más reciente primero. */
@@ -35,7 +36,7 @@ export default function MisNotas() {
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? '';
 
   const filters: { value: Filter; label: string }[] = [
-    { value: 'todo', label: 'Todo' },
+    { value: 'todo', label: t('Todo') },
     { value: 'notas', label: `Notas (${Object.keys(notes).length})` },
     ...(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[])
       .filter((c) => Object.values(marks).some((m) => m.color === c))
@@ -44,13 +45,12 @@ export default function MisNotas() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Mis resaltados y notas' }} />
+      <Stack.Screen options={{ title: t('Mis resaltados y notas') }} />
       {total === 0 ? (
         <View style={{ gap: 10, marginTop: 12 }}>
-          <Text style={[text.title, { color: colors.text }]}>Aún no hay nada aquí</Text>
+          <Text style={[text.title, { color: colors.text }]}>{t('Aún no hay nada aquí')}</Text>
           <Text style={[text.body, { color: colors.muted }]}>
-            Mientras lees, toca un versículo: puedes resaltarlo con un color o escribir una nota con lo que Dios te dice.
-            Todo se guarda aquí, solo para ti.
+            {t('Mientras lees, toca un versículo: puedes resaltarlo con un color o escribir una nota con lo que Dios te dice. Todo se guarda aquí, solo para ti.')}
           </Text>
         </View>
       ) : (
@@ -70,7 +70,7 @@ export default function MisNotas() {
             ))}
           </View>
           <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 20, justifyContent: 'center' }}>
-            <Text style={[text.small, { color: colors.muted, flexShrink: 1 }]}>Tus notas y resaltados se guardan solo en este dispositivo.</Text>
+            <Text style={[text.small, { color: colors.muted, flexShrink: 1 }]}>{t('Tus notas y resaltados se guardan solo en este dispositivo.')}</Text>
           </IconText>
           <EnlaceExportar />
         </>
@@ -127,7 +127,7 @@ function Item({
         </Text>
       </Pressable>
       {note && (
-        <Pressable onPress={() => onEdit(reference, verseText)} style={[styles.note, { borderColor: colors.accent }]} accessibilityLabel="Editar nota">
+        <Pressable onPress={() => onEdit(reference, verseText)} style={[styles.note, { borderColor: colors.accent }]} accessibilityLabel={t('Editar nota')}>
           <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{note}</Text>
         </Pressable>
       )}

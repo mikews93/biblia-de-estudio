@@ -16,6 +16,7 @@ import { bloques, enlazar } from '@/lib/sermonesTexto';
 import { Colors, sans, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function LecturaScreen() {
   const { obra, clave, t } = useLocalSearchParams<{ obra: string; clave: string; t?: string }>();
   const id = String(obra ?? '');
@@ -86,7 +87,7 @@ function Lectura({ obra, clave, titulo }: { obra: string; clave: string; titulo:
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: info?.corto ?? 'Fuente' }} />
+      <Stack.Screen options={{ title: info?.corto ?? tr('Fuente') }} />
       <Appear>
         <Text style={[styles.overline, { color: colors.warm }]}>{info ? `${info.corto} · ${info.autor}` : ' '}</Text>
         {nombre ? (
@@ -115,11 +116,11 @@ function Lectura({ obra, clave, titulo }: { obra: string; clave: string; titulo:
       {!!vivo && <Cuerpo texto={sinCabecera(vivo, st.textos.length)} books={books} colors={colors} onRef={abrirRef} />}
 
       {(st.cargando || info === undefined) && !vivo && !st.error && (
-        <View style={{ gap: 12, marginTop: 6 }} accessibilityLabel="Preparando la traducción">
+        <View style={{ gap: 12, marginTop: 6 }} accessibilityLabel={tr('Preparando la traducción')}>
           {(['96%', '90%', '93%', '84%', '58%'] as const).map((w) => (
             <View key={w} style={[styles.hueco, { backgroundColor: colors.border, width: w }]} />
           ))}
-          {!!info && <Text style={{ color: colors.muted, fontSize: 13 }}>Se traduce al español la primera vez que alguien la abre.</Text>}
+          {!!info && <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Se traduce al español la primera vez que alguien la abre.')}</Text>}
         </View>
       )}
       {st.cargando && !!vivo && <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}
@@ -145,14 +146,14 @@ function Lectura({ obra, clave, titulo }: { obra: string; clave: string; titulo:
           {info.anterior ? (
             <Pressable onPress={() => ir(lecturaHref(obra, info.anterior!), 'back')} accessibilityRole="link" style={styles.navBtn} hitSlop={6}>
               <ChevronLeftIcon color={colors.accent} size={16} />
-              <Text style={[styles.navText, { color: colors.accent }]}>Sección anterior</Text>
+              <Text style={[styles.navText, { color: colors.accent }]}>{tr('Sección anterior')}</Text>
             </Pressable>
           ) : (
             <View />
           )}
           {info.siguiente && (
             <Pressable onPress={() => ir(lecturaHref(obra, info.siguiente!), 'forward')} accessibilityRole="link" style={styles.navBtn} hitSlop={6}>
-              <Text style={[styles.navText, { color: colors.accent }]}>Sección siguiente</Text>
+              <Text style={[styles.navText, { color: colors.accent }]}>{tr('Sección siguiente')}</Text>
               <ChevronRightIcon color={colors.accent} size={16} />
             </Pressable>
           )}
@@ -164,7 +165,7 @@ function Lectura({ obra, clave, titulo }: { obra: string; clave: string; titulo:
           {info.corto.includes(info.autor.split(' ').pop() ?? '') ? '' : `${info.autor}, `}
           {info.corto} ({info.año}). Obra de dominio público traducida al español con IA; puede tener errores.{' '}
           <Text onPress={() => navigate(() => router.push('/fuentes' as never), 'forward')} accessibilityRole="link" style={{ color: colors.accent }}>
-            Todas las fuentes de Zarza
+            {tr('Todas las fuentes de Zarza')}
           </Text>
         </Text>
       )}

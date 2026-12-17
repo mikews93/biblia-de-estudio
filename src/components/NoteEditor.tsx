@@ -6,6 +6,7 @@ import { CloseIcon, LockIcon } from '@/components/icons';
 import { setNote, useNotes, noteKey } from '@/lib/notas';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = { book: string; chapter: number; verse: number; reference: string; text: string; onClose: () => void };
 
 /** Preguntas para empezar a escribir: ayudan a pensar el versículo en vez de solo copiarlo. */
@@ -29,12 +30,12 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar')} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.wrap} pointerEvents="box-none">
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.head}>
             <Text style={[styles.ref, { color: colors.accent }]}>Mi nota · {reference}</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Cerrar">
+            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={t('Cerrar')}>
               <CloseIcon color={colors.muted} size={20} />
             </Pressable>
           </View>
@@ -46,10 +47,10 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
             onChangeText={setDraft}
             multiline
             autoFocus={!existing}
-            placeholder="¿Qué te dice este versículo?"
+            placeholder={t('¿Qué te dice este versículo?')}
             placeholderTextColor={colors.muted}
             style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-            accessibilityLabel="Texto de la nota"
+            accessibilityLabel={t('Texto de la nota')}
           />
           <View style={styles.prompts}>
             {PROMPTS.map((p) => (
@@ -64,12 +65,12 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
           </View>
           <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 12, alignItems: 'flex-start' }}>
             <Text style={[styles.private, { color: colors.muted }]}>
-              Solo tú ves esta nota. Para compartir con tu grupo, usa la pestaña «Grupo» del versículo.
+              {t('Solo tú ves esta nota. Para compartir con tu grupo, usa la pestaña «Grupo» del versículo.')}
             </Text>
           </IconText>
           <View style={styles.buttons}>
-            {existing && <Button label="Borrar" kind="quiet" onPress={remove} />}
-            <Button label="Guardar" onPress={save} disabled={!draft.trim() && !existing} style={{ flex: 1 }} />
+            {existing && <Button label={t('Borrar')} kind="quiet" onPress={remove} />}
+            <Button label={t('Guardar')} onPress={save} disabled={!draft.trim() && !existing} style={{ flex: 1 }} />
           </View>
         </View>
       </KeyboardAvoidingView>

@@ -15,6 +15,7 @@ import { useMusicaPodcast } from '@/lib/musicaPodcast';
 import { ExtrasPodcast } from '@/lib/podcastExtras';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   colors: Colors;
   /** Suena con la voz del dispositivo: se pueden cambiar las voces y grabarlo con voces naturales. */
@@ -48,7 +49,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
         icon={
           suena ? <Barras color={colors.warm} size={16} /> : <MusicIcon color={musica.encendida ? colors.warm : colors.muted} size={16} />
         }
-        label="Música"
+        label={t('Música')}
         soloIcono={compacto}
         a11y={`Música de fondo: ${musica.encendida ? pista?.nombre : 'apagada'}. Cambiar`}
         onPress={() => setHoja('musica')}
@@ -57,7 +58,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
         <Boton
           colors={colors}
           icon={<TalkIcon color={colors.text} size={16} />}
-          label="Voces"
+          label={t('Voces')}
           soloIcono={compacto}
           a11y="Cambiar las voces de Ana y Tomás"
           onPress={() => setHoja('voces')}
@@ -69,7 +70,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
           on={grabando}
           icon={grabando ? <ActivityIndicator color={colors.warm} size="small" /> : <SparkIcon color={colors.text} size={16} />}
           label={grabando ? reloj : grabado?.estado === 'error' ? 'Reintentar' : 'Voz natural'}
-          a11y={grabando ? `Grabando con voces naturales, lleva ${reloj}` : 'Grabar este pódcast con voces naturales'}
+          a11y={grabando ? `Grabando con voces naturales, lleva ${reloj}` : t('Grabar este pódcast con voces naturales')}
           onPress={() => setHoja('grabar')}
         />
       )}
@@ -80,27 +81,27 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
           onClose={() => setHoja(null)}
           onElegir={musica.cambiar}
           onApagar={() => musica.encendida && musica.alternar()}
-          titulo="Debajo de Ana y Tomás"
+          titulo={t('Debajo de Ana y Tomás')}
           marcada={musica.encendida ? musica.pista : undefined}
           nota="Suena bajita mientras escuchas el pódcast y se va cuando lo pausas. Toca la que suena para apagarla. La pista que elijas queda para los próximos."
         />
       )}
       {hoja === 'voces' && (
-        <Hoja colors={colors} kicker="Voces del teléfono" title="Ana y Tomás" onClose={() => setHoja(null)}>
+        <Hoja colors={colors} kicker={t('Voces del teléfono')} title={t('Ana y Tomás')} onClose={() => setHoja(null)}>
           <Text style={[styles.nota, { color: colors.muted }]}>
-            Escucha cada voz y elige la que te guste. No gastan nada y quedan para todos los pódcast.
+            {t('Escucha cada voz y elige la que te guste. No gastan nada y quedan para todos los pódcast.')}
           </Text>
           <VocesPanel />
         </Hoja>
       )}
       {hoja === 'grabar' && extras && grabado && (
-        <Hoja colors={colors} kicker="Voces naturales" title="Escuchar con voces naturales" onClose={() => setHoja(null)}>
+        <Hoja colors={colors} kicker={t('Voces naturales')} title={t('Escuchar con voces naturales')} onClose={() => setHoja(null)}>
           <Text style={[styles.nota, { color: colors.muted }]}>
             {grabando
               ? `Se está grabando (lleva ${reloj}). Suele tardar un minuto y medio; puedes seguir escuchando, leyendo o incluso salir de la app: al volver la encuentras lista.`
               : grabado.estado === 'error'
                 ? grabado.error
-                : 'Nadie lo ha grabado aún. Se graba una vez, en uno o dos minutos, y queda lista para todos. Mientras tanto sigue sonando con la voz del teléfono.'}
+                : t('Nadie lo ha grabado aún. Se graba una vez, en uno o dos minutos, y queda lista para todos. Mientras tanto sigue sonando con la voz del teléfono.')}
           </Text>
           {!grabando && (
             <Pressable
@@ -109,7 +110,7 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
                 setHoja(null);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Grabar con voces naturales"
+              accessibilityLabel={t('Grabar con voces naturales')}
               style={({ pressed }) => [styles.grabar, { backgroundColor: colors.accent }, pressed && styles.pressed]}
             >
               <SparkIcon color={colors.surface} size={18} />
@@ -159,14 +160,14 @@ function Hoja(props: { colors: Colors; kicker: string; title: string; onClose: (
   const { colors } = props;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={props.onClose}>
-      <Pressable style={styles.backdrop} onPress={props.onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={props.onClose} accessibilityLabel={t('Cerrar')} />
       <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.head}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.kicker, { color: colors.muted }]}>{props.kicker}</Text>
             <Text style={[styles.title, { color: colors.text }]}>{props.title}</Text>
           </View>
-          <Pressable onPress={props.onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Cerrar">
+          <Pressable onPress={props.onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Cerrar')}>
             <CloseIcon color={colors.muted} size={20} />
           </Pressable>
         </View>

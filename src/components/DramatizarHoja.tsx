@@ -15,6 +15,7 @@ import { type FaseDrama, useDramaGrabado } from '@/lib/dramaGrabado';
 import { useVersionPodcast } from '@/lib/herramientas';
 import { Colors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 type Props = { book: string; chapter: number; title: string; colors: Colors; onClose: () => void };
 
 const PASOS: { fase: FaseDrama; titulo: string; detalle: string }[] = [
@@ -58,7 +59,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       <Appear from={24} style={[styles.sheet, wide ? styles.sheetWide : styles.sheetPhone, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {!wide && <View style={[styles.grabber, { backgroundColor: colors.border }]} />}
         <View style={styles.head}>
@@ -66,7 +67,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
             <DramaIcon color={colors.warm} size={24} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text }]}>Audio dramatizado</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{tr('Audio dramatizado')}</Text>
             <Text style={[styles.subtitle, { color: colors.muted }]}>
               {title} · {version.sigla}
             </Text>
@@ -95,9 +96,9 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
               style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}
             >
               <DramaIcon color={colors.surface} size={20} />
-              <Text style={[styles.primaryText, { color: colors.surface }]}>Dramatizar este capítulo</Text>
+              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Dramatizar este capítulo')}</Text>
             </Pressable>
-            <Text style={[styles.note, { color: colors.muted }]}>Tarda unos minutos. Cada cuenta puede dramatizar un capítulo al día.</Text>
+            <Text style={[styles.note, { color: colors.muted }]}>{tr('Tarda unos minutos. Cada cuenta puede dramatizar un capítulo al día.')}</Text>
           </>
         )}
 
@@ -119,9 +120,9 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
                 );
               })}
             </View>
-            <Text style={[styles.note, { color: colors.muted }]}>Puedes cerrar esto y seguir leyendo. Cuando vuelvas a «Dramatizado», sonará.</Text>
+            <Text style={[styles.note, { color: colors.muted }]}>{tr('Puedes cerrar esto y seguir leyendo. Cuando vuelvas a «Dramatizado», sonará.')}</Text>
             <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && styles.pressed]}>
-              <Text style={[styles.secondaryText, { color: colors.text }]}>Seguir leyendo</Text>
+              <Text style={[styles.secondaryText, { color: colors.text }]}>{tr('Seguir leyendo')}</Text>
             </Pressable>
           </>
         )}
@@ -151,7 +152,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
               accessibilityRole="button"
               style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && styles.pressed]}
             >
-              <Text style={[styles.secondaryText, { color: colors.text }]}>Rehacer con la dirección nueva</Text>
+              <Text style={[styles.secondaryText, { color: colors.text }]}>{tr('Rehacer con la dirección nueva')}</Text>
             </Pressable>
           </>
         )}
@@ -160,8 +161,8 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
           (drama.error === NEEDS_ACCOUNT ? (
             <Welcome
               kind="ia"
-              title="Dramatiza este capítulo"
-              intro="Preparar un capítulo con voces naturales cuesta, así que se hace con una cuenta gratuita. Al terminar, queda para todos."
+              title={tr('Dramatiza este capítulo')}
+              intro={tr('Preparar un capítulo con voces naturales cuesta, así que se hace con una cuenta gratuita. Al terminar, queda para todos.')}
               onReady={() => drama.record()}
             />
           ) : (
@@ -169,7 +170,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
               <Text style={[styles.body, { color: colors.text }]}>{drama.error}</Text>
               {drama.sostener && <SembrarVoces que="capítulos" hechos={drama.hechos} colors={colors} />}
               <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colors.border }, pressed && styles.pressed]}>
-                <Text style={[styles.secondaryText, { color: colors.text }]}>Entendido</Text>
+                <Text style={[styles.secondaryText, { color: colors.text }]}>{tr('Entendido')}</Text>
               </Pressable>
             </>
           ))}

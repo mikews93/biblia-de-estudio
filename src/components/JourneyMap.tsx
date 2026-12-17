@@ -7,6 +7,7 @@ import { Basemap, Place, getBasemap } from '@/lib/data';
 import { ResolvedStop } from '@/lib/recorridos';
 import { Colors, isDark, sans } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 type Pt = { lon: number; lat: number };
 type Camera = { cx: number; cy: number; span: number };
 
@@ -413,8 +414,8 @@ export default function JourneyMap({ colors, height, stops = [], current = -1, p
         <View style={styles.controls}>
           {(
             [
-              ['+', () => zoom(0.6), 'Acercar'],
-              ['−', () => zoom(1.6), 'Alejar'],
+              ['+', () => zoom(0.6), tr('Acercar')],
+              ['−', () => zoom(1.6), tr('Alejar')],
             ] as const
           ).map(([label, press, a]) => (
             <Pressable
@@ -431,7 +432,7 @@ export default function JourneyMap({ colors, height, stops = [], current = -1, p
             onPress={showAll}
             style={({ pressed }) => [styles.btn, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={stops.length ? 'Ver todo el recorrido' : 'Ver todos los lugares'}
+            accessibilityLabel={stops.length ? tr('Ver todo el recorrido') : tr('Ver todos los lugares')}
           >
             <ExpandIcon color={colors.text} size={17} />
           </Pressable>
@@ -442,10 +443,10 @@ export default function JourneyMap({ colors, height, stops = [], current = -1, p
           onPress={() => setFollow(true)}
           style={({ pressed }) => [styles.follow, { backgroundColor: colors.accent }, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel="Volver a seguir la lectura"
+          accessibilityLabel={tr('Volver a seguir la lectura')}
         >
           <LocateIcon color={colors.surface} size={16} />
-          <Text style={[styles.followText, { color: colors.surface }]}>Seguir la lectura</Text>
+          <Text style={[styles.followText, { color: colors.surface }]}>{tr('Seguir la lectura')}</Text>
         </Pressable>
       )}
     </View>

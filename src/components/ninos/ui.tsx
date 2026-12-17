@@ -5,6 +5,7 @@ import Escena from './Escena';
 import { ListenIcon, PauseIcon } from '@/components/icons';
 import { useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export function BotonGrande({ label, onPress, disabled, kind = 'lleno', testID }: { label: string; onPress: () => void; disabled?: boolean; kind?: 'lleno' | 'suave'; testID?: string }) {
   const colors = useColors();
   const lleno = kind === 'lleno';
@@ -38,7 +39,7 @@ export function Escuchar({ sonando, onPress, size = 52, label = 'Escuchar' }: { 
         pressed && styles.pressed,
       ]}
       accessibilityRole="button"
-      accessibilityLabel={sonando ? 'Parar' : label}
+      accessibilityLabel={sonando ? t('Parar') : label}
       hitSlop={6}
     >
       {sonando ? <PauseIcon color={colors.surface} size={size * 0.42} /> : <ListenIcon color={colors.warm} size={size * 0.48} />}

@@ -19,6 +19,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import EnlaceExportar from '@/components/EnlaceExportar';
 
+import { t } from '@/lib/i18n';
 type Vista = 'actividad' | 'devocionales' | 'oraciones' | 'camino';
 const VISTAS: { key: Vista; label: string; icon: typeof HeartIcon }[] = [
   { key: 'actividad', label: 'Actividad', icon: FlameIcon },
@@ -58,7 +59,7 @@ export default function Diario() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Mi diario' }} />
+      <Stack.Screen options={{ title: t('Mi diario') }} />
 
       <View style={[styles.tabs, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
         {VISTAS.map(({ key, label, icon: Icon }) => {
@@ -92,25 +93,24 @@ export default function Diario() {
       ) : entradas.length === 0 ? (
         <Appear style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <HeartIcon color={colors.accent} size={40} strokeWidth={1.5} />
-          <Text style={[text.title, { color: colors.text, textAlign: 'center', marginTop: 6 }]}>Tu diario está esperando</Text>
+          <Text style={[text.title, { color: colors.text, textAlign: 'center', marginTop: 6 }]}>{t('Tu diario está esperando')}</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center', marginTop: 8 }]}>
-            Al terminar un devocional, lo que escribas (la frase que te detuvo, tu oración y tu paso para hoy) se guarda
-            aquí. Es privado: solo tú lo ves.
+            {t('Al terminar un devocional, lo que escribas (la frase que te detuvo, tu oración y tu paso para hoy) se guarda aquí. Es privado: solo tú lo ves.')}
           </Text>
           {dailyBook && (
             <Pressable onPress={() => setToday(true)} style={[styles.cta, { backgroundColor: colors.accent }]}>
-              <Text style={{ color: colors.surface, fontWeight: '700' }}>Hacer el devocional de hoy</Text>
+              <Text style={{ color: colors.surface, fontWeight: '700' }}>{t('Hacer el devocional de hoy')}</Text>
             </Pressable>
           )}
         </Appear>
       ) : (
         <>
           <Appear style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.heroKicker, { color: colors.accent }]}>ESTA SEMANA</Text>
+            <Text style={[styles.heroKicker, { color: colors.accent }]}>{t('ESTA SEMANA')}</Text>
             <Week entradas={entradas} colors={colors} />
             <View style={styles.summary}>
               <Stat value={entradas.length} label={entradas.length === 1 ? 'devocional' : 'devocionales'} colors={colors} />
-              <Stat value={`${hechos}/${pasos.length}`} label="pasos dados" colors={colors} />
+              <Stat value={`${hechos}/${pasos.length}`} label={t('pasos dados')} colors={colors} />
               <Stat value={racha.actual} label={racha.actual === 1 ? 'día de racha' : 'días de racha'} colors={colors} warm={racha.actual > 0} />
             </View>
             {dailyBook && !doneToday && (
@@ -119,9 +119,9 @@ export default function Diario() {
                 style={({ pressed }) => [styles.todayBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
               >
                 <IconText icon={HeartIcon} color={colors.surface} size={18} gap={8}>
-                  <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>Haz el devocional de hoy</Text>
+                  <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Haz el devocional de hoy')}</Text>
                 </IconText>
-                <Text style={{ color: colors.accentSoft, fontSize: 13 }}>10 min</Text>
+                <Text style={{ color: colors.accentSoft, fontSize: 13 }}>{t('10 min')}</Text>
               </Pressable>
             )}
           </Appear>
@@ -131,9 +131,9 @@ export default function Diario() {
             </Appear>
           ))}
           <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 8, justifyContent: 'center' }}>
-            <Text style={[text.small, { color: colors.muted, flexShrink: 1 }]}>Tu diario es privado: solo tú lo ves.</Text>
+            <Text style={[text.small, { color: colors.muted, flexShrink: 1 }]}>{t('Tu diario es privado: solo tú lo ves.')}</Text>
           </IconText>
-          <EnlaceExportar texto="Guardar tu diario y oraciones en un documento" />
+          <EnlaceExportar texto={t('Guardar tu diario y oraciones en un documento')} />
         </>
       )}
 
@@ -272,13 +272,13 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
       {!!e.oracion &&
         (prayer ? (
           <Pressable onPress={() => setPrayer(false)}>
-            <Text style={[styles.stepLabel, { color: colors.muted, marginTop: 12 }]}>MI ORACIÓN</Text>
+            <Text style={[styles.stepLabel, { color: colors.muted, marginTop: 12 }]}>{t('MI ORACIÓN')}</Text>
             <Text style={[styles.prayer, { color: colors.text }]}>{e.oracion}</Text>
           </Pressable>
         ) : (
           <Pressable onPress={() => setPrayer(true)} hitSlop={6}>
             <IconText icon={PrayIcon} color={colors.accent} size={15} style={{ marginTop: 12 }}>
-              <Text style={{ color: colors.accent, fontWeight: '600' }}>Ver mi oración</Text>
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Ver mi oración')}</Text>
             </IconText>
           </Pressable>
         ))}
@@ -294,7 +294,7 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
       <View style={styles.cardFoot}>
       <Pressable onPress={onOrar} hitSlop={6} accessibilityRole="button">
         <IconText icon={PrayIcon} color={colors.muted} size={14}>
-          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>Seguir orando por esto</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{t('Seguir orando por esto')}</Text>
         </IconText>
       </Pressable>
       <Pressable
@@ -303,7 +303,7 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
         hitSlop={6}
       >
         <Text style={{ color: confirm ? '#B3261E' : colors.muted, fontSize: 12, fontWeight: confirm ? '700' : '500' }}>
-          {confirm ? 'Toca otra vez para borrar' : 'Borrar'}
+          {confirm ? t('Toca otra vez para borrar') : t('Borrar')}
         </Text>
       </Pressable>
       </View>

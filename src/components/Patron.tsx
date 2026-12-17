@@ -18,6 +18,7 @@ import {
 } from '@/lib/patrones';
 import { Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 const ALTO = 132;
 
@@ -113,7 +114,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
   if (grafica.tipo === 'recorrido') {
     return (
       <View style={caja} accessibilityLabel={`Recorrido: ${grafica.tema}`}>
-        <Text style={[styles.etiqueta, { color: colors.warm }]}>De Génesis a Apocalipsis</Text>
+        <Text style={[styles.etiqueta, { color: colors.warm }]}>{t('De Génesis a Apocalipsis')}</Text>
         <Text style={[styles.titulo, { color: colors.text }]}>{titulo}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.paradas}>
           <View style={[styles.linea, { backgroundColor: colors.border }]} />
@@ -135,7 +136,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
             </Pressable>
           ))}
         </ScrollView>
-        <Text style={[styles.pie, { color: colors.muted }]}>Toca una parada para leerla en su capítulo.</Text>
+        <Text style={[styles.pie, { color: colors.muted }]}>{t('Toca una parada para leerla en su capítulo.')}</Text>
       </View>
     );
   }
@@ -147,7 +148,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
         {datos === null ? (
           <ActivityIndicator color={colors.muted} />
         ) : (
-          <Text style={[styles.pie, { color: colors.muted }]}>No se pudo cargar la gráfica. Revisa la conexión.</Text>
+          <Text style={[styles.pie, { color: colors.muted }]}>{t('No se pudo cargar la gráfica. Revisa la conexión.')}</Text>
         )}
       </View>
     );
@@ -196,7 +197,7 @@ export default function Patron({ grafica, colors, onOpenRef }: { grafica: Grafic
             ))}
           </View>
         ) : (
-          <Text style={[styles.pie, { color: colors.muted }]}>Toca un dígito para ver las cifras que terminan en él.</Text>
+          <Text style={[styles.pie, { color: colors.muted }]}>{t('Toca un dígito para ver las cifras que terminan en él.')}</Text>
         )}
       </View>
     );
@@ -289,7 +290,7 @@ function Barras({
           <ChevronRightIcon color={colors.muted} size={16} />
         </Pressable>
       )}
-      <Text style={[styles.pie, { color: colors.muted }]}>Contado por la app en la Reina-Valera 1909. Toca una barra.</Text>
+      <Text style={[styles.pie, { color: colors.muted }]}>{t('Contado por la app en la Reina-Valera 1909. Toca una barra.')}</Text>
     </View>
   );
 }

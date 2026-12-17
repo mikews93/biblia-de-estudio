@@ -11,6 +11,7 @@ import { getBooks, getChapter } from '@/lib/data';
 import { comoHtml, comoTexto, cuantos, nombreArchivo, PARTES, type Contenido, type Parte, reunir } from '@/lib/exportar';
 import { Colors, sans, serif, useColors } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 const web = Platform.OS === 'web' && typeof window !== 'undefined';
 
 function descargar(contenido: string, nombre: string, tipo: string) {
@@ -67,18 +68,18 @@ export default function Exportar() {
   const word = () => {
     if (!contenido) return;
     descargar(comoHtml(contenido, partes), `${nombreArchivo()}.doc`, 'application/msword');
-    flash('Listo: se descargó el documento.');
+    flash(tr('Listo: se descargó el documento.'));
   };
   const pdf = () => contenido && imprimir(comoHtml(contenido, partes));
   const copiar = async () => {
     if (!contenido) return;
     await Clipboard.setStringAsync(comoTexto(contenido, partes));
-    flash('Copiado. Pégalo en tus notas, un correo o donde quieras.');
+    flash(tr('Copiado. Pégalo en tus notas, un correo o donde quieras.'));
   };
   const compartir = async () => {
     if (!contenido) return;
     try {
-      await compartirDocumento(comoHtml(contenido, partes), nombreArchivo(), 'Lo mío en Zarza');
+      await compartirDocumento(comoHtml(contenido, partes), nombreArchivo(), tr('Lo mío en Zarza'));
     } catch {
       await Share.share({ message: comoTexto(contenido, partes) }).catch(() => {});
     }
@@ -91,21 +92,19 @@ export default function Exportar() {
         <DocumentIcon color={colors.accent} size={28} />
       </View>
       <Text style={[text.title, { color: colors.text }]} accessibilityRole="header">
-        Llévate lo tuyo
+        {tr('Llévate lo tuyo')}
       </Text>
       <Text style={[text.body, { color: colors.muted }]}>
-        Lo que escribes en Zarza es tuyo. Guárdalo en un documento para Word o Google Docs, en PDF o como texto, cuando
-        quieras y sin cuenta.
+        {tr('Lo que escribes en Zarza es tuyo. Guárdalo en un documento para Word o Google Docs, en PDF o como texto, cuando quieras y sin cuenta.')}
       </Text>
 
       {!contenido ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 28 }} />
       ) : nada ? (
         <View style={[styles.empty, { borderColor: colors.border }]}>
-          <Text style={[styles.rowTitle, { color: colors.text }]}>Todavía no hay nada que guardar</Text>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>{tr('Todavía no hay nada que guardar')}</Text>
           <Text style={[text.body, { color: colors.muted }]}>
-            Cuando escribas una nota, resaltes un versículo, llenes tu diario, anotes una oración o prepares algo en el
-            Taller, aparecerá aquí para que te lo lleves.
+            {tr('Cuando escribas una nota, resaltes un versículo, llenes tu diario, anotes una oración o prepares algo en el Taller, aparecerá aquí para que te lo lleves.')}
           </Text>
         </View>
       ) : (
@@ -128,17 +127,17 @@ export default function Exportar() {
           <View style={styles.actions}>
             {web ? (
               <>
-                <Button label="Documento para Word" icon={DocumentIcon} onPress={word} disabled={!partes.length} />
-                <Button label="Guardar en PDF" icon={PrintIcon} kind="outline" onPress={pdf} disabled={!partes.length} />
+                <Button label={tr('Documento para Word')} icon={DocumentIcon} onPress={word} disabled={!partes.length} />
+                <Button label={tr('Guardar en PDF')} icon={PrintIcon} kind="outline" onPress={pdf} disabled={!partes.length} />
               </>
             ) : (
-              <Button label="Guardar o enviar el documento" icon={ShareIcon} onPress={compartir} disabled={!partes.length} />
+              <Button label={tr('Guardar o enviar el documento')} icon={ShareIcon} onPress={compartir} disabled={!partes.length} />
             )}
-            <Button label="Copiar como texto" icon={CopyIcon} kind="outline" onPress={copiar} disabled={!partes.length} />
+            <Button label={tr('Copiar como texto')} icon={CopyIcon} kind="outline" onPress={copiar} disabled={!partes.length} />
           </View>
           {web && (
             <Text style={[styles.hint, { color: colors.muted }]}>
-              Para el PDF se abre la ventana de imprimir: elige «Guardar como PDF».
+              {tr('Para el PDF se abre la ventana de imprimir: elige «Guardar como PDF».')}
             </Text>
           )}
           {!!aviso && (
@@ -152,7 +151,7 @@ export default function Exportar() {
       <View style={styles.privacy}>
         <LockIcon color={colors.muted} size={15} />
         <Text style={[styles.hint, { color: colors.muted, flex: 1 }]}>
-          El documento se arma en tu dispositivo. No se envía a ningún sitio.
+          {tr('El documento se arma en tu dispositivo. No se envía a ningún sitio.')}
         </Text>
       </View>
     </ScrollView>

@@ -7,6 +7,7 @@ import { HAY_APORTES, HAY_SOSTENER, mesCubierto } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const CLAVE = 'zarza:sembrar-voces';
 const TOTAL_CAPITULOS = 1189;
 
@@ -52,9 +53,9 @@ export default function SembrarVoces({ que, hechos, colors }: { que: 'pódcasts'
         hitSlop={8}
         style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
         accessibilityRole="link"
-        accessibilityLabel="Sembrar en Zarza"
+        accessibilityLabel={t('Sembrar en Zarza')}
       >
-        <Text style={[styles.link, { color: colors.surface }]}>Sembrar en Zarza</Text>
+        <Text style={[styles.link, { color: colors.surface }]}>{t('Sembrar en Zarza')}</Text>
       </Pressable>
     </View>
   );

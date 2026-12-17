@@ -15,6 +15,7 @@ import { chapterHref, verseHref } from '@/lib/routes';
 import { type Colors, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export type Lectura = {
   tipo: TipoCompartido;
   titulo: string;
@@ -61,7 +62,7 @@ export default function VistaCompartida({ lectura, colors, acciones, pie }: { le
             accessibilityRole="link"
             style={({ pressed }) => [styles.pasaje, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13.5 }}>Leer el pasaje</Text>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13.5 }}>{tr('Leer el pasaje')}</Text>
             <ArrowRightIcon color={colors.muted} size={15} />
           </Pressable>
         )}
@@ -84,8 +85,7 @@ export default function VistaCompartida({ lectura, colors, acciones, pie }: { le
       )}
 
       <Text style={[styles.nota, { color: colors.muted }]}>
-        Generado con IA a partir de la Biblia y las fuentes de Zarza: comentarios clásicos y teologías de dominio público. Puede
-        equivocarse: toca los números para ver de dónde sale cada idea.
+        {tr('Generado con IA a partir de la Biblia y las fuentes de Zarza: comentarios clásicos y teologías de dominio público. Puede equivocarse: toca los números para ver de dónde sale cada idea.')}
       </Text>
       {pie}
       {peek && <SourcePeek source={peek} version={settings.version} colors={colors} onOpen={openRef} onClose={() => setPeek(null)} />}

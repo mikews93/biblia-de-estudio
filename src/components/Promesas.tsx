@@ -8,6 +8,7 @@ import { Encontrado, Hilo, ROLES, TEMAS, espera, extremos, promesaHref, textoEsp
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Referencia corta: «Isaías 7:14». Sin libros todavía, el código. */
 export const etiquetaRef = (ref: string | undefined, books: Book[]) => (!ref ? 'Historia' : books.length ? formatRef(ref, books) : ref);
 
@@ -70,7 +71,7 @@ export function HiloCard({ hilo, books, colors }: { hilo: Hilo; books: Book[]; c
         <Text style={[styles.cardTitle, { color: colors.text }]}>{hilo.titulo}</Text>
         {hilo.citado && (
           <View style={[styles.badge, { backgroundColor: colors.warmSoft }]}>
-            <Text style={{ color: colors.warm, fontSize: 10.5, fontWeight: '700' }}>CITADA EN EL NT</Text>
+            <Text style={{ color: colors.warm, fontSize: 10.5, fontWeight: '700' }}>{t('CITADA EN EL NT')}</Text>
           </View>
         )}
       </View>
@@ -99,7 +100,7 @@ export function PromesasDelPasaje({
     <View style={[styles.pasaje, { backgroundColor: colors.warmSoft }]}>
       <View style={styles.pasajeHead}>
         <PromiseIcon color={colors.warm} size={18} />
-        <Text style={[styles.pasajeKicker, { color: colors.warm }]}>PROMESA Y CUMPLIMIENTO</Text>
+        <Text style={[styles.pasajeKicker, { color: colors.warm }]}>{t('PROMESA Y CUMPLIMIENTO')}</Text>
       </View>
       {encontrados.map(({ hilo, paso }, i) => {
         const { promesa, cumple } = extremos(hilo);

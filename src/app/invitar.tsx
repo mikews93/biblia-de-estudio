@@ -16,6 +16,7 @@ import { PersonaBreve, network } from '@/lib/social';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Invitar amigos a Zarza: tu enlace (zarzabiblia.com/i/CODIGO), el mensaje para enviarlo, un QR para mostrarlo en
  * persona y quiénes se unieron con él. Sin cuenta se comparte la dirección de Zarza, sin la amistad.
@@ -66,18 +67,18 @@ export default function Invitar() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Invitar amigos' }} />
+      <Stack.Screen options={{ title: t('Invitar amigos') }} />
 
       <Appear>
         <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
           <View style={[styles.emblem, { backgroundColor: colors.warmSoft }]}>
             <InviteIcon color={colors.warm} size={30} />
           </View>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Lean la Biblia juntos</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{t('Lean la Biblia juntos')}</Text>
           <Text style={[text.body, styles.center, { color: colors.muted, maxWidth: 440 }]}>
             {usuario
-              ? 'Comparte tu enlace. Quien se une con él queda como tu amigo: verán lo que cada uno lee, resalta y pregunta.'
-              : 'Comparte Zarza con quien quieras. Es gratis y se lee sin cuenta.'}
+              ? t('Comparte tu enlace. Quien se une con él queda como tu amigo: verán lo que cada uno lee, resalta y pregunta.')
+              : t('Comparte Zarza con quien quieras. Es gratis y se lee sin cuenta.')}
           </Text>
 
           {loading ? (
@@ -90,8 +91,8 @@ export default function Invitar() {
                 </Text>
               </View>
               <View style={styles.actions}>
-                {canShare && <Action icon={ShareIcon} label="Compartir" primary colors={colors} onPress={() => shareMessage(message)} />}
-                <Action icon={copied ? CheckIcon : CopyIcon} label={copied ? 'Copiado' : 'Copiar'} colors={colors} onPress={copy} />
+                {canShare && <Action icon={ShareIcon} label={t('Compartir')} primary colors={colors} onPress={() => shareMessage(message)} />}
+                <Action icon={copied ? CheckIcon : CopyIcon} label={copied ? t('Copiado') : t('Copiar')} colors={colors} onPress={copy} />
                 <Action icon={CommentIcon} label="WhatsApp" colors={colors} onPress={() => Linking.openURL(whatsappUrl(message))} />
               </View>
               {puedeElegirContacto() && (
@@ -103,9 +104,9 @@ export default function Invitar() {
                 >
                   <PersonIcon color={colors.warm} size={20} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontWeight: '700' }}>Elegir a alguien de tus contactos</Text>
+                    <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Elegir a alguien de tus contactos')}</Text>
                     <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>
-                      Le escribimos por WhatsApp con su nombre. Tu lista de contactos no sale del teléfono.
+                      {t('Le escribimos por WhatsApp con su nombre. Tu lista de contactos no sale del teléfono.')}
                     </Text>
                   </View>
                   <ChevronRightIcon color={colors.warm} size={18} />
@@ -121,7 +122,7 @@ export default function Invitar() {
         <>
           <Appear delay={60}>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]}>
-              <Text style={[styles.label, { color: colors.muted }]}>EL MENSAJE</Text>
+              <Text style={[styles.label, { color: colors.muted }]}>{t('EL MENSAJE')}</Text>
               <Chips options={ESTILOS} value={estilo} onChange={setEstilo} />
               <View style={[styles.bubble, { backgroundColor: colors.accentSoft }]}>
                 <Text style={[text.body, { color: colors.text }]} testID="mensaje-invitar">
@@ -129,7 +130,7 @@ export default function Invitar() {
                 </Text>
               </View>
               <Text style={[text.small, { color: colors.muted }]}>
-                Al compartir se envía este texto con tu enlace. Puedes cambiarlo antes de enviarlo.
+                {t('Al compartir se envía este texto con tu enlace. Puedes cambiarlo antes de enviarlo.')}
               </Text>
             </View>
           </Appear>
@@ -141,9 +142,9 @@ export default function Invitar() {
                   <QrIcon color={colors.accent} size={20} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.cardTitle, { color: colors.text }]}>En persona</Text>
+                  <Text style={[styles.cardTitle, { color: colors.text }]}>{t('En persona')}</Text>
                   <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>
-                    {qr ? 'Que lo escaneen con la cámara del teléfono' : 'Muestra un código QR en la iglesia o en tu grupo'}
+                    {qr ? t('Que lo escaneen con la cámara del teléfono') : t('Muestra un código QR en la iglesia o en tu grupo')}
                   </Text>
                 </View>
                 <Text style={{ color: colors.accent, fontWeight: '700' }}>{qr ? 'Ocultar' : 'Mostrar'}</Text>
@@ -167,7 +168,7 @@ export default function Invitar() {
                 </Text>
                 {!invitados?.length ? (
                   <Text style={[text.body, { color: colors.muted }]}>
-                    Aquí verás a quienes se unan a Zarza con tu enlace. Te avisamos cuando alguien lo haga.
+                    {t('Aquí verás a quienes se unan a Zarza con tu enlace. Te avisamos cuando alguien lo haga.')}
                   </Text>
                 ) : (
                   <View style={{ gap: 4 }}>
@@ -189,7 +190,7 @@ export default function Invitar() {
             </Appear>
           ) : (
             <Appear delay={140}>
-              <Welcome intro="Con tu cuenta, quien se une con tu enlace queda como tu amigo y ves cuántos se unieron." />
+              <Welcome intro={t('Con tu cuenta, quien se une con tu enlace queda como tu amigo y ves cuántos se unieron.')} />
             </Appear>
           )}
         </>

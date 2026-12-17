@@ -15,6 +15,7 @@ import { Difference, VerseVariants, VersionText, explainDifferences, isEmptyVers
 import { huella } from '@/lib/sellos';
 import { Colors, isDark, serif } from '@/lib/theme';
 
+import { t as tr } from '@/lib/i18n';
 const HEBREW = /[֐-׿]/;
 /** Tarjetas que se ven sin tocar «Ver más». */
 const FIRST = 3;
@@ -102,7 +103,7 @@ export function WhyDifferent({
             <ForkIcon color={colors.warm} size={17} strokeWidth={1.9} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>¿Por qué difieren?</Text>
+            <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('¿Por qué difieren?')}</Text>
             <Text style={[styles.subtitle, { color: colors.muted }]}>
               La palabra {hebrew ? 'hebrea' : 'griega'} detrás de cada diferencia
             </Text>
@@ -120,8 +121,8 @@ export function WhyDifferent({
         <View style={[styles.calm, { borderColor: colors.border }]}>
           <Text style={[styles.calmText, { color: colors.muted }]}>
             {result.minor
-              ? 'Aquí las versiones solo cambian el orden o las palabras de enlace: dicen lo mismo del original.'
-              : 'Las versiones elegidas dicen lo mismo en este versículo.'}
+              ? tr('Aquí las versiones solo cambian el orden o las palabras de enlace: dicen lo mismo del original.')
+              : tr('Las versiones elegidas dicen lo mismo en este versículo.')}
           </Text>
         </View>
       ) : (
@@ -206,7 +207,7 @@ export function WhyToggle({
         ) : (
           <ForkIcon color={colors.warm} size={14} strokeWidth={2} />
         )}
-        <Text style={[styles.toggleText, { color: open ? colors.warm : colors.text }]}>¿Por qué difieren?</Text>
+        <Text style={[styles.toggleText, { color: open ? colors.warm : colors.text }]}>{tr('¿Por qué difieren?')}</Text>
         <View style={[styles.count, { backgroundColor: colors.warm }]}>
           <Text style={[styles.countText, { color: colors.surface }]}>{count}</Text>
         </View>
@@ -297,7 +298,7 @@ function DifferenceCard({ d, base, colors, onWord }: { d: Difference; base: stri
             ) : (
               <Text style={[styles.absent, { color: colors.muted }]}>
                 {d.kind === 'palabra'
-                  ? r.versions.length > 1 ? 'No la dicen aquí' : 'No la dice aquí'
+                  ? r.versions.length > 1 ? tr('No la dicen aquí') : tr('No la dice aquí')
                   : `No ${r.versions.length > 1 ? 'lo incluyen' : 'lo incluye'}`}
               </Text>
             )}

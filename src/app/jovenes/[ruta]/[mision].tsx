@@ -25,6 +25,7 @@ import { chapterHref } from '@/lib/routes';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // Una misión en cuatro pasos cortos: Lee (el pasaje con un poco de contexto), Entiende (dos preguntas cuya respuesta
 // está en el texto: se puede volver a intentar sin castigo), Piensa (una pregunta abierta, privada) y Vive (un reto
 // para la semana). Al final, las estrellas y los sellos nuevos. Si la misión ya se hizo, se abre en «repaso».
@@ -83,7 +84,7 @@ export default function MisionScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
         <Stack.Screen options={{ title: '' }} />
-        <Text style={{ color: colors.muted }}>Esta misión no existe.</Text>
+        <Text style={{ color: colors.muted }}>{tr('Esta misión no existe.')}</Text>
       </View>
     );
   }
@@ -106,13 +107,13 @@ export default function MisionScreen() {
           <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>{mision.titulo}</Text>
           <Text style={[styles.cita, { color: colors.muted }]}>{cita}</Text>
           <View style={[styles.gancho, { backgroundColor: t.soft }]}>
-            <Text style={[styles.mini, { color: t.accent }]}>ANTES DE LEER</Text>
+            <Text style={[styles.mini, { color: t.accent }]}>{tr('ANTES DE LEER')}</Text>
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>{mision.gancho}</Text>
           </View>
           {mision.cuidado && <Cuidado colors={colors} />}
           <Pasaje verses={pasaje} cargando={verses === null} colors={colors} t={t} />
           <Boton
-            label="Ya lo leí"
+            label={tr('Ya lo leí')}
             t={t}
             onPress={() => {
               empezada.current = true;
@@ -120,7 +121,7 @@ export default function MisionScreen() {
             }}
           />
           <Enlace
-            label="Abrir el capítulo completo"
+            label={tr('Abrir el capítulo completo')}
             colors={colors}
             onPress={() => navigate(() => router.push(chapterHref(mision.book, mision.chapter)), 'forward')}
           />
@@ -158,8 +159,8 @@ export default function MisionScreen() {
 
       {paso === 'vive' && (
         <Appear key="vive">
-          <Text style={[styles.kicker, { color: t.accent }]}>Vívelo</Text>
-          <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>Tu reto de esta semana</Text>
+          <Text style={[styles.kicker, { color: t.accent }]}>{tr('Vívelo')}</Text>
+          <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>{tr('Tu reto de esta semana')}</Text>
           <View style={[styles.reto, { backgroundColor: t.soft }]}>
             <View style={styles.retoGlifo} aria-hidden>
               <IconoRuta icono={ruta.id} color={t.accent} size={120} strokeWidth={1.1} />
@@ -167,9 +168,9 @@ export default function MisionScreen() {
             <Text style={{ color: colors.text, fontSize: 19, lineHeight: 28, fontFamily: serif }}>{mision.vive}</Text>
           </View>
           <Text style={[styles.ayuda, { color: colors.muted }]}>
-            Te lo recordamos en Hoy durante la semana. Cuando lo vivas, márcalo y ganas la tercera estrella.
+            {tr('Te lo recordamos en Hoy durante la semana. Cuando lo vivas, márcalo y ganas la tercera estrella.')}
           </Text>
-          <Boton label="Acepto el reto" t={t} onPress={() => ir('fin')} />
+          <Boton label={tr('Acepto el reto')} t={t} onPress={() => ir('fin')} />
         </Appear>
       )}
 
@@ -186,16 +187,16 @@ export default function MisionScreen() {
           <Pasaje verses={pasaje} cargando={verses === null} colors={colors} t={t} />
 
           <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.mini, { color: t.accent }]}>PIÉNSALO</Text>
+            <Text style={[styles.mini, { color: t.accent }]}>{tr('PIÉNSALO')}</Text>
             <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23 }}>{mision.piensa}</Text>
             {reg.respuesta ? (
               <Text style={[styles.respuesta, { color: colors.text, borderColor: t.accent, fontFamily: serif }]}>{reg.respuesta}</Text>
             ) : null}
-            <Enlace label={reg.respuesta ? 'Editar mi respuesta' : 'Escribir mi respuesta'} colors={colors} onPress={() => ir('piensa')} />
+            <Enlace label={reg.respuesta ? tr('Editar mi respuesta') : tr('Escribir mi respuesta')} colors={colors} onPress={() => ir('piensa')} />
           </View>
 
           <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.mini, { color: t.accent }]}>TU RETO</Text>
+            <Text style={[styles.mini, { color: t.accent }]}>{tr('TU RETO')}</Text>
             <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23 }}>{mision.vive}</Text>
             <Pressable
               onPress={() => marcarReto(ruta.id, mision.id, !reg.hecho)}
@@ -237,9 +238,9 @@ function Pasaje({ verses, cargando, colors, t }: { verses: Verse[]; cargando: bo
   return (
     <View style={[styles.pasaje, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {cargando ? (
-        <Text style={{ color: colors.muted }}>Cargando el pasaje…</Text>
+        <Text style={{ color: colors.muted }}>{tr('Cargando el pasaje…')}</Text>
       ) : verses.length === 0 ? (
-        <Text style={{ color: colors.muted }}>No se pudo cargar el pasaje. Ábrelo en la Biblia con el enlace de abajo.</Text>
+        <Text style={{ color: colors.muted }}>{tr('No se pudo cargar el pasaje. Ábrelo en la Biblia con el enlace de abajo.')}</Text>
       ) : (
         <Text style={{ color: colors.text, fontSize: settings.fontSize, lineHeight: settings.fontSize * 1.6, fontFamily: settings.font === 'serif' ? serif : undefined }}>
           {verses.map(([n, text]) => (
@@ -262,9 +263,9 @@ function Entiende({ ruta, mision, verses, colors, t, onListo }: { ruta: Ruta; mi
 
   return (
     <Appear>
-      <Text style={[styles.kicker, { color: t.accent }]}>¿Lo captaste?</Text>
-      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>Dos preguntas sobre lo que leíste</Text>
-      <Text style={[styles.ayuda, { color: colors.muted, marginTop: 6 }]}>Todas las respuestas están en el pasaje. Puedes intentar las veces que quieras.</Text>
+      <Text style={[styles.kicker, { color: t.accent }]}>{tr('¿Lo captaste?')}</Text>
+      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>{tr('Dos preguntas sobre lo que leíste')}</Text>
+      <Text style={[styles.ayuda, { color: colors.muted, marginTop: 6 }]}>{tr('Todas las respuestas están en el pasaje. Puedes intentar las veces que quieras.')}</Text>
       {mision.preguntas.map((p, qi) => {
         const ok = elegidas[qi] === 0;
         const verso = verses.find(([n]) => n === p.v);
@@ -313,7 +314,7 @@ function Entiende({ ruta, mision, verses, colors, t, onListo }: { ruta: Ruta; mi
           </View>
         );
       })}
-      <Boton label={bien ? '¡Bien! Continuar' : 'Responde las dos para seguir'} t={t} disabled={!bien} onPress={onListo} />
+      <Boton label={bien ? tr('¡Bien! Continuar') : tr('Responde las dos para seguir')} t={t} disabled={!bien} onPress={onListo} />
     </Appear>
   );
 }
@@ -322,12 +323,12 @@ function Piensa({ mision, inicial, colors, t, onGuardar }: { mision: Mision; ini
   const [texto, setTexto] = useState(inicial);
   return (
     <Appear>
-      <Text style={[styles.kicker, { color: t.accent }]}>Piénsalo</Text>
+      <Text style={[styles.kicker, { color: t.accent }]}>{tr('Piénsalo')}</Text>
       <Text style={[styles.pregunta, { color: colors.text, fontFamily: serif }]}>{mision.piensa}</Text>
       <Field
         value={texto}
         onChangeText={setTexto}
-        placeholder="Escribe con tus palabras. Solo tú lo ves."
+        placeholder={tr('Escribe con tus palabras. Solo tú lo ves.')}
         multiline
         maxLength={MAX_RESPUESTA}
         style={{ minHeight: 140, fontSize: 16, lineHeight: 23 }}
@@ -335,11 +336,11 @@ function Piensa({ mision, inicial, colors, t, onGuardar }: { mision: Mision; ini
       />
       <View style={styles.privado}>
         <PencilIcon color={colors.muted} size={14} />
-        <Text style={{ color: colors.muted, fontSize: 12, flex: 1 }}>Tu respuesta es privada: no se publica ni la ve tu grupo.</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, flex: 1 }}>{tr('Tu respuesta es privada: no se publica ni la ve tu grupo.')}</Text>
       </View>
-      <Boton label={texto.trim() ? 'Guardar y seguir' : 'Seguir sin escribir'} t={t} onPress={() => onGuardar(texto)} />
+      <Boton label={texto.trim() ? tr('Guardar y seguir') : tr('Seguir sin escribir')} t={t} onPress={() => onGuardar(texto)} />
       {!texto.trim() && (
-        <Text style={[styles.ayuda, { color: colors.muted, textAlign: 'center' }]}>Si escribes tu respuesta ganas una estrella más.</Text>
+        <Text style={[styles.ayuda, { color: colors.muted, textAlign: 'center' }]}>{tr('Si escribes tu respuesta ganas una estrella más.')}</Text>
       )}
     </Appear>
   );
@@ -363,15 +364,15 @@ function Fin({ ruta, mision, colors, t }: { ruta: Ruta; mision: Mision; colors: 
       <Animated.View style={[styles.halo, { backgroundColor: t.soft, transform: [{ scale: sube }] }]}>
         <IconoRuta icono={ruta.id} color={t.accent} size={64} strokeWidth={1.6} />
       </Animated.View>
-      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, textAlign: 'center', marginTop: 18 }]}>¡Misión cumplida!</Text>
+      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, textAlign: 'center', marginTop: 18 }]}>{tr('¡Misión cumplida!')}</Text>
       <Text style={{ color: colors.muted, fontSize: 15, marginTop: 4, textAlign: 'center' }}>{mision.titulo}</Text>
       <View style={{ marginTop: 18 }}>
         <Estrellas n={n} color={colors.warm} vacio={colors.border} size={36} animar />
       </View>
       <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.border, alignSelf: 'stretch' }]}>
-        <Linea icon={<OpenBookIcon color={t.accent} size={18} />} on texto="Leíste y entendiste el pasaje" colors={colors} />
-        <Linea icon={<PencilIcon color={n >= 2 ? t.accent : colors.muted} size={18} />} on={!!reg?.respuesta} texto={reg?.respuesta ? 'Escribiste lo que piensas' : 'Escribe tu respuesta cuando quieras'} colors={colors} />
-        <Linea icon={<HeartIcon color={reg?.hecho ? t.accent : colors.muted} size={18} />} on={!!reg?.hecho} texto="Vive el reto y márcalo en Hoy" colors={colors} />
+        <Linea icon={<OpenBookIcon color={t.accent} size={18} />} on texto={tr('Leíste y entendiste el pasaje')} colors={colors} />
+        <Linea icon={<PencilIcon color={n >= 2 ? t.accent : colors.muted} size={18} />} on={!!reg?.respuesta} texto={reg?.respuesta ? tr('Escribiste lo que piensas') : tr('Escribe tu respuesta cuando quieras')} colors={colors} />
+        <Linea icon={<HeartIcon color={reg?.hecho ? t.accent : colors.muted} size={18} />} on={!!reg?.hecho} texto={tr('Vive el reto y márcalo en Hoy')} colors={colors} />
       </View>
       <View style={{ alignSelf: 'stretch' }}>
         <SiguienteBoton ruta={ruta} t={t} />
@@ -394,7 +395,7 @@ function SiguienteBoton({ ruta, t }: { ruta: Ruta; t: Tinte }) {
   const s = useJovenes();
   const next = siguiente(ruta, s);
   return next === null ? (
-    <Boton label="Volver a la ruta" t={t} onPress={() => navigate(() => router.back(), 'back')} />
+    <Boton label={tr('Volver a la ruta')} t={t} onPress={() => navigate(() => router.back(), 'back')} />
   ) : (
     <Boton
       label={`Siguiente: ${ruta.misiones[next].titulo} ›`}
@@ -410,8 +411,7 @@ function Cuidado({ colors }: { colors: Colors }) {
     <View style={[styles.cuidado, { borderColor: colors.border, backgroundColor: colors.surface }]} testID="aviso-cuidado">
       <HeartIcon color={colors.warm} size={18} />
       <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>
-        Si alguna vez sientes que no quieres vivir, o la tristeza no se va, no lo cargues a solas: cuéntaselo hoy a tus papás, a tu líder o a
-        un adulto de confianza. Si estás en peligro, llama a emergencias.
+        {tr('Si alguna vez sientes que no quieres vivir, o la tristeza no se va, no lo cargues a solas: cuéntaselo hoy a tus papás, a tu líder o a un adulto de confianza. Si estás en peligro, llama a emergencias.')}
       </Text>
     </View>
   );

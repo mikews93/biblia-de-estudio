@@ -13,6 +13,7 @@ import { anotar, completar, useSeguimiento } from '@/lib/seguimiento';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const OPCIONES: { value: Respuesta; label: string }[] = [
   { value: 'mejor', label: 'Un poco mejor' },
   { value: 'igual', label: 'Igual' },
@@ -70,10 +71,10 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
   return (
     <View style={{ gap: 16 }}>
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="como-sigues">
-        <Text style={[styles.kicker, { color: colors.warm }]}>Un momento para ti</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{t('Un momento para ti')}</Text>
         {!c ? (
           <>
-            <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>¿Cómo sigues con lo que estás orando?</Text>
+            <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>{t('¿Cómo sigues con lo que estás orando?')}</Text>
             <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 }}>
               Por la petición que escribiste el {fecha}. Tu respuesta se queda en este teléfono.
             </Text>
@@ -90,16 +91,16 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
               ))}
             </View>
             <Pressable onPress={ahoraNo} hitSlop={8} style={styles.ahoraNo} accessibilityRole="button">
-              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Ahora no</Text>
+              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{t('Ahora no')}</Text>
             </Pressable>
           </>
         ) : (
           <>
             <Text style={[styles.consejo, { color: colors.text, fontFamily: serif }]}>
               {actual.hablo === true
-                ? 'Qué bien. Sigue apoyándote en esa persona: dejar que te acompañen también es fe.'
+                ? t('Qué bien. Sigue apoyándote en esa persona: dejar que te acompañen también es fe.')
                 : actual.hablo === 'no'
-                  ? 'Está bien. Dios no te pide cargarlo en silencio: hablarlo con alguien que te ame y ore contigo ayuda de verdad.'
+                  ? t('Está bien. Dios no te pide cargarlo en silencio: hablarlo con alguien que te ame y ore contigo ayuda de verdad.')
                   : c.texto}
             </Text>
 
@@ -110,14 +111,14 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
                   style={({ pressed }) => [styles.boton, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
                   accessibilityRole="button"
                 >
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Sí, ya hablé con alguien</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Sí, ya hablé con alguien')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => hablo(false)}
                   style={({ pressed }) => [styles.boton, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
                   accessibilityRole="button"
                 >
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Todavía no</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Todavía no')}</Text>
                 </Pressable>
               </View>
             )}
@@ -148,9 +149,9 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
               >
                 <PrayIcon color={colors.accent} size={16} />
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Pedir a mi grupo que ore</Text>
+                  <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{t('Pedir a mi grupo que ore')}</Text>
                   <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 2 }}>
-                    Sin detalles y, si quieres, sin tu nombre. Te pueden enviar ánimo.
+                    {t('Sin detalles y, si quieres, sin tu nombre. Te pueden enviar ánimo.')}
                   </Text>
                 </View>
               </Pressable>
@@ -163,12 +164,12 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
                 style={{ marginTop: 12 }}
                 accessibilityRole="link"
               >
-                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver mi petición ›</Text>
+                <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Ver mi petición ›')}</Text>
               </Pressable>
             )}
 
             <Pressable onPress={() => setCerrada(true)} hitSlop={8} style={styles.ahoraNo} accessibilityRole="button">
-              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>Listo</Text>
+              <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 13 }}>{t('Listo')}</Text>
             </Pressable>
           </>
         )}

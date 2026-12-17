@@ -11,6 +11,7 @@ import { IglesiaPublica, unirmeIglesia, verIglesia } from '@/lib/iglesias';
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Lo que abre el QR o el enlace de una iglesia anfitriona: la iglesia y el botón para unirse. */
 export default function IglesiaInvitacion() {
   const { codigo } = useLocalSearchParams<{ codigo: string }>();
@@ -35,20 +36,20 @@ export default function IglesiaInvitacion() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Iglesia anfitriona' }} />
+      <Stack.Screen options={{ title: t('Iglesia anfitriona') }} />
       {notFound ? (
         <Appear>
           <Text style={[text.body, { color: colors.text, textAlign: 'center' }]}>{notFound}</Text>
           <Text style={[text.body, { color: colors.muted, marginTop: 8, textAlign: 'center' }]}>
-            Pide a tu iglesia el código o el QR vigente.
+            {t('Pide a tu iglesia el código o el QR vigente.')}
           </Text>
-          <Button label="Escribir otro código" kind="outline" onPress={() => router.replace('/iglesia')} style={{ marginTop: 20 }} />
+          <Button label={t('Escribir otro código')} kind="outline" onPress={() => router.replace('/iglesia')} style={{ marginTop: 20 }} />
         </Appear>
       ) : !data ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
       ) : (
         <Appear>
-          <TarjetaIglesia iglesia={data.iglesia} colors={colors} kicker="IGLESIA ANFITRIONA DE ZARZA">
+          <TarjetaIglesia iglesia={data.iglesia} colors={colors} kicker={t('IGLESIA ANFITRIONA DE ZARZA')}>
             <Text style={[text.body, { color: colors.muted, textAlign: 'center', marginTop: 10, maxWidth: 440 }]}>
               Esta iglesia ayuda a sostener Zarza para que siga gratis y sin anuncios. Si eres parte de ella, únete: tendrás{' '}
               {data.iglesia.lampara} preguntas a la IA cada día.
@@ -57,8 +58,8 @@ export default function IglesiaInvitacion() {
           <View style={{ marginTop: 20 }}>
             {data.soyMiembro ? (
               <>
-                <Text style={[text.body, { color: colors.text, textAlign: 'center' }]}>Ya eres parte de esta iglesia en Zarza.</Text>
-                <Button label="Ver mi iglesia" kind="outline" onPress={() => router.replace('/iglesia')} style={{ marginTop: 14 }} />
+                <Text style={[text.body, { color: colors.text, textAlign: 'center' }]}>{t('Ya eres parte de esta iglesia en Zarza.')}</Text>
+                <Button label={t('Ver mi iglesia')} kind="outline" onPress={() => router.replace('/iglesia')} style={{ marginTop: 14 }} />
               </>
             ) : usuario ? (
               <>
@@ -71,7 +72,7 @@ export default function IglesiaInvitacion() {
                 <ErrorText>{error}</ErrorText>
               </>
             ) : (
-              <Welcome intro="Para unirte, entra con tu cuenta o crea una gratis. Tu iglesia solo sabe cuántas personas entraron con su código." />
+              <Welcome intro={t('Para unirte, entra con tu cuenta o crea una gratis. Tu iglesia solo sabe cuántas personas entraron con su código.')} />
             )}
           </View>
         </Appear>

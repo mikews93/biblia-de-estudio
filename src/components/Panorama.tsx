@@ -9,6 +9,7 @@ import { panoramaHref } from '@/lib/routes';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** El tono de cada parte: el ámbar de acento con más o menos fuerza, alternando para que se distingan. */
 const TONOS = [1, 0.45, 0.75, 0.3, 0.6];
 export const tonoDe = (i: number) => TONOS[i % TONOS.length];
@@ -74,7 +75,7 @@ export function TarjetaPanorama({
         <Text style={[styles.kicker, { color: colors.warm }]}>{donde === 'plan' ? 'ANTES DEL DÍA 1' : 'ANTES DE EMPEZAR'}</Text>
       </View>
       <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]}>
-        {nombre}, <Text style={{ fontStyle: 'italic', color: colors.warm }}>de un vistazo</Text>
+        {nombre}, <Text style={{ fontStyle: 'italic', color: colors.warm }}>{t('de un vistazo')}</Text>
       </Text>
       <Text style={[styles.lema, { color: colors.muted }]}>{panorama.lema}</Text>
       <BarraPartes partes={panorama.partes} colors={colors} />
@@ -90,7 +91,7 @@ export function TarjetaPanorama({
       </View>
       <View style={[styles.pie, { borderColor: colors.border }]}>
         <Text style={[styles.pieTexto, { color: colors.text }]}>
-          Autor, época, cómo está armado y lo que casi nadie nota
+          {t('Autor, época, cómo está armado y lo que casi nadie nota')}
         </Text>
         <ChevronRightIcon color={colors.muted} size={16} strokeWidth={2.2} />
       </View>

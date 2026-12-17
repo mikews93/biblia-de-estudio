@@ -6,6 +6,7 @@ import { LocateIcon } from '@/components/icons';
 import { Basemap, Place, getBasemap } from '@/lib/data';
 import { Colors, isDark, sans } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const TYPES: Record<string, string> = {
   settlement: 'Ciudad o pueblo',
   region: 'Región',
@@ -246,8 +247,8 @@ export default function PlaceMap({ places, colors, verse, height = 280, onVerse,
         )}
         <View style={styles.zoom}>
           {[
-            ['+', 0.6, 'Acercar'],
-            ['−', 1.6, 'Alejar'],
+            ['+', 0.6, t('Acercar')],
+            ['−', 1.6, t('Alejar')],
           ].map(([label, f, a]) => (
             <Pressable
               key={label as string}
@@ -261,7 +262,7 @@ export default function PlaceMap({ places, colors, verse, height = 280, onVerse,
           <Pressable
             onPress={() => setView(fit(focus))}
             style={[styles.zoomBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            accessibilityLabel="Volver a centrar"
+            accessibilityLabel={t('Volver a centrar')}
           >
             <LocateIcon color={colors.text} size={17} />
           </Pressable>
@@ -272,7 +273,7 @@ export default function PlaceMap({ places, colors, verse, height = 280, onVerse,
         <View style={[styles.card, { backgroundColor: colors.accentSoft }]}>
           <Text style={[styles.name, { color: colors.text }]}>{sel.name}</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }}>
-            {TYPES[sel.type] ?? (sel.type || 'Lugar')} · {confidenceLabel(sel.conf, sel.alt.length)}
+            {TYPES[sel.type] ?? (sel.type || t('Lugar'))} · {confidenceLabel(sel.conf, sel.alt.length)}
           </Text>
           {sel.alt.length > 0 && (
             <Text style={{ color: colors.text, fontSize: 13, marginTop: 6 }}>
@@ -306,11 +307,10 @@ export default function PlaceMap({ places, colors, verse, height = 280, onVerse,
           )}
         </View>
       ) : (
-        <Text style={[styles.hint, { color: colors.muted }]}>Toca un punto para ver el lugar y dónde se menciona.</Text>
+        <Text style={[styles.hint, { color: colors.muted }]}>{t('Toca un punto para ver el lugar y dónde se menciona.')}</Text>
       )}
       <Text style={[styles.credit, { color: colors.muted }]}>
-        Lugares: OpenBible.info Bible Geocoding Data (CC BY 4.0). Costas: Natural Earth. Ríos y lagos: © colaboradores de
-        OpenStreetMap (ODbL).
+        {t('Lugares: OpenBible.info Bible Geocoding Data (CC BY 4.0). Costas: Natural Earth. Ríos y lagos: © colaboradores de OpenStreetMap (ODbL).')}
       </Text>
     </View>
   );

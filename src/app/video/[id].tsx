@@ -12,6 +12,7 @@ import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { ZARZA_ID } from '@/lib/zarzaOficial';
 
+import { t } from '@/lib/i18n';
 /** Lo mínimo para mostrar el video sin cuenta (sin reacciones: para eso hay que entrar). */
 function comoPublicacion(m: VideoZarza['medio']): Publicacion {
   return {
@@ -19,11 +20,11 @@ function comoPublicacion(m: VideoZarza['medio']): Publicacion {
     tipo: 'video',
     audiencia: 'todos',
     texto: m.texto,
-    datos: { etiqueta: 'Video de Zarza', medios: m.urls, forma: m.forma, medio: m.id, descubrir: true },
+    datos: { etiqueta: t('Video de Zarza'), medios: m.urls, forma: m.forma, medio: m.id, descubrir: true },
     creado: '',
     actualizado: '',
     autorId: ZARZA_ID,
-    autor: 'Zarza',
+    autor: t('Zarza'),
     autorFoto: null,
     autorOficial: true,
     mia: false,
@@ -54,7 +55,7 @@ export default function VideoCompartido() {
     if (!ready || !id) return;
     videoZarza(id)
       .then((r) => setPost(r.publicacion ?? comoPublicacion(r.medio)))
-      .catch((e) => setError(e instanceof Error ? e.message : 'No se pudo abrir el video'));
+      .catch((e) => setError(e instanceof Error ? e.message : t('No se pudo abrir el video')));
   }, [ready, id, usuario?.id]);
 
   const go = (href: string) => navigate(() => router.replace(href as never), 'forward');
@@ -63,13 +64,13 @@ export default function VideoCompartido() {
 
   const invitacion = usuario ? null : (
     <View style={[styles.invita, { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.22)' }]} testID="video-invita">
-      <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>La Biblia para estudiar a fondo, gratis.</Text>
+      <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>{t('La Biblia para estudiar a fondo, gratis.')}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable onPress={() => go('/instalar')} style={[styles.cta, { backgroundColor: colors.warm }]} accessibilityRole="button">
-          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Descargar Zarza</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{t('Descargar Zarza')}</Text>
         </Pressable>
         <Pressable onPress={() => go('/')} style={[styles.cta, { backgroundColor: 'rgba(255,255,255,0.92)' }]} accessibilityRole="button">
-          <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>Abrir en la web</Text>
+          <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>{t('Abrir en la web')}</Text>
         </Pressable>
       </View>
     </View>
@@ -77,7 +78,7 @@ export default function VideoCompartido() {
 
   return (
     <View style={{ flex: 1, backgroundColor: marco.marco ? colors.background : '#000' }} testID="video-compartido">
-      <Stack.Screen options={{ headerShown: false, title: 'Video de Zarza' }} />
+      <Stack.Screen options={{ headerShown: false, title: t('Video de Zarza') }} />
       {post ? (
         <VideoPantalla post={post} ancho={ancho} alto={alto} activo={enfocada && primerPlano} cargar abajo={invitacion} />
       ) : error ? (
@@ -87,7 +88,7 @@ export default function VideoCompartido() {
           </View>
           <Text style={{ color: marco.marco ? colors.text : '#FFFFFF', fontWeight: '700', fontSize: 18, textAlign: 'center' }}>{error}</Text>
           <Pressable onPress={() => go('/')} style={[styles.cta, { backgroundColor: colors.warm, marginTop: 8 }]} accessibilityRole="button">
-            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Ir a Zarza</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('Ir a Zarza')}</Text>
           </Pressable>
         </View>
       ) : (
@@ -97,7 +98,7 @@ export default function VideoCompartido() {
         onPress={salir}
         hitSlop={10}
         accessibilityRole="button"
-        accessibilityLabel="Cerrar"
+        accessibilityLabel={t('Cerrar')}
         style={[styles.cerrar, { top: marco.marco ? 30 : insets.top + 10, left: marco.marco ? (ancho - marco.w) / 2 - 36 + 14 : 14 }]}
       >
         <CloseIcon color="#FFFFFF" size={18} />

@@ -7,6 +7,7 @@ import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-nati
 import { type Arco, ESPECTRO, libroEn, semicirculo } from '@/lib/conexiones';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 const FONDO = { claro: require('../../assets/arcos/claro.webp'), oscuro: require('../../assets/arcos/oscuro.webp') };
 
 type Props = {
@@ -51,7 +52,7 @@ export default function ArcosBiblia({ books, inicio, total, colors, oscuro, arco
     <View
       onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}
       style={{ height: w ? alto : 200, cursor: 'pointer' } as object}
-      accessibilityLabel="Arcos de las referencias cruzadas de toda la Biblia. Toca la fila de libros para elegir uno."
+      accessibilityLabel={t('Arcos de las referencias cruzadas de toda la Biblia. Toca la fila de libros para elegir uno.')}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderGrant={(e) => setPrevia(bajo(e.nativeEvent.locationX))}
@@ -99,10 +100,10 @@ export default function ArcosBiblia({ books, inicio, total, colors, oscuro, arco
           {mostrado == null ? (
             <View style={[styles.etiquetas, { top: base + 7 + BARRA }]} pointerEvents="none">
               <Text style={[styles.etiqueta, { color: colors.muted, width: xNT }]} numberOfLines={1}>
-                Antiguo Testamento
+                {t('Antiguo Testamento')}
               </Text>
               <Text style={[styles.etiqueta, { color: colors.muted, width: w - xNT }]} numberOfLines={1}>
-                {w - xNT > 110 ? 'Nuevo Testamento' : 'Nuevo'}
+                {w - xNT > 110 ? t('Nuevo Testamento') : t('Nuevo')}
               </Text>
             </View>
           ) : (
@@ -156,7 +157,7 @@ export function LeyendaDistancia({ colors, oscuro }: { colors: Colors; oscuro: b
   const stops = oscuro ? ESPECTRO.oscuro : ESPECTRO.claro;
   return (
     <View style={styles.leyenda}>
-      <Text style={[styles.leyendaTexto, { color: colors.muted }]}>Cerca</Text>
+      <Text style={[styles.leyendaTexto, { color: colors.muted }]}>{t('Cerca')}</Text>
       <Svg width={96} height={6}>
         <Defs>
           <LinearGradient id="espectro" x1="0" x2="1" y1="0" y2="0">
@@ -167,7 +168,7 @@ export function LeyendaDistancia({ colors, oscuro }: { colors: Colors; oscuro: b
         </Defs>
         <Rect x={0} y={0} width={96} height={6} rx={3} fill="url(#espectro)" />
       </Svg>
-      <Text style={[styles.leyendaTexto, { color: colors.muted }]}>Lejos</Text>
+      <Text style={[styles.leyendaTexto, { color: colors.muted }]}>{t('Lejos')}</Text>
     </View>
   );
 }

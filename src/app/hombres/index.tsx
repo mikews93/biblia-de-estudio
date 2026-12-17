@@ -10,6 +10,7 @@ import { useHombresDiario } from '@/lib/hombresDiario';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const go = (href: string) => navigate(() => router.push(href as never), 'forward');
 
 /** «Hombres de pie»: ocho semanas para hombres, con un reto por semana. Todo queda en el teléfono. */
@@ -20,23 +21,22 @@ export default function HombresScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Hombres de pie' }} />
+      <Stack.Screen options={{ title: t('Hombres de pie') }} />
       <Appear>
         <View style={[styles.hero, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={[styles.heroIcon, { backgroundColor: colors.accentSoft }]}>
             <HammerIcon color={colors.accent} size={24} />
           </View>
-          <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>OCHO SEMANAS PARA HOMBRES</Text>
-          <Text style={[styles.heroTitle, { color: colors.text }]}>Hombres de pie</Text>
+          <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>{t('OCHO SEMANAS PARA HOMBRES')}</Text>
+          <Text style={[styles.heroTitle, { color: colors.text }]}>{t('Hombres de pie')}</Text>
           <Text style={[styles.verse, { color: colors.muted }]}>«Hierro con hierro se aguza; y el hombre aguza el rostro de su amigo.» Proverbios 27:17</Text>
           <Text style={[text.body, { color: colors.text, marginTop: 14 }]}>
-            Fe y trabajo, integridad, construir con otros, caminar de hombre a hombre, proveer y liderar sirviendo. Cada semana
-            trae un pasaje, preguntas para responder a solas y un reto concreto. Para solteros y casados.
+            {t('Fe y trabajo, integridad, construir con otros, caminar de hombre a hombre, proveer y liderar sirviendo. Cada semana trae un pasaje, preguntas para responder a solas y un reto concreto. Para solteros y casados.')}
           </Text>
           <View style={[styles.privado, { backgroundColor: colors.accentSoft }]}>
             <LockIcon color={colors.accent} size={15} strokeWidth={2} />
             <Text style={[text.small, { color: colors.text, flex: 1, lineHeight: 19 }]}>
-              Lo que escribes se queda en este teléfono. No hace falta cuenta.
+              {t('Lo que escribes se queda en este teléfono. No hace falta cuenta.')}
             </Text>
           </View>
         </View>
@@ -49,12 +49,12 @@ export default function HombresScreen() {
           <Appear delay={60}>
             <View style={styles.avance}>
               <Text style={[styles.kicker, { color: colors.muted }]}>
-                {prog.completo ? 'OCHO SEMANAS TERMINADAS' : `${prog.hechas} DE ${SEMANAS_HOMBRES} SEMANAS`}
+                {prog.completo ? t('OCHO SEMANAS TERMINADAS') : `${prog.hechas} DE ${SEMANAS_HOMBRES} SEMANAS`}
               </Text>
               <View style={{ marginTop: 8 }}>
                 <Meter value={prog.hechas} max={SEMANAS_HOMBRES} colors={colors} />
               </View>
-              <Text style={[text.small, { color: colors.muted, marginTop: 8 }]}>Una por semana, para que el reto tenga tiempo de hacerse vida.</Text>
+              <Text style={[text.small, { color: colors.muted, marginTop: 8 }]}>{t('Una por semana, para que el reto tenga tiempo de hacerse vida.')}</Text>
             </View>
           </Appear>
           <View style={{ gap: 10 }}>
@@ -98,8 +98,8 @@ export default function HombresScreen() {
                         {fecha
                           ? `Terminada el ${fechaCorta(fecha)}${diario.retos[s.n] ? ' · reto cumplido' : ''}`
                           : actual
-                            ? 'Tu semana'
-                            : 'Después de la anterior'}
+                            ? t('Tu semana')
+                            : t('Después de la anterior')}
                       </Text>
                     </View>
                     {abierta && <ChevronRightIcon color={colors.muted} size={20} />}

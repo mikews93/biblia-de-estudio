@@ -9,6 +9,7 @@ import { useCrecer } from '@/lib/crecer';
 import { Colors, serif } from '@/lib/theme';
 import { listen, voiceSupported } from '@/lib/voz';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   value: string;
   onChange: (t: string | ((t: string) => string)) => void;
@@ -90,7 +91,7 @@ export default function Cuaderno({ value, onChange, colors, max, label, placehol
             <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '700' }}>{label}</Text>
           </IconText>
           <IconText icon={LockIcon} color={colors.muted} size={11} gap={4}>
-            <Text style={{ color: colors.muted, fontSize: 11 }}>Solo tú</Text>
+            <Text style={{ color: colors.muted, fontSize: 11 }}>{tr('Solo tú')}</Text>
           </IconText>
         </View>
         <TextInput
@@ -114,15 +115,15 @@ export default function Cuaderno({ value, onChange, colors, max, label, placehol
               onPress={alternar}
               style={({ pressed }) => [styles.dictar, { backgroundColor: dictando ? colors.accent : colors.accentSoft }, pressed && { opacity: 0.8 }]}
               accessibilityRole="button"
-              accessibilityLabel={dictando ? 'Dejar de dictar' : dictarLabel}
+              accessibilityLabel={dictando ? tr('Dejar de dictar') : dictarLabel}
             >
               <MicIcon color={dictando ? colors.surface : colors.accent} size={16} />
               <Text style={{ color: dictando ? colors.surface : colors.accent, fontWeight: '700', fontSize: 13 }}>
-                {dictando ? 'Escuchando… · Detener' : dictarLabel}
+                {dictando ? tr('Escuchando… · Detener') : dictarLabel}
               </Text>
             </Pressable>
           ) : (
-            <Text style={{ color: colors.muted, fontSize: 12, flex: 1 }}>También puedes dictar con el micrófono del teclado.</Text>
+            <Text style={{ color: colors.muted, fontSize: 12, flex: 1 }}>{tr('También puedes dictar con el micrófono del teclado.')}</Text>
           )}
           <Text style={{ color: value.length > max * 0.9 ? colors.warm : colors.muted, fontSize: 12 }}>
             {value.length.toLocaleString('es')} / {max.toLocaleString('es')}

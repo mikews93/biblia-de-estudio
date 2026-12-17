@@ -9,6 +9,7 @@ import { PAQUETE_ANDROID, PLAY_MENSUAL, PLAY_UNA_VEZ } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Sembrar desde la app de Android con Google Play: cada mes o una vez, 1, 3 o 5 dólares, con el precio en la moneda de
  * la persona como lo da Play. El del medio va sugerido, como en la web. Al terminar, la pantalla de gracias.
@@ -24,15 +25,14 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
     return (
       <View style={[styles.aviso, { backgroundColor: colors.accentSoft }]} testID="sembrar-play-sin-tienda">
         <Text style={[text.small, { color: colors.text, textAlign: 'center', lineHeight: 19 }]}>
-          Para sembrar desde el teléfono, Zarza tiene que estar instalada desde Google Play. Si la bajaste de la web, desinstálala
-          e instálala desde la tienda: tus datos con cuenta se conservan.
+          {t('Para sembrar desde el teléfono, Zarza tiene que estar instalada desde Google Play. Si la bajaste de la web, desinstálala e instálala desde la tienda: tus datos con cuenta se conservan.')}
         </Text>
         <Pressable
           onPress={() => Linking.openURL(`https://play.google.com/store/apps/details?id=${PAQUETE_ANDROID}`)}
           accessibilityRole="link"
           style={({ pressed }) => [styles.secundario, { borderColor: colors.accent }, pressed && styles.pressed]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Abrir Zarza en Google Play</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Abrir Zarza en Google Play')}</Text>
         </Pressable>
       </View>
     );
@@ -43,8 +43,8 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
       <View style={[styles.selector, { backgroundColor: colors.background, borderColor: colors.border }]} accessibilityRole="tablist">
         {(
           [
-            ['mes', 'Cada mes'],
-            ['vez', 'Una vez'],
+            ['mes', t('Cada mes')],
+            ['vez', t('Una vez')],
           ] as const
         ).map(([valor, etiqueta]) => {
           const activo = frecuencia === valor;
@@ -69,7 +69,7 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
             <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>
               Siembras {play.precios[play.activo!.sku] ?? `${play.activo!.monto} USD`} al mes
             </Text>
-            <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>Gracias por mantener encendida la lámpara.</Text>
+            <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>{t('Gracias por mantener encendida la lámpara.')}</Text>
           </View>
         </View>
       ) : (
@@ -116,7 +116,7 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
 
       {play.pendiente && (
         <Text style={[text.small, { color: colors.text, textAlign: 'center' }]} testID="sembrar-play-pendiente">
-          Tu aporte quedó pendiente en Google Play. Cuando se complete, te lo agradecemos aquí.
+          {t('Tu aporte quedó pendiente en Google Play. Cuando se complete, te lo agradecemos aquí.')}
         </Text>
       )}
       {play.error && (
@@ -127,11 +127,11 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
 
       <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
         {frecuencia === 'mes'
-          ? 'El precio incluye la comisión de Google Play. Cancelas cuando quieras, sin explicar nada. '
-          : 'El precio incluye la comisión de Google Play. Puedes volver a sembrar cuando quieras.'}
+          ? t('El precio incluye la comisión de Google Play. Cancelas cuando quieras, sin explicar nada. ')
+          : t('El precio incluye la comisión de Google Play. Puedes volver a sembrar cuando quieras.')}
         {frecuencia === 'mes' && (
           <Text onPress={play.gestionar} accessibilityRole="link" style={{ color: colors.accent, fontWeight: '600' }}>
-            {play.activo ? 'Cambiar o cancelar' : 'Mis suscripciones'}
+            {play.activo ? t('Cambiar o cancelar') : t('Mis suscripciones')}
           </Text>
         )}
       </Text>

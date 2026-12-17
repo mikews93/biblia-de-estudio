@@ -9,6 +9,7 @@ import { PersonaBreve, askFriend, personByCode } from '@/lib/social';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Enlace de amistad: /amigo/CODIGO. Quien lo abre puede agregar a esa persona. */
 export default function FriendInvite() {
   const colors = useColors();
@@ -32,11 +33,11 @@ export default function FriendInvite() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: 'Amistad' }} />
+      <Stack.Screen options={{ title: t('Amistad') }} />
       {notFound ? (
         <>
           <ErrorText>{notFound}</ErrorText>
-          <Button label="Ir a Comunidad" kind="outline" onPress={() => router.replace('/comunidades')} style={{ marginTop: 20 }} />
+          <Button label={t('Ir a Comunidad')} kind="outline" onPress={() => router.replace('/comunidades')} style={{ marginTop: 20 }} />
         </>
       ) : !person || !ready ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
@@ -45,14 +46,14 @@ export default function FriendInvite() {
           <Avatar name={person.nombre} foto={person.foto} size={72} filled />
           <Text style={[styles.title, { color: colors.text }]}>{person.nombre} quiere leer la Biblia contigo</Text>
           <Text style={[text.body, { color: colors.muted, textAlign: 'center' }]}>
-            Como amigos verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten.
+            {t('Como amigos verán lo que cada uno lee, los versículos que resaltan y las preguntas que comparten.')}
           </Text>
           {usuario?.id === person.id ? (
-            <Text style={[text.body, { color: colors.text }]}>Este es tu propio enlace. Compártelo con tus amigos.</Text>
+            <Text style={[text.body, { color: colors.text }]}>{t('Este es tu propio enlace. Compártelo con tus amigos.')}</Text>
           ) : usuario ? (
             <Button label={`Agregar a ${person.nombre}`} onPress={add} busy={busy} style={{ alignSelf: 'stretch' }} />
           ) : (
-            <Welcome intro="Para agregar amigos, entra con tu cuenta o crea una gratis." />
+            <Welcome intro={t('Para agregar amigos, entra con tu cuenta o crea una gratis.')} />
           )}
           <ErrorText>{error}</ErrorText>
         </View>

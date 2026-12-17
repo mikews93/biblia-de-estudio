@@ -14,6 +14,7 @@ import { HISTORIAS, type Historia, type PreguntaNinos } from '@/lib/ninosHistori
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 // Una historia en tres pasos: Mira (la ilustración y una entrada corta, que se puede escuchar), Escucha (los
 // versículos en voz alta, iluminados mientras suenan) y Responde (dos preguntas con dos opciones grandes; si se
 // equivoca, se escucha otra vez el versículo, sin castigo). Al final, las estrellas y una pregunta para conversar
@@ -56,7 +57,7 @@ export default function HistoriaScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
         <Stack.Screen options={{ title: '' }} />
-        <Text style={{ color: colors.muted }}>Esta historia no existe.</Text>
+        <Text style={{ color: colors.muted }}>{tr('Esta historia no existe.')}</Text>
       </View>
     );
   }
@@ -113,10 +114,10 @@ function Mira({ historia, indice, colors, onSeguir }: { historia: Historia; indi
       <Text style={[styles.kicker, { color: colors.warm, marginTop: 18 }]}>Historia {indice + 1} de {HISTORIAS.length}</Text>
       <View style={styles.tituloFila}>
         <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, flex: 1 }]}>{historia.titulo}</Text>
-        <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label="Escuchar la entrada" />
+        <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label={tr('Escuchar la entrada')} />
       </View>
       <Text style={[styles.cuento, { color: colors.text, backgroundColor: n.sonando ? colors.highlight : 'transparent' }]}>{historia.cuento}</Text>
-      <BotonGrande label="Ahora, la Biblia ›" onPress={onSeguir} testID="a-la-biblia" />
+      <BotonGrande label={tr('Ahora, la Biblia ›')} onPress={onSeguir} testID="a-la-biblia" />
     </Appear>
   );
 }
@@ -128,7 +129,7 @@ function Escucha({ historia, pasaje, cargando, colors, onSeguir }: { historia: H
       <View style={styles.escuchaCabeza}>
         <Cuadro id={historia.id} radio={18} style={{ width: 92 }} />
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>La Biblia dice</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('La Biblia dice')}</Text>
           <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800', fontFamily: serif, marginTop: 2 }}>{historia.titulo}</Text>
         </View>
       </View>
@@ -145,12 +146,12 @@ function Escucha({ historia, pasaje, cargando, colors, onSeguir }: { historia: H
       </Pressable>
       <View style={[styles.pasaje, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {cargando ? (
-          <Text style={{ color: colors.muted, fontSize: 17 }}>Cargando la historia…</Text>
+          <Text style={{ color: colors.muted, fontSize: 17 }}>{tr('Cargando la historia…')}</Text>
         ) : pasaje.length === 0 ? (
-          <Text style={{ color: colors.muted, fontSize: 17 }}>No se pudo cargar. Revisa la conexión.</Text>
+          <Text style={{ color: colors.muted, fontSize: 17 }}>{tr('No se pudo cargar. Revisa la conexión.')}</Text>
         ) : (
           pasaje.map(([v, t], i) => (
-            <Pressable key={v} onPress={() => n.leer(i)} accessibilityRole="button" accessibilityHint="Escuchar desde aquí">
+            <Pressable key={v} onPress={() => n.leer(i)} accessibilityRole="button" accessibilityHint={tr('Escuchar desde aquí')}>
               <Text style={[styles.verso, { color: colors.text, backgroundColor: n.actual === i ? colors.highlight : 'transparent', fontFamily: serif }]}>
                 <Text style={{ color: colors.warm, fontSize: 13, fontWeight: '800' }}>{v} </Text>
                 {t}
@@ -159,7 +160,7 @@ function Escucha({ historia, pasaje, cargando, colors, onSeguir }: { historia: H
           ))
         )}
       </View>
-      <BotonGrande label="¡Ya la escuché! ›" onPress={onSeguir} testID="ya-la-escuche" />
+      <BotonGrande label={tr('¡Ya la escuché! ›')} onPress={onSeguir} testID="ya-la-escuche" />
     </Appear>
   );
 }
@@ -175,8 +176,8 @@ function Responde({ historia, pasaje, colors, onListo }: { historia: Historia; p
 
   return (
     <Appear>
-      <Text style={[styles.kicker, { color: colors.warm }]}>¿Te acuerdas?</Text>
-      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>Dos preguntas</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{tr('¿Te acuerdas?')}</Text>
+      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, fontSize: 26 }]}>{tr('Dos preguntas')}</Text>
       {historia.preguntas.map((p, qi) => (
         <Pregunta
           key={qi}
@@ -233,7 +234,7 @@ function Pregunta({
     <View style={[styles.tarjeta, { backgroundColor: colors.surface, borderColor: ok ? colors.warm : colors.border }]} testID={`pregunta-${qi}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Text style={{ color: colors.text, fontSize: 20, fontWeight: '800', lineHeight: 26, flex: 1 }}>{p.q}</Text>
-        <Escuchar sonando={leyendo} onPress={onEscuchar} size={44} label="Escuchar la pregunta" />
+        <Escuchar sonando={leyendo} onPress={onEscuchar} size={44} label={tr('Escuchar la pregunta')} />
       </View>
       <View style={styles.opciones}>
         {barajar(p.opciones, semilla).map(({ item, original }) => {
@@ -276,7 +277,7 @@ function Pregunta({
           </View>
         </Appear>
       )}
-      {ok && <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 16, marginTop: 10, textAlign: 'center' }}>¡Sí! 🎉</Text>}
+      {ok && <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 16, marginTop: 10, textAlign: 'center' }}>{tr('¡Sí! 🎉')}</Text>}
     </View>
   );
 }
@@ -302,7 +303,7 @@ function Fin({ historia, colors }: { historia: Historia; colors: Colors }) {
       <Animated.View style={{ transform: [{ scale: sube }], alignItems: 'center' }}>
         <Cuadro id={historia.id} radio={28} style={{ width: '100%' }} />
       </Animated.View>
-      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, textAlign: 'center', marginTop: 18 }]}>¡Muy bien!</Text>
+      <Text style={[styles.titulo, { color: colors.text, fontFamily: serif, textAlign: 'center', marginTop: 18 }]}>{tr('¡Muy bien!')}</Text>
       <Text style={{ color: colors.muted, fontSize: 16, textAlign: 'center', marginTop: 4 }}>Escuchaste «{historia.titulo}»</Text>
       <View style={{ alignItems: 'center', marginTop: 16 }}>
         <Estrellas n={n} color={colors.warm} vacio={colors.border} size={44} animar />
@@ -311,7 +312,7 @@ function Fin({ historia, colors }: { historia: Historia; colors: Colors }) {
       <View style={[styles.familia, { backgroundColor: colors.surface, borderColor: reg?.familia ? colors.warm : colors.border }]} testID="para-hablar">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <HeartIcon color={colors.warm} size={20} />
-          <Text style={[styles.kicker, { color: colors.warm }]}>Para hablar en familia</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Para hablar en familia')}</Text>
         </View>
         <Text style={{ color: colors.text, fontSize: 19, lineHeight: 27, fontFamily: serif, marginTop: 10 }}>{historia.familia}</Text>
         <Pressable
@@ -327,15 +328,15 @@ function Fin({ historia, colors }: { historia: Historia; colors: Colors }) {
           <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16, flex: 1 }}>{reg?.familia ? '¡Lo hablamos en familia!' : 'Lo hablamos en familia'}</Text>
           <Text style={{ color: colors.warm, fontWeight: '800' }}>+1 ⭐</Text>
         </Pressable>
-        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>Que lo marque un adulto, después de conversar.</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>{tr('Que lo marque un adulto, después de conversar.')}</Text>
       </View>
 
       {proxima ? (
         <BotonGrande label={`Siguiente: ${proxima.titulo} ›`} onPress={() => navigate(() => router.replace(`/ninos/${proxima.id}` as never), 'forward')} />
       ) : (
-        <BotonGrande label="Volver al camino" onPress={() => navigate(() => router.back(), 'back')} />
+        <BotonGrande label={tr('Volver al camino')} onPress={() => navigate(() => router.back(), 'back')} />
       )}
-      <BotonGrande label="Ir al camino de historias" kind="suave" onPress={() => navigate(() => router.dismissTo('/ninos' as never), 'back')} />
+      <BotonGrande label={tr('Ir al camino de historias')} kind="suave" onPress={() => navigate(() => router.dismissTo('/ninos' as never), 'back')} />
     </View>
   );
 }

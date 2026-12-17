@@ -12,6 +12,7 @@ import { type ObraLeer, capituloHref, getCatalogo, getParte, minutos, obraHref, 
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function CapituloScreen() {
   const { obra, capitulo } = useLocalSearchParams<{ obra: string; capitulo: string }>();
   const id = String(obra ?? '');
@@ -79,8 +80,8 @@ function Capitulo({ id, n }: { id: string; n: number }) {
   if (!c || datos === null || (datos && !cap)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Stack.Screen options={{ title: 'Clásicos' }} />
-        <Text style={[styles.vacio, { color: colors.muted }]}>No encontramos este capítulo.</Text>
+        <Stack.Screen options={{ title: tr('Clásicos') }} />
+        <Text style={[styles.vacio, { color: colors.muted }]}>{tr('No encontramos este capítulo.')}</Text>
       </View>
     );
   }
@@ -117,11 +118,11 @@ function Capitulo({ id, n }: { id: string; n: number }) {
       {!!vivo && <Texto texto={vivo} colors={colors} />}
 
       {st.cargando && !vivo && (
-        <View style={{ gap: 12, marginTop: 6 }} accessibilityLabel="Preparando la traducción">
+        <View style={{ gap: 12, marginTop: 6 }} accessibilityLabel={tr('Preparando la traducción')}>
           {(['96%', '90%', '93%', '84%', '58%'] as const).map((w) => (
             <View key={w} style={[styles.hueco, { backgroundColor: colors.border, width: w }]} />
           ))}
-          <Text style={{ color: colors.muted, fontSize: 13 }}>Se traduce al español la primera vez que alguien la abre.</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Se traduce al español la primera vez que alguien la abre.')}</Text>
         </View>
       )}
       {st.cargando && !!vivo && <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}
@@ -134,7 +135,7 @@ function Capitulo({ id, n }: { id: string; n: number }) {
           style={({ pressed }) => [styles.seguir, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
         >
           <Text style={[styles.seguirText, { color: colors.background }]}>
-            {st.error ? 'Intentar de nuevo' : 'Seguir leyendo'}
+            {st.error ? tr('Intentar de nuevo') : tr('Seguir leyendo')}
           </Text>
           <Text style={[styles.seguirMeta, { color: colors.background }]}>
             parte {st.textos.length + 1} de {cap.s.length}
@@ -147,7 +148,7 @@ function Capitulo({ id, n }: { id: string; n: number }) {
           {n > 0 ? (
             <Pressable onPress={() => ir(capituloHref(id, n - 1), 'back')} accessibilityRole="link" style={styles.navBtn} hitSlop={6}>
               <ChevronLeftIcon color={colors.accent} size={16} />
-              <Text style={[styles.navText, { color: colors.accent }]}>Anterior</Text>
+              <Text style={[styles.navText, { color: colors.accent }]}>{tr('Anterior')}</Text>
             </Pressable>
           ) : (
             <View />
@@ -159,7 +160,7 @@ function Capitulo({ id, n }: { id: string; n: number }) {
             </Pressable>
           ) : (
             <Pressable onPress={() => ir('/apologetica', 'back')} accessibilityRole="link" style={styles.navBtn} hitSlop={6}>
-              <Text style={[styles.navText, { color: colors.accent }]}>Volver a Defender la fe</Text>
+              <Text style={[styles.navText, { color: colors.accent }]}>{tr('Volver a Defender la fe')}</Text>
               <ChevronRightIcon color={colors.accent} size={16} />
             </Pressable>
           )}

@@ -22,6 +22,7 @@ import {
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Para empezar: los sermones más conocidos de cada predicador. */
 const PARA_EMPEZAR = [
   'spurgeon-1',
@@ -148,10 +149,10 @@ export default function SermonesScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Sermones clásicos' }} />
+      <Stack.Screen options={{ title: tr('Sermones clásicos') }} />
       <Appear>
-        <Text style={[styles.overline, { color: colors.warm }]}>Predicadores de la historia</Text>
-        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>Sermones clásicos</Text>
+        <Text style={[styles.overline, { color: colors.warm }]}>{tr('Predicadores de la historia')}</Text>
+        <Text style={[styles.title, { color: colors.text, fontFamily: serif }]}>{tr('Sermones clásicos')}</Text>
         <Text style={[styles.intro, { color: colors.muted }]}>
           De Lutero y los puritanos a Spurgeon y M'Cheyne: predicadores de hace siglos cuyos sermones siguen encendiendo
           corazones. Aquí están{todos ? ` los ${miles(todos.length)}` : ''}, cada uno junto al pasaje que predica, para
@@ -164,14 +165,14 @@ export default function SermonesScreen() {
         <TextInput
           value={q}
           onChangeText={setQ}
-          placeholder="Un título o un pasaje: «gracia», «Juan 3»"
+          placeholder={tr('Un título o un pasaje: «gracia», «Juan 3»')}
           placeholderTextColor={colors.muted}
           style={[styles.searchInput, { color: colors.text }]}
           returnKeyType="search"
-          accessibilityLabel="Buscar sermones"
+          accessibilityLabel={tr('Buscar sermones')}
         />
         {q !== '' && (
-          <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Borrar búsqueda">
+          <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel={tr('Borrar búsqueda')}>
             <CloseIcon color={colors.muted} size={16} />
           </Pressable>
         )}
@@ -233,12 +234,12 @@ export default function SermonesScreen() {
               <View style={styles.resHead}>
                 <Text style={[styles.resCount, { color: colors.muted }]}>
                   {lista.length === 0
-                    ? 'Ningún sermón'
+                    ? tr('Ningún sermón')
                     : `${miles(lista.length)} ${lista.length === 1 ? 'sermón' : 'sermones'}`}
                   {filtroTexto ? ` · ${filtroTexto}` : ''}
                 </Text>
                 <Pressable onPress={limpiar} hitSlop={8} accessibilityRole="button">
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver todo</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{tr('Ver todo')}</Text>
                 </Pressable>
               </View>
               {libro && books.length > 0 && (
@@ -256,7 +257,7 @@ export default function SermonesScreen() {
                 ))}
                 {lista.length === 0 && (
                   <Text style={[styles.vacio, { color: colors.muted }]}>
-                    No hay sermones con eso. Prueba con otra palabra o con el nombre de un libro, como «Romanos».
+                    {tr('No hay sermones con eso. Prueba con otra palabra o con el nombre de un libro, como «Romanos».')}
                   </Text>
                 )}
               </View>
@@ -265,7 +266,7 @@ export default function SermonesScreen() {
                   onPress={() => setMostrar((m) => m + POR_PAGINA)}
                   style={({ pressed }) => [styles.mas, { borderColor: colors.border }, pressed && styles.pressed]}
                 >
-                  <Text style={{ color: colors.text, fontWeight: '700' }}>Ver más</Text>
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>{tr('Ver más')}</Text>
                 </Pressable>
               )}
             </View>
@@ -279,7 +280,7 @@ export default function SermonesScreen() {
                   >
                     <LecternIcon color={colors.warm} size={22} />
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.seguirOver, { color: colors.warm }]}>Seguir leyendo</Text>
+                      <Text style={[styles.seguirOver, { color: colors.warm }]}>{tr('Seguir leyendo')}</Text>
                       <Text style={[styles.seguirTitulo, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
                         {tituloDe(siguiendo) || siguiendo.titulo}
                       </Text>
@@ -290,7 +291,7 @@ export default function SermonesScreen() {
                 </Appear>
               )}
 
-              <Seccion titulo="Para empezar" colors={colors}>
+              <Seccion titulo={tr('Para empezar')} colors={colors}>
                 <View style={[styles.lista, { borderColor: colors.border, backgroundColor: colors.surface }]}>
                   {destacados.map((s, i) => (
                     <SermonFila key={s.id} s={s} primero={i === 0} nombre={nombre(s.libro)} colors={colors} marca={marcas[s.id]} onPress={() => abrir(s)} />
@@ -299,7 +300,7 @@ export default function SermonesScreen() {
               </Seccion>
 
               {guardados.length > 0 && (
-                <Seccion titulo="Guardados" colors={colors}>
+                <Seccion titulo={tr('Guardados')} colors={colors}>
                   <View style={[styles.lista, { borderColor: colors.border, backgroundColor: colors.surface }]}>
                     {guardados.map((s, i) => (
                       <SermonFila key={s.id} s={s} primero={i === 0} nombre={nombre(s.libro)} colors={colors} marca={marcas[s.id]} onPress={() => abrir(s)} />
@@ -308,7 +309,7 @@ export default function SermonesScreen() {
                 </Seccion>
               )}
 
-              <Seccion titulo="Por libro de la Biblia" colors={colors}>
+              <Seccion titulo={tr('Por libro de la Biblia')} colors={colors}>
                 {(['AT', 'NT'] as const).map((t) => (
                   <View key={t} style={{ marginBottom: 14 }}>
                     <Text style={[styles.testamento, { color: colors.muted }]}>{t === 'AT' ? 'Antiguo Testamento' : 'Nuevo Testamento'}</Text>
@@ -339,9 +340,7 @@ export default function SermonesScreen() {
       )}
 
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Los textos en inglés son de dominio público y vienen de la Christian Classics Ethereal Library (ccel.org) y, los de M’Cheyne y Moody, de libros escaneados del Internet Archive. La app los
-        traduce al español con IA la primera vez que alguien abre cada sermón, y una segunda pasada de IA revisa la
-        traducción. Desde ahí quedan para todos.
+        {tr('Los textos en inglés son de dominio público y vienen de la Christian Classics Ethereal Library (ccel.org) y, los de M’Cheyne y Moody, de libros escaneados del Internet Archive. La app los traduce al español con IA la primera vez que alguien abre cada sermón, y una segunda pasada de IA revisa la traducción. Desde ahí quedan para todos.')}
       </Text>
     </ScrollView>
   );

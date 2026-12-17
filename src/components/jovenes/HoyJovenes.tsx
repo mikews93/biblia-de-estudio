@@ -16,6 +16,7 @@ import { chapterHref, verseHref } from '@/lib/routes';
 import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Hoy en el Modo Jóvenes: la misión del día, el reto de la semana, la semana, los sellos y el versículo. */
 export default function HoyJovenes() {
   const colors = useColors();
@@ -79,7 +80,7 @@ export default function HoyJovenes() {
             onPress={() => go('/cuenta')}
             style={({ pressed }) => [styles.round, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Tu perfil"
+            accessibilityLabel={tr('Tu perfil')}
           >
             {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} size={38} /> : <PersonIcon color={colors.accent} />}
           </Pressable>
@@ -91,10 +92,10 @@ export default function HoyJovenes() {
           onPress={() => go('/buscar')}
           style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}
           accessibilityRole="search"
-          accessibilityLabel="Buscar una cita o un versículo"
+          accessibilityLabel={tr('Buscar una cita o un versículo')}
         >
           <SearchIcon color={colors.muted} size={18} />
-          <Text style={{ color: colors.muted, fontSize: 15 }}>Buscar una cita o un versículo</Text>
+          <Text style={{ color: colors.muted, fontSize: 15 }}>{tr('Buscar una cita o un versículo')}</Text>
         </Pressable>
       </Appear>
 
@@ -110,7 +111,7 @@ export default function HoyJovenes() {
               <IconoRuta icono={hoy.ruta.id} color={t.soft} size={170} strokeWidth={1} />
             </View>
             <Text style={[styles.kicker, { color: t.soft, opacity: 0.85 }]}>
-              {yaHoy ? 'Cumpliste hoy · ¿otra más?' : `Misión de hoy · ${hoy.ruta.titulo}`}
+              {yaHoy ? tr('Cumpliste hoy · ¿otra más?') : `Misión de hoy · ${hoy.ruta.titulo}`}
             </Text>
             <Text style={[styles.misionTitulo, { color: t.soft, fontFamily: serif }]}>{hoy.mision.titulo}</Text>
             <Text style={{ color: t.soft, opacity: 0.85, marginTop: 2 }}>
@@ -119,11 +120,11 @@ export default function HoyJovenes() {
             <View style={styles.misionPie}>
               <View style={styles.dato}>
                 <ClockIcon color={t.soft} size={16} />
-                <Text style={{ color: t.soft, fontSize: 13 }}>5 min</Text>
+                <Text style={{ color: t.soft, fontSize: 13 }}>{tr('5 min')}</Text>
               </View>
               <View style={styles.dato}>
                 <StarIcon color={t.soft} size={16} />
-                <Text style={{ color: t.soft, fontSize: 13 }}>3 estrellas</Text>
+                <Text style={{ color: t.soft, fontSize: 13 }}>{tr('3 estrellas')}</Text>
               </View>
               <View style={[styles.empezar, { backgroundColor: t.soft }]}>
                 <Text style={{ color: t.accent, fontWeight: '800' }}>{hoy.indice === 0 && !yaHoy ? 'Empezar' : 'Vamos'} ›</Text>
@@ -132,9 +133,9 @@ export default function HoyJovenes() {
           </Pressable>
         ) : (
           <View style={[styles.card, { backgroundColor: colors.warmSoft, borderColor: colors.warmSoft }]}>
-            <Text style={[styles.kicker, { color: colors.warm }]}>¡Todas las rutas!</Text>
+            <Text style={[styles.kicker, { color: colors.warm }]}>{tr('¡Todas las rutas!')}</Text>
             <Text style={{ color: colors.text, fontSize: 17, marginTop: 6, lineHeight: 24 }}>
-              Terminaste las treinta misiones. Sigue leyendo un plan o vuelve a una misión para escribir o vivir lo que falta.
+              {tr('Terminaste las treinta misiones. Sigue leyendo un plan o vuelve a una misión para escribir o vivir lo que falta.')}
             </Text>
           </View>
         )}
@@ -143,7 +144,7 @@ export default function HoyJovenes() {
       {reto && (
         <Appear delay={60}>
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-semana">
-            <Text style={[styles.kicker, { color: tinte(reto.ruta, colors).accent }]}>Tu reto de la semana</Text>
+            <Text style={[styles.kicker, { color: tinte(reto.ruta, colors).accent }]}>{tr('Tu reto de la semana')}</Text>
             <Text style={{ color: colors.text, fontSize: 17, lineHeight: 25, marginTop: 8, fontFamily: serif }}>{reto.mision.vive}</Text>
             <View style={styles.row}>
               <Pressable
@@ -152,7 +153,7 @@ export default function HoyJovenes() {
                 accessibilityRole="button"
               >
                 <CheckIcon color={tinte(reto.ruta, colors).soft} size={16} strokeWidth={2.4} />
-                <Text style={{ color: tinte(reto.ruta, colors).soft, fontWeight: '800', fontSize: 14 }}>¡Lo viví!</Text>
+                <Text style={{ color: tinte(reto.ruta, colors).soft, fontWeight: '800', fontSize: 14 }}>{tr('¡Lo viví!')}</Text>
               </Pressable>
               <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>De «{reto.mision.titulo}» · +1 estrella</Text>
             </View>
@@ -162,7 +163,7 @@ export default function HoyJovenes() {
 
       <Appear delay={80}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kicker, { color: colors.accent }]}>Tu semana</Text>
+          <Text style={[styles.kicker, { color: colors.accent }]}>{tr('Tu semana')}</Text>
           <View style={styles.week}>
             {week.map((d, i) => (
               <View key={i} style={{ alignItems: 'center' }}>
@@ -194,7 +195,7 @@ export default function HoyJovenes() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             <Text style={[styles.kicker, { color: colors.accent, flex: 1 }]}>Tus sellos · {ganados.length} de {lista.length}</Text>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Ver todo ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Ver todo ›')}</Text>
           </View>
           <View style={styles.vitrina}>
             {vitrina.map((x) => (
@@ -206,32 +207,32 @@ export default function HoyJovenes() {
 
       <Appear delay={120}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>Versículo del día</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Versículo del día')}</Text>
           <Text style={[styles.verse, { color: colors.text, fontFamily: serif }]}>{verseText ? `«${verseText}»` : ' '}</Text>
           <Text style={{ color: colors.muted, marginTop: 8, fontSize: 14, fontWeight: '600' }}>
             {name(daily.book)} {daily.chapter}:{daily.verse}
           </Text>
           <View style={[styles.question, { borderColor: colors.border }]}>
-            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 4 }}>PARA PENSAR HOY</Text>
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 4 }}>{tr('PARA PENSAR HOY')}</Text>
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{questionOfTheDay()}</Text>
           </View>
           <Pressable onPress={() => go(verseHref(daily.book, daily.chapter, daily.verse))} style={styles.link} accessibilityRole="link">
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Leer el capítulo ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Leer el capítulo ›')}</Text>
           </Pressable>
         </View>
       </Appear>
 
       <Appear delay={140} style={styles.grid}>
-        <Tile icon={OpenBookIcon} label="Leer la Biblia" onPress={() => go(chapterHref(last?.book ?? 'mrk', last?.chapter ?? 1))} />
-        <Tile icon={(p) => <StarIcon {...p} />} label="Misiones" onPress={() => go('/jovenes')} />
-        <Tile icon={HeartIcon} label="Mi diario" onPress={() => go('/diario')} />
-        <Tile icon={PeopleIcon} label="Mi grupo" onPress={() => go('/comunidades')} />
-        <Tile icon={BooksIcon} label="Libros" onPress={() => navigate(() => router.push('/libros'))} />
+        <Tile icon={OpenBookIcon} label={tr('Leer la Biblia')} onPress={() => go(chapterHref(last?.book ?? 'mrk', last?.chapter ?? 1))} />
+        <Tile icon={(p) => <StarIcon {...p} />} label={tr('Misiones')} onPress={() => go('/jovenes')} />
+        <Tile icon={HeartIcon} label={tr('Mi diario')} onPress={() => go('/diario')} />
+        <Tile icon={PeopleIcon} label={tr('Mi grupo')} onPress={() => go('/comunidades')} />
+        <Tile icon={BooksIcon} label={tr('Libros')} onPress={() => navigate(() => router.push('/libros'))} />
       </Appear>
 
       <Pressable onPress={() => go('/modo')} style={styles.modo} accessibilityRole="link" testID="cambiar-modo">
         <Text style={{ color: colors.muted, fontSize: 13 }}>
-          Estás en el <Text style={{ fontWeight: '700' }}>Modo Jóvenes</Text> · Cambiar
+          {tr('Estás en el')} <Text style={{ fontWeight: '700' }}>{tr('Modo Jóvenes')}</Text> {tr('· Cambiar')}
         </Text>
       </Pressable>
     </ScrollView>

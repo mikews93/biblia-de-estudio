@@ -15,6 +15,7 @@ import { HAY_APORTE_IGLESIAS } from '@/lib/sostener';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /**
  * Tu iglesia anfitriona: su QR para invitar a otros, o el campo para entrar con el código de la tuya. Quien está
  * encargado de la iglesia ve además cuántos entraron y puede cambiar el código si se filtró.
@@ -54,7 +55,7 @@ export default function MiIglesia() {
     shareMessage(message);
   };
   const salir = async () => {
-    if (!(await confirm('Salir de tu iglesia', 'Vuelves a la lámpara de siempre. Puedes entrar de nuevo con el código cuando quieras.', 'Salir'))) return;
+    if (!(await confirm(t('Salir de tu iglesia'), t('Vuelves a la lámpara de siempre. Puedes entrar de nuevo con el código cuando quieras.'), t('Salir')))) return;
     leave.run(async () => {
       await salirIglesia();
       setIglesia(null);
@@ -63,13 +64,13 @@ export default function MiIglesia() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'Iglesia anfitriona' }} />
+      <Stack.Screen options={{ title: t('Iglesia anfitriona') }} />
       {iglesia === undefined ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} />
       ) : iglesia ? (
         <Appear>
-          <TarjetaIglesia iglesia={iglesia} colors={colors} kicker="TU IGLESIA ANFITRIONA" qr />
-          <Button label="Compartir el enlace" kind="outline" icon={ShareIcon} onPress={() => compartir(iglesia)} style={{ marginTop: 16 }} />
+          <TarjetaIglesia iglesia={iglesia} colors={colors} kicker={t('TU IGLESIA ANFITRIONA')} qr />
+          <Button label={t('Compartir el enlace')} kind="outline" icon={ShareIcon} onPress={() => compartir(iglesia)} style={{ marginTop: 16 }} />
           {encargada && encargada.nombre === iglesia.nombre ? (
             <Encargo
               colors={colors}
@@ -81,7 +82,7 @@ export default function MiIglesia() {
             />
           ) : (
             <View style={{ marginTop: 8 }}>
-              <Button label="Salir de esta iglesia" kind="quiet" onPress={salir} busy={leave.busy} />
+              <Button label={t('Salir de esta iglesia')} kind="quiet" onPress={salir} busy={leave.busy} />
               <ErrorText>{leave.error}</ErrorText>
             </View>
           )}
@@ -93,10 +94,9 @@ export default function MiIglesia() {
               <View style={[styles.emblem, { backgroundColor: colors.accentSoft }]}>
                 <ChurchIcon color={colors.accent} size={30} />
               </View>
-              <Text style={[styles.title, { color: colors.text }]}>¿Tu iglesia es anfitriona?</Text>
+              <Text style={[styles.title, { color: colors.text }]}>{t('¿Tu iglesia es anfitriona?')}</Text>
               <Text style={[text.body, { color: colors.muted, textAlign: 'center', maxWidth: 440 }]}>
-                Las iglesias que sostienen Zarza dan a sus miembros más preguntas a la IA cada día. Escribe el código que te dieron o
-                escanea su QR con la cámara.
+                {t('Las iglesias que sostienen Zarza dan a sus miembros más preguntas a la IA cada día. Escribe el código que te dieron o escanea su QR con la cámara.')}
               </Text>
             </View>
           </Appear>
@@ -104,21 +104,21 @@ export default function MiIglesia() {
             {usuario ? (
               <View style={styles.form}>
                 <Field
-                  label="Código de tu iglesia"
+                  label={t('Código de tu iglesia')}
                   value={codigo}
                   onChangeText={setCodigo}
                   autoCapitalize="characters"
                   autoCorrect={false}
-                  placeholder="Por ejemplo, K7M2QX"
+                  placeholder={t('Por ejemplo, K7M2QX')}
                   onSubmitEditing={entrar}
                   returnKeyType="go"
                   style={{ letterSpacing: 3, fontWeight: '700', fontSize: 18 }}
                 />
-                <Button label="Entrar con el código" onPress={entrar} disabled={!codigo.trim()} />
+                <Button label={t('Entrar con el código')} onPress={entrar} disabled={!codigo.trim()} />
               </View>
             ) : (
               <View style={{ marginTop: 20 }}>
-                <Welcome intro="Para entrar con el código de tu iglesia necesitas una cuenta gratuita." />
+                <Welcome intro={t('Para entrar con el código de tu iglesia necesitas una cuenta gratuita.')} />
               </View>
             )}
           </Appear>
@@ -133,17 +133,17 @@ export default function MiIglesia() {
                 <ChurchIcon color={colors.accent} size={20} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>¿Eres pastor o líder?</Text>
-                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Postula tu iglesia para que sea anfitriona.</Text>
+                <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('¿Eres pastor o líder?')}</Text>
+                <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{t('Postula tu iglesia para que sea anfitriona.')}</Text>
               </View>
-              <Text style={{ color: colors.accent, fontWeight: '700' }}>Postular</Text>
+              <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Postular')}</Text>
             </Pressable>
           </Appear>
           {HAY_APORTE_IGLESIAS && (
             <Appear delay={100}>
               <Pressable onPress={() => navigate(() => router.push('/sostener'), 'forward')} accessibilityRole="link" style={styles.more}>
                 <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>
-                  ¿Quieres que tu iglesia sea anfitriona? <Text style={{ color: colors.accent, fontWeight: '700' }}>Cómo funciona</Text>
+                  {t('¿Quieres que tu iglesia sea anfitriona?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Cómo funciona')}</Text>
                 </Text>
               </Pressable>
             </Appear>
@@ -158,15 +158,15 @@ export default function MiIglesia() {
 function Encargo({ colors, iglesia, onCodigo }: { colors: Colors; iglesia: IglesiaEncargada; onCodigo: (codigo: string) => void }) {
   const cambio = useAction();
   const cambiar = async () => {
-    if (!(await confirm('Cambiar el código', 'El código y el QR de ahora dejan de servir. Quienes ya entraron siguen en tu iglesia.', 'Cambiar'))) return;
+    if (!(await confirm(t('Cambiar el código'), t('El código y el QR de ahora dejan de servir. Quienes ya entraron siguen en tu iglesia.'), t('Cambiar')))) return;
     cambio.run(async () => onCodigo((await nuevoCodigoIglesia()).codigo));
   };
   return (
     <View style={[styles.encargo, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="encargo">
-      <Text style={[styles.kicker, { color: colors.accent }]}>ERES SU ENCARGADO</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>{t('ERES SU ENCARGADO')}</Text>
       <View style={styles.stats}>
         <Stat colors={colors} n={iglesia.miembros} label={iglesia.miembros === 1 ? 'persona en total' : 'personas en total'} />
-        <Stat colors={colors} n={iglesia.semana} label="entraron esta semana" />
+        <Stat colors={colors} n={iglesia.semana} label={t('entraron esta semana')} />
       </View>
       {iglesia.pausa && (
         <View style={[styles.pausa, { backgroundColor: colors.accentSoft }]}>
@@ -177,9 +177,9 @@ function Encargo({ colors, iglesia, onCodigo }: { colors: Colors; iglesia: Igles
         </View>
       )}
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-        Si el código circula fuera de tu iglesia, cámbialo: el nuevo reemplaza al de ahora, también en el QR.
+        {t('Si el código circula fuera de tu iglesia, cámbialo: el nuevo reemplaza al de ahora, también en el QR.')}
       </Text>
-      <Button label="Cambiar el código" kind="outline" icon={RefreshIcon} onPress={cambiar} busy={cambio.busy} style={{ alignSelf: 'flex-start' }} />
+      <Button label={t('Cambiar el código')} kind="outline" icon={RefreshIcon} onPress={cambiar} busy={cambio.busy} style={{ alignSelf: 'flex-start' }} />
       <ErrorText>{cambio.error}</ErrorText>
     </View>
   );

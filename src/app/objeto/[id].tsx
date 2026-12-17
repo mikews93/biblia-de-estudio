@@ -12,6 +12,7 @@ import { FUENTE_OBJETOS, Objeto, TIPO_OBJETO, getObjeto, getObjetoTexto, separar
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const PASAJES = 12;
 
 export default function ObjetoScreen() {
@@ -58,7 +59,7 @@ function ObjetoView({ oid, glosa }: { oid: string; glosa?: string }) {
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: nombre ?? '' }} />
       {objeto === null ? (
-        <Text style={[styles.vacio, { color: colors.muted }]}>No encontramos esta entrada.</Text>
+        <Text style={[styles.vacio, { color: colors.muted }]}>{tr('No encontramos esta entrada.')}</Text>
       ) : (
         <Appear>
           <Text style={[styles.overline, { color: colors.warm }]}>{objeto ? TIPO_OBJETO[objeto.tipo] : ' '}</Text>
@@ -90,11 +91,11 @@ function ObjetoView({ oid, glosa }: { oid: string; glosa?: string }) {
             {cuerpo ? (
               <Rich text={cuerpo} books={books} colors={colors} onRef={openRef} />
             ) : error ? null : (
-              <View style={{ gap: 10 }} accessibilityLabel="Preparando la explicación">
+              <View style={{ gap: 10 }} accessibilityLabel={tr('Preparando la explicación')}>
                 {(['94%', '88%', '91%', '60%'] as const).map((w) => (
                   <View key={w} style={[styles.skeleton, { backgroundColor: colors.border, width: w }]} />
                 ))}
-                <Text style={{ color: colors.muted, fontSize: 13 }}>Se prepara en español la primera vez que alguien la abre.</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Se prepara en español la primera vez que alguien la abre.')}</Text>
               </View>
             )}
             {!listo && !!cuerpo && !error && <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start' }} />}
@@ -104,7 +105,7 @@ function ObjetoView({ oid, glosa }: { oid: string; glosa?: string }) {
       )}
       <Pressable onPress={() => navigate(() => router.push('/fuentes' as never), 'forward')} accessibilityRole="link">
         <Text style={[styles.credit, { color: colors.muted }]}>
-          {FUENTE_OBJETOS} <Text style={{ color: colors.accent, fontWeight: '600' }}>Fuentes y créditos</Text>
+          {FUENTE_OBJETOS} <Text style={{ color: colors.accent, fontWeight: '600' }}>{tr('Fuentes y créditos')}</Text>
         </Text>
       </Pressable>
     </ScrollView>

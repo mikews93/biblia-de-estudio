@@ -35,6 +35,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { studyKeep, useKept } from '@/lib/recordado';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 type Props = { book: string; bookName: string; chapter: number; verse?: number };
 type Found = { persona: Persona; verses: number[] };
 
@@ -100,8 +101,8 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
             onPress={() => toggle('mundo')}
             colors={colors}
             icon={<GlobeIcon color={colors.accent} />}
-            kicker="EL MUNDO"
-            title={periodo.sinFecha ? 'Antes de las fechas' : fechaPeriodo(periodo)}
+            kicker={tr('EL MUNDO')}
+            title={periodo.sinFecha ? tr('Antes de las fechas') : fechaPeriodo(periodo)}
             subtitle={regiones.slice(0, 3).join(' · ')}
             footer={
               <View style={styles.dots}>
@@ -118,7 +119,7 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
             onPress={() => toggle('familias')}
             colors={colors}
             icon={<TreeIcon color={colors.accent} />}
-            kicker="FAMILIAS"
+            kicker={tr('FAMILIAS')}
             title={people.length === 1 ? '1 persona' : `${people.length} personas`}
             subtitle={people
               .slice(0, 3)
@@ -150,7 +151,7 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
             onPress={() => go(`/historia?libro=${book}&cap=${chapter}`)}
             style={({ pressed }) => [styles.button, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver la línea de tiempo completa</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver la línea de tiempo completa')}</Text>
           </Pressable>
           <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_HISTORIA}</Text>
         </Appear>
@@ -169,7 +170,7 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
             onPress={() => go('/genealogia')}
             style={({ pressed }) => [styles.button, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
           >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Buscar a otra persona</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Buscar a otra persona')}</Text>
           </Pressable>
           <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_GENEALOGIA}</Text>
         </Appear>
@@ -243,7 +244,7 @@ function World({
   const era = periodo.sinFecha ? ERAS[0] : ERAS.find((e) => periodo.desde >= e.desde && periodo.desde < e.hasta);
   return (
     <View>
-      <Text style={[styles.kicker, { color: colors.accent }]}>QUÉ PASABA EN EL MUNDO</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>{tr('QUÉ PASABA EN EL MUNDO')}</Text>
       <Text style={[styles.title, { color: colors.text }]}>{periodo.titulo}</Text>
       <View style={styles.pills}>
         {!periodo.sinFecha && (
@@ -391,9 +392,9 @@ function Families({
   const shown = allShown ? people : people.slice(0, MAX_PEOPLE);
   return (
     <View>
-      <Text style={[styles.kicker, { color: colors.accent }]}>FAMILIAS Y GENEALOGÍAS</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>{tr('FAMILIAS Y GENEALOGÍAS')}</Text>
       <Text style={[styles.title, { color: colors.text }]}>Personas de {place}</Text>
-      <Text style={[styles.note, { color: colors.muted }]}>Toca una persona para ver su árbol familiar y su linaje.</Text>
+      <Text style={[styles.note, { color: colors.muted }]}>{tr('Toca una persona para ver su árbol familiar y su linaje.')}</Text>
       <View style={{ marginTop: 8 }}>
         {shown.map(({ persona, verses }, i) => (
           <Pressable

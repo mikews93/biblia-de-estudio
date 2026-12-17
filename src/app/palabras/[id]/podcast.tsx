@@ -9,6 +9,7 @@ import { palabraAudioId, palabraHref, palabraPorId, palabrasHref } from '@/lib/p
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function PalabraPodcast() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const palabra = palabraPorId(id);
@@ -17,7 +18,7 @@ export default function PalabraPodcast() {
     return (
       <View style={[styles.empty, { backgroundColor: colors.background }]}>
         <Pressable onPress={() => router.replace(palabrasHref())} accessibilityRole="link">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Ver todas las palabras ›</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Ver todas las palabras ›')}</Text>
         </Pressable>
       </View>
     );
@@ -33,12 +34,12 @@ function Podcast({ id }: { id: string }) {
   const title = `La historia de ${palabra.nombre}`;
   return (
     <>
-      <Stack.Screen options={{ title: 'Pódcast de la palabra' }} />
+      <Stack.Screen options={{ title: t('Pódcast de la palabra') }} />
       <PodcastView
         book={palabraAudioId(palabra.id)}
         chapter={0}
         title={title}
-        kicker="PÓDCAST · LA HISTORIA DE UNA PALABRA"
+        kicker={t('PÓDCAST · LA HISTORIA DE UNA PALABRA')}
         subtitle={`Ana y Tomás siguen ${palabra.nombre} por la Biblia`}
         tool={tool}
         version={version}

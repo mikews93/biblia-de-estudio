@@ -17,6 +17,7 @@ import { OCASIONES, Ocasion, ocasionPorId, versiculosDe } from '@/lib/ocasiones'
 import { parseRef } from '@/lib/refs';
 import { serif, useColors, useSettings } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Sugerido = VerseToShare & { razon?: string };
 
 export default function Ocasiones() {
@@ -63,7 +64,7 @@ export default function Ocasiones() {
       });
       setIa({ estado: 'listo', items: await enVersion(items, settings.version) });
     } catch (e) {
-      setIa({ estado: 'error', items: [], error: e instanceof Error ? e.message : 'No se pudo buscar' });
+      setIa({ estado: 'error', items: [], error: e instanceof Error ? e.message : t('No se pudo buscar') });
     }
   };
 
@@ -86,7 +87,7 @@ export default function Ocasiones() {
         <View style={styles.verseFoot}>
           <Text style={[styles.ref, { color: colors.warm }]}>{v.reference}</Text>
           <IconText icon={ShareIcon} color={colors.accent} size={15}>
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>Enviar</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Enviar')}</Text>
           </IconText>
         </View>
       </Pressable>
@@ -96,9 +97,9 @@ export default function Ocasiones() {
   return (
     <>
       <ScrollView ref={scroll} style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.title, { color: colors.text }]}>¿A quién le hace falta hoy un versículo?</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('¿A quién le hace falta hoy un versículo?')}</Text>
         <Text style={[styles.lead, { color: colors.muted }]}>
-          Elige lo que está viviendo esa persona. Te damos versículos para el momento y una imagen lista para enviarle.
+          {t('Elige lo que está viviendo esa persona. Te damos versículos para el momento y una imagen lista para enviarle.')}
         </Text>
 
         <View style={[styles.grid, { marginHorizontal: -6 }]}>
@@ -133,7 +134,7 @@ export default function Ocasiones() {
           {ocasion && (
             <View style={styles.section}>
               <Text style={[styles.kicker, { color: colors.warm }]}>{ocasion.nombre.toUpperCase()}</Text>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Versículos para enviar</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('Versículos para enviar')}</Text>
               <Text style={[styles.lead, { color: colors.muted, marginBottom: 4 }]}>
                 Toca uno: se abre la imagen con el fondo {fondo.name.toLowerCase()} y «{ocasion.dedicatoria}», y puedes cambiar lo que quieras.
               </Text>
@@ -141,20 +142,20 @@ export default function Ocasiones() {
 
               <View style={[styles.askBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <IconText icon={SparkIcon} color={colors.text} size={18} gap={8}>
-                  <Text style={[styles.askTitle, { color: colors.text }]}>Cuéntanos qué está pasando</Text>
+                  <Text style={[styles.askTitle, { color: colors.text }]}>{t('Cuéntanos qué está pasando')}</Text>
                 </IconText>
                 <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
-                  Unas palabras bastan, por ejemplo «mi tía empieza la quimioterapia el lunes». Buscamos versículos para eso.
+                  {t('Unas palabras bastan, por ejemplo «mi tía empieza la quimioterapia el lunes». Buscamos versículos para eso.')}
                 </Text>
                 <TextInput
                   value={historia}
                   onChangeText={setHistoria}
-                  placeholder="Lo que vive esa persona"
+                  placeholder={t('Lo que vive esa persona')}
                   placeholderTextColor={colors.muted}
                   multiline
                   maxLength={300}
                   style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
-                  accessibilityLabel="Lo que está pasando"
+                  accessibilityLabel={t('Lo que está pasando')}
                 />
                 <Pressable
                   onPress={buscar}
@@ -168,7 +169,7 @@ export default function Ocasiones() {
               </View>
               {ia.items.length > 0 && (
                 <>
-                  <Text style={[styles.sectionTitle, { color: colors.text, marginTop: 8 }]}>Para lo que contaste</Text>
+                  <Text style={[styles.sectionTitle, { color: colors.text, marginTop: 8 }]}>{t('Para lo que contaste')}</Text>
                   {ia.items.map(tarjeta)}
                 </>
               )}

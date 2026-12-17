@@ -12,6 +12,7 @@ import type { Hallazgo } from "@/lib/patrones";
 import { Colors, serif } from "@/lib/theme";
 import { navigate } from "@/lib/transition";
 
+import { t } from '@/lib/i18n';
 const preguntar = (h: Hallazgo) =>
   navigate(
     () => router.push(preguntarHref(h.pregunta, "fondo") as never),
@@ -90,7 +91,7 @@ export function HallazgoFila({
             onPress={onCerrar}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="No mostrar más"
+            accessibilityLabel={t('No mostrar más')}
           >
             <CloseIcon size={14} color={colors.muted} />
           </Pressable>
@@ -129,7 +130,7 @@ export function HallazgoFila({
             ]}
           >
             <Text style={[styles.botonTexto, { color: colors.text }]}>
-              Preguntar a fondo
+              {t('Preguntar a fondo')}
             </Text>
             <ArrowRightIcon size={16} color={colors.text} />
           </Pressable>
@@ -174,7 +175,7 @@ export function HallazgoTarjeta({
       {!!h.notado?.length && (
         <View style={[styles.notado, { borderColor: colors.border }]}>
           <Text style={[styles.overline, { color: colors.muted }]}>
-            Quién ya lo notó
+            {t('Quién ya lo notó')}
           </Text>
           {h.notado.map((n) => (
             <Text

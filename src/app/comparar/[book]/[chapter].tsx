@@ -23,6 +23,7 @@ import { bookIdFromParam, verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function Comparar() {
   const params = useLocalSearchParams<{ book: string; chapter: string; v?: string }>();
   const bookId = bookIdFromParam(params.book);
@@ -101,12 +102,12 @@ export default function Comparar() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: 'Comparar versiones' }} />
+      <Stack.Screen options={{ title: t('Comparar versiones') }} />
       <ScrollView ref={scroll} contentContainerStyle={[styles.content, wide && styles.contentWide]} stickyHeaderIndices={wide ? [1] : undefined}>
         <View style={styles.head}>
           <View style={styles.kicker}>
             <CompareIcon color={colors.accent} size={15} strokeWidth={2} />
-            <Text style={[styles.kickerText, { color: colors.accent }]}>COMPARAR VERSIONES</Text>
+            <Text style={[styles.kickerText, { color: colors.accent }]}>{t('COMPARAR VERSIONES')}</Text>
           </View>
           <View style={styles.titleRow}>
             <NavArrow dir={-1} colors={colors} disabled={!neighbor(-1)} onPress={() => go(-1)} />
@@ -122,7 +123,7 @@ export default function Comparar() {
             <Text style={[styles.hint, { color: colors.muted }]}>
               {chosen.length > 1
                 ? `Marcadas, las palabras que cambian respecto a la ${chosen[0]?.abbr ?? ''}.`
-                : 'Elige otra versión para comparar.'}
+                : t('Elige otra versión para comparar.')}
             </Text>
             <MarksToggle on={marks} colors={colors} onPress={() => setMarks(!marks)} />
           </View>
@@ -191,7 +192,7 @@ export default function Comparar() {
 
         {numbers.length > 0 && (
           <Appear style={[styles.credits, { borderColor: colors.border }]}>
-            <Text style={[styles.creditsTitle, { color: colors.muted }]}>Versiones</Text>
+            <Text style={[styles.creditsTitle, { color: colors.muted }]}>{t('Versiones')}</Text>
             {chosen.map((v, i) =>
               v.licensed ? (
                 <LicenseNote key={v.id} version={v} colors={colors} extras={loaded[i].extras} />
@@ -203,7 +204,7 @@ export default function Comparar() {
             )}
             {chosen.some((v) => v.licensed) && (
               <Text style={[styles.credit, { color: colors.muted, marginTop: 6 }]}>
-                Las versiones con permiso de sus editores se leen con conexión y no se usan en la IA ni en el audio.
+                {t('Las versiones con permiso de sus editores se leen con conexión y no se usan en la IA ni en el audio.')}
               </Text>
             )}
           </Appear>
@@ -265,7 +266,7 @@ function ColumnTitle({ version, base, colors }: { version: Version; base: boolea
         <Text style={[styles.colAbbr, { color: base ? colors.accent : colors.text, fontFamily: serif }]}>{version.abbr}</Text>
         {base && (
           <View style={[styles.tag, { backgroundColor: colors.accentSoft }]}>
-            <Text style={[styles.tagText, { color: colors.accent }]}>Estás leyendo</Text>
+            <Text style={[styles.tagText, { color: colors.accent }]}>{t('Estás leyendo')}</Text>
           </View>
         )}
         {version.licensed && <GlobeIcon color={colors.muted} size={12} strokeWidth={2} />}
@@ -284,7 +285,7 @@ function NavArrow({ dir, colors, disabled, onPress }: { dir: 1 | -1; colors: Col
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={dir > 0 ? 'Capítulo siguiente' : 'Capítulo anterior'}
+      accessibilityLabel={dir > 0 ? t('Capítulo siguiente') : t('Capítulo anterior')}
       hitSlop={6}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.arrow,

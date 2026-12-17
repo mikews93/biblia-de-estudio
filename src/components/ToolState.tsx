@@ -8,6 +8,7 @@ import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { NEEDS_CONNECTION } from '@/lib/conexion';
 import { Colors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 type Props = {
   colors: Colors;
   busy: boolean;
@@ -22,14 +23,14 @@ export function ToolState({ colors, busy, error, waiting, onRetry }: Props) {
   if (error === NEEDS_CONNECTION) {
     return (
       <View style={styles.box}>
-        <NeedsConnection title="Se prepara con IA, en internet" intro="El resumen en audio, las tarjetas y el mapa mental se hacen con IA. Los que ya preparaste siguen aquí; para uno nuevo hace falta conexión." />
+        <NeedsConnection title={t('Se prepara con IA, en internet')} intro={t('El resumen en audio, las tarjetas y el mapa mental se hacen con IA. Los que ya preparaste siguen aquí; para uno nuevo hace falta conexión.')} />
       </View>
     );
   }
   if (error === NEEDS_ACCOUNT) {
     return (
       <View style={styles.box}>
-        <Welcome kind="ia" title="Se prepara con IA" intro="El resumen en audio, las tarjetas y el mapa mental se hacen con IA a partir del capítulo. Solo necesitas una cuenta gratuita." onReady={onRetry} />
+        <Welcome kind="ia" title={t('Se prepara con IA')} intro={t('El resumen en audio, las tarjetas y el mapa mental se hacen con IA a partir del capítulo. Solo necesitas una cuenta gratuita.')} onReady={onRetry} />
       </View>
     );
   }
@@ -38,7 +39,7 @@ export function ToolState({ colors, busy, error, waiting, onRetry }: Props) {
       <View style={styles.box}>
         <Text style={{ color: colors.text, textAlign: 'center' }}>{error}</Text>
         <Pressable onPress={onRetry} style={[styles.retry, { borderColor: colors.accent }]} accessibilityRole="button">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Reintentar</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Reintentar')}</Text>
         </Pressable>
       </View>
     );
@@ -60,12 +61,12 @@ export function ToolFooter({ colors, done, onRegenerate, text }: { colors: Color
     <View style={{ alignItems: 'center', marginTop: 24, gap: 10 }}>
       <Text style={[styles.disclaimer, { color: colors.muted }]}>
         {text ??
-          'Generado con IA solo a partir de la Reina-Valera 1909, el griego de STEPBible y las referencias de OpenBible.info. Los números llevan a la fuente de cada idea.'}
+          t('Generado con IA solo a partir de la Reina-Valera 1909, el griego de STEPBible y las referencias de OpenBible.info. Los números llevan a la fuente de cada idea.')}
       </Text>
       {done && (
         <Pressable onPress={onRegenerate} accessibilityRole="button" hitSlop={8}>
           <IconText icon={RefreshIcon} color={colors.accent} size={14}>
-            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Preparar otra versión</Text>
+            <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{t('Preparar otra versión')}</Text>
           </IconText>
         </Pressable>
       )}

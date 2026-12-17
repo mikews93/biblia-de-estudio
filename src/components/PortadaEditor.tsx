@@ -11,6 +11,7 @@ import { portadaDeZarza } from '@/lib/planUsuario';
 import { crearPortadaIA, opcionesPortada, subirPortada } from '@/lib/planesComunidad';
 import { type Colors, serif } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 /** Primero las de la galería (escenas generales), luego las de los planes de Zarza. */
 const GALERIA = [...CON_PORTADA].sort((a, b) => Number(!a.startsWith('galeria-')) - Number(!b.startsWith('galeria-')));
 
@@ -110,13 +111,13 @@ export default function PortadaEditor({
             {ocupado === 'ia' ? (
               <>
                 <ActivityIndicator color={colors.accent} />
-                <Text style={[styles.vaciaTexto, { color: colors.accent }]}>Pintando tu portada…</Text>
+                <Text style={[styles.vaciaTexto, { color: colors.accent }]}>{t('Pintando tu portada…')}</Text>
               </>
             ) : (
               <>
                 <ImageIcon color={colors.accent} size={34} strokeWidth={1.4} />
-                <Text style={[styles.vaciaTexto, { color: colors.accent }]}>Ponle una portada</Text>
-                <Text style={{ color: colors.muted, fontSize: 12.5, textAlign: 'center' }}>Así se ve en Descubrir y cuando lo compartes.</Text>
+                <Text style={[styles.vaciaTexto, { color: colors.accent }]}>{t('Ponle una portada')}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12.5, textAlign: 'center' }}>{t('Así se ve en Descubrir y cuando lo compartes.')}</Text>
               </>
             )}
           </View>
@@ -125,7 +126,7 @@ export default function PortadaEditor({
           <Pressable
             onPress={() => onChange(null)}
             accessibilityRole="button"
-            accessibilityLabel="Quitar la portada"
+            accessibilityLabel={t('Quitar la portada')}
             hitSlop={8}
             style={({ pressed }) => [styles.quitar, pressed && { opacity: 0.7 }]}
           >
@@ -173,9 +174,9 @@ export default function PortadaEditor({
       {panel === 'ia' && (
         <View style={{ marginTop: 14, gap: 10 }}>
           <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19 }}>
-            La pintamos en la misma acuarela de los planes de Zarza, a partir del título. Si quieres, dinos qué te imaginas.
+            {t('La pintamos en la misma acuarela de los planes de Zarza, a partir del título. Si quieres, dinos qué te imaginas.')}
           </Text>
-          <Field value={idea} onChangeText={setIdea} placeholder="Ej.: un camino entre olivos al amanecer" maxLength={200} />
+          <Field value={idea} onChangeText={setIdea} placeholder={t('Ej.: un camino entre olivos al amanecer')} maxLength={200} />
           <Button label={portada && !esFoto ? 'Pintar otra' : 'Pintar la portada'} icon={SparkIcon} onPress={crear} busy={ocupado === 'ia'} />
           <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}>
             {quedan === null ? 'Tarda unos segundos · hasta 3 al día' : quedan > 0 ? `Puedes pintar ${quedan} más hoy` : 'Ya no quedan más por hoy'}
@@ -186,7 +187,7 @@ export default function PortadaEditor({
       {error && <ErrorText>{error}</ErrorText>}
       {esFoto && (
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 10, lineHeight: 17 }}>
-          Si pides que salga en Descubrir, revisamos también la portada. Evita fotos de personas que no quieran salir.
+          {t('Si pides que salga en Descubrir, revisamos también la portada. Evita fotos de personas que no quieran salir.')}
         </Text>
       )}
     </View>

@@ -11,6 +11,7 @@ import { ETIQUETA, textoPlano } from '@/lib/estudioCompartidoTexto';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function Guardados() {
   const colors = useColors();
   const guardados = useGuardados();
@@ -18,13 +19,13 @@ export default function Guardados() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina}>
-      <Stack.Screen options={{ title: 'Mis estudios guardados' , headerTitle: '' }} />
+      <Stack.Screen options={{ title: tr('Mis estudios guardados') , headerTitle: '' }} />
       <Appear style={{ gap: 6 }}>
         <Text style={[styles.titulo, { color: colors.text, fontFamily: serif }]} accessibilityRole="header">
-          Mis estudios guardados
+          {tr('Mis estudios guardados')}
         </Text>
         <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
-          Las respuestas y los estudios que guardaste o que te compartieron, para volver a leerlos cuando quieras.
+          {tr('Las respuestas y los estudios que guardaste o que te compartieron, para volver a leerlos cuando quieras.')}
         </Text>
       </Appear>
 
@@ -33,13 +34,13 @@ export default function Guardados() {
           <View style={[styles.sello, { backgroundColor: colors.warmSoft }]}>
             <BookmarkIcon color={colors.warm} size={24} />
           </View>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>Aún no guardaste nada</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>{tr('Aún no guardaste nada')}</Text>
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
-            En un estudio o en una respuesta de «Pregúntale a la Biblia», toca Compartir y luego «Guardar en Mis estudios».
+            {tr('En un estudio o en una respuesta de «Pregúntale a la Biblia», toca Compartir y luego «Guardar en Mis estudios».')}
           </Text>
           <Pressable onPress={() => go('/preguntar')} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]}>
             <SearchIcon color={colors.background} size={17} />
-            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>Haz una pregunta</Text>
+            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>{tr('Haz una pregunta')}</Text>
           </Pressable>
         </Appear>
       ) : (

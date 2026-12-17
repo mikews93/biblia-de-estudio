@@ -14,6 +14,7 @@ import { chapterHref } from '@/lib/routes';
 import { serif, useColors, useLastRead } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 /** Hoy en el Espacio Niños: la historia que sigue, el versículo de la semana, la charla en familia y los sellos. */
 export default function HoyNinos() {
   const colors = useColors();
@@ -35,8 +36,8 @@ export default function HoyNinos() {
       <Appear>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.hola, { color: colors.text, fontFamily: serif }]}>¡Hola! 👋</Text>
-            <Text style={{ color: colors.muted, fontSize: 16, marginTop: 2 }}>¿Qué historia escuchamos hoy?</Text>
+            <Text style={[styles.hola, { color: colors.text, fontFamily: serif }]}>{t('¡Hola! 👋')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 16, marginTop: 2 }}>{t('¿Qué historia escuchamos hoy?')}</Text>
           </View>
           <Pressable
             onPress={() => go('/ninos')}
@@ -76,7 +77,7 @@ export default function HoyNinos() {
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="charla-pendiente">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <HeartIcon color={colors.warm} size={18} />
-              <Text style={[styles.kicker, { color: colors.warm }]}>Para hablar en familia</Text>
+              <Text style={[styles.kicker, { color: colors.warm }]}>{t('Para hablar en familia')}</Text>
             </View>
             <Text style={{ color: colors.text, fontSize: 18, lineHeight: 26, marginTop: 8, fontFamily: serif }}>{charla.familia}</Text>
             <Pressable
@@ -84,7 +85,7 @@ export default function HoyNinos() {
               style={({ pressed }) => [styles.small, { backgroundColor: colors.warm }, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 15 }}>Lo hablamos ⭐</Text>
+              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 15 }}>{t('Lo hablamos ⭐')}</Text>
             </Pressable>
             <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>De «{charla.titulo}». Que lo marque un adulto.</Text>
           </View>
@@ -94,12 +95,12 @@ export default function HoyNinos() {
       <Appear delay={80}>
         <View style={[styles.card, { backgroundColor: colors.warmSoft, borderColor: colors.warmSoft }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={[styles.kicker, { color: colors.warm, flex: 1 }]}>Versículo de la semana</Text>
+            <Text style={[styles.kicker, { color: colors.warm, flex: 1 }]}>{t('Versículo de la semana')}</Text>
             {s.memoria[verso.id] && <HeartIcon color={colors.warm} size={18} />}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 8 }}>
             <Text style={[styles.verso, { color: colors.text, fontFamily: serif, flex: 1 }]}>«{verso.texto}»</Text>
-            <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label="Escuchar el versículo" />
+            <Escuchar sonando={n.sonando} onPress={() => (n.sonando ? n.parar() : n.leer())} label={t('Escuchar el versículo')} />
           </View>
           <Text style={{ color: colors.text, fontWeight: '800', marginTop: 6, opacity: 0.8 }}>{verso.ref}</Text>
           <Pressable
@@ -121,7 +122,7 @@ export default function HoyNinos() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             <Text style={[styles.kicker, { color: colors.accent, flex: 1 }]}>Camino de historias · {hechas} de {HISTORIAS.length}</Text>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Ver ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{t('Ver ›')}</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tira}>
             {HISTORIAS.map((h, i) => {
@@ -154,7 +155,7 @@ export default function HoyNinos() {
         >
           <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
             <Text style={[styles.kicker, { color: colors.accent, flex: 1 }]}>Mis sellos · {SELLOS_NINOS.filter((x) => album.ganados[x.id]).length} de {SELLOS_NINOS.length}</Text>
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Ver todo ›</Text>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{t('Ver todo ›')}</Text>
           </View>
           <View style={styles.vitrina}>
             {SELLOS_NINOS.slice(0, 4).map((x) => {
@@ -182,8 +183,8 @@ export default function HoyNinos() {
             <OpenBookIcon color={colors.accent} size={22} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Leer la Biblia</Text>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>Con un adulto, en el Español Sencillo</Text>
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>{t('Leer la Biblia')}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Con un adulto, en el Español Sencillo')}</Text>
           </View>
         </Pressable>
       </Appear>
@@ -191,7 +192,7 @@ export default function HoyNinos() {
       <Pressable onPress={() => go('/modo')} style={styles.modo} accessibilityRole="link" testID="cambiar-modo">
         <LockIcon color={colors.muted} size={13} />
         <Text style={{ color: colors.muted, fontSize: 13 }}>
-          Espacio Niños · <Text style={{ fontWeight: '700' }}>Para papás</Text>
+          {t('Espacio Niños ·')} <Text style={{ fontWeight: '700' }}>{t('Para papás')}</Text>
         </Text>
       </Pressable>
     </ScrollView>
