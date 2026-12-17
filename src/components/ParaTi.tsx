@@ -5,6 +5,7 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 
 import ComoSigues from '@/components/ComoSigues';
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan from '@/components/PortadaPlan';
 import { Button } from '@/components/comunidad/ui';
 import { CheckIcon, ChevronRightIcon, CloseIcon, LockIcon, PrayIcon } from '@/components/icons';
 import { Book, getChapter } from '@/lib/data';
@@ -89,9 +90,9 @@ export default function ParaTiHoy({
                     accessibilityRole="button"
                     accessibilityLabel={`${def.title}. ${s.porque}`}
                   >
-                    <View style={[styles.planIcon, { backgroundColor: colors.accentSoft }]}>
+                    <PortadaPlan id={def.id} mini colors={colors} style={[styles.planIcon, { backgroundColor: colors.accentSoft }]}>
                       <PlanIcon icono={def.icono} color={colors.accent} size={24} />
-                    </View>
+                    </PortadaPlan>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }}>{def.title}</Text>
                       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>{s.porque}</Text>

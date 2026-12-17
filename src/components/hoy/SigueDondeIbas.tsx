@@ -3,6 +3,7 @@ import { Children, cloneElement, isValidElement, useState, type ReactElement, ty
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan from '@/components/PortadaPlan';
 import { ArrowRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/components/icons';
 import type { Book } from '@/lib/data';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
@@ -73,10 +74,12 @@ type FilaProps = {
   accion?: { label: string; onPress: () => void; testID?: string; icono?: ReactNode };
   /** Fondo cálido para lo que espera a la persona (un reto sin hacer). */
   calida?: boolean;
+  /** El id de un plan con portada en acuarela: se ve en lugar del ícono. */
+  portada?: string;
 };
 
 /** Una fila de «Sigue donde ibas»: ícono, qué es, el título en serif, una línea de detalle y, si hay, el avance. */
-export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento, onPress, label, testID, primera, destacada, accion, calida }: FilaProps) {
+export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento, onPress, label, testID, primera, destacada, accion, calida, portada }: FilaProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -85,7 +88,9 @@ export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento
       accessibilityLabel={label}
       testID={testID}
     >
-      <View style={[s.icono, destacada && s.iconoGrande, { backgroundColor: calida ? colors.warmSoft : colors.accentSoft }]}>{icono}</View>
+      <PortadaPlan id={portada ?? ''} mini colors={colors} style={[s.icono, destacada && s.iconoGrande, { backgroundColor: calida ? colors.warmSoft : colors.accentSoft }]}>
+        {icono}
+      </PortadaPlan>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={{ color: acento ?? colors.muted, fontSize: 12, fontWeight: '600' }} numberOfLines={1}>
           {kicker}
@@ -154,6 +159,7 @@ export function PlanFila({ plan, books, words, colors, primera }: { plan: MyPlan
       colors={colors}
       primera={primera}
       icono={<PlanIcon icono={def?.icono ?? 'libro'} color={tint?.accent ?? colors.text} size={22} />}
+      portada={plan.def}
       kicker={kicker}
       titulo={plan.title}
       detalle={detalle}
