@@ -37,6 +37,7 @@ const REMITENTE = 'Zarza <soporte@zarzabiblia.com>';
 
 export const CORREO_VUELTA_SCHEMA = `
 alter table usuarios add column if not exists sin_correos boolean not null default false;
+alter table usuarios add column if not exists idioma text not null default 'es';
 create table if not exists correos_vuelta (
   usuario_id uuid not null references usuarios on delete cascade,
   enviado timestamptz not null default now(),
@@ -84,6 +85,8 @@ export async function elegibles(sql: Sql): Promise<Elegible[]> {
     left join ultima on ultima.usuario_id = u.id
     left join lateral (select libro, capitulo from lecturas where usuario_id = u.id order by dia desc limit 1) l on true
     where u.correo is not null and u.correo like '%@%' and not u.sin_correos
+      -- Solo en español por ahora: el correo muestra estudios y datos que aún no están traducidos.
+      and u.idioma = 'es'
       and not (lower(u.correo) = any(${cuidadores()}::text[]))
       and u.creado < now() - interval '3 days'
       and greatest(coalesce(ultima.dia, ${sql.unsafe(diaSql('u.creado'))}), ${sql.unsafe(diaSql('u.creado'))}) <= ${hoy} - ${DIAS_SIN_VOLVER}::int

@@ -208,6 +208,7 @@ export async function api<T = Record<string, unknown>>(accion: string, body: Rec
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'X-Idioma': idiomaActual(),
         ...(account.llave ? { Authorization: `Bearer ${account.llave}` } : {}),
       },
       // «jovenes»: en el Modo Jóvenes el servidor esconde los comentarios de desconocidos en las publicaciones de Zarza.
