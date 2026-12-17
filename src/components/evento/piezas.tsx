@@ -13,6 +13,7 @@ import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 /** Cada cuánto se pregunta en qué va el evento, según su estado (en ms; null: ya no se pregunta). */
 const CADA: Record<EstadoEvento, number | null> = { 'en-vivo': 4000, pronto: 15000, terminado: null };
 
@@ -161,7 +162,7 @@ export function CitaDesplegable({ label, books, size = 16, version = 'rv1909' }:
           {verses === null ? (
             <ActivityIndicator color={colors.accent} />
           ) : verses.length === 0 ? (
-            <Text style={{ color: colors.muted }}>No se pudo abrir este pasaje.</Text>
+            <Text style={{ color: colors.muted }}>{tr('No se pudo abrir este pasaje.')}</Text>
           ) : (
             <Text style={{ color: colors.text, fontFamily: serif, fontSize: size, lineHeight: size * 1.55 }}>
               {verses.map(([n, t]) => (
@@ -210,8 +211,8 @@ export function EntradaEventos({ style }: { style?: object }) {
         <ChurchIcon color={colors.warm} size={22} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Eventos de la iglesia</Text>
-        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>Sigue el mensaje en vivo con el código de la pantalla</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Eventos de la iglesia')}</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{tr('Sigue el mensaje en vivo con el código de la pantalla')}</Text>
       </View>
       <ChevronRightIcon color={colors.muted} size={18} />
     </Pressable>

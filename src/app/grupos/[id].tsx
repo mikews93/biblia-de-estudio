@@ -21,6 +21,7 @@ import { huella, semanasConMeta } from '@/lib/sellos';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Tab = 'notas' | 'oracion' | 'reunion';
 const TABS: Tab[] = ['notas', 'oracion', 'reunion'];
 
@@ -60,9 +61,9 @@ export default function GroupScreen() {
   const leave = async (m?: Miembro) => {
     const self = !m || m.soyYo;
     const ok = await confirm(
-      self ? '¿Salir del grupo?' : `¿Quitar a ${m!.nombre}?`,
-      self ? 'Podrás volver a entrar con el enlace de invitación.' : 'Podrá volver a entrar solo si recibe el enlace nuevo.',
-      self ? 'Salir' : 'Quitar',
+      self ? t('¿Salir del grupo?') : `¿Quitar a ${m!.nombre}?`,
+      self ? t('Podrás volver a entrar con el enlace de invitación.') : t('Podrá volver a entrar solo si recibe el enlace nuevo.'),
+      self ? t('Salir') : t('Quitar'),
     );
     if (!ok) return;
     await api('salir', { grupo: id, usuario: self ? undefined : m!.id }).catch((e) => setError(e.message));
@@ -74,9 +75,9 @@ export default function GroupScreen() {
 
   const newCode = async () => {
     const ok = await confirm(
-      '¿Cambiar el código de invitación?',
-      'El enlace anterior dejará de funcionar. Quienes ya están en el grupo siguen dentro.',
-      'Cambiar',
+      t('¿Cambiar el código de invitación?'),
+      t('El enlace anterior dejará de funcionar. Quienes ya están en el grupo siguen dentro.'),
+      t('Cambiar'),
     );
     if (!ok) return;
     await api('nuevoCodigo', { grupo: id }).catch((e) => setError(e.message));
@@ -91,17 +92,17 @@ export default function GroupScreen() {
   if (ready && !usuario) {
     return (
       <ScrollView contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: 'Grupo' }} />
-        <Welcome intro="Entra con tu cuenta para ver este grupo." />
+        <Stack.Screen options={{ title: t('Grupo') }} />
+        <Welcome intro={t('Entra con tu cuenta para ver este grupo.')} />
       </ScrollView>
     );
   }
   if (error && !group) {
     return (
       <View style={styles.page}>
-        <Stack.Screen options={{ title: 'Grupo' }} />
+        <Stack.Screen options={{ title: t('Grupo') }} />
         <Text style={[text.body, { color: colors.text }]}>{error}</Text>
-        <Button label="Ver mis grupos" kind="outline" onPress={() => router.replace('/grupos')} style={{ marginTop: 16 }} />
+        <Button label={t('Ver mis grupos')} kind="outline" onPress={() => router.replace('/grupos')} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -122,7 +123,7 @@ export default function GroupScreen() {
           headerRight: () =>
             group.soyAdmin ? (
               <Pressable onPress={() => navigate(() => router.push(`/grupos/nuevo?editar=${group.id}`), 'forward')} hitSlop={8} style={{ marginRight: 16 }}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>Editar</Text>
+                <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Editar')}</Text>
               </Pressable>
             ) : null,
         }}
@@ -168,11 +169,11 @@ export default function GroupScreen() {
           <>
             <Text style={[styles.reading, { color: colors.accent }]}>¡Terminaron {reading.nombre} juntos!</Text>
             <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-              {group.soyAdmin ? 'Elige el siguiente libro en «Editar».' : 'Quien administra el grupo puede elegir el siguiente libro.'}
+              {group.soyAdmin ? t('Elige el siguiente libro en «Editar».') : t('Quien administra el grupo puede elegir el siguiente libro.')}
             </Text>
           </>
         ) : (
-          <Text style={[text.body, { color: colors.text }]}>El grupo no tiene plan: cuenta cualquier capítulo que lean hoy.</Text>
+          <Text style={[text.body, { color: colors.text }]}>{t('El grupo no tiene plan: cuenta cualquier capítulo que lean hoy.')}</Text>
         )}
 
         <View style={styles.members}>
@@ -180,16 +181,16 @@ export default function GroupScreen() {
             <View key={m.id} style={styles.member}>
               <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} filled={m.leyoHoy} />
               <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }} numberOfLines={1}>
-                {m.soyYo ? 'Tú' : m.nombre.split(' ')[0]}
+                {m.soyYo ? t('Tú') : m.nombre.split(' ')[0]}
               </Text>
             </View>
           ))}
         </View>
         <Text style={{ color: colors.muted, fontSize: 13 }}>
           {readCount === 0
-            ? 'Nadie ha leído todavía hoy.'
+            ? t('Nadie ha leído todavía hoy.')
             : readCount === group.miembros.length
-              ? 'Hoy leyeron todos.'
+              ? t('Hoy leyeron todos.')
               : `${readCount} de ${group.miembros.length} ya leyeron hoy.`}
         </Text>
       </Card>
@@ -207,14 +208,14 @@ export default function GroupScreen() {
         style={({ pressed }) => [styles.retoFila, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.85 }]}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>Reto de preguntas para el grupo</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>Sobre un capítulo, para hacerlo en la semana. Sin puntajes.</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Reto de preguntas para el grupo')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{t('Sobre un capítulo, para hacerlo en la semana. Sin puntajes.')}</Text>
         </View>
         <ChevronRightIcon color={colors.text} size={18} />
       </Pressable>
 
       {/* Meta compartida de la semana: compañía, no competencia */}
-      <SectionTitle>Semana en compañía</SectionTitle>
+      <SectionTitle>{t('Semana en compañía')}</SectionTitle>
       <Meter value={group.semana.dias} max={group.semana.meta} colors={colors} />
       <Text style={[text.small, { color: colors.text, marginTop: 8 }]}>
         {weekDone
@@ -225,9 +226,9 @@ export default function GroupScreen() {
       <View style={[styles.tabs, { borderColor: colors.border }]}>
         {(
           [
-            ['notas', 'Notas'],
-            ['oracion', 'Oración'],
-            ['reunion', 'Reunión'],
+            ['notas', t('Notas')],
+            ['oracion', t('Oración')],
+            ['reunion', t('Reunión')],
           ] as [Tab, string][]
         ).map(([key, label]) => (
           <Pressable
@@ -274,7 +275,7 @@ export default function GroupScreen() {
         </View>
       )}
 
-      <SectionTitle>Personas</SectionTitle>
+      <SectionTitle>{t('Personas')}</SectionTitle>
       {group.miembros.map((m) => (
         <View key={m.id} style={[styles.personRow, { borderColor: colors.border }]}>
           <Pressable
@@ -287,7 +288,7 @@ export default function GroupScreen() {
             <Text style={{ color: colors.text, flex: 1 }}>
               {m.nombre}
               {m.soyYo ? ' (tú)' : ''}
-              {m.rol === 'admin' ? <Text style={{ color: colors.muted }}> · administra</Text> : null}
+              {m.rol === 'admin' ? <Text style={{ color: colors.muted }}> {t('· administra')}</Text> : null}
             </Text>
             {!group.soyAdmin || m.soyYo ? <ChevronRightIcon color={colors.muted} size={16} /> : null}
           </Pressable>
@@ -295,11 +296,11 @@ export default function GroupScreen() {
             <>
               {m.rol !== 'admin' && (
                 <Pressable onPress={() => makeAdmin(m)} hitSlop={8}>
-                  <Text style={{ color: colors.accent, fontSize: 13 }}>Hacer admin</Text>
+                  <Text style={{ color: colors.accent, fontSize: 13 }}>{t('Hacer admin')}</Text>
                 </Pressable>
               )}
               <Pressable onPress={() => leave(m)} hitSlop={8}>
-                <Text style={{ color: colors.muted, fontSize: 13 }}>Quitar</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Quitar')}</Text>
               </Pressable>
             </>
           )}
@@ -327,16 +328,16 @@ export default function GroupScreen() {
           </Text>
           <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>
             {group.avisos === false
-              ? 'No te llegan sus notas, peticiones ni lo que empieza en vivo. Toca para volver a recibirlos.'
-              : 'Notas, peticiones de oración, guías para la reunión y cuando algo empieza en vivo. Toca para silenciarlo.'}
+              ? t('No te llegan sus notas, peticiones ni lo que empieza en vivo. Toca para volver a recibirlos.')
+              : t('Notas, peticiones de oración, guías para la reunión y cuando algo empieza en vivo. Toca para silenciarlo.')}
           </Text>
         </View>
       </Pressable>
       <ErrorText>{alertsAction.error}</ErrorText>
 
       <View style={styles.footer}>
-        {group.soyAdmin && <Button label="Cambiar el código de invitación" kind="quiet" onPress={newCode} />}
-        <Button label="Salir del grupo" kind="quiet" onPress={() => leave()} />
+        {group.soyAdmin && <Button label={t('Cambiar el código de invitación')} kind="quiet" onPress={newCode} />}
+        <Button label={t('Salir del grupo')} kind="quiet" onPress={() => leave()} />
       </View>
       {error && <Text style={{ color: '#B3412E' }}>{error}</Text>}
     </ScrollView>
@@ -350,7 +351,7 @@ function PlanPropioDelGrupo({ propio }: { propio: NonNullable<NonNullable<Grupo[
     <>
       {propio.pregunta ? (
         <View style={[styles.talk, { backgroundColor: colors.accentSoft }]}>
-          <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>PARA CONVERSAR</Text>
+          <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{t('PARA CONVERSAR')}</Text>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{propio.pregunta}</Text>
         </View>
       ) : null}
@@ -399,7 +400,7 @@ function RetoReading({
         </Pressable>
         {def.questions?.[i] && (
           <View style={[styles.talk, { backgroundColor: tint.soft }]}>
-            <Text style={{ color: tint.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>PARA CONVERSAR</Text>
+            <Text style={{ color: tint.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{t('PARA CONVERSAR')}</Text>
             <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{def.questions[i]}</Text>
           </View>
         )}
@@ -421,7 +422,7 @@ function RetoReading({
     return (
       <>
         <Text style={[styles.kicker, { color: tint.accent }]}>{kicker} · DÍA DE DESCANSO</Text>
-        <Text style={[styles.reading, { color: colors.text }]}>Hoy no hay lectura nueva</Text>
+        <Text style={[styles.reading, { color: colors.text }]}>{t('Hoy no hay lectura nueva')}</Text>
         <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
           Es día para descansar o ponerse al día. Mañana siguen con {reading.nombre} {reading.siguiente}.
         </Text>
@@ -431,9 +432,9 @@ function RetoReading({
   return (
     <>
       <Text style={[styles.kicker, { color: tint.accent }]}>{kicker}</Text>
-      <Text style={[styles.reading, { color: tint.accent }]}>¡Terminaron el reto juntos!</Text>
+      <Text style={[styles.reading, { color: tint.accent }]}>{t('¡Terminaron el reto juntos!')}</Text>
       <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-        {admin ? 'Elijan el siguiente plan en «Editar».' : 'Quien administra el grupo puede elegir el siguiente plan.'}
+        {admin ? t('Elijan el siguiente plan en «Editar».') : t('Quien administra el grupo puede elegir el siguiente plan.')}
       </Text>
     </>
   );

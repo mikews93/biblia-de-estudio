@@ -11,6 +11,7 @@ import { type Colors, serif } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 const KICKER: Record<RetoBreve['tipo'], string> = {
   semana: 'Reto de la semana',
   mensaje: 'Reto del mensaje',
@@ -121,7 +122,7 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
                 ) : null}
               </View>
               {r.hecho ? (
-                <Text style={{ color: colors.muted, fontSize: 13 }}>Hecho</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Hecho')}</Text>
               ) : (
                 <View style={[styles.ir, { backgroundColor: colors.text }]}>
                   <ChevronRightIcon color={colors.background} size={18} />
@@ -137,7 +138,7 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
                 style={({ pressed }) => [styles.retar, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}
               >
                 <ShareIcon color={colors.warm} size={16} />
-                <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>Reta a alguien a hacerlo contigo</Text>
+                <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>{t('Reta a alguien a hacerlo contigo')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -149,7 +150,7 @@ export default function RetosCard({ colors, conCuenta, donde }: { colors: Colors
           onPress={() => abrir(tarea.codigo)}
           style={({ pressed }) => [styles.tarea, { backgroundColor: colors.text }, pressed && { opacity: 0.85 }]}
         >
-          <Text style={[styles.kicker, { color: colors.background, opacity: 0.7 }]}>Te sumaste · esta semana</Text>
+          <Text style={[styles.kicker, { color: colors.background, opacity: 0.7 }]}>{t('Te sumaste · esta semana')}</Text>
           <Text style={{ color: colors.background, fontFamily: serif, fontSize: 17, lineHeight: 23, marginTop: 4 }}>{tarea.tarea}</Text>
         </Pressable>
       ) : null}

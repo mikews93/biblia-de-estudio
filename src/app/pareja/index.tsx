@@ -28,6 +28,7 @@ import { DIAS_PLAN, type Etapa, type PlanPareja, planPareja, planesPara } from '
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 const ETAPAS: { value: Etapa; label: string }[] = [
   { value: 'novios', label: 'Somos novios' },
   { value: 'casados', label: 'Estamos casados' },
@@ -52,7 +53,7 @@ export default function ParejaScreen() {
     contenido = (
       <>
         <Portada colors={colors} />
-        <Welcome intro="Para unirte a tu pareja, cada uno necesita una cuenta gratuita. Lo que escriban queda solo entre los dos." />
+        <Welcome intro={tr('Para unirte a tu pareja, cada uno necesita una cuenta gratuita. Lo que escriban queda solo entre los dos.')} />
       </>
     );
   } else if (pareja === undefined) {
@@ -71,7 +72,7 @@ export default function ParejaScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: 'En pareja' }} />
+      <Stack.Screen options={{ title: tr('En pareja') }} />
       {contenido}
       <Ayuda colors={colors} />
     </ScrollView>
@@ -81,17 +82,17 @@ export default function ParejaScreen() {
 /** La presentación antes de unirse: qué es y cómo funciona. */
 function Portada({ colors }: { colors: Colors }) {
   const puntos = [
-    { icon: LockIcon, texto: 'Cada uno responde a solas. Lo que escribió el otro se abre cuando los dos respondieron.' },
-    { icon: PrayIcon, texto: 'Cinco minutos al día: un pasaje, una pregunta y una oración del uno por el otro.' },
-    { icon: CheckIcon, texto: 'Una semana por plan, con un encuentro de veinte minutos para conversar en persona.' },
+    { icon: LockIcon, texto: tr('Cada uno responde a solas. Lo que escribió el otro se abre cuando los dos respondieron.') },
+    { icon: PrayIcon, texto: tr('Cinco minutos al día: un pasaje, una pregunta y una oración del uno por el otro.') },
+    { icon: CheckIcon, texto: tr('Una semana por plan, con un encuentro de veinte minutos para conversar en persona.') },
   ];
   return (
     <Appear>
       <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Trenza colors={colors} hechos={[]} decorativa alto={56} />
-        <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>DEVOCIONALES EN PAREJA</Text>
-        <Text style={[styles.heroTitle, { color: colors.text }]}>Un rato con Dios, los dos</Text>
-        <Text style={[styles.verse, { color: colors.muted }]}>«Cordón de tres dobleces no presto se rompe.» Eclesiastés 4:12</Text>
+        <Text style={[styles.kicker, { color: colors.warm, marginTop: 14 }]}>{tr('DEVOCIONALES EN PAREJA')}</Text>
+        <Text style={[styles.heroTitle, { color: colors.text }]}>{tr('Un rato con Dios, los dos')}</Text>
+        <Text style={[styles.verse, { color: colors.muted }]}>{tr('«Cordón de tres dobleces no presto se rompe.» Eclesiastés 4:12')}</Text>
         <View style={{ gap: 12, marginTop: 18 }}>
           {puntos.map(({ icon: Icon, texto }) => (
             <View key={texto} style={styles.punto}>
@@ -131,27 +132,27 @@ function SinPareja({ colors }: { colors: Colors }) {
       <Portada colors={colors} />
       <Appear delay={80}>
         <Card style={{ marginTop: 16 }}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Invita a tu pareja</Text>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Invita a tu pareja')}</Text>
           <Text style={[text.small, { color: colors.muted, marginTop: 4, marginBottom: 14 }]}>
-            Los planes cambian según la etapa. Podrán cambiarla después.
+            {tr('Los planes cambian según la etapa. Podrán cambiarla después.')}
           </Text>
           <Chips options={ETAPAS} value={etapa} onChange={setEtapa} />
-          <Button label="Crear invitación" onPress={() => run('invitar')} busy={busy === 'invitar'} style={{ marginTop: 16 }} />
+          <Button label={tr('Crear invitación')} onPress={() => run('invitar')} busy={busy === 'invitar'} style={{ marginTop: 16 }} />
         </Card>
       </Appear>
       <Appear delay={140}>
         <Card style={{ marginTop: 12 }}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>¿Tu pareja ya te invitó?</Text>
-          <Text style={[text.small, { color: colors.muted, marginTop: 4, marginBottom: 12 }]}>Escribe el código de seis letras que te mandó.</Text>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('¿Tu pareja ya te invitó?')}</Text>
+          <Text style={[text.small, { color: colors.muted, marginTop: 4, marginBottom: 12 }]}>{tr('Escribe el código de seis letras que te mandó.')}</Text>
           <Field
             value={codigo}
             onChangeText={(t) => setCodigo(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
-            placeholder="ABC234"
+            placeholder={tr('ABC234')}
             autoCapitalize="characters"
             autoCorrect={false}
             style={{ letterSpacing: 4, fontSize: 18, textAlign: 'center' }}
           />
-          <Button label="Unirme" kind="outline" onPress={() => run('unirse')} busy={busy === 'unirse'} disabled={codigo.length < 6} style={{ marginTop: 12 }} />
+          <Button label={tr('Unirme')} kind="outline" onPress={() => run('unirse')} busy={busy === 'unirse'} disabled={codigo.length < 6} style={{ marginTop: 12 }} />
         </Card>
       </Appear>
       {error && <Text style={[text.small, { color: colors.warm, marginTop: 12 }]}>{error}</Text>}
@@ -172,7 +173,7 @@ function Esperando({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
     setTimeout(() => setCopied(false), 1800);
   };
   const cancelar = async () => {
-    if (await confirm('¿Cancelar la invitación?', 'El código dejará de funcionar. Podrás crear otro cuando quieras.', 'Cancelar invitación')) {
+    if (await confirm(tr('¿Cancelar la invitación?'), tr('El código dejará de funcionar. Podrás crear otro cuando quieras.'), tr('Cancelar invitación'))) {
       await salir().catch(() => {});
     }
   };
@@ -182,7 +183,7 @@ function Esperando({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
       <Portada colors={colors} />
       <Appear delay={80}>
         <Card style={{ marginTop: 16, borderColor: colors.accent, borderWidth: 1.5 }}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Tu invitación está lista</Text>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{tr('Tu invitación está lista')}</Text>
           <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>
             Mándasela a tu pareja. Cuando la acepte, empiezan juntos «{planPareja(pareja.plan)?.titulo}».
           </Text>
@@ -190,12 +191,12 @@ function Esperando({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
             {pareja.codigo}
           </Text>
           <View style={styles.row}>
-            <Button label={copied ? 'Enlace copiado' : 'Copiar enlace'} kind="outline" onPress={copy} style={{ flex: 1 }} />
-            {canShare && <Button label="Compartir" onPress={() => shareMessage(message)} style={{ flex: 1 }} />}
+            <Button label={copied ? tr('Enlace copiado') : tr('Copiar enlace')} kind="outline" onPress={copy} style={{ flex: 1 }} />
+            {canShare && <Button label={tr('Compartir')} onPress={() => shareMessage(message)} style={{ flex: 1 }} />}
           </View>
         </Card>
       </Appear>
-      <Button label="Cancelar invitación" kind="quiet" onPress={cancelar} style={{ marginTop: 12, alignSelf: 'center' }} />
+      <Button label={tr('Cancelar invitación')} kind="quiet" onPress={cancelar} style={{ marginTop: 12, alignSelf: 'center' }} />
     </>
   );
 }
@@ -214,7 +215,7 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
       {/* Los dos, unidos por el cordón */}
       <Appear style={styles.pair}>
         <View style={styles.avatars}>
-          <Avatar name={usuario?.nombre ?? 'Tú'} foto={usuario?.foto} size={52} />
+          <Avatar name={usuario?.nombre ?? tr('Tú')} foto={usuario?.foto} size={52} />
           <View style={[styles.avatarB, { borderColor: colors.background, backgroundColor: colors.background }]}>
             <Avatar name={otro.nombre} foto={otro.foto} size={52} />
           </View>
@@ -231,7 +232,7 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
       <Appear delay={110}>
         <Card style={{ marginTop: 14 }}>
           <View style={styles.cordonHead}>
-            <Text style={[styles.kicker, { color: colors.muted }]}>SU CORDÓN</Text>
+            <Text style={[styles.kicker, { color: colors.muted }]}>{tr('SU CORDÓN')}</Text>
             <Text style={[text.small, { color: colors.muted }]}>
               {hechos.length} de {DIAS_PLAN} días
             </Text>
@@ -244,14 +245,14 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
           </View>
           <Text style={[text.small, { color: colors.muted, marginTop: 10, lineHeight: 19 }]}>
             {c.estaSemana >= DIAS_SEMANA
-              ? 'Esta semana ya cuenta. Lo demás es regalo.'
+              ? tr('Esta semana ya cuenta. Lo demás es regalo.')
               : c.gracia
-                ? 'Una semana floja no rompe el cordón: la racha sigue.'
+                ? tr('Una semana floja no rompe el cordón: la racha sigue.')
                 : `Una semana cuenta con ${DIAS_SEMANA} días respondidos por los dos.`}
           </Text>
           {!!pareja.adivinanzas?.marcadas && (
             <View style={[styles.conocen, { borderTopColor: colors.border }]}>
-              <Text style={[styles.kicker, { color: colors.warm }]}>SE CONOCEN</Text>
+              <Text style={[styles.kicker, { color: colors.warm }]}>{tr('SE CONOCEN')}</Text>
               <Text style={[text.small, { color: colors.text, flex: 1, textAlign: 'right' }]}>
                 {pareja.adivinanzas.aciertos} {pareja.adivinanzas.aciertos === 1 ? 'acierto' : 'aciertos'} de {pareja.adivinanzas.marcadas}{' '}
                 {pareja.adivinanzas.marcadas === 1 ? 'adivinanza' : 'adivinanzas'}
@@ -265,7 +266,7 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
         <Oracion pareja={pareja} nombre={nombre} colors={colors} />
       </Appear>
 
-      <SectionTitle>Planes</SectionTitle>
+      <SectionTitle>{tr('Planes')}</SectionTitle>
       <View style={{ gap: 10 }}>
         {planesPara(pareja.etapa).map((p) => (
           <PlanItem key={p.id} plan={p} actual={p.id === plan.id} hechos={pareja.planes?.[p.id] ?? 0} colors={colors} />
@@ -274,7 +275,7 @@ function Juntos({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
 
       {!!plan.profundizar?.length && (
         <>
-          <SectionTitle>Para profundizar</SectionTitle>
+          <SectionTitle>{tr('Para profundizar')}</SectionTitle>
           {plan.profundizar.map((l) => (
             <View key={l.titulo} style={[styles.libro, { borderColor: colors.border }]}>
               <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }}>
@@ -298,10 +299,10 @@ function Hoy({ pareja, plan, nombre, colors }: { pareja: Pareja; plan: PlanParej
     const siguiente = planesPara(pareja.etapa).find((p) => (pareja.planes?.[p.id] ?? 0) < DIAS_PLAN);
     return (
       <View style={[styles.today, { backgroundColor: colors.warmSoft, borderColor: colors.warm }]}>
-        <Text style={[styles.kicker, { color: colors.warm }]}>¡TERMINARON EL PLAN!</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{tr('¡TERMINARON EL PLAN!')}</Text>
         <Text style={[styles.todayTitle, { color: colors.text }]}>{plan.titulo}</Text>
         <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-          Siete días de la mano. {siguiente ? `¿Siguen con «${siguiente.titulo}»?` : 'Pueden repasar lo que escribieron cuando quieran.'}
+          {tr('Siete días de la mano.')} {siguiente ? `¿Siguen con «${siguiente.titulo}»?` : tr('Pueden repasar lo que escribieron cuando quieran.')}
         </Text>
         {siguiente && <Button label={`Empezar «${siguiente.titulo}»`} onPress={() => elegirPlan(siguiente.id).catch(() => {})} style={{ marginTop: 14 }} />}
       </View>
@@ -321,14 +322,14 @@ function Hoy({ pareja, plan, nombre, colors }: { pareja: Pareja; plan: PlanParej
     >
       <View style={[styles.stripe, { backgroundColor: colors.warm }]} />
       <Text style={[styles.kicker, { color: colors.warm }]}>
-        {prog.abierto ? 'HOY' : 'MAÑANA'} · {encuentro ? 'ENCUENTRO DE LA SEMANA' : `DÍA ${prog.dia} DE ${DIAS_PLAN}`}
+        {prog.abierto ? 'HOY' : tr('MAÑANA')} · {encuentro ? tr('ENCUENTRO DE LA SEMANA') : `DÍA ${prog.dia} DE ${DIAS_PLAN}`}
       </Text>
       <Text style={[styles.todayTitle, { color: colors.text }]}>{dia.titulo}</Text>
       <Text style={[text.small, { color: colors.muted, marginTop: 2 }]}>
-        {dia.referencia} · {encuentro ? `${plan.encuentro.minutos} minutos juntos` : '5 minutos'} · {plan.titulo}
+        {dia.referencia} · {encuentro ? `${plan.encuentro.minutos} minutos juntos` : tr('5 minutos')} · {plan.titulo}
       </Text>
       {!prog.abierto ? (
-        <Text style={[text.body, { color: colors.text, marginTop: 12 }]}>Hoy ya hicieron su día. El siguiente se abre mañana.</Text>
+        <Text style={[text.body, { color: colors.text, marginTop: 12 }]}>{tr('Hoy ya hicieron su día. El siguiente se abre mañana.')}</Text>
       ) : respondi && respondio ? null : respondi ? (
         <View style={[styles.estado, { backgroundColor: colors.accentSoft }]}>
           <LockIcon color={colors.accent} size={15} strokeWidth={2} />
@@ -370,7 +371,7 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
   return (
     <Card style={{ marginTop: 14 }}>
       <View style={styles.cordonHead}>
-        <Text style={[styles.kicker, { color: colors.muted }]}>OREN EL UNO POR EL OTRO</Text>
+        <Text style={[styles.kicker, { color: colors.muted }]}>{tr('OREN EL UNO POR EL OTRO')}</Text>
         {pareja.oroHoy && (
           <View style={[styles.badge, { backgroundColor: colors.warmSoft }]}>
             <PrayIcon color={colors.warm} size={13} strokeWidth={2} />
@@ -381,7 +382,7 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
 
       <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>Lo que {nombre} te pide</Text>
       <Text style={[styles.pedido, { color: pedidos.suyo ? colors.text : colors.muted }]}>
-        {pedidos.suyo ? `«${pedidos.suyo}»` : 'Todavía no dejó un pedido. Puedes orar por su día.'}
+        {pedidos.suyo ? `«${pedidos.suyo}»` : tr('Todavía no dejó un pedido. Puedes orar por su día.')}
       </Text>
       <Button
         label={pareja.oreHoy ? `Oraste hoy por ${nombre}` : `Oré por ${nombre}`}
@@ -396,10 +397,10 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
       <Text style={[text.small, { color: colors.muted }]}>Tu pedido para {nombre}</Text>
       {editando ? (
         <>
-          <Field value={borrador} onChangeText={setBorrador} multiline maxLength={300} placeholder="¿Por qué te gustaría que ore esta semana?" style={{ marginTop: 8 }} />
+          <Field value={borrador} onChangeText={setBorrador} multiline maxLength={300} placeholder={tr('¿Por qué te gustaría que ore esta semana?')} style={{ marginTop: 8 }} />
           <View style={[styles.row, { marginTop: 10 }]}>
-            <Button label="Guardar" onPress={guardar} busy={busy} style={{ flex: 1 }} />
-            <Button label="Cancelar" kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />
+            <Button label={tr('Guardar')} onPress={guardar} busy={busy} style={{ flex: 1 }} />
+            <Button label={tr('Cancelar')} kind="outline" onPress={() => setEditando(false)} style={{ flex: 1 }} />
           </View>
         </>
       ) : (
@@ -407,7 +408,7 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
           <Text style={[styles.pedido, { color: pedidos.mio ? colors.text : colors.accent }]}>
             {pedidos.mio ? `«${pedidos.mio}»` : '+ Deja un pedido de oración'}
           </Text>
-          {!!pedidos.mio && <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600', marginTop: 4 }}>Cambiar</Text>}
+          {!!pedidos.mio && <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '600', marginTop: 4 }}>{tr('Cambiar')}</Text>}
         </Pressable>
       )}
     </Card>
@@ -417,7 +418,7 @@ function Oracion({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
 function PlanItem({ plan, actual, hechos, colors }: { plan: PlanPareja; actual: boolean; hechos: number; colors: Colors }) {
   const elegir = async () => {
     if (actual) return;
-    const ok = await confirm(`¿Cambiar a «${plan.titulo}»?`, 'Lo que llevan del plan actual se guarda: pueden volver cuando quieran.', 'Cambiar');
+    const ok = await confirm(`¿Cambiar a «${plan.titulo}»?`, tr('Lo que llevan del plan actual se guarda: pueden volver cuando quieran.'), tr('Cambiar'));
     if (ok) elegirPlan(plan.id).catch(() => {});
   };
   return (
@@ -452,8 +453,8 @@ function Ajustes({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
   const desvincular = async () => {
     const ok = await confirm(
       `¿Desvincularte de ${nombre}?`,
-      'Se borra todo lo que compartían: respuestas, pedidos y su cordón. No se puede deshacer.',
-      'Desvincular',
+      tr('Se borra todo lo que compartían: respuestas, pedidos y su cordón. No se puede deshacer.'),
+      tr('Desvincular'),
     );
     if (ok) salir().catch(() => {});
   };
@@ -461,7 +462,7 @@ function Ajustes({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
   return (
     <View style={[styles.ajustes, { borderTopColor: colors.border }]}>
       <Text style={[text.small, { color: colors.muted, lineHeight: 19 }]}>
-        Lo que escriben aquí solo lo ven ustedes dos. Estos devocionales no reemplazan la consejería pastoral o profesional.
+        {tr('Lo que escriben aquí solo lo ven ustedes dos. Estos devocionales no reemplazan la consejería pastoral o profesional.')}
       </Text>
       <View style={[styles.row, { marginTop: 10, flexWrap: 'wrap' }]}>
         <Button
@@ -469,7 +470,7 @@ function Ajustes({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
           kind="quiet"
           onPress={() => cambiarEtapa(otraEtapa).catch(() => {})}
         />
-        <Button label="Desvincular" kind="quiet" onPress={desvincular} />
+        <Button label={tr('Desvincular')} kind="quiet" onPress={desvincular} />
       </View>
     </View>
   );
@@ -479,7 +480,7 @@ function Ajustes({ pareja, nombre, colors }: { pareja: Pareja; nombre: string; c
 function Ayuda({ colors }: { colors: Colors }) {
   return (
     <Pressable onPress={() => go('/pareja/ayuda')} accessibilityRole="link" style={styles.ayuda} hitSlop={8}>
-      <Text style={{ color: colors.muted, fontSize: 13, textDecorationLine: 'underline' }}>¿Te sientes inseguro o insegura en tu relación?</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, textDecorationLine: 'underline' }}>{tr('¿Te sientes inseguro o insegura en tu relación?')}</Text>
     </Pressable>
   );
 }

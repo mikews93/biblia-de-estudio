@@ -14,6 +14,7 @@ import { AnonimaSwitch, EstudioTab, type TarjetaNueva } from './Estudio';
 import { LanzarRepaso } from './Repaso';
 import { Segmented, Sheet } from './piezas';
 
+import { t } from '@/lib/i18n';
 /** Elegir libro y capítulo: primero el libro, luego la cuadrícula de capítulos. */
 export function PasajeSheet({
   books,
@@ -35,8 +36,8 @@ export function PasajeSheet({
 
   if (choosingBook || !picked) {
     return (
-      <Sheet title="Elige el libro" kicker="PASAR A OTRO PASAJE" onClose={onClose}>
-        <Segmented options={[['AT', 'Antiguo Testamento'], ['NT', 'Nuevo Testamento']]} value={testament} onChange={setTestament} />
+      <Sheet title={t('Elige el libro')} kicker={t('PASAR A OTRO PASAJE')} onClose={onClose}>
+        <Segmented options={[['AT', t('Antiguo Testamento')], ['NT', t('Nuevo Testamento')]]} value={testament} onChange={setTestament} />
         <View style={styles.books}>
           {books
             .filter((b) => b.testament === testament)
@@ -61,11 +62,11 @@ export function PasajeSheet({
   }
 
   return (
-    <Sheet title={picked.name} kicker="ELIGE EL CAPÍTULO" onClose={onClose}>
+    <Sheet title={picked.name} kicker={t('ELIGE EL CAPÍTULO')} onClose={onClose}>
       <Pressable onPress={() => setChoosingBook(true)} style={[styles.changeBook, { borderColor: colors.border }]} accessibilityRole="button">
-        <Text style={{ color: colors.muted, fontSize: 13 }}>Libro</Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Libro')}</Text>
         <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>{picked.name}</Text>
-        <Text style={{ color: colors.accent, fontWeight: '600' }}>Cambiar</Text>
+        <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('Cambiar')}</Text>
       </Pressable>
       <View style={styles.grid}>
         {Array.from({ length: picked.chapters }, (_, i) => i + 1).map((n) => {
@@ -148,13 +149,13 @@ export function PantallaSheet({
   const mensaje = lista.find((m) => m.id === open);
 
   return (
-    <Sheet title="Poner en todas las pantallas" kicker="PARA EL GRUPO" onClose={onClose}>
+    <Sheet title={t('Poner en todas las pantallas')} kicker={t('PARA EL GRUPO')} onClose={onClose}>
       <Segmented
         options={[
-          ['estudio', 'Estudio'],
-          ['pregunta', 'Pregunta'],
-          ['dinamicas', 'Dinámicas'],
-          ['encuentro', 'Taller'],
+          ['estudio', t('Estudio')],
+          ['pregunta', t('Pregunta')],
+          ['dinamicas', t('Dinámicas')],
+          ['encuentro', t('Taller')],
         ]}
         value={tab}
         onChange={setTab}
@@ -200,8 +201,8 @@ export function PantallaSheet({
           <View style={styles.modes}>
             {(
               [
-                [false, 'Para conversar', 'Aparece grande en cada teléfono mientras hablan.'],
-                [true, 'Que cada uno responda', 'Escriben en secreto y tú revelas las respuestas juntas.'],
+                [false, t('Para conversar'), t('Aparece grande en cada teléfono mientras hablan.')],
+                [true, t('Que cada uno responda'), t('Escriben en secreto y tú revelas las respuestas juntas.')],
               ] as const
             ).map(([value, label, detail]) => {
               const on = ronda === value;
@@ -222,14 +223,14 @@ export function PantallaSheet({
           <Field
             value={pregunta}
             onChangeText={setPregunta}
-            placeholder="¿Qué te llamó la atención de este pasaje?"
+            placeholder={t('¿Qué te llamó la atención de este pasaje?')}
             multiline
             maxLength={ronda ? 280 : 120}
-            accessibilityLabel="Pregunta para el grupo"
+            accessibilityLabel={t('Pregunta para el grupo')}
           />
           {ronda && <AnonimaSwitch value={anonima} onChange={setAnonima} />}
           <Button
-            label={ronda ? 'Que todos respondan' : 'Mostrar a todos'}
+            label={ronda ? t('Que todos respondan') : t('Mostrar a todos')}
             icon={LiveIcon}
             disabled={!pregunta.trim()}
             onPress={() => onPut(ronda ? { tipo: 'ronda', titulo: pregunta.trim(), anonima } : { tipo: 'pregunta', titulo: pregunta.trim() })}
@@ -240,15 +241,14 @@ export function PantallaSheet({
       {tab === 'encuentro' &&
         (lista.length === 0 ? (
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21 }}>
-            Prepara un encuentro, una reflexión o un sermón en el Taller y aquí podrás llevarlo parte por parte a la
-            pantalla de todos: lo que ve el grupo, los versículos de cada parte, la dinámica con sus pasos y el tiempo.
+            {t('Prepara un encuentro, una reflexión o un sermón en el Taller y aquí podrás llevarlo parte por parte a la pantalla de todos: lo que ve el grupo, los versículos de cada parte, la dinámica con sus pasos y el tiempo.')}
           </Text>
         ) : !mensaje ? (
           lista.map((m) => (
             <Row
               key={m.id}
               title={tituloDe(m, books)}
-              sub={[m.terminado ? 'Mis sermones' : 'Borrador', tipoInfo(m.tipo).nombre, `${m.secciones.length} partes`, m.pasaje ? pasajeLabel(m.pasaje, books) : '']
+              sub={[m.terminado ? t('Mis sermones') : t('Borrador'), tipoInfo(m.tipo).nombre, `${m.secciones.length} partes`, m.pasaje ? pasajeLabel(m.pasaje, books) : '']
                 .filter(Boolean)
                 .join(' · ')}
               onPress={() => setOpen(m.id)}
@@ -257,21 +257,21 @@ export function PantallaSheet({
         ) : (
           <>
             <Pressable onPress={() => setOpen(null)} style={{ marginBottom: 8 }} accessibilityRole="button">
-              <Text style={{ color: colors.accent, fontWeight: '600' }}>‹ Otros mensajes</Text>
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('‹ Otros mensajes')}</Text>
             </Pressable>
             <Text style={[styles.encuentro, { color: colors.text }]}>{tituloDe(mensaje, books)}</Text>
             {guion === mensaje.id ? (
               <View style={[styles.guiando, { backgroundColor: colors.warmSoft }]}>
                 <RouteIcon color={colors.warm} size={17} />
                 <Text style={{ color: colors.text, fontSize: 13.5, lineHeight: 19, flex: 1 }}>
-                  Lo llevas parte por parte desde la barra de abajo. También puedes poner aquí una parte suelta.
+                  {t('Lo llevas parte por parte desde la barra de abajo. También puedes poner aquí una parte suelta.')}
                 </Text>
               </View>
             ) : (
               <>
-                <Button label="Llevarlo parte por parte" icon={RouteIcon} onPress={() => onGuiar(mensaje)} />
+                <Button label={t('Llevarlo parte por parte')} icon={RouteIcon} onPress={() => onGuiar(mensaje)} />
                 <Text style={{ color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 6, marginBottom: 14 }}>
-                  Verás en qué parte vas y cuánto llevas. Al pasar de parte, todos van a sus versículos y ven su dinámica.
+                  {t('Verás en qué parte vas y cuánto llevas. Al pasar de parte, todos van a sus versículos y ven su dinámica.')}
                 </Text>
               </>
             )}
@@ -365,9 +365,9 @@ export function PersonasSheet({
       onClose={onClose}
       footer={
         owner ? (
-          <Button label="Terminar la lectura para todos" kind="outline" onPress={onEnd} />
+          <Button label={t('Terminar la lectura para todos')} kind="outline" onPress={onEnd} />
         ) : (
-          <Button label="Salir de la lectura" kind="outline" onPress={onLeave} />
+          <Button label={t('Salir de la lectura')} kind="outline" onPress={onLeave} />
         )
       }
     >
@@ -407,7 +407,7 @@ export function PersonasSheet({
         </View>
       )}
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 14 }}>
-        Quien guía pasa la hoja y pone las dinámicas. Sirve para que cada co-líder lleve su parte del encuentro.
+        {t('Quien guía pasa la hoja y pone las dinámicas. Sirve para que cada co-líder lleve su parte del encuentro.')}
       </Text>
     </Sheet>
   );

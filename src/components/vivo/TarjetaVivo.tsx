@@ -9,6 +9,7 @@ import { type Tarjeta, clock, useCountdown } from '@/lib/vivo';
 
 import { vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 type Props = {
   tarjeta: Tarjeta;
   skew: number;
@@ -51,19 +52,19 @@ export default function TarjetaVivo({ tarjeta: t, skew, lead, onStep, onTimer, o
           {left !== null && (
             <View
               style={[styles.timer, { backgroundColor: done ? 'rgba(200,70,47,0.12)' : colors.accentSoft }]}
-              accessibilityLabel={done ? 'Se acabó el tiempo' : `Quedan ${clock(left)}`}
+              accessibilityLabel={done ? tr('Se acabó el tiempo') : `Quedan ${clock(left)}`}
             >
               <HourglassIcon color={done ? '#C8462F' : colors.text} size={14} strokeWidth={2} />
               <Text style={[styles.timerText, { color: done ? '#C8462F' : colors.text }]}>{done ? 'Tiempo' : clock(left)}</Text>
             </View>
           )}
           {!lead && (
-            <Pressable accessibilityRole="button" onPress={() => setFolded(!folded)} hitSlop={10} accessibilityLabel={folded ? 'Abrir la tarjeta' : 'Plegar la tarjeta'}>
+            <Pressable accessibilityRole="button" onPress={() => setFolded(!folded)} hitSlop={10} accessibilityLabel={folded ? tr('Abrir la tarjeta') : tr('Plegar la tarjeta')}>
               {folded ? <ChevronDownIcon color={colors.muted} size={20} /> : <ChevronUpIcon color={colors.muted} size={20} />}
             </Pressable>
           )}
           {lead && (
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel="Quitar la tarjeta de todas las pantallas">
+            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel={tr('Quitar la tarjeta de todas las pantallas')}>
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
           )}
@@ -103,7 +104,7 @@ export default function TarjetaVivo({ tarjeta: t, skew, lead, onStep, onTimer, o
                     <Pressable accessibilityRole="button"
                       onPress={() => onStep(t.paso - 1)}
                       disabled={t.paso === 0}
-                      accessibilityLabel="Paso anterior"
+                      accessibilityLabel={tr('Paso anterior')}
                       style={[styles.round, { borderColor: colors.border, opacity: t.paso === 0 ? 0.4 : 1 }]}
                     >
                       <ChevronLeftIcon color={colors.text} size={18} />
@@ -114,7 +115,7 @@ export default function TarjetaVivo({ tarjeta: t, skew, lead, onStep, onTimer, o
                     <Pressable accessibilityRole="button"
                       onPress={() => onStep(t.paso + 1)}
                       disabled={t.paso >= steps.length - 1}
-                      accessibilityLabel="Paso siguiente"
+                      accessibilityLabel={tr('Paso siguiente')}
                       style={[styles.round, { backgroundColor: colors.accent, opacity: t.paso >= steps.length - 1 ? 0.4 : 1 }]}
                     >
                       <ChevronRightIcon color={colors.surface} size={18} />

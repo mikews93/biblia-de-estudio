@@ -5,6 +5,7 @@ import Qr from '@/components/Qr';
 import { enlaceReto, enlaceRetoCorto } from '@/lib/retoPreguntas';
 import { serif, useColors } from '@/lib/theme';
 
+import { t } from '@/lib/i18n';
 export default function RetoEnPantalla({ codigo, size }: { codigo: string; size: number }) {
   const colors = useColors();
   return (
@@ -13,12 +14,12 @@ export default function RetoEnPantalla({ codigo, size }: { codigo: string; size:
         <Qr value={enlaceReto(codigo)} size={Math.round(size * 7)} />
       </View>
       <View style={{ flex: 1, minWidth: 220 }}>
-        <Text style={[styles.kicker, { color: colors.warm }]}>RETO DEL MENSAJE</Text>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{t('RETO DEL MENSAJE')}</Text>
         <Text style={{ color: colors.text, fontFamily: serif, fontSize: size * 1.15, lineHeight: size * 1.5, fontWeight: '700', marginTop: 4 }}>
-          Preguntas del mensaje y una tarea para la semana
+          {t('Preguntas del mensaje y una tarea para la semana')}
         </Text>
         <Text style={{ color: colors.muted, fontSize: size * 0.8, lineHeight: size * 1.15, marginTop: 8 }}>
-          Escanéalo o entra a <Text style={{ color: colors.text, fontWeight: '700' }}>{enlaceRetoCorto(codigo)}</Text>. No hace falta cuenta, y
+          {t('Escanéalo o entra a')} <Text style={{ color: colors.text, fontWeight: '700' }}>{enlaceRetoCorto(codigo)}</Text>. No hace falta cuenta, y
           nadie ve tu resultado.
         </Text>
       </View>

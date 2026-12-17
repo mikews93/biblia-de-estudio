@@ -12,6 +12,7 @@ import { type Evento, gruposEvento } from '@/lib/eventos';
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 export default function AvisarGrupos({ evento }: { evento: Evento }) {
   const colors = useColors();
   const { grupos } = useAccount();
@@ -43,18 +44,18 @@ export default function AvisarGrupos({ evento }: { evento: Evento }) {
     <View style={[styles.box, { backgroundColor: colors.background, borderColor: colors.border }]} testID="avisar-grupos">
       <View style={styles.head}>
         <BellIcon color={colors.warm} size={18} strokeWidth={2} />
-        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>Avisar a mis grupos</Text>
+        <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15, flex: 1 }}>{t('Avisar a mis grupos')}</Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>
         {grupos.length === 0
-          ? 'Cuando estés en un grupo, podrás avisarle aquí que empezaste en vivo.'
+          ? t('Cuando estés en un grupo, podrás avisarle aquí que empezaste en vivo.')
           : vivo
-            ? 'Ya estás en vivo: al elegir un grupo le llega el aviso ahora mismo.'
-            : 'Cuando empieces en vivo, a quienes estén en los grupos que elijas les llega un aviso para seguirte.'}
+            ? t('Ya estás en vivo: al elegir un grupo le llega el aviso ahora mismo.')
+            : t('Cuando empieces en vivo, a quienes estén en los grupos que elijas les llega un aviso para seguirte.')}
       </Text>
       {grupos.length === 0 ? (
         <Pressable onPress={() => navigate(() => router.push('/grupos/nuevo'), 'forward')} hitSlop={6} accessibilityRole="link">
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>Crear un grupo</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Crear un grupo')}</Text>
         </Pressable>
       ) : (
         <View style={styles.chips}>

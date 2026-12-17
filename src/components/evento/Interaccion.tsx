@@ -27,6 +27,7 @@ import { CATEGORIAS, GIROS, LETRAS, NIVELES, NOMBRES_EQUIPOS, type PreguntaRepas
 import { isDark, serif, useColors } from '@/lib/theme';
 import { type Respuestas, type Tarjeta, clock, useCountdown } from '@/lib/vivo';
 
+import { t as tr } from '@/lib/i18n';
 /** Preguntas abiertas para empezar, que sirven para casi cualquier mensaje. */
 const IDEAS = [
   '¿Qué te habló Dios en este mensaje?',
@@ -198,9 +199,9 @@ function PreguntaAbierta({
           <View style={[styles.icon, { backgroundColor: colors.warmSoft }]}>
             <CommentIcon color={colors.warm} size={16} strokeWidth={2} />
           </View>
-          <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]}>PREGUNTA PARA TODOS</Text>
+          <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]}>{tr('PREGUNTA PARA TODOS')}</Text>
           {propio && (
-            <Pressable accessibilityRole="button" onPress={() => cambiar({ quitar: true })} hitSlop={10} accessibilityLabel="Quitar la pregunta de todas las pantallas">
+            <Pressable accessibilityRole="button" onPress={() => cambiar({ quitar: true })} hitSlop={10} accessibilityLabel={tr('Quitar la pregunta de todas las pantallas')}>
               <CloseIcon color={colors.muted} size={18} />
             </Pressable>
           )}
@@ -214,17 +215,17 @@ function PreguntaAbierta({
                 <Field
                   value={texto}
                   onChangeText={(t) => setTexto(t.slice(0, MAX_RESPUESTA))}
-                  placeholder="Tu respuesta…"
-                  accessibilityLabel="Tu respuesta"
+                  placeholder={tr('Tu respuesta…')}
+                  accessibilityLabel={tr('Tu respuesta')}
                   multiline
                   style={{ backgroundColor: colors.background, minHeight: 76 }}
                 />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                     <LockIcon color={colors.muted} size={13} />
-                    <Text style={{ color: colors.muted, fontSize: 12.5, flexShrink: 1 }}>Sin tu nombre</Text>
+                    <Text style={{ color: colors.muted, fontSize: 12.5, flexShrink: 1 }}>{tr('Sin tu nombre')}</Text>
                   </View>
-                  <Button label={mia ? 'Cambiar' : 'Enviar'} onPress={send} busy={enviar.busy} disabled={!texto.trim()} />
+                  <Button label={mia ? tr('Cambiar') : tr('Enviar')} onPress={send} busy={enviar.busy} disabled={!texto.trim()} />
                 </View>
               </View>
             ) : (
@@ -234,7 +235,7 @@ function PreguntaAbierta({
                   {mia}
                 </Text>
                 <Pressable accessibilityRole="button" onPress={() => setEditando(true)} hitSlop={8}>
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>Cambiar</Text>
+                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Cambiar')}</Text>
                 </Pressable>
               </View>
             )}
@@ -248,12 +249,12 @@ function PreguntaAbierta({
           <>
             {muro.length > 0 && (
               <Text style={{ color: colors.muted, fontSize: 12.5, lineHeight: 18, marginTop: 14 }}>
-                Solo tú las ves hasta que las muestres. Toca el ojo para ocultar una del muro.
+                {tr('Solo tú las ves hasta que las muestres. Toca el ojo para ocultar una del muro.')}
               </Text>
             )}
             <Muro evento={evento} propio onCambio={onCambio} />
             <Button
-              label="Mostrar las respuestas a todos"
+              label={tr('Mostrar las respuestas a todos')}
               icon={EyeIcon}
               onPress={() => cambiar({ revelar: true })}
               busy={manejar.busy}
@@ -266,7 +267,7 @@ function PreguntaAbierta({
           <>
             <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700', marginTop: 4 }}>
               {muro.filter((m) => !m.oculta).length === 0
-                ? 'Nadie respondió esta vez.'
+                ? tr('Nadie respondió esta vez.')
                 : `Lo que respondió la iglesia${r && r.respondieron > muro.length ? ` (las ${muro.length} más recientes de ${r.respondieron})` : ''}`}
             </Text>
             <Muro evento={evento} propio={propio} onCambio={onCambio} />
@@ -301,7 +302,7 @@ function Muro({ evento, propio, onCambio }: { evento: Evento; propio?: boolean; 
             {propio && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={m.oculta ? 'Volver a mostrar esta respuesta' : 'Ocultar esta respuesta'}
+                accessibilityLabel={m.oculta ? tr('Volver a mostrar esta respuesta') : tr('Ocultar esta respuesta')}
                 hitSlop={8}
                 onPress={() => run(async () => onCambio(await ocultarRespuesta(evento.codigo, m.id, !m.oculta)))}
               >
@@ -337,16 +338,16 @@ export function LanzarInteraccion({ evento, books, onCambio, onClose }: { evento
     });
 
   return (
-    <Sheet title="Que la iglesia responda" kicker="INTERACTUAR" onClose={onClose}>
-      <Text style={[styles.section, { color: colors.muted }]}>UNA PREGUNTA ABIERTA</Text>
+    <Sheet title={tr('Que la iglesia responda')} kicker={tr('INTERACTUAR')} onClose={onClose}>
+      <Text style={[styles.section, { color: colors.muted }]}>{tr('UNA PREGUNTA ABIERTA')}</Text>
       <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginBottom: 10 }}>
-        Cada uno responde en su teléfono, sin su nombre. Tú ves las respuestas primero y las muestras como un muro, también en la pantalla.
+        {tr('Cada uno responde en su teléfono, sin su nombre. Tú ves las respuestas primero y las muestras como un muro, también en la pantalla.')}
       </Text>
       <Field
         value={pregunta}
         onChangeText={setPregunta}
-        placeholder="Escribe la pregunta"
-        accessibilityLabel="La pregunta para la iglesia"
+        placeholder={tr('Escribe la pregunta')}
+        accessibilityLabel={tr('La pregunta para la iglesia')}
         multiline
         style={{ backgroundColor: colors.surface, minHeight: 64 }}
       />
@@ -363,7 +364,7 @@ export function LanzarInteraccion({ evento, books, onCambio, onClose }: { evento
         ))}
       </View>
       <Button
-        label="Hacer la pregunta"
+        label={tr('Hacer la pregunta')}
         icon={CommentIcon}
         onPress={() => poner({ tipo: 'pregunta', titulo: pregunta.trim() })}
         disabled={!pregunta.trim()}
@@ -376,20 +377,20 @@ export function LanzarInteraccion({ evento, books, onCambio, onClose }: { evento
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <StarIcon color={colors.warm} size={20} strokeWidth={2} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15.5 }}>Juegos del mensaje</Text>
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15.5 }}>{tr('Juegos del mensaje')}</Text>
             <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>
               Preguntas sobre los puntos{citas > 0 ? ` y sus ${citas === 1 ? 'cita' : `${citas} citas`}` : ''}.{' '}
               {juego === 'repaso'
-                ? 'La iglesia acierta junta.'
-                : 'La ruleta elige la categoría y la dificultad: lo que dice, qué significa, el tema y para la vida.'}
+                ? tr('La iglesia acierta junta.')
+                : tr('La ruleta elige la categoría y la dificultad: lo que dice, qué significa, el tema y para la vida.')}
             </Text>
           </View>
         </View>
         <View style={{ marginTop: 12 }}>
           <Segmented
             options={[
-              ['repaso', 'Repaso'],
-              ['ruleta', 'Ruleta de preguntas'],
+              ['repaso', tr('Repaso')],
+              ['ruleta', tr('Ruleta de preguntas')],
             ]}
             value={juego}
             onChange={(j) => {
@@ -402,8 +403,8 @@ export function LanzarInteraccion({ evento, books, onCambio, onClose }: { evento
           <View style={styles.modes}>
             {(
               [
-                ['grupo', 'Toda la iglesia', 'Suman puntos juntos'],
-                ['equipos', 'Por equipos', 'Dos equipos al azar, parejos'],
+                ['grupo', tr('Toda la iglesia'), tr('Suman puntos juntos')],
+                ['equipos', tr('Por equipos'), tr('Dos equipos al azar, parejos')],
               ] as const
             ).map(([m, label, detail]) => {
               const on = m === modo;
@@ -443,7 +444,7 @@ export function LanzarInteraccion({ evento, books, onCambio, onClose }: { evento
           </>
         ) : (
           <>
-            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 12, marginBottom: 6 }}>Revisa las preguntas y quita las que no quieras usar.</Text>
+            <Text style={{ color: colors.muted, fontSize: 12.5, marginTop: 12, marginBottom: 6 }}>{tr('Revisa las preguntas y quita las que no quieras usar.')}</Text>
             <View style={{ gap: 8 }}>
               {preguntas.map((q, n) => {
                 const on = !fuera.includes(n);
@@ -529,15 +530,15 @@ function DinamicasParaLanzar({ evento, onLanzar, busy }: { evento: Evento; onLan
         </Text>
       </View>
       <View style={[styles.mandar, { backgroundColor: colors.warmSoft }]}>
-        <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12.5 }}>Mandar</Text>
+        <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 12.5 }}>{tr('Mandar')}</Text>
       </View>
     </Pressable>
   );
   return (
     <View style={{ marginTop: 22 }}>
-      <Text style={[styles.section, { color: colors.muted }]}>UNA DINÁMICA PARA HACER JUNTOS</Text>
+      <Text style={[styles.section, { color: colors.muted }]}>{tr('UNA DINÁMICA PARA HACER JUNTOS')}</Text>
       <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginBottom: 10 }}>
-        Aparece en cada teléfono con sus pasos. Tú marcas el paso en que van y pones el reloj, el mismo para todos.
+        {tr('Aparece en cada teléfono con sus pasos. Tú marcas el paso en que van y pones el reloj, el mismo para todos.')}
       </Text>
       <View style={{ gap: 8 }}>
         {delMensaje.map(({ n, d }) => fila(d, `${n === evento.punto ? 'Punto de ahora' : 'Punto'} ${n + 1} · ${d.minutos} min`, n === evento.punto))}
@@ -545,7 +546,7 @@ function DinamicasParaLanzar({ evento, onLanzar, busy }: { evento: Evento; onLan
       <Pressable onPress={() => setTodas(!todas)} accessibilityRole="button" aria-expanded={todas} style={styles.verTodas} hitSlop={6}>
         <PeopleIcon color={colors.accent} size={15} />
         <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>
-          {delMensaje.length ? 'Otra dinámica del catálogo' : `Elegir entre las ${DINAMICAS.length} dinámicas`}
+          {delMensaje.length ? tr('Otra dinámica del catálogo') : `Elegir entre las ${DINAMICAS.length} dinámicas`}
         </Text>
         <Chevron color={colors.accent} size={14} />
       </Pressable>
@@ -598,7 +599,7 @@ export function InteraccionProyector({ evento, width }: { evento: Evento; width:
     const muro = (r?.muro ?? []).filter((m) => !m.oculta).slice(0, 24);
     return (
       <View style={proy.box}>
-        <Text style={proy.kicker}>PREGUNTA PARA TODOS</Text>
+        <Text style={proy.kicker}>{tr('PREGUNTA PARA TODOS')}</Text>
         <Text style={[proy.q, { fontSize: big, lineHeight: big * 1.22 }]}>{i.titulo}</Text>
         {revelada ? (
           <View style={proy.wall}>
@@ -650,7 +651,7 @@ export function InteraccionProyector({ evento, width }: { evento: Evento; width:
           ? ultimo
             ? `La iglesia acertó ${aciertos} de ${total_}`
             : acertoElGrupo(votos, q.correcta)
-              ? '¡La iglesia acertó!'
+              ? tr('¡La iglesia acertó!')
               : `${votos[q.correcta]} de ${total} acertaron${q.cita ? ` · ${q.cita}` : ''}`
           : contados}
       </Text>

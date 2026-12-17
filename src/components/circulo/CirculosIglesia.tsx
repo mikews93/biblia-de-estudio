@@ -11,6 +11,7 @@ import { type CirculoCuidado, borrarCirculo, circulosDeIglesia, nombrarLider, nu
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t as tr } from '@/lib/i18n';
 export default function CirculosIglesia({ iglesia, colors }: { iglesia: string; colors: Colors }) {
   const [circulos, setCirculos] = useState<CirculoCuidado[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +45,7 @@ export default function CirculosIglesia({ iglesia, colors }: { iglesia: string; 
 
   return (
     <View style={[styles.wrap, { borderTopColor: colors.border }]}>
-      <Text style={[styles.kicker, { color: colors.muted }]}>CÍRCULOS DE SOLTEROS</Text>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{tr('CÍRCULOS DE SOLTEROS')}</Text>
       {circulos === null ? (
         error ? <ErrorText>{error}</ErrorText> : <ActivityIndicator color={colors.accent} style={{ marginVertical: 10 }} />
       ) : (
@@ -54,22 +55,22 @@ export default function CirculosIglesia({ iglesia, colors }: { iglesia: string; 
           ))}
           {!circulos.length && (
             <Text style={{ color: colors.muted, fontSize: 13 }}>
-              Todavía no hay círculos. En una iglesia grande, abre varios por edades para que nadie quede entre desconocidos.
+              {tr('Todavía no hay círculos. En una iglesia grande, abre varios por edades para que nadie quede entre desconocidos.')}
             </Text>
           )}
         </View>
       )}
       <View style={[styles.nuevo, { borderColor: colors.border }]}>
-        <Field label="Nuevo círculo" value={nombre} onChangeText={setNombre} placeholder="Jóvenes adultos" />
+        <Field label={tr('Nuevo círculo')} value={nombre} onChangeText={setNombre} placeholder={tr('Jóvenes adultos')} />
         <View style={styles.edades}>
           <View style={{ flex: 1 }}>
-            <Field label="Edad mínima" value={min} onChangeText={(t) => setMin(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" />
+            <Field label={tr('Edad mínima')} value={min} onChangeText={(t) => setMin(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="Edad máxima" value={max} onChangeText={(t) => setMax(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" placeholder="Sin tope" />
+            <Field label={tr('Edad máxima')} value={max} onChangeText={(t) => setMax(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad" placeholder={tr('Sin tope')} />
           </View>
         </View>
-        <Button label="Abrir círculo" icon={PeopleIcon} kind="outline" onPress={crear} busy={act.busy} disabled={!nombre.trim()} />
+        <Button label={tr('Abrir círculo')} icon={PeopleIcon} kind="outline" onPress={crear} busy={act.busy} disabled={!nombre.trim()} />
         <ErrorText>{act.error}</ErrorText>
       </View>
     </View>
@@ -86,7 +87,7 @@ function Circulo({ c, colors, onDone }: { c: CirculoCuidado; colors: Colors; onD
       onDone();
     });
   const borrar = async () => {
-    if (!(await confirm(`¿Cerrar ${c.nombre}?`, 'Se borran el círculo, sus respuestas y sus conversaciones. No se puede deshacer.', 'Cerrar círculo'))) return;
+    if (!(await confirm(`¿Cerrar ${c.nombre}?`, tr('Se borran el círculo, sus respuestas y sus conversaciones. No se puede deshacer.'), tr('Cerrar círculo')))) return;
     if (await act.run(() => borrarCirculo(c.id))) onDone();
   };
   return (
@@ -100,7 +101,7 @@ function Circulo({ c, colors, onDone }: { c: CirculoCuidado; colors: Colors; onD
           </Text>
           {c.hermanas.length > 0 && <Text style={{ color: colors.warm, fontSize: 12, marginTop: 2 }}>Con {c.hermanas.join(', ')}</Text>}
         </View>
-        <Button label="Panel" icon={ShieldIcon} kind="quiet" onPress={() => navigate(() => router.push(`/circulo/lider/${c.id}` as never), 'forward')} />
+        <Button label={tr('Panel')} icon={ShieldIcon} kind="quiet" onPress={() => navigate(() => router.push(`/circulo/lider/${c.id}` as never), 'forward')} />
       </View>
       <View style={styles.lideres}>
         {c.lideres.map((l) => (
@@ -111,15 +112,15 @@ function Circulo({ c, colors, onDone }: { c: CirculoCuidado; colors: Colors; onD
             </Pressable>
           </View>
         ))}
-        {!c.lideres.length && <Text style={{ color: colors.warm, fontSize: 13 }}>Sin líder: nadie puede aprobar pedidos todavía.</Text>}
+        {!c.lideres.length && <Text style={{ color: colors.warm, fontSize: 13 }}>{tr('Sin líder: nadie puede aprobar pedidos todavía.')}</Text>}
       </View>
       <View style={styles.edades}>
         <View style={{ flex: 1 }}>
-          <Field value={correo} onChangeText={setCorreo} placeholder="Correo del líder" autoCapitalize="none" keyboardType="email-address" />
+          <Field value={correo} onChangeText={setCorreo} placeholder={tr('Correo del líder')} autoCapitalize="none" keyboardType="email-address" />
         </View>
-        <Button label="Nombrar" kind="outline" onPress={agregar} busy={act.busy} disabled={!correo.includes('@')} />
+        <Button label={tr('Nombrar')} kind="outline" onPress={agregar} busy={act.busy} disabled={!correo.includes('@')} />
       </View>
-      <Button label="Cerrar círculo" kind="quiet" onPress={borrar} style={{ alignSelf: 'flex-start' }} />
+      <Button label={tr('Cerrar círculo')} kind="quiet" onPress={borrar} style={{ alignSelf: 'flex-start' }} />
       <ErrorText>{act.error}</ErrorText>
     </View>
   );

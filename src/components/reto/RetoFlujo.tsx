@@ -34,6 +34,7 @@ import { verseHref } from '@/lib/routes';
 import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import { t } from '@/lib/i18n';
 type Paso = 'portada' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
 type Verso = { cita: string; antes: string; despues: string; palabra: string };
 const LETRAS = ['A', 'B', 'C', 'D'];
@@ -84,9 +85,9 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
   if (error)
     return (
       <View style={[styles.centro, { backgroundColor: colors.background, paddingTop: insets.top + 40 }]}>
-        <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>No encontramos ese reto</Text>
+        <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>{t('No encontramos ese reto')}</Text>
         <Text style={{ color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 8 }}>{error}</Text>
-        <Boton colors={colors} label="Volver" onPress={salir} style={{ marginTop: 24, alignSelf: 'center', paddingHorizontal: 28 }} />
+        <Boton colors={colors} label={t('Volver')} onPress={salir} style={{ marginTop: 24, alignSelf: 'center', paddingHorizontal: 28 }} />
       </View>
     );
   if (!reto)
@@ -124,7 +125,7 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
                 actualizar({ ...reto, yo: { ...reto.yo, resultados } });
               }}
               onSiguiente={() => (i + 1 < reto.preguntas.length ? setI(i + 1) : setPaso(verso ? 'versiculo' : 'abierta'))}
-              ultimaLabel={verso ? 'Una más: de memoria' : undefined}
+              ultimaLabel={verso ? t('Una más: de memoria') : undefined}
             />
           )}
           {paso === 'versiculo' && verso && <Completar verso={verso} colors={colors} siguiente="Última: una pregunta para ti" onListo={() => setPaso('abierta')} />}
@@ -149,7 +150,7 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
 function Avance({ colors, hechas, total }: { colors: Colors; hechas: number; total: number }) {
   return (
     <View style={styles.avance}>
-      <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel="Salir del reto" style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel={t('Salir del reto')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <CloseIcon color={colors.text} size={18} />
       </Pressable>
       <View style={styles.rayas} accessibilityLabel={`Pregunta ${hechas} de ${total}`}>
@@ -166,7 +167,7 @@ function Avance({ colors, hechas, total }: { colors: Colors; hechas: number; tot
 
 function Pergamino({ colors }: { colors: Colors }) {
   return (
-    <Svg width={92} height={64} viewBox="0 0 92 64" fill="none" accessibilityLabel="Pergamino abierto">
+    <Svg width={92} height={64} viewBox="0 0 92 64" fill="none" accessibilityLabel={t('Pergamino abierto')}>
       <Path d="M10 10h60a8 8 0 0 1 8 8v36H18a8 8 0 0 1-8-8z" fill={colors.surface} stroke={colors.warm} strokeWidth={2.2} />
       <Path d="M10 10a8 8 0 0 0-8 8v4h8M78 54a8 8 0 0 0 8-8V14M24 24h40M24 32h40M24 40h26" stroke={colors.warm} strokeWidth={2.2} strokeLinecap="round" />
       <Circle cx={70} cy={44} r={7} fill={colors.warmSoft} stroke={colors.warm} strokeWidth={2.2} />
@@ -183,20 +184,20 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
       ? `Del mensaje${reto.pasaje && reto.pasaje !== reto.titulo ? ` sobre ${reto.pasaje}` : ''}. Repasa lo que escuchaste y mira cómo respondió tu iglesia.`
       : reto.tipo === 'semana'
         ? `Cada semana, un capítulo para repasar con toda la comunidad de Zarza. Esta semana, ${reto.pasaje}.`
-        : `${reto.pasaje ?? 'El capítulo'} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
+        : `${reto.pasaje ?? t('El capítulo')} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
   const filas: { icono: ReactNode; titulo: string; detalle: string }[] = [
     {
       icono: <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{reto.preguntas.length}</Text>,
-      titulo: 'Preguntas de opción múltiple.',
-      detalle: 'Después de cada una ves la respuesta, el versículo y qué eligieron los demás.',
+      titulo: t('Preguntas de opción múltiple.'),
+      detalle: t('Después de cada una ves la respuesta, el versículo y qué eligieron los demás.'),
     },
     {
       icono: <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>1</Text>,
-      titulo: 'Una pregunta para ti.',
-      detalle: 'Escribes la tuya y luego lees las de los demás.',
+      titulo: t('Una pregunta para ti.'),
+      detalle: t('Escribes la tuya y luego lees las de los demás.'),
     },
     ...(reto.tarea
-      ? [{ icono: <CheckIcon color={colors.text} size={17} />, titulo: 'La tarea de la semana.', detalle: 'Lo que se pidió hacer, para sumarte con otros.' }]
+      ? [{ icono: <CheckIcon color={colors.text} size={17} />, titulo: t('La tarea de la semana.'), detalle: t('Lo que se pidió hacer, para sumarte con otros.') }]
       : []),
   ];
   return (
@@ -204,7 +205,7 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
       <View style={[styles.banda, { backgroundColor: colors.warmSoft, paddingTop: top + 14 }]}>
         <View style={[styles.ancho, { gap: 14 }]}>
           <View style={styles.filaEntre}>
-            <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel="Volver" style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
+            <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel={t('Volver')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.surface }]}>
               <ChevronLeftIcon color={colors.text} size={20} />
             </Pressable>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{reto.terminado ? 'Este reto terminó' : quedan(reto.hasta)}</Text>
@@ -241,17 +242,17 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
           </View>
         )}
         <MetaIglesia reto={reto} colors={colors} />
-        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>Tu resultado lo ves solo tú. Aquí nadie compite: hacemos el repaso juntos.</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>{t('Tu resultado lo ves solo tú. Aquí nadie compite: hacemos el repaso juntos.')}</Text>
         <View style={{ marginTop: 'auto', gap: 10 }}>
           {reto.mio && (
-            <Boton colors={colors} kind="outline" label="Ver cómo va" icon={<PeopleIcon color={colors.text} size={18} />} onPress={() => navigate(() => router.push(`/reto/${reto.codigo}/como-va` as never), 'forward')} />
+            <Boton colors={colors} kind="outline" label={t('Ver cómo va')} icon={<PeopleIcon color={colors.text} size={18} />} onPress={() => navigate(() => router.push(`/reto/${reto.codigo}/como-va` as never), 'forward')} />
           )}
           {reto.terminado ? (
-            <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>Este reto ya cerró. Pronto habrá otro.</Text>
+            <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>{t('Este reto ya cerró. Pronto habrá otro.')}</Text>
           ) : (
-            <Boton colors={colors} label="Empezar el reto" onPress={onEmpezar} testID="reto-empezar" />
+            <Boton colors={colors} label={t('Empezar el reto')} onPress={onEmpezar} testID="reto-empezar" />
           )}
-          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>No necesitas cuenta para hacerlo</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>{t('No necesitas cuenta para hacerlo')}</Text>
         </View>
       </View>
     </ScrollView>
@@ -345,7 +346,7 @@ function Pregunta({
                 </View>
               )}
               <Text style={{ flex: 1, color: res && !correcta && !mia ? colors.muted : colors.text, fontSize: res ? 14 : 16, lineHeight: res ? 20 : 22 }}>
-                {mia && <Text style={{ color: correcta ? colors.warm : colors.text, fontWeight: '700', fontSize: 12 }}>Tu respuesta · </Text>}
+                {mia && <Text style={{ color: correcta ? colors.warm : colors.text, fontWeight: '700', fontSize: 12 }}>{t('Tu respuesta ·')} </Text>}
                 {o}
               </Text>
               {p !== undefined && <Text style={{ color: correcta ? colors.warm : colors.muted, fontWeight: '700', fontSize: 14 }}>{p} %</Text>}
@@ -358,7 +359,7 @@ function Pregunta({
       {res ? (
         <Appear style={{ gap: 14 }}>
           <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-            {fraseVotos(res.votos, res.elegida) ?? 'Eres de los primeros en responder. Pronto verás qué eligieron los demás.'}
+            {fraseVotos(res.votos, res.elegida) ?? t('Eres de los primeros en responder. Pronto verás qué eligieron los demás.')}
           </Text>
           <View style={[styles.explica, { backgroundColor: colors.warmSoft }]} testID="reto-mensaje">
             <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 24 }}>{res.mensaje}</Text>
@@ -374,7 +375,7 @@ function Pregunta({
       ) : (
         <View style={styles.pista}>
           <PeopleIcon color={colors.muted} size={18} />
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, flex: 1 }}>Responde y verás qué eligieron los demás y el versículo que lo explica.</Text>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, flex: 1 }}>{t('Responde y verás qué eligieron los demás y el versículo que lo explica.')}</Text>
         </View>
       )}
     </Appear>
@@ -401,7 +402,7 @@ function Abierta({ reto, colors, onEnviada }: { reto: RetoVista; colors: Colors;
   };
   return (
     <Appear style={{ gap: 14 }}>
-      <Text style={[styles.kicker, { color: colors.warm }]}>Para la vida · la tuya cuenta</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{t('Para la vida · la tuya cuenta')}</Text>
       <Text style={[styles.pregunta, { color: colors.text }]} accessibilityRole="header">
         {reto.abierta}
       </Text>
@@ -410,17 +411,17 @@ function Abierta({ reto, colors, onEnviada }: { reto: RetoVista; colors: Colors;
         onChangeText={setTexto}
         multiline
         maxLength={MAX_ABIERTA}
-        placeholder="Escribe con tus palabras"
+        placeholder={t('Escribe con tus palabras')}
         placeholderTextColor={colors.muted}
-        accessibilityLabel="Tu respuesta"
+        accessibilityLabel={t('Tu respuesta')}
         testID="reto-abierta"
         style={[styles.caja, { color: colors.text, backgroundColor: colors.surface, borderColor: texto ? colors.warm : colors.border }]}
       />
       {usuario ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
           {[
-            { v: false, l: 'Con mi nombre' },
-            { v: true, l: 'Sin mi nombre' },
+            { v: false, l: t('Con mi nombre') },
+            { v: true, l: t('Sin mi nombre') },
           ].map((o) => (
             <Pressable
               key={o.l}
@@ -434,14 +435,14 @@ function Abierta({ reto, colors, onEnviada }: { reto: RetoVista; colors: Colors;
           ))}
         </View>
       ) : (
-        <Text style={{ color: colors.muted, fontSize: 13 }}>Sin cuenta, tu respuesta sale como «Alguien».</Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Sin cuenta, tu respuesta sale como «Alguien».')}</Text>
       )}
       <View style={[styles.candado, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <LockIcon color={colors.warm} size={18} />
-        <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>Las respuestas de los demás se abren cuando envíes la tuya.</Text>
+        <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 }}>{t('Las respuestas de los demás se abren cuando envíes la tuya.')}</Text>
       </View>
       {error && <Text style={{ color: colors.warm, fontSize: 14 }}>{error}</Text>}
-      <Boton colors={colors} label="Enviar y ver las de los demás" onPress={enviar} busy={enviando} disabled={!texto.trim()} testID="reto-enviar" />
+      <Boton colors={colors} label={t('Enviar y ver las de los demás')} onPress={enviar} busy={enviando} disabled={!texto.trim()} testID="reto-enviar" />
     </Appear>
   );
 }
@@ -473,26 +474,26 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
   return (
     <Appear style={{ gap: 16 }}>
       <View style={{ alignItems: 'center', gap: 10, paddingTop: 8 }}>
-        <Svg width={84} height={84} viewBox="0 0 84 84" accessibilityLabel="Sello del reto terminado">
+        <Svg width={84} height={84} viewBox="0 0 84 84" accessibilityLabel={t('Sello del reto terminado')}>
           <Circle cx={42} cy={42} r={38} fill={colors.warmSoft} stroke={colors.warm} strokeWidth={2} strokeDasharray="4 5" />
           <Path d="M42 18c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-10 6-14 2 4 4 6 6 6 0-6-2-10 0-16z" fill={colors.warm} />
         </Svg>
         <Text style={[styles.tituloGrande, { color: colors.text, fontSize: 30, textAlign: 'center' }]} accessibilityRole="header">
-          Terminaste el reto
+          {t('Terminaste el reto')}
         </Text>
         <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23, textAlign: 'center' }} testID="reto-final">
           Acertaste {aciertos} de {reto.preguntas.length}. {mensajeFinal(aciertos, reto.preguntas.length)}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <LockIcon color={colors.muted} size={13} />
-          <Text style={{ color: colors.muted, fontSize: 12 }}>Solo tú ves tu resultado</Text>
+          <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Solo tú ves tu resultado')}</Text>
         </View>
       </View>
 
       {reto.tarea && (
         <View style={[styles.tarea, { backgroundColor: colors.accent }]} testID="reto-tarea">
           <Text style={{ color: colors.background, opacity: 0.75, fontSize: 13, fontWeight: '700' }}>
-            La tarea de la semana{reto.tipo === 'mensaje' ? ` · ${reto.de}` : ''}
+            {t('La tarea de la semana')}{reto.tipo === 'mensaje' ? ` · ${reto.de}` : ''}
           </Text>
           <Text style={{ color: colors.background, fontFamily: serif, fontSize: 20, lineHeight: 27, fontWeight: '600' }}>{reto.tarea}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -511,7 +512,7 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
           </View>
           {reto.yo.sumado && (
             <View style={{ gap: 10 }} testID="reto-momento">
-              <Text style={{ color: colors.background, fontSize: 14, fontWeight: '700' }}>¿Cuándo la vas a hacer?</Text>
+              <Text style={{ color: colors.background, fontSize: 14, fontWeight: '700' }}>{t('¿Cuándo la vas a hacer?')}</Text>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
                 {MOMENTOS.map((m) => {
                   const sel = reto.yo.momento === m.id;
@@ -531,10 +532,10 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
               </View>
               <Text style={{ color: colors.background, opacity: 0.7, fontSize: 13, lineHeight: 18 }}>
                 {!usuario
-                  ? 'Con una cuenta y los avisos encendidos, te la recordamos a esa hora.'
+                  ? t('Con una cuenta y los avisos encendidos, te la recordamos a esa hora.')
                   : reto.yo.momento
                     ? `Te la recordamos ${MOMENTOS.find((m) => m.id === reto.yo.momento)?.frase} a mitad de semana. Decir cuándo ayuda a cumplirla.`
-                    : 'Decir cuándo ayuda a cumplirla. Te la recordamos a esa hora.'}
+                    : t('Decir cuándo ayuda a cumplirla. Te la recordamos a esa hora.')}
               </Text>
             </View>
           )}
@@ -549,12 +550,12 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
         </Text>
         {mia && (
           <View style={[styles.respuesta, { borderColor: colors.border }]}>
-            <Text style={{ color: colors.warm, fontSize: 13, fontWeight: '700' }}>Tú</Text>
+            <Text style={{ color: colors.warm, fontSize: 13, fontWeight: '700' }}>{t('Tú')}</Text>
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{mia.texto}</Text>
           </View>
         )}
         {visibles.length === 0 ? (
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>Eres de los primeros. Vuelve en unos días para leer lo que respondieron los demás.</Text>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{t('Eres de los primeros. Vuelve en unos días para leer lo que respondieron los demás.')}</Text>
         ) : (
           visibles.map((m) => (
             <View key={m.id} style={[styles.respuesta, { borderColor: colors.border }]}>
@@ -577,7 +578,7 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
             {reto.tipo === 'semana' ? 'Reta a alguien esta semana' : 'Reta a alguien'}
           </Text>
           <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>
-            Mándale el reto por WhatsApp o a un amigo de Zarza. Con alguien al lado es más fácil seguir: la Palabra se conversa mejor de a dos.
+            {t('Mándale el reto por WhatsApp o a un amigo de Zarza. Con alguien al lado es más fácil seguir: la Palabra se conversa mejor de a dos.')}
           </Text>
           {reto.porMi && reto.porMi.total > 0 ? (
             <View style={[styles.porMi, { backgroundColor: colors.surface }]} testID="reto-por-mi">
@@ -588,13 +589,13 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
               </Text>
             </View>
           ) : null}
-          <Boton colors={colors} label="Enviar el reto" icon={<ShareIcon color={colors.background} size={18} />} onPress={() => compartirReto(reto)} testID="reto-compartir" />
+          <Boton colors={colors} label={t('Enviar el reto')} icon={<ShareIcon color={colors.background} size={18} />} onPress={() => compartirReto(reto)} testID="reto-compartir" />
           {usuario ? (
-            <Boton colors={colors} kind="outline" label="Elegir a un amigo de Zarza" icon={<PeopleIcon color={colors.text} size={18} />} onPress={invitar} testID="reto-amigo" />
+            <Boton colors={colors} kind="outline" label={t('Elegir a un amigo de Zarza')} icon={<PeopleIcon color={colors.text} size={18} />} onPress={invitar} testID="reto-amigo" />
           ) : null}
         </View>
       )}
-      <Boton colors={colors} kind="outline" label="Listo" onPress={salir} />
+      <Boton colors={colors} kind="outline" label={t('Listo')} onPress={salir} />
       {amigos && <ElegirAmigo reto={reto} colors={colors} onCerrar={() => setAmigos(false)} />}
     </Appear>
   );
@@ -642,9 +643,9 @@ function Completar({ verso, colors, siguiente, onListo }: { verso: Verso; colors
   const revisar = (rendirse = false) => setVisto(rendirse ? false : aciertaPalabra(escrito, verso.palabra));
   return (
     <Appear style={{ gap: 14 }}>
-      <Text style={[styles.kicker, { color: colors.warm }]}>De memoria</Text>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{t('De memoria')}</Text>
       <Text style={[styles.preguntaChica, { color: colors.text }]} accessibilityRole="header">
-        Completa el versículo
+        {t('Completa el versículo')}
       </Text>
       <View style={[styles.versiculo, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-versiculo">
         <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 29 }}>
@@ -663,27 +664,27 @@ function Completar({ verso, colors, siguiente, onListo }: { verso: Verso; colors
             onChangeText={setEscrito}
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="La palabra que falta"
+            placeholder={t('La palabra que falta')}
             placeholderTextColor={colors.muted}
-            accessibilityLabel="La palabra que falta"
+            accessibilityLabel={t('La palabra que falta')}
             onSubmitEditing={() => escrito.trim() && revisar()}
             returnKeyType="done"
             testID="reto-palabra"
             style={[styles.palabra, { color: colors.text, backgroundColor: colors.surface, borderColor: escrito ? colors.warm : colors.border }]}
           />
-          <Boton colors={colors} label="Revisar" onPress={() => revisar()} disabled={!escrito.trim()} testID="reto-revisar" />
+          <Boton colors={colors} label={t('Revisar')} onPress={() => revisar()} disabled={!escrito.trim()} testID="reto-revisar" />
           <Pressable onPress={() => revisar(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
-            <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>No me acuerdo</Text>
+            <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>{t('No me acuerdo')}</Text>
           </Pressable>
         </>
       ) : (
         <Appear style={{ gap: 14 }}>
           <View style={[styles.explica, { backgroundColor: colors.warmSoft }]} testID="reto-palabra-resultado">
             <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 24 }}>
-              {visto ? '¡Eso es! La tenías guardada.' : `Era «${verso.palabra}».`}
+              {visto ? t('¡Eso es! La tenías guardada.') : `Era «${verso.palabra}».`}
             </Text>
             <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
-              {visto ? 'Recordar sin ayuda es lo que más la fija en la memoria.' : 'Intentar recordarla ya la fija: la próxima vez saldrá sola.'}
+              {visto ? t('Recordar sin ayuda es lo que más la fija en la memoria.') : t('Intentar recordarla ya la fija: la próxima vez saldrá sola.')}
             </Text>
           </View>
           <Boton colors={colors} label={siguiente} onPress={onListo} testID="reto-seguir" />
@@ -718,11 +719,11 @@ function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso:
   return (
     <View style={{ gap: 16 }}>
       <View style={styles.avance}>
-        <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel="Salir del repaso" style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Pressable onPress={salir} accessibilityRole="button" accessibilityLabel={t('Salir del repaso')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <CloseIcon color={colors.text} size={18} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>Repaso de mitad de semana</Text>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Repaso de mitad de semana')}</Text>
           <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>
             {reto.titulo}
           </Text>
@@ -730,16 +731,16 @@ function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso:
       </View>
       {listo ? (
         <Appear style={{ gap: 14, alignItems: 'center', paddingTop: 10 }}>
-          <Svg width={72} height={72} viewBox="0 0 84 84" accessibilityLabel="Repaso hecho">
+          <Svg width={72} height={72} viewBox="0 0 84 84" accessibilityLabel={t('Repaso hecho')}>
             <Circle cx={42} cy={42} r={38} fill={colors.warmSoft} stroke={colors.warm} strokeWidth={2} />
             <Path d="m28 43 9 9 19-20" stroke={colors.warm} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </Svg>
-          <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>Repaso hecho</Text>
+          <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>{t('Repaso hecho')}</Text>
           <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23, textAlign: 'center' }}>
-            Volver a recordar días después es lo que hace que la Palabra se quede contigo.
+            {t('Volver a recordar días después es lo que hace que la Palabra se quede contigo.')}
           </Text>
-          <Boton colors={colors} label="Ver lo que respondieron" onPress={onVer} style={{ alignSelf: 'stretch' }} testID="reto-repaso-ver" />
-          <Boton colors={colors} kind="outline" label="Listo" onPress={salir} style={{ alignSelf: 'stretch' }} />
+          <Boton colors={colors} label={t('Ver lo que respondieron')} onPress={onVer} style={{ alignSelf: 'stretch' }} testID="reto-repaso-ver" />
+          <Boton colors={colors} kind="outline" label={t('Listo')} onPress={salir} style={{ alignSelf: 'stretch' }} />
         </Appear>
       ) : enVerso ? (
         <Completar key="verso" verso={verso} colors={colors} siguiente="Terminar el repaso" onListo={siguiente} />
@@ -774,8 +775,8 @@ function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso:
                 <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 24 }}>
                   {elegida === res.correcta
                     ? res.elegida === res.correcta
-                      ? 'La recordaste. Ya es tuya.'
-                      : 'Esta vez sí. Así se aprende: volviendo.'
+                      ? t('La recordaste. Ya es tuya.')
+                      : t('Esta vez sí. Así se aprende: volviendo.')
                     : `Era la ${LETRAS[res.correcta]}. Ahora sí se queda.`}
                 </Text>
                 {res.solucion && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>{res.solucion}</Text>}
@@ -805,7 +806,7 @@ function MetaIglesia({ reto, colors }: { reto: RetoVista; colors: Colors }) {
         <Text style={{ color: colors.text, fontSize: 14, fontWeight: '700' }}>
           {quien} va en {m.total} de {m.meta}
         </Text>
-        <Text style={{ color: colors.muted, fontSize: 13 }}>Meta de todos</Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Meta de todos')}</Text>
       </View>
       <View style={[styles.metaBarra, { backgroundColor: colors.accentSoft }]}>
         <View style={[styles.metaRelleno, { width: `${Math.round((m.total / m.meta) * 100)}%`, backgroundColor: colors.warm }]} />
@@ -840,14 +841,14 @@ function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colo
   };
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onCerrar}>
-      <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel="Cerrar">
+      <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel={t('Cerrar')}>
         <Pressable style={[styles.hoja, { backgroundColor: colors.background }]} onPress={() => {}}>
-          <Text style={[styles.titulo, { color: colors.text, fontSize: 22 }]}>Hazlo con un amigo</Text>
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>Le llega un aviso con el reto. Nadie ve el resultado del otro.</Text>
+          <Text style={[styles.titulo, { color: colors.text, fontSize: 22 }]}>{t('Hazlo con un amigo')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{t('Le llega un aviso con el reto. Nadie ve el resultado del otro.')}</Text>
           {amigos === null ? (
             <ActivityIndicator color={colors.accent} style={{ marginVertical: 20 }} />
           ) : amigos.length === 0 ? (
-            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>Aún no tienes amigos en Zarza. Envíale el enlace a alguien.</Text>
+            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{t('Aún no tienes amigos en Zarza. Envíale el enlace a alguien.')}</Text>
           ) : (
             <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 4 }}>
               {amigos.map((a) => {
@@ -868,7 +869,7 @@ function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colo
                         accessibilityLabel={`Invitar a ${a.nombre}`}
                         style={[styles.invitarBtn, { backgroundColor: colors.accent }]}
                       >
-                        {e === 'enviando' ? <ActivityIndicator size="small" color={colors.background} /> : <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>Invitar</Text>}
+                        {e === 'enviando' ? <ActivityIndicator size="small" color={colors.background} /> : <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>{t('Invitar')}</Text>}
                       </Pressable>
                     )}
                   </View>
@@ -876,8 +877,8 @@ function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colo
               })}
             </ScrollView>
           )}
-          <Boton colors={colors} kind="suave" label="Enviar el enlace a otra persona" icon={<ShareIcon color={colors.text} size={18} />} onPress={() => compartirReto(reto)} />
-          <Boton colors={colors} kind="outline" label="Cerrar" onPress={onCerrar} />
+          <Boton colors={colors} kind="suave" label={t('Enviar el enlace a otra persona')} icon={<ShareIcon color={colors.text} size={18} />} onPress={() => compartirReto(reto)} />
+          <Boton colors={colors} kind="outline" label={t('Cerrar')} onPress={onCerrar} />
         </Pressable>
       </Pressable>
     </Modal>

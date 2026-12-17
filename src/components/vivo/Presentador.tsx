@@ -31,6 +31,7 @@ import { EstudioTab, type TarjetaNueva } from './Estudio';
 import { Tramos, useTic } from './Guion';
 import { LIVE_RED, vivoText } from './piezas';
 
+import { t as tr } from '@/lib/i18n';
 const CLAVE_TAMANO = 'presentador-letra';
 const MIN = 15;
 const MAX = 34;
@@ -88,14 +89,14 @@ export function MandosPresentador({
     >
       <View style={styles.fila}>
         <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]} numberOfLines={1}>
-          {p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : 'ANTES DE EMPEZAR'}
+          {p ? `PARTE ${g.parte + 1} DE ${g.partes.length}` : tr('ANTES DE EMPEZAR')}
         </Text>
         <Pressable
           onPress={() => onSize(-2)}
           disabled={size <= MIN}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Letra de las notas más pequeña"
+          accessibilityLabel={tr('Letra de las notas más pequeña')}
           style={[styles.letra, { borderColor: colors.border }, size <= MIN && { opacity: 0.35 }]}
         >
           <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>A−</Text>
@@ -105,7 +106,7 @@ export function MandosPresentador({
           disabled={size >= MAX}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel="Letra de las notas más grande"
+          accessibilityLabel={tr('Letra de las notas más grande')}
           style={[styles.letra, { borderColor: colors.border }, size >= MAX && { opacity: 0.35 }]}
         >
           <Text style={{ color: colors.text, fontSize: 17, fontWeight: '700' }}>A+</Text>
@@ -168,7 +169,7 @@ export function MandosPresentador({
           accessibilityRole="button"
           onPress={() => onParte(g.parte - 1)}
           disabled={g.parte < 0}
-          accessibilityLabel="Parte anterior"
+          accessibilityLabel={tr('Parte anterior')}
           style={({ pressed }) => [
             styles.boton,
             styles.anterior,
@@ -183,7 +184,7 @@ export function MandosPresentador({
           accessibilityRole="button"
           onPress={() => onParte(g.parte + 1)}
           disabled={ultima}
-          accessibilityLabel={p ? 'Parte siguiente' : 'Empezar la parte 1'}
+          accessibilityLabel={p ? tr('Parte siguiente') : tr('Empezar la parte 1')}
           style={({ pressed }) => [
             styles.boton,
             styles.siguiente,
@@ -201,10 +202,10 @@ export function MandosPresentador({
                 letterSpacing: 1,
               }}
             >
-              {p ? (ultima ? 'ÚLTIMA PARTE' : 'SIGUIENTE') : 'EMPEZAR'}
+              {p ? (ultima ? tr('ÚLTIMA PARTE') : 'SIGUIENTE') : 'EMPEZAR'}
             </Text>
             <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '800' }} numberOfLines={1}>
-              {siguiente ? siguiente.titulo : p ? 'Fin del mensaje' : g.titulo}
+              {siguiente ? siguiente.titulo : p ? tr('Fin del mensaje') : g.titulo}
             </Text>
           </View>
           <ChevronRightIcon color="#FFFFFF" size={22} strokeWidth={2.2} />
@@ -270,7 +271,7 @@ export function NotasPresentador({
     if (parte >= m.secciones.length) return null;
     return (
       <View style={[styles.notas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[vivoText.kicker, { color: colors.muted }]}>TUS NOTAS · SOLO TÚ LAS VES</Text>
+        <Text style={[vivoText.kicker, { color: colors.muted }]}>{tr('TUS NOTAS · SOLO TÚ LAS VES')}</Text>
         {ideaCentral(m) ? (
           <Text
             style={{
@@ -298,7 +299,7 @@ export function NotasPresentador({
             marginTop: 12,
           }}
         >
-          Cuando empieces, aquí verás las notas de cada parte. Toca cualquier cita para mostrarla en las pantallas de todos.
+          {tr('Cuando empieces, aquí verás las notas de cada parte. Toca cualquier cita para mostrarla en las pantallas de todos.')}
         </Text>
       </View>
     );
@@ -347,7 +348,7 @@ export function NotasPresentador({
   return (
     <View style={[styles.notas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Pressable onPress={() => setAbiertas(!abiertas)} accessibilityRole="button" aria-expanded={abiertas} style={styles.cabeza}>
-        <Text style={[vivoText.kicker, { color: colors.muted, flex: 1 }]}>TUS NOTAS · SOLO TÚ LAS VES</Text>
+        <Text style={[vivoText.kicker, { color: colors.muted, flex: 1 }]}>{tr('TUS NOTAS · SOLO TÚ LAS VES')}</Text>
         <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{abiertas ? 'Ocultar' : 'Ver notas'}</Text>
         <Chevron color={colors.accent} size={14} />
       </Pressable>
@@ -355,7 +356,7 @@ export function NotasPresentador({
       {abiertas && (
         <>
           {vacio ? (
-            <Text style={{ color: colors.muted, fontSize: 15, marginTop: 10 }}>No escribiste notas para esta parte.</Text>
+            <Text style={{ color: colors.muted, fontSize: 15, marginTop: 10 }}>{tr('No escribiste notas para esta parte.')}</Text>
           ) : (
             <>
               {!!s.texto.trim() &&
@@ -369,7 +370,7 @@ export function NotasPresentador({
                       const deDinamica = /din[aá]mica/i.test(nota) && !!d;
                       return (
                         <View key={i} style={[styles.notaPropia, { marginTop: i ? size * 0.6 : 10, borderColor: colors.warm, backgroundColor: colors.warmSoft }]}>
-                          <Text style={[vivoText.kicker, { color: colors.warm }]}>NOTA PARA TI</Text>
+                          <Text style={[vivoText.kicker, { color: colors.warm }]}>{tr('NOTA PARA TI')}</Text>
                           <Text style={{ color: colors.text, fontSize: size * 0.85, lineHeight: size * 1.3, fontStyle: 'italic' }}>{nota}</Text>
                           {deDinamica && (
                             <Pressable
@@ -434,7 +435,7 @@ export function NotasPresentador({
 
       {citas.length > 0 && (
         <View style={styles.bloque}>
-          <Text style={[vivoText.kicker, { color: colors.muted }]}>MOSTRAR A TODOS</Text>
+          <Text style={[vivoText.kicker, { color: colors.muted }]}>{tr('MOSTRAR A TODOS')}</Text>
           <View style={styles.chips}>
             {citas.map((c) => (
               <ChipCita key={c} label={c} activa={enPantalla(c)} onPress={() => onMostrar(c)} />
@@ -445,7 +446,7 @@ export function NotasPresentador({
 
       {preguntas.length > 0 && (
         <View style={styles.bloque}>
-          <Text style={[vivoText.kicker, { color: colors.muted }]}>TUS PREGUNTAS PARA EL GRUPO</Text>
+          <Text style={[vivoText.kicker, { color: colors.muted }]}>{tr('TUS PREGUNTAS PARA EL GRUPO')}</Text>
           {preguntas.map((q) => {
             const ahora = preguntaActual === q;
             return (
@@ -479,7 +480,7 @@ export function NotasPresentador({
                         fontSize: 13,
                       }}
                     >
-                      En las pantallas de todos
+                      {tr('En las pantallas de todos')}
                     </Text>
                   </View>
                 ) : (
@@ -498,7 +499,7 @@ export function NotasPresentador({
                           fontSize: 13.5,
                         }}
                       >
-                        Para conversar
+                        {tr('Para conversar')}
                       </Text>
                     </Pressable>
                     <Pressable
@@ -515,7 +516,7 @@ export function NotasPresentador({
                           fontSize: 13.5,
                         }}
                       >
-                        Que cada uno responda
+                        {tr('Que cada uno responda')}
                       </Text>
                     </Pressable>
                   </View>
@@ -532,7 +533,7 @@ export function NotasPresentador({
             <Text style={[vivoText.kicker, { color: colors.warm, flex: 1 }]}>DINÁMICA · {d.minutos} MIN</Text>
             <View style={[styles.estadoDinamica, { borderColor: colors.warm, backgroundColor: sale ? colors.warm : 'transparent' }]}>
               <Text style={{ color: sale ? '#FFFFFF' : colors.warm, fontSize: 11.5, fontWeight: '800' }}>
-                {sale ? 'Salió al llegar' : dinamicaSugerida(m, s) ? 'Sugerida · no la ven' : 'No la ven todavía'}
+                {sale ? tr('Salió al llegar') : dinamicaSugerida(m, s) ? tr('Sugerida · no la ven') : tr('No la ven todavía')}
               </Text>
             </View>
           </View>
@@ -602,7 +603,7 @@ export function NotasPresentador({
               accessibilityRole="button"
               style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
             >
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>Cambiar dinámica</Text>
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>{tr('Cambiar dinámica')}</Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -613,7 +614,7 @@ export function NotasPresentador({
               accessibilityLabel={`Quitar la dinámica ${d.nombre}`}
               style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
             >
-              <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>Quitar</Text>
+              <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{tr('Quitar')}</Text>
             </Pressable>
           </View>
         </View>
@@ -625,7 +626,7 @@ export function NotasPresentador({
           accessibilityRole="button"
           style={({ pressed }) => [styles.accion, styles.anadir, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
         >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>+ Añadir una dinámica a esta parte</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{tr('+ Añadir una dinámica a esta parte')}</Text>
         </Pressable>
       )}
 
@@ -662,7 +663,7 @@ export function NotasPresentador({
                   marginTop: 4,
                 }}
               >
-                Contexto, palabras originales y preguntas del estudio Profundo, para mandarlas a todos.
+                {tr('Contexto, palabras originales y preguntas del estudio Profundo, para mandarlas a todos.')}
               </Text>
             </View>
             <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{conEstudio ? 'Cerrar' : 'Abrir'}</Text>

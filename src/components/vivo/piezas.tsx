@@ -10,6 +10,7 @@ import { serif, useColors } from '@/lib/theme';
 import type { Persona } from '@/lib/vivo';
 import { pedirCuenta } from '@/lib/volver';
 
+import { t as tr } from '@/lib/i18n';
 export const LIVE_RED = '#C8462F';
 
 /**
@@ -28,15 +29,15 @@ export function EntrarParaParticipar({ para, compacto }: { para?: string; compac
       </View>
       {!compacto && (
         <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, opacity: 0.85 }}>
-          Con tu cuenta gratis respondes las preguntas, juegas en los repasos, iluminas versículos y el grupo ve que estás aquí.
+          {tr('Con tu cuenta gratis respondes las preguntas, juegas en los repasos, iluminas versículos y el grupo ve que estás aquí.')}
         </Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Pressable onPress={() => pedirCuenta('registro')} accessibilityRole="button" style={({ pressed }) => [piezas.entrarBoton, { backgroundColor: colors.warm }, pressed && { opacity: 0.85 }]}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14 }}>Crear cuenta gratis</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14 }}>{tr('Crear cuenta gratis')}</Text>
         </Pressable>
         <Pressable onPress={() => pedirCuenta('entrar')} accessibilityRole="button" style={({ pressed }) => [piezas.entrarBoton, { borderWidth: 1, borderColor: colors.warm }, pressed && { opacity: 0.75 }]}>
-          <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 14 }}>Ya tengo cuenta</Text>
+          <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 14 }}>{tr('Ya tengo cuenta')}</Text>
         </Pressable>
       </View>
     </View>
@@ -81,7 +82,7 @@ export function LiveBadge({ live = true }: { live?: boolean }) {
   return (
     <View
       style={[styles.badge, { backgroundColor: live ? 'rgba(200,70,47,0.12)' : colors.accentSoft }]}
-      accessibilityLabel={live ? 'En vivo' : 'Terminó'}
+      accessibilityLabel={live ? tr('En vivo') : tr('Terminó')}
     >
       {live && <Pulse />}
       <Text style={[styles.badgeText, { color: live ? LIVE_RED : colors.muted }]}>{live ? 'EN VIVO' : 'TERMINÓ'}</Text>
@@ -135,7 +136,7 @@ export function Sheet({
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
-        <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar" />
+        <Pressable accessibilityRole="button" style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
         <View
           style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: insets.bottom + 12 }]}
           accessibilityViewIsModal
@@ -147,7 +148,7 @@ export function Sheet({
               {kicker && <Text style={[styles.kicker, { color: colors.muted }]}>{kicker}</Text>}
               <Text style={[styles.sheetTitle, { color: colors.text }]}>{title}</Text>
             </View>
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={[styles.close, { backgroundColor: colors.accentSoft }]}>
+            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel={tr('Cerrar')} style={[styles.close, { backgroundColor: colors.accentSoft }]}>
               <CloseIcon color={colors.text} size={18} />
             </Pressable>
           </View>
