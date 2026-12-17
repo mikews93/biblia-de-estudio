@@ -84,10 +84,11 @@ test('un carrusel de Zarza solo carga la imagen a la vista y sus vecinas', async
   const sql = postgres(DB, { max: 1, onnotice: () => {} });
   const texto = `Carrusel de prueba ${Math.random().toString(36).slice(2, 7)}`;
   const imagenes = ['/logo512.png', '/maskable512.png', '/logo192.png', '/apple-touch-icon.png', '/badge96.png', '/logo512.png?6'];
+  // La cuenta primero: su registro crea las tablas (zarza_medios incluida) si esta prueba es la primera de su máquina.
+  const yo = await cuentaNueva(request, 'Lectora Carrusel');
   const [m] = await sql<{ id: string }[]>`
     insert into zarza_medios (tipo, urls, texto, formato) values ('carrusel', ${sql.json(imagenes)}, ${texto}, 'vertical') returning id`;
   try {
-    const yo = await cuentaNueva(request, 'Lectora Carrusel');
     await conSesion(page, yo);
     await page.addInitScript(() => {
       localStorage.setItem('deslizar-guia', '1');
