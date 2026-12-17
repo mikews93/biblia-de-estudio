@@ -31,7 +31,7 @@ import { NEEDS_ACCOUNT, useAccount } from '@/lib/comunidad';
 import { NEEDS_CONNECTION, useOnline } from '@/lib/conexion';
 import { Cita, type LibroSugerido, citaLabel, parseCita, sugerirLibros } from '@/lib/cita';
 import { Book, Version, getBooks, getChapter, getVersions, parseRef } from '@/lib/data';
-import { Icono } from '@/components/FichaChips';
+import { Cara } from '@/components/Retrato';
 import { IndiceRow, buscarFichas, fichaHref, getIndice } from '@/lib/fichas';
 import { type Licensed, licensedById } from '@/lib/licenciadas';
 import { palabraDe } from '@/lib/diccionario';
@@ -475,7 +475,7 @@ export default function Search() {
         <Appear>
           <Text style={[styles.section, { color: colors.muted }]}>Personas y lugares</Text>
           <View style={[styles.fichas, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            {fichas.map(([id, nombre, tipo, breve, menciones], i) => (
+            {fichas.map(([id, nombre, tipo, breve, menciones, , retrato], i) => (
               <Pressable
                 key={id}
                 onPress={() => navigate(() => router.push(fichaHref({ id, nombre }) as never), 'forward')}
@@ -486,7 +486,7 @@ export default function Search() {
                 ]}
                 accessibilityRole="link"
               >
-                <Icono tipo={tipo} nombre={nombre} colors={colors} size={34} />
+                <Cara id={id} retrato={!!retrato} tipo={tipo} nombre={nombre} colors={colors} size={34} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17 }}>{nombre}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>

@@ -376,7 +376,11 @@ function Fundido({ colors, hacia, fuerte }: { colors: Colors; hacia: 'abajo' | '
 /** «Así lo describe la Biblia» como una cita de libro, y si el retrato es imaginado, que se sepa. */
 function Aspecto({ ficha, books, colors, onRef }: { ficha: Ficha; books: Book[]; colors: Colors; onRef: (ref: string) => void }) {
   const a = ficha.aspecto;
-  const nota = a ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.' : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.';
+  const nota = a
+    ? 'El retrato es una acuarela imaginada a partir de este texto y de su época.'
+    : ficha.id === JESUS
+      ? 'La Biblia no describe su rostro, y no lo imaginamos: la acuarela lo muestra de espaldas, a la orilla del mar de Galilea.'
+      : 'La Biblia no describe su rostro: el retrato es una acuarela imaginada según su época y su historia.';
   if (!a) return ficha.retrato ? <Text style={[styles.notaRetrato, { color: colors.muted }]}>{nota}</Text> : null;
   const cita = books.length ? formatRef(a.ref, books) : a.ref;
   return (

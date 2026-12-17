@@ -74,10 +74,10 @@ export const getPersonajes = () => load<PersonajeRow[]>('fichas/personajes.json'
 export const preguntaQuienFue = (nombre: string, tipo: Tipo) =>
   `¿${tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${nombre.split(' (')[0]} en la Biblia?`;
 
-/** [id, nombre, tipo, breve, menciones, otros nombres] */
-export type IndiceRow = [string, string, Tipo, string, number, string[]];
-/** [id, nombre, tipo, versículos, formas del nombre en el texto de la RV1909] */
-export type CapituloRow = [string, string, Tipo, number[], string[]];
+/** [id, nombre, tipo, breve, menciones, otros nombres, 1 si tiene retrato] */
+export type IndiceRow = [string, string, Tipo, string, number, string[], 1?];
+/** [id, nombre, tipo, versículos, formas del nombre en el texto de la RV1909, 1 si tiene retrato] */
+export type CapituloRow = [string, string, Tipo, number[], string[], 1?];
 
 export const getFicha = (id: string) => load<Ficha>(`fichas/f/${id}.json`);
 export const getIndice = () => load<IndiceRow[]>('fichas/indice.json');
