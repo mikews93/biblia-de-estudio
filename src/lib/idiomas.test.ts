@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { OTRO_IDIOMA, enOtroIdioma, idiomaDe, porIdioma } from './idiomas';
+import { LICENSED } from './licenciadas';
 import { versionPodcast } from './podcastVersion';
 
 describe('idiomas', () => {
@@ -29,6 +30,6 @@ describe('idiomas', () => {
 
   it('cada versión libre en otro idioma está en pipeline/build_data.py', () => {
     const build = readFileSync('pipeline/build_data.py', 'utf8');
-    for (const id of Object.keys(OTRO_IDIOMA).filter((id) => id !== 'niv')) expect(build).toContain(`"id": "${id}"`);
+    for (const id of Object.keys(OTRO_IDIOMA).filter((id) => !LICENSED.some((l) => l.id === id))) expect(build).toContain(`"id": "${id}"`);
   });
 });
