@@ -14,7 +14,13 @@ export type NumerosComunidad = {
   /** Cuentas que terminaron hoy el devocional. */
   devocionales: number;
 };
-export type ComunidadHoy = { zarza: Publicacion | null; numeros: NumerosComunidad; ayudaste: number };
+export type ComunidadHoy = {
+  zarza: Publicacion | null;
+  /** Si esta cuenta ya respondió esa pregunta: entonces la tarjeta no vuelve a salir por ella. */
+  respondi?: boolean;
+  numeros: NumerosComunidad;
+  ayudaste: number;
+};
 
 export const comunidadHoy = () => api<ComunidadHoy>('comunidadHoy');
 

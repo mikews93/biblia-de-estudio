@@ -1662,9 +1662,15 @@ const actions: Record<string, Handler> = {
               where p.usuario_id = ${user.id} and c.creado > now() - interval '7 days'
           ) x where x.u <> ${user.id}`)
       : null;
+    // Si ya respondió la pregunta de Zarza, la tarjeta de Hoy no se la vuelve a pedir (Mike, 2026-12-16: «¿nunca se va?»).
+    const respondi =
+      user && zarza
+        ? Boolean(await uno(() => sql`select 1 from comentarios where publicacion_id = ${zarza!.id as string} and usuario_id = ${user.id} limit 1`))
+        : false;
     const all = await books();
     return {
       zarza: zarza ?? null,
+      respondi,
       numeros: {
         leyeron: Math.max(leyeron?.cuentas ?? 0, leyeron?.aparatos ?? 0),
         capitulo: capitulo && capitulo.n > 1 ? { ...capitulo, nombre: all.find((b) => b.id === capitulo.libro)?.name ?? capitulo.libro } : null,
