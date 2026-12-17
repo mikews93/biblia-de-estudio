@@ -129,6 +129,9 @@ describe.skipIf(!DB_URL)('/api/comunidades: correo de regreso', () => {
     const r = await correoVueltaAutomatico(sql, libros, 11);
     expect(r?.error).toBe(false);
     expect(lotes.flat().map((c) => c.to[0])).toContain(lejana.correo);
+    // Queda anotado lo que hizo, para verlo en /cuidar.
+    const [ult] = await sql<{ valor: string }[]>`select valor from ajustes where clave = 'correo_vuelta_ultimo'`;
+    expect(JSON.parse(ult.valor)).toMatchObject({ error: false, enviados: r!.enviados });
     // La segunda ronda del día ya no envía.
     lotes = [];
     expect(await correoVueltaAutomatico(sql, libros, 15)).toBeNull();
@@ -139,6 +142,22 @@ describe.skipIf(!DB_URL)('/api/comunidades: correo de regreso', () => {
     await sql`update ajustes set valor = '' where clave = 'correo_vuelta_dia'`;
     await correoVueltaAutomatico(sql, libros, 11);
     expect(lotes.flat().map((c) => c.to[0])).not.toContain(lejana.correo);
+  });
+
+  it('el cron de Vercel lo manda por /api/notificaciones?accion=correoVuelta, una vez al día', async () => {
+    // La ronda de avisos corre en Cloud Run sin la llave de Resend: el correo sale de este cron (vercel.json).
+    const { GET } = await import('../../api/notificaciones');
+    await sql`delete from ajustes where clave = 'correo_vuelta_dia'`;
+    await cuenta('Cron', undefined, 200);
+    lotes = [];
+    const llamar = async () => (await GET(new Request('http://localhost/api/notificaciones?accion=correoVuelta'))).json() as Promise<Record<string, unknown>>;
+    const primera = await llamar();
+    const [hora] = await sql<{ h: number }[]>`select extract(hour from now() at time zone 'America/Bogota')::int as h`;
+    if (hora.h < 10) expect(primera).toMatchObject({ omitido: true });
+    else expect(primera).toMatchObject({ error: false });
+    const enviadosAntes = lotes.flat().length;
+    expect(await llamar()).toMatchObject({ omitido: true });
+    expect(lotes.flat()).toHaveLength(enviadosAntes);
   });
 
   it('la baja va con el enlace firmado, sin cuenta, y se puede deshacer', async () => {

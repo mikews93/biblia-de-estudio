@@ -9,6 +9,7 @@ import { Colors, isDark, serif } from '@/lib/theme';
 type Vista = {
   personas: number;
   enviados30: number;
+  ultimoAutomatico: { dia: string; personas: number; enviados: number; error: boolean; hora?: string } | null;
   bajas: number;
   diasSinVolver: number;
   diasEntre: number;
@@ -84,6 +85,11 @@ export default function CorreoVueltaCuidar({ colors }: { colors: Colors }) {
       <Text style={{ color: colors.text, fontSize: 13, lineHeight: 19, marginTop: 8 }} testID="correo-automatico">
         Sale solo cada día desde las {data.horaAutomatico}:00 a. m. A quien no vuelve le escribimos como mucho {data.maxSinRespuesta} veces, una
         al mes.
+      </Text>
+      <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }} testID="correo-ultimo-automatico">
+        {data.ultimoAutomatico
+          ? `Último envío automático: ${data.ultimoAutomatico.dia}, ${data.ultimoAutomatico.enviados} de ${data.ultimoAutomatico.personas}${data.ultimoAutomatico.error ? ' (falló, se reintenta)' : ''}.`
+          : 'El envío automático aún no ha corrido.'}
       </Text>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
         {plural(data.enviados30, 'enviado', 'enviados')} en 30 días · {plural(data.bajas, 'persona pidió', 'personas pidieron')} no recibir más
