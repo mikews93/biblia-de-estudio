@@ -16,11 +16,13 @@ import type postgres from 'postgres';
 
 import type { Aviso } from '../src/lib/avisosTexto';
 import { enSilencio, localNow } from '../src/lib/avisosTexto';
+import { traducirAviso } from '../src/lib/avisosIdioma';
 
 type Sql = ReturnType<typeof postgres>;
 
 export type { Aviso };
-export type Suscripcion = { endpoint: string; p256dh: string; auth: string };
+/** `idioma`: el de la app en ese dispositivo ('es' si no se sabe); los avisos se traducen al enviarlos. */
+export type Suscripcion = { endpoint: string; p256dh: string; auth: string; idioma?: string | null };
 export type Vapid = { publicKey: string; privateKey: string; subject: string };
 
 const PUSH_HOSTS = ['fcm.googleapis.com', 'push.services.mozilla.com', 'notify.windows.com', 'push.apple.com'];
@@ -62,7 +64,8 @@ alter table suscripciones add column if not exists racha_habitual boolean not nu
 alter table suscripciones add column if not exists racha_final int default 1320;
 alter table suscripciones add column if not exists racha_final_enviado date;
 -- El día en que de verdad salió un recordatorio diario («enviado» también marca los días en que ya pasó la hora).
-alter table suscripciones add column if not exists diario_enviado date;`;
+alter table suscripciones add column if not exists diario_enviado date;
+alter table suscripciones add column if not exists idioma text not null default 'es';`;
 
 const EXPO_TOKEN = /^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,200}\]$/;
 
@@ -163,6 +166,7 @@ export function encrypt(payload: Buffer, sub: Pick<Suscripcion, 'p256dh' | 'auth
  * Nunca lanza: un aviso que no sale no debe romper lo que la persona estaba haciendo.
  */
 export async function sendPush(sub: Suscripcion, aviso: Aviso, keys: Vapid, ttl = 12 * 3600, urgency: 'normal' | 'high' = 'normal') {
+  aviso = traducirAviso(aviso, sub.idioma);
   if (isExpoToken(sub.endpoint)) return sendExpo(sub.endpoint, aviso, ttl, urgency);
   try {
     if (!validEndpoint(sub.endpoint)) return 'caducada';
@@ -241,7 +245,7 @@ export async function sendMany(sql: Sql, subs: Suscripcion[], aviso: Aviso) {
 export async function notifyUser(sql: Sql, userId: string, aviso: Aviso) {
   try {
     const subs = await sql<(Suscripcion & { zona: string; silencio_desde: number | null; silencio_hasta: number | null })[]>`
-      select endpoint, p256dh, auth, zona, silencio_desde, silencio_hasta from suscripciones where usuario_id = ${userId} and comunidad`;
+      select endpoint, p256dh, auth, idioma, zona, silencio_desde, silencio_hasta from suscripciones where usuario_id = ${userId} and comunidad`;
     // En su horario de silencio no se manda: la persona lo verá al abrir la app.
     const now = new Date();
     await sendMany(sql, subs.filter((s) => !enSilencio(localNow(s.zona, now).minutos, s.silencio_desde, s.silencio_hasta)), aviso);

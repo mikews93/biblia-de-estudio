@@ -123,10 +123,19 @@ export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'pala
 }
 
 /** El recordatorio de un día, o null si no hay nada que decir (ya leyó y no tiene tarjetas ni reto). */
-export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: string): Aviso | null {
+/**
+ * `conContenido` en falso (avisos en otro idioma): no se mandan el dato, el pódcast ni la palabra del día, que solo
+ * existen en español; va siempre el de lectura, que se traduce al enviarlo (src/lib/avisosIdioma.ts).
+ */
+export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: string, conContenido = true): Aviso | null {
   // Quien lleva 3 días o más sin abrir Zarza: solo algunos días, con algo interesante (src/lib/datoDelDia.ts).
   const sinAbrir = estado.abierta && estado.abierta <= hoy ? diasEntre(estado.abierta, hoy) : 0;
-  if (sinAbrir >= DIAS_VUELTA[0]) return prefs.lectura && tocaVuelta(sinAbrir) ? avisoVuelta(sinAbrir, hoy, estado.lectura) : null;
+  if (sinAbrir >= DIAS_VUELTA[0]) {
+    if (!prefs.lectura || !tocaVuelta(sinAbrir)) return null;
+    if (conContenido) return avisoVuelta(sinAbrir, hoy, estado.lectura);
+    const first = estado.lectura ? `${estado.lectura.titulo} te espera.` : 'Unos minutos con la Palabra hacen bien al alma.';
+    return { title: TITULOS_LECTURA[0], body: `${first} Sin prisa. Cuando quieras, aquí estamos.`, url: estado.lectura?.url ?? '/', tag: 'vuelta' };
+  }
 
   const due = prefs.tarjetas ? (estado.tarjetas ?? []).filter((d) => d <= hoy).length : 0;
   const reto = prefs.reto ? estado.reto : undefined;
@@ -145,7 +154,7 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
   }
   if (prefs.lectura && estado.leido !== hoy) {
     // Con las apps nuevas (que dicen cuándo se abrió Zarza), el aviso va rotando; con tarjetas, siempre el de lectura.
-    const tipo = estado.abierta && !cards ? tipoDiario(hoy, !!estado.lectura) : 'lectura';
+    const tipo = conContenido && estado.abierta && !cards ? tipoDiario(hoy, !!estado.lectura) : 'lectura';
     if (tipo === 'dato') return avisoDato(hoy, estado.lectura);
     if (tipo === 'podcast' && estado.lectura) return avisoPodcast(estado.lectura);
     if (tipo === 'palabra') return avisoPalabra(hoy);

@@ -29,6 +29,7 @@ import { correoVueltaAutomatico } from './_correoVuelta';
 import { avisoSemana, esDomingo } from './_semana';
 import { avisoRepasoReto, avisoTareaReto, tareasConMomento } from './_retos';
 import { migrar } from './_esquema';
+import { idiomaDe } from './_idioma';
 // Sus avisos y errores también quedan en los registros de Quilate (30 días).
 import './_quilate';
 
@@ -212,6 +213,7 @@ const actions: Record<string, Action> = {
     const rachaHabitual = body.rachaHabitual !== false;
     const rachaFinal = finalOf(body.rachaFinal);
     const usuario = await accountOf(sql, request);
+    const idioma = idiomaDe(request);
     // Si la hora elegida ya pasó hoy, el primer recordatorio llega mañana (no justo al activarlas).
     const [prev] = await sql<{ hora: number; enviado: string | null; despertar: number | null; despertar_enviado: string | null }[]>`
       select hora, enviado::text as enviado, despertar, despertar_enviado::text as despertar_enviado
@@ -228,17 +230,17 @@ const actions: Record<string, Action> = {
           : null;
     await sql`
       insert into suscripciones (endpoint, p256dh, auth, usuario_id, zona, hora, lectura, tarjetas, reto, racha, comunidad, estado, enviado,
-        despertar, despertar_dias, despertar_enviado, silencio_desde, silencio_hasta, racha_habitual, racha_final)
+        despertar, despertar_dias, despertar_enviado, silencio_desde, silencio_hasta, racha_habitual, racha_final, idioma)
       values (${endpoint}, ${p256dh}, ${auth}, ${usuario}, ${zona}, ${hora}, ${flag('lectura')}, ${flag('tarjetas')},
         ${flag('reto')}, ${flag('racha')}, ${flag('comunidad')}, ${sql.json(estado as postgres.JSONValue)}, ${enviado},
         ${despertar?.hora ?? null}, ${despertar?.dias ?? 127}, ${despertarEnviado}, ${silencio?.desde ?? null}, ${silencio?.hasta ?? null},
-        ${rachaHabitual}, ${rachaFinal})
+        ${rachaHabitual}, ${rachaFinal}, ${idioma})
       on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, usuario_id = excluded.usuario_id,
         zona = excluded.zona, hora = excluded.hora, lectura = excluded.lectura, tarjetas = excluded.tarjetas,
         reto = excluded.reto, racha = excluded.racha, comunidad = excluded.comunidad, estado = excluded.estado, enviado = excluded.enviado,
         despertar = excluded.despertar, despertar_dias = excluded.despertar_dias, despertar_enviado = excluded.despertar_enviado,
         silencio_desde = excluded.silencio_desde, silencio_hasta = excluded.silencio_hasta,
-        racha_habitual = excluded.racha_habitual, racha_final = excluded.racha_final,
+        racha_habitual = excluded.racha_habitual, racha_final = excluded.racha_final, idioma = excluded.idioma,
         pospuesto = case when excluded.despertar is null then null else suscripciones.pospuesto end,
         actualizado = now()`;
     return { cuenta: Boolean(usuario) };
@@ -279,10 +281,11 @@ const actions: Record<string, Action> = {
   },
 
   /** Al leer, repasar o cambiar de plan, el dispositivo pone al día lo que sabe el servidor. */
-  async estado({ sql, body }) {
+  async estado({ sql, body, request }) {
     const endpoint = endpointOf(body.endpoint);
+    // También el idioma: al cambiarlo en la app, la app se recarga y manda el estado, y los avisos siguen ese idioma.
     const rows = await sql`
-      update suscripciones set estado = ${sql.json(cleanEstado(body.estado) as postgres.JSONValue)}, actualizado = now()
+      update suscripciones set estado = ${sql.json(cleanEstado(body.estado) as postgres.JSONValue)}, idioma = ${idiomaDe(request)}, actualizado = now()
       where endpoint = ${endpoint} returning 1`;
     return { existe: rows.length > 0 };
   },
@@ -303,7 +306,7 @@ const actions: Record<string, Action> = {
 
   async probar({ sql, body }) {
     const endpoint = endpointOf(body.endpoint);
-    const [s] = await sql<Fila[]>`select endpoint, p256dh, auth, hora from suscripciones where endpoint = ${endpoint}`;
+    const [s] = await sql<Fila[]>`select endpoint, p256dh, auth, idioma, hora from suscripciones where endpoint = ${endpoint}`;
     if (!s) throw new Fail('Primero activa las notificaciones', 404);
     const { hora, parte } = horaLabel(s.hora);
     const result = await sendPush(
@@ -333,7 +336,7 @@ const actions: Record<string, Action> = {
     }
     // «enviado» como texto: es una fecha local y no debe moverse con la zona del servidor.
     const subs = await sql<Fila[]>`
-      select endpoint, p256dh, auth, zona, hora, lectura, tarjetas, reto, racha, estado, enviado::text as enviado,
+      select endpoint, p256dh, auth, idioma, zona, hora, lectura, tarjetas, reto, racha, estado, enviado::text as enviado,
         racha_enviado::text as racha_enviado, racha_habitual, racha_final, racha_final_enviado::text as racha_final_enviado, diario_enviado::text as diario_enviado, despertar, despertar_dias, despertar_enviado::text as despertar_enviado, pospuesto,
         silencio_desde, silencio_hasta, usuario_id, comunidad
       from suscripciones where lectura or tarjetas or reto or racha or despertar is not null or pospuesto is not null`;
@@ -408,7 +411,7 @@ const actions: Record<string, Action> = {
           // Si no, dos días después de terminar un reto, el repaso: dos de sus preguntas otra vez.
           const tarea = s.usuario_id && s.comunidad ? await avisoTareaReto(sql, s.usuario_id) : null;
           const repaso = !tarea && s.usuario_id && s.comunidad ? await avisoRepasoReto(sql, s.usuario_id) : null;
-          const aviso = tarea ?? repaso ?? dailyMessage(s.estado ?? {}, s, fecha);
+          const aviso = tarea ?? repaso ?? dailyMessage(s.estado ?? {}, s, fecha, (s.idioma ?? 'es') === 'es');
           if (!aviso) return;
           await sql`update suscripciones set diario_enviado = ${fecha} where endpoint = ${s.endpoint}`;
           const [r] = await sendMany(sql, [s], aviso);
