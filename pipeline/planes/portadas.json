@@ -1,0 +1,29 @@
+{
+  "estilos": {
+    "calida": "Cover illustration for a Bible reading plan in a Bible study app. Soft watercolor and gouache on textured paper, delicate loose outlines, warm muted palette (ochre, amber, sienna, soft olive and dusty blue), the same hand as a set of watercolor portraits of Bible people. Painterly and hand-made, clearly an illustration, not a photo and not 3D. A quiet scene or still life of the ancient Middle East with no people in it (no faces, no figures), true to the land and the time (no anachronisms). Calm, hopeful, spacious composition with generous soft sky or wall at the top so a title could sit there. No text, no letters, no border, no frame, no vignette. Full-bleed: the painting fills the whole wide canvas edge to edge.",
+    "sobria": "Cover illustration for a Bible reading plan in a Bible study app. Loose watercolor washes on textured paper in a sober palette of warm graphite, charcoal and stone greys, with a single glowing amber light as the only color accent. Minimal, quiet and elegant, lots of negative space, soft edges, painterly and hand-made, clearly an illustration, not a photo and not 3D. A scene or still life of the ancient Middle East with no people in it (no faces, no figures), true to the land and the time (no anachronisms). Calm, contemplative. No text, no letters, no border, no frame, no vignette. Full-bleed: the painting fills the whole wide canvas edge to edge."
+  },
+  "planes": {
+    "juan": "A small clay oil lamp burning beside an open parchment scroll on a stone windowsill at dusk; through the window, the Sea of Galilee and its hills in fading light. The lamp is the light of the scene.",
+    "marcos": "A dusty path along the shore of the Sea of Galilee at early morning, two wooden fishing boats pulled up on the pebbles, nets drying, the path leading forward toward a village. A sense of movement and of setting out.",
+    "salmos": "An ancient wooden lyre (kinnor) resting on a rock on a hillside of the Judean wilderness at golden hour, a small flock of sheep grazing far away, a spring of water among the stones.",
+    "proverbios": "A simple wooden table in an ancient Israelite house by a window: a loaf of bread, a clay water jar, a small bronze balance scale and an open scroll, morning light falling across them.",
+    "romanos": "A Roman stone road with an aqueduct and arches leading toward the city of Rome at dawn, cypress trees along the way; in the foreground, a rolled letter sealed with wax lying on a stone milestone.",
+    "genesis": "A vast night sky full of stars over the black tents of a nomad camp in the desert of Canaan, a few camels resting, a faint first light of dawn on the horizon.",
+    "nt": "A winding road from a small stone village in Galilee down to the Mediterranean coast, where a merchant sailing ship waits in the harbor; the road keeps going toward far lands.",
+    "biblia": "A long road winding through the land of Israel, from a green garden with a river and fruit trees in the foreground, through hills and valleys, toward a distant city shining with light on the horizon.",
+    "cuaresma": "A stony path climbing a bare hill toward a simple rough wooden cross under a soft violet and grey sky; dry grass and a few wild olive trees along the way. Muted purple tones.",
+    "semana-santa": "Early morning at a garden tomb cut in the rock near Jerusalem: the great round stone rolled away from the empty entrance, the first golden sunlight coming in, a few palm branches lying on the path.",
+    "pentecostes": "The upper room of a stone house in Jerusalem with its window open, a strong wind lifting a linen curtain, and soft tongues of warm light like small flames floating in the air. Deep red and gold tones.",
+    "adviento": "The hills of Bethlehem at night under a single bright star, a small shepherds' fire glowing on a hillside, sheep resting, the lamps of the little town in the distance. Deep blue night.",
+    "anio-nuevo": "Sunrise over the Sea of Galilee: a small stone house built on a rock by the shore, a path starting at its door, the new day's light spreading over the water and the hills.",
+    "paz-ansiedad": "The Sea of Galilee just after a storm: perfectly still water like a mirror, a small wooden fishing boat resting on it, the last clouds clearing and soft light breaking through.",
+    "alma-abatida": "A lone broom tree in the desert of the Negev giving shade, and under it a clay jar of water and a round loaf of bread on hot stones, evening light, the mountains of Horeb far away.",
+    "esperanza-duelo": "A garden in early spring at dawn: an old olive tree, wild anemones growing between the stones of a path, mist slowly lifting, the first sunlight warming everything.",
+    "nunca-solo": "A spring of water beside the desert road to Shur, with a single acacia tree, a stone well and a wide sky; the only living thing in a vast landscape, yet full of light.",
+    "libre-condenacion": "Broken iron chains lying on the stone floor of an ancient prison cell, its heavy wooden door wide open to bright morning sunlight pouring in.",
+    "no-temas": "The banks of the Jordan River in the morning with twelve large river stones stacked as a memorial, the water flowing calmly, palm trees and the walls of Jericho far off.",
+    "libres": "A small bird flying up from an opened wooden cage on a stone wall into a wide sunlit sky over green fields of Galilee.",
+    "predicadores": "An old wooden pulpit in a plain, empty 18th-century chapel with tall clear windows, morning light falling on an open Bible on the pulpit, simple wooden pews."
+  }
+}
