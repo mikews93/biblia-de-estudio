@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { IconText, Meter } from '@/components/comunidad/ui';
 import { CheckIcon } from '@/components/icons';
+import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { Book } from '@/lib/data';
 import { MyPlan, Words, dayMinutes, parseDate, planDays, planDef, planStatus, todayKey } from '@/lib/planes';
 import { chapterHref } from '@/lib/routes';
@@ -59,6 +60,9 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {tint && <View style={[styles.stripe, { backgroundColor: accent }]} />}
       <Pressable onPress={open} style={({ pressed }) => pressed && { opacity: 0.7 }} accessibilityRole="button">
+      {tienePortada(plan.def) && (
+        <PortadaPlan id={plan.def} colors={colors} style={[styles.portada, { backgroundColor: tint?.soft ?? colors.accentSoft }]} />
+      )}
       <View style={styles.head}>
         <Text style={[styles.kicker, { color: accent }]}>{tint ? `Reto de ${tint.name}` : 'Tu plan'}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
@@ -130,6 +134,7 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
 
 const styles = StyleSheet.create({
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 20, overflow: 'hidden' },
+  portada: { height: 120, marginHorizontal: -20, marginTop: -20, marginBottom: 16 },
   stripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },

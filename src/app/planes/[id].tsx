@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { CheckIcon, ChevronRightIcon } from '@/components/icons';
 import PlanCard, { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
+import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { TarjetaPanorama } from '@/components/Panorama';
 import Reto from '@/components/Reto';
 import { confirm } from '@/components/comunidad/confirm';
@@ -73,9 +74,13 @@ export default function PlanScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen options={{ title: '' }} />
-      <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-        <PlanIcon icono={def.icono} color={colors.accent} size={30} />
-      </View>
+      {tienePortada(def.id) ? (
+        <PortadaPlan id={def.id} colors={colors} style={[styles.portada, { backgroundColor: colors.accentSoft }]} testID="plan-portada" />
+      ) : (
+        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+          <PlanIcon icono={def.icono} color={colors.accent} size={30} />
+        </View>
+      )}
       <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
       <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
       <EnPlan def={def.id} reto={!!def.season} colors={colors} />
@@ -357,6 +362,7 @@ function Stat({ value, label, colors }: { value: number; label: string; colors: 
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  portada: { width: '100%', aspectRatio: 3 / 2, maxHeight: 300, borderRadius: 20, marginBottom: 16 },
   icon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
