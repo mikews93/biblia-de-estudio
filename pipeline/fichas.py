@@ -17,7 +17,7 @@ Se juntan con lo que ya tiene la app:
 
 Salida:
 - fichas/f/<id>.json: la ficha completa
-- fichas/indice.json: [id, nombre, tipo, breve, menciones, otros nombres] para buscar
+- fichas/indice.json: [id, nombre, tipo, breve, menciones, otros nombres, 1 si tiene retrato] para buscar
 - fichas/cap/<libro>/<cap>.json: [id, nombre, tipo, versículos, formas] de las personas y lugares del capítulo
 - fichas/genealogia.json: {id de Theographic: id de la ficha}
 - fichas/openbible.json: {id de OpenBible: id de la ficha}
@@ -568,12 +568,14 @@ def main():
             ficha["retrato"] = True
         ficha["breve"] = breve = BRIEF_FIXES.get(fic["id"], breve)
         write(out, f"fichas/f/{fic['id']}.json", ficha)
-        index.append([fic["id"], nombre, fic["tipo"], breve, len(refs), ficha["otros"]])
+        # Con retrato, un 1 al final: las búsquedas y la barra del versículo muestran su acuarela
+        con_retrato = [1] if ficha.get("retrato") else []
+        index.append([fic["id"], nombre, fic["tipo"], breve, len(refs), ficha["otros"], *con_retrato])
         if fic["tipo"] in ("m", "f") and ("lecciones" in ficha or len(refs) >= PERSONAJES_MIN):
             hub.append([fic["id"], nombre, fic["tipo"], breve, len(refs), 1 if "lecciones" in ficha else 0, 1 if ficha.get("retrato") else 0])
         for (b, c), vs in group_chapters(refs).items():
             forms = sorted(f for f in fic["forms"] if any(f in text.get((b, c, v), "") for v in vs))
-            chapters[(b, c)].append([fic["id"], fic["nombre"], fic["tipo"], vs, forms])
+            chapters[(b, c)].append([fic["id"], fic["nombre"], fic["tipo"], vs, forms, *con_retrato])
 
     index.sort(key=lambda r: (-r[4], r[1]))
     write(out, "fichas/indice.json", index)
