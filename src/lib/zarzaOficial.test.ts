@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AVISO_SEMBRAR, BANCO, CADA_MEDIO, avisoSembrarHoy, DIAS_ZARZA, OBJETIVO_SEMANA, cuantasDeZarza, domingosAdviento, esDiaDeMedio, especialDe, fechasASembrar, pascua, semillaDelDia } from './zarzaOficial';
+import { AVISO_SEMBRAR, BANCO, ESCUCHAR, escucharDe, CADA_MEDIO, avisoSembrarHoy, DIAS_ZARZA, OBJETIVO_SEMANA, cuantasDeZarza, domingosAdviento, esDiaDeMedio, especialDe, fechasASembrar, pascua, semillaDelDia } from './zarzaOficial';
 
 const LIBROS = new Set(
   'gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jon mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(' '),
@@ -22,6 +22,24 @@ describe('publicaciones de Zarza', () => {
     expect(especialDe('2027-05-16')?.etiqueta).toBe('Pentecostés');
     expect(especialDe('2026-12-04')).toBeNull();
     expect(esDiaDeMedio('2026-12-25')).toBe(false);
+  });
+
+  it('pregunta qué les parece Zarza unos días, sin pisar el Adviento ni dar paso a un video', () => {
+    expect(ESCUCHAR.desde).toBe('2026-12-18');
+    const dias = ['2026-12-18', '2026-12-19', '2026-12-22'];
+    for (const f of dias) {
+      const s = semillaDelDia(f);
+      expect(s.tipo).toBe('pregunta');
+      expect(s.etiqueta).toBe('Zarza quiere escucharte');
+      expect(esDiaDeMedio(f)).toBe(false);
+    }
+    expect(semillaDelDia('2026-12-18').texto).toMatch(/gustando Zarza/);
+    expect(semillaDelDia('2026-12-19').texto).toMatch(/te gustaría ver/);
+    expect(semillaDelDia('2026-12-20').etiqueta).toBe('Adviento · 4.º domingo');
+    expect(escucharDe('2026-12-21')).toBeNull();
+    // Se puede mover a otra fecha o apagar.
+    expect(escucharDe('2027-01-12', '2027-01-11')?.texto).toMatch(/te gustaría ver/);
+    expect(escucharDe('2026-12-18', null)).toBeNull();
   });
 
   it('elige lo mismo para todos el mismo día y cambia de un día al siguiente', () => {
