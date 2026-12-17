@@ -3,7 +3,6 @@ import { ReactNode, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
 import { LuzDeLaFoto } from '@/components/comunidad/AroDeLuz';
-import { FlameIcon } from '@/components/icons';
 import type { IconProps } from '@/components/iconLine';
 import { initials } from '@/lib/comunidad';
 import { useCrecer } from '@/lib/crecer';
@@ -281,19 +280,19 @@ const styles = StyleSheet.create({
 });
 
 /**
- * La firma de la cuenta oficial de Zarza (src/lib/zarzaOficial.ts): la llama en un círculo ámbar, para que nadie la
- * confunda con la foto de una persona.
+ * La firma de la cuenta oficial de Zarza (src/lib/zarzaOficial.ts): el logo de la app (la llama de hojas sobre la
+ * Biblia abierta, assets/icon.png recortado en assets/icono/avatar-zarza.png), para que nadie la confunda con la foto
+ * de una persona.
  */
 export function AvatarZarza({ size = 40 }: { size?: number }) {
-  const colors = useColors();
   return (
-    <View
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.warm, alignItems: 'center', justifyContent: 'center' }}
+    <Image
+      source={require('../../../assets/icono/avatar-zarza.png')}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#1A1210' }}
       accessibilityLabel="Zarza"
+      accessibilityIgnoresInvertColors
       testID="avatar-zarza"
-    >
-      <FlameIcon color={colors.surface} size={size * 0.52} filled />
-    </View>
+    />
   );
 }
 
