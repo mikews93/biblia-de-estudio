@@ -609,7 +609,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('avisos de la comunidad', () => {
     const { ana, beto, id } = await grupoConTres();
     await com()('crearGrupo', { nombre: 'Solo de Beto', tipo: 'amigos' }, beto.llave);
     const visto = (await com()('persona', { usuario: beto.id }, ana.llave)).json.persona;
-    expect(visto.grupos).toEqual([{ id, nombre: 'Grupo de conexión', tipo: 'celula', miembros: 3 }]);
+    expect(visto.grupos).toEqual([{ id, nombre: 'Grupo de conexión', tipo: 'celula', foto: null, miembros: 3 }]);
     const propio = (await com()('persona', { usuario: beto.id }, beto.llave)).json.persona;
     expect(propio.grupos.map((g: { nombre: string }) => g.nombre).sort()).toEqual(['Grupo de conexión', 'Solo de Beto']);
   });
