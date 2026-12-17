@@ -12,26 +12,16 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 AQUI = Path(__file__).parent
 sys.path.insert(0, str(AQUI.parent / 'ilustraciones'))
 import generar as ilus  # noqa: E402
+import recortar  # noqa: E402
 
 MODELO = ('google/nano-banana-2', {'aspect_ratio': '3:2'})
 ilus.ANCHO = 1280
 ELEGIDO = 'calida'
 CANDIDATAS = AQUI / 'candidatas'
 PORTADAS = AQUI.parent.parent / 'public' / 'planes'
-MINI = PORTADAS / 'mini'
-ANCHO_MINI = 320
-
-
-def miniatura(src: Path):
-    MINI.mkdir(parents=True, exist_ok=True)
-    img = Image.open(src).convert('RGB')
-    img.thumbnail((ANCHO_MINI, ANCHO_MINI), Image.LANCZOS)
-    img.save(MINI / src.name, 'WEBP', quality=78, method=6)
 
 
 def main():
@@ -52,7 +42,7 @@ def main():
             try:
                 ilus.webp(ilus.pedir(*MODELO[:1], f'{estilo}\n\nScene: {cfg["planes"][id_]}', MODELO[1]), destino)
                 if not probar:
-                    miniatura(destino)
+                    recortar.recortar(destino)  # sin borde de papel, 3:2 exacto, y su miniatura
                 print(f'✓ {destino.name} ({destino.stat().st_size // 1024} KB)', flush=True)
             except Exception as err:
                 fallos += 1
