@@ -1,6 +1,8 @@
 // Grupos de lectura: crear uno con plan, invitar y unirse, leer juntos, notas en versículos, peticiones de
 // oración, preguntas de la IA para la reunión y la administración (salir, quitar, nuevo código, admins).
 
+import path from 'node:path';
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test';
 
 import { type Cuenta, conSesion, cuentaNueva, expect, peticionesIA, terminarCapitulo, test } from './support/fixtures';
@@ -396,4 +398,39 @@ test('Mis grupos en el perfil: abrir, silenciar sus avisos y darse de baja; los 
   await expect(mis.getByText(familia)).toBeVisible();
   const { grupo } = await api(request, ana, 'grupo', { grupo: g.id });
   expect(grupo.miembros.map((m: { nombre: string }) => m.nombre)).toEqual([ana.usuario.nombre]);
+});
+
+test('la foto del grupo: quien administra la pone y la quita; los demás la ven en el grupo, en Mis grupos y en la invitación', async ({ browser, request }) => {
+  const admin = await cuentaNueva(request, 'Lucía');
+  const otro = await cuentaNueva(request, 'Tomás');
+  const nombre = nombreUnico('Célula con foto');
+  const { id, codigo } = await grupoCon(request, nombre, admin, [otro]);
+  const foto = (p: Page) => p.locator('img[src*="/fotos-prueba/grupos-"]');
+
+  const page = await navegador(browser, admin);
+  await page.goto(`/grupos/${id}`);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Poner una foto al grupo' }).click();
+  await (await chooser).setFiles(path.resolve('assets/icon.png'));
+  await expect(foto(page).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cambiar la foto del grupo' })).toBeVisible();
+
+  // Quien solo es miembro la ve, pero no puede cambiarla.
+  const suya = await navegador(browser, otro);
+  await suya.goto(`/grupos/${id}`);
+  await expect(foto(suya).first()).toBeVisible();
+  await expect(suya.getByRole('button', { name: 'Cambiar la foto del grupo' })).toHaveCount(0);
+  const res = await request.post('/api/comunidades', {
+    headers: { Authorization: `Bearer ${otro.llave}` },
+    data: { accion: 'quitarFotoGrupo', grupo: id },
+  });
+  expect(res.status()).toBe(403);
+  await suya.goto('/cuenta');
+  await expect(suya.getByTestId('mis-grupos').locator('img[src*="/fotos-prueba/grupos-"]')).toBeVisible();
+  await suya.goto(`/unirse/${codigo}`);
+  await expect(foto(suya).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Quitar la foto' }).click();
+  await expect(page.getByRole('button', { name: 'Poner una foto al grupo' })).toBeVisible();
+  await expect(foto(page)).toHaveCount(0);
 });

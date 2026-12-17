@@ -2,7 +2,7 @@
 // para crear uno o unirte con un código. Toca (o mantén pulsado) un grupo para ver lo que puedes hacer.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { confirm } from '@/components/comunidad/confirm';
 import { Button, ErrorText, Field, useAction } from '@/components/comunidad/ui';
@@ -24,6 +24,27 @@ export const GroupTypeIcon = ({ tipo, ...p }: IconProps & { tipo: TipoGrupo }) =
   return <Icon {...p} />;
 };
 
+/** La foto del grupo en un cuadro redondeado, o el ícono de su tipo si no tiene (o si la foto no carga). */
+export function GroupAvatar({ foto, tipo, size = 40, colors }: { foto?: string | null; tipo: TipoGrupo; size?: number; colors: Colors }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const box = { width: size, height: size, borderRadius: Math.round(size * 0.3) };
+  if (foto && broken !== foto) {
+    return (
+      <Image
+        source={{ uri: foto }}
+        onError={() => setBroken(foto)}
+        accessibilityIgnoresInvertColors
+        style={[box, { backgroundColor: colors.accentSoft }]}
+      />
+    );
+  }
+  return (
+    <View style={[box, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}>
+      <GroupTypeIcon tipo={tipo} color={colors.text} size={Math.round(size * 0.48)} />
+    </View>
+  );
+}
+
 /** «compacto» (en el perfil): sin la explicación, y crear o unirse como píldoras junto al título. */
 export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
   const colors = useColors();
@@ -44,14 +65,17 @@ export default function MisGrupos({ compacto }: { compacto?: boolean } = {}) {
     <View style={[styles.card, shadow(colors), { backgroundColor: colors.surface, borderColor: colors.border }]} testID="mis-grupos">
       <View style={styles.head}>
         <PeopleIcon color={colors.accent} size={20} />
-        <Text style={[styles.title, compacto && { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }, { color: colors.text }]}>{t('Mis grupos')}</Text>
+        <Text style={[styles.title, !compacto && { flex: 1 }, { color: colors.text }]} numberOfLines={1}>{t('Mis grupos')}</Text>
         {grupos && grupos.length > 0 && (
           <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
             <Text style={{ color: colors.text, fontSize: 12, fontWeight: '800' }}>{grupos.length}</Text>
           </View>
         )}
         {compacto && (
-          <View style={[styles.pildoras, { marginLeft: 'auto' }]}>
+          <View style={{ flex: 1 }} />
+        )}
+        {compacto && (
+          <View style={styles.pildoras}>
             <Pildora icon={PlusIcon} label={t('Crear')} a11y="Crear un grupo" onPress={() => go('/grupos/nuevo')} colors={colors} />
             <Pildora label={t('Unirme')} a11y="Unirme con un código" onPress={() => setJoining(!joining)} colors={colors} activa={joining} />
           </View>
@@ -189,9 +213,7 @@ function GroupRow({
         accessibilityLabel={`${g.nombre}, ${meta}`}
         style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
       >
-        <View style={[styles.tile, { backgroundColor: colors.accentSoft }]}>
-          <GroupTypeIcon tipo={g.tipo} color={colors.text} size={20} />
-        </View>
+        <GroupAvatar foto={g.foto} tipo={g.tipo} size={40} colors={colors} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
             {g.nombre}
@@ -256,14 +278,13 @@ const shadow = (colors: Colors) =>
 const styles = StyleSheet.create({
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontFamily: serif, fontSize: 19, fontWeight: '700', flex: 1 },
+  title: { fontFamily: serif, fontSize: 19, fontWeight: '700', flexShrink: 1 },
   count: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center' },
   pildoras: { flexDirection: 'row', gap: 6, marginLeft: 4 },
   pildora: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, minHeight: 32 },
   empty: { borderRadius: 16, padding: 18, alignItems: 'center' },
   list: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12 },
-  tile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: serif, fontSize: 17, fontWeight: '700' },
   menu: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 14 },
   item: {

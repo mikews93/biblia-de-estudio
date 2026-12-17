@@ -450,7 +450,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       const beto = await persona('Beto');
       const g = await grupo(ana.llave, { libro: 'jhn', inicio: HOY, porDia: 2 });
 
-      expect((await call('verInvitacion', { codigo: g.codigo.toLowerCase() })).json.grupo).toEqual({ nombre: g.nombre, tipo: 'celula', miembros: 1 });
+      expect((await call('verInvitacion', { codigo: g.codigo.toLowerCase() })).json.grupo).toEqual({ nombre: g.nombre, tipo: 'celula', foto: null, miembros: 1 });
       expect((await call('grupo', { grupo: g.id }, beto.llave))).toEqual({ status: 403, json: { error: 'No perteneces a este grupo' } });
       expect((await call('unirse', { codigo: g.codigo.toLowerCase() }, beto.llave)).json.id).toBe(g.id);
       await call('unirse', { codigo: g.codigo }, beto.llave); // dos veces no duplica
@@ -472,7 +472,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
         [beto.id, 'miembro', true, false],
       ]);
       const resumen = (await call('yo', {}, beto.llave)).json.grupos;
-      expect(resumen).toEqual([{ id: g.id, nombre: g.nombre, tipo: 'celula', miembros: 2, leyeronHoy: 1, lectura: visto.lectura, soyAdmin: false, avisos: true }]);
+      expect(resumen).toEqual([{ id: g.id, nombre: g.nombre, tipo: 'celula', foto: null, miembros: 2, leyeronHoy: 1, lectura: visto.lectura, soyAdmin: false, avisos: true }]);
     });
 
     it('el plan dice «pronto» antes de empezar y «terminado» después del último día', async () => {
