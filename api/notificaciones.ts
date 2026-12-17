@@ -462,6 +462,22 @@ export async function POST(request: Request) {
 /** Para el programador: GET /api/notificaciones?accion=enviar. */
 export async function GET(request: Request) {
   const accion = new URL(request.url).searchParams.get('accion');
+  if (accion === 'correoVuelta') return correoDelDia();
   if (accion !== 'enviar') return Response.json({ error: 'Acción no válida' }, { status: 400 });
   return run(accion, {}, request);
+}
+
+/**
+ * El correo de regreso del día, desde el cron de Vercel (vercel.json, 15:05 UTC = 10:05 a. m. de Colombia).
+ * La ronda de avisos corre en Cloud Run (servidor/), que no tiene la llave de Resend: por eso el correo sale de aquí.
+ * Llamarla de más no hace daño: el candado `correo_vuelta_dia` deja un solo envío al día.
+ */
+async function correoDelDia() {
+  try {
+    const r = await correoVueltaAutomatico(await db(), libros);
+    return Response.json(r ?? { enviados: 0, omitido: true }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    console.error('correo de regreso automático', err);
+    return Response.json({ error: 'Algo falló en el servidor.' }, { status: 500 });
+  }
 }

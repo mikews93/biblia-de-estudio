@@ -144,6 +144,22 @@ describe.skipIf(!DB_URL)('/api/comunidades: correo de regreso', () => {
     expect(lotes.flat().map((c) => c.to[0])).not.toContain(lejana.correo);
   });
 
+  it('el cron de Vercel lo manda por /api/notificaciones?accion=correoVuelta, una vez al día', async () => {
+    // La ronda de avisos corre en Cloud Run sin la llave de Resend: el correo sale de este cron (vercel.json).
+    const { GET } = await import('../../api/notificaciones');
+    await sql`delete from ajustes where clave = 'correo_vuelta_dia'`;
+    await cuenta('Cron', undefined, 200);
+    lotes = [];
+    const llamar = async () => (await GET(new Request('http://localhost/api/notificaciones?accion=correoVuelta'))).json() as Promise<Record<string, unknown>>;
+    const primera = await llamar();
+    const [hora] = await sql<{ h: number }[]>`select extract(hour from now() at time zone 'America/Bogota')::int as h`;
+    if (hora.h < 10) expect(primera).toMatchObject({ omitido: true });
+    else expect(primera).toMatchObject({ error: false });
+    const enviadosAntes = lotes.flat().length;
+    expect(await llamar()).toMatchObject({ omitido: true });
+    expect(lotes.flat()).toHaveLength(enviadosAntes);
+  });
+
   it('la baja va con el enlace firmado, sin cuenta, y se puede deshacer', async () => {
     const eva = await cuenta('Eva');
     const { firmaBaja } = await import('../../api/_correoVuelta');
