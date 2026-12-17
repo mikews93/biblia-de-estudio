@@ -28,6 +28,16 @@ export const TOQUES = {
   aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra'],
   /** La bienvenida del primer día: dónde se queda la gente. */
   bienvenida: ['ver', 'meta', 'letra', 'saltar', 'terminar'],
+  /**
+   * El Taller, paso a paso (Mike, 2026-12-17: «ver qué los detiene»): por dónde entra la gente, hasta qué paso llega
+   * y si escribe algo. «p-» es «Preparar un mensaje» con la IA, que solo guarda un mensaje al final del borrador.
+   */
+  taller: [
+    'preparar', 'maqueta', 'nuevo-reflexion', 'nuevo-encuentro', 'nuevo-sermon', 'abrir',
+    'paso-pasaje', 'paso-idea', 'paso-bosquejo', 'paso-revisar', 'paso-documento', 'paso-compartir',
+    'pasaje', 'escribio', 'ia', 'terminar',
+    'p-contar', 'p-investigar', 'p-investigado', 'p-direccion', 'p-escribir', 'p-borrador', 'p-guardar', 'p-error',
+  ],
 } as const;
 
 export type Zona = keyof typeof TOQUES;
