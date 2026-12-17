@@ -318,6 +318,9 @@ export function especialDe(f: string): Semilla | null {
       texto: 'Sus misericordias son nuevas cada mañana, también la primera del año. No hace falta tenerlo todo resuelto para empezar con Él.',
     };
 
+  const escuchar = escucharDe(f);
+  if (escuchar) return escuchar;
+
   const resurreccion = pascua(ano);
   if (f === masDias(resurreccion, -2))
     return {
@@ -340,6 +343,56 @@ export function especialDe(f: string): Semilla | null {
         'Hoy se recuerda la venida del Espíritu Santo sobre la iglesia. El mismo Espíritu que llenó a los discípulos sigue dando valor para hablar de Jesús.',
     };
   return null;
+}
+
+/**
+ * «Zarza quiere escucharte» (Mike, 2026-12-17): unos días la pregunta de Zarza es para quienes usan la app: si les está
+ * gustando y qué mejorarían o les gustaría ver. Sale en la tarjeta «Hoy en la comunidad» y en el muro, y las respuestas
+ * llegan como comentarios a la publicación. `desde` es el primer día; las demás preguntas van `dias` después (sin
+ * pisar Adviento ni las fiestas). En Vercel, ZARZA_ESCUCHAR=AAAA-MM-DD la mueve a otra fecha y «0» la apaga.
+ */
+export const ESCUCHAR = {
+  desde: '2026-12-18' as string | null,
+  preguntas: [
+    {
+      dias: 0,
+      semilla: {
+        tipo: 'pregunta',
+        etiqueta: 'Zarza quiere escucharte',
+        texto: '¿Te está gustando Zarza? Cuéntanos con toda sinceridad qué es lo que más usas y en qué te ha servido. Leemos cada respuesta.',
+      },
+    },
+    {
+      dias: 1,
+      semilla: {
+        tipo: 'pregunta',
+        etiqueta: 'Zarza quiere escucharte',
+        ref: ['pro', 15, 22],
+        texto:
+          '¿Qué mejorarías de Zarza o qué te gustaría ver en ella? Una función, un plan de lectura, algo que te estorba… Todo nos ayuda a hacerla mejor.',
+      },
+    },
+    {
+      dias: 4,
+      semilla: {
+        tipo: 'pregunta',
+        etiqueta: 'Zarza quiere escucharte',
+        texto: 'Si pudieras pedirle una sola cosa a Zarza para el 2027, ¿cuál sería?',
+      },
+    },
+  ] as { dias: number; semilla: Semilla }[],
+};
+
+function desdeEscuchar(): string | null {
+  const env = typeof process !== 'undefined' ? process.env?.ZARZA_ESCUCHAR : undefined;
+  if (env === '0') return null;
+  return env && /^\d{4}-\d{2}-\d{2}$/.test(env) ? env : ESCUCHAR.desde;
+}
+
+/** La pregunta de «Zarza quiere escucharte» de una fecha, o null si ese día no toca. */
+export function escucharDe(f: string, desde = desdeEscuchar()): Semilla | null {
+  if (!desde) return null;
+  return ESCUCHAR.preguntas.find((p) => masDias(desde, p.dias) === f)?.semilla ?? null;
 }
 
 /** Lo que Zarza publica en una fecha («AAAA-MM-DD»): el día especial o el que toca del ciclo. */
