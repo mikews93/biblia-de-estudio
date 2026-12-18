@@ -11,11 +11,11 @@ import { CheckIcon, ChevronRightIcon, CloseIcon, LockIcon, PrayIcon } from '@/co
 import { Book, getChapter } from '@/lib/data';
 import { LINEAS_VIDA, emergenciasDe, paisDelTelefono, telefonoLegible } from '@/lib/lineasVida';
 import { acompanar, useOraciones } from '@/lib/oraciones';
-import { ParaTi, TemaVivo, paraTi } from '@/lib/paraTi';
+import { ParaTi, TemaVivo, devocionalParaTi, paraTi } from '@/lib/paraTi';
 import { planDef, todayKey, usePlans } from '@/lib/planes';
 import { useProgress } from '@/lib/progress';
 import { verseHref } from '@/lib/routes';
-import type { TemaId } from '@/lib/temas';
+import { type TemaId, temaPorId } from '@/lib/temas';
 import { Colors, serif, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -301,6 +301,55 @@ function Porque({
  * Si una petición reciente habla de no querer vivir, antes que un versículo: quién puede escuchar hoy. No pasa por
  * ningún servidor ni dispara avisos.
  */
+/**
+ * El devocional de Hoy según lo que se pidió al orar en días anteriores (src/lib/paraTi.ts devocionalParaTi), o null si
+ * queda el de todos. Todo se decide en el teléfono.
+ */
+export function useDevocionalParaTi(comun: Ref) {
+  const { settings } = useSettings();
+  const oraciones = useOraciones();
+  const ajustes = settings.paraTi;
+  return useMemo(
+    () => devocionalParaTi({ oraciones, capitulos: {}, planes: [], ajustes, comun }),
+    [oraciones, ajustes, comun],
+  );
+}
+
+/**
+ * Una marca pequeña en el devocional que salió de «Para ti»: sin aviso, pero con su porqué a un toque, para que nadie
+ * sienta que lo vigilan (Mike 2026-12-18 eligió el devocional del día siguiente según lo que se ora).
+ */
+export function ParaTiDevocional({ tema: id, colors }: { tema: string; colors: Colors }) {
+  const [abierto, setAbierto] = useState(false);
+  const tema = temaPorId(id);
+  if (!tema) return null;
+  return (
+    <View style={styles.ptDevocional} testID="devocional-para-ti">
+      <Pressable
+        onPress={() => setAbierto(!abierto)}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={tr('Para ti: ¿por qué este devocional?')}
+        style={({ pressed }) => [styles.ptPill, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
+      >
+        <PrayIcon color={colors.warm} size={13} />
+        <Text style={[styles.ptPillText, { color: colors.warm }]}>{tr('PARA TI')}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('¿Por qué?')}</Text>
+      </Pressable>
+      {abierto && (
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Text style={[styles.ptPorque, { color: colors.muted }]}>
+            {tr('Lo elegimos en tu teléfono por lo que has pedido al orar: {tuyo}. Nadie más lo ve.', { tuyo: tr(tema.tuyo) })}
+          </Text>
+          <Pressable onPress={() => navigate(() => router.push('/mis-temas' as never), 'forward')} hitSlop={6}>
+            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{tr('Mis temas ›')}</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
 export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () => void }) {
   const [pais, setPais] = useState<string | null>(paisDelTelefono);
   const [eligiendo, setEligiendo] = useState(false);
@@ -363,6 +412,10 @@ export function NoEstasSolo({ colors, onListo }: { colors: Colors; onListo?: () 
 }
 
 const styles = StyleSheet.create({
+  ptDevocional: { alignItems: 'center', gap: 10, marginTop: 22 },
+  ptPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  ptPillText: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  ptPorque: { fontSize: 13, lineHeight: 19, textAlign: 'center', maxWidth: 300 },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 20 },
   kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
   verse: { fontSize: 20, lineHeight: 30, marginTop: 10 },

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { PLANS } from './planesCatalogo';
-import { PARA_TI_INICIAL, contiene, enRiesgo, paraTi, planesParaTi, temasDe, temasVivos, versiculoDeHoy } from './paraTi';
+import { PARA_TI_INICIAL, contiene, devocionalParaTi, enRiesgo, paraTi, planesParaTi, temasDe, temasVivos, versiculoDeHoy } from './paraTi';
+import { PEDIDOS } from './oraGuiada';
 import { TEMAS } from './temas';
 
 const DIA = 86_400_000;
@@ -20,6 +21,18 @@ describe('reconocer temas en el diario', () => {
   it('da varios temas para una petición', () => {
     expect(temasDe('Ansiedad por la deuda y el trabajo').map((t) => t.id)).toEqual(['ansiedad', 'provision']);
     expect(temasDe('Mi abuela falleció').map((t) => t.id)).toEqual(['duelo']);
+  });
+
+  it('cada pedido que se toca al orar en el devocional cae en un tema', () => {
+    expect(Object.fromEntries(PEDIDOS.map((p) => [p, temasDe(p).map((t) => t.id)]))).toEqual({
+      'Por mi familia': ['familia'],
+      'Por alguien que me cuesta': ['perdonar'],
+      'Por paz': ['ansiedad'],
+      'Por mi trabajo o estudio': ['provision'],
+      'Por mi salud': ['salud'],
+      'Por mi iglesia': ['iglesia'],
+      'Por alguien que no conoce a Jesús': ['evangelio'],
+    });
   });
 
   it('no inventa temas donde no los hay', () => {
@@ -94,6 +107,35 @@ describe('versículo de hoy', () => {
 
   it('sin temas no hay versículo', () => {
     expect(versiculoDeHoy([], new Date(ahora))).toBeNull();
+  });
+});
+
+describe('devocional del día siguiente (Mike, 2026-12-18)', () => {
+  const base = { capitulos: {}, planes: [], ajustes: PARA_TI_INICIAL, fecha: new Date(ahora), comun: { book: 'jhn', chapter: 3, verse: 16 } };
+  const hoyTemprano = new Date(2026, 9, 25, 7).getTime();
+
+  it('lo que se pidió ayer cambia el devocional de hoy al versículo de ese tema', () => {
+    const d = devocionalParaTi({ ...base, oraciones: [oracion('Por paz', 1)] })!;
+    expect(d.tema).toBe('ansiedad');
+    const refs = TEMAS.find((t) => t.id === 'ansiedad')!.versiculos.map((v) => v.ref.slice(0, 3).join(':'));
+    expect(refs).toContain([d.book, d.chapter, d.verse].join(':'));
+  });
+
+  it('lo pedido hoy no cambia el devocional de hoy: es para los días siguientes', () => {
+    expect(devocionalParaTi({ ...base, oraciones: [{ id: 'a', titulo: 'Por paz', created: hoyTemprano }] })).toBeNull();
+  });
+
+  it('sin peticiones, con «Para ti» apagado o con el tema oculto, queda el devocional de todos', () => {
+    expect(devocionalParaTi({ ...base, oraciones: [] })).toBeNull();
+    expect(devocionalParaTi({ ...base, oraciones: [oracion('Por paz', 2)], ajustes: { ...PARA_TI_INICIAL, activo: false } })).toBeNull();
+    expect(devocionalParaTi({ ...base, oraciones: [oracion('Por paz', 2)], ajustes: { ...PARA_TI_INICIAL, ocultos: ['ansiedad'] } })).toBeNull();
+  });
+
+  it('un tema elegido a mano también cuenta, y lleva el tramo completo', () => {
+    const d = devocionalParaTi({ ...base, oraciones: [], ajustes: { ...PARA_TI_INICIAL, temas: ['perdonar'] }, fecha: new Date(2026, 9, 26, 9) })!;
+    expect(d.tema).toBe('perdonar');
+    const v = TEMAS.find((t) => t.id === 'perdonar')!.versiculos.find((x) => x.ref[0] === d.book && x.ref[1] === d.chapter && x.ref[2] === d.verse)!;
+    expect(d.hasta).toBe(v.ref[3]);
   });
 });
 

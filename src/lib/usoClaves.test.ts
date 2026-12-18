@@ -56,3 +56,18 @@ describe('toques del Taller', () => {
     expect(claveDeUsoValida('toque:taller:paso-otro')).toBe(false);
   });
 });
+
+describe('embudos y abandonos para Quilate (ADR 0012)', () => {
+  it('acepta los pasos del devocional en orden y el abandono', () => {
+    expect(claveDeUsoValida('paso:devocional:1-aquietate')).toBe(true);
+    expect(claveDeUsoValida('paso:devocional:6-amen')).toBe(true);
+    expect(claveDeUsoValida('abandono:devocional')).toBe(true);
+    expect(claveDeUsoValida('funcion:devocional')).toBe(true);
+  });
+  it('rechaza pasos o embudos que no existen', () => {
+    expect(claveDeUsoValida('paso:devocional:7-otro')).toBe(false);
+    expect(claveDeUsoValida('paso:otro:1-abrir')).toBe(false);
+    expect(claveDeUsoValida('paso:devocional')).toBe(false);
+    expect(claveDeUsoValida('abandono:taller')).toBe(false);
+  });
+});

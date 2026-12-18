@@ -52,6 +52,30 @@ const dark: Colors = {
   greek: '#9DB8D9',
 };
 
+/**
+ * La noche cálida de las pantallas «como historias» (el devocional, Mike 2026-12-18: «no se ve tan bien como en el
+ * diseño»): siempre oscura, con el ámbar como luz, sea cual sea el tema de la app.
+ */
+export const historia: Colors = {
+  background: '#120E0B',
+  surface: '#1E1813',
+  text: '#F4ECDF',
+  muted: '#B4A792',
+  border: '#3A3028',
+  accent: '#E8B06C',
+  accentSoft: '#33261A',
+  warm: '#E8A45C',
+  warmSoft: '#2B1F14',
+  highlight: '#5A4420',
+  greek: '#A9C2E0',
+};
+
+/** Fuerza una paleta en una parte de la app (las pantallas «como historias»). */
+const Forzados = createContext<Colors | null>(null);
+export function ColoresForzados({ colors, children }: { colors: Colors; children: ReactNode }) {
+  return createElement(Forzados.Provider, { value: colors }, children);
+}
+
 export type ThemeName = 'auto' | 'claro' | 'sepia' | 'oscuro';
 
 export type Settings = {
@@ -202,12 +226,14 @@ export const getSettings = () => current;
 export function useColors(): Colors {
   const scheme = useColorScheme();
   const { theme } = useSettings().settings;
+  const forzados = useContext(Forzados);
+  if (forzados) return forzados;
   if (theme === 'sepia') return sepia;
   if (theme === 'oscuro' || (theme === 'auto' && scheme === 'dark')) return dark;
   return light;
 }
 
-export const isDark = (c: Colors) => c === dark;
+export const isDark = (c: Colors) => c === dark || c === historia;
 
 export const serif = Platform.select({
   web: 'Georgia, "Iowan Old Style", "Times New Roman", serif',

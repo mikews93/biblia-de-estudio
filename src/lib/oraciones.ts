@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 import type { Entrada } from './diario';
+import { repartirPedidos } from './oraGuiada';
 import { cambio, registrar } from './sincronia';
 
 // Diario de oración: lo que la persona pide a Dios, los versículos que la acompañaron mientras oraba y, cuando
@@ -84,6 +85,14 @@ export async function nuevaOracion(titulo: string, detalle = '', versiculo?: Omi
   };
   save([oracion, ...state]);
   return oracion.id;
+}
+
+/** Los pedidos tocados al orar en el devocional: se acompañan los abiertos con el pasaje y se crean los nuevos. */
+export async function guardarPedidos(elegidos: string[], versiculo?: Omit<Acompana, 'added'>) {
+  await load();
+  const { acompanar: abiertas, crear } = repartirPedidos(elegidos, state);
+  if (versiculo) for (const id of abiertas) await acompanar(id, versiculo);
+  for (const titulo of crear) await nuevaOracion(titulo, '', versiculo);
 }
 
 export async function editarOracion(id: string, titulo: string, detalle: string) {

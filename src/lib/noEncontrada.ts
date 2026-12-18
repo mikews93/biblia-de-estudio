@@ -19,10 +19,10 @@ export function limpiarRuta(path: string): string | null {
 
 /** Pantallas del primer nivel de src/app a las que tiene sentido llevar (src/lib/noEncontrada.test.ts lo comprueba). */
 export const PANTALLAS = [
-  'acerca', 'apologetica', 'buscar', 'circulo', 'comunidades', 'concordancia', 'conexiones', 'correos', 'cuenta', 'desde-adan', 'descargas', 'despertador',
+  'acerca', 'apologetica', 'buscar', 'circulo', 'comunidades', 'concordancia', 'conexiones', 'correos', 'cuenta', 'desde-adan', 'descargas', 'despertador', 'devocional',
   'diario', 'diccionario', 'e', 'entrar', 'estudio', 'eventos', 'exportar', 'fuentes', 'genealogia', 'gracias', 'grupos', 'guardados', 'herejias', 'historia', 'hombres', 'iglesia',
   'instalar', 'invitar', 'jovenes', 'lectura', 'libros', 'mi-ano', 'mis-temas', 'modo', 'ninos', 'notas', 'notificaciones',
-  'objeto', 'ocasiones', 'p', 'palabras', 'panorama', 'pareja', 'personajes', 'planes', 'preguntar', 'privacidad', 'promesas', 'recibidos', 'recorridos',
+  'objeto', 'ocasiones', 'p', 'palabras', 'panorama', 'pareja', 'personajes', 'planes', 'preguntar', 'privacidad', 'profundo', 'promesas', 'recibidos', 'recorridos',
   'registro', 'recuperar', 'repaso', 'sellos', 'semana', 'sermones', 'sostener', 'taller', 'terminos', 'todo', 'video', 'vivo', 'vuelta',
 ] as const;
 

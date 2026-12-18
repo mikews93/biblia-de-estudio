@@ -13,7 +13,7 @@ export const TOQUES = {
   /** El panel que sale al tocar un versículo. */
   versiculo: [
     'estudiar', 'original', 'versiones', 'referencias', 'promesa', 'comentario', 'nota', 'compartir', 'copiar', 'orar',
-    'memorizar', 'preparar', 'resaltar', 'varios',
+    'memorizar', 'preparar', 'resaltar', 'varios', 'devocional',
   ],
   /** Lo que se toca en Hoy. */
   hoy: [

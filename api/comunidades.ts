@@ -288,6 +288,22 @@ create table if not exists presencia (
   t timestamptz not null default now(),
   primary key (clave, token)
 );
+-- «Voces de la iglesia» (Mike, 2026-12-18): pastores y líderes graban un minuto sobre el pasaje del devocional. Solo se
+-- muestran las aprobadas; la app no lo enseña hasta que haya voluntarios (src/components/estudio/VocesIglesia.tsx).
+create table if not exists voces_iglesia (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references usuarios on delete cascade,
+  iglesia text not null default '',
+  libro text not null,
+  capitulo int not null,
+  desde int,
+  hasta int,
+  audio text not null,
+  segundos int not null default 0,
+  estado text not null default 'pendiente',
+  creado timestamptz not null default now()
+);
+create index if not exists voces_iglesia_pasaje on voces_iglesia (libro, capitulo) where estado = 'aprobada';
 create table if not exists comentarios (
   id uuid primary key default gen_random_uuid(),
   publicacion_id uuid not null references publicaciones on delete cascade,
@@ -1794,6 +1810,24 @@ const actions: Record<string, Handler> = {
           and d.clave like p.clave || '/d/%' and d.valor #>> '{}' >= to_char(now() - interval '14 days', 'YYYY-MM-DD'))
       group by 1 having count(distinct p.usuario_id) >= 3`.catch(() => []);
     return { planes: Object.fromEntries(filas.map((f) => [f.def, f.n])) };
+  },
+
+  /**
+   * Las voces de la iglesia aprobadas para un pasaje (Mike, 2026-12-18): quién habla, de qué iglesia y su audio. Un
+   * versículo trae las que lo incluyen; sin versículo, las del capítulo.
+   */
+  async vocesDelPasaje({ sql, body }) {
+    const libro = typeof body.libro === 'string' && /^[a-z0-9]{2,4}$/.test(body.libro) ? body.libro : null;
+    const capitulo = Number(body.capitulo);
+    const versiculo = Number(body.versiculo) || null;
+    if (!libro || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150) throw new Fail('Pedido no válido');
+    const voces = await sql<{ id: string; nombre: string; iglesia: string; audio: string; segundos: number }[]>`
+      select v.id, coalesce(nullif(u.nombre, ''), 'Alguien') as nombre, v.iglesia, v.audio, v.segundos
+      from voces_iglesia v join usuarios u on u.id = v.usuario_id
+      where v.estado = 'aprobada' and v.libro = ${libro} and v.capitulo = ${capitulo}
+        and (${versiculo}::int is null or v.desde is null or ${versiculo}::int between v.desde and coalesce(v.hasta, v.desde))
+      order by v.creado desc limit 5`.catch(() => []);
+    return { voces };
   },
 
   /**

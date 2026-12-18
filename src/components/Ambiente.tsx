@@ -183,7 +183,7 @@ export function AmbienteHoja({ colors, onClose, onElegir, onApagar, titulo = 'Pa
 }
 
 /** Barra de volumen: se toca o se arrastra. */
-function Deslizador({ value, onChange, onEnd, colors }: { value: number; onChange: (v: number) => void; onEnd: () => void; colors: Colors }) {
+export function Deslizador({ value, onChange, onEnd, colors }: { value: number; onChange: (v: number) => void; onEnd: () => void; colors: Colors }) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const box = useRef({ x: 0, w: 1 });
   const at = (pageX: number) => onChange((pageX - box.current.x) / box.current.w);

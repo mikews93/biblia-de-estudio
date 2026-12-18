@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
+import Historias from '@/components/estudio/Historias';
 import { IconText } from '@/components/comunidad/ui';
 import { CheckIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Markdown, Sources } from '@/components/StudyText';
@@ -13,6 +15,8 @@ import { Book, Verse } from '@/lib/data';
 import AvisoDerechos from '@/components/AvisoDerechos';
 import { useCapitulo } from '@/lib/enVersion';
 import { parseDevocional, saveEntrada } from '@/lib/diario';
+import { ordenarPistas, PEDIDOS } from '@/lib/oraGuiada';
+import { guardarPedidos } from '@/lib/oraciones';
 import { useRacha } from '@/lib/racha';
 import { diasLabel, fechaLocal, siguienteHito } from '@/lib/rachaTexto';
 import { resplandorNuevo } from '@/lib/resplandor';
@@ -51,7 +55,22 @@ type Props = {
   after?: ReactNode;
   /** La versión libre con que trabajó la IA: el pasaje se lee en la de la persona y, si no carga, en esta (o la RV1909). */
   version?: { id: string; abbr: string };
+  /**
+   * Pantalla completa (src/app/devocional, Mike 2026-12-18 eligió «como historias»): los pasos ocupan toda la pantalla
+   * con la luz de la hora detrás, se pasa tocando a la izquierda o a la derecha (o con las flechas del teclado), y quien
+   * la abre pone lo de arriba (cerrar, música) y lo de abajo (la caja de preguntas).
+   */
+  pantalla?: { izquierda?: ReactNode; derecha?: ReactNode; abajo?: ReactNode; inicio?: ReactNode };
 };
+
+/** Cuenta un paso del devocional guiado (src/lib/usoClaves.ts): sin saber quién, una vez al día por teléfono. */
+const contar = (clave: string) => {
+  void import('@/lib/medir').then((m) => m.contar(clave)).catch(() => {});
+};
+const contarPaso = (paso: string) => contar(`funcion:devocional-${paso}`);
+/** El paso del embudo de Quilate (src/lib/usoClaves.ts EMBUDOS): `paso:devocional:<n>-<paso>`. */
+const EMBUDO = ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora'];
+const contarEmbudo = (i: number) => contar(`paso:devocional:${i < EMBUDO.length ? EMBUDO[i] : '6-amen'}`);
 
 const STEPS = [
   { key: 'quietud', label: 'Aquiétate', title: 'Aquiétate', hint: 'Prepara el corazón', min: 1 },
@@ -72,12 +91,15 @@ const ORA: Record<string, { icon: (p: IconProps) => ReactNode; hint: string }> =
 const AROUND = 3;
 const native = Platform.OS !== 'web';
 
+/** Sin las marcas de cita ni el formato, para leerlo grande. */
+const limpiar = (t: string) => t.replace(/\s*⟦\d+⟧/g, '').replace(/\*\*?|__?/g, '').trim();
+
 /**
  * Devocional guiado en cinco pasos: aquietarse, leer despacio, meditar con preguntas, elegir un paso
  * para hoy y orar con pistas del texto. La IA abre el texto y pregunta; lo que la persona escribe es suyo
  * y se guarda en su diario.
  */
-export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version }: Props) {
+export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version, pantalla }: Props) {
   const colors = useColors();
   // El paso y lo escrito sobreviven a seguir un enlace y volver atrás (src/lib/recordado.ts).
   const keep = keepKey ?? `${studyKeep(book.id, chapter, verse)}devocional.`;
@@ -88,6 +110,9 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const [palabra, setPalabra] = useKept(`${keep}palabra`, '');
   const [oracion, setOracion] = useKept(`${keep}oracion`, '');
   const [paso, setPaso] = useKept(`${keep}hoy`, '');
+  // Orar sin escribir: una pista por pantalla y, en «Pide», pedidos para tocar (src/lib/oraGuiada.ts).
+  const [oraI, setOraI] = useKept(`${keep}orai`, 0);
+  const [pidio, setPidio] = useKept<string[]>(`${keep}pidio`, []);
   const [saved, setSaved] = useKept(`${keep}guardado`, false);
   const [sharing, setSharing] = useState(false);
   const [marked, setMarked] = useKept<number | null>(`${keep}marcado`, null);
@@ -96,8 +121,29 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const range = !!verse && !!hasta && hasta > verse;
   const passage = verse ? `${book.name} ${chapter}:${verse}${range ? `-${hasta}` : ''}` : `${book.name} ${chapter}`;
 
+  const pantallaScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // El embudo empieza al abrir la pantalla; salir sin guardar cuenta como dejarlo a medias (Quilate, ADR 0012).
+  const savedRef = useRef(saved);
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
+  const esPantalla = !!pantalla;
+  useEffect(() => {
+    if (!esPantalla) return;
+    if (!savedRef.current) contarEmbudo(0);
+    return () => {
+      if (!savedRef.current) contar('abandono:devocional');
+    };
+  }, [esPantalla]);
   const setStep = (i: number) => {
+    if (i === STEPS.length - 1 && i > step) setOraI(0);
+    // Hasta qué paso llega la gente (Mike, 2026-12-18: «si se quedan en algún punto»): una vez al día por teléfono.
+    if (i > step && STEPS[i]) {
+      contarPaso(STEPS[i].key);
+      contarEmbudo(i);
+    }
     setStepState(i);
+    pantallaScroll.current?.scrollTo({ y: 0, animated: false });
     onStep?.();
   };
 
@@ -137,11 +183,21 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       reference: passage,
       palabra: palabra.trim(),
       oracion: oracion.trim(),
+      ...(pidio.length ? { pidio } : {}),
       paso: paso.trim(),
       llevar: llevarVerse ? { verse: llevarVerse[0], text: llevarVerse[1] } : undefined,
       created: Date.now(),
     });
+    if (pidio.length) {
+      const v = llevarVerse ?? verses.find(([n]) => n === verse);
+      await guardarPedidos(
+        pidio,
+        v ? { book: book.id, chapter, verse: v[0], reference: `${book.name} ${chapter}:${v[0]}`, text: v[1] } : undefined,
+      );
+    }
     setSaved(true);
+    contarEmbudo(STEPS.length);
+    contar('funcion:devocional');
     onSaved?.(id);
     onStep?.();
   };
@@ -155,21 +211,36 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const meta = STEPS[step];
   const next = STEPS[step + 1];
   const waitingAI = step >= 2 && !d.observa && !problem;
+  // Si la IA falla al meditar, el devocional se corta ahí: se cuenta aparte para no confundirlo con quien se va.
+  const fallaIA = step >= 2 && !!problem;
+  // A pantalla completa (diseño B): sin tarjetas, la letra grande sobre la noche cálida.
+  const inm = !!pantalla;
+  const pistas = useMemo(() => ordenarPistas(d.ora), [d.ora]);
+  const pista = pistas[Math.min(oraI, Math.max(0, pistas.length - 1))];
+  const infoPista = pista ? ORA[pista.label] : undefined;
+  const ultimaPista = oraI >= pistas.length - 1;
+  // En «Ora», tocar a los lados pasa de pista antes que de paso.
+  const irPaso = (i: number) => {
+    if (inm && step === STEPS.length - 1 && !saved) {
+      if (i > step) {
+        if (!ultimaPista) setOraI(oraI + 1);
+        return;
+      }
+      if (i === step - 1 && oraI > 0) {
+        setOraI(oraI - 1);
+        return;
+      }
+    }
+    setStep(i);
+  };
+  useEffect(() => {
+    if (fallaIA) contarPaso('ia-fallo');
+  }, [fallaIA]);
 
-  return (
-    <View>
-      {!saved && (
-        <StepHeader
-          step={step}
-          onStep={(i) => i < step && setStep(i)}
-          colors={colors}
-          kicker={tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
-          title={meta.title}
-          hint={meta.hint}
-        />
-      )}
 
-      {step === 0 && (
+  const cuerpo = (
+    <>
+      {step === 0 && !inm && (
         <Appear key="quietud" style={styles.step}>
           <Sanctuary colors={colors} />
           <Text style={[styles.lead, { color: colors.muted, textAlign: 'center', marginTop: 18 }]}>
@@ -177,20 +248,34 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           </Text>
         </Appear>
       )}
+      {step === 0 && inm && (
+        <Appear key="quietud" style={{ alignItems: 'center' }}>
+          <Sanctuary colors={colors} desnudo />
+          {pantalla?.inicio}
+        </Appear>
+      )}
 
       {step === 1 && (
         <Appear key="lee" style={styles.step}>
-          <View style={[styles.paper, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={inm ? styles.paperDesnudo : [styles.paper, { borderColor: colors.border, backgroundColor: colors.surface }]}>
             <View style={styles.paperHead}>
               <Text style={[styles.paperRef, { color: colors.accent }]}>
                 {readingRef.toUpperCase()}
                 {capitulo ? ` · ${capitulo.sigla}` : ''}
               </Text>
               <Pressable
-                onPress={() => playChapter(book.id, chapter, `${book.name} ${chapter}`)}
+                onPress={() =>
+                  reading.length && verse
+                    ? playChapter(book.id, chapter, readingRef, undefined, {
+                        desde: reading[0][0],
+                        hasta: reading[reading.length - 1][0],
+                        versiculos: verses.map(([n, t]) => [n, t] as [number, string]),
+                      })
+                    : playChapter(book.id, chapter, `${book.name} ${chapter}`)
+                }
                 style={({ pressed }) => [styles.listen, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
-                accessibilityLabel={`Escuchar ${book.name} ${chapter}`}
+                accessibilityLabel={`Escuchar ${verse && reading.length ? readingRef : `${book.name} ${chapter}`}`}
               >
                 <IconText icon={ListenIcon} color={colors.accent} size={14} gap={5}>
                   <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>{tr('Escuchar')}</Text>
@@ -198,7 +283,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               </Pressable>
             </View>
             {reading.length ? (
-              <Text style={[styles.readingText, { color: colors.text }]}>
+              <Text style={[styles.readingText, inm && styles.readingGrande, { color: colors.text }]}>
                 {reading.map(([n, t]) => (
                   <Text
                     key={n}
@@ -208,7 +293,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                       marked === n && { backgroundColor: colors.highlight, color: colors.text },
                     ]}
                   >
-                    <Text style={[styles.verseNum, { color: colors.accent }]}>{n} </Text>
+                    <Text style={[styles.verseNum, inm && styles.verseNumGrande, { color: colors.accent }]}>{n} </Text>
                     {t}{' '}
                   </Text>
                 ))}
@@ -244,7 +329,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
 
       {step === 2 && !!d.observa && (
         <Appear key="medita" style={styles.step}>
-          <View style={[styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={inm ? styles.insightDesnudo : [styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={[styles.insightRule, { backgroundColor: colors.accent }]} />
             <View style={{ flex: 1 }}>
               <Label colors={colors}>{tr('LO QUE DICE EL TEXTO')}</Label>
@@ -255,12 +340,21 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             {tr('PARA MEDITAR')}
           </Label>
           {d.medita.map((q, i) => (
-            <Appear key={i} delay={i * 90} style={styles.question}>
-              <View style={[styles.qNum, { backgroundColor: colors.accentSoft }]}>
-                <Text style={[styles.qNumText, { color: colors.accent }]}>{i + 1}</Text>
-              </View>
+            <Appear key={i} delay={i * 90} style={inm ? styles.questionGrande : styles.question}>
+              {inm ? (
+                <Text style={[styles.qNumGrande, { color: colors.warm }]}>{i + 1}</Text>
+              ) : (
+                <View style={[styles.qNum, { backgroundColor: colors.accentSoft }]}>
+                  <Text style={[styles.qNumText, { color: colors.accent }]}>{i + 1}</Text>
+                </View>
+              )}
               <View style={{ flex: 1, paddingTop: 3 }}>
-                <Markdown text={q} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
+                {inm ? (
+                  // Grande y en serif, como el diseño B; las citas siguen abajo, en las fuentes.
+                  <Text style={[styles.preguntaGrande, { color: colors.text }]}>{q.replace(/\s*⟦\d+⟧/g, '').replace(/\*\*?|__?/g, '').trim()}</Text>
+                ) : (
+                  <Markdown text={q} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
+                )}
               </View>
             </Appear>
           ))}
@@ -270,6 +364,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             value={palabra}
             onChange={setPalabra}
             colors={colors}
+            hoja={inm}
           />
         </Appear>
       )}
@@ -312,11 +407,70 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             value={paso}
             onChange={setPaso}
             colors={colors}
+            hoja={inm}
           />
         </Appear>
       )}
 
-      {step === 4 && !!d.observa && !saved && (
+      {step === 4 && !!d.observa && !saved && inm && pista && (
+        // Se ora, no se redacta (Mike 2026-12-18): una pista a la vez, «Amén» para seguir; escribir no hace falta.
+        <Appear key={`ora-${oraI}`} style={[styles.step, { alignItems: 'center' }]}>
+          <View style={styles.oraHead}>
+            {infoPista && <infoPista.icon color={colors.warm} size={16} strokeWidth={2} />}
+            <Text style={[styles.prayLabel, { color: colors.warm }]}>
+              {tr(pista.label).toUpperCase()}
+              {infoPista ? ` · ${tr(infoPista.hint).toUpperCase()}` : ''}
+            </Text>
+          </View>
+          <Text style={[styles.preguntaGrande, { color: colors.text, textAlign: 'center' }]}>
+            {limpiar(pista.text.charAt(0).toUpperCase() + pista.text.slice(1))}
+          </Text>
+          {pista.label === 'Pide' && (
+            <View style={styles.pedidos}>
+              {PEDIDOS.map((p) => {
+                const on = pidio.includes(p);
+                return (
+                  <Pressable
+                    key={p}
+                    onPress={() => setPidio(on ? pidio.filter((x) => x !== p) : [...pidio, p])}
+                    style={({ pressed }) => [
+                      styles.pedido,
+                      { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : 'transparent' },
+                      pressed && { opacity: 0.75 },
+                    ]}
+                    accessibilityRole="checkbox"
+                    aria-checked={on}
+                  >
+                    <Text style={{ color: on ? colors.text : colors.muted, fontSize: 14, fontWeight: on ? '700' : '500' }}>{tr(p)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          <View style={styles.oraPausa}>
+            <Breath colors={colors} size={40} />
+            <Text style={[styles.oraDilo, { color: colors.muted }]}>
+              {pista.label === 'Pide'
+                ? tr('Toca por qué quieres orar y díselo a Dios con tus palabras. Irá a tu diario de oración.')
+                : tr('Díselo a Dios con tus palabras, en silencio o en voz alta.')}
+            </Text>
+          </View>
+          {!ultimaPista && (
+            <Pressable
+              onPress={() => setOraI(oraI + 1)}
+              style={({ pressed }) => [styles.oraAmen, { borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
+              accessibilityRole="button"
+            >
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 15 }}>{tr('Amén ›')}</Text>
+            </Pressable>
+          )}
+          <Text style={[styles.oraCuenta, { color: colors.muted }]}>
+            {oraI + 1} / {pistas.length}
+          </Text>
+        </Appear>
+      )}
+
+      {step === 4 && !!d.observa && !saved && !inm && (
         <Appear key="ora" style={styles.step}>
           <Text style={[styles.lead, { color: colors.muted }]}>
             {tr('Estas pistas salen del texto. No hace falta usarlas todas: son para empezar a hablar con Él.')}
@@ -344,11 +498,40 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               );
             })}
           </View>
-          <Journal label={tr('Tu oración')} placeholder={tr('Señor…')} value={oracion} onChange={setOracion} colors={colors} tall />
+          <Journal label={tr('Tu oración')} placeholder={tr('Señor…')} value={oracion} onChange={setOracion} colors={colors} tall hoja={inm} />
         </Appear>
       )}
 
-      {saved && (
+      {saved && inm && (
+        // Todo en una pantalla, sin bajar (Mike 2026-12-18): el resumen va en el diario.
+        <View style={styles.doneCompacto}>
+          <Halo colors={colors} size={92} />
+          <Appear delay={150}>
+            <Text style={[styles.doneTitle, styles.doneTitleCompacto, { color: colors.text }]}>{tr('Amén')}</Text>
+            <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 14, lineHeight: 20 }}>
+              {tr('Quedó en tu diario. Solo tú lo ves.')}
+            </Text>
+          </Appear>
+          <RachaAmen colors={colors} />
+          {llevarVerse && (
+            <Appear delay={300} style={{ alignSelf: 'stretch' }}>
+              <Carry colors={colors} book={book} chapter={chapter} verse={llevarVerse} onShare={() => setSharing(true)} compacta />
+            </Appear>
+          )}
+          {after && (
+            <Appear delay={380} style={{ alignSelf: 'stretch', marginTop: 12 }}>
+              {after}
+            </Appear>
+          )}
+          <Appear delay={440}>
+            <Pressable onPress={openDiario} hitSlop={8} style={({ pressed }) => [{ marginTop: 14 }, pressed && { opacity: 0.7 }]}>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{tr('Ver mi diario ›')}</Text>
+            </Pressable>
+          </Appear>
+        </View>
+      )}
+
+      {saved && !inm && (
         <View style={styles.done}>
           <Halo colors={colors} />
           <Appear delay={150}>
@@ -395,7 +578,67 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         </View>
       )}
 
-      {step >= 2 && ready && sources.length > 0 && <FoldedSources sources={sources} colors={colors} onOpen={onOpen} />}
+      {step >= 2 && ready && sources.length > 0 && !(inm && saved) && <FoldedSources sources={sources} colors={colors} onOpen={onOpen} />}
+    </>
+  );
+
+  if (pantalla) {
+    return (
+      <Pasos
+        step={step}
+        saved={saved}
+        puedeSeguir={step < 2 || ready}
+        onStep={irPaso}
+        interior={step === STEPS.length - 1 && !saved && ready ? { despues: !ultimaPista } : undefined}
+        colors={colors}
+        scrollRef={pantallaScroll}
+        izquierda={pantalla.izquierda}
+        derecha={pantalla.derecha}
+        abajo={pantalla.abajo}
+        guardar={
+          step === STEPS.length - 1 && !saved && ready && ultimaPista ? (
+            <Pressable
+              onPress={save}
+              style={({ pressed }) => [styles.primary, styles.pGuardar, { backgroundColor: colors.accent }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Terminar')}</Text>
+            </Pressable>
+          ) : null
+        }
+      >
+        {cuerpo}
+        {sharing && llevarVerse && (
+          <VerseImage
+            verse={{
+              book: book.id,
+              chapter,
+              verse: llevarVerse[0],
+              text: llevarVerse[1],
+              reference: `${book.name} ${chapter}:${llevarVerse[0]}`,
+              version: capitulo?.sigla ?? version?.abbr ?? tr('RV1909'),
+            }}
+            onClose={() => setSharing(false)}
+          />
+        )}
+      </Pasos>
+    );
+  }
+
+  return (
+    <View>
+      {!saved && (
+        <StepHeader
+          step={step}
+          onStep={(i) => i < step && setStep(i)}
+          colors={colors}
+          kicker={tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
+          title={meta.title}
+          hint={meta.hint}
+        />
+      )}
+
+      {cuerpo}
 
       {!saved && (
         <View style={styles.nav}>
@@ -450,6 +693,66 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         />
       )}
     </View>
+  );
+}
+
+/** El devocional a pantalla completa, como historias (src/components/estudio/Historias.tsx). */
+function Pasos({
+  step,
+  saved,
+  puedeSeguir,
+  onStep,
+  colors,
+  scrollRef,
+  izquierda,
+  derecha,
+  abajo,
+  guardar,
+  interior,
+  children,
+}: {
+  /** En «Ora» quedan pistas por orar: tocar a la derecha pasa a la siguiente pista. */
+  interior?: { despues: boolean };
+  step: number;
+  saved: boolean;
+  puedeSeguir: boolean;
+  onStep: (i: number) => void;
+  colors: Colors;
+  scrollRef: React.RefObject<ComponentRef<typeof ScrollView> | null>;
+  izquierda?: ReactNode;
+  derecha?: ReactNode;
+  abajo?: ReactNode;
+  guardar?: ReactNode;
+  children: ReactNode;
+}) {
+  const meta = STEPS[step];
+  return (
+    <Historias
+      partes={STEPS.map((s) => s.label)}
+      actual={step}
+      terminada={saved}
+      puedeSeguir={puedeSeguir}
+      onIr={onStep}
+      haySiguienteDentro={interior?.despues}
+      colors={colors}
+      scrollRef={scrollRef}
+      izquierda={izquierda}
+      derecha={derecha}
+      abajo={abajo}
+      kicker={saved ? '' : `${tr(meta.label).toUpperCase()} · ${tr('{min} MIN', { min: meta.min })}`}
+      centrar
+      clave={meta.key}
+      tip={
+        !saved && step < 2
+          ? step === 0
+            ? tr('Toca a la derecha cuando estés listo ›')
+            : tr('Toca a la derecha cuando lo hayas leído ›')
+          : undefined
+      }
+    >
+      {children}
+      {guardar}
+    </Historias>
   );
 }
 
@@ -536,7 +839,7 @@ function Breath({ colors, size, running = true }: { colors: Colors; size: number
 }
 
 /** El inicio del devocional: la luz que respira, Salmo 119:18 y un minuto de silencio opcional. */
-function Sanctuary({ colors }: { colors: Colors }) {
+function Sanctuary({ colors, desnudo }: { colors: Colors; desnudo?: boolean }) {
   const [left, setLeft] = useState<number | null>(null);
   const ORB = 150;
   const R = 70;
@@ -553,7 +856,7 @@ function Sanctuary({ colors }: { colors: Colors }) {
   }, [left]);
 
   return (
-    <View style={[styles.sanctuary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={desnudo ? styles.sanctuaryDesnudo : [styles.sanctuary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={{ width: ORB, height: ORB, alignItems: 'center', justifyContent: 'center' }}>
         <Breath colors={colors} size={ORB} />
         {left !== null && (
@@ -579,11 +882,20 @@ function Sanctuary({ colors }: { colors: Colors }) {
           </>
         )}
       </View>
-      <Text style={[styles.quoteText, { color: colors.text }]}>{tr('«Abre mis ojos, y miraré las maravillas de tu ley.»')}</Text>
+      {desnudo && (
+        <Text style={[styles.respira, { color: colors.text }]}>{tr('Respira despacio. Pide a Dios que te hable por su Palabra.')}</Text>
+      )}
+      <Text style={[styles.quoteText, desnudo && styles.quotePequena, { color: desnudo ? colors.muted : colors.text }]}>
+        {tr('«Abre mis ojos, y miraré las maravillas de tu ley.»')}
+      </Text>
       <Text style={[styles.quoteRef, { color: colors.accent }]}>{tr('SALMO 119:18')}</Text>
       <Pressable
         onPress={() => setLeft(left === null ? 60 : null)}
-        style={({ pressed }) => [styles.silenceBtn, { borderColor: colors.border, backgroundColor: colors.background }, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [
+          styles.silenceBtn,
+          { borderColor: colors.border, backgroundColor: desnudo ? 'transparent' : colors.background },
+          pressed && { opacity: 0.7 },
+        ]}
         accessibilityRole="button"
       >
         <Text style={{ color: left === null ? colors.text : colors.muted, fontWeight: '600', fontSize: 14 }}>
@@ -595,21 +907,73 @@ function Sanctuary({ colors }: { colors: Colors }) {
 }
 
 /** Al guardar: un halo que se abre alrededor del ✓. */
-function Halo({ colors }: { colors: Colors }) {
+function Halo({ colors, size = 140 }: { colors: Colors; size?: number }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(t, { toValue: 1, friction: 6, tension: 60, useNativeDriver: native }).start();
   }, [t]);
   const scale = t.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
   return (
-    <View style={styles.halo}>
+    <View style={[styles.halo, { width: size, height: size }]}>
       <View style={StyleSheet.absoluteFill}>
-        <Breath colors={colors} size={140} />
+        <Breath colors={colors} size={size} />
       </View>
       <Animated.View style={[styles.doneMark, { backgroundColor: colors.accent, transform: [{ scale }], opacity: t }]}>
         <CheckIcon color={colors.surface} size={28} strokeWidth={2.6} />
       </Animated.View>
     </View>
+  );
+}
+
+/** La hoja para escribir: la caja grande arriba (el teclado sube por debajo), «Listo» para volver al paso. */
+function HojaEscribir({
+  label,
+  placeholder,
+  value,
+  onChange,
+  colors,
+  onClose,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (t: string) => void;
+  colors: Colors;
+  onClose: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal animationType="slide" visible onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+        <View style={styles.hoja}>
+          <View style={styles.hojaHead}>
+            <IconText icon={LockIcon} color={colors.muted} size={12} gap={5}>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Solo tú lo ves')}</Text>
+            </IconText>
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.listo, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 14 }}>{tr('Listo')}</Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.hojaLabel, { color: colors.warm }]}>{label}</Text>
+          <TextInput
+            value={value}
+            onChangeText={onChange}
+            placeholder={placeholder}
+            placeholderTextColor={colors.muted}
+            multiline
+            autoFocus
+            maxLength={2000}
+            style={[styles.hojaInput, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+            accessibilityLabel={label}
+          />
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -620,6 +984,7 @@ function Journal({
   onChange,
   colors,
   tall,
+  hoja,
 }: {
   label: string;
   placeholder: string;
@@ -627,8 +992,43 @@ function Journal({
   onChange: (t: string) => void;
   colors: Colors;
   tall?: boolean;
+  /**
+   * A pantalla completa (Mike 2026-12-18: «escribir quizá sea complicado y el teclado oculte ese campo»): una fila que
+   * abre una hoja para escribir, con la caja arriba, donde el teclado no la tapa.
+   */
+  hoja?: boolean;
 }) {
   const [focus, setFocus] = useState(false);
+  const [abierta, setAbierta] = useState(false);
+  if (hoja) {
+    const escrito = value.trim();
+    return (
+      <>
+        <Pressable
+          onPress={() => setAbierta(true)}
+          accessibilityRole="button"
+          accessibilityLabel={escrito ? `${label}: ${escrito}` : label}
+          style={({ pressed }) => [styles.fila, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+        >
+          <View style={[styles.filaIcono, { backgroundColor: colors.accentSoft }]}>
+            <PencilIcon color={colors.accent} size={15} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.filaLabel, { color: escrito ? colors.muted : colors.text }]}>{label}</Text>
+            {!!escrito && (
+              <Text style={[styles.filaTexto, { color: colors.text }]} numberOfLines={2}>
+                {escrito}
+              </Text>
+            )}
+          </View>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{escrito ? tr('Editar') : tr('Escribir')}</Text>
+        </Pressable>
+        {abierta && (
+          <HojaEscribir label={label} placeholder={placeholder} value={value} onChange={onChange} colors={colors} onClose={() => setAbierta(false)} />
+        )}
+      </>
+    );
+  }
   return (
     <View
       style={[
@@ -670,17 +1070,19 @@ function Carry({
   chapter,
   verse,
   onShare,
+  compacta,
 }: {
   colors: Colors;
   book: Book;
   chapter: number;
   verse: Verse;
   onShare: () => void;
+  compacta?: boolean;
 }) {
   return (
-    <View style={[styles.carry, { backgroundColor: colors.accentSoft }]}>
+    <View style={[styles.carry, compacta && styles.carryCompacta, { backgroundColor: colors.accentSoft }]}>
       <Text style={[styles.carryKicker, { color: colors.accent }]}>{tr('LLÉVALO CONTIGO')}</Text>
-      <Text style={[styles.carryText, { color: colors.text }]}>«{verse[1]}»</Text>
+      <Text style={[styles.carryText, compacta && styles.carryTextCompacto, { color: colors.text }]}>«{verse[1]}»</Text>
       <View style={styles.carryFoot}>
         <Text style={{ color: colors.muted, fontSize: 13 }}>
           {book.name} {chapter}:{verse[0]}
@@ -714,6 +1116,7 @@ function Label({ children, colors, style }: { children: ReactNode; colors: Color
 }
 
 const styles = StyleSheet.create({
+  pGuardar: { alignSelf: 'center', marginTop: 24, paddingHorizontal: 28 },
   racha: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14, alignSelf: 'center' },
   header: { paddingTop: 16 },
   segments: { flexDirection: 'row', gap: 6, marginBottom: 18 },
@@ -732,6 +1135,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     alignItems: 'center',
   },
+  sanctuaryDesnudo: { alignItems: 'center', alignSelf: 'stretch' },
+  respira: { fontFamily: serif, fontSize: 27, lineHeight: 37, textAlign: 'center', marginTop: 18, marginBottom: 18 },
+  quotePequena: { fontSize: 16, lineHeight: 24 },
+  paperDesnudo: { paddingTop: 4 },
+  readingGrande: { fontSize: 22, lineHeight: 35 },
+  verseNumGrande: { lineHeight: 35 },
+  insightDesnudo: { flexDirection: 'row', gap: 14 },
+  questionGrande: { marginTop: 16, gap: 0 },
+  preguntaGrande: { fontFamily: serif, fontSize: 22, lineHeight: 31 },
+  qNumGrande: { fontFamily: serif, fontSize: 30, lineHeight: 36 },
   quoteText: { fontFamily: serif, fontSize: 22, lineHeight: 32, textAlign: 'center', fontStyle: 'italic', marginTop: 4 },
   quoteRef: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginTop: 10 },
   silenceBtn: { borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10, marginTop: 20 },
@@ -751,6 +1164,13 @@ const styles = StyleSheet.create({
   qNum: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   qNumText: { fontFamily: serif, fontSize: 16, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  oraHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
+  pedidos: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 },
+  pedido: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  oraPausa: { alignItems: 'center', gap: 10, marginTop: 26 },
+  oraDilo: { fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 300 },
+  oraAmen: { marginTop: 22, borderWidth: 1, borderRadius: 999, paddingHorizontal: 26, paddingVertical: 11 },
+  oraCuenta: { marginTop: 14, fontSize: 12, letterSpacing: 1 },
   prayCard: {
     flexGrow: 1,
     flexBasis: 260,
@@ -763,6 +1183,15 @@ const styles = StyleSheet.create({
   prayHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   prayIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   prayLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, marginTop: 22 },
+  filaIcono: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  filaLabel: { fontSize: 14, fontWeight: '700' },
+  filaTexto: { fontFamily: serif, fontSize: 16, lineHeight: 22, marginTop: 2 },
+  hoja: { flex: 1, paddingHorizontal: 24, paddingTop: 18, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  hojaHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
+  listo: { borderRadius: 18, paddingHorizontal: 18, paddingVertical: 8 },
+  hojaLabel: { fontFamily: serif, fontSize: 24, lineHeight: 31, marginBottom: 10 },
+  hojaInput: { flex: 1, fontFamily: serif, fontSize: 21, lineHeight: 31, textAlignVertical: 'top' },
   journal: { borderWidth: 1, borderRadius: 18, padding: 16, marginTop: 18 },
   journalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   journalLabel: { fontSize: 13, fontWeight: '700' },
@@ -784,6 +1213,10 @@ const styles = StyleSheet.create({
   summaryQuote: { fontFamily: serif, fontSize: 17, lineHeight: 25, fontStyle: 'italic' },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: 14 },
   carry: { borderRadius: 20, padding: 20, marginTop: 14 },
+  carryCompacta: { padding: 16, borderRadius: 18 },
+  carryTextCompacto: { fontSize: 17, lineHeight: 24, marginTop: 6 },
+  doneCompacto: { alignItems: 'center' },
+  doneTitleCompacto: { fontSize: 30, marginTop: 0, marginBottom: 2 },
   carryKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
   carryText: { fontFamily: serif, fontSize: 19, lineHeight: 28, marginTop: 8 },
   carryFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },

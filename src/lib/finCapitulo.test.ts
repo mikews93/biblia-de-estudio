@@ -11,6 +11,12 @@ describe('elegirSugerencia', () => {
     expect(elegirSugerencia({ juntos: true }, 'gen', 5, [])).toBe('juntos');
   });
 
+  it('en la web, instalar la app va después del reto y antes de los avisos', () => {
+    expect(elegirSugerencia({ reto: true, app: true, avisos: true }, 'jhn', 3, [])).toBe('reto');
+    expect(elegirSugerencia({ app: true, avisos: true, juntos: true }, 'jhn', 3, [])).toBe('app');
+    expect(elegirSugerencia({ app: true, avisos: true }, 'jhn', 3, [claveCerrada('app', 'jhn', 3)])).toBe('avisos');
+  });
+
   it('lo cerrado en este capítulo deja su lugar a la siguiente, pero no en otro capítulo', () => {
     const cerradas = [claveCerrada('sermones', 'gen', 5)];
     expect(elegirSugerencia({ sermones: true, mapa: true }, 'gen', 5, cerradas)).toBe('mapa');

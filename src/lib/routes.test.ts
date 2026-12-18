@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOOKS } from '../../tests/fixtures/books';
-import { BOOK_SLUGS, bookIdFromParam, chapterHref, enLector, verseHref } from './routes';
+import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref, enLector, verseHref } from './routes';
 
 describe('rutas en español', () => {
   it('cada libro tiene un nombre de URL único y sin acentos', () => {
@@ -27,6 +27,13 @@ describe('rutas en español', () => {
 
   it('ida y vuelta: del código a la URL y de la URL al código', () => {
     for (const b of BOOKS) expect(bookIdFromParam(chapterHref(b.id, 1).split('/')[1])).toBe(b.id);
+  });
+});
+
+describe('devocional a pantalla completa', () => {
+  it('lleva el tema de «Para ti» cuando el devocional sale de lo que se pidió al orar', () => {
+    expect(devocionalHref('jhn', 14, 27, undefined, true, 'ansiedad')).toBe('/devocional/juan/14?v=27&pensar=1&pt=ansiedad');
+    expect(devocionalHref('jhn', 14, 27)).toBe('/devocional/juan/14?v=27');
   });
 });
 
