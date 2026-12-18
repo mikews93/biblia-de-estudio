@@ -53,6 +53,11 @@ type Props = {
   version?: { id: string; abbr: string };
 };
 
+/** Cuenta un paso del devocional guiado (src/lib/usoClaves.ts): sin saber quién, una vez al día por teléfono. */
+const contarPaso = (paso: string) => {
+  void import('@/lib/medir').then((m) => m.contar(`funcion:devocional-${paso}`)).catch(() => {});
+};
+
 const STEPS = [
   { key: 'quietud', label: 'Aquiétate', title: 'Aquiétate', hint: 'Prepara el corazón', min: 1 },
   { key: 'lee', label: 'Lee', title: 'Lee despacio', hint: 'Dos veces, sin prisa', min: 2 },
@@ -97,6 +102,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const passage = verse ? `${book.name} ${chapter}:${verse}${range ? `-${hasta}` : ''}` : `${book.name} ${chapter}`;
 
   const setStep = (i: number) => {
+    // Hasta qué paso llega la gente (Mike, 2026-12-18: «si se quedan en algún punto»): una vez al día por teléfono.
+    if (i > step && STEPS[i]) contarPaso(STEPS[i].key);
     setStepState(i);
     onStep?.();
   };
@@ -155,6 +162,11 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const meta = STEPS[step];
   const next = STEPS[step + 1];
   const waitingAI = step >= 2 && !d.observa && !problem;
+  // Si la IA falla al meditar, el devocional se corta ahí: se cuenta aparte para no confundirlo con quien se va.
+  const fallaIA = step >= 2 && !!problem;
+  useEffect(() => {
+    if (fallaIA) contarPaso('ia-fallo');
+  }, [fallaIA]);
 
   return (
     <View>

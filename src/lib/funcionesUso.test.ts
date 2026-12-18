@@ -9,6 +9,8 @@ describe('claves de toques', () => {
     expect(claveToqueValida('toque:versiculo:referencias')).toBe(true);
     expect(claveDeUsoValida('toque:hoy:devocional')).toBe(true);
     expect(claveDeUsoValida('funcion:devocional-terminar')).toBe(true);
+    expect(claveDeUsoValida('funcion:devocional-medita')).toBe(true);
+    expect(claveDeUsoValida('funcion:devocional-ia-fallo')).toBe(true);
     expect(claveDeUsoValida('toque:versiculo:inventado')).toBe(false);
     expect(claveDeUsoValida('toque:otra:estudiar')).toBe(false);
     expect(claveDeUsoValida('toque:hoy:devocional:extra')).toBe(false);

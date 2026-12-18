@@ -34,6 +34,8 @@ export const ACCIONES = [
   'invitar-app-ver', 'invitar-app-abrir', 'invitar-app-cerrar',
   // El devocional guiado: cuántos lo abren y cuántos lo terminan (guardan la entrada de Mi diario).
   'devocional-abrir', 'devocional-terminar',
+  // Hasta qué paso llegan (src/components/Devotional.tsx): Aquiétate → Lee → Medita → Vive → Ora, y si la IA falló.
+  'devocional-lee', 'devocional-medita', 'devocional-vive', 'devocional-ora', 'devocional-ia-fallo',
 ] as const;
 
 /** Lo que salió mal en el teléfono (sin el detalle, que va a /cuidar → Fallos). */
