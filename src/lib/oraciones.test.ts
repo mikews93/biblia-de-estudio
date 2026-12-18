@@ -26,6 +26,15 @@ describe('diario de oración', () => {
     expect(o.versiculos.map((v: { reference: string }) => v.reference)).toEqual(['Salmo 23:1', 'Filipenses 4:6']);
   });
 
+  it('los pedidos tocados en el devocional van al diario de oración sin duplicar los abiertos', async () => {
+    const { nuevaOracion, guardarPedidos } = await import('./oraciones');
+    await nuevaOracion('Por mi familia');
+    await guardarPedidos(['Por mi familia', 'Por paz'], salmo);
+    const lista = await saved();
+    expect(lista.map((o: { titulo: string }) => o.titulo).sort()).toEqual(['Por mi familia', 'Por paz']);
+    for (const o of lista) expect(o.versiculos.map((v: { reference: string }) => v.reference)).toEqual(['Salmo 23:1']);
+  });
+
   it('marca y desmarca la respuesta', async () => {
     const { nuevaOracion, responder, seguirOrando } = await import('./oraciones');
     const id = await nuevaOracion('Salud de Ana');

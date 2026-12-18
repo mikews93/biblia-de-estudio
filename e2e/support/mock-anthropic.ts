@@ -63,6 +63,11 @@ ${llevar}`,
   ),
 ].join('\n\n');
 
+const DEVOCIONAL = SEMANA.split('## Día 4 · ')[1]
+  .split('\n\n## Día 5')[0]
+  .replace(/^[^\n]*\n(Pasaje|Del domingo)[^\n]*\n(Del domingo[^\n]*\n)?/, '')
+  .replace(/^### /gm, '## ');
+
 /**
  * Un relato con citas a pasajes concretos (la de jésed, la palabra de la semana en las pruebas): cada tramo cita el
  * bloque de los documentos que empieza por «cita» («Génesis 24:27:», «Léxico…»).
@@ -321,6 +326,8 @@ function answer(body: Body): { text: string; cite: boolean; segments?: Segment[]
   }
   // Del sermón a tu semana: cinco días con el formato de src/lib/semanas.ts
   if (system.includes('Reglas de la semana')) return { text: SEMANA, cite: true };
+  // El devocional de un pasaje (pantalla /devocional): las mismas secciones que un día de la semana.
+  if (first.includes('Prepara el devocional de') && !followUp) return { text: DEVOCIONAL, cite: true };
   // El Taller con borrador (src/lib/borrador.ts): el mensaje completo, los cambios pedidos y el repaso hablado.
   if (system.includes('Reglas del borrador') && first.includes('Escribe el borrador completo')) return { text: '', cite: false, segments: BORRADOR };
   if (system.includes('Reglas del borrador') && first.includes('Esto quiero cambiar del borrador')) {

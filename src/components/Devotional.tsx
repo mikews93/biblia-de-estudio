@@ -15,6 +15,8 @@ import { Book, Verse } from '@/lib/data';
 import AvisoDerechos from '@/components/AvisoDerechos';
 import { useCapitulo } from '@/lib/enVersion';
 import { parseDevocional, saveEntrada } from '@/lib/diario';
+import { ordenarPistas, PEDIDOS } from '@/lib/oraGuiada';
+import { guardarPedidos } from '@/lib/oraciones';
 import { useRacha } from '@/lib/racha';
 import { diasLabel, fechaLocal, siguienteHito } from '@/lib/rachaTexto';
 import { resplandorNuevo } from '@/lib/resplandor';
@@ -89,6 +91,9 @@ const ORA: Record<string, { icon: (p: IconProps) => ReactNode; hint: string }> =
 const AROUND = 3;
 const native = Platform.OS !== 'web';
 
+/** Sin las marcas de cita ni el formato, para leerlo grande. */
+const limpiar = (t: string) => t.replace(/\s*⟦\d+⟧/g, '').replace(/\*\*?|__?/g, '').trim();
+
 /**
  * Devocional guiado en cinco pasos: aquietarse, leer despacio, meditar con preguntas, elegir un paso
  * para hoy y orar con pistas del texto. La IA abre el texto y pregunta; lo que la persona escribe es suyo
@@ -105,6 +110,9 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const [palabra, setPalabra] = useKept(`${keep}palabra`, '');
   const [oracion, setOracion] = useKept(`${keep}oracion`, '');
   const [paso, setPaso] = useKept(`${keep}hoy`, '');
+  // Orar sin escribir: una pista por pantalla y, en «Pide», pedidos para tocar (src/lib/oraGuiada.ts).
+  const [oraI, setOraI] = useKept(`${keep}orai`, 0);
+  const [pidio, setPidio] = useKept<string[]>(`${keep}pidio`, []);
   const [saved, setSaved] = useKept(`${keep}guardado`, false);
   const [sharing, setSharing] = useState(false);
   const [marked, setMarked] = useKept<number | null>(`${keep}marcado`, null);
@@ -128,6 +136,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
     };
   }, [esPantalla]);
   const setStep = (i: number) => {
+    if (i === STEPS.length - 1 && i > step) setOraI(0);
     // Hasta qué paso llega la gente (Mike, 2026-12-18: «si se quedan en algún punto»): una vez al día por teléfono.
     if (i > step && STEPS[i]) {
       contarPaso(STEPS[i].key);
@@ -174,10 +183,18 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       reference: passage,
       palabra: palabra.trim(),
       oracion: oracion.trim(),
+      ...(pidio.length ? { pidio } : {}),
       paso: paso.trim(),
       llevar: llevarVerse ? { verse: llevarVerse[0], text: llevarVerse[1] } : undefined,
       created: Date.now(),
     });
+    if (pidio.length) {
+      const v = llevarVerse ?? verses.find(([n]) => n === verse);
+      await guardarPedidos(
+        pidio,
+        v ? { book: book.id, chapter, verse: v[0], reference: `${book.name} ${chapter}:${v[0]}`, text: v[1] } : undefined,
+      );
+    }
     setSaved(true);
     contarEmbudo(STEPS.length);
     contar('funcion:devocional');
@@ -196,12 +213,30 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const waitingAI = step >= 2 && !d.observa && !problem;
   // Si la IA falla al meditar, el devocional se corta ahí: se cuenta aparte para no confundirlo con quien se va.
   const fallaIA = step >= 2 && !!problem;
+  // A pantalla completa (diseño B): sin tarjetas, la letra grande sobre la noche cálida.
+  const inm = !!pantalla;
+  const pistas = useMemo(() => ordenarPistas(d.ora), [d.ora]);
+  const pista = pistas[Math.min(oraI, Math.max(0, pistas.length - 1))];
+  const infoPista = pista ? ORA[pista.label] : undefined;
+  const ultimaPista = oraI >= pistas.length - 1;
+  // En «Ora», tocar a los lados pasa de pista antes que de paso.
+  const irPaso = (i: number) => {
+    if (inm && step === STEPS.length - 1 && !saved) {
+      if (i > step) {
+        if (!ultimaPista) setOraI(oraI + 1);
+        return;
+      }
+      if (i === step - 1 && oraI > 0) {
+        setOraI(oraI - 1);
+        return;
+      }
+    }
+    setStep(i);
+  };
   useEffect(() => {
     if (fallaIA) contarPaso('ia-fallo');
   }, [fallaIA]);
 
-  // A pantalla completa (diseño B): sin tarjetas, la letra grande sobre la noche cálida.
-  const inm = !!pantalla;
 
   const cuerpo = (
     <>
@@ -376,7 +411,65 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         </Appear>
       )}
 
-      {step === 4 && !!d.observa && !saved && (
+      {step === 4 && !!d.observa && !saved && inm && pista && (
+        // Se ora, no se redacta (Mike 2026-12-18): una pista a la vez, «Amén» para seguir; escribir no hace falta.
+        <Appear key={`ora-${oraI}`} style={[styles.step, { alignItems: 'center' }]}>
+          <View style={styles.oraHead}>
+            {infoPista && <infoPista.icon color={colors.warm} size={16} strokeWidth={2} />}
+            <Text style={[styles.prayLabel, { color: colors.warm }]}>
+              {tr(pista.label).toUpperCase()}
+              {infoPista ? ` · ${tr(infoPista.hint).toUpperCase()}` : ''}
+            </Text>
+          </View>
+          <Text style={[styles.preguntaGrande, { color: colors.text, textAlign: 'center' }]}>
+            {limpiar(pista.text.charAt(0).toUpperCase() + pista.text.slice(1))}
+          </Text>
+          {pista.label === 'Pide' && (
+            <View style={styles.pedidos}>
+              {PEDIDOS.map((p) => {
+                const on = pidio.includes(p);
+                return (
+                  <Pressable
+                    key={p}
+                    onPress={() => setPidio(on ? pidio.filter((x) => x !== p) : [...pidio, p])}
+                    style={({ pressed }) => [
+                      styles.pedido,
+                      { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : 'transparent' },
+                      pressed && { opacity: 0.75 },
+                    ]}
+                    accessibilityRole="checkbox"
+                    aria-checked={on}
+                  >
+                    <Text style={{ color: on ? colors.text : colors.muted, fontSize: 14, fontWeight: on ? '700' : '500' }}>{tr(p)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          <View style={styles.oraPausa}>
+            <Breath colors={colors} size={40} />
+            <Text style={[styles.oraDilo, { color: colors.muted }]}>
+              {pista.label === 'Pide'
+                ? tr('Toca por qué quieres orar y díselo a Dios con tus palabras. Irá a tu diario de oración.')
+                : tr('Díselo a Dios con tus palabras, en silencio o en voz alta.')}
+            </Text>
+          </View>
+          {!ultimaPista && (
+            <Pressable
+              onPress={() => setOraI(oraI + 1)}
+              style={({ pressed }) => [styles.oraAmen, { borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
+              accessibilityRole="button"
+            >
+              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 15 }}>{tr('Amén ›')}</Text>
+            </Pressable>
+          )}
+          <Text style={[styles.oraCuenta, { color: colors.muted }]}>
+            {oraI + 1} / {pistas.length}
+          </Text>
+        </Appear>
+      )}
+
+      {step === 4 && !!d.observa && !saved && !inm && (
         <Appear key="ora" style={styles.step}>
           <Text style={[styles.lead, { color: colors.muted }]}>
             {tr('Estas pistas salen del texto. No hace falta usarlas todas: son para empezar a hablar con Él.')}
@@ -494,20 +587,21 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         step={step}
         saved={saved}
         puedeSeguir={step < 2 || ready}
-        onStep={setStep}
+        onStep={irPaso}
+        interior={step === STEPS.length - 1 && !saved && ready ? { despues: !ultimaPista } : undefined}
         colors={colors}
         scrollRef={pantallaScroll}
         izquierda={pantalla.izquierda}
         derecha={pantalla.derecha}
         abajo={pantalla.abajo}
         guardar={
-          step === STEPS.length - 1 && !saved && ready ? (
+          step === STEPS.length - 1 && !saved && ready && ultimaPista ? (
             <Pressable
               onPress={save}
               style={({ pressed }) => [styles.primary, styles.pGuardar, { backgroundColor: colors.accent }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
               accessibilityRole="button"
             >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Guardar')}</Text>
+              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Terminar')}</Text>
             </Pressable>
           ) : null
         }
@@ -613,8 +707,11 @@ function Pasos({
   derecha,
   abajo,
   guardar,
+  interior,
   children,
 }: {
+  /** En «Ora» quedan pistas por orar: tocar a la derecha pasa a la siguiente pista. */
+  interior?: { despues: boolean };
   step: number;
   saved: boolean;
   puedeSeguir: boolean;
@@ -635,6 +732,7 @@ function Pasos({
       terminada={saved}
       puedeSeguir={puedeSeguir}
       onIr={onStep}
+      haySiguienteDentro={interior?.despues}
       colors={colors}
       scrollRef={scrollRef}
       izquierda={izquierda}
@@ -1065,6 +1163,13 @@ const styles = StyleSheet.create({
   qNum: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   qNumText: { fontFamily: serif, fontSize: 16, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  oraHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
+  pedidos: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 },
+  pedido: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  oraPausa: { alignItems: 'center', gap: 10, marginTop: 26 },
+  oraDilo: { fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 300 },
+  oraAmen: { marginTop: 22, borderWidth: 1, borderRadius: 999, paddingHorizontal: 26, paddingVertical: 11 },
+  oraCuenta: { marginTop: 14, fontSize: 12, letterSpacing: 1 },
   prayCard: {
     flexGrow: 1,
     flexBasis: 260,

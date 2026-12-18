@@ -107,11 +107,20 @@ async function devocional(prefix, opts) {
   await derecha(p);
   await derecha(p);
   await shot(p, `${prefix}-4-ora`);
+  // Se ora una pista a la vez; en «Pide» se tocan los pedidos.
+  for (let i = 0; i < 3; i++) {
+    await p.getByRole('button', { name: 'Amén ›' }).click();
+    await wait(400);
+  }
+  await p.getByRole('checkbox', { name: 'Por mi familia' }).click();
+  await p.getByRole('checkbox', { name: 'Por paz' }).click();
+  await wait(300);
+  await shot(p, `${prefix}-4b-pide`);
   await p.getByRole('button', { name: /^Música:/ }).click();
   await wait(600);
   await shot(p, `${prefix}-5-musica`);
   await p.getByLabel('Cerrar', { exact: true }).click();
-  await p.getByRole('button', { name: 'Amén · Guardar' }).click();
+  await p.getByRole('button', { name: 'Amén · Terminar' }).click();
   await wait(800);
   await shot(p, `${prefix}-6-amen`);
   await p.context().close();

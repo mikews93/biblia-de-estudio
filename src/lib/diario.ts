@@ -19,6 +19,8 @@ export type Entrada = {
   /** La palabra o frase que detuvo a la persona al meditar. */
   palabra: string;
   oracion: string;
+  /** Lo que tocó en «Pide» al orar (sin escribir): «Por mi familia», «Por paz»… */
+  pidio?: string[];
   paso: string;
   /** Versículo para llevar durante el día, con su texto. */
   llevar?: { verse: number; text: string };

@@ -254,6 +254,49 @@ test('el devocional se abre a pantalla completa desde el versículo y también s
   await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
 });
 
+test('en «Ora» se ora sin escribir: una pista a la vez, pedidos tocados y van al diario de oración', async ({ page, request }) => {
+  await conSesion(page, await cuentaNueva(request, 'Orante'));
+  await page.goto('/juan/3/16');
+  await page.getByRole('button', { name: 'Devocional', exact: true }).click();
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
+  for (const paso of ['Lee', 'Medita', 'Vive', 'Ora']) await page.getByRole('button', { name: `Seguir a ${paso}` }).click();
+  await expect(page.getByText('ORA · 3 MIN')).toBeVisible();
+
+  // Una pista por pantalla, en el orden en que se ora, y sin caja para redactar la oración
+  await expect(page.getByText('ADORA · QUIÉN ES DIOS')).toBeVisible();
+  await expect(page.getByText('Dios que da vida.')).toBeVisible();
+  await expect(page.getByText('Lo que necesitas'.toUpperCase())).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Tu oración/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Amén · Terminar' })).toHaveCount(0);
+
+  // «Amén» o tocar a la derecha pasan de pista; a la izquierda se vuelve a la anterior, no al paso anterior
+  await page.getByRole('button', { name: 'Amén ›' }).click();
+  await expect(page.getByText('CONFIESA · LO QUE RECONOCES')).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir', exact: true }).click();
+  await expect(page.getByText('AGRADECE · LO QUE TE HA DADO')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a Vive' }).click();
+  await expect(page.getByText('CONFIESA · LO QUE RECONOCES')).toBeVisible();
+  await page.getByRole('button', { name: 'Amén ›' }).click();
+  await page.getByRole('button', { name: 'Amén ›' }).click();
+
+  // En «Pide» se toca por qué orar, y se termina
+  await expect(page.getByText('PIDE · LO QUE NECESITAS')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Seguir', exact: true })).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Por mi familia' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Por mi familia' })).toBeChecked();
+  await page.getByRole('button', { name: 'Amén · Terminar' }).click();
+  await expect(page.getByText('Quedó en tu diario. Solo tú lo ves.')).toBeVisible();
+
+  // Queda en el diario del devocional y como petición en el diario de oración, con el pasaje
+  await page.goto('/diario?vista=devocionales');
+  await expect(page.getByText('ORASTE POR').first()).toBeVisible();
+  await expect(page.getByText('Por mi familia').first()).toBeVisible();
+  await page.goto('/diario?vista=oraciones');
+  const tarjeta = page.getByTestId('oracion').filter({ visible: true }).first();
+  await expect(tarjeta).toContainText('Por mi familia');
+  await expect(tarjeta).toContainText('Juan 3:');
+});
+
 test('en el computador, seleccionar texto del estudio con el ratón no pasa la hoja ni cierra el estudio', async ({
   page,
   request,

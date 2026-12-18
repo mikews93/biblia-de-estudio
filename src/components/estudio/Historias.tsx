@@ -21,6 +21,8 @@ type Props = {
   /** Si se puede pasar a la siguiente (la IA aún no respondió). */
   puedeSeguir?: boolean;
   onIr: (i: number) => void;
+  /** Quedan cosas dentro de la última parte (las pistas de «Ora»): la flecha derecha sigue y llama a onIr(actual + 1). */
+  haySiguienteDentro?: boolean;
   colors: Colors;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   /** A la izquierda y a la derecha del kicker, arriba: cerrar y la música. */
@@ -49,6 +51,7 @@ export default function Historias({
   terminada = false,
   puedeSeguir = true,
   onIr,
+  haySiguienteDentro = false,
   colors,
   scrollRef,
   izquierda,
@@ -64,7 +67,7 @@ export default function Historias({
 }: Props) {
   const { width } = useWindowDimensions();
   const hayAntes = !terminada && actual > 0;
-  const haySiguiente = !terminada && actual < partes.length - 1;
+  const haySiguiente = !terminada && (actual < partes.length - 1 || haySiguienteDentro);
   const ir = (d: 1 | -1) => {
     if (d < 0 ? !hayAntes : !haySiguiente || !puedeSeguir) return;
     onIr(actual + d);
@@ -170,7 +173,7 @@ export default function Historias({
             disabled={!puedeSeguir}
             style={[styles.lado, styles.ladoDer, { right: 0, width: ancho ? 72 : franja, opacity: puedeSeguir ? 1 : 0.25 }]}
             accessibilityRole="button"
-            accessibilityLabel={t('Seguir a {paso}', { paso: partes[actual + 1] })}
+            accessibilityLabel={partes[actual + 1] ? t('Seguir a {paso}', { paso: partes[actual + 1] }) : t('Seguir')}
           >
             <ChevronRightIcon color={puedeSeguir ? colors.warm : colors.muted} size={ancho ? 28 : 22} strokeWidth={1.8} />
           </Pressable>
