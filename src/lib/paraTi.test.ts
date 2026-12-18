@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PLANS } from './planesCatalogo';
 import { PARA_TI_INICIAL, contiene, enRiesgo, paraTi, planesParaTi, temasDe, temasVivos, versiculoDeHoy } from './paraTi';
+import { PEDIDOS } from './oraGuiada';
 import { TEMAS } from './temas';
 
 const DIA = 86_400_000;
@@ -20,6 +21,18 @@ describe('reconocer temas en el diario', () => {
   it('da varios temas para una petición', () => {
     expect(temasDe('Ansiedad por la deuda y el trabajo').map((t) => t.id)).toEqual(['ansiedad', 'provision']);
     expect(temasDe('Mi abuela falleció').map((t) => t.id)).toEqual(['duelo']);
+  });
+
+  it('cada pedido que se toca al orar en el devocional cae en un tema', () => {
+    expect(Object.fromEntries(PEDIDOS.map((p) => [p, temasDe(p).map((t) => t.id)]))).toEqual({
+      'Por mi familia': ['familia'],
+      'Por alguien que me cuesta': ['perdonar'],
+      'Por paz': ['ansiedad'],
+      'Por mi trabajo o estudio': ['provision'],
+      'Por mi salud': ['salud'],
+      'Por mi iglesia': ['iglesia'],
+      'Por alguien que no conoce a Jesús': ['evangelio'],
+    });
   });
 
   it('no inventa temas donde no los hay', () => {
