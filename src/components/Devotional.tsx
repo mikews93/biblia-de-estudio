@@ -199,10 +199,14 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                 {capitulo ? ` · ${capitulo.sigla}` : ''}
               </Text>
               <Pressable
-                onPress={() => playChapter(book.id, chapter, `${book.name} ${chapter}`)}
+                onPress={() =>
+                  reading.length && verse
+                    ? playChapter(book.id, chapter, readingRef, undefined, { desde: reading[0][0], hasta: reading[reading.length - 1][0] })
+                    : playChapter(book.id, chapter, `${book.name} ${chapter}`)
+                }
                 style={({ pressed }) => [styles.listen, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
-                accessibilityLabel={`Escuchar ${book.name} ${chapter}`}
+                accessibilityLabel={`Escuchar ${verse && reading.length ? readingRef : `${book.name} ${chapter}`}`}
               >
                 <IconText icon={ListenIcon} color={colors.accent} size={14} gap={5}>
                   <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12 }}>{tr('Escuchar')}</Text>
