@@ -3583,7 +3583,7 @@ const en: Record<string, string> = {
   "Si no se abre, toca ••• arriba y elige «Abrir en el navegador externo».": "If it doesn't open, tap ••• at the top and choose “Open in external browser”.",
   "Instalar gratis": "Install free",
   "Agregar a inicio": "Add to Home Screen",
-  "Tu {año} con la Palabra: {dias} días. Ver y compartir": "Your {año} with the Word: {dias} days. See and share",
+  "Tu {ano} con la Palabra: {dias} días. Ver y compartir": "Your {ano} with the Word: {dias} days. See and share",
   "día con la Palabra": "day with the Word",
   "días con la Palabra": "days with the Word",
   "Míralo y compártelo": "See it and share it",
@@ -3620,6 +3620,12 @@ const en: Record<string, string> = {
   "Me costó": "It was hard",
   "Lo recordé": "I remembered",
   "Voltear": "Flip",
+  "Queda como tu nota": "Stays as your note",
+  "Tu {ano} con la Palabra": "Your {ano} with the Word",
+  "¿Lo recuerdas?": "Do you remember it?",
+  "Repasar {n} más ›": "Review {n} more ›",
+  "{frente}. Toca para ver la respuesta": "{frente}. Tap to see the answer",
+  "Dilo en tu mente y toca para ver": "Say it in your mind and tap to see",
 };
 
 export default en;

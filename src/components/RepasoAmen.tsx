@@ -29,74 +29,81 @@ export default function RepasoAmen({ colors }: { colors: Colors }) {
     setHecho(g);
   };
 
+  // Sin recuadro (Mike, 2026-12-18: la tarjeta con borde se veía genérica): una línea ámbar, la cita en grande y
+  // centrada como el resto del Amén, y toda el área se toca para voltear. Las respuestas son dos palabras, no botones.
   return (
-    <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="repaso-amen">
-      <View style={s.head}>
-        <Text style={[s.kicker, { color: colors.warm }]}>{t('¿Lo recuerdas? · 20 s')}</Text>
-        <Text style={{ color: colors.muted, fontSize: 12 }}>{card.label}</Text>
+    <View style={s.zona} testID="repaso-amen">
+      <View style={s.cabeza}>
+        <View style={[s.raya, { backgroundColor: colors.warm }]} />
+        <Text style={[s.kicker, { color: colors.warm }]}>{t('¿Lo recuerdas?')}</Text>
+        <View style={[s.raya, { backgroundColor: colors.warm }]} />
       </View>
       {hecho ? (
-        <View style={s.fila}>
-          <CheckIcon color={colors.warm} size={18} />
-          <Text style={{ color: colors.text, fontSize: 15, flex: 1 }}>
-            {hecho === 'bien' ? t('¡Bien! Vuelve en unos días.') : t('Vuelve pronto, con calma.')}
-          </Text>
+        <View style={s.hecho}>
+          <View style={s.filaHecho}>
+            <CheckIcon color={colors.warm} size={18} />
+            <Text style={[s.hechoTexto, { color: colors.text, fontFamily: serif }]}>
+              {hecho === 'bien' ? t('¡Bien! Vuelve en unos días.') : t('Vuelve pronto, con calma.')}
+            </Text>
+          </View>
           {quedan > 0 && (
             <Pressable
               onPress={() => navigate(() => router.push('/repaso' as never), 'forward')}
-              hitSlop={8}
+              hitSlop={10}
               accessibilityRole="link"
               style={({ pressed }) => pressed && { opacity: 0.7 }}
             >
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 14 }}>{t('{n} más ›', { n: quedan })}</Text>
+              <Text style={[s.mas, { color: colors.warm }]}>{t('Repasar {n} más ›', { n: quedan })}</Text>
             </Pressable>
           )}
         </View>
       ) : (
         <>
-          <Text style={[s.frente, { color: colors.text, fontFamily: serif }]} numberOfLines={volteada ? 2 : 3}>
-            {card.front}
-          </Text>
-          {volteada ? (
-            <>
-              <Text style={[s.reverso, { color: colors.muted, fontFamily: card.kind === 'versiculo' ? serif : undefined }]} numberOfLines={3}>
+          <Pressable
+            disabled={volteada}
+            onPress={() => {
+              tocar('estudio', 'repaso-ver');
+              setVolteada(true);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={volteada ? card.front : t('{frente}. Toca para ver la respuesta', { frente: card.front })}
+            style={({ pressed }) => [s.tocable, pressed && { opacity: 0.75 }]}
+            testID="repaso-amen-ver"
+          >
+            <Text style={[s.frente, { color: colors.text, fontFamily: serif }]} numberOfLines={3}>
+              {card.front}
+            </Text>
+            {volteada ? (
+              <Text
+                style={[s.reverso, { color: colors.muted, fontFamily: card.kind === 'versiculo' ? serif : undefined }]}
+                numberOfLines={4}
+              >
                 {card.back}
               </Text>
-              <View style={s.botones}>
-                <Pressable
-                  onPress={() => calificar('otra')}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [s.boton, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
-                >
-                  <Text style={{ color: colors.text, fontWeight: '600' }}>{t('Me costó')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => calificar('bien')}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [s.boton, { backgroundColor: colors.warm, borderColor: colors.warm }, pressed && { opacity: 0.8 }]}
-                  testID="repaso-amen-bien"
-                >
-                  <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>{t('Lo recordé')}</Text>
-                </Pressable>
-              </View>
-            </>
-          ) : (
-            <View style={s.botones}>
-              <Pressable onPress={() => setCard(null)} accessibilityRole="button" hitSlop={8} style={s.saltar}>
-                <Text style={{ color: colors.muted, fontSize: 14 }}>{t('Saltar')}</Text>
+            ) : (
+              <Text style={[s.pista, { color: colors.muted }]}>{t('Dilo en tu mente y toca para ver')}</Text>
+            )}
+          </Pressable>
+          {volteada ? (
+            <View style={s.respuestas}>
+              <Pressable onPress={() => calificar('otra')} accessibilityRole="button" hitSlop={10} style={({ pressed }) => [s.respuesta, pressed && { opacity: 0.6 }]}>
+                <Text style={[s.respuestaTexto, { color: colors.muted }]}>{t('Me costó')}</Text>
               </Pressable>
+              <View style={[s.separador, { backgroundColor: colors.border }]} />
               <Pressable
-                onPress={() => {
-                  tocar('estudio', 'repaso-ver');
-                  setVolteada(true);
-                }}
+                onPress={() => calificar('bien')}
                 accessibilityRole="button"
-                style={({ pressed }) => [s.boton, { borderColor: colors.warm }, pressed && { opacity: 0.7 }]}
-                testID="repaso-amen-ver"
+                hitSlop={10}
+                style={({ pressed }) => [s.respuesta, pressed && { opacity: 0.6 }]}
+                testID="repaso-amen-bien"
               >
-                <Text style={{ color: colors.warm, fontWeight: '700' }}>{t('Voltear')}</Text>
+                <Text style={[s.respuestaTexto, { color: colors.warm }]}>{t('Lo recordé')}</Text>
               </Pressable>
             </View>
+          ) : (
+            <Pressable onPress={() => setCard(null)} accessibilityRole="button" hitSlop={10} style={({ pressed }) => [s.saltar, pressed && { opacity: 0.6 }]}>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Ahora no')}</Text>
+            </Pressable>
           )}
         </>
       )}
@@ -105,13 +112,21 @@ export default function RepasoAmen({ colors }: { colors: Colors }) {
 }
 
 const s = StyleSheet.create({
-  card: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 10, alignSelf: 'stretch' },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
-  frente: { fontSize: 18, lineHeight: 25 },
-  reverso: { fontSize: 15, lineHeight: 22 },
-  botones: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
-  boton: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  saltar: { marginRight: 'auto', paddingVertical: 8 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  zona: { alignSelf: 'stretch', alignItems: 'center', marginTop: 28, marginBottom: 20, paddingHorizontal: 8 },
+  cabeza: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
+  raya: { width: 28, height: 1.5, borderRadius: 1, opacity: 0.7 },
+  kicker: { fontSize: 12, fontWeight: '800', letterSpacing: 2, textTransform: 'uppercase' },
+  tocable: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 4, gap: 14 },
+  frente: { fontSize: 24, lineHeight: 32, textAlign: 'center' },
+  reverso: { fontSize: 17, lineHeight: 26, textAlign: 'center', fontStyle: 'italic', maxWidth: 520 },
+  pista: { fontSize: 14 },
+  respuestas: { flexDirection: 'row', alignItems: 'center', gap: 24, marginTop: 22 },
+  respuesta: { paddingVertical: 8, paddingHorizontal: 6 },
+  respuestaTexto: { fontSize: 16, fontWeight: '700' },
+  separador: { width: StyleSheet.hairlineWidth, height: 20 },
+  saltar: { marginTop: 18, paddingVertical: 6 },
+  hecho: { alignItems: 'center', gap: 12 },
+  filaHecho: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  hechoTexto: { fontSize: 19 },
+  mas: { fontSize: 14, fontWeight: '700' },
 });

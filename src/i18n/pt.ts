@@ -3583,7 +3583,7 @@ const pt: Record<string, string> = {
   "Si no se abre, toca ••• arriba y elige «Abrir en el navegador externo».": "Se não abrir, toque em ••• em cima e escolha “Abrir no navegador externo”.",
   "Instalar gratis": "Instalar grátis",
   "Agregar a inicio": "Adicionar à tela de início",
-  "Tu {año} con la Palabra: {dias} días. Ver y compartir": "Seu {año} com a Palavra: {dias} dias. Ver e compartilhar",
+  "Tu {ano} con la Palabra: {dias} días. Ver y compartir": "Seu {ano} com a Palavra: {dias} dias. Ver e compartilhar",
   "día con la Palabra": "dia com a Palavra",
   "días con la Palabra": "dias com a Palavra",
   "Míralo y compártelo": "Veja e compartilhe",
@@ -3620,6 +3620,12 @@ const pt: Record<string, string> = {
   "Me costó": "Foi difícil",
   "Lo recordé": "Lembrei",
   "Voltear": "Virar",
+  "Queda como tu nota": "Fica como sua nota",
+  "Tu {ano} con la Palabra": "Seu {ano} com a Palavra",
+  "¿Lo recuerdas?": "Você se lembra?",
+  "Repasar {n} más ›": "Revisar mais {n} ›",
+  "{frente}. Toca para ver la respuesta": "{frente}. Toque para ver a resposta",
+  "Dilo en tu mente y toca para ver": "Diga na mente e toque para ver",
 };
 
 export default pt;

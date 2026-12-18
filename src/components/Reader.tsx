@@ -42,7 +42,7 @@ import {
 import { journeysFor, recorridoHref } from '@/lib/recorridos';
 import { getPlayer, playChapter, playDramatized, playOriginal, recordingId, seekWord, useAudioSelect, useCatalog, useSpoken } from '@/lib/audio';
 import { CompletaIcon, OriginalIcon } from '@/components/audioIcons';
-import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
+import { isDark, sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
 import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
 import { panoramaDe } from '@/lib/panoramas';
@@ -1079,7 +1079,7 @@ export default function Reader() {
                 }}
               />
               <FichaChips rows={fichasDelVersiculo(fichas, selected)} colors={colors} onOpen={openFicha} />
-              {!sabeVarios && (
+              {!sabeVarios && !(marks[selected] && !notes[selected]) && (
                 <Pressable
                   onPress={() => elegirVarios(sel)}
                   accessibilityRole="button"
@@ -1207,6 +1207,11 @@ export default function Reader() {
  * diario. Recién resaltado y sin nota, crece para invitar; con nota, la muestra. Tocarla abre la escritura a pantalla
  * completa (NoteEditor), y el micrófono la abre escuchando.
  */
+// El papel de la hoja en claro, el del boceto 2a.
+const PAPEL = '#FBF3E7';
+const PAPEL_BORDE = '#EBD6B8';
+const PAPEL_RENGLON = '#EFDFC6';
+
 function AtencionCaja({
   nota,
   resaltado,
@@ -1218,7 +1223,19 @@ function AtencionCaja({
   colors: ReturnType<typeof useColors>;
   onEscribir: (dictar: boolean) => void;
 }) {
+  // Recién resaltado y sin nota: la hoja de diario del boceto (renglones, pregunta grande, pie y micrófono).
   const grande = resaltado && !nota;
+  const mic = voiceSupported() && (
+    <Pressable
+      onPress={() => onEscribir(true)}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={tr('Dictar')}
+      style={({ pressed }) => [styles.atencionMic, { backgroundColor: colors.warm }, grande && styles.atencionMicGrande, pressed && styles.pressed]}
+    >
+      <MicIcon color="#FFFFFF" size={grande ? 24 : 18} />
+    </Pressable>
+  );
   return (
     <Pressable
       onPress={() => onEscribir(false)}
@@ -1228,52 +1245,63 @@ function AtencionCaja({
         styles.atencion,
         { backgroundColor: colors.warmSoft, borderColor: colors.border },
         grande && styles.atencionGrande,
-        pressed && styles.pressed,
+        grande && !isDark(colors) && { backgroundColor: PAPEL, borderColor: PAPEL_BORDE },
+        pressed && (grande ? styles.pressedSoft : styles.pressed),
       ]}
       testID="atencion-caja"
     >
-      <View style={{ flex: 1, alignSelf: grande ? 'flex-start' : 'center' }}>
-        {nota ? (
-          <>
-            <Text style={[styles.atencionKicker, { color: colors.warm }]}>{tr('Tu nota')}</Text>
-            <Text style={[styles.atencionNota, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
-              {nota}
+      {grande ? (
+        <>
+          {/* Renglones de cuaderno en el espacio libre, sin cruzar el texto (como el boceto). */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            {[0, 1].map((i) => (
+              <View key={i} style={[styles.renglon, { top: 134 + i * 34, backgroundColor: isDark(colors) ? colors.border : PAPEL_RENGLON }]} />
+            ))}
+          </View>
+          <Text style={[styles.atencionPreguntaGrande, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué te llamó la atención?')}</Text>
+          <Text style={[styles.atencionAyuda, { color: colors.muted }]}>{tr('Toca para escribir o dictar.')}</Text>
+          <View style={styles.atencionPie}>
+            <Text style={[styles.atencionPieTexto, { color: colors.muted }]} numberOfLines={1}>
+              {tr('Queda como tu nota')}
             </Text>
-          </>
-        ) : (
-          <>
-            <Text style={[grande ? styles.atencionPreguntaGrande : styles.atencionPregunta, { color: colors.text, fontFamily: serif }]}>
-              {tr('¿Qué te llamó la atención?')}
-            </Text>
-            {grande && <Text style={[styles.atencionAyuda, { color: colors.muted }]}>{tr('Toca para escribir o dictar.')}</Text>}
-          </>
-        )}
-      </View>
-      {voiceSupported() && (
-        <Pressable
-          onPress={() => onEscribir(true)}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityLabel={tr('Dictar')}
-          style={({ pressed }) => [styles.atencionMic, { backgroundColor: colors.warm }, grande && styles.atencionMicGrande, pressed && styles.pressed]}
-        >
-          <MicIcon color="#FFFFFF" size={grande ? 22 : 18} />
-        </Pressable>
+            {mic}
+          </View>
+        </>
+      ) : (
+        <View style={styles.atencionFila}>
+          <View style={{ flex: 1 }}>
+            {nota ? (
+              <>
+                <Text style={[styles.atencionKicker, { color: colors.warm }]}>{tr('Tu nota')}</Text>
+                <Text style={[styles.atencionNota, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
+                  {nota}
+                </Text>
+              </>
+            ) : (
+              <Text style={[styles.atencionPregunta, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué te llamó la atención?')}</Text>
+            )}
+          </View>
+          {mic}
+        </View>
       )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  atencion: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, marginTop: 12 },
-  atencionGrande: { minHeight: 124, alignItems: 'flex-end', paddingTop: 16, paddingBottom: 12, paddingLeft: 18 },
+  atencion: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, marginTop: 12, overflow: 'hidden' },
+  atencionGrande: { minHeight: 250, borderRadius: 22, borderWidth: 1, paddingTop: 20, paddingBottom: 14, paddingLeft: 20, paddingRight: 14 },
+  atencionFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  renglon: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   atencionPregunta: { fontSize: 17, lineHeight: 23 },
-  atencionPreguntaGrande: { fontSize: 23, lineHeight: 29 },
-  atencionAyuda: { fontSize: 14, marginTop: 6 },
+  atencionPreguntaGrande: { fontSize: 26, lineHeight: 32, maxWidth: 240 },
+  atencionAyuda: { fontSize: 15, marginTop: 8 },
+  atencionPie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 'auto', paddingTop: 16 },
+  atencionPieTexto: { fontSize: 13, flex: 1 },
   atencionKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
   atencionNota: { fontSize: 16, lineHeight: 22, marginTop: 2 },
   atencionMic: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  atencionMicGrande: { width: 50, height: 50, borderRadius: 25 },
+  atencionMicGrande: { width: 56, height: 56, borderRadius: 28, boxShadow: '0 6px 16px rgba(148, 86, 26, 0.28)' } as never,
   pressed: { opacity: 0.7, transform: [{ scale: 0.94 }] },
   pressedSoft: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   content: { paddingHorizontal: 24, paddingBottom: 140, maxWidth: 680, width: '100%', alignSelf: 'center' },

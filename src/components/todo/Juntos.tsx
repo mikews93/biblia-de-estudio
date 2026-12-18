@@ -3,22 +3,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
 import { ICONOS } from '@/components/iconosFuncion';
-import PortadaPlan from '@/components/PortadaPlan';
 import { t } from '@/lib/i18n';
 import type { Colors } from '@/lib/theme';
 import { isDark, serif } from '@/lib/theme';
 import type { Funcion } from '@/lib/todo';
 
 /**
- * El grupo «Juntos» de Todo en Zarza con las acuarelas de los planes (Mike, 2026-12-18: aquí importa la calidez). Las
- * cuatro funciones más abiertas van en tarjetas con imagen; las que necesitan a otra persona y casi nadie encontraba
+ * El grupo «Juntos» de Todo en Zarza. Las cuatro funciones más abiertas van en tarjetas con el ícono grande en un
+ * círculo ámbar (Mike, 2026-12-18: mejor íconos cuidados que las acuarelas); las que necesitan a otra persona y casi nadie encontraba
  * (pareja, solteros, hombres, iglesia anfitriona) van juntas en un cajón «Para grupos e iglesias». Lo demás, en filas.
  */
-const TARJETAS: Record<string, { portada: string; corto: string }> = {
-  comunidad: { portada: 'galeria-4', corto: 'Lo que leen tus amigos' },
-  grupos: { portada: 'romanos', corto: 'El mismo camino, juntos' },
-  invitar: { portada: 'galeria-10', corto: 'Que lleguen contigo' },
-  ocasiones: { portada: 'galeria-8', corto: 'Un versículo para una ocasión' },
+const TARJETAS: Record<string, { corto: string }> = {
+  comunidad: { corto: 'Lo que leen tus amigos' },
+  grupos: { corto: 'El mismo camino, juntos' },
+  invitar: { corto: 'Que lleguen contigo' },
+  ocasiones: { corto: 'Un versículo para una ocasión' },
 };
 export const CAJON = new Set(['pareja', 'circulo', 'hombres', 'iglesia']);
 
@@ -52,7 +51,7 @@ export default function Juntos({ funciones, colors, abrir }: Props) {
             ]}
             testID={`juntos-${f.id}`}
           >
-            <PortadaPlan id={TARJETAS[f.id].portada} colors={colors} mini style={[s.imagen, { backgroundColor: colors.accentSoft }]} />
+            <Medalla f={f} colors={colors} />
             <View style={s.texto}>
               <Text style={[s.titulo, { color: colors.text }]} numberOfLines={1}>
                 {t(f.titulo)}
@@ -75,7 +74,19 @@ export default function Juntos({ funciones, colors, abrir }: Props) {
             style={({ pressed }) => [s.cajonCabeza, pressed && { opacity: 0.85 }]}
             testID="juntos-cajon"
           >
-            <PortadaPlan id="predicadores" colors={colors} mini style={[s.cajonImagen, { backgroundColor: colors.accentSoft }]} />
+            <View style={s.pila}>
+              {cajon.slice(0, 4).map((f, i) => {
+                const Icon = ICONOS[f.icono];
+                return (
+                  <View
+                    key={f.id}
+                    style={[s.pilaIcono, { backgroundColor: colors.warmSoft, borderColor: colors.surface, left: (i % 2) * 22, top: Math.floor(i / 2) * 22 }]}
+                  >
+                    <Icon color={colors.warm} size={16} />
+                  </View>
+                );
+              })}
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={[s.cajonTitulo, { color: colors.text, fontFamily: serif }]}>{t('Para grupos e iglesias')}</Text>
               <Text style={[s.detalle, { color: colors.muted }]}>{cajon.map((f) => t(f.titulo)).join(', ')}</Text>
@@ -99,6 +110,18 @@ export default function Juntos({ funciones, colors, abrir }: Props) {
   );
 }
 
+// El ícono de una tarjeta: grande, en un círculo ámbar suave con un anillo, para que se lea de lejos.
+function Medalla({ f, colors }: { f: Funcion; colors: Colors }) {
+  const Icon = ICONOS[f.icono];
+  return (
+    <View style={[s.medallaAnillo, { borderColor: colors.warmSoft }]}>
+      <View style={[s.medalla, { backgroundColor: colors.warmSoft }]}>
+        <Icon color={colors.warm} size={26} />
+      </View>
+    </View>
+  );
+}
+
 function Fila({ f, colors, abrir, sinLinea }: { f: Funcion; colors: Colors; abrir: (f: Funcion) => void; sinLinea?: boolean }) {
   const Icon = ICONOS[f.icono];
   return (
@@ -115,8 +138,8 @@ function Fila({ f, colors, abrir, sinLinea }: { f: Funcion; colors: Colors; abri
         (pressed || hovered) && { backgroundColor: colors.accentSoft },
       ]}
     >
-      <View style={[s.icono, { backgroundColor: colors.accentSoft }]}>
-        <Icon color={colors.accent} size={20} />
+      <View style={[s.icono, { backgroundColor: colors.warmSoft }]}>
+        <Icon color={colors.warm} size={20} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[s.filaTitulo, { color: colors.text }]}>{t(f.titulo)}</Text>
@@ -135,9 +158,12 @@ const s = StyleSheet.create({
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
+    padding: 16,
+    paddingBottom: 18,
   },
-  imagen: { height: 104, width: '100%' },
-  texto: { padding: 12, paddingTop: 10, gap: 2 },
+  medallaAnillo: { width: 64, height: 64, borderRadius: 32, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  medalla: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  texto: { gap: 2, marginTop: 14 },
   titulo: { fontSize: 15.5, fontWeight: '700' },
   detalle: { fontSize: 13, lineHeight: 18 },
   sombra: {
@@ -155,7 +181,8 @@ const s = StyleSheet.create({
     padding: 12,
     paddingRight: 16,
   },
-  cajonImagen: { width: 64, height: 64, borderRadius: 14 },
+  pila: { width: 52, height: 52 },
+  pilaIcono: { position: 'absolute', width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   cajonTitulo: { fontSize: 18 },
   lista: {
     borderRadius: 20,

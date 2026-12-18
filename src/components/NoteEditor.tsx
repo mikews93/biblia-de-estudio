@@ -150,21 +150,16 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
           )}
         </ScrollView>
 
-        <View style={[styles.franja, { backgroundColor: colors.warmSoft, borderTopColor: colors.border, paddingBottom: 10 + insets.bottom }]}>
-          <View style={styles.franjaHead}>
-            <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Empieza con…')}</Text>
-            {puedeDictar && (
-              <Pressable
-                onPress={escuchar}
-                accessibilityRole="button"
-                accessibilityLabel={oyendo !== null ? t('Dejar de dictar') : t('Dictar')}
-                style={({ pressed }) => [styles.mic, { backgroundColor: oyendo !== null ? colors.warm : colors.surface }, pressed && { opacity: 0.8 }]}
-              >
-                <MicIcon color={oyendo !== null ? '#FFFFFF' : colors.warm} size={18} />
-              </Pressable>
-            )}
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={styles.chips}>
+        {/* Una sola línea encima del teclado: los comienzos y el micrófono (Mike, 2026-12-18: que no ocupe tanto). */}
+        <View style={[styles.franja, { backgroundColor: colors.warmSoft, borderTopColor: colors.border, paddingBottom: 8 + insets.bottom }]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="always"
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.chips}
+            accessibilityLabel={t('Empieza con…')}
+          >
             {COMIENZOS.map((c) => {
               const usado = usados.includes(c);
               return (
@@ -178,12 +173,22 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
                     pressed && { opacity: 0.75 },
                   ]}
                 >
-                  <Text style={{ color: usado ? '#FFFFFF' : colors.warm, fontWeight: '600', fontSize: 14 }}>{t(c)}</Text>
-                  {usado && <CheckIcon color="#FFFFFF" size={14} />}
+                  <Text style={{ color: usado ? '#FFFFFF' : colors.warm, fontWeight: '600', fontSize: 13 }}>{t(c)}</Text>
+                  {usado && <CheckIcon color="#FFFFFF" size={12} />}
                 </Pressable>
               );
             })}
           </ScrollView>
+          {puedeDictar && (
+            <Pressable
+              onPress={escuchar}
+              accessibilityRole="button"
+              accessibilityLabel={oyendo !== null ? t('Dejar de dictar') : t('Dictar')}
+              style={({ pressed }) => [styles.mic, { backgroundColor: oyendo !== null ? colors.warm : colors.surface }, pressed && { opacity: 0.8 }]}
+            >
+              <MicIcon color={oyendo !== null ? '#FFFFFF' : colors.warm} size={17} />
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -202,9 +207,8 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 4 },
   input: { fontSize: 21, lineHeight: 32, minHeight: 160, textAlignVertical: 'top', padding: 0 },
   oyendo: { fontSize: 14, fontStyle: 'italic' },
-  franja: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, gap: 8 },
-  franjaHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  mic: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  chips: { gap: 8, paddingHorizontal: 16 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1 },
+  franja: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, flexDirection: 'row', alignItems: 'center', paddingRight: 12 },
+  mic: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  chips: { gap: 6, paddingHorizontal: 12 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1 },
 });
