@@ -119,6 +119,10 @@ async function devocional(prefix, opts) {
   await p.getByRole('button', { name: /^Música:/ }).click();
   await wait(600);
   await shot(p, `${prefix}-5-musica`);
+  // Los himnos van al final de la fila de carátulas.
+  await p.getByText('Orilla', { exact: true }).last().scrollIntoViewIfNeeded();
+  await wait(400);
+  await shot(p, `${prefix}-5b-pistas`);
   await p.getByLabel('Cerrar', { exact: true }).click();
   await p.getByRole('button', { name: 'Amén · Terminar' }).click();
   await wait(800);
@@ -155,11 +159,13 @@ async function profundo(prefix, opts) {
   await p.context().close();
 }
 
+// Primero «Para ti»: después de los otros, el devocional de hoy ya queda hecho en la cuenta.
+if (process.env.SOLO_PARA_TI || !process.env.SOLO_PROFUNDO) await paraTi('telefono', {});
+if (process.env.SOLO_PARA_TI) process.exit(0);
 if (!process.env.SOLO_PROFUNDO) {
   await devocional('telefono', {});
   await devocional('escritorio', { desktop: true });
 }
 await profundo('profundo-telefono', {});
 await profundo('profundo-escritorio', { desktop: true });
-if (process.env.SOLO_PARA_TI || !process.env.SOLO_PROFUNDO) await paraTi('telefono', {});
 await browser.close();

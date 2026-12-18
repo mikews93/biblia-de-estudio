@@ -132,3 +132,15 @@ describe('si una pista no carga, suena otra', () => {
     expect(fakes.length).toBe(2 * INTENTOS_CARGA);
   });
 });
+
+describe('archivos de las pistas', () => {
+  it('cada pista tiene su MP3 y los himnos entran en la música del día', async () => {
+    const fs = await import('node:fs');
+    const { PISTAS_DIARIAS } = await import('./ambiente');
+    for (const p of PISTAS) expect(fs.existsSync(`public/audio/ambiente/${p.id}.mp3`)).toBe(true);
+    // Las que eligió Mike (2026-12-18): dos himnos, dos de Freesound CC0.
+    for (const id of ['gracia', 'doxologia', 'penumbra', 'orilla'])
+      expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
+    for (const id of ['alegria', 'rio', 'viento', 'pajaros', 'rosa', 'marron']) expect(PISTAS.some((p) => p.id === id)).toBe(false);
+  });
+});

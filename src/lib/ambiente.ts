@@ -42,6 +42,13 @@ export const PISTAS: Pista[] = [
   { id: 'guitarra', nombre: 'Guitarra', detalle: 'Un arpegio lento, pulsado', bucle: 60, diaria: true, nueva: true },
   { id: 'arpa', nombre: 'Arpa', detalle: 'Notas sueltas sobre un fondo quieto', bucle: 64, diaria: true, nueva: true },
   { id: 'monte', nombre: 'Monte de madrugada', detalle: 'Viento suave y quintas abiertas', bucle: 72, diaria: true, nueva: true },
+  // Himnos antiguos de dominio público tocados en piano suave sobre el pad (Mike, 2026-12-18), también de pads.py.
+  { id: 'gracia', nombre: 'Gracia', detalle: 'Sublime gracia, en piano lento', bucle: 51.3, diaria: true, nueva: true },
+  { id: 'doxologia', nombre: 'Doxología', detalle: '«A Dios el Padre celestial», en piano', bucle: 47.6, diaria: true, nueva: true },
+  // Grabaciones libres de Freesound (CC0, sin crédito obligatorio; ficha en pipeline/ambiente/traidas.json), hechas
+  // bucle con pipeline/ambiente/bucle.py. Mike las eligió el 2026-12-18.
+  { id: 'penumbra', nombre: 'Penumbra', detalle: 'Un fondo quieto, casi en sombra', bucle: 142.0, diaria: true, nueva: true },
+  { id: 'orilla', nombre: 'Orilla', detalle: 'Guitarra junto al mar', bucle: 132.22, diaria: true, nueva: true },
 ];
 
 /** Las que se turnan como música del día del devocional. */
