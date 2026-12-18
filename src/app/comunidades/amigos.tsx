@@ -122,6 +122,7 @@ export default function Amigos() {
           <Pressable
             onPress={() => navigate(() => router.push('/invitar' as never), 'forward')}
             accessibilityRole="link"
+            testID="entrada-invitar"
             style={({ pressed }) => [styles.invite, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.8 }]}
           >
             <InviteIcon color={colors.warm} size={22} />

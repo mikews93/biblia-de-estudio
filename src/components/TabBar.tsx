@@ -65,7 +65,7 @@ export default function TabBar() {
   // El devocional y el estudio profundo a pantalla completa (Mike, 2026-12-18): abajo va la caja de preguntas.
   if (path.startsWith('/devocional/') || path.startsWith('/profundo/')) return null;
   // Deslizar lo de hoy en Comunidad: una cosa por pantalla, de borde a borde.
-  if (path === '/comunidades/deslizar' || path.startsWith('/video/')) return null;
+  if (path === '/comunidades/deslizar' || path === '/comunidades/nueva-historia' || path.startsWith('/video/')) return null;
 
   const go = async (key: Tab['key']) => {
     if (key === active && key !== 'leer' && (key !== 'hoy' || path === '/')) return;

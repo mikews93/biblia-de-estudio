@@ -12,7 +12,7 @@ test('la pantalla de invitar muestra el enlace de zarzabiblia.com y el mensaje e
   const ana = await cuentaNueva(request, 'Ana Invita');
   const codigo = await codigoDe(request, ana.llave);
   await conSesion(page, ana);
-  await page.goto('/comunidades');
+  await page.goto('/comunidades/amigos');
   await page.getByTestId('entrada-invitar').click();
   await expect(page).toHaveURL(/\/invitar$/);
   await expect(page.getByTestId('enlace-invitar')).toHaveText(`zarzabiblia.com/i/${codigo}`);

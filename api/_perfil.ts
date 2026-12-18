@@ -6,6 +6,7 @@
 // https://<dominio>/api/facebook. Solo se piden public_profile y email, que no necesitan revisión de Meta.
 
 import { del, put } from '@vercel/blob';
+import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { createHmac, randomBytes } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -150,4 +151,89 @@ a{display:inline-block;background:var(--accent);color:var(--on);text-decoration:
 <script>try{if(window.opener){window.close()}else if(sessionStorage.getItem('facebook-misma-pestana')){location.replace(${JSON.stringify(back)})}}catch(e){}</script>
 </body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+// ── Historias de 24 horas (Comunidad → Deslizar, Mike 2026-12-18): una foto o un video corto para los amigos. ──
+
+/** Una foto de historia llega por la función (base64, bajo el límite de 4,5 MB del cuerpo en Vercel). */
+export const MAX_HISTORIA_FOTO = 2_500_000;
+/** Un video de historia sube directo del teléfono a Vercel Blob con un permiso de un solo uso. */
+export const MAX_HISTORIA_VIDEO = 60_000_000;
+const VIDEO_EXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' } as const;
+export type TipoVideo = keyof typeof VIDEO_EXT;
+
+/** El tipo de un video por sus primeros bytes (MP4/MOV llevan «ftyp»; WebM, la marca de EBML), o null. */
+export function videoType(bytes: Uint8Array): TipoVideo | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
+  if (ascii(4, 8) === 'ftyp') return ascii(8, 10) === 'qt' ? 'video/quicktime' : 'video/mp4';
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return 'video/webm';
+  return null;
+}
+
+/** Sin Vercel Blob (las pruebas, con FOTOS_STORE_DIR) los videos también llegan por la función. */
+export const historiasLocales = () => Boolean(STORE_DIR) || !BLOB_TOKEN;
+
+const nombreHistoria = (userId: string, ext: string) => `historias-${userId}-${randomBytes(8).toString('hex')}.${ext}`;
+
+/** Guarda una foto o, en las pruebas, un video de historia; devuelve su dirección pública. */
+export async function storeHistoria(userId: string, bytes: Uint8Array, type: keyof typeof EXT | TipoVideo) {
+  const ext = type in EXT ? EXT[type as keyof typeof EXT] : VIDEO_EXT[type as TipoVideo];
+  const name = nombreHistoria(userId, ext);
+  if (STORE_DIR) {
+    await mkdir(STORE_DIR, { recursive: true });
+    await writeFile(path.join(STORE_DIR, name), bytes);
+    return `${STORE_URL}/${name}`;
+  }
+  if (!BLOB_TOKEN) throw new Error('Falta conectar el almacén de fotos (Vercel Blob)');
+  const blob = await put(`historias/${name}`, Buffer.from(bytes), {
+    access: 'public',
+    contentType: type,
+    addRandomSuffix: false,
+    cacheControlMaxAge: 86400,
+    token: BLOB_TOKEN,
+  });
+  return blob.url;
+}
+
+/** El permiso para que el teléfono suba un video de historia directo a Vercel Blob: un solo archivo, 10 minutos. */
+export async function permisoVideoHistoria(userId: string, type: TipoVideo) {
+  const pathname = `historias/${nombreHistoria(userId, VIDEO_EXT[type])}`;
+  const token = await generateClientTokenFromReadWriteToken({
+    token: BLOB_TOKEN!,
+    pathname,
+    allowedContentTypes: [type],
+    maximumSizeInBytes: MAX_HISTORIA_VIDEO,
+    validUntil: Date.now() + 10 * 60_000,
+    cacheControlMaxAge: 86400,
+  });
+  // La app sube directo a Vercel Blob con un PUT sencillo (sin el cliente de @vercel/blob, que no
+  // compila en el teléfono). Estas son las mismas cabeceras que manda put() de @vercel/blob 2.x.
+  const subida = {
+    url: `https://vercel.com/api/blob/?${new URLSearchParams({ pathname })}`,
+    headers: {
+      authorization: `Bearer ${token}`,
+      'x-api-version': '13',
+      'x-vercel-blob-store-id': token.split('_')[3] ?? '',
+      'x-api-blob-request-id': `${token.split('_')[3] ?? ''}:${Date.now()}:${randomBytes(6).toString('hex')}`,
+      'x-api-blob-request-attempt': '0',
+      'x-vercel-blob-access': 'public',
+      'x-content-type': type,
+      'x-cache-control-max-age': '86400',
+    },
+  };
+  return { pathname, subida };
+}
+
+/** Si la dirección es de una historia de esta persona, guardada por Zarza (nunca un enlace de afuera). */
+export function esHistoriaDe(url: unknown, userId: string): url is string {
+  if (typeof url !== 'string' || url.length > 500) return false;
+  const nombre = path.basename(url);
+  if (!new RegExp(`^historias-${userId}-[0-9a-f]{16}\\.(jpg|png|webp|mp4|mov|webm)$`).test(nombre)) return false;
+  if (url.startsWith(`${STORE_URL}/`)) return Boolean(STORE_DIR);
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname.endsWith('.public.blob.vercel-storage.com') && u.pathname === `/historias/${nombre}`;
+  } catch {
+    return false;
+  }
 }

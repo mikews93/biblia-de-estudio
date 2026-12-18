@@ -7,19 +7,20 @@ import { ActivityIndicator, Animated, Image, Platform, Pressable, StyleSheet, Te
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-import { CommentIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon } from '@/components/icons';
+import { CommentIcon, FlagIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon, TrashIcon } from '@/components/icons';
 import { Line, type IconProps } from '@/components/iconLine';
 import { useAccount } from '@/lib/comunidad';
 import { medirPublicacion } from '@/lib/medirComunidad';
 import { origenCompartir } from '@/lib/sitio';
-import { type Publicacion, like } from '@/lib/social';
+import { quedaHistoria } from '@/lib/historias';
+import { type Publicacion, deletePost, like, report } from '@/lib/social';
 import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import ComentariosHoja from './ComentariosHoja';
 import CompartirHoja from './CompartirHoja';
-import { AvatarZarza, SelloOficial } from './ui';
+import { Avatar, AvatarZarza, SelloOficial } from './ui';
 
 import { t as tr } from '@/lib/i18n';
 /** Desde este ancho (computador, tableta acostada) el video va en un marco 9:16 al centro, con los botones al lado. */
@@ -66,6 +67,11 @@ export default memo(function VideoPantalla({
   const medio = medioDe(post);
   // Los de servidores viejos («medio:…») no son publicaciones: sin reacciones ni comentarios.
   const conversa = !post.id.startsWith('medio:') && !post.id.startsWith('semilla:');
+  // Una historia de 24 horas de un amigo (src/lib/historias.ts): su nombre en vez de Zarza, sin compartir afuera
+  // (es solo para sus amigos), con reportar o, si es mía, quitarla. Puede ser una foto.
+  const historia = post.tipo === 'historia';
+  const foto = historia && post.datos.tipoMedio === 'foto';
+  const [aviso, setAviso] = useState<'reportar' | 'reportada' | 'quitar' | 'quitada' | null>(null);
 
   const [mia, setMia] = useState<'megusta' | 'amen' | null>(
     post.miReaccion === 'amen' ? 'amen' : post.miReaccion ? 'megusta' : null,
@@ -134,8 +140,37 @@ export default memo(function VideoPantalla({
           />
         </>
       ) : null}
-      {url ? (
+      {url && !historia ? (
         <BotonRiel label={tr('Compartir')} fuera={marco} onPress={() => setHoja('compartir')} testID="video-compartir" icono={(c) => <ShareIcon color={c} size={27} />} />
+      ) : null}
+      {historia && post.mia ? (
+        <BotonRiel
+          label={aviso === 'quitar' ? tr('¿Quitarla?') : aviso === 'quitada' ? tr('Quitada') : tr('Quitar')}
+          on={aviso === 'quitar'}
+          fuera={marco}
+          onPress={() => {
+            if (aviso === 'quitada') return;
+            if (aviso !== 'quitar') return setAviso('quitar');
+            setAviso('quitada');
+            deletePost(post.id).catch(() => setAviso(null));
+          }}
+          testID="historia-quitar"
+          icono={(c) => <TrashIcon color={c} size={26} />}
+        />
+      ) : historia ? (
+        <BotonRiel
+          label={aviso === 'reportar' ? tr('¿Reportar?') : aviso === 'reportada' ? tr('Reportada') : tr('Reportar')}
+          on={aviso === 'reportar'}
+          fuera={marco}
+          onPress={() => {
+            if (aviso === 'reportada') return;
+            if (aviso !== 'reportar') return setAviso('reportar');
+            setAviso('reportada');
+            report(post.id).catch(() => setAviso(null));
+          }}
+          testID="historia-reportar"
+          icono={(c) => <FlagIcon color={c} size={26} />}
+        />
       ) : null}
     </View>
   );
@@ -143,7 +178,9 @@ export default memo(function VideoPantalla({
   return (
     <View style={[styles.pantalla, { width: ancho, height: alto }, marco ? null : { backgroundColor: '#000' }]} testID="video-pantalla">
       <View style={[styles.marco, { width: w, height: h }, marco && styles.marcoRedondo]}>
-        {url && cargar ? (
+        {url && cargar && foto ? (
+          <FotoHistoria url={url} onDobleToque={dobleToque} />
+        ) : url && cargar ? (
           <Reproductor
             url={url}
             activo={activo && !hoja}
@@ -152,7 +189,7 @@ export default memo(function VideoPantalla({
             arriba={arriba}
             onHito={(h) => {
               medirPublicacion(h, post);
-              if (h === 'fin' && conversa) setAlFinal(true);
+              if (h === 'fin' && conversa && !historia) setAlFinal(true);
             }}
           />
         ) : (
@@ -202,11 +239,23 @@ export default memo(function VideoPantalla({
         {/* Abajo: quién lo publica y su texto, sobre una sombra para que se lea en cualquier video. */}
         <Sombra abajo alto={Math.min(320, h * 0.45)} />
         <View style={[styles.pie, { paddingBottom: (marco ? 18 : insets.bottom + 22), paddingRight: marco ? 18 : 84 }]} pointerEvents="box-none">
-          <View style={styles.autor}>
-            <AvatarZarza size={36} />
-            <Text style={styles.nombre}>{tr('Zarza')}</Text>
-            <SelloOficial />
-          </View>
+          {historia ? (
+            <View style={styles.autor} testID="historia-autor">
+              <Avatar name={post.autor} foto={post.autorFoto} size={36} racha={post.autorRacha} />
+              <View style={{ flexShrink: 1 }}>
+                <Text style={styles.nombre} numberOfLines={1}>
+                  {post.mia ? tr('Tu historia') : post.autor}
+                </Text>
+                <Text style={styles.queda}>{quedaHistoria(post.creado)}</Text>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.autor}>
+              <AvatarZarza size={36} />
+              <Text style={styles.nombre}>{tr('Zarza')}</Text>
+              <SelloOficial />
+            </View>
+          )}
           {texto ? (
             <Pressable onPress={() => setAbierto((a) => !a)} accessibilityRole="button" accessibilityLabel={abierto ? tr('Ver menos') : tr('Ver todo el texto')}>
               <Text style={styles.texto} numberOfLines={abierto ? 12 : 2}>
@@ -230,7 +279,7 @@ export default memo(function VideoPantalla({
       {conversa ? (
         <ComentariosHoja visible={hoja === 'comentarios'} onClose={() => setHoja(null)} postId={post.id} onCuantos={setComentarios} />
       ) : null}
-      {url ? (
+      {url && !historia ? (
         <CompartirHoja
           visible={hoja === 'compartir'}
           onClose={() => setHoja(null)}
@@ -244,6 +293,21 @@ export default memo(function VideoPantalla({
     </View>
   );
 });
+
+/** La foto de una historia: entera sobre negro (cualquier proporción), dos toques es «Me gusta». */
+function FotoHistoria({ url, onDobleToque }: { url: string; onDobleToque: () => void }) {
+  const ultimo = useRef(0);
+  const tocar = () => {
+    const ahora = Date.now();
+    if (ahora - ultimo.current < 280) onDobleToque();
+    ultimo.current = ahora;
+  };
+  return (
+    <Pressable onPress={tocar} style={StyleSheet.absoluteFill} accessibilityLabel={tr('Foto de la historia')} testID="historia-foto">
+      <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityIgnoresInvertColors />
+    </Pressable>
+  );
+}
 
 /**
  * El reproductor: se crea cuando el video está cerca (para que arranque al instante) y suena solo cuando está a la
@@ -547,6 +611,7 @@ const styles = StyleSheet.create({
   pie: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingLeft: 16, gap: 8 },
   autor: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   nombre: { color: '#FFFFFF', fontWeight: '800', fontSize: 15.5, ...sombra },
+  queda: { color: 'rgba(255,255,255,0.78)', fontSize: 12.5, fontWeight: '600', marginTop: 1, ...sombra },
   texto: { color: '#FFFFFF', fontSize: 14.5, lineHeight: 20, ...sombra },
   vida: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 6, ...sombra },
   mas: { color: 'rgba(255,255,255,0.8)', fontWeight: '800', fontSize: 13.5, marginTop: 1 },
