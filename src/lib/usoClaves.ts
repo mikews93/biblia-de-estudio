@@ -36,7 +36,20 @@ export const ACCIONES = [
   'devocional-abrir', 'devocional-terminar',
   // Hasta qué paso llegan (src/components/Devotional.tsx): Aquiétate → Lee → Medita → Vive → Ora, y si la IA falló.
   'devocional-lee', 'devocional-medita', 'devocional-vive', 'devocional-ora', 'devocional-ia-fallo',
+  // El proceso entero, para la tasa de abandono de Quilate (`abandono:devocional`).
+  'devocional',
 ] as const;
+
+/**
+ * Embudos para Quilate (su ADR 0012, Mike 2026-12-18: «este dato del uso también tendríamos que actualizarlo en
+ * Quilate»): `paso:<embudo>:<n>-<paso>`, el número da el orden. Cada aparato avisa una vez al día cada paso al que llegó.
+ */
+export const EMBUDOS: Record<string, readonly string[]> = {
+  devocional: ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora', '6-amen'],
+};
+
+/** Procesos que se pueden dejar a medias: `abandono:<proceso>`, junto a `funcion:<proceso>` (los que terminan). */
+export const ABANDONOS = ['devocional'] as const;
 
 /** Lo que salió mal en el teléfono (sin el detalle, que va a /cuidar → Fallos). */
 export const TRABAS = ['fallo', 'pantalla-rota'] as const;
@@ -69,7 +82,9 @@ export function claveDeUsoValida(clave: unknown): clave is string {
   // Botones de adentro de cada pantalla (src/lib/toquesClaves.ts).
   if (claveToqueValida(clave)) return true;
   const [tipo, nombre, ...resto] = clave.split(':');
+  if (tipo === 'paso') return resto.length === 1 && !!EMBUDOS[nombre]?.includes(resto[0]);
   if (resto.length || !nombre) return false;
+  if (tipo === 'abandono') return (ABANDONOS as readonly string[]).includes(nombre);
   if (tipo === 'pantalla') return SET_PANTALLAS.has(nombre);
   if (tipo === 'funcion') return FUNCIONES().has(nombre);
   if (tipo === 'traba') return (TRABAS as readonly string[]).includes(nombre);

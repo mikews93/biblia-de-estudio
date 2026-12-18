@@ -23,13 +23,22 @@ import { fechaLocal } from '@/lib/rachaTexto';
 import { forgetKept, studyKeep } from '@/lib/recordado';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { huella } from '@/lib/sellos';
-import { serif, useColors, useSettings } from '@/lib/theme';
+import { ColoresForzados, historia, serif, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { usar } from '@/lib/usoFunciones';
 
 import { t } from '@/lib/i18n';
 
+// La misma noche cálida del devocional (Mike 2026-12-18: «no se ve tan bien como en el diseño»).
 export default function ProfundoScreen() {
+  return (
+    <ColoresForzados colors={historia}>
+      <Profundo />
+    </ColoresForzados>
+  );
+}
+
+function Profundo() {
   const colors = useColors();
   const { settings } = useSettings();
   const { book, noExiste, chapter, verse, hasta } = usePasajeDeRuta();

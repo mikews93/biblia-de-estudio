@@ -61,9 +61,13 @@ type Props = {
 };
 
 /** Cuenta un paso del devocional guiado (src/lib/usoClaves.ts): sin saber quién, una vez al día por teléfono. */
-const contarPaso = (paso: string) => {
-  void import('@/lib/medir').then((m) => m.contar(`funcion:devocional-${paso}`)).catch(() => {});
+const contar = (clave: string) => {
+  void import('@/lib/medir').then((m) => m.contar(clave)).catch(() => {});
 };
+const contarPaso = (paso: string) => contar(`funcion:devocional-${paso}`);
+/** El paso del embudo de Quilate (src/lib/usoClaves.ts EMBUDOS): `paso:devocional:<n>-<paso>`. */
+const EMBUDO = ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora'];
+const contarEmbudo = (i: number) => contar(`paso:devocional:${i < EMBUDO.length ? EMBUDO[i] : '6-amen'}`);
 
 const STEPS = [
   { key: 'quietud', label: 'Aquiétate', title: 'Aquiétate', hint: 'Prepara el corazón', min: 1 },
@@ -109,9 +113,25 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const passage = verse ? `${book.name} ${chapter}:${verse}${range ? `-${hasta}` : ''}` : `${book.name} ${chapter}`;
 
   const pantallaScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // El embudo empieza al abrir la pantalla; salir sin guardar cuenta como dejarlo a medias (Quilate, ADR 0012).
+  const savedRef = useRef(saved);
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
+  const esPantalla = !!pantalla;
+  useEffect(() => {
+    if (!esPantalla) return;
+    if (!savedRef.current) contarEmbudo(0);
+    return () => {
+      if (!savedRef.current) contar('abandono:devocional');
+    };
+  }, [esPantalla]);
   const setStep = (i: number) => {
     // Hasta qué paso llega la gente (Mike, 2026-12-18: «si se quedan en algún punto»): una vez al día por teléfono.
-    if (i > step && STEPS[i]) contarPaso(STEPS[i].key);
+    if (i > step && STEPS[i]) {
+      contarPaso(STEPS[i].key);
+      contarEmbudo(i);
+    }
     setStepState(i);
     pantallaScroll.current?.scrollTo({ y: 0, animated: false });
     onStep?.();
@@ -158,6 +178,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       created: Date.now(),
     });
     setSaved(true);
+    contarEmbudo(STEPS.length);
+    contar('funcion:devocional');
     onSaved?.(id);
     onStep?.();
   };
@@ -177,9 +199,12 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
     if (fallaIA) contarPaso('ia-fallo');
   }, [fallaIA]);
 
+  // A pantalla completa (diseño B): sin tarjetas, la letra grande sobre la noche cálida.
+  const inm = !!pantalla;
+
   const cuerpo = (
     <>
-      {step === 0 && (
+      {step === 0 && !inm && (
         <Appear key="quietud" style={styles.step}>
           <Sanctuary colors={colors} />
           <Text style={[styles.lead, { color: colors.muted, textAlign: 'center', marginTop: 18 }]}>
@@ -187,10 +212,15 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           </Text>
         </Appear>
       )}
+      {step === 0 && inm && (
+        <Appear key="quietud" style={{ alignItems: 'center' }}>
+          <Sanctuary colors={colors} desnudo />
+        </Appear>
+      )}
 
       {step === 1 && (
         <Appear key="lee" style={styles.step}>
-          <View style={[styles.paper, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={inm ? styles.paperDesnudo : [styles.paper, { borderColor: colors.border, backgroundColor: colors.surface }]}>
             <View style={styles.paperHead}>
               <Text style={[styles.paperRef, { color: colors.accent }]}>
                 {readingRef.toUpperCase()}
@@ -216,7 +246,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               </Pressable>
             </View>
             {reading.length ? (
-              <Text style={[styles.readingText, { color: colors.text }]}>
+              <Text style={[styles.readingText, inm && styles.readingGrande, { color: colors.text }]}>
                 {reading.map(([n, t]) => (
                   <Text
                     key={n}
@@ -226,7 +256,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                       marked === n && { backgroundColor: colors.highlight, color: colors.text },
                     ]}
                   >
-                    <Text style={[styles.verseNum, { color: colors.accent }]}>{n} </Text>
+                    <Text style={[styles.verseNum, inm && styles.verseNumGrande, { color: colors.accent }]}>{n} </Text>
                     {t}{' '}
                   </Text>
                 ))}
@@ -262,7 +292,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
 
       {step === 2 && !!d.observa && (
         <Appear key="medita" style={styles.step}>
-          <View style={[styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={inm ? styles.insightDesnudo : [styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={[styles.insightRule, { backgroundColor: colors.accent }]} />
             <View style={{ flex: 1 }}>
               <Label colors={colors}>{tr('LO QUE DICE EL TEXTO')}</Label>
@@ -273,12 +303,21 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             {tr('PARA MEDITAR')}
           </Label>
           {d.medita.map((q, i) => (
-            <Appear key={i} delay={i * 90} style={styles.question}>
-              <View style={[styles.qNum, { backgroundColor: colors.accentSoft }]}>
-                <Text style={[styles.qNumText, { color: colors.accent }]}>{i + 1}</Text>
-              </View>
+            <Appear key={i} delay={i * 90} style={inm ? styles.questionGrande : styles.question}>
+              {inm ? (
+                <Text style={[styles.qNumGrande, { color: colors.warm }]}>{i + 1}</Text>
+              ) : (
+                <View style={[styles.qNum, { backgroundColor: colors.accentSoft }]}>
+                  <Text style={[styles.qNumText, { color: colors.accent }]}>{i + 1}</Text>
+                </View>
+              )}
               <View style={{ flex: 1, paddingTop: 3 }}>
-                <Markdown text={q} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
+                {inm ? (
+                  // Grande y en serif, como el diseño B; las citas siguen abajo, en las fuentes.
+                  <Text style={[styles.preguntaGrande, { color: colors.text }]}>{q.replace(/\s*⟦\d+⟧/g, '').replace(/\*\*?|__?/g, '').trim()}</Text>
+                ) : (
+                  <Markdown text={q} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
+                )}
               </View>
             </Appear>
           ))}
@@ -569,9 +608,8 @@ function Pasos({
       izquierda={izquierda}
       derecha={derecha}
       abajo={abajo}
-      kicker={saved ? tr('DEVOCIONAL') : tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
-      titulo={saved ? undefined : meta.title}
-      pista={saved ? undefined : meta.hint}
+      kicker={saved ? '' : `${tr(meta.label).toUpperCase()} · ${tr('{min} MIN', { min: meta.min })}`}
+      centrar
       clave={meta.key}
       tip={
         !saved && step < 2
@@ -670,7 +708,7 @@ function Breath({ colors, size, running = true }: { colors: Colors; size: number
 }
 
 /** El inicio del devocional: la luz que respira, Salmo 119:18 y un minuto de silencio opcional. */
-function Sanctuary({ colors }: { colors: Colors }) {
+function Sanctuary({ colors, desnudo }: { colors: Colors; desnudo?: boolean }) {
   const [left, setLeft] = useState<number | null>(null);
   const ORB = 150;
   const R = 70;
@@ -687,7 +725,7 @@ function Sanctuary({ colors }: { colors: Colors }) {
   }, [left]);
 
   return (
-    <View style={[styles.sanctuary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={desnudo ? styles.sanctuaryDesnudo : [styles.sanctuary, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={{ width: ORB, height: ORB, alignItems: 'center', justifyContent: 'center' }}>
         <Breath colors={colors} size={ORB} />
         {left !== null && (
@@ -713,11 +751,20 @@ function Sanctuary({ colors }: { colors: Colors }) {
           </>
         )}
       </View>
-      <Text style={[styles.quoteText, { color: colors.text }]}>{tr('«Abre mis ojos, y miraré las maravillas de tu ley.»')}</Text>
+      {desnudo && (
+        <Text style={[styles.respira, { color: colors.text }]}>{tr('Respira despacio. Pide a Dios que te hable por su Palabra.')}</Text>
+      )}
+      <Text style={[styles.quoteText, desnudo && styles.quotePequena, { color: desnudo ? colors.muted : colors.text }]}>
+        {tr('«Abre mis ojos, y miraré las maravillas de tu ley.»')}
+      </Text>
       <Text style={[styles.quoteRef, { color: colors.accent }]}>{tr('SALMO 119:18')}</Text>
       <Pressable
         onPress={() => setLeft(left === null ? 60 : null)}
-        style={({ pressed }) => [styles.silenceBtn, { borderColor: colors.border, backgroundColor: colors.background }, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [
+          styles.silenceBtn,
+          { borderColor: colors.border, backgroundColor: desnudo ? 'transparent' : colors.background },
+          pressed && { opacity: 0.7 },
+        ]}
         accessibilityRole="button"
       >
         <Text style={{ color: left === null ? colors.text : colors.muted, fontWeight: '600', fontSize: 14 }}>
@@ -867,6 +914,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     alignItems: 'center',
   },
+  sanctuaryDesnudo: { alignItems: 'center', alignSelf: 'stretch' },
+  respira: { fontFamily: serif, fontSize: 27, lineHeight: 37, textAlign: 'center', marginTop: 18, marginBottom: 18 },
+  quotePequena: { fontSize: 16, lineHeight: 24 },
+  paperDesnudo: { paddingTop: 4 },
+  readingGrande: { fontSize: 22, lineHeight: 35 },
+  verseNumGrande: { lineHeight: 35 },
+  insightDesnudo: { flexDirection: 'row', gap: 14 },
+  questionGrande: { marginTop: 16, gap: 0 },
+  preguntaGrande: { fontFamily: serif, fontSize: 22, lineHeight: 31 },
+  qNumGrande: { fontFamily: serif, fontSize: 30, lineHeight: 36 },
   quoteText: { fontFamily: serif, fontSize: 22, lineHeight: 32, textAlign: 'center', fontStyle: 'italic', marginTop: 4 },
   quoteRef: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginTop: 10 },
   silenceBtn: { borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10, marginTop: 20 },

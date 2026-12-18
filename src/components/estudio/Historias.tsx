@@ -35,6 +35,11 @@ type Props = {
   clave: string;
   /** Un consejo pequeño al final de la parte («Toca a la derecha…»). */
   tip?: string;
+  /**
+   * Como el diseño B: el kicker baja al centro, en ámbar, sobre el contenido; sin título grande; lo corto queda centrado
+   * en el alto de la pantalla (el devocional).
+   */
+  centrar?: boolean;
   children: ReactNode;
 };
 
@@ -54,6 +59,7 @@ export default function Historias({
   pista,
   clave,
   tip,
+  centrar = false,
   children,
 }: Props) {
   const { width } = useWindowDimensions();
@@ -112,9 +118,13 @@ export default function Historias({
         </View>
         <View style={styles.bar}>
           {izquierda}
-          <Text style={[styles.kicker, { color: colors.muted }]} numberOfLines={1}>
-            {kicker}
-          </Text>
+          {centrar ? (
+            <View style={{ flex: 1 }} />
+          ) : (
+            <Text style={[styles.kicker, { color: colors.muted }]} numberOfLines={1}>
+              {kicker}
+            </Text>
+          )}
           {derecha}
         </View>
       </View>
@@ -122,10 +132,20 @@ export default function Historias({
       <View style={{ flex: 1, minHeight: 0 }}>
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={[styles.content, ancho && styles.ancho, { paddingHorizontal: ancho ? 24 : Math.max(24, franja - 14) }]}
+          contentContainerStyle={[
+            styles.content,
+            centrar && styles.centrado,
+            ancho && styles.ancho,
+            { paddingHorizontal: ancho ? 24 : Math.max(24, franja - 14) },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
-          {!!titulo && (
+          {centrar && !!kicker && (
+            <Appear key={`k-${clave}`}>
+              <Text style={[styles.kickerCentro, { color: colors.warm }]}>{kicker}</Text>
+            </Appear>
+          )}
+          {!centrar && !!titulo && (
             <Appear key={clave}>
               <Text style={[styles.title, { color: colors.text }]}>{titulo}</Text>
               {!!pista && <Text style={{ color: colors.muted, fontSize: 15, marginTop: 4 }}>{pista}</Text>}
@@ -171,6 +191,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 34 },
   kicker: { flex: 1, fontSize: 11.5, fontWeight: '700', letterSpacing: 0.8, textAlign: 'center' },
   content: { paddingTop: 18, paddingBottom: 36 },
+  centrado: { flexGrow: 1, justifyContent: 'center', paddingTop: 28, paddingBottom: 48 },
+  kickerCentro: { fontSize: 12, fontWeight: '800', letterSpacing: 1.6, textAlign: 'center', marginBottom: 18 },
   title: { fontFamily: serif, fontSize: 38, lineHeight: 44, fontWeight: '700', letterSpacing: -0.5 },
   tip: { textAlign: 'center', fontSize: 13, marginTop: 22 },
   lado: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', alignItems: 'flex-start', paddingLeft: 6 },

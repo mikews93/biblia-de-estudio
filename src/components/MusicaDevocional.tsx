@@ -44,10 +44,13 @@ export function MusicaPildora({ colors, claro }: { colors: Colors; claro?: boole
           pressed && { opacity: 0.75 },
         ]}
       >
-        {pista ? <Caratula id={pista.id} size={22} radius={6} /> : <MusicIcon color={colors.muted} size={16} />}
-        <Text style={[styles.pillText, { color: pista ? colors.text : colors.muted }]} numberOfLines={1}>
-          {pista ? pista.nombre : t('Música')}
-        </Text>
+        {pista ? <Caratula id={pista.id} size={28} radius={7} /> : <MusicIcon color={colors.muted} size={16} />}
+        <View>
+          <Text style={[styles.pillText, { color: pista ? colors.text : colors.muted }]} numberOfLines={1}>
+            {pista ? pista.nombre : t('Música')}
+          </Text>
+          {pista && <Text style={[styles.pillSub, { color: colors.muted }]}>{t('Música de hoy')}</Text>}
+        </View>
         {pista && <Barras color={colors.warm} size={12} />}
       </Pressable>
       {open && <MusicaHoja colors={colors} onClose={() => setOpen(false)} ultima={elegida} />}
@@ -206,6 +209,7 @@ function Redondo({
 }
 
 const styles = StyleSheet.create({
+  pillSub: { fontSize: 10.5, marginTop: -1 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

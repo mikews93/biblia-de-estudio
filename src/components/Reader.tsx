@@ -46,7 +46,7 @@ import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
 import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
 import { panoramaDe } from '@/lib/panoramas';
-import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref, profundoHref } from '@/lib/routes';
+import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref } from '@/lib/routes';
 import { alternar, citaDe, ordenar, sumarTramo, textoDe, textoParaCopiar } from '@/lib/seleccion';
 import { verseUrl } from '@/lib/compartir';
 import { addCards, useCards, verseCardId } from '@/lib/tarjetas';
@@ -660,7 +660,9 @@ export default function Reader() {
             key: 'estudiar',
             label: tr('Estudiar'),
             icon: (c: string) => <SparkIcon color={c} size={21} />,
-            onPress: () => navigate(() => router.push(profundoHref(bookId, chapter, selected, multi ? ultimo : undefined) as never), 'forward'),
+            // El estudio completo (versión, compartir, pasar a sermón) sigue en su ventana; la pantalla por capítulos
+            // (src/app/profundo) se abre con «Ir más hondo» al terminar el devocional.
+            onPress: () => setStudy(multi ? { verse: selected, hasta: ultimo } : { verse: selected }),
           },
           ...(book.interlinear
             ? [
@@ -756,7 +758,7 @@ export default function Reader() {
               groups={toolGroups}
               onStudy={() => {
                 tocar('capitulo', 'estudiar');
-                navigate(() => router.push(profundoHref(bookId, chapter) as never), 'forward');
+                setStudy({});
               }}
               onSheet={(s) => tocar('capitulo', s)}
               colors={colors}

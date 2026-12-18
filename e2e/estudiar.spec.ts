@@ -220,37 +220,38 @@ test('con la sesión caducada pide entrar de nuevo y luego estudia', async ({ pa
   await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
 });
 
-test('en el devocional también se puede preguntar, y al volver a abrir el estudio sigue en ese modo', async ({ page, request }) => {
+test('el devocional se abre a pantalla completa desde el versículo y también se puede preguntar', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Devota'));
   await page.goto('/juan/3/16');
-  await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
-  await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
-
   const pedido = page.waitForRequest(esEstudio);
-  await panel(page).getByRole('tab', { name: /^Devocional/ }).click();
+  await page.getByRole('button', { name: 'Devocional', exact: true }).click();
   expect((await pedido).postDataJSON()).toMatchObject({ book: 'jhn', chapter: 3, verse: 16, enfoque: 'devocional' });
-  const devocional = panel(page, 'DEVOCIONAL');
-  await expect(devocional.getByText('Estoy listo · Leer')).toBeVisible();
+  await expect(page).toHaveURL(/\/devocional\/juan\/3\?v=16$/);
+  // Una pantalla, no una ventana encima
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
 
   const pregunta = `¿Qué es el mundo aquí? ${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
-  const caja = devocional.getByPlaceholder('¿Qué no entiendes de Juan 3:16?');
+  const caja = page.getByPlaceholder('¿Qué no entiendes de Juan 3:16?');
   // Vacía mide una línea aunque el texto de ejemplo no quepa (field-sizing medía también el ejemplo).
   expect((await caja.boundingBox())!.height).toBeLessThan(60);
   await caja.fill(pregunta);
-  await devocional.getByLabel('Enviar pregunta').click();
-  await expect(devocional.getByText('TUS PREGUNTAS')).toBeVisible();
-  await expect(devocional.getByText(`Respuesta simulada a «${pregunta}».`)).toBeVisible();
-  // El devocional sigue arriba, listo para seguir
-  await expect(devocional.getByText('Estoy listo · Leer')).toBeVisible();
+  await page.getByLabel('Enviar pregunta').first().click();
+  // La respuesta sale en la hoja «Tus preguntas», y el devocional sigue en su paso
+  const hoja = page.getByRole('dialog');
+  await expect(hoja.getByText('TUS PREGUNTAS')).toBeVisible();
+  await expect(hoja.getByText(`Respuesta simulada a «${pregunta}».`)).toBeVisible();
   const [recibida] = await peticionesIA(request, pregunta);
   expect(recibida.system).toBeDefined();
   expect(JSON.stringify(recibida.system)).toContain('devocional');
+  await hoja.getByLabel('Cerrar', { exact: true }).click();
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
 
-  // Al volver a abrir el estudio, empieza en el modo elegido
-  await page.getByLabel('Cerrar estudio').last().click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
-  await expect(panel(page, 'DEVOCIONAL').getByText('Estoy listo · Leer')).toBeVisible();
+  // Se pasa de paso tocando a la derecha, y se vuelve tocando a la izquierda
+  await page.getByRole('button', { name: 'Seguir a Lee' }).click();
+  await expect(page.getByText('LEE · 2 MIN')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a Aquiétate' }).click();
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
 });
 
 test('en el computador, seleccionar texto del estudio con el ratón no pasa la hoja ni cierra el estudio', async ({
@@ -362,13 +363,15 @@ test('«Me ayudó» y «Algo suena raro» bajo el estudio guardado', async ({ pa
 test('el devocional profundo de Hoy y «Estudiar» del versículo en el lector son el mismo estudio', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Mismo estudio'));
   await page.goto('/');
-  // Devocional del día y luego la pestaña Profundo: se genera el estudio del versículo
+  // El devocional del día abre su pantalla; desde ahí, «Ir más hondo» es el estudio profundo del versículo por capítulos
   await page.getByRole('button', { name: /devocional de hoy/i }).click();
+  await expect(page).toHaveURL(/\/devocional\//);
+  const ruta = new URL(page.url());
   const primero = page.waitForRequest((r) => esEstudio(r) && r.postDataJSON().enfoque === 'profundo');
-  await page.getByRole('tab', { name: /Profundo/ }).click();
+  await page.goto(`${ruta.pathname.replace('/devocional/', '/profundo/')}?v=${ruta.searchParams.get('v')}`);
   const { book, chapter, verse } = (await primero).postDataJSON();
-  await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
-  await page.getByLabel('Cerrar estudio').last().click();
+  await expect(page.getByText(ESTUDIO)).toBeVisible();
+  await page.goto('/');
 
   // En el capítulo, el «Estudiar» del versículo marcado abre ese mismo estudio, ya guardado: la IA no escribe otro
   // Sin contar la traducción de los títulos de los sermones del final del capítulo (api/comentario.ts)

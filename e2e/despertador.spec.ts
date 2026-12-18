@@ -90,6 +90,7 @@ test.describe('Despertador', () => {
     const toca = page.getByTestId('toca-para-empezar');
     if (await toca.count()) await toca.click();
     await page.getByText('Haz el devocional').click();
+    await expect(page).toHaveURL(/\/devocional\//);
     await expect(page.getByText('Aquiétate').first()).toBeVisible();
     expect(await ancho()).toBeLessThanOrEqual(412);
   });

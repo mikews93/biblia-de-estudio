@@ -113,8 +113,8 @@ async function devocional(prefix, opts) {
 
 async function profundo(prefix, opts) {
   const p = await page(opts);
-  await p.goto(`${BASE}/juan/15/1`);
-  await p.getByRole('button', { name: 'Estudiar', exact: true }).first().click();
+  // «Ir más hondo» lleva aquí; «Estudiar» del versículo sigue abriendo la ventana completa.
+  await p.goto(`${BASE}/profundo/juan/15?v=1`);
   await p.getByText('Momento histórico').first().waitFor();
   await shot(p, `${prefix}-1-portada`);
   await derecha(p);
@@ -123,9 +123,10 @@ async function profundo(prefix, opts) {
   await p.context().close();
 }
 
-await devocional('telefono', {});
-await devocional('oscuro', { theme: 'oscuro' });
-await devocional('escritorio', { desktop: true });
+if (!process.env.SOLO_PROFUNDO) {
+  await devocional('telefono', {});
+  await devocional('escritorio', { desktop: true });
+}
 await profundo('profundo-telefono', {});
 await profundo('profundo-escritorio', { desktop: true });
 await browser.close();

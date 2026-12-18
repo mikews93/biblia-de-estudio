@@ -17,13 +17,22 @@ import { questionOfTheDay } from '@/lib/daily';
 import { fechaLocal } from '@/lib/rachaTexto';
 import { forgetKept, studyKeep } from '@/lib/recordado';
 import { profundoHref } from '@/lib/routes';
-import { serif, useColors } from '@/lib/theme';
+import { ColoresForzados, historia, serif, useColors } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
 
+// Siempre de noche cálida, como el diseño B (Mike 2026-12-18: «no se ve tan bien como en el diseño»).
 export default function DevocionalScreen() {
+  return (
+    <ColoresForzados colors={historia}>
+      <Devocional />
+    </ColoresForzados>
+  );
+}
+
+function Devocional() {
   const colors = useColors();
   const { book, noExiste, chapter, verse, hasta, pensar } = usePasajeDeRuta();
   const est = useEstudio(book, chapter, verse, hasta, 'devocional');
@@ -101,8 +110,8 @@ export default function DevocionalScreen() {
           </View>
         }
         pantalla={{
-          izquierda: <BotonCerrar colors={colors} label={t('Cerrar el devocional')} />,
-          derecha: <MusicaPildora colors={colors} />,
+          izquierda: <MusicaPildora colors={colors} />,
+          derecha: <BotonCerrar colors={colors} label={t('Cerrar el devocional')} />,
           abajo: (
             <PreguntasAbajo
               turns={est.turns}
