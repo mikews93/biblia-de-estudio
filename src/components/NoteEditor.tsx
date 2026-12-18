@@ -154,7 +154,7 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
             autoFocus={!dictar}
             placeholder={t('Escríbelo con tus palabras…')}
             placeholderTextColor={colors.muted}
-            style={[styles.input, { color: colors.text, fontFamily: serif }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+            style={[styles.input, { color: colors.text, fontFamily: serif, borderBottomColor: enfocado ? colors.warm : colors.border }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
             accessibilityLabel={t('Texto de la nota')}
             testID="nota-texto"
             onFocus={() => {
@@ -167,7 +167,9 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
           />
           {/* Comienzos pequeños bajo el texto, solo mientras se escribe y antes de que haya mucho escrito. */}
           {enfocado && draft.trim().length < 60 && (
-            <View style={styles.chips} accessibilityLabel={t('Empieza con…')}>
+            <View style={{ gap: 8 }}>
+              <Text style={[styles.empieza, { color: colors.muted }]}>{t('Empieza con:')}</Text>
+              <View style={styles.chips} accessibilityLabel={t('Empieza con…')}>
               {COMIENZOS.map((c) => {
                 const usado = usados.includes(c);
                 return (
@@ -182,6 +184,7 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
                   </Pressable>
                 );
               })}
+              </View>
             </View>
           )}
           {oyendo !== null && <Text style={[styles.oyendo, { color: colors.muted }]}>{oyendo || t('Te escucho…')}</Text>}
@@ -208,7 +211,8 @@ const styles = StyleSheet.create({
   cita: { borderLeftWidth: 3, paddingLeft: 14, paddingVertical: 2 },
   verse: { fontSize: 16, lineHeight: 25 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 4 },
-  input: { fontSize: 21, lineHeight: 32, minHeight: 120, textAlignVertical: 'top', padding: 0 },
+  input: { fontSize: 21, lineHeight: 32, minHeight: 120, textAlignVertical: 'top', padding: 0, paddingBottom: 10, borderBottomWidth: 1.5 },
+  empieza: { fontSize: 12.5 },
   oyendo: { fontSize: 14, fontStyle: 'italic' },
   kickerFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   mic: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },

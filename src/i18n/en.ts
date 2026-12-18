@@ -3632,6 +3632,7 @@ const en: Record<string, string> = {
   "Tu color": "Your color",
   "Sermones": "Sermons",
   "Ir más hondo": "Go deeper",
+  "Empieza con:": "Start with:",
 };
 
 export default en;
