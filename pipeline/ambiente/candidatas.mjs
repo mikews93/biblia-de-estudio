@@ -21,7 +21,7 @@ const OGA = [
 ];
 
 async function bajar(url, dest) {
-  const r = await fetch(url);
+  const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   await writeFile(dest, Buffer.from(await r.arrayBuffer()));
 }
