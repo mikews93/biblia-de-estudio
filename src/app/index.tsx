@@ -395,6 +395,7 @@ function Today() {
                   key="propositos"
                   colors={colors}
                   calida
+                  portada="anio-nuevo"
                   icono={<PrayIcon color={colors.warm} size={22} />}
                   acento={colors.warm}
                   kicker={propositosAviso.tipo === 'encomendar' ? t('Antes de que empiece {ano}', { ano: propositosAviso.ano }) : t('Tus propósitos para {ano}', { ano: propositosAviso.ano })}

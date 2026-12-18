@@ -63,16 +63,16 @@ async function serie(pre, opts) {
   await p.getByTestId('propositos-gracias').fill('Por mi familia. Porque me sostuvo en el cambio de trabajo y nunca nos faltó nada.');
   await p.getByText('Leer toda la Biblia', { exact: true }).click();
   await p.getByText('Orar cada mañana', { exact: true }).click();
-  await p.getByTestId('area-familia').getByRole('button').first().click();
+  await p.getByTestId('area-familia').click();
   await p.getByText('Un devocional en casa cada semana', { exact: true }).click();
-  await p.getByTestId('area-caracter').getByRole('button').first().click();
+  await p.getByTestId('area-caracter').click();
   await p.getByText('Confiar en vez de afanarme', { exact: true }).click();
-  await p.getByTestId('area-otros').getByRole('button').first().click();
+  await p.getByTestId('area-otros').click();
   await p.getByText('Que … conozca a Cristo', { exact: true }).click();
   await p.keyboard.type('Andrés');
   await p.getByTestId('anadir-otros').click();
   await p.waitForTimeout(800);
-  await p.getByTestId('area-otros').scrollIntoViewIfNeeded();
+  await p.getByTestId('editor-otros').scrollIntoViewIfNeeded();
   await p.screenshot({ path: `${OUT}/${pre}-3-area.png` });
   await completa(p, `${OUT}/${pre}-4-completa.png`, ancho);
   // 4. Amén
