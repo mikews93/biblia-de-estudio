@@ -206,7 +206,9 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
   await expect(pa.getByRole('switch')).not.toBeChecked();
   await terminar(pa, 4);
   await pb.reload();
-  await abrirCerca();
+  // Sin nada de nadie, «Cerca de ti» no ocupa lugar.
+  await expect(pb.getByTestId('entrada-deslizar')).toBeVisible();
+  await expect(pb.getByTestId('cerca-linea')).toHaveCount(0);
   await expect(lectura).toHaveCount(0);
 
   // Al volver a encenderlo, se ven todos los capítulos de hoy.

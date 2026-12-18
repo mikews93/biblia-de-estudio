@@ -9,7 +9,7 @@ import { useAllHighlights } from '@/lib/highlights';
 import { useNotes } from '@/lib/notas';
 import { usePlans } from '@/lib/planes';
 import { useProgress } from '@/lib/progress';
-import { alUnirseALaCuenta, conectar, Estado, sincronizar, useSincronia } from '@/lib/sincronia';
+import { conectar, Estado, sincronizar, useSincronia } from '@/lib/sincronia';
 import { useCards } from '@/lib/tarjetas';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -25,29 +25,15 @@ import { t as tr } from '@/lib/i18n';
 const CADA = 4 * 60_000;
 
 /**
- * Sin interfaz salvo un aviso: une la sincronía a la cuenta al entrar o salir, sincroniza al volver a la app
- * y cada pocos minutos, y avisa solo cuando trae a este dispositivo el progreso que ya estaba en la cuenta.
+ * Sin interfaz: une la sincronía a la cuenta al entrar o salir y sincroniza al volver a la app y cada pocos minutos.
+ * Sin avisos flotantes (Mike, 2026-12-18: congestionaban la pantalla); el estado se ve en la nube del perfil.
  */
 export default function SincroniaCuenta() {
-  const colors = useColors();
   const { ready, llave, usuario } = useAccount();
-  const [aviso, setAviso] = useState<string | null>(null);
 
   useEffect(() => {
     if (ready) conectar(llave, usuario?.id ?? null);
   }, [ready, llave, usuario?.id]);
-
-  useEffect(
-    () =>
-      alUnirseALaCuenta((traidas) => {
-        // Que se guardó no hace falta decirlo (Mike, 2026-12-18: tapaba las historias); solo cuando llega algo de la
-        // cuenta a este dispositivo, para que no sorprenda ver lecturas y notas que no hizo aquí.
-        if (!traidas) return;
-        setAviso(tr('Trajimos tu progreso de la cuenta'));
-        setTimeout(() => setAviso(null), 3500);
-      }),
-    [],
-  );
 
   useEffect(() => {
     if (!llave) return;
@@ -70,15 +56,7 @@ export default function SincroniaCuenta() {
     };
   }, [llave]);
 
-  if (!aviso) return null;
-  return (
-    <View pointerEvents="none" style={styles.toastWrap}>
-      <View style={[styles.toast, { backgroundColor: colors.text }]} accessibilityLiveRegion="polite" testID="aviso-sincronia">
-        <CloudCheckIcon color={colors.background} size={18} />
-        <Text style={{ color: colors.background, fontWeight: '700' }}>{aviso}</Text>
-      </View>
-    </View>
-  );
+  return null;
 }
 
 const TEXTOS: Record<Exclude<Estado, 'sin-cuenta'>, { titulo: string; corto: string }> = {
@@ -306,15 +284,6 @@ const shadow = (colors: Colors) =>
   isDark(colors) ? null : { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.06), 0 8px 24px rgba(60, 40, 20, 0.06)' };
 
 const styles = StyleSheet.create({
-  toastWrap: {
-    position: Platform.OS === 'web' ? ('fixed' as 'absolute') : 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 96,
-    alignItems: 'center',
-    zIndex: 50,
-  },
-  toast: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 11, boxShadow: '0 6px 24px rgba(0,0,0,0.18)' },
   badge: {
     position: 'absolute',
     right: -3,

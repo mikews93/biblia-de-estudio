@@ -10,10 +10,9 @@ import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
 import { NeedsConnection } from '@/components/SinConexion';
 import InvitarAmigosCard from '@/components/comunidad/InvitarAmigosCard';
-import RetosCard from '@/components/reto/RetosCard';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
-import { ChevronRightIcon, ChurchIcon, HeartIcon, InviteIcon, LockIcon } from '@/components/icons';
+import { ChevronRightIcon, ChurchIcon, HeartIcon, LockIcon } from '@/components/icons';
 import { type Cerca, getCerca } from '@/lib/cerca';
 import { cuantasSinVer, paraDeslizar } from '@/lib/deslizar';
 import { useVistas } from '@/lib/deslizarVistas';
@@ -209,19 +208,21 @@ export default function Comunidad() {
           </View>
 
           {/* Historias de 24 horas: la mía con un + y las de los amigos con aro si no las he visto. */}
-          <FilaHistorias
-            historias={hist}
-            vistas={vistas}
-            miNombre={usuario.nombre}
-            miFoto={usuario.foto ?? null}
-            onNueva={() => go('/comunidades/nueva-historia')}
-            onVer={() => (pasoEmbudo('entrada-deslizar'), go('/comunidades/deslizar'))}
-          />
+          <View style={{ marginBottom: 18 }}>
+            <FilaHistorias
+              historias={hist}
+              vistas={vistas}
+              miNombre={usuario.nombre}
+              miFoto={usuario.foto ?? null}
+              onNueva={() => go('/comunidades/nueva-historia')}
+              onVer={() => (pasoEmbudo('entrada-deslizar'), go('/comunidades/deslizar'))}
+            />
+          </View>
 
           {/* Sin amigos, una sola tarjeta: invitar por WhatsApp o buscarlos. Con amigos, «Cerca de ti» en una línea. */}
           {sinAmigos && !jovenes ? (
             <InvitarAmigosCard codigo={sinAmigos.codigo} />
-          ) : cerca ? (
+          ) : cerca && (cercaAbierta || hayCerca(cerca)) ? (
             cercaAbierta ? (
               <CercaDeTi cerca={cerca} onCambio={() => getCerca().then(setCerca).catch(() => {})} />
             ) : (
@@ -241,8 +242,7 @@ export default function Comunidad() {
             )
           ) : null}
 
-          {/* Retos de preguntas abiertos: el de la semana, el del mensaje, el del grupo. */}
-          {!jovenes && <RetosCard colors={colors} conCuenta={!!usuario} donde="comunidad" />}
+          {/* El reto de la semana vive en Hoy: aquí era una opción más (Mike, 2026-12-18: «demasiadas opciones»). */}
 
           {/* Conocer gente sin competir: quienes leen lo mismo que tú. */}
           {lectores.length > 0 && !jovenes && (
@@ -291,13 +291,6 @@ export default function Comunidad() {
               icon={<HeartIcon color={colors.warm} size={16} />}
               badge={versos}
               accessibilityLabel={versos ? t('Versículos para ti, {versos} nuevos', { versos }) : t('Versículos para ti')}
-            />
-            <Acceso
-              label={t('Invitar')}
-              onPress={() => go('/invitar')}
-              icon={<InviteIcon color={colors.warm} size={16} />}
-              testID="entrada-invitar"
-              accessibilityLabel={t('Invitar amigos a Zarza')}
             />
           </View>
 
@@ -436,21 +429,26 @@ const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 60, maxWidth: 640, width: '100%', alignSelf: 'center' },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 14 },
-  seccion: { fontFamily: serif, fontSize: 20, fontWeight: '700', marginTop: 26, marginBottom: 10 },
+  seccion: { fontFamily: serif, fontSize: 20, fontWeight: '700', marginTop: 32, marginBottom: 12 },
   promesa: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, marginTop: 28 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  accesos: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
+  accesos: { flexDirection: 'row', gap: 8, marginTop: 4, flexWrap: 'wrap' },
   acceso: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 7, paddingHorizontal: 12 },
-  tabs: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4, marginBottom: 12 },
+  tabs: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4, marginBottom: 20 },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 11, paddingVertical: 9 },
-  cercaLinea: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 11, paddingHorizontal: 14 },
+  cercaLinea: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 11, paddingHorizontal: 14 },
   punto: { width: 7, height: 7, borderRadius: 4 },
-  lectores: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10, marginTop: 10 },
+  lectores: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10, marginTop: 18 },
   lector: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   lectorQuien: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   agregar: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   badge: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
 });
+
+/** Si «Cerca de ti» tiene algo de alguien (no solo la invitación a leer): si no, no ocupa lugar. */
+function hayCerca(c: Cerca) {
+  return c.oracion.length > 0 || c.leyeron.length > 0 || c.juntos.length > 0 || c.semana.dias > 0;
+}
 
 /** «Cerca de ti» en una línea: lo más humano de hoy, sin abrir la tarjeta. */
 function resumenCerca(c: Cerca) {
