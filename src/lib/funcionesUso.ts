@@ -22,10 +22,16 @@ export const NOMBRE_ZONA: Record<Zona, { titulo: string; detalle: string }> = {
   estudio: { titulo: 'Estudio con IA', detalle: 'Con qué enfoque se abre y si después se pregunta algo más.' },
   aviso: { titulo: 'Avisos', detalle: 'Cuántos abren Zarza tocando una notificación.' },
   bienvenida: { titulo: 'Bienvenida', detalle: 'Hasta qué paso llega la gente el primer día.' },
+  propositos: { titulo: 'Propósitos del año', detalle: 'Si escriben gratitud y propósitos, si los entregan en oración y si vuelven a decir cómo van.' },
   taller: { titulo: 'Taller', detalle: 'Por dónde entra la gente, hasta qué paso llega y si escribe o termina.' },
 };
 
 export const NOMBRE_BOTON: Record<string, string> = {
+  'hoy:propositos': 'Encomienda tu año / ¿Cómo vas?',
+  'propositos:gracias': 'Tocó un motivo de gratitud',
+  'propositos:agregar': 'Añadió un propósito',
+  'propositos:entregar': 'Amén, lo encomiendo',
+  'propositos:estado': 'Dijo cómo va un propósito',
   'capitulo:estudiar': 'Estudiar con IA',
   'capitulo:escuchar': 'Escuchar (abre la hoja)',
   'capitulo:mas': 'Más (abre la hoja)',

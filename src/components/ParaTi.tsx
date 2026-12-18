@@ -12,6 +12,7 @@ import { Book, getChapter } from '@/lib/data';
 import { LINEAS_VIDA, emergenciasDe, paisDelTelefono, telefonoLegible } from '@/lib/lineasVida';
 import { acompanar, useOraciones } from '@/lib/oraciones';
 import { ParaTi, TemaVivo, devocionalParaTi, paraTi } from '@/lib/paraTi';
+import { comoPeticion, usePropositos } from '@/lib/propositos';
 import { planDef, todayKey, usePlans } from '@/lib/planes';
 import { useProgress } from '@/lib/progress';
 import { verseHref } from '@/lib/routes';
@@ -308,11 +309,13 @@ function Porque({
 export function useDevocionalParaTi(comun: Ref) {
   const { settings } = useSettings();
   const oraciones = useOraciones();
+  const { propositos } = usePropositos();
   const ajustes = settings.paraTi;
-  return useMemo(
-    () => devocionalParaTi({ oraciones, capitulos: {}, planes: [], ajustes, comun }),
-    [oraciones, ajustes, comun],
-  );
+  return useMemo(() => {
+    // A veces, lo que encomendó para el año cuenta como si lo hubiera pedido ayer (src/lib/propositosDatos.ts).
+    const encomendado = comoPeticion(propositos);
+    return devocionalParaTi({ oraciones: encomendado ? [...oraciones, encomendado] : oraciones, capitulos: {}, planes: [], ajustes, comun });
+  }, [oraciones, propositos, ajustes, comun]);
 }
 
 /**

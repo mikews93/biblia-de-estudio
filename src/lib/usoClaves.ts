@@ -21,7 +21,7 @@ export const PANTALLAS = [
   'hoy', 'lector', 'acerca', 'amigo', 'apologetica', 'buscar', 'circulo', 'comparar', 'comunidades', 'concordancia',
   'conexiones', 'cuenta', 'cuidar', 'descargas', 'despertador', 'despertar', 'diario', 'diccionario', 'entrar', 'evento',
   'eventos', 'exportar', 'ficha', 'fuentes', 'genealogia', 'gracias', 'grupos', 'herejias', 'historia', 'hombres', 'i',
-  'iglesia', 'instalar', 'invitar', 'jovenes', 'libros', 'mapa', 'mapa-mental', 'mi-ano', 'mis-temas', 'modo', 'ninos',
+  'iglesia', 'instalar', 'invitar', 'jovenes', 'libros', 'mapa', 'mapa-mental', 'mi-ano', 'mis-temas', 'propositos', 'modo', 'ninos',
   'notas', 'notificaciones', 'objeto', 'ocasiones', 'palabras', 'pareja', 'planes', 'podcast', 'preguntar', 'privacidad',
   'promesas', 'recibidos', 'recorrido', 'recorridos', 'recuperar', 'registro', 'repaso', 'sellos', 'semana', 'sermones',
   'sostener', 'taller', 'tarjetas', 'terminos', 'todo', 'unirse', 'video', 'vivo', 'vuelta',

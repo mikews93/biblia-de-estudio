@@ -24,7 +24,9 @@ import {
   FlameIcon,
   type IconProps,
   RepeatIcon,
+  PrayIcon,
 } from '@/components/icons';
+import { avisoHoy, usePropositos } from '@/lib/propositos';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
 import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
@@ -113,6 +115,8 @@ function Today() {
   const avisos = useAvisos();
   // Los retos de preguntas (PR #418): el que falta por hacer y la tarea a la que me sumé, como filas de «Sigue donde ibas».
   const { retos, miCodigo } = useRetosParaMi(!!usuario);
+  const { propositos, encomiendas } = usePropositos();
+  const propositosAviso = avisoHoy(propositos, encomiendas);
   const reto = retos?.length ? [...retos].sort((a, b) => Number(a.hecho) - Number(b.hecho))[0] : null;
   const tarea = retos?.find((r) => r.tarea) ?? null;
   // En el computador o la tableta acostada, Hoy va en dos columnas.
@@ -386,6 +390,32 @@ function Today() {
                 testID="hoy-seguir-leyendo"
                 destacada
               />
+              {propositosAviso && (
+                <FilaHoy
+                  key="propositos"
+                  colors={colors}
+                  calida
+                  icono={<PrayIcon color={colors.warm} size={22} />}
+                  acento={colors.warm}
+                  kicker={propositosAviso.tipo === 'encomendar' ? t('Antes de que empiece {ano}', { ano: propositosAviso.ano }) : t('Tus propósitos para {ano}', { ano: propositosAviso.ano })}
+                  titulo={propositosAviso.tipo === 'encomendar' ? t('Encomienda tu {ano} a Dios', { ano: propositosAviso.ano }) : t('¿Cómo vas este mes?')}
+                  detalle={
+                    propositosAviso.tipo === 'encomendar'
+                      ? propositosAviso.antes
+                        ? t('Hace un año encomendaste {n} cosas. Mira cómo te fue y encomienda el que viene.', { n: propositosAviso.antes })
+                        : t('Mira atrás con gratitud, ora por lo que anhelas y entrégaselo.')
+                      : propositosAviso.pendientes === 1
+                        ? t('1 propósito espera que lo revises y sigas orando')
+                        : t('{n} propósitos esperan que los revises y sigas orando', { n: propositosAviso.pendientes })
+                  }
+                  onPress={() => {
+                    tocar('hoy', 'propositos');
+                    navigate(() => router.push(`/propositos?ano=${propositosAviso.ano}` as never), 'forward');
+                  }}
+                  label={t('Propósitos para {ano}', { ano: propositosAviso.ano })}
+                  testID="hoy-propositos"
+                />
+              )}
               {reto && (
                 <FilaHoy
                   key="reto"

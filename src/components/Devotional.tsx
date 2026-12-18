@@ -17,6 +17,7 @@ import { useCapitulo } from '@/lib/enVersion';
 import { parseDevocional, saveEntrada } from '@/lib/diario';
 import { ordenarPistas, PEDIDOS } from '@/lib/oraGuiada';
 import { guardarPedidos } from '@/lib/oraciones';
+import { propositoDelDia, usePropositos } from '@/lib/propositos';
 import { useRacha } from '@/lib/racha';
 import { diasLabel, fechaLocal, siguienteHito } from '@/lib/rachaTexto';
 import { resplandorNuevo } from '@/lib/resplandor';
@@ -113,6 +114,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   // Orar sin escribir: una pista por pantalla y, en «Pide», pedidos para tocar (src/lib/oraGuiada.ts).
   const [oraI, setOraI] = useKept(`${keep}orai`, 0);
   const [pidio, setPidio] = useKept<string[]>(`${keep}pidio`, []);
+  // Un día sí y otro no, en «Pide» aparece algo que encomendó para el año (/propositos).
+  const encomendado = propositoDelDia(usePropositos().propositos);
   const [saved, setSaved] = useKept(`${keep}guardado`, false);
   const [sharing, setSharing] = useState(false);
   const [marked, setMarked] = useKept<number | null>(`${keep}marcado`, null);
@@ -425,6 +428,22 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           <Text style={[styles.preguntaGrande, { color: colors.text, textAlign: 'center' }]}>
             {limpiar(pista.text.charAt(0).toUpperCase() + pista.text.slice(1))}
           </Text>
+          {pista.label === 'Pide' && encomendado && (
+            <Pressable
+              onPress={() => setPidio(pidio.includes(encomendado.texto) ? pidio.filter((x) => x !== encomendado.texto) : [...pidio, encomendado.texto])}
+              style={({ pressed }) => [
+                styles.encomendado,
+                { borderColor: colors.warm, backgroundColor: pidio.includes(encomendado.texto) ? colors.warmSoft : 'transparent' },
+                pressed && { opacity: 0.75 },
+              ]}
+              accessibilityRole="checkbox"
+              aria-checked={pidio.includes(encomendado.texto)}
+              testID="devocional-encomendado"
+            >
+              <Text style={[styles.encomendadoKicker, { color: colors.warm }]}>{tr('LO QUE ENCOMENDASTE PARA {ano}', { ano: encomendado.ano })}</Text>
+              <Text style={[styles.encomendadoTexto, { color: colors.text }]}>{encomendado.texto}</Text>
+            </Pressable>
+          )}
           {pista.label === 'Pide' && (
             <View style={styles.pedidos}>
               {PEDIDOS.map((p) => {
@@ -1166,6 +1185,9 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   oraHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
   pedidos: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 },
+  encomendado: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 12, marginTop: 20, alignItems: 'center', gap: 4, maxWidth: 420 },
+  encomendadoKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  encomendadoTexto: { fontFamily: serif, fontSize: 19, lineHeight: 25, textAlign: 'center' },
   pedido: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   oraPausa: { alignItems: 'center', gap: 10, marginTop: 26 },
   oraDilo: { fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 300 },

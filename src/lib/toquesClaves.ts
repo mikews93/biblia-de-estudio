@@ -18,8 +18,10 @@ export const TOQUES = {
   /** Lo que se toca en Hoy. */
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
-    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'ocultar-comunidad', 'reto', 'reto-retar',
+    'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'ocultar-comunidad', 'reto', 'reto-retar', 'propositos',
   ],
+  /** «Encomienda tu año» (/propositos): si escriben, si tocan comienzos, si lo entregan y si vuelven a decir cómo va. */
+  propositos: ['gracias', 'agregar', 'entregar', 'estado'],
   /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */
   buscar: ['cita', 'rapida', 'ia', 'pregunta', 'resultado', 'voz', 'sin-resultados'],
   /** El estudio con IA: con qué enfoque se abre y si después se pregunta algo más. */

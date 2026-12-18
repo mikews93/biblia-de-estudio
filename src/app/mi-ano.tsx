@@ -137,6 +137,17 @@ export default function MiAno() {
               </Pressable>
             )}
             {nota && <Text style={{ color: colors.muted, textAlign: 'center' }}>{nota}</Text>}
+            {new Date().getMonth() === 11 && (
+            <Pressable
+              onPress={() => ir(`/propositos?ano=${resumen.año + 1}`)}
+              style={({ pressed }) => [styles.encomendar, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.75 }]}
+              accessibilityRole="button"
+              testID="mi-ano-propositos"
+            >
+              <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{tr('Y AHORA')}</Text>
+              <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 25 }}>{tr('Encomienda tu {ano} a Dios ›', { ano: resumen.año + 1 })}</Text>
+            </Pressable>
+            )}
             <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.listTitle, { color: colors.text }]}>{tr('Y además')}</Text>
               {detalle.map((d) => (
@@ -163,6 +174,7 @@ const styles = StyleSheet.create({
   wide: { flexDirection: 'row', alignItems: 'flex-start', gap: 36, justifyContent: 'center' },
   frame: { borderRadius: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   side: { gap: 14, maxWidth: 440, width: '100%', alignSelf: 'center' },
+  encomendar: { borderRadius: 18, padding: 16, gap: 4 },
   primary: { borderRadius: 24, paddingVertical: 13, alignItems: 'center' },
   list: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8, marginTop: 6 },
   listTitle: { fontFamily: serif, fontSize: 19, fontWeight: '700', paddingVertical: 8 },
