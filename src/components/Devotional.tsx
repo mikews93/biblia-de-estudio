@@ -60,7 +60,7 @@ type Props = {
    * con la luz de la hora detrás, se pasa tocando a la izquierda o a la derecha (o con las flechas del teclado), y quien
    * la abre pone lo de arriba (cerrar, música) y lo de abajo (la caja de preguntas).
    */
-  pantalla?: { izquierda?: ReactNode; derecha?: ReactNode; abajo?: ReactNode };
+  pantalla?: { izquierda?: ReactNode; derecha?: ReactNode; abajo?: ReactNode; inicio?: ReactNode };
 };
 
 /** Cuenta un paso del devocional guiado (src/lib/usoClaves.ts): sin saber quién, una vez al día por teléfono. */
@@ -251,6 +251,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       {step === 0 && inm && (
         <Appear key="quietud" style={{ alignItems: 'center' }}>
           <Sanctuary colors={colors} desnudo />
+          {pantalla?.inicio}
         </Appear>
       )}
 

@@ -30,7 +30,7 @@ import { t } from '@/lib/i18n';
 
 /** El pasaje de la ruta: /devocional/juan/15?v=1&h=8. */
 export function usePasajeDeRuta() {
-  const p = useLocalSearchParams<{ book: string; chapter: string; v?: string; h?: string; pensar?: string }>();
+  const p = useLocalSearchParams<{ book: string; chapter: string; v?: string; h?: string; pensar?: string; pt?: string }>();
   const bookId = bookIdFromParam(p.book ?? '');
   const chapter = Number(p.chapter) || 1;
   const verse = p.v ? Number(p.v) || undefined : undefined;
@@ -46,7 +46,7 @@ export function usePasajeDeRuta() {
       })
       .catch(() => {});
   }, [bookId]);
-  return { book, noExiste, chapter, verse, hasta, pensar: p.pensar === '1' };
+  return { book, noExiste, chapter, verse, hasta, pensar: p.pensar === '1', paraTi: p.pt };
 }
 
 /** Cierra la pantalla: atrás si se llegó desde la app, a Hoy si se abrió con un enlace. */

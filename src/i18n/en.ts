@@ -3557,6 +3557,11 @@ const en: Record<string, string> = {
   "Por mi iglesia": "For my church",
   "Por alguien que no conoce a Jesús": "For someone who doesn't know Jesus",
   "ORASTE POR": "PRAYED FOR",
+  "Para ti: ¿por qué este devocional?": "For you: why this devotional?",
+  "PARA TI": "FOR YOU",
+  "¿Por qué?": "Why?",
+  "Lo elegimos en tu teléfono por lo que has pedido al orar: {tuyo}. Nadie más lo ve.": "Your phone chose it from what you have asked for in prayer: {tuyo}. No one else sees it.",
+  "Mis temas ›": "My topics ›",
 };
 
 export default en;

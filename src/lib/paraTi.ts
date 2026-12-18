@@ -178,3 +178,19 @@ export function paraTi(entrada: {
     riesgo: enRiesgo(entrada.oraciones, ahora),
   };
 }
+
+/**
+ * El devocional de Hoy según lo que la persona ha pedido al orar (Mike, 2026-12-18): si tiene un tema vivo, el devocional
+ * sale de un versículo de ese tema. Solo cuentan las peticiones de días anteriores (lo pedido hoy cambia los días
+ * siguientes, no el devocional que ya está haciendo). Se decide en el teléfono, como el resto de «Para ti».
+ */
+export function devocionalParaTi(entrada: Parameters<typeof paraTi>[0]) {
+  const fecha = entrada.fecha ?? new Date();
+  if (!entrada.ajustes.activo) return null;
+  const inicioDeHoy = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()).getTime();
+  const anteriores = entrada.oraciones.filter((o) => o.created < inicioDeHoy);
+  const elegido = versiculoDeHoy(temasVivos(anteriores, entrada.ajustes, fecha.getTime()), fecha, entrada.comun);
+  if (!elegido) return null;
+  const [book, chapter, verse, hasta] = elegido.palabra.ref;
+  return { book, chapter, verse, hasta, tema: elegido.tema.id };
+}

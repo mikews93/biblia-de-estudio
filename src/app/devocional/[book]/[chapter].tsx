@@ -12,6 +12,7 @@ import VocesIglesia from '@/components/estudio/VocesIglesia';
 import { ChevronRightIcon, SparkIcon } from '@/components/icons';
 import { MusicaPildora } from '@/components/MusicaDevocional';
 import NoEncontrada from '@/components/NoEncontrada';
+import { ParaTiDevocional } from '@/components/ParaTi';
 import { empezarDevocional, useAmbienteEnPantalla } from '@/lib/ambiente';
 import { questionOfTheDay } from '@/lib/daily';
 import { fechaLocal } from '@/lib/rachaTexto';
@@ -34,7 +35,7 @@ export default function DevocionalScreen() {
 
 function Devocional() {
   const colors = useColors();
-  const { book, noExiste, chapter, verse, hasta, pensar } = usePasajeDeRuta();
+  const { book, noExiste, chapter, verse, hasta, pensar, paraTi } = usePasajeDeRuta();
   const est = useEstudio(book, chapter, verse, hasta, 'devocional');
   const first = est.turns[0];
 
@@ -111,6 +112,7 @@ function Devocional() {
         }
         pantalla={{
           izquierda: <MusicaPildora colors={colors} />,
+          inicio: paraTi ? <ParaTiDevocional tema={paraTi} colors={colors} /> : undefined,
           derecha: <BotonCerrar colors={colors} label={t('Cerrar el devocional')} />,
           abajo: (
             <PreguntasAbajo

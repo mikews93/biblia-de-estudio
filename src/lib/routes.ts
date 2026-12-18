@@ -96,9 +96,14 @@ export function enLector(path: string) {
   return !!m && (m[1] in SLUG_TO_ID || m[1] in BOOK_SLUGS);
 }
 
-/** El devocional a pantalla completa (src/app/devocional): /devocional/juan/15?v=1&h=8, con ?pensar=1 desde Hoy. */
-export const devocionalHref = (book: string, chapter: number, verse?: number, hasta?: number, pensar?: boolean) => {
-  const q = [verse ? `v=${verse}` : '', verse && hasta && hasta > verse ? `h=${hasta}` : '', pensar ? 'pensar=1' : ''].filter(Boolean).join('&');
+/**
+ * El devocional a pantalla completa (src/app/devocional): /devocional/juan/15?v=1&h=8, con ?pensar=1 desde Hoy y ?pt=<tema>
+ * cuando sale de «Para ti» (src/lib/paraTi.ts devocionalParaTi).
+ */
+export const devocionalHref = (book: string, chapter: number, verse?: number, hasta?: number, pensar?: boolean, paraTi?: string) => {
+  const q = [verse ? `v=${verse}` : '', verse && hasta && hasta > verse ? `h=${hasta}` : '', pensar ? 'pensar=1' : '', paraTi ? `pt=${paraTi}` : '']
+    .filter(Boolean)
+    .join('&');
   return `/devocional/${BOOK_SLUGS[book] ?? book}/${chapter}${q ? `?${q}` : ''}`;
 };
 

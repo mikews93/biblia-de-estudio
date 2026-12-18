@@ -126,6 +126,23 @@ async function devocional(prefix, opts) {
   await p.context().close();
 }
 
+// El devocional que sale de lo pedido al orar ayer («Para ti»), con su porqué abierto.
+async function paraTi(prefix, opts) {
+  const p = await page(opts);
+  await p.addInitScript(() => {
+    if (sessionStorage.getItem('sembrado')) return;
+    sessionStorage.setItem('sembrado', '1');
+    localStorage.setItem('oraciones', JSON.stringify([{ id: 'p1', titulo: 'Por paz', created: Date.now() - 86_400_000, versiculos: [] }]));
+  });
+  await p.goto(BASE);
+  await p.getByRole('button', { name: /Haz el devocional de hoy/ }).click();
+  await p.getByTestId('devocional-para-ti').waitFor();
+  await p.getByRole('button', { name: 'Para ti: ¿por qué este devocional?' }).click();
+  await wait(500);
+  await shot(p, `${prefix}-7-para-ti`);
+  await p.context().close();
+}
+
 async function profundo(prefix, opts) {
   const p = await page(opts);
   // «Ir más hondo» lleva aquí; «Estudiar» del versículo sigue abriendo la ventana completa.
@@ -144,4 +161,5 @@ if (!process.env.SOLO_PROFUNDO) {
 }
 await profundo('profundo-telefono', {});
 await profundo('profundo-escritorio', { desktop: true });
+if (process.env.SOLO_PARA_TI || !process.env.SOLO_PROFUNDO) await paraTi('telefono', {});
 await browser.close();
