@@ -1,0 +1,29 @@
+name: Candidatas de música libre
+
+# Baja las candidatas de música libre para el devocional (pipeline/ambiente/candidatas.mjs) y las deja como artefacto
+# del workflow, para escucharlas antes de elegir. No sube nada a la rama. Necesita el secreto FREESOUND_API_KEY.
+
+on:
+  push:
+    paths:
+      - pipeline/ambiente/candidatas.mjs
+      - .github/workflows/candidatas-musica.yml
+  workflow_dispatch:
+
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node pipeline/ambiente/candidatas.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidatas
+          path: pipeline/ambiente/candidatas
+          retention-days: 14
