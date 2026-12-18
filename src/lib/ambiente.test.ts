@@ -3,15 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APARTE, CRUCE, PISTAS, paso, playAmbiente, stopAmbiente, volumenReal } from './ambiente';
 
-type Fake = { uri: string; volume: number; currentTime: number; playing: boolean; play: () => void; pause: () => void; seekTo: (s: number) => void; remove: () => void };
+type Fake = { uri: string; isLoaded: boolean; volume: number; currentTime: number; playing: boolean; play: () => void; pause: () => void; seekTo: (s: number) => void; remove: () => void };
 let fakes: Fake[] = [];
+/** Qué archivos cargan; por defecto todos. */
+let carga: (uri: string) => boolean = () => true;
 
 beforeEach(() => {
   vi.useFakeTimers();
   fakes = [];
+  carga = () => true;
   vi.mocked(createAudioPlayer).mockImplementation(((src: { uri: string }) => {
     const f: Fake = {
       uri: src.uri,
+      isLoaded: carga(src.uri),
       volume: 1,
       currentTime: 0,
       playing: false,
@@ -93,5 +97,38 @@ describe('música del día del devocional', () => {
     expect(ids.size).toBeGreaterThan(4);
     for (const id of ids) expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
     expect(otraAlAzar('quietud', () => 0).id).not.toBe('quietud');
+  });
+});
+
+describe('si una pista no carga, suena otra', () => {
+  it('a los segundos sin cargar pasa a otra de las del día', async () => {
+    const { ESPERA_CARGA, PISTAS_DIARIAS, ambienteSonando } = await import('./ambiente');
+    carga = (uri) => !uri.endsWith('/lluvia.mp3');
+    await playAmbiente('lluvia');
+    await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+    expect(fakes.length).toBe(4);
+    const otra = fakes[2].uri.match(/ambiente\/(.+)\.mp3$/)![1];
+    expect(otra).not.toBe('lluvia');
+    expect(PISTAS_DIARIAS.some((p) => p.id === otra)).toBe(true);
+    expect(fakes[2].playing).toBe(true);
+    expect(fakes[0].remove).toHaveBeenCalled();
+    expect(ambienteSonando()).toBe(otra);
+  });
+
+  it('una pista que carga sigue sonando', async () => {
+    const { ESPERA_CARGA } = await import('./ambiente');
+    await playAmbiente('noche');
+    await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+    expect(fakes).toHaveLength(2);
+    expect(fakes[0].playing).toBe(true);
+  });
+
+  it('sin red (no carga ninguna) se rinde después de unos intentos y se apaga', async () => {
+    const { ESPERA_CARGA, INTENTOS_CARGA, ambienteSonando } = await import('./ambiente');
+    carga = () => false;
+    await playAmbiente('arpa');
+    await vi.advanceTimersByTimeAsync((ESPERA_CARGA * 1000 + 300) * (INTENTOS_CARGA + 2));
+    expect(ambienteSonando()).toBeNull();
+    expect(fakes.length).toBe(2 * INTENTOS_CARGA);
   });
 });

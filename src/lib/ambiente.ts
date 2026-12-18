@@ -67,6 +67,10 @@ const SALIDA = 1.5;
 /** Cuánto baja el ambiente mientras suena la lectura o el pódcast. */
 export const APARTE = 0.4;
 const TICK = 100;
+/** Segundos que se espera a que cargue una pista antes de pasar a otra (Mike, 2026-12-18: «fallback si no carga»). */
+export const ESPERA_CARGA = 8;
+/** Pistas que se intentan seguidas antes de rendirse (sin red no carga ninguna). */
+export const INTENTOS_CARGA = 3;
 
 export type AmbienteState = {
   /** Lo que suena ahora, o null. */
@@ -168,6 +172,9 @@ let voces: Voz[] = [];
 let activa = 0;
 let pista: Pista | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
+/** Cuándo empezó a cargar la pista que suena, y cuántas seguidas no cargaron. */
+let cargaDesde = 0;
+let fallos: string[] = [];
 
 const url = (id: string) => `${API}/audio/ambiente/${id}.mp3`;
 
@@ -186,8 +193,32 @@ function soltar() {
   pista = null;
 }
 
+/** Si la pista no cargó a tiempo, suena otra de las del día; tras INTENTOS_CARGA seguidas, se apaga. */
+function vigilarCarga(): boolean {
+  const cur = voces[activa];
+  if (!pista || !cur || !state.sonando || cur.player.isLoaded !== false) return false;
+  if (Date.now() - cargaDesde < ESPERA_CARGA * 1000) return false;
+  fallos = [...fallos, pista.id];
+  const elegida = state.elegida;
+  soltar();
+  if (fallos.length >= INTENTOS_CARGA) {
+    fallos = [];
+    set({ sonando: null });
+    return true;
+  }
+  const resto = PISTAS_DIARIAS.filter((p) => !fallos.includes(p.id));
+  const otra = resto[Math.floor(Math.random() * resto.length)] ?? PISTAS_DIARIAS[0];
+  set({ sonando: null });
+  void playAmbiente(otra.id, { respaldo: true }).then(() => {
+    set({ elegida });
+    save();
+  });
+  return true;
+}
+
 function tick() {
   if (!pista) return;
+  if (vigilarCarga()) return;
   const aparte = mainPlaying();
   const cur = voces[activa];
   // Al final del bucle: la otra voz empieza desde el principio y las dos se cruzan.
@@ -220,14 +251,16 @@ function tick() {
  * Pone una pista (o la elegida) con una entrada suave. Si ya sonaba otra, se cruzan. Con `ya`, a su volumen de una
  * vez (en segundo plano la entrada suave no avanzaría).
  */
-export async function playAmbiente(id?: string, { ya = false }: { ya?: boolean } = {}) {
+export async function playAmbiente(id?: string, { ya = false, respaldo = false }: { ya?: boolean; respaldo?: boolean } = {}) {
   await load();
+  if (!respaldo) fallos = [];
   const next = PISTAS.find((p) => p.id === (id ?? state.elegida)) ?? PISTAS[0];
   if (state.sonando === next.id && pista?.id === next.id) return;
   if (pista && pista.id !== next.id) soltar();
   if (!voces.length) {
     voces = [0, 1].map(() => ({ player: createAudioPlayer({ uri: url(next.id) }, { updateInterval: 500 }), gain: 0, target: 0, fade: ENTRADA }));
     activa = 0;
+    cargaDesde = Date.now();
   }
   pista = next;
   const v = voces[activa];
