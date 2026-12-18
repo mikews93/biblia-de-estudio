@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { limitesTramo } from './tramoAudio';
+import { estimarTiempos, limitesTramo } from './tramoAudio';
 
 const tiempos: [number, number][] = [[1, 0], [2, 8.5], [3, 15], [4, 22.4], [5, 30], [6, 41]];
 
@@ -14,5 +14,15 @@ describe('tramo de versículos', () => {
   it('sin tiempos o fuera del capítulo no hay tramo', () => {
     expect(limitesTramo([], 1, 3)).toBeNull();
     expect(limitesTramo(tiempos, 9, 12)).toBeNull();
+  });
+});
+
+describe('tiempos estimados', () => {
+  it('reparte la duración según lo largo de cada versículo', () => {
+    expect(estimarTiempos(100, [[1, 'aaaa'], [2, 'aaaaaa'], [3, 'aaaaaaaaaa']])).toEqual([[1, 0], [2, 20], [3, 50]]);
+  });
+  it('sin texto o sin duración no hay tiempos', () => {
+    expect(estimarTiempos(0, [[1, 'a']])).toEqual([]);
+    expect(estimarTiempos(60, [])).toEqual([]);
   });
 });

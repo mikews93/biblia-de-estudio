@@ -16,7 +16,7 @@ import { Line, SPEAKERS, chunks, pickVoices } from './podcast';
 import { lineStarts } from './podcastTiempos';
 import { chapterHref } from './routes';
 import { huella } from './sellos';
-import { limitesTramo } from './tramoAudio';
+import { estimarTiempos, limitesTramo, MARGEN_ESTIMADO } from './tramoAudio';
 import { paraHablar } from './voces';
 
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
@@ -482,15 +482,25 @@ export function playChapter(
   chapter: number,
   title: string,
   versionId?: string,
-  rango?: { desde: number; hasta: number },
+  rango?: { desde: number; hasta: number; versiculos?: [number, string][] },
 ) {
   anotar('escuchar', `${book}.${chapter}`, title);
   const id = start('lectura', book, chapter, title);
   loadVersions();
   const alCargar = rango
     ? (audio: ChapterAudio) => {
-        const limites = limitesTramo(audio.timestamps, rango.desde, rango.hasta);
-        if (!limites) return 0;
+        // Sin tiempos por versículo en la grabación, se estiman con el texto del capítulo (con un margen).
+        const estimado = !audio.timestamps.length && !!rango.versiculos?.length;
+        const duracion = audio.tracks.reduce((s, t) => s + t.duration, 0);
+        const tiempos = estimado ? estimarTiempos(duracion, rango.versiculos!) : audio.timestamps;
+        const exacto = limitesTramo(tiempos, rango.desde, rango.hasta);
+        if (!exacto) return 0;
+        const limites = estimado
+          ? {
+              inicio: Math.max(0, exacto.inicio - MARGEN_ESTIMADO.antes),
+              fin: exacto.fin == null ? null : Math.min(duracion, exacto.fin + MARGEN_ESTIMADO.despues),
+            }
+          : exacto;
         tramo = { fin: limites.fin };
         // Con varios archivos el inicio puede caer en otro: se busca después de empezar a sonar.
         if (audio.tracks.length > 1) {

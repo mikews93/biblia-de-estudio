@@ -201,7 +201,11 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               <Pressable
                 onPress={() =>
                   reading.length && verse
-                    ? playChapter(book.id, chapter, readingRef, undefined, { desde: reading[0][0], hasta: reading[reading.length - 1][0] })
+                    ? playChapter(book.id, chapter, readingRef, undefined, {
+                        desde: reading[0][0],
+                        hasta: reading[reading.length - 1][0],
+                        versiculos: verses.map(([n, t]) => [n, t] as [number, string]),
+                      })
                     : playChapter(book.id, chapter, `${book.name} ${chapter}`)
                 }
                 style={({ pressed }) => [styles.listen, { backgroundColor: colors.accentSoft }, pressed && { opacity: 0.7 }]}
