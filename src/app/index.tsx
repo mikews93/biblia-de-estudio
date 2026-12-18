@@ -291,30 +291,41 @@ function Today() {
                 <Text style={[styles.heroHora, { color: colors.muted }]}>{t(HORA_TEXTO[hora])}</Text>
               </View>
               <Text style={[styles.verse, { color: colors.text, fontFamily: serif }]}>{verseText ? `«${verseText}»` : ' '}</Text>
+              {/* La cita nunca se parte («Roma / nos / 5:8» en Android, Mike 2026-12-18): va entera con su versión y, si
+                  los botones no caben al lado, bajan juntos a la línea siguiente. */}
               <View style={styles.refRow}>
-                <View style={[styles.refLine, { backgroundColor: colors.warm }]} />
-                <Text style={[styles.ref, { color: colors.text, flex: 1 }]}>{dailyRef}</Text>
-                <SmallButton
-                  label={t('Leer')}
-                  a11y="Leer el capítulo"
-                  icon={OpenBookIcon}
-                  colors={colors}
-                  onPress={() => {
-                    tocar('hoy', 'versiculo');
-                    navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward');
-                  }}
-                />
-                {verseText && (
+                <View style={styles.refCita} testID="hoy-cita">
+                  <View style={[styles.refLine, { backgroundColor: colors.warm }]} />
+                  <Text style={[styles.ref, { color: colors.text, fontFamily: serif }]} numberOfLines={1}>
+                    {dailyRef}
+                  </Text>
+                  <Text style={[styles.refVersion, { color: colors.muted }]} numberOfLines={1}>
+                    {versions.find((v) => v.id === settings.version)?.abbr ?? 'RV1909'}
+                  </Text>
+                </View>
+                <View style={styles.refAcciones}>
                   <SmallButton
-                    label={t('Compartir')}
-                    icon={ShareIcon}
+                    label={t('Leer')}
+                    a11y="Leer el capítulo"
+                    icon={OpenBookIcon}
                     colors={colors}
                     onPress={() => {
-                      tocar('hoy', 'compartir');
-                      setSharing(true);
+                      tocar('hoy', 'versiculo');
+                      navigate(() => router.push(verseHref(daily.book, daily.chapter, daily.verse)), 'forward');
                     }}
                   />
-                )}
+                  {verseText && (
+                    <SmallButton
+                      label={t('Compartir')}
+                      icon={ShareIcon}
+                      colors={colors}
+                      onPress={() => {
+                        tocar('hoy', 'compartir');
+                        setSharing(true);
+                      }}
+                    />
+                  )}
+                </View>
               </View>
               {books.length > 0 && (
                 <Pressable
@@ -331,14 +342,16 @@ function Today() {
                 >
                   <View style={styles.devotionalLabel}>
                     <HeartIcon color={racha.hoyHecho ? colors.text : colors.background} size={18} strokeWidth={2} />
-                    <Text style={{ color: racha.hoyHecho ? colors.text : colors.background, fontWeight: '700', fontSize: 15 }}>
+                    <Text style={{ color: racha.hoyHecho ? colors.text : colors.background, fontWeight: '700', fontSize: 15, flexShrink: 1 }}>
                       {racha.hoyHecho ? t('Devocional de hoy hecho') : t('Haz el devocional de hoy')}
                     </Text>
                   </View>
                   {racha.actual > 0 ? (
                     <RachaChip dias={racha.actual} hecha={racha.hoyHecho} colors={colors} claro={!racha.hoyHecho} />
                   ) : (
-                    <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8 }}>{t('10 min')}</Text>
+                    <Text style={{ color: colors.background, fontSize: 13, fontWeight: '600', opacity: 0.8, flexShrink: 0 }} numberOfLines={1}>
+                      {t('10 min')}
+                    </Text>
                   )}
                 </Pressable>
               )}
@@ -736,9 +749,12 @@ const styles = StyleSheet.create({
   heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heroHora: { fontSize: 12, fontStyle: 'italic' },
   verse: { fontSize: 24, lineHeight: 35, marginTop: 18, letterSpacing: -0.2 },
-  refRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
+  refRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 16, marginTop: 18 },
+  refCita: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1, maxWidth: '100%' },
   refLine: { width: 22, height: 2, borderRadius: 1 },
-  ref: { fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
+  ref: { fontSize: 18, fontWeight: '600', letterSpacing: 0.1, flexShrink: 1 },
+  refVersion: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', marginTop: 2 },
+  refAcciones: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   continue: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 },
   continueIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   continueTitle: { fontSize: 22, marginTop: 2 },
@@ -771,8 +787,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 15,
     marginTop: 22,
+    gap: 12,
   },
-  devotionalLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  devotionalLabel: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   instalar: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'center', marginTop: 16, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
   version: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center', marginTop: 8, paddingVertical: 6, paddingHorizontal: 12 },
