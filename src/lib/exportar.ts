@@ -96,7 +96,8 @@ export async function reunir(
 }
 
 const fecha = (ms: number) => fechaLarga(new Date(ms).toISOString());
-const COLOR: Record<HighlightColor, string> = { amarillo: '#F7D774', verde: '#9ED9A0', azul: '#9CC3EE', rosa: '#F3A9C4' };
+const BASE: Record<string, string> = { amarillo: '#F7D774', verde: '#9ED9A0', azul: '#9CC3EE', rosa: '#F3A9C4' };
+const color = (c: HighlightColor) => BASE[c] ?? c;
 
 // Texto (Markdown sencillo), para copiar o pegar en cualquier sitio
 
@@ -158,8 +159,8 @@ export function comoHtml(c: Contenido, partes: Parte[], hoy = Date.now()): strin
         cuerpo = c.versiculos
           .map(
             (v) => `<div class="item">
-  <div class="ref">${v.color ? `<span class="punto" style="background:${COLOR[v.color]}"></span>` : ''}${esc(v.referencia)}</div>
-  ${v.texto ? `<blockquote${v.color ? ` style="background:${COLOR[v.color]}55"` : ''}>${esc(v.texto)}</blockquote>` : ''}
+  <div class="ref">${v.color ? `<span class="punto" style="background:${color(v.color)}"></span>` : ''}${esc(v.referencia)}</div>
+  ${v.texto ? `<blockquote${v.color ? ` style="background:${color(v.color)}55"` : ''}>${esc(v.texto)}</blockquote>` : ''}
   ${v.nota ? parrafos(v.nota) : ''}
 </div>`,
           )

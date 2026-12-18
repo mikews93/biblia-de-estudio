@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ChurchIcon, PauseIcon, PlayIcon } from '@/components/icons';
+import { ChevronRightIcon, ChurchIcon, PauseIcon, PlayIcon } from '@/components/icons';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { router } from 'expo-router';
 import { sermonesDe } from '@/lib/sermones';
@@ -127,22 +127,26 @@ function PuertaSermones({ book, chapter, verse, colors }: { book: Book; chapter:
     <Pressable
       onPress={() => navigate(() => router.push(`/sermones?libro=${book.id}&cap=${chapter}` as never), 'forward')}
       accessibilityRole="button"
-      style={({ pressed }) => [puerta.caja, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [puerta.caja, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
     >
       <View style={[puerta.icono, { backgroundColor: colors.accentSoft }]}>
-        <ChurchIcon color={colors.accent} size={17} />
+        <ChurchIcon color={colors.accent} size={18} />
       </View>
-      <Text style={[puerta.kicker, { color: colors.accent }]}>{t('SERMONES')}</Text>
-      <Text style={[puerta.titulo, { color: colors.text }]}>
-        {n === 1 ? t('1 sobre este pasaje') : t('{n} sobre este pasaje', { n })}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[puerta.titulo, { color: colors.text }]}>{t('Sermones')}</Text>
+        <Text style={[puerta.detalle, { color: colors.muted }]}>
+          {n === 1 ? t('1 sobre este pasaje') : t('{n} sobre este pasaje', { n })}
+        </Text>
+      </View>
+      <ChevronRightIcon color={colors.muted} size={18} />
     </Pressable>
   );
 }
 
 const puerta = StyleSheet.create({
-  caja: { flex: 1, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 4 },
-  icono: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  titulo: { fontFamily: serif, fontSize: 17, lineHeight: 22 },
+  // Una fila más bajo «Ir más hondo» en el Amén, separada por una línea.
+  caja: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth },
+  icono: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  titulo: { fontFamily: serif, fontSize: 19, lineHeight: 24 },
+  detalle: { fontSize: 13, marginTop: 2 },
 });

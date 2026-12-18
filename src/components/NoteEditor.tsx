@@ -43,6 +43,10 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
   const [usados, setUsados] = useState<string[]>([]);
   const [oyendo, setOyendo] = useState<string | null>(null);
   const [problema, setProblema] = useState('');
+  // Las burbujas solo salen mientras se escribe (Mike, 2026-12-18): con un respiro al perder el foco para que el toque
+  // en una burbuja alcance a llegar.
+  const [enfocado, setEnfocado] = useState(false);
+  const soltar = useRef<ReturnType<typeof setTimeout> | null>(null);
   const parar = useRef<(() => void) | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const puedeDictar = voiceSupported();
@@ -128,7 +132,20 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
               {text}
             </Text>
           </View>
-          <Text style={[styles.kicker, { color: colors.warm }]}>{t('¿Qué te llamó la atención?')}</Text>
+          <View style={styles.kickerFila}>
+            <Text style={[styles.kicker, { color: colors.warm }]}>{t('¿Qué te llamó la atención?')}</Text>
+            {puedeDictar && (
+              <Pressable
+                onPress={escuchar}
+                accessibilityRole="button"
+                accessibilityLabel={oyendo !== null ? t('Dejar de dictar') : t('Dictar')}
+                hitSlop={8}
+                style={({ pressed }) => [styles.mic, { backgroundColor: oyendo !== null ? colors.warm : colors.warmSoft }, pressed && { opacity: 0.8 }]}
+              >
+                <MicIcon color={oyendo !== null ? '#FFFFFF' : colors.warm} size={17} />
+              </Pressable>
+            )}
+          </View>
           <TextInput
             ref={input}
             value={draft}
@@ -140,7 +157,33 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
             style={[styles.input, { color: colors.text, fontFamily: serif }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
             accessibilityLabel={t('Texto de la nota')}
             testID="nota-texto"
+            onFocus={() => {
+              if (soltar.current) clearTimeout(soltar.current);
+              setEnfocado(true);
+            }}
+            onBlur={() => {
+              soltar.current = setTimeout(() => setEnfocado(false), 250);
+            }}
           />
+          {/* Comienzos pequeños bajo el texto, solo mientras se escribe y antes de que haya mucho escrito. */}
+          {enfocado && draft.trim().length < 60 && (
+            <View style={styles.chips} accessibilityLabel={t('Empieza con…')}>
+              {COMIENZOS.map((c) => {
+                const usado = usados.includes(c);
+                return (
+                  <Pressable
+                    key={c}
+                    onPress={() => comenzar(c)}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.chip, { backgroundColor: usado ? colors.warm : colors.warmSoft }, pressed && { opacity: 0.75 }]}
+                  >
+                    <Text style={{ color: usado ? '#FFFFFF' : colors.warm, fontWeight: '600', fontSize: 12.5 }}>{t(c)}</Text>
+                    {usado && <CheckIcon color="#FFFFFF" size={11} />}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
           {oyendo !== null && <Text style={[styles.oyendo, { color: colors.muted }]}>{oyendo || t('Te escucho…')}</Text>}
           {!!problema && <Text style={[styles.oyendo, { color: colors.muted }]}>{problema}</Text>}
           {existing && (
@@ -150,46 +193,6 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
           )}
         </ScrollView>
 
-        {/* Una sola línea encima del teclado: los comienzos y el micrófono (Mike, 2026-12-18: que no ocupe tanto). */}
-        <View style={[styles.franja, { backgroundColor: colors.warmSoft, borderTopColor: colors.border, paddingBottom: 8 + insets.bottom }]}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="always"
-            style={{ flex: 1 }}
-            contentContainerStyle={styles.chips}
-            accessibilityLabel={t('Empieza con…')}
-          >
-            {COMIENZOS.map((c) => {
-              const usado = usados.includes(c);
-              return (
-                <Pressable
-                  key={c}
-                  onPress={() => comenzar(c)}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.chip,
-                    { backgroundColor: usado ? colors.warm : colors.surface, borderColor: usado ? colors.warm : colors.border },
-                    pressed && { opacity: 0.75 },
-                  ]}
-                >
-                  <Text style={{ color: usado ? '#FFFFFF' : colors.warm, fontWeight: '600', fontSize: 13 }}>{t(c)}</Text>
-                  {usado && <CheckIcon color="#FFFFFF" size={12} />}
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-          {puedeDictar && (
-            <Pressable
-              onPress={escuchar}
-              accessibilityRole="button"
-              accessibilityLabel={oyendo !== null ? t('Dejar de dictar') : t('Dictar')}
-              style={({ pressed }) => [styles.mic, { backgroundColor: oyendo !== null ? colors.warm : colors.surface }, pressed && { opacity: 0.8 }]}
-            >
-              <MicIcon color={oyendo !== null ? '#FFFFFF' : colors.warm} size={17} />
-            </Pressable>
-          )}
-        </View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -205,10 +208,10 @@ const styles = StyleSheet.create({
   cita: { borderLeftWidth: 3, paddingLeft: 14, paddingVertical: 2 },
   verse: { fontSize: 16, lineHeight: 25 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 4 },
-  input: { fontSize: 21, lineHeight: 32, minHeight: 160, textAlignVertical: 'top', padding: 0 },
+  input: { fontSize: 21, lineHeight: 32, minHeight: 120, textAlignVertical: 'top', padding: 0 },
   oyendo: { fontSize: 14, fontStyle: 'italic' },
-  franja: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, flexDirection: 'row', alignItems: 'center', paddingRight: 12 },
-  mic: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
-  chips: { gap: 6, paddingHorizontal: 12 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1 },
+  kickerFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  mic: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10, borderRadius: 14 },
 });

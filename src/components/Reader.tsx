@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
@@ -43,7 +44,7 @@ import { journeysFor, recorridoHref } from '@/lib/recorridos';
 import { getPlayer, playChapter, playDramatized, playOriginal, recordingId, seekWord, useAudioSelect, useCatalog, useSpoken } from '@/lib/audio';
 import { CompletaIcon, OriginalIcon } from '@/components/audioIcons';
 import { isDark, sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
-import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
+import { HIGHLIGHT_COLORS, HighlightColor, PALETA_PROPIA, colorDe, esPropio, setColorPropio, setHighlight, useChapterHighlights, useColorPropio } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
 import { panoramaDe } from '@/lib/panoramas';
 import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref } from '@/lib/routes';
@@ -451,7 +452,9 @@ export default function Reader() {
   };
 
   const marks = useChapterHighlights(bookId, chapter);
-  const mark = (n: number) => (marks[n] ? HIGHLIGHT_COLORS[marks[n]] : undefined);
+  const mark = (n: number) => colorDe(marks[n]);
+  const propio = useColorPropio();
+  const [paleta, setPaleta] = useState(false);
   /** El color está puesto en todos los elegidos: tocarlo lo quita. */
   const pintado = (color: HighlightColor) => sel.length > 0 && sel.every((n) => marks[n] === color);
   const paint = (color: HighlightColor) => {
@@ -1035,22 +1038,38 @@ export default function Reader() {
               )}
             </View>
             <View style={styles.swatches}>
-              {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map((c) => (
+              {[...(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]), ...(propio ? [propio] : [])].map((c) => (
                 <Pressable
                   key={c}
                   onPress={() => paint(c)}
                   hitSlop={6}
                   accessibilityRole="button"
-                  accessibilityLabel={pintado(c) ? tr('Quitar resaltado {c}', { c }) : tr('Resaltar en {c}', { c })}
+                  accessibilityLabel={(() => {
+                    const nombre = esPropio(c) ? tr('tu color') : c;
+                    return pintado(c) ? tr('Quitar resaltado {c}', { c: nombre }) : tr('Resaltar en {c}', { c: nombre });
+                  })()}
                   style={({ pressed }) => [
                     styles.swatch,
-                    { backgroundColor: HIGHLIGHT_COLORS[c], borderColor: pintado(c) ? colors.accent : colors.border },
+                    { backgroundColor: colorDe(c), borderColor: pintado(c) ? colors.accent : colors.border },
                     pressed && styles.pressed,
                   ]}
+                  testID={esPropio(c) ? 'resaltar-propio' : undefined}
                 >
                   {pintado(c) && <CloseIcon color={colors.text} size={12} />}
                 </Pressable>
               ))}
+              {/* Botón multicolor: abre la paleta para elegir un color propio (Mike, 2026-12-18). */}
+              <Pressable
+                onPress={() => setPaleta((v) => !v)}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={tr('Elegir otro color')}
+                accessibilityState={{ expanded: paleta }}
+                style={({ pressed }) => [styles.swatch, { borderColor: paleta ? colors.accent : 'transparent', borderWidth: 1.5, overflow: 'hidden' }, pressed && styles.pressed]}
+                testID="resaltar-paleta"
+              >
+                <Multicolor size={22} />
+              </Pressable>
             </View>
             <Pressable
               onPress={() => setSelected(null)}
@@ -1062,6 +1081,28 @@ export default function Reader() {
               <CloseIcon color={colors.muted} size={16} />
             </Pressable>
           </View>
+          {paleta && (
+            <View style={styles.paleta} testID="paleta-propia">
+              {[PALETA_PROPIA.slice(0, 6), PALETA_PROPIA.slice(6)].map((fila, i) => (
+                <View key={i} style={styles.paletaFila}>
+                  {fila.map((c) => (
+                    <Pressable
+                      key={c}
+                      onPress={() => {
+                        setColorPropio(c as `#${string}`);
+                        setPaleta(false);
+                        paint(c as `#${string}`);
+                      }}
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityLabel={tr('Resaltar en {c}', { c })}
+                      style={({ pressed }) => [styles.paletaColor, { backgroundColor: c, borderColor: propio === c ? colors.text : 'transparent' }, pressed && styles.pressed]}
+                    />
+                  ))}
+                </View>
+              ))}
+            </View>
+          )}
           {varios ? (
             <Text style={[styles.consejo, { color: colors.muted }]}>
               {multi ? tr('{length} versículos elegidos · toca otros para sumarlos o quitarlos', { length: sel.length }) : tr('Toca otros versículos para sumarlos')}
@@ -1207,6 +1248,22 @@ export default function Reader() {
  * diario. Recién resaltado y sin nota, crece para invitar; con nota, la muestra. Tocarla abre la escritura a pantalla
  * completa (NoteEditor), y el micrófono la abre escuchando.
  */
+// El círculo multicolor del botón de la paleta: seis gajos de colores.
+function Multicolor({ size }: { size: number }) {
+  const r = size / 2;
+  const tonos = ['#F97316', '#EAB308', '#84CC16', '#0EA5E9', '#6366F1', '#EC4899'];
+  return (
+    <Svg width={size} height={size}>
+      {tonos.map((c, i) => {
+        const a0 = (i / tonos.length) * 2 * Math.PI - Math.PI / 2;
+        const a1 = ((i + 1) / tonos.length) * 2 * Math.PI - Math.PI / 2;
+        const d = `M${r},${r} L${r + r * Math.cos(a0)},${r + r * Math.sin(a0)} A${r},${r} 0 0 1 ${r + r * Math.cos(a1)},${r + r * Math.sin(a1)} Z`;
+        return <Path key={c} d={d} fill={c} />;
+      })}
+    </Svg>
+  );
+}
+
 // El papel de la hoja en claro, el del boceto 2a.
 const PAPEL = '#FBF3E7';
 const PAPEL_BORDE = '#EBD6B8';
@@ -1369,7 +1426,11 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   actionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  swatches: { flexDirection: 'row', gap: 10, marginLeft: 'auto', marginRight: 4 },
+  swatches: { flexDirection: 'row', gap: 8, marginLeft: 'auto', marginRight: 2 },
+  // Dos filas de seis, de borde a borde.
+  paleta: { gap: 12, marginTop: 14, paddingHorizontal: 4 },
+  paletaFila: { flexDirection: 'row', justifyContent: 'space-between' },
+  paletaColor: { width: 34, height: 34, borderRadius: 17, borderWidth: 2 },
   swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, marginTop: 14, marginHorizontal: -6 },

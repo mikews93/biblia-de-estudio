@@ -3626,6 +3626,12 @@ const pt: Record<string, string> = {
   "Repasar {n} más ›": "Revisar mais {n} ›",
   "{frente}. Toca para ver la respuesta": "{frente}. Toque para ver a resposta",
   "Dilo en tu mente y toca para ver": "Diga na mente e toque para ver",
+  "Contexto, original y preguntas": "Contexto, original e perguntas",
+  "Elegir otro color": "Escolher outra cor",
+  "tu color": "sua cor",
+  "Tu color": "Sua cor",
+  "Sermones": "Sermões",
+  "Ir más hondo": "Ir mais fundo",
 };
 
 export default pt;

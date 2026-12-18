@@ -93,8 +93,16 @@ async function resaltar(tema) {
   await p.getByRole('button', { name: 'Resaltar en amarillo' }).filter({ visible: true }).click();
   await p.getByTestId('atencion-caja').waitFor();
   await shot(p, `resaltar-${tema}`);
+  await p.getByTestId('resaltar-paleta').click();
+  await p.getByTestId('paleta-propia').waitFor();
+  await shot(p, `resaltar-paleta-${tema}`);
+  await p.getByRole('button', { name: 'Resaltar en #A855F7' }).click();
+  await wait(300);
+  await shot(p, `resaltar-propio-${tema}`);
   await p.getByTestId('atencion-caja').click();
   await p.getByTestId('nota-pantalla').waitFor();
+  await wait(300);
+  await shot(p, `nota-vacia-${tema}`);
   await p.getByRole('button', { name: 'Me consuela' }).click();
   await p.getByTestId('nota-texto').pressSequentially('que dice «al mundo»: no hay nadie fuera');
   await shot(p, `nota-${tema}`);
@@ -151,6 +159,9 @@ async function amen() {
   await shot(p, 'amen-repaso');
   await p.getByTestId('repaso-amen-ver').click();
   await shot(p, 'amen-repaso-volteada');
+  await p.getByTestId('devocional-hondo').scrollIntoViewIfNeeded();
+  await wait(600);
+  await shot(p, 'amen-hondo');
   await p.context().close();
 }
 
