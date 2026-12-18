@@ -46,7 +46,7 @@ import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
 import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
 import { panoramaDe } from '@/lib/panoramas';
-import { BOOK_SLUGS, bookIdFromParam, chapterHref } from '@/lib/routes';
+import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref, profundoHref } from '@/lib/routes';
 import { alternar, citaDe, ordenar, sumarTramo, textoDe, textoParaCopiar } from '@/lib/seleccion';
 import { verseUrl } from '@/lib/compartir';
 import { addCards, useCards, verseCardId } from '@/lib/tarjetas';
@@ -82,6 +82,7 @@ import {
   RouteIcon,
   ShareIcon,
   SparkIcon,
+  HeartIcon,
   TalkIcon,
 } from '@/components/icons';
 import { abrirHilo } from '@/components/Promesas';
@@ -647,12 +648,19 @@ export default function Reader() {
     selected === null || !book
       ? []
       : [
+          // Dos puertas desde el versículo (Mike, 2026-12-18): el devocional y el estudio profundo, cada uno en su pantalla.
+          // Varios: los dos van del primero al último elegido.
+          {
+            key: 'devocional',
+            label: tr('Devocional'),
+            icon: (c: string) => <HeartIcon color={c} size={21} />,
+            onPress: () => navigate(() => router.push(devocionalHref(bookId, chapter, selected, multi ? ultimo : undefined) as never), 'forward'),
+          },
           {
             key: 'estudiar',
             label: tr('Estudiar'),
             icon: (c: string) => <SparkIcon color={c} size={21} />,
-            // Varios: el estudio del tramo, del primero al último elegido.
-            onPress: () => setStudy(multi ? { verse: selected, hasta: ultimo } : { verse: selected }),
+            onPress: () => navigate(() => router.push(profundoHref(bookId, chapter, selected, multi ? ultimo : undefined) as never), 'forward'),
           },
           ...(book.interlinear
             ? [
@@ -748,7 +756,7 @@ export default function Reader() {
               groups={toolGroups}
               onStudy={() => {
                 tocar('capitulo', 'estudiar');
-                setStudy({});
+                navigate(() => router.push(profundoHref(bookId, chapter) as never), 'forward');
               }}
               onSheet={(s) => tocar('capitulo', s)}
               colors={colors}

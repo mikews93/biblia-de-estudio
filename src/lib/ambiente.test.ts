@@ -84,3 +84,14 @@ describe('reproductor de ambiente', () => {
     expect(fakes.at(-1)!.uri).toBe('/audio/ambiente/amanecer.mp3');
   });
 });
+
+describe('música del día del devocional', () => {
+  it('la misma todo el día, entre las diarias, y cambia entre días', async () => {
+    const { pistaDelDia, PISTAS_DIARIAS, otraAlAzar } = await import('./ambiente');
+    expect(pistaDelDia('2026-12-18').id).toBe(pistaDelDia('2026-12-18').id);
+    const ids = new Set(Array.from({ length: 30 }, (_, i) => pistaDelDia(`2026-12-${String(i + 1).padStart(2, '0')}`).id));
+    expect(ids.size).toBeGreaterThan(4);
+    for (const id of ids) expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
+    expect(otraAlAzar('quietud', () => 0).id).not.toBe('quietud');
+  });
+});

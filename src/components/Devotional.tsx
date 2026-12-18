@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
+import Historias from '@/components/estudio/Historias';
 import { IconText } from '@/components/comunidad/ui';
 import { CheckIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Markdown, Sources } from '@/components/StudyText';
@@ -51,6 +52,12 @@ type Props = {
   after?: ReactNode;
   /** La versión libre con que trabajó la IA: el pasaje se lee en la de la persona y, si no carga, en esta (o la RV1909). */
   version?: { id: string; abbr: string };
+  /**
+   * Pantalla completa (src/app/devocional, Mike 2026-12-18 eligió «como historias»): los pasos ocupan toda la pantalla
+   * con la luz de la hora detrás, se pasa tocando a la izquierda o a la derecha (o con las flechas del teclado), y quien
+   * la abre pone lo de arriba (cerrar, música) y lo de abajo (la caja de preguntas).
+   */
+  pantalla?: { izquierda?: ReactNode; derecha?: ReactNode; abajo?: ReactNode };
 };
 
 /** Cuenta un paso del devocional guiado (src/lib/usoClaves.ts): sin saber quién, una vez al día por teléfono. */
@@ -82,7 +89,7 @@ const native = Platform.OS !== 'web';
  * para hoy y orar con pistas del texto. La IA abre el texto y pregunta; lo que la persona escribe es suyo
  * y se guarda en su diario.
  */
-export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version }: Props) {
+export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version, pantalla }: Props) {
   const colors = useColors();
   // El paso y lo escrito sobreviven a seguir un enlace y volver atrás (src/lib/recordado.ts).
   const keep = keepKey ?? `${studyKeep(book.id, chapter, verse)}devocional.`;
@@ -101,10 +108,12 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const range = !!verse && !!hasta && hasta > verse;
   const passage = verse ? `${book.name} ${chapter}:${verse}${range ? `-${hasta}` : ''}` : `${book.name} ${chapter}`;
 
+  const pantallaScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const setStep = (i: number) => {
     // Hasta qué paso llega la gente (Mike, 2026-12-18: «si se quedan en algún punto»): una vez al día por teléfono.
     if (i > step && STEPS[i]) contarPaso(STEPS[i].key);
     setStepState(i);
+    pantallaScroll.current?.scrollTo({ y: 0, animated: false });
     onStep?.();
   };
 
@@ -168,19 +177,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
     if (fallaIA) contarPaso('ia-fallo');
   }, [fallaIA]);
 
-  return (
-    <View>
-      {!saved && (
-        <StepHeader
-          step={step}
-          onStep={(i) => i < step && setStep(i)}
-          colors={colors}
-          kicker={tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
-          title={meta.title}
-          hint={meta.hint}
-        />
-      )}
-
+  const cuerpo = (
+    <>
       {step === 0 && (
         <Appear key="quietud" style={styles.step}>
           <Sanctuary colors={colors} />
@@ -416,6 +414,65 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       )}
 
       {step >= 2 && ready && sources.length > 0 && <FoldedSources sources={sources} colors={colors} onOpen={onOpen} />}
+    </>
+  );
+
+  if (pantalla) {
+    return (
+      <Pasos
+        step={step}
+        saved={saved}
+        puedeSeguir={step < 2 || ready}
+        onStep={setStep}
+        colors={colors}
+        scrollRef={pantallaScroll}
+        izquierda={pantalla.izquierda}
+        derecha={pantalla.derecha}
+        abajo={pantalla.abajo}
+        guardar={
+          step === STEPS.length - 1 && !saved && ready ? (
+            <Pressable
+              onPress={save}
+              style={({ pressed }) => [styles.primary, styles.pGuardar, { backgroundColor: colors.accent }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Guardar')}</Text>
+            </Pressable>
+          ) : null
+        }
+      >
+        {cuerpo}
+        {sharing && llevarVerse && (
+          <VerseImage
+            verse={{
+              book: book.id,
+              chapter,
+              verse: llevarVerse[0],
+              text: llevarVerse[1],
+              reference: `${book.name} ${chapter}:${llevarVerse[0]}`,
+              version: capitulo?.sigla ?? version?.abbr ?? tr('RV1909'),
+            }}
+            onClose={() => setSharing(false)}
+          />
+        )}
+      </Pasos>
+    );
+  }
+
+  return (
+    <View>
+      {!saved && (
+        <StepHeader
+          step={step}
+          onStep={(i) => i < step && setStep(i)}
+          colors={colors}
+          kicker={tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
+          title={meta.title}
+          hint={meta.hint}
+        />
+      )}
+
+      {cuerpo}
 
       {!saved && (
         <View style={styles.nav}>
@@ -470,6 +527,63 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         />
       )}
     </View>
+  );
+}
+
+/** El devocional a pantalla completa, como historias (src/components/estudio/Historias.tsx). */
+function Pasos({
+  step,
+  saved,
+  puedeSeguir,
+  onStep,
+  colors,
+  scrollRef,
+  izquierda,
+  derecha,
+  abajo,
+  guardar,
+  children,
+}: {
+  step: number;
+  saved: boolean;
+  puedeSeguir: boolean;
+  onStep: (i: number) => void;
+  colors: Colors;
+  scrollRef: React.RefObject<ComponentRef<typeof ScrollView> | null>;
+  izquierda?: ReactNode;
+  derecha?: ReactNode;
+  abajo?: ReactNode;
+  guardar?: ReactNode;
+  children: ReactNode;
+}) {
+  const meta = STEPS[step];
+  return (
+    <Historias
+      partes={STEPS.map((s) => s.label)}
+      actual={step}
+      terminada={saved}
+      puedeSeguir={puedeSeguir}
+      onIr={onStep}
+      colors={colors}
+      scrollRef={scrollRef}
+      izquierda={izquierda}
+      derecha={derecha}
+      abajo={abajo}
+      kicker={saved ? tr('DEVOCIONAL') : tr('PASO {step} DE {length} · {min} MIN', { step: step + 1, length: STEPS.length, min: meta.min })}
+      titulo={saved ? undefined : meta.title}
+      pista={saved ? undefined : meta.hint}
+      clave={meta.key}
+      tip={
+        !saved && step < 2
+          ? step === 0
+            ? tr('Toca a la derecha cuando estés listo ›')
+            : tr('Toca a la derecha cuando lo hayas leído ›')
+          : undefined
+      }
+    >
+      {children}
+      {guardar}
+    </Historias>
   );
 }
 
@@ -734,6 +848,7 @@ function Label({ children, colors, style }: { children: ReactNode; colors: Color
 }
 
 const styles = StyleSheet.create({
+  pGuardar: { alignSelf: 'center', marginTop: 24, paddingHorizontal: 28 },
   racha: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14, alignSelf: 'center' },
   header: { paddingTop: 16 },
   segments: { flexDirection: 'row', gap: 6, marginBottom: 18 },

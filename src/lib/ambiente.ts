@@ -15,18 +15,50 @@ import { mainPlaying } from './audio';
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 const KEY = 'ambiente';
 
-export type Pista = { id: string; nombre: string; detalle: string; bucle: number };
+export type Pista = {
+  id: string;
+  nombre: string;
+  detalle: string;
+  bucle: number;
+  /** Entra en la música del día del devocional (src/lib/ambiente.ts pistaDelDia). */
+  diaria?: boolean;
+  /** Nueva desde el rediseño del devocional (2026-12-18): se marca «NUEVA» en la hoja. */
+  nueva?: boolean;
+};
 
 /** Las pistas, con la duración del bucle en segundos (sin la cola). */
 export const PISTAS: Pista[] = [
-  { id: 'quietud', nombre: 'Quietud', detalle: 'Cálido y sereno', bucle: 64 },
-  { id: 'amanecer', nombre: 'Amanecer', detalle: 'Claro, con campanas', bucle: 60 },
-  { id: 'noche', nombre: 'Noche', detalle: 'Grave, para concentrarse', bucle: 72 },
+  { id: 'quietud', nombre: 'Quietud', detalle: 'Cálido y sereno', bucle: 64, diaria: true },
+  { id: 'amanecer', nombre: 'Amanecer', detalle: 'Claro, con campanas', bucle: 60, diaria: true },
+  { id: 'noche', nombre: 'Noche', detalle: 'Grave, para concentrarse', bucle: 72, diaria: true },
   { id: 'presencia', nombre: 'Presencia', detalle: 'Casi quieto, bajo la voz', bucle: 64 },
   // La única que no es sintetizada: un loop de piano CC0 de Freesound (pipeline/ambiente/piano.json). La que suena
   // por defecto debajo del pódcast (src/lib/musicaPodcast.ts).
   { id: 'piano', nombre: 'Piano', detalle: 'Piano lento, para el pódcast', bucle: 109 },
+  // Las cinco nuevas del devocional (Mike, 2026-12-18: «añadir más opciones y que sea aleatoria cada día»), también de
+  // pipeline/ambiente/pads.py.
+  { id: 'cuerdas', nombre: 'Cuerdas', detalle: 'Un pad de cuerdas que entra despacio', bucle: 64, diaria: true, nueva: true },
+  { id: 'lluvia', nombre: 'Lluvia en el techo', detalle: 'Lluvia suave y un acorde cálido', bucle: 64, diaria: true, nueva: true },
+  { id: 'guitarra', nombre: 'Guitarra', detalle: 'Un arpegio lento, pulsado', bucle: 60, diaria: true, nueva: true },
+  { id: 'arpa', nombre: 'Arpa', detalle: 'Notas sueltas sobre un fondo quieto', bucle: 64, diaria: true, nueva: true },
+  { id: 'monte', nombre: 'Monte de madrugada', detalle: 'Viento suave y quintas abiertas', bucle: 72, diaria: true, nueva: true },
 ];
+
+/** Las que se turnan como música del día del devocional. */
+export const PISTAS_DIARIAS = PISTAS.filter((p) => p.diaria);
+
+/** La pista del día para una fecha «AAAA-MM-DD»: la misma todo el día, distinta (casi siempre) al día siguiente. */
+export function pistaDelDia(fecha: string): Pista {
+  let h = 2166136261;
+  for (const c of fecha) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return PISTAS_DIARIAS[(h >>> 0) % PISTAS_DIARIAS.length];
+}
+
+/** Otra pista del día al azar, distinta de la que suena. */
+export function otraAlAzar(actual: string | null, azar = Math.random): Pista {
+  const resto = PISTAS_DIARIAS.filter((p) => p.id !== actual);
+  return resto[Math.floor(azar() * resto.length) % resto.length];
+}
 
 /** Segundos que se cruzan dos vueltas, y lo que tarda en entrar o salir. */
 export const CRUCE = 4;
@@ -43,9 +75,13 @@ export type AmbienteState = {
   elegida: string;
   /** 0 a 1. */
   volumen: number;
+  /** El devocional empieza con música sola (Mike, 2026-12-18). */
+  auto: boolean;
+  /** La pista que la persona dejó fija para el devocional; si no, la del día. */
+  fija: string | null;
 };
 
-let state: AmbienteState = { sonando: null, elegida: 'quietud', volumen: 0.5 };
+let state: AmbienteState = { sonando: null, elegida: 'quietud', volumen: 0.5, auto: true, fija: null };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AmbienteState>) {
@@ -68,13 +104,43 @@ function load() {
       set({
         elegida: PISTAS.some((p) => p.id === saved.elegida) ? saved.elegida! : state.elegida,
         volumen: typeof saved.volumen === 'number' ? clamp(saved.volumen) : state.volumen,
+        auto: typeof saved.auto === 'boolean' ? saved.auto : state.auto,
+        fija: PISTAS.some((p) => p.id === saved.fija) ? saved.fija! : null,
       });
     })
     .catch(() => {});
   return loaded;
 }
 
-const save = () => AsyncStorage.setItem(KEY, JSON.stringify({ elegida: state.elegida, volumen: state.volumen })).catch(() => {});
+const save = () =>
+  AsyncStorage.setItem(KEY, JSON.stringify({ elegida: state.elegida, volumen: state.volumen, auto: state.auto, fija: state.fija })).catch(() => {});
+
+/** Que el devocional empiece (o no) con música sola. */
+export async function setAuto(auto: boolean) {
+  await load();
+  set({ auto });
+  save();
+}
+
+/** Deja una pista fija para el devocional, o vuelve a la del día con null. */
+export async function setFija(fija: string | null) {
+  await load();
+  set({ fija });
+  save();
+}
+
+/**
+ * Al abrir el devocional: si la persona no la apagó, la música entra sola y despacio, con su pista fija o la del día.
+ * Devuelve la pista que suena, o null.
+ */
+export async function empezarDevocional(fecha: string): Promise<string | null> {
+  await load();
+  if (!state.auto) return null;
+  if (state.sonando) return state.sonando;
+  const id = state.fija ?? pistaDelDia(fecha).id;
+  await playAmbiente(id);
+  return id;
+}
 
 export function useAmbiente(): AmbienteState {
   useEffect(() => {

@@ -79,6 +79,58 @@ def campanas(total: int, notas, cuantas: int, rng) -> np.ndarray:
     return out
 
 
+def pulsadas(total: int, notas, cada: float, brillo: float, rng, arpegio: bool = True) -> np.ndarray:
+    """Cuerdas pulsadas (Karplus-Strong): guitarra o arpa. Una nota cada `cada` segundos, en orden o al azar."""
+    out = np.zeros((2, total))
+    largo = int(6 * SR)
+    paso = int(cada * SR)
+    for i, inicio in enumerate(range(0, total, paso)):
+        nota = notas[i % len(notas)] if arpegio else rng.choice(notas)
+        f = hz(nota)
+        n = int(SR / f)
+        buf = rng.uniform(-1, 1, n)
+        # pulsada con la yema: menos agudos al empezar
+        buf = np.convolve(buf, np.ones(3) / 3, mode='same')
+        s = np.empty(largo)
+        caida = 0.996 + 0.0035 * brillo
+        for k in range(largo):
+            j = k % n
+            v = buf[j]
+            s[k] = v
+            buf[j] = caida * 0.5 * (v + buf[(j + 1) % n])
+        s *= np.exp(-np.arange(largo) / SR / 2.2)
+        s *= rng.uniform(0.75, 1.0)
+        idx = (inicio + np.arange(largo)) % total
+        pan = 0.5 + 0.3 * np.sin(i * 0.9)
+        np.add.at(out[0], idx, s * (1 - pan))
+        np.add.at(out[1], idx, s * pan)
+    return out
+
+
+def ruido(total: int, corte: float, olas: float, rng) -> np.ndarray:
+    """Ruido suave filtrado (lluvia en el techo o viento en el monte), que sube y baja `olas` veces por vuelta."""
+    x = rng.standard_normal((2, total))
+    x = suavizar(x, corte)
+    t = np.arange(total) / total
+    env = 0.75 + 0.25 * np.sin(2 * np.pi * olas * t)
+    return x * env
+
+
+def gotas(total: int, cuantas: int, rng) -> np.ndarray:
+    """Gotas sueltas, cortitas, por encima de la lluvia."""
+    out = np.zeros((2, total))
+    largo = int(0.08 * SR)
+    t = np.arange(largo) / SR
+    for _ in range(cuantas):
+        f = rng.uniform(1800, 3400)
+        s = np.sin(2 * np.pi * f * t * (1 - 3 * t)) * np.exp(-t / 0.012)
+        idx = (int(rng.uniform(0, total)) + np.arange(largo)) % total
+        pan = rng.uniform(0.1, 0.9)
+        np.add.at(out[0], idx, s * (1 - pan) * 0.3)
+        np.add.at(out[1], idx, s * pan * 0.3)
+    return out
+
+
 def reverb(x: np.ndarray, segundos: float, mezcla: float, rng) -> np.ndarray:
     """Reverberación de ruido que se apaga, aplicada en círculo para que la cola del final suene al principio."""
     total = x.shape[1]
@@ -127,18 +179,60 @@ PISTAS = {
         acordes=[['E2', 'B2', 'E3', 'G#3'], ['E2', 'B2', 'E3', 'F#3', 'B3'], ['E2', 'B2', 'E3', 'G#3'], ['E2', 'B2', 'C#4', 'E3']],
         dur=16, brillo=0.35, corte=1800, reverb=6.0, mezcla=0.6,
     ),
+    # Las cinco del devocional (Mike, 2026-12-18: «más opciones y que sea aleatoria cada día»).
+    # Pad de cuerdas: entra despacio, más brillo, Fa mayor.
+    'cuerdas': dict(
+        acordes=[['F2', 'C3', 'A3', 'G4'], ['D2', 'A2', 'F3', 'E4'], ['Bb2', 'F3', 'D4', 'C5'], ['C3', 'G3', 'E4', 'D4']],
+        dur=16, brillo=0.9, corte=3000, reverb=6.0, mezcla=0.6,
+    ),
+    # Lluvia en el techo con un pad cálido muy bajo debajo.
+    'lluvia': dict(
+        acordes=[['C3', 'G3', 'E4'], ['A2', 'E3', 'C4'], ['F2', 'C3', 'A3'], ['G2', 'D3', 'B3']],
+        dur=16, brillo=0.3, corte=1600, reverb=5.0, mezcla=0.5,
+        ruido=(5200, 3, 0.55), gotas=140,
+    ),
+    # Guitarra pulsada, arpegio lento en Re.
+    'guitarra': dict(
+        acordes=[['D3', 'A3', 'F#4'], ['B2', 'F#3', 'D4'], ['G2', 'D3', 'B3'], ['A2', 'E3', 'C#4']],
+        dur=15, brillo=0.25, corte=2600, reverb=3.5, mezcla=0.4, pad=0.35,
+        pulsadas=(['D3', 'A3', 'D4', 'F#4', 'A4', 'F#4', 'D4', 'A3'], 0.94, 0.4, True),
+    ),
+    # Arpa: notas sueltas, agudas, sobre Mi bemol.
+    'arpa': dict(
+        acordes=[['Eb3', 'Bb3', 'G4'], ['C3', 'G3', 'Eb4'], ['Ab2', 'Eb3', 'C4'], ['Bb2', 'F3', 'D4']],
+        dur=16, brillo=0.4, corte=3400, reverb=6.0, mezcla=0.6, pad=0.5,
+        pulsadas=(['Eb4', 'G4', 'Bb4', 'C5', 'D5', 'Eb5', 'G5'], 1.6, 0.9, False),
+    ),
+    # Monte de madrugada: quintas abiertas graves y viento suave.
+    'monte': dict(
+        acordes=[['D2', 'A2', 'D3', 'A3'], ['C2', 'G2', 'C3', 'G3'], ['D2', 'A2', 'E3', 'A3'], ['Bb1', 'F2', 'D3', 'F3']],
+        dur=18, brillo=0.3, corte=1500, reverb=6.5, mezcla=0.65,
+        ruido=(700, 2, 0.35), campanas=(['D5', 'A5', 'E6'], 4),
+    ),
 }
 
 
 def render(nombre: str, p: dict) -> np.ndarray:
     rng = np.random.default_rng(sum(map(ord, nombre)))
     total = int(len(p['acordes']) * p['dur'] * SR)
-    x = pad(total, p['acordes'], p['dur'], p['brillo'], rng)
+    x = pad(total, p['acordes'], p['dur'], p['brillo'], rng) * p.get('pad', 1.0)
+    if 'pulsadas' in p:
+        notas, cada, brillo, arpegio = p['pulsadas']
+        pul = pulsadas(total, notas, cada, brillo, rng, arpegio)
+        x += pul * np.max(np.abs(x)) / max(np.max(np.abs(pul)), 1e-9) * 1.6
     if 'campanas' in p:
         notas, cuantas = p['campanas']
         x += campanas(total, notas, cuantas, rng) * np.max(np.abs(x)) * 0.35
     x = suavizar(x, p['corte'])
     x = reverb(x, p['reverb'], p['mezcla'], rng)
+    # La lluvia y el viento van después de la reverberación: están en la habitación, no en la música.
+    if 'ruido' in p:
+        corte, olas, cuanto = p['ruido']
+        r = ruido(total, corte, olas, rng)
+        x += r * np.sqrt(np.mean(x ** 2)) / np.sqrt(np.mean(r ** 2)) * cuanto
+    if 'gotas' in p:
+        g = gotas(total, p['gotas'], rng)
+        x += g * np.sqrt(np.mean(x ** 2)) / max(np.sqrt(np.mean(g ** 2)), 1e-9) * 0.25
     x -= x.mean(axis=1, keepdims=True)
     # -20 dBFS de media: suave de por sí; la app lo baja más con su volumen
     x *= 10 ** (-20 / 20) / np.sqrt(np.mean(x ** 2))
