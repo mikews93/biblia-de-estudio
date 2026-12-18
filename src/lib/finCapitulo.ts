@@ -3,11 +3,14 @@
 // de «Descubrir» (antes, la invitación a los avisos si no están activos), si no los sermones clásicos, si no los lugares en el mapa, y si no leerlo con alguien.
 // Lo que la persona cierra con ✕ no vuelve en ese capítulo y deja su lugar a la siguiente; el reto no se cierra.
 
-export type Sugerencia = 'reto' | 'avisos' | 'hallazgo' | 'sermones' | 'mapa' | 'juntos';
+export type Sugerencia = 'reto' | 'app' | 'avisos' | 'hallazgo' | 'sermones' | 'mapa' | 'juntos';
 
 // «avisos» (activar los avisos con un toque) va justo después del reto: es lo que más ayuda a volver mañana, y sale
 // solo mientras no estén activos y la persona no haya dicho «Ahora no» (src/lib/avisos.ts tocaInvitarLeer).
-export const ORDEN: Sugerencia[] = ['reto', 'avisos', 'hallazgo', 'sermones', 'mapa', 'juntos'];
+// «app» (instalar Zarza) solo existe en la web, mientras no esté instalada ni se haya cerrado hace poco
+// (src/lib/invitarApp.ts): va antes que los avisos porque la app ya trae los suyos y retiene mucho más (D1 Android 42 %
+// contra 1,4 % en la web, 11-16 dic 2026).
+export const ORDEN: Sugerencia[] = ['reto', 'app', 'avisos', 'hallazgo', 'sermones', 'mapa', 'juntos'];
 
 /** Las que se pueden cerrar con ✕. */
 export const cerrable = (s: Sugerencia) => s !== 'reto';

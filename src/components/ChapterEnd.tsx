@@ -9,7 +9,9 @@ import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 
 import Appear from '@/components/Appear';
 import { HallazgoFila } from '@/components/Hallazgo';
+import InvitacionApp from '@/components/InvitacionApp';
 import InvitacionAvisos from '@/components/InvitacionAvisos';
+import { invitacionAqui } from '@/components/InvitarApp';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
 import { permiso, soporte, tocaInvitarLeer, useAvisos } from '@/lib/avisos';
@@ -40,6 +42,7 @@ const CERRADAS = 'final-cerradas';
 const ir = (href: string) => navigate(() => router.push(href as never), 'forward');
 
 export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
+  const { width } = useWindowDimensions();
   const progress = useProgress();
   const readInBook = progress.chapters[book.id] ?? [];
   const plans = usePlans();
@@ -118,12 +121,17 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   if (tocaAvisos && invitando !== clave) setInvitando(clave);
   const conAvisos = invitando === clave && (tocaAvisos || !!avisos.endpoint);
 
+  // Instalar la app: solo en la web, si no está instalada y no se cerró la invitación hace poco (src/lib/invitarApp.ts).
+  const rutaCapitulo = chapterHref(book.id, chapter);
+  const app = invitacionAqui(rutaCapitulo, width);
+
   // Se espera a saber qué tiene el capítulo, para no enseñar una sugerencia y cambiarla al instante.
   const sugerencia =
     cerradas && datos.clave === clave
       ? elegirSugerencia(
           {
             reto: !!reto,
+            app: !!app,
             avisos: conAvisos,
             hallazgo: hallazgosDe(book.id, chapter).length > 0,
             sermones: sermones > 0,
@@ -279,6 +287,9 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
               </Text>
             </Pressable>
           </View>
+        )}
+        {sugerencia === 'app' && app && (
+          <InvitacionApp colors={colors} donde={app} ruta={rutaCapitulo} libro={book.name} capitulo={chapter} onCerrar={() => cerrar('app')} />
         )}
         {sugerencia === 'avisos' && <InvitacionAvisos colors={colors} />}
         {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
