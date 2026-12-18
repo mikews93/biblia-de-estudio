@@ -28,7 +28,7 @@ import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, aspectoDe, claveVista, ordenParaVer, paraDeslizar } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, claveVista, deAntes, ordenParaVer, otraVuelta, paraDeslizar } from '@/lib/deslizar';
 import { hitoDeslizar, medirMirada, medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
 import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
@@ -50,8 +50,9 @@ const QUE: Record<Publicacion['tipo'], string> = {
 
 /**
  * «Deslizar lo de hoy»: lo que compartieron tus amigos estos días, una cosa por pantalla, como en las apps de
- * videos, pero con un final («Ya estás al día»), cada versículo con su capítulo a un toque y reacciones con
- * sentido (Amén, Oré por esto, Me habló) en vez de un contador de «me gusta».
+ * videos, con cada versículo a un toque de su capítulo y reacciones con sentido (Amén, Oré por esto, Me habló) en vez
+ * de un contador de «me gusta». Cuando se acaba lo nuevo no hay «Ya estás al día» (Mike, 2026-12-18): sigue, al azar,
+ * lo de antes de los amigos y de Zarza (videos, carruseles, versículos), vuelta tras vuelta.
  */
 export default function Deslizar() {
   const colors = useColors();
@@ -64,8 +65,10 @@ export default function Deslizar() {
   const filtro: Audiencia = !jovenes && params.filtro === 'todos' ? 'todos' : 'amigos';
 
   const [posts, setPosts] = useState<Publicacion[] | null>(null);
-  // «Más de Zarza» para cuando se acaba lo de los amigos (src/lib/descubrir.ts), ya mezclado.
+  // Lo de antes (amigos y Zarza) para cuando se acaba lo nuevo (src/lib/descubrir.ts), ya mezclado; crece con cada
+  // vuelta. `reserva` es de donde sale cada vuelta nueva.
   const [mas, setMas] = useState<Publicacion[]>([]);
+  const reserva = useRef<Publicacion[]>([]);
   const gustos = useRef<Gustos>({});
   const [error, setError] = useState<string | null>(null);
   const [actual, setActual] = useState(0);
@@ -85,30 +88,35 @@ export default function Deslizar() {
     const desde = new Date(Date.now() - DIAS_DESLIZAR * 86_400_000).toISOString();
     Promise.all([
       wall(filtro, undefined, desde).catch((e) => (setError(e instanceof Error ? e.message : String(e)), [] as Publicacion[])),
+      // Lo de antes de los días del deslizar: lo de amigos y el «Zarza del día» de otros días.
+      wall(filtro, desde).catch(() => [] as Publicacion[]),
       descubrir().catch(() => [] as Publicacion[]),
       vistas(),
       leerGustos(),
-    ]).then(([muro, extra, v, g]) => {
+    ]).then(([muro, viejo, extra, v, g]) => {
       gustos.current = g;
       // Qué funciona en Comunidad (src/lib/medirComunidad.ts): si al abrir había algo de personas o solo de Zarza.
       pasoEmbudo('deslizar');
       if (!paraDeslizar(muro).some((p) => !p.autorOficial)) pasoEmbudo('deslizar-sin-amigos');
       // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
       setPosts(ordenParaVer(paraDeslizar(muro), v));
-      setMas(mezclar(sinRepetir(extra, muro), g, v));
+      reserva.current = [...deAntes(viejo), ...sinRepetir(extra, [...muro, ...viejo])];
+      setMas(mezclar(reserva.current, g, v));
     });
     getCerca().then(setCerca).catch(() => {});
   }, [usuario?.id, filtro]);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/comunidades' as never));
-  // Lo de los amigos, un «Ya estás al día» que invita a seguir, y lo de Zarza; al final, la pantalla de cierre.
-  const items = useMemo<(Publicacion | 'puente')[]>(
-    () => (posts ? (posts.length && mas.length ? [...posts, 'puente', ...mas] : [...posts, ...mas]) : []),
-    [posts, mas],
-  );
-  // Con lo de Zarza son más de cien pantallas: solo se dibujan las cercanas a la vista (ver `CERCA`).
-  const datos = useMemo<Item[]>(() => [...items, 'final'], [items]);
+  // Lo nuevo de los amigos y, sin aviso de por medio, lo de antes. Solo si no hay nada de antes queda un final.
+  const items = useMemo<Publicacion[]>(() => (posts ? [...posts, ...mas] : []), [posts, mas]);
+  // Son cientos de pantallas: solo se dibujan las cercanas a la vista (ver `CERCA`).
+  const datos = useMemo<Item[]>(() => (mas.length ? items : [...items, 'final']), [items, mas.length]);
+  // Antes de llegar al fondo se suma otra vuelta de lo de antes, mezclada de nuevo y con lo que se aprendió que gusta.
+  useEffect(() => {
+    if (!posts || !mas.length || actual < posts.length + mas.length - 4) return;
+    setMas((m) => [...m, ...otraVuelta(mezclar(reserva.current, gustos.current, new Set()), m[m.length - 1])]);
+  }, [actual, posts, mas.length]);
   const total = datos.length; // con la pantalla final
   // Adónde va el scroll animado: mientras llega, el onScroll no cambia `actual` (si no, dos pasos seguidos con el
   // teclado volvían a contar desde la pantalla de antes).
@@ -138,7 +146,7 @@ export default function Deslizar() {
     return () => sub.remove();
   }, []);
   const enPantalla = items[actual];
-  const postActual = enPantalla && enPantalla !== 'puente' ? enPantalla : null;
+  const postActual = enPantalla ?? null;
   const invitar = !aprendio && !lector && !!postActual;
   useEffect(() => {
     if (!invitar) return;
@@ -181,13 +189,14 @@ export default function Deslizar() {
     };
   }, [postActual]);
 
-  // Hasta dónde se llega: 3, 10 y 30 pantallas, «Ya estás al día» y el final (sin saber quién).
+  // Hasta dónde se llega: 3, 10 y 30 pantallas, el paso de lo nuevo a lo de antes («al-dia», ya sin aviso) y el
+  // final si lo hay (sin saber quién).
   useEffect(() => {
     if (!posts) return;
     hitoDeslizar(actual + 1);
-    if (datos[actual] === 'puente') pasoEmbudo('al-dia');
+    if (posts.length && mas.length && actual === posts.length) pasoEmbudo('al-dia');
     else if (datos[actual] === 'final') pasoEmbudo('fin');
-  }, [actual, posts, datos]);
+  }, [actual, posts, datos, mas.length]);
 
   // En el computador: flechas (y espacio) para pasar, Escape para salir.
   useEffect(() => {
@@ -265,33 +274,17 @@ export default function Deslizar() {
     // Lejos de la vista, solo un hueco del mismo alto y color: así la lista no cambia de tamaño (en la web el
     // «scroll-snap» se reacomodaba con cada cambio y la rueda del ratón no pasaba) y no se dibujan cien pantallas.
     Math.abs(i - actual) > CERCA ? (
-      <Hueco key={typeof p === 'string' ? p : p.id} alto={alto} color={typeof p === 'string' ? 'transparent' : colorDe(p)} />
-    ) : p === 'puente' ? (
-      <Final
-        key="puente"
-        titulo={t('Ya estás al día')}
-        texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de seguir, un gesto para alguien. Si quieres, sigue deslizando: hay más de Zarza.' : 'Si quieres, sigue deslizando: hay más de Zarza.'}`}
-        botones={[
-          ...(gesto ? [gesto] : []),
-          { label: t('Seguir deslizando'), onPress: () => (aprender(), irA(i + 1)), quiet: !!gesto },
-          { label: t('Volver a Comunidad'), onPress: salir, quiet: true },
-        ]}
-        alto={alto}
-        flecha
-      />
+      <Hueco key={typeof p === 'string' ? p : `${p.id}#${i}`} alto={alto} color={typeof p === 'string' ? 'transparent' : colorDe(p)} />
     ) : p === 'final' ? (
       items.length ? (
+        // Solo se llega aquí si no hay nada de antes (ni de amigos ni de Zarza) con qué seguir.
         <Final
           key="final"
-          titulo={mas.length ? t('Ya viste todo por hoy') : t('Ya estás al día')}
-          texto={
-            mas.length
-              ? t('Lo de tus amigos y lo de Zarza. Mañana habrá más; lo que sigue es tu propia lectura.')
-              : `Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`
-          }
+          titulo={t('Ya estás al día')}
+          texto={`Viste lo que ${filtro === 'todos' ? 'compartió la comunidad' : 'compartieron tus amigos'} en los últimos ${DIAS_DESLIZAR} días. ${gesto ? 'Antes de irte, un gesto para alguien:' : 'Lo que sigue es tu propia lectura.'}`}
           botones={[
-            ...(gesto && !mas.length ? [gesto] : []),
-            { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo, quiet: !!gesto && !mas.length },
+            ...(gesto ? [gesto] : []),
+            { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo, quiet: !!gesto },
             { label: t('Volver a Comunidad'), onPress: salir, quiet: true },
           ]}
           alto={alto}
@@ -313,7 +306,7 @@ export default function Deslizar() {
       )
     ) : p.tipo === 'video' && p.datos.medios?.length ? (
       <VideoPantalla
-        key={p.id}
+        key={`${p.id}#${i}`}
         post={p}
         ancho={ancho}
         alto={alto}
@@ -321,7 +314,7 @@ export default function Deslizar() {
         cargar={Math.abs(i - actual) <= 1}
       />
     ) : (
-      <Pantalla key={p.id} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
+      <Pantalla key={`${p.id}#${i}`} post={p} alto={alto} ancho={ancho} columna={columna} cerca={Math.abs(i - actual) <= 2} activo={i === actual} />
     );
 
   return (
@@ -370,7 +363,7 @@ export default function Deslizar() {
 
       <GuiaDeslizar visible={invitar && asomando} abajo={insets.bottom + 150} />
 
-      {/* Arriba, solo salir: sin barras ni contador, como en TikTok. El final («Ya estás al día») sigue ahí. */}
+      {/* Arriba, solo salir: sin barras ni contador, como en TikTok. Lo de antes sigue sin final. */}
       <View
         style={[styles.arriba, { top: enVideo ? (marco.marco ? 16 + 14 : insets.top + 10) : insets.top + 8, left: margen, right: margen }]}
         pointerEvents="box-none"
@@ -581,7 +574,7 @@ const Pantalla = memo(function Pantalla({
   );
 });
 
-type Item = Publicacion | 'puente' | 'final';
+type Item = Publicacion | 'final';
 
 /** Cuántas pantallas a cada lado de la que se ve se dibujan de verdad (las demás son huecos). */
 const CERCA = 2;
@@ -595,25 +588,11 @@ const Hueco = memo(function Hueco({ alto, color }: { alto: number; color: string
 
 type Boton = { label: string; onPress: () => void; quiet?: boolean };
 
-/** La pantalla del final: el feed se acaba y te devuelve a tu propia lectura. */
-function Final({
-  titulo,
-  texto,
-  botones,
-  alto,
-  flecha = false,
-}: {
-  titulo: string;
-  texto: string;
-  botones: Boton[];
-  alto: number;
-  /** Entre lo de los amigos y lo de Zarza: una flecha abajo que invita a seguir deslizando. */
-  flecha?: boolean;
-}) {
+/** La pantalla del final, solo cuando no hay nada más (ni de antes) con qué seguir: te devuelve a tu propia lectura. */
+function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string; botones: Boton[]; alto: number }) {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.final, { height: alto }]} testID={flecha ? 'deslizar-puente' : 'deslizar-final'}>
+    <View style={[styles.final, { height: alto }]} testID="deslizar-final">
       <View style={[styles.sello, { backgroundColor: colors.warmSoft }]}>
         <FlameIcon color={colors.warm} size={30} filled />
       </View>
@@ -637,12 +616,6 @@ function Final({
           </Pressable>
         ))}
       </View>
-      {flecha ? (
-        <View style={[styles.masAbajo, { bottom: insets.bottom + 22 }]} pointerEvents="none">
-          <View style={[styles.flechita, { borderColor: colors.muted }]} />
-          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '700' }}>{t('Más de Zarza')}</Text>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -683,7 +656,5 @@ const styles = StyleSheet.create({
   comentar: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12 },
   final: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 12 },
   sello: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  masAbajo: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
-  flechita: { width: 12, height: 12, borderLeftWidth: 2.5, borderTopWidth: 2.5, transform: [{ rotate: '45deg' }] },
   boton: { borderRadius: 14, borderWidth: 1, paddingVertical: 14, alignItems: 'center' },
 });

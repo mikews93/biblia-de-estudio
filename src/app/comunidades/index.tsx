@@ -114,7 +114,7 @@ export default function Comunidad() {
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   // Cuántas cosas nuevas hay para deslizar (de lo ya cargado: no pide nada más al servidor).
-  // Solo las que no se han visto: al terminar de deslizar queda «Al día» (como el anillo gris de las historias).
+  // Solo las que no se han visto (como el anillo gris de las historias); lo de antes que sigue al deslizar no cuenta.
   const vistas = useVistas();
   const nuevas = useMemo(() => (posts && vistas ? cuantasSinVer(paraDeslizar(posts), vistas) : 0), [posts, vistas]);
 

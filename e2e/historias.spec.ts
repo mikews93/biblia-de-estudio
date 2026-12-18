@@ -4,7 +4,8 @@ import postgres from 'postgres';
 import { conSesion, cuentaNueva, expect, test } from './support/fixtures';
 
 // «Deslizar lo de hoy» como TikTok: sin barras ni contador; mientras no se ha deslizado nunca, la pantalla asoma la
-// siguiente con un aviso, lo ya visto deja de contar como nuevo y al acabar lo de los amigos sigue lo de Zarza.
+// siguiente con un aviso, lo ya visto deja de contar como nuevo y al acabar lo nuevo de los amigos sigue, sin
+// «Ya estás al día», lo de antes de los amigos y de Zarza.
 
 const DB = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e';
 
@@ -17,7 +18,7 @@ const api = async (request: APIRequestContext, accion: string, body: object, lla
   return res.json();
 };
 
-test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar queda «Al día»', async ({ page, request }) => {
+test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar lo nuevo sigue sin aviso', async ({ page, request }) => {
   const yo = await cuentaNueva(request, 'Lectora Deslizar');
   for (const [n, pub] of [
     ['Amigo Uno', { tipo: 'resaltado', libro: 'psa', capitulo: 46, versiculo: 10, datos: { color: 'azul' } }],
@@ -42,12 +43,10 @@ test('deslizar como TikTok: asoma la siguiente la primera vez y al terminar qued
   // Pasar (flecha abajo en el computador, igual que deslizar) quita el aviso para siempre.
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
-  // Se acaba lo de los amigos, pero no el deslizar: sigue con lo de Zarza.
-  await expect(page.getByTestId('deslizar-puente').getByText('Ya estás al día')).toBeInViewport();
-  await page.keyboard.press('ArrowDown');
+  // Se acaba lo nuevo de los amigos, pero no el deslizar: sin «Ya estás al día», sigue lo de Zarza.
   await expect(page.getByTestId('deslizar-zarza').first()).toBeInViewport();
-  await page.keyboard.press('ArrowUp');
-  await page.getByTestId('deslizar-puente').getByText('Volver a Comunidad').click();
+  await expect(page.getByText('Ya estás al día')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('deslizar-nuevas')).toHaveCount(0);
 
   await entrada.click();
@@ -67,7 +66,7 @@ test('con muchas pantallas solo se dibujan las cercanas, y la rueda del ratón p
   await page.goto('/comunidades/deslizar');
   await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible({ timeout: 15_000 });
   // Lo de Zarza trae decenas de versículos y reflexiones: no se montan todos a la vez (antes eran más de cien).
-  await expect(page.getByTestId('deslizar-puente')).toHaveCount(1);
+  await expect(page.getByTestId('deslizar-final')).toHaveCount(0);
   expect(await page.getByTestId('deslizar-pantalla').count()).toBeLessThanOrEqual(3);
 
   if (info.project.name !== 'escritorio') return;
@@ -76,7 +75,45 @@ test('con muchas pantallas solo se dibujan las cercanas, y la rueda del ratón p
   await page.mouse.move(640, 430);
   for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 160);
   await expect.poll(() => lista.evaluate((l) => l.scrollTop)).toBe(alto);
-  await expect(page.getByTestId('deslizar-puente')).toBeInViewport();
+  await expect(page.getByTestId('deslizar-zarza').first()).toBeInViewport();
+});
+
+test('después de lo nuevo vuelve, al azar, lo de antes de los amigos, y nunca se acaba', async ({ page, request }) => {
+  const sql = postgres(DB, { max: 1, onnotice: () => {} });
+  const yo = await cuentaNueva(request, 'Lectora Sin Fin');
+  const o = await cuentaNueva(request, 'Amiga De Antes');
+  await api(request, 'pedirAmistad', { usuario: o.usuario.id }, yo.llave);
+  await api(request, 'responderAmistad', { usuario: yo.usuario.id, aceptar: true }, o.llave);
+  const texto = `¿Qué te enseñó Rut ${Math.random().toString(36).slice(2, 7)}?`;
+  const { id } = await api(request, 'publicar', { tipo: 'pregunta', texto }, o.llave);
+  // De hace dos semanas: fuera de lo nuevo, pero entra en lo de antes.
+  await sql`update publicaciones set actualizado = now() - interval '14 days', creado = now() - interval '14 days' where id = ${id}`;
+  await sql.end();
+  await page.addInitScript(() => {
+    localStorage.setItem('deslizar-guia', '1');
+    localStorage.setItem('deslizar-gustos', JSON.stringify({ pregunta: 4 }));
+  });
+  await conSesion(page, yo);
+  await page.goto('/comunidades/deslizar');
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible({ timeout: 15_000 });
+  const vieja = page.getByTestId('deslizar-pantalla').filter({ hasText: texto });
+  // Se dibuja un poco antes de llegar (las pantallas cercanas también): primero hasta que aparezca, luego, sin
+  // apuro (el paso es animado), hasta tenerla a la vista.
+  for (let i = 0; i < 40 && !(await vieja.count()); i++) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(250);
+  }
+  for (let i = 0; i < 5; i++) {
+    await page.waitForTimeout(700);
+    const y = (await vieja.boundingBox())?.y ?? 9999;
+    if (Math.abs(y) < 10) break;
+    await page.keyboard.press(y < 0 ? 'ArrowUp' : 'ArrowDown');
+  }
+  await expect(vieja).toBeInViewport();
+  // Muy abajo sigue habiendo más: sin pantalla final.
+  for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('deslizar-final')).toHaveCount(0);
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();
 });
 
 test('un carrusel de Zarza solo carga la imagen a la vista y sus vecinas', async ({ page, request }) => {
