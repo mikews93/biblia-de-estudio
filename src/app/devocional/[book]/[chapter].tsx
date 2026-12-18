@@ -84,29 +84,29 @@ function Devocional() {
         problem={est.turns.length <= 1 ? <Problema error={est.error} retry={est.retry} colors={colors} devocional /> : null}
         onOpen={abrirCita}
         after={
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 12 }}>
             {pensar && (
               <View style={[styles.pensar, { borderColor: colors.border }]} testID="devocional-pensar">
                 <Text style={[styles.kicker, { color: colors.muted }]}>{t('PARA PENSAR HOY')}</Text>
                 <Text style={[styles.pensarText, { color: colors.text }]}>{questionOfTheDay()}</Text>
               </View>
             )}
-            <Pressable
-              onPress={hondo}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.hondo, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
-            >
-              <View style={[styles.hondoIcon, { backgroundColor: colors.accentSoft }]}>
-                <SparkIcon color={colors.accent} size={18} />
-              </View>
-              <View style={{ flex: 1 }}>
+            {/* Dos puertas lado a lado, para que el Amén quepa sin bajar (Mike 2026-12-18). */}
+            <View style={styles.puertas}>
+              <Pressable
+                onPress={hondo}
+                accessibilityRole="button"
+                accessibilityLabel={t('Ir más hondo: estudio profundo de {pasaje}', { pasaje: passage })}
+                style={({ pressed }) => [styles.puerta, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
+              >
+                <View style={[styles.hondoIcon, { backgroundColor: colors.accentSoft }]}>
+                  <SparkIcon color={colors.accent} size={17} />
+                </View>
                 <Text style={[styles.kicker, { color: colors.accent }]}>{t('IR MÁS HONDO')}</Text>
-                <Text style={[styles.hondoTitle, { color: colors.text }]}>{t('Estudio profundo de {pasaje}', { pasaje: passage })}</Text>
-                <Text style={{ color: colors.muted, fontSize: 13 }}>{t('El contexto, el original y lo que dicen las fuentes, por capítulos')}</Text>
-              </View>
-              <ChevronRightIcon color={colors.muted} size={18} />
-            </Pressable>
-            <VocesIglesia book={book} chapter={chapter} verse={verse} colors={colors} />
+                <Text style={[styles.puertaTitulo, { color: colors.text }]}>{t('Estudio profundo')}</Text>
+              </Pressable>
+              <VocesIglesia book={book} chapter={chapter} verse={verse} colors={colors} compacta />
+            </View>
           </View>
         }
         pantalla={{
@@ -136,5 +136,8 @@ const styles = StyleSheet.create({
   pensarText: { fontSize: 17, lineHeight: 25, marginTop: 6, fontFamily: serif, fontStyle: 'italic' },
   hondo: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
   hondoIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  puertas: { flexDirection: 'row', gap: 10 },
+  puerta: { flex: 1, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 4 },
+  puertaTitulo: { fontFamily: serif, fontSize: 17, lineHeight: 22 },
   hondoTitle: { fontFamily: serif, fontSize: 18, lineHeight: 24, marginTop: 2 },
 });

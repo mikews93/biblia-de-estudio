@@ -97,6 +97,13 @@ async function devocional(prefix, opts) {
   await shot(p, `${prefix}-2-lee`);
   await derecha(p);
   await shot(p, `${prefix}-3-medita`);
+  await p.getByRole('button', { name: '¿Qué palabra o frase te detuvo?' }).click();
+  await p.getByLabel('¿Qué palabra o frase te detuvo?').last().fill('Permanecer: quedarme quieto en Él, no esforzarme solo.');
+  await wait(500);
+  await shot(p, `${prefix}-3b-escribir`);
+  await p.getByRole('button', { name: 'Listo' }).click();
+  await wait(400);
+  await shot(p, `${prefix}-3c-escrito`);
   await derecha(p);
   await derecha(p);
   await shot(p, `${prefix}-4-ora`);
@@ -106,7 +113,6 @@ async function devocional(prefix, opts) {
   await p.getByLabel('Cerrar', { exact: true }).click();
   await p.getByRole('button', { name: 'Amén · Guardar' }).click();
   await wait(800);
-  await p.mouse.wheel(0, 2000);
   await shot(p, `${prefix}-6-amen`);
   await p.context().close();
 }

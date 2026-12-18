@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
@@ -327,6 +328,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             value={palabra}
             onChange={setPalabra}
             colors={colors}
+            hoja={inm}
           />
         </Appear>
       )}
@@ -369,6 +371,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             value={paso}
             onChange={setPaso}
             colors={colors}
+            hoja={inm}
           />
         </Appear>
       )}
@@ -401,11 +404,40 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               );
             })}
           </View>
-          <Journal label={tr('Tu oración')} placeholder={tr('Señor…')} value={oracion} onChange={setOracion} colors={colors} tall />
+          <Journal label={tr('Tu oración')} placeholder={tr('Señor…')} value={oracion} onChange={setOracion} colors={colors} tall hoja={inm} />
         </Appear>
       )}
 
-      {saved && (
+      {saved && inm && (
+        // Todo en una pantalla, sin bajar (Mike 2026-12-18): el resumen va en el diario.
+        <View style={styles.doneCompacto}>
+          <Halo colors={colors} size={92} />
+          <Appear delay={150}>
+            <Text style={[styles.doneTitle, styles.doneTitleCompacto, { color: colors.text }]}>{tr('Amén')}</Text>
+            <Text style={{ color: colors.muted, textAlign: 'center', fontSize: 14, lineHeight: 20 }}>
+              {tr('Quedó en tu diario. Solo tú lo ves.')}
+            </Text>
+          </Appear>
+          <RachaAmen colors={colors} />
+          {llevarVerse && (
+            <Appear delay={300} style={{ alignSelf: 'stretch' }}>
+              <Carry colors={colors} book={book} chapter={chapter} verse={llevarVerse} onShare={() => setSharing(true)} compacta />
+            </Appear>
+          )}
+          {after && (
+            <Appear delay={380} style={{ alignSelf: 'stretch', marginTop: 12 }}>
+              {after}
+            </Appear>
+          )}
+          <Appear delay={440}>
+            <Pressable onPress={openDiario} hitSlop={8} style={({ pressed }) => [{ marginTop: 14 }, pressed && { opacity: 0.7 }]}>
+              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{tr('Ver mi diario ›')}</Text>
+            </Pressable>
+          </Appear>
+        </View>
+      )}
+
+      {saved && !inm && (
         <View style={styles.done}>
           <Halo colors={colors} />
           <Appear delay={150}>
@@ -452,7 +484,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         </View>
       )}
 
-      {step >= 2 && ready && sources.length > 0 && <FoldedSources sources={sources} colors={colors} onOpen={onOpen} />}
+      {step >= 2 && ready && sources.length > 0 && !(inm && saved) && <FoldedSources sources={sources} colors={colors} onOpen={onOpen} />}
     </>
   );
 
@@ -776,21 +808,73 @@ function Sanctuary({ colors, desnudo }: { colors: Colors; desnudo?: boolean }) {
 }
 
 /** Al guardar: un halo que se abre alrededor del ✓. */
-function Halo({ colors }: { colors: Colors }) {
+function Halo({ colors, size = 140 }: { colors: Colors; size?: number }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(t, { toValue: 1, friction: 6, tension: 60, useNativeDriver: native }).start();
   }, [t]);
   const scale = t.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
   return (
-    <View style={styles.halo}>
+    <View style={[styles.halo, { width: size, height: size }]}>
       <View style={StyleSheet.absoluteFill}>
-        <Breath colors={colors} size={140} />
+        <Breath colors={colors} size={size} />
       </View>
       <Animated.View style={[styles.doneMark, { backgroundColor: colors.accent, transform: [{ scale }], opacity: t }]}>
         <CheckIcon color={colors.surface} size={28} strokeWidth={2.6} />
       </Animated.View>
     </View>
+  );
+}
+
+/** La hoja para escribir: la caja grande arriba (el teclado sube por debajo), «Listo» para volver al paso. */
+function HojaEscribir({
+  label,
+  placeholder,
+  value,
+  onChange,
+  colors,
+  onClose,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (t: string) => void;
+  colors: Colors;
+  onClose: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal animationType="slide" visible onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+        <View style={styles.hoja}>
+          <View style={styles.hojaHead}>
+            <IconText icon={LockIcon} color={colors.muted} size={12} gap={5}>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Solo tú lo ves')}</Text>
+            </IconText>
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.listo, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 14 }}>{tr('Listo')}</Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.hojaLabel, { color: colors.warm }]}>{label}</Text>
+          <TextInput
+            value={value}
+            onChangeText={onChange}
+            placeholder={placeholder}
+            placeholderTextColor={colors.muted}
+            multiline
+            autoFocus
+            maxLength={2000}
+            style={[styles.hojaInput, { color: colors.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+            accessibilityLabel={label}
+          />
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -801,6 +885,7 @@ function Journal({
   onChange,
   colors,
   tall,
+  hoja,
 }: {
   label: string;
   placeholder: string;
@@ -808,8 +893,43 @@ function Journal({
   onChange: (t: string) => void;
   colors: Colors;
   tall?: boolean;
+  /**
+   * A pantalla completa (Mike 2026-12-18: «escribir quizá sea complicado y el teclado oculte ese campo»): una fila que
+   * abre una hoja para escribir, con la caja arriba, donde el teclado no la tapa.
+   */
+  hoja?: boolean;
 }) {
   const [focus, setFocus] = useState(false);
+  const [abierta, setAbierta] = useState(false);
+  if (hoja) {
+    const escrito = value.trim();
+    return (
+      <>
+        <Pressable
+          onPress={() => setAbierta(true)}
+          accessibilityRole="button"
+          accessibilityLabel={escrito ? `${label}: ${escrito}` : label}
+          style={({ pressed }) => [styles.fila, { borderColor: colors.border }, pressed && { opacity: 0.75 }]}
+        >
+          <View style={[styles.filaIcono, { backgroundColor: colors.accentSoft }]}>
+            <PencilIcon color={colors.accent} size={15} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.filaLabel, { color: escrito ? colors.muted : colors.text }]}>{label}</Text>
+            {!!escrito && (
+              <Text style={[styles.filaTexto, { color: colors.text }]} numberOfLines={2}>
+                {escrito}
+              </Text>
+            )}
+          </View>
+          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13 }}>{escrito ? tr('Editar') : tr('Escribir')}</Text>
+        </Pressable>
+        {abierta && (
+          <HojaEscribir label={label} placeholder={placeholder} value={value} onChange={onChange} colors={colors} onClose={() => setAbierta(false)} />
+        )}
+      </>
+    );
+  }
   return (
     <View
       style={[
@@ -851,17 +971,19 @@ function Carry({
   chapter,
   verse,
   onShare,
+  compacta,
 }: {
   colors: Colors;
   book: Book;
   chapter: number;
   verse: Verse;
   onShare: () => void;
+  compacta?: boolean;
 }) {
   return (
-    <View style={[styles.carry, { backgroundColor: colors.accentSoft }]}>
+    <View style={[styles.carry, compacta && styles.carryCompacta, { backgroundColor: colors.accentSoft }]}>
       <Text style={[styles.carryKicker, { color: colors.accent }]}>{tr('LLÉVALO CONTIGO')}</Text>
-      <Text style={[styles.carryText, { color: colors.text }]}>«{verse[1]}»</Text>
+      <Text style={[styles.carryText, compacta && styles.carryTextCompacto, { color: colors.text }]}>«{verse[1]}»</Text>
       <View style={styles.carryFoot}>
         <Text style={{ color: colors.muted, fontSize: 13 }}>
           {book.name} {chapter}:{verse[0]}
@@ -955,6 +1077,15 @@ const styles = StyleSheet.create({
   prayHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   prayIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   prayLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, marginTop: 22 },
+  filaIcono: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  filaLabel: { fontSize: 14, fontWeight: '700' },
+  filaTexto: { fontFamily: serif, fontSize: 16, lineHeight: 22, marginTop: 2 },
+  hoja: { flex: 1, paddingHorizontal: 24, paddingTop: 18, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  hojaHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
+  listo: { borderRadius: 18, paddingHorizontal: 18, paddingVertical: 8 },
+  hojaLabel: { fontFamily: serif, fontSize: 24, lineHeight: 31, marginBottom: 10 },
+  hojaInput: { flex: 1, fontFamily: serif, fontSize: 21, lineHeight: 31, textAlignVertical: 'top' },
   journal: { borderWidth: 1, borderRadius: 18, padding: 16, marginTop: 18 },
   journalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   journalLabel: { fontSize: 13, fontWeight: '700' },
@@ -976,6 +1107,10 @@ const styles = StyleSheet.create({
   summaryQuote: { fontFamily: serif, fontSize: 17, lineHeight: 25, fontStyle: 'italic' },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: 14 },
   carry: { borderRadius: 20, padding: 20, marginTop: 14 },
+  carryCompacta: { padding: 16, borderRadius: 18 },
+  carryTextCompacto: { fontSize: 17, lineHeight: 24, marginTop: 6 },
+  doneCompacto: { alignItems: 'center' },
+  doneTitleCompacto: { fontSize: 30, marginTop: 0, marginBottom: 2 },
   carryKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
   carryText: { fontFamily: serif, fontSize: 19, lineHeight: 28, marginTop: 8 },
   carryFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },

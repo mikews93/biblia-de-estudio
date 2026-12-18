@@ -7,6 +7,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChurchIcon, PauseIcon, PlayIcon } from '@/components/icons';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
+import { router } from 'expo-router';
+import { sermonesDe } from '@/lib/sermones';
+import { navigate } from '@/lib/transition';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { apiSinCuenta } from '@/lib/comunidad';
 import type { Book } from '@/lib/data';
@@ -19,7 +22,20 @@ export const VOCES_IGLESIA = false;
 
 type Voz = { id: string; nombre: string; iglesia: string; audio: string; segundos: number };
 
-export default function VocesIglesia({ book, chapter, verse, colors }: { book: Book; chapter: number; verse?: number; colors: Colors }) {
+export default function VocesIglesia({
+  book,
+  chapter,
+  verse,
+  colors,
+  compacta,
+}: {
+  book: Book;
+  chapter: number;
+  verse?: number;
+  colors: Colors;
+  /** Al lado de «Ir más hondo» en el Amén: una puerta a los sermones del pasaje, sin la lista. */
+  compacta?: boolean;
+}) {
   const [voces, setVoces] = useState<Voz[]>([]);
   useEffect(() => {
     if (!VOCES_IGLESIA) return;
@@ -32,6 +48,7 @@ export default function VocesIglesia({ book, chapter, verse, colors }: { book: B
     };
   }, [book.id, chapter, verse]);
 
+  if (!voces.length && compacta) return <PuertaSermones book={book} chapter={chapter} verse={verse} colors={colors} />;
   if (!voces.length) return <SermonesCapitulo book={book} chapter={chapter} versiculo={verse} colors={colors} mostrar={2} />;
 
   return (
@@ -91,4 +108,41 @@ const styles = StyleSheet.create({
   titulo: { fontSize: 18, lineHeight: 24, fontFamily: serif },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
   play: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+});
+
+/** La puerta a los sermones clásicos sobre el pasaje (/sermones?libro=&cap=), si hay. */
+function PuertaSermones({ book, chapter, verse, colors }: { book: Book; chapter: number; verse?: number; colors: Colors }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    sermonesDe(book.id, chapter, verse)
+      .then((l) => vivo && setN(l.length))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [book.id, chapter, verse]);
+  if (!n) return null;
+  return (
+    <Pressable
+      onPress={() => navigate(() => router.push(`/sermones?libro=${book.id}&cap=${chapter}` as never), 'forward')}
+      accessibilityRole="button"
+      style={({ pressed }) => [puerta.caja, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
+    >
+      <View style={[puerta.icono, { backgroundColor: colors.accentSoft }]}>
+        <ChurchIcon color={colors.accent} size={17} />
+      </View>
+      <Text style={[puerta.kicker, { color: colors.accent }]}>{t('SERMONES')}</Text>
+      <Text style={[puerta.titulo, { color: colors.text }]}>
+        {n === 1 ? t('1 sobre este pasaje') : t('{n} sobre este pasaje', { n })}
+      </Text>
+    </Pressable>
+  );
+}
+
+const puerta = StyleSheet.create({
+  caja: { flex: 1, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 4 },
+  icono: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
+  titulo: { fontFamily: serif, fontSize: 17, lineHeight: 22 },
 });
