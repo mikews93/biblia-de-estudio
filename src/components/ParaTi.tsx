@@ -334,7 +334,6 @@ export function ParaTiDevocional({ tema: id, colors }: { tema: string; colors: C
       >
         <PrayIcon color={colors.warm} size={13} />
         <Text style={[styles.ptPillText, { color: colors.warm }]}>{tr('PARA TI')}</Text>
-        <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('¿Por qué?')}</Text>
       </Pressable>
       {abierto && (
         <View style={{ alignItems: 'center', gap: 8 }}>

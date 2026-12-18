@@ -742,13 +742,6 @@ function Pasos({
       kicker={saved ? '' : `${tr(meta.label).toUpperCase()} · ${tr('{min} MIN', { min: meta.min })}`}
       centrar
       clave={meta.key}
-      tip={
-        !saved && step < 2
-          ? step === 0
-            ? tr('Toca a la derecha cuando estés listo ›')
-            : tr('Toca a la derecha cuando lo hayas leído ›')
-          : undefined
-      }
     >
       {children}
       {guardar}
