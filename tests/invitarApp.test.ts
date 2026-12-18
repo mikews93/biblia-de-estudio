@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { enlaceAbrirApp, recordar, tocaInvitar, type Entorno } from '../src/lib/invitarApp';
+import { enlaceAbrirApp, enlaceSafari, recordar, tocaInvitar, type Entorno } from '../src/lib/invitarApp';
 
 const base: Entorno = { hoy: '2026-12-12', ruta: '/juan/3/16', recuerdo: {}, instalada: false, dispositivo: 'android', dentro: null, ancho: 400 };
 
@@ -10,10 +10,10 @@ describe('tocaInvitar', () => {
     expect(tocaInvitar({ ...base, dispositivo: 'iphone' })).toBe('iphone');
     expect(tocaInvitar({ ...base, dispositivo: 'computador', ancho: 1280 })).toBe('computador');
   });
-  it('no invita si ya está instalada, en el computador angosto ni en el navegador de Instagram del iPhone', () => {
+  it('no invita si ya está instalada ni en el computador angosto; dentro de Instagram sí (para abrir Safari)', () => {
     expect(tocaInvitar({ ...base, instalada: true })).toBeNull();
     expect(tocaInvitar({ ...base, dispositivo: 'computador', ancho: 800 })).toBeNull();
-    expect(tocaInvitar({ ...base, dispositivo: 'iphone', dentro: 'Instagram' })).toBeNull();
+    expect(tocaInvitar({ ...base, dispositivo: 'iphone', dentro: 'Instagram' })).toBe('iphone');
     expect(tocaInvitar({ ...base, dentro: 'Instagram' })).toBe('android');
   });
   it('no estorba al instalar, presentar o en una invitación', () => {
@@ -45,5 +45,11 @@ describe('enlaceAbrirApp', () => {
     const fallback = decodeURIComponent(/S\.browser_fallback_url=([^;]+)/.exec(e)![1]);
     expect(fallback).toContain('play.google.com/store/apps/details?id=com.migueblanco.zarza');
     expect(decodeURIComponent(fallback)).toContain('utm_source=web');
+  });
+});
+
+describe('enlaceSafari', () => {
+  it('abre la misma página en Safari desde el navegador de Instagram', () => {
+    expect(enlaceSafari('https://zarzabiblia.com/juan/3/16#agregar')).toBe('x-safari-https://zarzabiblia.com/juan/3/16#agregar');
   });
 });

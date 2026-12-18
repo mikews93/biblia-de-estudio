@@ -43,8 +43,8 @@ export type Entorno = {
 /** Qué aviso toca: el de Android, el de iPhone, el del computador o ninguno. */
 export function tocaInvitar(e: Entorno): Dispositivo | null {
   if (e.instalada || SIN_AVISO.test(e.ruta)) return null;
-  // En el navegador de Instagram o Facebook el iPhone no deja «Agregar a inicio».
-  if (e.dispositivo === 'iphone' && e.dentro) return null;
+  // En el navegador de Instagram o Facebook el iPhone no deja «Agregar a inicio», pero sí se invita: el botón la abre en
+  // Safari (enlaceSafari). Antes no salía nada ahí, y es justo por donde llega la mitad de quienes vienen de los reels.
   if (e.dispositivo === 'computador' && e.ancho < ANCHO_COMPUTADOR) return null;
   const { cerrada, veces = 0, abierta } = e.recuerdo;
   if (abierta && dias(abierta, e.hoy) < PAUSA_ABIERTA) return null;
@@ -55,6 +55,15 @@ export function tocaInvitar(e: Entorno): Dispositivo | null {
 /** Recuerdo nuevo al cerrarlo o al tocar «Abrir». */
 export function recordar(antes: RecuerdoInvitar, accion: 'cerrar' | 'abrir', hoy: string): RecuerdoInvitar {
   return accion === 'cerrar' ? { ...antes, cerrada: hoy, veces: (antes.veces ?? 0) + 1 } : { ...antes, abierta: hoy };
+}
+
+/**
+ * Desde el navegador integrado de Instagram, Facebook o TikTok en el iPhone, abre la misma página en Safari, donde sí se
+ * puede «Agregar a inicio». El esquema x-safari-https:// lo entiende iOS 17 o más nuevo; en uno más viejo no pasa nada
+ * y quedan los pasos escritos (Toca ••• → «Abrir en el navegador externo»).
+ */
+export function enlaceSafari(url: string) {
+  return url.replace(/^https?:\/\//, 'x-safari-https://');
 }
 
 /**
