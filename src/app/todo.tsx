@@ -10,6 +10,7 @@ import {
 } from '@/components/icons';
 import { ICONOS } from '@/components/iconosFuncion';
 import StudyPanel from '@/components/StudyPanel';
+import Juntos from '@/components/todo/Juntos';
 import { type Book, getBooks } from '@/lib/data';
 import { catalogo, filtrar, type Funcion } from '@/lib/todo';
 import { isDark, serif, useColors, useLastRead, useSettings } from '@/lib/theme';
@@ -36,7 +37,11 @@ export default function Todo() {
     }));
     // Sin buscar, no se repite lo que ya tiene su botón propio: las pestañas de abajo y el buscador de Hoy (que
     // también responde preguntas). Al buscar sí aparecen, para que nadie se pierda.
-    if (!q.trim()) return todos.map((g) => ({ ...g, funciones: g.funciones.filter((f) => !EN_SU_BOTON.has(f.id)) })).filter((g) => g.funciones.length);
+    // Comunidad sí sale en Juntos, como tarjeta con su acuarela (src/components/todo/Juntos.tsx).
+    if (!q.trim())
+      return todos
+        .map((g) => ({ ...g, funciones: g.funciones.filter((f) => !EN_SU_BOTON.has(f.id) || (g.id === 'juntos' && f.id === 'comunidad')) }))
+        .filter((g) => g.funciones.length);
     return filtrar(todos, q);
   }, [last, q, settings.modo]);
 
@@ -95,6 +100,9 @@ export default function Todo() {
               {g.titulo.toUpperCase()}
             </Text>
             <Text style={[styles.grupoDetalle, { color: colors.muted }]}>{g.detalle}</Text>
+            {g.id === 'juntos' && !q.trim() ? (
+              <Juntos funciones={g.funciones} colors={colors} abrir={abrir} />
+            ) : (
             <View style={[styles.lista, { backgroundColor: colors.surface, borderColor: colors.border }, !isDark(colors) && styles.sombra]}>
               {g.funciones.map((f, i) => {
                 const Icon = ICONOS[f.icono];
@@ -122,6 +130,7 @@ export default function Todo() {
                 );
               })}
             </View>
+            )}
           </Appear>
         ))}
       </View>

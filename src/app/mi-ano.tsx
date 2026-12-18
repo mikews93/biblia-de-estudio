@@ -1,6 +1,6 @@
 // /mi-ano: «Mi año con la Palabra», el resumen del año al estilo de los «Wrapped» con una tarjeta vertical para
 // compartir en Historias. Sale solo de lo que la app guarda (src/lib/miAno.ts).
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -33,7 +33,11 @@ export default function MiAno() {
   const notas = useNotes();
   const diario = useDiario();
   const oraciones = useOraciones();
-  const resumen = resumenDelAño({ progreso, sellos, resaltados, notas, diario, oraciones });
+  // ?ano=2026: en enero, la tarjeta de Hoy abre el año que terminó (src/lib/temporadaAno.ts).
+  const { ano } = useLocalSearchParams<{ ano?: string }>();
+  const pedido = Number(ano);
+  const año = Number.isInteger(pedido) && pedido > 2000 && pedido <= new Date().getFullYear() ? pedido : undefined;
+  const resumen = resumenDelAño({ progreso, sellos, resaltados, notas, diario, oraciones }, año);
   const [tarjeta, setTarjeta] = useState<Tarjeta | null>(null);
   const [busy, setBusy] = useState(false);
   const [nota, setNota] = useState<string | null>(null);

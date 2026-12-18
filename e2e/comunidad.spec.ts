@@ -138,8 +138,8 @@ test('un versículo resaltado en el lector se publica y el amigo lo ve con su ci
 
   await pa.goto('/juan/3');
   await pa.getByText('Porque de tal manera amó Dios al mundo').click();
+  // Al resaltar, la hoja del versículo se queda abierta.
   await pa.getByLabel('Resaltar en verde').click();
-  await pa.getByText('Porque de tal manera amó Dios al mundo').click();
   await pa.getByRole('button', { name: 'Compartir', exact: true }).click();
   await expect(pa.getByText('Compartir Juan 3:16')).toBeVisible();
   await pa.getByText('Publicar en Comunidad').click();
