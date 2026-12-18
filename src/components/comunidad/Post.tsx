@@ -36,6 +36,7 @@ const KIND: Record<Publicacion['tipo'], string> = {
   reflexion: 'compartió lo que aprendió',
   video: 'compartió un video',
   carrusel: 'compartió imágenes',
+  historia: 'compartió una historia',
 };
 
 /** Una publicación del muro de Comunidad, con «me gusta» y comentarios. */

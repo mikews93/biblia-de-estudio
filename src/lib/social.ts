@@ -8,8 +8,9 @@ import { api, type TipoGrupo } from './comunidad';
 import { medirPublicacion, pasoEmbudo, recordar } from './medirComunidad';
 import { origenCompartir } from './sitio';
 
-/** «video» y «carrusel» solo los publica Zarza (api/_zarza.ts), con lo que sube a sus redes. */
-export type TipoPublicacion = 'lectura' | 'resaltado' | 'imagen' | 'pregunta' | 'reflexion' | 'video' | 'carrusel';
+/** «video» y «carrusel» solo los publica Zarza (api/_zarza.ts), con lo que sube a sus redes. «historia»: una foto o
+ * un video corto de una persona para sus amigos, que se va a las 24 horas (src/lib/historias.ts). */
+export type TipoPublicacion = 'lectura' | 'resaltado' | 'imagen' | 'pregunta' | 'reflexion' | 'video' | 'carrusel' | 'historia';
 export type FormaMedio = 'historia' | 'vertical' | 'cuadrado';
 export type Audiencia = 'amigos' | 'todos';
 export type Relacion = 'yo' | 'amigos' | 'enviada' | 'recibida' | 'bloqueada' | null;
@@ -34,6 +35,8 @@ export type Publicacion = {
     medios?: string[];
     /** Proporción de esos medios: historia 9:16, vertical 4:5 o cuadrado. */
     forma?: FormaMedio;
+    /** En una historia: si es una foto o un video. */
+    tipoMedio?: 'foto' | 'video';
     /** El id del video o carrusel de /cuidar → Redes (zarza_medios): da el enlace zarzabiblia.com/video/<id>. */
     medio?: string;
     /** «Más de Zarza» (src/lib/descubrir.ts): no es del muro. Los versículos del banco («semilla:») no llevan reacciones. */
@@ -157,6 +160,8 @@ export const comment = (id: string, texto: string) =>
   api<{ id: string }>('comentar', { id, texto }).then((r) => (medirPublicacion('comentar', id), r));
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });
+/** Las historias de 24 horas de mis amigos (y las mías), para empezar Deslizar. */
+export const historias = () => api<{ publicaciones: Publicacion[] }>('historias').then((r) => recordar(r.publicaciones)!);
 /** Un video de Zarza por su enlace público (/video/<id>); con cuenta, también su publicación para reaccionar y comentar. */
 export type VideoZarza = { medio: { id: string; tipo: string; urls: string[]; texto: string | null; forma: FormaMedio }; publicacion: Publicacion | null };
 export const videoZarza = (id: string) => api<VideoZarza>('videoZarza', { id }).then((r) => (recordar(r.publicacion ? [r.publicacion] : []), r));

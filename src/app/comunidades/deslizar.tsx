@@ -25,7 +25,7 @@ import { type Cerca, getCerca } from '@/lib/cerca';
 import { nombresJuntos } from '@/lib/cercaTexto';
 import { ago, chapterHref, useAccount } from '@/lib/comunidad';
 import { idsUnicos, useLetras } from '@/lib/fondos';
-import { Audiencia, Publicacion, chaptersLabel, postReference, wall } from '@/lib/social';
+import { Audiencia, Publicacion, chaptersLabel, historias, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { DIAS_DESLIZAR, aspectoDe, claveVista, deAntes, ordenParaVer, otraVuelta, paraDeslizar } from '@/lib/deslizar';
@@ -46,6 +46,7 @@ const QUE: Record<Publicacion['tipo'], string> = {
   reflexion: 'aprendió',
   video: 'compartió un video',
   carrusel: 'compartió',
+  historia: 'compartió una historia',
 };
 
 /**
@@ -93,13 +94,16 @@ export default function Deslizar() {
       descubrir().catch(() => [] as Publicacion[]),
       vistas(),
       leerGustos(),
-    ]).then(([muro, viejo, extra, v, g]) => {
+      // Las historias de 24 horas de los amigos (y las mías) van antes que todo.
+      historias().catch(() => [] as Publicacion[]),
+    ]).then(([muro, viejo, extra, v, g, hist]) => {
       gustos.current = g;
       // Qué funciona en Comunidad (src/lib/medirComunidad.ts): si al abrir había algo de personas o solo de Zarza.
       pasoEmbudo('deslizar');
       if (!paraDeslizar(muro).some((p) => !p.autorOficial)) pasoEmbudo('deslizar-sin-amigos');
       // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
-      setPosts(ordenParaVer(paraDeslizar(muro), v));
+      const recientes = [...hist].sort((a, b) => Date.parse(b.creado) - Date.parse(a.creado));
+      setPosts([...ordenParaVer(recientes, v), ...ordenParaVer(paraDeslizar(muro), v)]);
       reserva.current = [...deAntes(viejo), ...sinRepetir(extra, [...muro, ...viejo])];
       setMas(mezclar(reserva.current, g, v));
     });
@@ -266,7 +270,7 @@ export default function Deslizar() {
 
   const columna = Math.min(ancho, 560);
   // Sobre un video, el botón de cerrar va oscuro y translúcido, dentro de su marco.
-  const enVideo = postActual?.tipo === 'video' && !!postActual.datos.medios?.length;
+  const enVideo = (postActual?.tipo === 'video' || postActual?.tipo === 'historia') && !!postActual.datos.medios?.length;
   const marco = marcoVideo(ancho, alto);
   const margen = enVideo ? (marco.marco ? (ancho - marco.w) / 2 - 36 + 14 : 14) : Math.max(16, (ancho - columna) / 2 + 8);
 
@@ -304,7 +308,7 @@ export default function Deslizar() {
           alto={alto}
         />
       )
-    ) : p.tipo === 'video' && p.datos.medios?.length ? (
+    ) : (p.tipo === 'video' || p.tipo === 'historia') && p.datos.medios?.length ? (
       <VideoPantalla
         key={`${p.id}#${i}`}
         post={p}

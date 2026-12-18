@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import CercaDeTi from '@/components/comunidad/CercaDeTi';
+import FilaHistorias from '@/components/comunidad/FilaHistorias';
 import Post from '@/components/comunidad/Post';
 import { EntradaEventos } from '@/components/evento/piezas';
 import Welcome from '@/components/comunidad/Welcome';
@@ -20,7 +21,7 @@ import { medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
-import { Audiencia, Publicacion, type Red, askFriend, network, wall } from '@/lib/social';
+import { Audiencia, Publicacion, type Red, askFriend, historias, network, wall } from '@/lib/social';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -55,6 +56,8 @@ export default function Comunidad() {
   const [requests, setRequests] = useState(0);
   const [versos, setVersos] = useState(0);
   const [cerca, setCerca] = useState<Cerca | null>(null);
+  // Las historias de 24 horas de los amigos (y las mías), para la fila de arriba y el aviso de nuevas.
+  const [hist, setHist] = useState<Publicacion[]>([]);
   const [error, setError] = useState<string | null>(null);
   // Sin amigos todavía: se ve «Todos» por defecto y una invitación a traer 2 o 3 (Mike, 2026-12-15).
   const [sinAmigos, setSinAmigos] = useState<{ codigo: string | null } | null>(null);
@@ -90,6 +93,7 @@ export default function Comunidad() {
       if (!usuario) return;
       load(filter);
       getCerca().then(setCerca).catch(() => {});
+      historias().then(setHist).catch(() => {});
       network()
         .then((r) => {
           setRequests(r.recibidas.length);
@@ -130,7 +134,10 @@ export default function Comunidad() {
   // Cuántas cosas nuevas hay para deslizar (de lo ya cargado: no pide nada más al servidor).
   // Solo las que no se han visto (como el anillo gris de las historias); lo de antes que sigue al deslizar no cuenta.
   const vistas = useVistas();
-  const nuevas = useMemo(() => (posts && vistas ? cuantasSinVer(paraDeslizar(posts), vistas) : 0), [posts, vistas]);
+  const nuevas = useMemo(
+    () => (posts && vistas ? cuantasSinVer([...hist.filter((h) => !h.mia), ...paraDeslizar(posts)], vistas) : 0),
+    [posts, vistas, hist],
+  );
 
   const revisarVistas = () => {
     const { y, alto, lista } = vista.current;
@@ -200,6 +207,16 @@ export default function Comunidad() {
               <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>{t('Muro')}</Text>
             </View>
           </View>
+
+          {/* Historias de 24 horas: la mía con un + y las de los amigos con aro si no las he visto. */}
+          <FilaHistorias
+            historias={hist}
+            vistas={vistas}
+            miNombre={usuario.nombre}
+            miFoto={usuario.foto ?? null}
+            onNueva={() => go('/comunidades/nueva-historia')}
+            onVer={() => (pasoEmbudo('entrada-deslizar'), go('/comunidades/deslizar'))}
+          />
 
           {/* Sin amigos, una sola tarjeta: invitar por WhatsApp o buscarlos. Con amigos, «Cerca de ti» en una línea. */}
           {sinAmigos && !jovenes ? (

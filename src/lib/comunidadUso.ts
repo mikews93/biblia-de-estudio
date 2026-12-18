@@ -54,6 +54,7 @@ export const NOMBRE_GRUPO: Record<Grupo, string> = {
   'gente-pregunta': 'Preguntas',
   'gente-reflexion': 'Reflexiones',
   'gente-lectura': 'Lecturas',
+  'gente-historia': 'Historias de 24 horas',
 };
 
 export const NOMBRE_REACCION: Record<string, string> = { megusta: 'Me gusta', amen: 'Amén', ore: 'Oré', mehablo: 'Me habló' };
