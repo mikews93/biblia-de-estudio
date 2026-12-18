@@ -19,17 +19,15 @@ test.describe('Resaltados y notas', () => {
     await tocarVersiculo(page, 'Porque de tal manera amó Dios al mundo');
     await expect(barra).toBeVisible();
     await v(page.getByRole('button', { name: 'Resaltar en amarillo' })).click();
-    await expect(barra).toBeHidden(); // al pintar se quita la selección
-
-    // Escribir una nota en el mismo versículo
-    await tocarVersiculo(page, 'Porque de tal manera amó Dios al mundo');
+    // Al resaltar un solo versículo la hoja se queda, con «¿Qué te llamó la atención?» para escribir la nota
+    await expect(barra).toBeVisible();
     await expect(v(page.getByRole('button', { name: 'Quitar resaltado amarillo' }))).toBeVisible();
-    await v(page.getByRole('button', { name: 'Nota', exact: true })).click();
-    await expect(v(page.getByText('Mi nota · Juan 3:16'))).toBeVisible();
+    await v(page.getByTestId('atencion-caja')).click();
+    await expect(v(page.getByTestId('nota-pantalla'))).toBeVisible();
     await v(page.getByLabel('Texto de la nota')).fill('Dios me amó primero.');
     await v(page.getByRole('button', { name: 'Guardar' })).click();
     await expect(v(page.getByLabel('Tiene nota'))).toHaveCount(1);
-    await expect(v(page.getByRole('button', { name: 'Mi nota' }))).toBeVisible();
+    await expect(v(page.getByTestId('atencion-caja'))).toContainText('Dios me amó primero.');
 
     // Otro versículo, solo resaltado en verde
     await v(page.getByLabel('Quitar selección')).click();
@@ -70,12 +68,12 @@ test.describe('Resaltados y notas', () => {
     await item316.click();
     await expect(page).toHaveURL(/\/juan\/3\/16$/);
     await expect(v(page.getByText('Juan 3:16', { exact: true }))).toBeVisible();
-    await expect(v(page.getByRole('button', { name: 'Mi nota' }))).toBeVisible();
-    await v(page.getByRole('button', { name: 'Mi nota' })).click();
+    await expect(v(page.getByTestId('atencion-caja'))).toContainText('quiero amar así');
+    await v(page.getByTestId('atencion-caja')).click();
     await expect(v(page.getByLabel('Texto de la nota'))).toHaveValue('Dios me amó primero; quiero amar así.');
 
     // Borrar la nota: el resaltado se queda
-    await v(page.getByRole('button', { name: 'Borrar' })).click();
+    await v(page.getByRole('button', { name: 'Borrar la nota' })).click();
     await expect(v(page.getByLabel('Tiene nota'))).toHaveCount(0);
     await page.goto('/notas');
     await expect(v(page.getByRole('radio', { name: 'Notas (0)' }))).toBeVisible();

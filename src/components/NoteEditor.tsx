@@ -1,24 +1,81 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, IconText } from '@/components/comunidad/ui';
-import { CloseIcon, LockIcon } from '@/components/icons';
+import { CheckIcon, MicIcon } from '@/components/icons';
 import { setNote, useNotes, noteKey } from '@/lib/notas';
 import { serif, useColors } from '@/lib/theme';
+import { tocar } from '@/lib/toques';
+import { listen, voiceSupported } from '@/lib/voz';
 
 import { t } from '@/lib/i18n';
-type Props = { book: string; chapter: number; verse: number; reference: string; text: string; onClose: () => void };
+type Props = {
+  book: string;
+  chapter: number;
+  verse: number;
+  reference: string;
+  text: string;
+  onClose: () => void;
+  /** Abrir ya escuchando (se tocó el micrófono de la hoja del versículo). */
+  dictar?: boolean;
+};
 
-/** Preguntas para empezar a escribir: ayudan a pensar el versículo en vez de solo copiarlo. */
-const PROMPTS = ['¿Qué me dice de Dios?', '¿Qué me pide a mí?', '¿Qué voy a hacer hoy?', 'Una oración'];
+/**
+ * Comienzos de un toque (Mike, 2026-12-18: «¿Qué te llamó la atención?»). Salen encima del teclado solo cuando ya
+ * se abrió la escritura, no antes: escriben el comienzo y se sigue con las propias palabras. Una sola, sin nada más,
+ * también se guarda como nota.
+ */
+export const COMIENZOS = ['Me consuela', 'Me confronta', 'Una promesa', 'No lo entiendo', 'Para memorizar', 'Para predicar'];
 
-/** Nota personal de un versículo. Solo se guarda en este dispositivo. */
-export default function NoteEditor({ book, chapter, verse, reference, text, onClose }: Props) {
+/** Lo que queda al tocar un comienzo: se suma al final, en su propia línea si ya había algo escrito. */
+export function conComienzo(texto: string, comienzo: string): string {
+  const limpio = texto.trimEnd();
+  if (!limpio) return `${comienzo} `;
+  return `${limpio}\n${comienzo} `;
+}
+
+/** Nota personal de un versículo, a pantalla completa: el versículo arriba, la pregunta y espacio para escribir. */
+export default function NoteEditor({ book, chapter, verse, reference, text, onClose, dictar }: Props) {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const existing = useNotes()[noteKey(book, chapter, verse)];
   const [draft, setDraft] = useState(existing?.text ?? '');
+  const [usados, setUsados] = useState<string[]>([]);
+  const [oyendo, setOyendo] = useState<string | null>(null);
+  const [problema, setProblema] = useState('');
+  const parar = useRef<(() => void) | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const puedeDictar = voiceSupported();
+
+  const escuchar = () => {
+    if (parar.current) {
+      parar.current();
+      return;
+    }
+    tocar('versiculo', 'atencion-dictar');
+    setProblema('');
+    setOyendo('');
+    parar.current = listen({
+      onPartial: setOyendo,
+      onFinal: ([dicho]) => {
+        if (dicho) setDraft((d) => `${d}${d && !/\s$/.test(d) ? ' ' : ''}${dicho.charAt(0).toUpperCase()}${dicho.slice(1)}`);
+      },
+      onError: setProblema,
+      onEnd: () => {
+        parar.current = null;
+        setOyendo(null);
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (dictar && puedeDictar) escuchar();
+    return () => parar.current?.();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = () => {
+    parar.current?.();
+    if (draft.trim() || existing) tocar('versiculo', 'atencion-guardar');
     setNote(book, chapter, verse, draft);
     onClose();
   };
@@ -26,52 +83,107 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
     setNote(book, chapter, verse, '');
     onClose();
   };
-  const addPrompt = (p: string) => setDraft((d) => (d.trim() ? `${d.trimEnd()}\n\n${p} ` : `${p} `));
+  const comenzar = (c: string) => {
+    tocar('versiculo', 'atencion-burbuja');
+    setDraft((d) => conComienzo(d, c));
+    setUsados((u) => (u.includes(c) ? u : [...u, c]));
+    input.current?.focus();
+  };
+  const hayAlgo = !!draft.trim();
 
   return (
-    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar')} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.wrap} pointerEvents="box-none">
-        <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={styles.head}>
-            <Text style={[styles.ref, { color: colors.accent }]}>Mi nota · {reference}</Text>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={t('Cerrar')}>
-              <CloseIcon color={colors.muted} size={20} />
+    <Modal animationType="slide" visible onRequestClose={save} statusBarTranslucent>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[styles.pantalla, { backgroundColor: colors.surface, paddingTop: insets.top }]}
+        testID="nota-pantalla"
+      >
+        <View style={[styles.head, { borderBottomColor: colors.border }]}>
+          <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" style={styles.headLado}>
+            <Text style={{ color: colors.muted, fontSize: 15 }}>{t('Cancelar')}</Text>
+          </Pressable>
+          <Text style={[styles.ref, { color: colors.warm }]} numberOfLines={1}>
+            {reference}
+          </Text>
+          <View style={[styles.headLado, { alignItems: 'flex-end' }]}>
+            <Pressable
+              onPress={save}
+              disabled={!hayAlgo && !existing}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.guardar,
+                { backgroundColor: hayAlgo || existing ? colors.warm : colors.accentSoft },
+                pressed && { opacity: 0.8 },
+              ]}
+              testID="nota-guardar"
+            >
+              <Text style={{ color: hayAlgo || existing ? '#FFFFFF' : colors.muted, fontWeight: '700', fontSize: 14 }}>{t('Guardar')}</Text>
             </Pressable>
           </View>
-          <Text style={[styles.verse, { color: colors.text }]} numberOfLines={3}>
-            {text}
-          </Text>
+        </View>
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.cuerpo} keyboardShouldPersistTaps="handled">
+          <View style={[styles.cita, { borderLeftColor: '#E2B13C' }]}>
+            <Text style={[styles.verse, { color: colors.muted, fontFamily: serif }]} numberOfLines={4}>
+              {text}
+            </Text>
+          </View>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('¿Qué te llamó la atención?')}</Text>
           <TextInput
+            ref={input}
             value={draft}
             onChangeText={setDraft}
             multiline
-            autoFocus={!existing}
-            placeholder={t('¿Qué te dice este versículo?')}
+            autoFocus={!dictar}
+            placeholder={t('Escríbelo con tus palabras…')}
             placeholderTextColor={colors.muted}
-            style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+            style={[styles.input, { color: colors.text, fontFamily: serif }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
             accessibilityLabel={t('Texto de la nota')}
+            testID="nota-texto"
           />
-          <View style={styles.prompts}>
-            {PROMPTS.map((p) => (
+          {oyendo !== null && <Text style={[styles.oyendo, { color: colors.muted }]}>{oyendo || t('Te escucho…')}</Text>}
+          {!!problema && <Text style={[styles.oyendo, { color: colors.muted }]}>{problema}</Text>}
+          {existing && (
+            <Pressable onPress={remove} hitSlop={8} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 20 }}>
+              <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: 'underline' }}>{t('Borrar la nota')}</Text>
+            </Pressable>
+          )}
+        </ScrollView>
+
+        <View style={[styles.franja, { backgroundColor: colors.warmSoft, borderTopColor: colors.border, paddingBottom: 10 + insets.bottom }]}>
+          <View style={styles.franjaHead}>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Empieza con…')}</Text>
+            {puedeDictar && (
               <Pressable
-                key={p}
-                onPress={() => addPrompt(p)}
-                style={({ pressed }) => [styles.prompt, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
+                onPress={escuchar}
+                accessibilityRole="button"
+                accessibilityLabel={oyendo !== null ? t('Dejar de dictar') : t('Dictar')}
+                style={({ pressed }) => [styles.mic, { backgroundColor: oyendo !== null ? colors.warm : colors.surface }, pressed && { opacity: 0.8 }]}
               >
-                <Text style={{ color: colors.muted, fontSize: 13 }}>{p}</Text>
+                <MicIcon color={oyendo !== null ? '#FFFFFF' : colors.warm} size={18} />
               </Pressable>
-            ))}
+            )}
           </View>
-          <IconText icon={LockIcon} color={colors.muted} size={13} style={{ marginTop: 12, alignItems: 'flex-start' }}>
-            <Text style={[styles.private, { color: colors.muted }]}>
-              {t('Solo tú ves esta nota. Para compartir con tu grupo, usa la pestaña «Grupo» del versículo.')}
-            </Text>
-          </IconText>
-          <View style={styles.buttons}>
-            {existing && <Button label={t('Borrar')} kind="quiet" onPress={remove} />}
-            <Button label={t('Guardar')} onPress={save} disabled={!draft.trim() && !existing} style={{ flex: 1 }} />
-          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={styles.chips}>
+            {COMIENZOS.map((c) => {
+              const usado = usados.includes(c);
+              return (
+                <Pressable
+                  key={c}
+                  onPress={() => comenzar(c)}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [
+                    styles.chip,
+                    { backgroundColor: usado ? colors.warm : colors.surface, borderColor: usado ? colors.warm : colors.border },
+                    pressed && { opacity: 0.75 },
+                  ]}
+                >
+                  <Text style={{ color: usado ? '#FFFFFF' : colors.warm, fontWeight: '600', fontSize: 14 }}>{t(c)}</Text>
+                  {usado && <CheckIcon color="#FFFFFF" size={14} />}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -79,24 +191,20 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)' },
-  wrap: { flex: 1, justifyContent: 'flex-end' },
-  sheet: {
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 20,
-    paddingBottom: 28,
-    maxWidth: 760,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ref: { fontSize: 15, fontWeight: '700' },
-  verse: { fontFamily: serif, fontSize: 16, lineHeight: 24, marginTop: 6 },
-  input: { borderWidth: 1, borderRadius: 12, padding: 14, fontSize: 16, lineHeight: 22, minHeight: 140, marginTop: 14, textAlignVertical: 'top' },
-  prompts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  prompt: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-  private: { fontSize: 12, flex: 1 },
-  buttons: { flexDirection: 'row', gap: 12, marginTop: 14, alignItems: 'center' },
+  pantalla: { flex: 1 },
+  head: { height: 60, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, borderBottomWidth: StyleSheet.hairlineWidth, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  headLado: { width: 96 },
+  ref: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '700' },
+  guardar: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center' },
+  cuerpo: { padding: 22, paddingTop: 18, gap: 14, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  cita: { borderLeftWidth: 3, paddingLeft: 14, paddingVertical: 2 },
+  verse: { fontSize: 16, lineHeight: 25 },
+  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginTop: 4 },
+  input: { fontSize: 21, lineHeight: 32, minHeight: 160, textAlignVertical: 'top', padding: 0 },
+  oyendo: { fontSize: 14, fontStyle: 'italic' },
+  franja: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, gap: 8 },
+  franjaHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
+  mic: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  chips: { gap: 8, paddingHorizontal: 16 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1 },
 });

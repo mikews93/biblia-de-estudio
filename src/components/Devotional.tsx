@@ -6,6 +6,8 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import Historias from '@/components/estudio/Historias';
+import RepasoAmen from '@/components/RepasoAmen';
+import { dueCards, useCards } from '@/lib/tarjetas';
 import { IconText } from '@/components/comunidad/ui';
 import { CheckIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Markdown, Sources } from '@/components/StudyText';
@@ -114,6 +116,11 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const [oraI, setOraI] = useKept(`${keep}orai`, 0);
   const [pidio, setPidio] = useKept<string[]>(`${keep}pidio`, []);
   const [saved, setSaved] = useKept(`${keep}guardado`, false);
+  // Si hubo tarjetas pendientes, el repaso se queda en el Amén aunque al calificarla ya no queden.
+  const pendientes = dueCards(useCards()).length;
+  const [conRepaso, setConRepaso] = useState(false);
+  if (pendientes > 0 && !conRepaso) setConRepaso(true);
+  const hayRepaso = conRepaso;
   const [sharing, setSharing] = useState(false);
   const [marked, setMarked] = useKept<number | null>(`${keep}marcado`, null);
   const [id] = useKept(`${keep}id`, () => `${Date.now()}`);
@@ -513,10 +520,17 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             </Text>
           </Appear>
           <RachaAmen colors={colors} />
-          {llevarVerse && (
+          {/* Con tarjetas pendientes, un repaso de 20 s en lugar de «Para llevar» (Mike, 2026-12-18), sin bajar. */}
+          {hayRepaso ? (
             <Appear delay={300} style={{ alignSelf: 'stretch' }}>
-              <Carry colors={colors} book={book} chapter={chapter} verse={llevarVerse} onShare={() => setSharing(true)} compacta />
+              <RepasoAmen colors={colors} />
             </Appear>
+          ) : (
+            llevarVerse && (
+              <Appear delay={300} style={{ alignSelf: 'stretch' }}>
+                <Carry colors={colors} book={book} chapter={chapter} verse={llevarVerse} onShare={() => setSharing(true)} compacta />
+              </Appear>
+            )
           )}
           {after && (
             <Appear delay={380} style={{ alignSelf: 'stretch', marginTop: 12 }}>

@@ -77,6 +77,7 @@ import {
   ListenIcon,
   MindMapIcon,
   PencilIcon,
+  MicIcon,
   PrayIcon,
   PromiseIcon,
   RouteIcon,
@@ -89,6 +90,7 @@ import { abrirHilo } from '@/components/Promesas';
 import { hilosEn } from '@/lib/promesas';
 import { chrome, setChromeHidden, useAutoHide } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { voiceSupported } from '@/lib/voz';
 import { usePantallaEncendida } from '@/lib/pantalla';
 import DramatizarHoja from '@/components/DramatizarHoja';
 import { empezarEscucha } from '@/lib/escuchaCompleta';
@@ -160,6 +162,7 @@ export default function Reader() {
   // ?estudiar=1: se llega desde la escucha completa y se abre el estudio de todo el capítulo.
   const [study, setStudy] = useState<{ verse?: number; hasta?: number } | null>(params.estudiar === '1' ? {} : null);
   const [writing, setWriting] = useState(false);
+  const [dictarNota, setDictarNota] = useState(false);
   const [fichas, setFichas] = useState<CapituloRow[]>([]);
   const [placeCount, setPlaceCount] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -456,7 +459,9 @@ export default function Reader() {
     const quitar = pintado(color);
     tocar('versiculo', 'resaltar');
     for (const n of sel) setHighlight(bookId, chapter, n, quitar ? null : color);
-    setSelected(null);
+    // Al resaltar un solo versículo la hoja se queda abierta con «¿Qué te llamó la atención?» (Mike, 2026-12-18:
+    // resaltar lo usan 24 personas y la nota 3; la pregunta llega justo cuando algo llamó la atención).
+    if (quitar || multi) setSelected(null);
   };
 
   const notes = useChapterNotes(bookId, chapter);
@@ -700,9 +705,7 @@ export default function Reader() {
               ]
             : []),
           { key: 'comentario', label: 'Comentario', icon: (c: string) => <CommentaryIcon color={c} size={21} />, onPress: () => setPanelTab('comentario') },
-          ...(multi
-            ? []
-            : [{ key: 'nota', label: notes[selected] ? 'Mi nota' : 'Nota', icon: (c: string) => <PencilIcon color={c} size={21} />, onPress: () => setWriting(true) }]),
+          // La nota ya no es un botón más: es la caja «¿Qué te llamó la atención?» de arriba (AtencionCaja).
           { key: 'compartir', label: 'Compartir', icon: (c: string) => <ShareIcon color={c} size={21} />, onPress: () => setSharing(true) },
           {
             key: 'copiar',
@@ -1065,6 +1068,16 @@ export default function Reader() {
             </Text>
           ) : (
             <>
+              <AtencionCaja
+                nota={notes[selected]?.text}
+                resaltado={!!marks[selected]}
+                colors={colors}
+                onEscribir={(dictar) => {
+                  tocar('versiculo', dictar ? 'atencion-dictar' : 'atencion');
+                  setDictarNota(dictar);
+                  setWriting(true);
+                }}
+              />
               <FichaChips rows={fichasDelVersiculo(fichas, selected)} colors={colors} onOpen={openFicha} />
               {!sabeVarios && (
                 <Pressable
@@ -1179,6 +1192,7 @@ export default function Reader() {
           verse={selected}
           reference={`${book.name} ${chapter}:${selected}`}
           text={selectedText}
+          dictar={dictarNota}
           onClose={() => setWriting(false)}
         />
       )}
@@ -1188,7 +1202,78 @@ export default function Reader() {
   );
 }
 
+/**
+ * «¿Qué te llamó la atención?» en la hoja del versículo (Mike, 2026-12-18): una sola invitación, como la hoja de un
+ * diario. Recién resaltado y sin nota, crece para invitar; con nota, la muestra. Tocarla abre la escritura a pantalla
+ * completa (NoteEditor), y el micrófono la abre escuchando.
+ */
+function AtencionCaja({
+  nota,
+  resaltado,
+  colors,
+  onEscribir,
+}: {
+  nota?: string;
+  resaltado: boolean;
+  colors: ReturnType<typeof useColors>;
+  onEscribir: (dictar: boolean) => void;
+}) {
+  const grande = resaltado && !nota;
+  return (
+    <Pressable
+      onPress={() => onEscribir(false)}
+      accessibilityRole="button"
+      accessibilityLabel={nota ? tr('Tu nota: {nota}. Tocar para editarla', { nota }) : tr('¿Qué te llamó la atención? Toca para escribir o dictar')}
+      style={({ pressed }) => [
+        styles.atencion,
+        { backgroundColor: colors.warmSoft, borderColor: colors.border },
+        grande && styles.atencionGrande,
+        pressed && styles.pressed,
+      ]}
+      testID="atencion-caja"
+    >
+      <View style={{ flex: 1, alignSelf: grande ? 'flex-start' : 'center' }}>
+        {nota ? (
+          <>
+            <Text style={[styles.atencionKicker, { color: colors.warm }]}>{tr('Tu nota')}</Text>
+            <Text style={[styles.atencionNota, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
+              {nota}
+            </Text>
+          </>
+        ) : (
+          <>
+            <Text style={[grande ? styles.atencionPreguntaGrande : styles.atencionPregunta, { color: colors.text, fontFamily: serif }]}>
+              {tr('¿Qué te llamó la atención?')}
+            </Text>
+            {grande && <Text style={[styles.atencionAyuda, { color: colors.muted }]}>{tr('Toca para escribir o dictar.')}</Text>}
+          </>
+        )}
+      </View>
+      {voiceSupported() && (
+        <Pressable
+          onPress={() => onEscribir(true)}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={tr('Dictar')}
+          style={({ pressed }) => [styles.atencionMic, { backgroundColor: colors.warm }, grande && styles.atencionMicGrande, pressed && styles.pressed]}
+        >
+          <MicIcon color="#FFFFFF" size={grande ? 22 : 18} />
+        </Pressable>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  atencion: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, marginTop: 12 },
+  atencionGrande: { minHeight: 124, alignItems: 'flex-end', paddingTop: 16, paddingBottom: 12, paddingLeft: 18 },
+  atencionPregunta: { fontSize: 17, lineHeight: 23 },
+  atencionPreguntaGrande: { fontSize: 23, lineHeight: 29 },
+  atencionAyuda: { fontSize: 14, marginTop: 6 },
+  atencionKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  atencionNota: { fontSize: 16, lineHeight: 22, marginTop: 2 },
+  atencionMic: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  atencionMicGrande: { width: 50, height: 50, borderRadius: 25 },
   pressed: { opacity: 0.7, transform: [{ scale: 0.94 }] },
   pressedSoft: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   content: { paddingHorizontal: 24, paddingBottom: 140, maxWidth: 680, width: '100%', alignSelf: 'center' },
