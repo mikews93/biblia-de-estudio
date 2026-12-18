@@ -138,6 +138,15 @@
   document.getElementById('chrome').href = 'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
 
+  // Medir (Vercel Web Analytics, sin datos de la persona) si la tienda se abrió o la persona se quedó aquí.
+  var medido = false;
+  function medir(resultado) {
+    if (resultado === 'abrio' || resultado === 'se-quedo') { if (medido) return; medido = true; }
+    try { window.va && window.va('event', { name: 'Play', data: { resultado: resultado, de: origen, dentro: interno ? 'si' : 'no' } }); } catch (e) {}
+  }
+  boton.addEventListener('click', function () { medir('boton'); });
+  document.getElementById('chrome').addEventListener('click', function () { medir('chrome'); });
+
   var estado = document.getElementById('estado');
   var interno = /Instagram|FBAN|FBAV|FB_IAB|Threads|TikTok|musical_ly|Bytedance|Line\/|Twitter|Snapchat/i.test(ua);
 
@@ -145,11 +154,15 @@
   setTimeout(function () { location.href = intent; }, 60);
   setTimeout(function () {
     if (document.hidden) return;
+    medir('se-quedo');
     estado.hidden = true;
     if (interno) document.getElementById('ayuda').hidden = false;
   }, 1800);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) estado.hidden = true;
+    if (!document.hidden) return;
+    estado.hidden = true;
+    // Al irse la página a segundo plano es que se abrió la tienda; se mide en el acto (después, el navegador lo frena).
+    medir('abrio');
   });
 })();
 </script>

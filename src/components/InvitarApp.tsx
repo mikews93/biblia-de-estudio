@@ -1,5 +1,5 @@
 import { router, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Path } from 'react-native-svg';
 
@@ -7,7 +7,7 @@ import { ShareIcon } from '@/components/icons';
 import { Line } from '@/components/iconLine';
 import Qr from '@/components/Qr';
 import { type Dispositivo, dispositivo, navegadorDentro } from '@/lib/apk';
-import { ENLACE_QR, enlaceAbrirApp, type RecuerdoInvitar, recordar, tocaInvitar } from '@/lib/invitarApp';
+import { ENLACE_QR, enlaceAbrirApp, enlaceSafari, type RecuerdoInvitar, recordar, tocaInvitar } from '@/lib/invitarApp';
 import { contar, evento } from '@/lib/medir';
 import { type Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -18,8 +18,10 @@ const KEY = 'invitar-app';
 const ESPERA_MS = 4000;
 
 const hoy = () => new Date().toISOString().slice(0, 10);
+/** Al abrir la página en Safari desde Instagram se le pone #agregar: ahí la franja sale enseguida, con los pasos. */
+const AGREGAR = '#agregar';
 
-function leer(): RecuerdoInvitar {
+export function leer(): RecuerdoInvitar {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}') as RecuerdoInvitar;
   } catch {
@@ -27,7 +29,7 @@ function leer(): RecuerdoInvitar {
   }
 }
 
-function guardar(r: RecuerdoInvitar) {
+export function guardar(r: RecuerdoInvitar) {
   try {
     localStorage.setItem(KEY, JSON.stringify(r));
   } catch {
@@ -37,6 +39,55 @@ function guardar(r: RecuerdoInvitar) {
 
 function instalada() {
   return (navigator as { standalone?: boolean }).standalone === true || !!window.matchMedia?.('(display-mode: standalone)').matches;
+}
+
+/** Qué invitación toca en este navegador y en esta ruta (o null). Solo en la web. */
+export function invitacionAqui(ruta: string, ancho: number): Dispositivo | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  return tocaInvitar({ hoy: hoy(), ruta, recuerdo: leer(), instalada: instalada(), dispositivo: dispositivo(), dentro: navegadorDentro(), ancho });
+}
+
+export type Lugar = 'franja' | 'capitulo';
+
+// Mientras la tarjeta del final del capítulo está en pantalla, la franja se esconde: no se invita dos veces a la vez.
+let tarjetas = 0;
+const oyentes = new Set<() => void>();
+export function tarjetaEnPantalla(): () => void {
+  tarjetas++;
+  oyentes.forEach((f) => f());
+  return () => {
+    tarjetas--;
+    oyentes.forEach((f) => f());
+  };
+}
+const suscribir = (f: () => void) => {
+  oyentes.add(f);
+  return () => oyentes.delete(f);
+};
+const hayTarjeta = () => tarjetas > 0;
+
+/** Se guarda y se mide lo que hizo la persona con la invitación, venga de la franja o del final del capítulo. */
+export function anotar(accion: 'ver' | 'cerrar' | 'abrir' | 'safari', donde: Dispositivo, lugar: Lugar) {
+  if (accion === 'cerrar' || accion === 'abrir') guardar(recordar(leer(), accion, hoy()));
+  evento('Invitar app', { accion, donde, lugar, dentro: navegadorDentro() ?? 'no' });
+  contar(`funcion:invitar-app-${accion === 'safari' ? 'abrir' : accion}`).catch(() => {});
+}
+
+/**
+ * Lo que hace el botón principal: en Android abre la misma página en la app o, si no la tiene, Google Play; en el
+ * iPhone dentro de Instagram la abre en Safari; en Safari lleva a /instalar (solo si no se enseñan los pasos ahí mismo).
+ */
+export function accionPrincipal(donde: Dispositivo, ruta: string, lugar: Lugar) {
+  if (donde === 'android') {
+    anotar('abrir', donde, lugar);
+    window.location.href = enlaceAbrirApp(ruta, lugar === 'capitulo' ? 'web-capitulo' : 'web');
+  } else if (donde === 'iphone' && navegadorDentro()) {
+    anotar('safari', donde, lugar);
+    window.location.href = enlaceSafari(`${window.location.origin}${ruta}${AGREGAR}`);
+  } else {
+    anotar('abrir', donde, lugar);
+    navigate(() => router.push('/instalar' as never), 'forward');
+  }
 }
 
 const CerrarIcon = ({ color, size = 18 }: { color: string; size?: number }) => (
@@ -56,43 +107,33 @@ export default function InvitarApp() {
   const { width } = useWindowDimensions();
   const [listo, setListo] = useState(false);
   const [cerrado, setCerrado] = useState(false);
+  const conTarjeta = useSyncExternalStore(suscribir, hayTarjeta, () => false);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    const t = setTimeout(() => setListo(true), ESPERA_MS);
+    const t = setTimeout(() => setListo(true), window.location.hash === AGREGAR ? 300 : ESPERA_MS);
     return () => clearTimeout(t);
   }, []);
 
-  if (Platform.OS !== 'web' || !listo || cerrado) return null;
-  const donde = tocaInvitar({
-    hoy: hoy(),
-    ruta: path,
-    recuerdo: leer(),
-    instalada: instalada(),
-    dispositivo: dispositivo(),
-    dentro: navegadorDentro(),
-    ancho: width,
-  });
+  if (Platform.OS !== 'web' || !listo || cerrado || conTarjeta) return null;
+  const donde = invitacionAqui(path, width);
   if (!donde) return null;
 
-  const cerrar = (accion: 'cerrar' | 'abrir') => {
-    guardar(recordar(leer(), accion, hoy()));
-    evento('Invitar app', { accion, donde });
-    contar(tr('funcion:invitar-app-{accion}', { accion })).catch(() => {});
-    if (accion === 'cerrar') setCerrado(true);
+  const cerrar = () => {
+    anotar('cerrar', donde, 'franja');
+    setCerrado(true);
   };
 
   return <Aviso key={donde} donde={donde} ruta={path} cerrar={cerrar} />;
 }
 
-function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerrar: (a: 'cerrar' | 'abrir') => void }) {
+function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerrar: () => void }) {
   const colors = useColors();
   const { modo } = useSettings().settings;
   const [entra] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    contar(tr('funcion:invitar-app-ver', {  })).catch(() => {});
-    evento('Invitar app', { accion: 'ver', donde });
+    anotar('ver', donde, 'franja');
     Animated.spring(entra, { toValue: 1, speed: 14, bounciness: 4, useNativeDriver: false }).start();
   }, [donde, entra]);
 
@@ -118,29 +159,29 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
               <Text style={{ color: colors.warm, fontWeight: '700' }}>{tr('Gratis, sin anuncios.')}</Text>
             </Text>
           </View>
-          <Cerrar colors={colors} onPress={() => cerrar('cerrar')} />
+          <Cerrar colors={colors} onPress={cerrar} />
         </View>
       </Animated.View>
     );
   }
 
   const android = donde === 'android';
-  const abrir = () => {
-    cerrar('abrir');
-    if (android) window.location.href = enlaceAbrirApp(ruta);
-    else navigate(() => router.push('/instalar' as never), 'forward');
-  };
+  const dentro = !android && !!navegadorDentro();
 
   return (
     <Animated.View style={[styles.franja, { backgroundColor: colors.surface, borderColor: colors.border }, aparecer]} testID="invitar-app" accessibilityRole="complementary">
       <Image source={require('../../assets/icon.png')} style={styles.icono} accessibilityIgnoresInvertColors />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.titulo, { color: colors.text }]} numberOfLines={1}>
-          {android ? tr('Lee mejor en la app') : tr('Tenla en tu iPhone')}
+          {android ? tr('Zarza · Biblia de estudio') : tr('Tenla en tu iPhone')}
         </Text>
         {android ? (
           <Text style={[styles.sub, { color: colors.muted }]} numberOfLines={1}>
-            {tr('Gratis en Google Play')}
+            {tr('Gratis en Google Play')} <Text style={{ color: colors.warm, fontWeight: '700' }}>· {tr('sin anuncios')}</Text>
+          </Text>
+        ) : dentro ? (
+          <Text style={[styles.sub, { color: colors.muted }]} numberOfLines={2}>
+            {tr('Ábrela en Safari para dejarla en tu inicio')}
           </Text>
         ) : (
           <Text style={[styles.sub, { color: colors.muted }]} numberOfLines={2}>
@@ -149,14 +190,14 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
         )}
       </View>
       <Pressable
-        onPress={abrir}
-        accessibilityRole={android ? 'link' : 'button'}
+        onPress={() => accionPrincipal(donde, ruta, 'franja')}
+        accessibilityRole={android || dentro ? 'link' : 'button'}
         testID="invitar-app-abrir"
         style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
       >
-        <Text style={[styles.botonTexto, { color: colors.background }]}>{android ? tr('Abrir app') : tr('Ver cómo')}</Text>
+        <Text style={[styles.botonTexto, { color: colors.background }]}>{android ? tr('Instalar') : dentro ? tr('Abrir en Safari') : tr('Ver cómo')}</Text>
       </Pressable>
-      <Cerrar colors={colors} onPress={() => cerrar('cerrar')} />
+      <Cerrar colors={colors} onPress={cerrar} />
     </Animated.View>
   );
 }
