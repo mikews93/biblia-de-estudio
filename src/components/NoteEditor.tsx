@@ -46,6 +46,8 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
   // Las burbujas solo salen mientras se escribe (Mike, 2026-12-18): con un respiro al perder el foco para que el toque
   // en una burbuja alcance a llegar.
   const [enfocado, setEnfocado] = useState(false);
+  // La caja crece con lo escrito (en la web el textarea no crece solo).
+  const [alto, setAlto] = useState(0);
   const soltar = useRef<ReturnType<typeof setTimeout> | null>(null);
   const parar = useRef<(() => void) | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -154,9 +156,13 @@ export default function NoteEditor({ book, chapter, verse, reference, text, onCl
             autoFocus={!dictar}
             placeholder={t('Escríbelo con tus palabras…')}
             placeholderTextColor={colors.muted}
-            style={[styles.input, { color: colors.text, fontFamily: serif, borderBottomColor: enfocado ? colors.warm : colors.border }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+            style={[styles.input, { color: colors.text, fontFamily: serif, borderBottomColor: enfocado ? colors.warm : colors.border, height: Math.max(120, alto) }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
             accessibilityLabel={t('Texto de la nota')}
             testID="nota-texto"
+            onContentSizeChange={(e) => {
+              const h = Math.ceil(e.nativeEvent.contentSize.height);
+              setAlto((a) => (Math.abs(a - h) > 1 ? h : a));
+            }}
             onFocus={() => {
               if (soltar.current) clearTimeout(soltar.current);
               setEnfocado(true);
