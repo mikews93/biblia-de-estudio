@@ -54,6 +54,8 @@ export type ResumenGrupo = {
   id: string;
   nombre: string;
   tipo: TipoGrupo;
+  /** La foto del grupo, si quien lo administra puso una. */
+  foto?: string | null;
   miembros: number;
   leyeronHoy: number;
   lectura: Lectura | null;
@@ -68,6 +70,7 @@ export type Grupo = {
   id: string;
   nombre: string;
   tipo: TipoGrupo;
+  foto?: string | null;
   codigo: string;
   plan: Plan;
   lectura: Lectura | null;

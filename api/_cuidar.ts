@@ -254,6 +254,23 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
           from m`;
         return r;
       });
+      // El Taller (Mike, 2026-12-17: «ver si la parte del taller sí se está usando»): cuentas con mensajes del Taller
+      // sincronizados (almacén taller, uno por mensaje; con `terminado` va a «Mis sermones»). Quien lo usa sin cuenta
+      // lo guarda solo en su teléfono y no sale aquí; eso lo cuenta uso_diario (pantalla:taller).
+      const taller = await contar(async () => {
+        const [r] = await sql<{ personas: number; personasMes: number; mensajes: number; sermones: number; conSermon: number }[]>`
+          with d as (
+            select usuario_id, t, coalesce(valor->>'terminado', '') <> '' as listo from datos
+            where almacen = 'taller' and jsonb_typeof(valor) = 'object' and usuario_id in (${gente})
+          )
+          select count(distinct usuario_id)::int as personas,
+            count(distinct usuario_id) filter (where to_timestamp(t / 1000.0) > now() - interval '30 days')::int as "personasMes",
+            count(*)::int as mensajes,
+            count(*) filter (where listo)::int as sermones,
+            count(distinct usuario_id) filter (where listo)::int as "conSermon"
+          from d`;
+        return r;
+      });
       const invitadas = await contar(async () => {
         const [r] = await sql<{ n: number }[]>`
           select count(*)::int as n from usuarios where invitado_por is not null and id in (${gente})`;
@@ -275,7 +292,7 @@ export function cuidarActions({ auth, fail, books }: Helpers): Record<string, (c
         console.error('uso', err);
         return null;
       });
-      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, devocionales, invitadas, avisos, enIglesias, eventos };
+      return { cuentas: cuentas[0], activas, semanas, ia, capitulos, devocionales, taller, invitadas, avisos, enIglesias, eventos };
     },
 
     /** Qué funciona en Comunidad (api/_comunidadUso.ts): por clase de publicación, el embudo y cada video de Rvela. */

@@ -30,6 +30,7 @@ import {
   volverABorrador,
 } from '@/lib/taller';
 import { isDark, serif, useColors } from '@/lib/theme';
+import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 import EnlaceExportar from '@/components/EnlaceExportar';
 
@@ -60,8 +61,10 @@ export default function TallerScreen() {
   const peligro = isDark(colors) ? PELIGRO.oscuro : PELIGRO.claro;
 
   // Los borradores que escribió la IA se abren enteros, para leerlos de corrido; los demás, paso a paso.
-  const abrir = (m: Mensaje) =>
+  const abrir = (m: Mensaje) => {
+    tocar('taller', 'abrir');
     navigate(() => router.push(esTerminado(m) ? `/taller/${m.id}/documento` : m.ia ? `/taller/${m.id}/borrador` : `/taller/${m.id}`), 'forward');
+  };
   const copiar = async (m: Mensaje) => {
     const copia = await duplicarMensaje(m.id);
     if (copia) navigate(() => router.push(`/taller/${copia}`), 'forward');
@@ -102,6 +105,7 @@ export default function TallerScreen() {
       : null;
 
   const crear = async (tipo: Tipo) => {
+    tocar('taller', `nuevo-${tipo}`);
     const id = await crearMensaje(tipo, pasaje);
     navigate(() => router.replace(`/taller/${id}`), 'forward');
   };
@@ -126,7 +130,10 @@ export default function TallerScreen() {
         {!pasaje && (
           <>
             <Pressable
-              onPress={() => navigate(() => router.push('/taller/preparar'), 'forward')}
+              onPress={() => {
+                tocar('taller', 'preparar');
+                navigate(() => router.push('/taller/preparar'), 'forward');
+              }}
               accessibilityRole="button"
               accessibilityHint={tr('Ora, cuenta lo que Dios te puso y la IA investiga y te escribe un borrador para revisar')}
               style={({ pressed }) => [styles.tema, { backgroundColor: colors.surface, borderColor: colors.accent }, pressed && { opacity: 0.8 }]}
@@ -142,7 +149,14 @@ export default function TallerScreen() {
               </View>
               <ChevronRightIcon color={colors.accent} size={20} />
             </Pressable>
-            <Pressable onPress={() => navigate(() => router.push('/taller/tema'), 'forward')} style={{ marginTop: 10 }} accessibilityRole="link">
+            <Pressable
+              onPress={() => {
+                tocar('taller', 'maqueta');
+                navigate(() => router.push('/taller/tema'), 'forward');
+              }}
+              style={{ marginTop: 10 }}
+              accessibilityRole="link"
+            >
               <Text style={{ color: colors.muted, fontSize: 14 }}>
                 {tr('¿Prefieres escribirlo tú?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Solo la maqueta ›')}</Text>
               </Text>

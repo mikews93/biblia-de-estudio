@@ -174,6 +174,8 @@ alter table usuarios add column if not exists codigo text unique;
 alter table usuarios add column if not exists compartir_lecturas boolean not null default true;
 alter table grupos add column if not exists plan_reto text;
 alter table grupos add column if not exists plan_propio text;
+-- La foto del grupo (la pone quien administra; api/_perfil.ts la guarda en Vercel Blob, carpeta grupos/).
+alter table grupos add column if not exists foto text;
 alter table usuarios add column if not exists foto text;
 alter table usuarios add column if not exists bio text;
 alter table usuarios add column if not exists iglesia text;
@@ -721,6 +723,7 @@ type GroupRow = {
   plan_por_dia: number;
   plan_reto: string | null;
   plan_propio?: string | null;
+  foto?: string | null;
 };
 
 const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, ...(g.plan_propio ? { propio: g.plan_propio } : {}) });
@@ -729,10 +732,10 @@ async function summary(sql: Sql, g: GroupRow, today: string) {
   const reading = await todaysReading(planOf(g), today);
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from miembros where grupo_id = ${g.id}`;
   const read = await readToday(sql, g.id, reading, today);
-  return { id: g.id, nombre: g.nombre, tipo: g.tipo, miembros: n, leyeronHoy: read.size, lectura: reading };
+  return { id: g.id, nombre: g.nombre, tipo: g.tipo, foto: g.foto ?? null, miembros: n, leyeronHoy: read.size, lectura: reading };
 }
 
-const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio';
+const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio, g.foto';
 
 async function getGroup(sql: Sql, id: string) {
   const [g] = await sql.unsafe<GroupRow[]>(`select ${GROUP_COLUMNS} from grupos g where g.id = $1`, [id]);
@@ -1231,11 +1234,11 @@ const actions: Record<string, Handler> = {
 
   async verInvitacion({ sql, body }) {
     const code = String(body.codigo ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const [g] = await sql<{ id: string; nombre: string; tipo: string; miembros: number }[]>`
-      select g.id, g.nombre, g.tipo, (select count(*)::int from miembros m where m.grupo_id = g.id) as miembros
+    const [g] = await sql<{ id: string; nombre: string; tipo: string; foto: string | null; miembros: number }[]>`
+      select g.id, g.nombre, g.tipo, g.foto, (select count(*)::int from miembros m where m.grupo_id = g.id) as miembros
       from grupos g where g.codigo = ${code}`;
     if (!g) throw new Fail('Ese código de invitación no existe o ya cambió', 404);
-    return { grupo: { nombre: g.nombre, tipo: g.tipo, miembros: g.miembros } };
+    return { grupo: { nombre: g.nombre, tipo: g.tipo, foto: g.foto, miembros: g.miembros } };
   },
 
   async unirse({ sql, body, request }) {
@@ -1264,6 +1267,7 @@ const actions: Record<string, Handler> = {
         id,
         nombre: g.nombre,
         tipo: g.tipo,
+        foto: g.foto ?? null,
         codigo: g.codigo,
         plan: planOf(g),
         lectura: reading,
@@ -1287,6 +1291,43 @@ const actions: Record<string, Handler> = {
         plan_inicio = ${plan.inicio}, plan_por_dia = ${plan.porDia}, plan_reto = ${plan.reto}, plan_propio = ${plan.propio ?? null}
       where id = ${id}`;
     return {};
+  },
+
+  /** Pone o cambia la foto del grupo (cuadrada y achicada en el teléfono). Cuenta en el mismo límite diario que la del perfil. */
+  async fotoGrupo({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const { id, admin } = await membership(sql, user, body.grupo);
+    if (!admin) throw new Fail('Solo quien administra el grupo puede cambiar su foto', 403);
+    const raw = typeof body.imagen === 'string' ? body.imagen.replace(/^data:[^,]*,/, '') : '';
+    const bytes = new Uint8Array(Buffer.from(raw, 'base64'));
+    if (bytes.length > MAX_PHOTO_BYTES) throw new Fail('La foto es demasiado grande');
+    const type = bytes.length ? imageType(bytes) : null;
+    if (!type) throw new Fail('Elige una foto (JPG, PNG o WebP)');
+    const [ok] = await sql`
+      update usuarios set fotos_n = case when fotos_dia = current_date then fotos_n + 1 else 1 end, fotos_dia = current_date
+      where id = ${user.id} and (fotos_dia is distinct from current_date or fotos_n < ${PHOTOS_PER_DAY}) returning id`;
+    if (!ok) throw new Fail('Ya cambiaste fotos muchas veces hoy. Inténtalo mañana.', 429);
+    let url: string;
+    try {
+      url = await storePhoto(id, bytes, type, 'grupos');
+    } catch (err) {
+      console.error('grupo: foto', err);
+      throw new Fail('No se pudo guardar la foto. Inténtalo de nuevo.', 503);
+    }
+    const [old] = await sql<{ foto: string | null }[]>`
+      update grupos g set foto = ${url} from grupos o where g.id = ${id} and o.id = g.id returning o.foto`;
+    await removePhoto(old?.foto ?? null);
+    return { foto: url };
+  },
+
+  async quitarFotoGrupo({ sql, body, request }) {
+    const user = await auth(sql, request);
+    const { id, admin } = await membership(sql, user, body.grupo);
+    if (!admin) throw new Fail('Solo quien administra el grupo puede cambiar su foto', 403);
+    const [old] = await sql<{ foto: string | null }[]>`
+      update grupos g set foto = null from grupos o where g.id = ${id} and o.id = g.id returning o.foto`;
+    await removePhoto(old?.foto ?? null);
+    return { foto: null };
   },
 
   async nuevoCodigo({ sql, body, request }) {
@@ -2284,8 +2325,8 @@ const actions: Record<string, Handler> = {
     const [theyBlocked] = await sql`select 1 from bloqueos where de = ${id} and a = ${user.id}`;
     if (theyBlocked) throw new Fail('Esa persona ya no está en la comunidad', 404);
     // Los grupos en común (o todos los tuyos, si es tu perfil): los demás grupos de alguien son privados.
-    const grupos = await sql<{ id: string; nombre: string; tipo: string; miembros: number }[]>`
-      select g.id, g.nombre, g.tipo, (select count(*)::int from miembros x where x.grupo_id = g.id) as miembros
+    const grupos = await sql<{ id: string; nombre: string; tipo: string; foto: string | null; miembros: number }[]>`
+      select g.id, g.nombre, g.tipo, g.foto, (select count(*)::int from miembros x where x.grupo_id = g.id) as miembros
       from grupos g join miembros a on a.grupo_id = g.id and a.usuario_id = ${id}
       join miembros b on b.grupo_id = g.id and b.usuario_id = ${user.id}
       order by g.nombre`;
@@ -2454,17 +2495,23 @@ async function groupAlerts(sql: Sql, groupId: string, userId: string) {
 
 /** Sale del grupo; si se va el último administrador, pasa a serlo quien lleva más tiempo, y sin nadie el grupo se borra. */
 async function leave(sql: Sql, groupId: string, userId: string) {
+  let fotoSuelta: string | null = null;
   await sql.begin(async (tx) => {
     await tx`delete from miembros where grupo_id = ${groupId} and usuario_id = ${userId}`;
     const [left] = await tx<{ admins: number; total: number }[]>`
       select count(*) filter (where rol = 'admin')::int as admins, count(*)::int as total from miembros where grupo_id = ${groupId}`;
-    if (left.total === 0) await tx`delete from grupos where id = ${groupId}`;
+    if (left.total === 0) {
+      const [g] = await tx<{ foto: string | null }[]>`delete from grupos where id = ${groupId} returning foto`;
+      fotoSuelta = g?.foto ?? null;
+    }
     else if (left.admins === 0) {
       await tx`
         update miembros set rol = 'admin' where grupo_id = ${groupId} and usuario_id =
           (select usuario_id from miembros where grupo_id = ${groupId} order by unido limit 1)`;
     }
   });
+  // El último que sale borra el grupo: su foto ya no la ve nadie.
+  await removePhoto(fotoSuelta);
 }
 
 export async function POST(request: Request) {

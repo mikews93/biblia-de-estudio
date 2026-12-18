@@ -47,3 +47,12 @@ describe('robots', () => {
     expect(esRobot(null)).toBe(false);
   });
 });
+
+describe('toques del Taller', () => {
+  it('acepta los pasos del Taller y de Preparar, y nada inventado', () => {
+    expect(claveDeUsoValida('toque:taller:paso-pasaje')).toBe(true);
+    expect(claveDeUsoValida('toque:taller:p-borrador')).toBe(true);
+    expect(claveDeUsoValida('toque:taller:nuevo-sermon')).toBe(true);
+    expect(claveDeUsoValida('toque:taller:paso-otro')).toBe(false);
+  });
+});

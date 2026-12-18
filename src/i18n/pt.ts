@@ -3531,6 +3531,12 @@ const pt: Record<string, string> = {
   "‹ Otros mensajes": "‹ Outras mensagens",
   "✦ Buscar «{query}» por palabras o idea ›": "✦ Buscar “{query}” por palavras ou ideia ›",
   "＋ Amigos": "＋ Amigos",
+  "Cambiar la foto del grupo": "Trocar a foto do grupo",
+  "Poner una foto al grupo": "Pôr uma foto no grupo",
+  "¿Quitar la foto del grupo?": "Tirar a foto do grupo?",
+  "Se verá el ícono del grupo en su lugar.": "O ícone do grupo aparecerá no lugar.",
+  "Quitar la foto": "Tirar a foto",
+  "Ponle una foto al grupo": "Ponha uma foto no grupo",
 };
 
 export default pt;

@@ -42,6 +42,7 @@ import { borrarTallerIa, guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
 import { useTecladoPantalla } from '@/lib/teclado';
 import { MAX_TEMA, MIN_TEMA, conCitas, estructuraParaIA, leerExploracion } from '@/lib/tallerTema';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
+import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 
@@ -193,6 +194,24 @@ export default function PrepararScreen() {
   const borTurn = bor.turns[bor.turns.length - 1];
   const borrador = leerBorrador(borTurn?.text ?? '');
 
+  // Hasta dónde llega la gente en «Preparar un mensaje» (src/lib/toquesClaves.ts), una vez al día por teléfono y sin
+  // saber quién ni qué escribe. Sin esto no se ve quién lo deja a medias: el mensaje solo se guarda al final.
+  const hayTexto = cargado && !!texto.trim();
+  const borradorListo = !bor.busy && borrador.partes.length > 0;
+  const falloIa = !!inv.error || !!bor.error;
+  useEffect(() => {
+    if (hayTexto) tocar('taller', 'p-contar');
+  }, [hayTexto]);
+  useEffect(() => {
+    if (listo && etapa === 'investigar') tocar('taller', 'p-investigado');
+  }, [listo, etapa]);
+  useEffect(() => {
+    if (borradorListo && etapa === 'borrador') tocar('taller', 'p-borrador');
+  }, [borradorListo, etapa]);
+  useEffect(() => {
+    if (falloIa) tocar('taller', 'p-error');
+  }, [falloIa]);
+
   const irA = (e: Etapa) => {
     setEtapa(e);
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -204,6 +223,7 @@ export default function PrepararScreen() {
   };
 
   const investigar = () => {
+    tocar('taller', 'p-investigar');
     setMarcadas([]);
     setEnfoque(0);
     irA('investigar');
@@ -248,6 +268,7 @@ export default function PrepararScreen() {
     if (!pasaje) return;
     const e = enfoque !== null ? exp.enfoques[enfoque] : undefined;
     const dir = [e && tr('Enfoque elegido: «{titulo}»: {conCitas}', { titulo: e.titulo, conCitas: conCitas(e.idea, fuentesInv) }), direccion.trim()].filter(Boolean).join('\n');
+    tocar('taller', 'p-escribir');
     pedido.current = { pasaje, plantilla: plantillaId, investigacion: investigacionMarcada(), direccion: dir };
     setPedidoVisto({ pasaje, plantilla: plantillaId });
     irA('borrador');
@@ -257,6 +278,7 @@ export default function PrepararScreen() {
   const crear = async () => {
     if (!pedidoVisto || !borrador.partes.length) return;
     setCreando(true);
+    tocar('taller', 'p-guardar');
     const id = await crearDesdeBorrador({
       tipo,
       plantilla: pedidoVisto.plantilla,
@@ -444,7 +466,10 @@ export default function PrepararScreen() {
                     ? `Marcaste ${marcadas.length} ${marcadas.length === 1 ? 'idea' : 'ideas'}. El borrador se basa en ${marcadas.length === 1 ? 'ella' : 'ellas'}.`
                     : tr('Aún no marcaste nada: el borrador tomará lo más fuerte de la investigación.')}
                 </Text>
-                <Button label={tr('Dar la dirección')} icon={CompassIcon} onPress={() => irA('direccion')} style={{ marginTop: 12 }} />
+                <Button label={tr('Dar la dirección')} icon={CompassIcon} onPress={() => {
+                  tocar('taller', 'p-direccion');
+                  irA('direccion');
+                }} style={{ marginTop: 12 }} />
               </Appear>
             )}
           </>

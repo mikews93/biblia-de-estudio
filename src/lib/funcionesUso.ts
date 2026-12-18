@@ -22,6 +22,7 @@ export const NOMBRE_ZONA: Record<Zona, { titulo: string; detalle: string }> = {
   estudio: { titulo: 'Estudio con IA', detalle: 'Con qué enfoque se abre y si después se pregunta algo más.' },
   aviso: { titulo: 'Avisos', detalle: 'Cuántos abren Zarza tocando una notificación.' },
   bienvenida: { titulo: 'Bienvenida', detalle: 'Hasta qué paso llega la gente el primer día.' },
+  taller: { titulo: 'Taller', detalle: 'Por dónde entra la gente, hasta qué paso llega y si escribe o termina.' },
 };
 
 export const NOMBRE_BOTON: Record<string, string> = {
@@ -93,6 +94,30 @@ export const NOMBRE_BOTON: Record<string, string> = {
   'bienvenida:letra': 'Llegó a la letra',
   'bienvenida:saltar': 'La saltó',
   'bienvenida:terminar': 'La terminó',
+  'taller:preparar': 'Abrió «Preparar un mensaje» (IA)',
+  'taller:maqueta': 'Abrió «Solo la maqueta»',
+  'taller:nuevo-reflexion': 'Empezó una reflexión',
+  'taller:nuevo-encuentro': 'Empezó un encuentro de grupo',
+  'taller:nuevo-sermon': 'Empezó un sermón',
+  'taller:abrir': 'Abrió un mensaje guardado',
+  'taller:paso-pasaje': 'Paso 1: Pasaje',
+  'taller:paso-idea': 'Paso 2: Idea central',
+  'taller:paso-bosquejo': 'Paso 3: Bosquejo',
+  'taller:paso-revisar': 'Paso 4: Revisar',
+  'taller:paso-documento': 'Paso 5: Documento',
+  'taller:paso-compartir': 'Paso 6: Presentar',
+  'taller:pasaje': 'Eligió un pasaje',
+  'taller:escribio': 'Escribió algo',
+  'taller:ia': 'Pidió ayuda a la IA',
+  'taller:terminar': 'Lo dio por terminado',
+  'taller:p-contar': 'Preparar: escribió o dictó qué quiere tratar',
+  'taller:p-investigar': 'Preparar: pidió investigar',
+  'taller:p-investigado': 'Preparar: le llegó la investigación',
+  'taller:p-direccion': 'Preparar: pasó a elegir enfoque',
+  'taller:p-escribir': 'Preparar: pidió el borrador',
+  'taller:p-borrador': 'Preparar: le llegó el borrador',
+  'taller:p-guardar': 'Preparar: guardó el borrador',
+  'taller:p-error': 'Preparar: la IA falló',
 };
 
 const ACCION: Record<string, string> = {

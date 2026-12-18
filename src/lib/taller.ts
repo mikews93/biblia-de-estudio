@@ -10,6 +10,7 @@ import type { Book } from './data';
 import { huella } from './sellos';
 import { cambio, registrar } from './sincronia';
 import { alCerrarLaApp, borrarTallerIa } from './tallerIa';
+import { tocar } from './toques';
 
 import { t } from './i18n';
 export type Tipo = 'reflexion' | 'encuentro' | 'sermon';
@@ -377,11 +378,24 @@ export async function crearDesdeSermon(o: {
         m.secciones[m.secciones.length - 1],
       ]
     : m.secciones;
-  actualizarMensaje(id, { secciones, observacion: [o.fuente, o.resumen].filter(Boolean).join('\n\n') });
+  guardarCambio(id, { secciones, observacion: [o.fuente, o.resumen].filter(Boolean).join('\n\n') });
   return id;
 }
 
 export function actualizarMensaje(id: string, patch: Partial<Mensaje>) {
+  // Para saber hasta dónde llega la gente en el Taller, sin saber quién ni qué escribe (src/lib/toquesClaves.ts).
+  if (patch.pasaje) tocar('taller', 'pasaje');
+  if (patch.terminado) tocar('taller', 'terminar');
+  if (
+    ['titulo', 'observacion', 'tema', 'complemento', 'necesidad', 'gracia', 'seguimiento'].some((k) => !!patch[k as keyof Mensaje]) ||
+    patch.secciones?.some((s) => !!s.texto)
+  )
+    tocar('taller', 'escribio');
+  guardarCambio(id, patch);
+}
+
+/** Cambia el mensaje sin contarlo como trabajo de la persona (lo que arma la app sola, como copiar un sermón). */
+function guardarCambio(id: string, patch: Partial<Mensaje>) {
   commit(state.map((m) => (m.id === id ? { ...m, ...patch, actualizado: new Date().toISOString() } : m)));
 }
 

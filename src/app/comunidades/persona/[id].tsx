@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { GroupTypeIcon } from '@/components/comunidad/MisGrupos';
+import { GroupAvatar } from '@/components/comunidad/MisGrupos';
 import Post from '@/components/comunidad/Post';
 import { confirm } from '@/components/comunidad/confirm';
 import { ChurchIcon, PeopleIcon, PinIcon } from '@/components/icons';
@@ -135,9 +135,7 @@ function SharedGroups({ person }: { person: Persona }) {
             accessibilityRole="link"
             style={({ pressed }) => [styles.group, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
           >
-            <View style={[styles.groupIcon, { backgroundColor: colors.accentSoft }]}>
-              <GroupTypeIcon tipo={g.tipo} color={colors.text} size={17} />
-            </View>
+            <GroupAvatar foto={g.foto} tipo={g.tipo} size={34} colors={colors} />
             <View style={{ flexShrink: 1 }}>
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }} numberOfLines={1}>
                 {g.nombre}
@@ -190,5 +188,4 @@ const styles = StyleSheet.create({
   block: { alignSelf: 'center', marginTop: 32 },
   groups: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   group: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingLeft: 10, paddingRight: 16, maxWidth: '100%' },
-  groupIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
 });
