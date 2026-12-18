@@ -22,11 +22,6 @@ const ARTE: Record<string, Arte> = {
   doxologia: { de: '#1E2630', a: '#5A6B7E', luz: '#F1E4C8' },
   penumbra: { de: '#161A22', a: '#3E4656', luz: '#D9C9A8' },
   orilla: { de: '#1D3440', a: '#6E9AA6', luz: '#F6E2BE' },
-  rio: { de: '#14302C', a: '#4E8478', luz: '#D8F0E6' },
-  viento: { de: '#2A3340', a: '#8494A8', luz: '#EEF2F6' },
-  pajaros: { de: '#2E3A22', a: '#8DA05E', luz: '#FBEFC2' },
-  rosa: { de: '#3A2630', a: '#9C7280', luz: '#F7DDE2' },
-  marron: { de: '#24190F', a: '#6E5134', luz: '#E9CFA6' },
 };
 
 export const arteDe = (id: string): Arte => ARTE[id] ?? ARTE.quietud;
@@ -174,7 +169,7 @@ function Motivo({ id, luz, glow }: { id: string; luz: string; glow: string }) {
           {id === 'doxologia' && <Path d="M50 14 L50 34 M43 21 L57 21" stroke={luz} strokeWidth={1.6} strokeLinecap="round" opacity={0.85} />}
         </G>
       );
-    // Las grabaciones libres y el ruido: un paisaje o una textura sencilla.
+    // Las grabaciones libres: un paisaje sencillo.
     case 'penumbra':
       return (
         <G>
@@ -191,50 +186,6 @@ function Motivo({ id, luz, glow }: { id: string; luz: string; glow: string }) {
           <Path d="M0 64 Q25 58 50 64 T100 64 L100 100 L0 100 Z" fill="#0E1E26" opacity={0.55} />
           <Path d="M0 76 Q25 70 50 76 T100 76" stroke={luz} strokeWidth={0.9} fill="none" opacity={0.6} />
           <Path d="M0 86 Q25 80 50 86 T100 86" stroke={luz} strokeWidth={0.7} fill="none" opacity={0.4} />
-        </G>
-      );
-    case 'rio':
-      return (
-        <G>
-          <Circle cx="50" cy="26" r="22" fill={glow} />
-          <Path d="M40 100 C40 78 62 70 56 52 C52 40 46 34 50 20" stroke={luz} strokeWidth={9} fill="none" opacity={0.25} strokeLinecap="round" />
-          <Path d="M40 100 C40 78 62 70 56 52 C52 40 46 34 50 20" stroke={luz} strokeWidth={1.2} fill="none" opacity={0.8} strokeLinecap="round" />
-          <Path d="M0 60 L18 40 L34 56 L0 90 Z M100 54 L80 38 L66 54 L100 92 Z" fill="#0B1A17" opacity={0.6} />
-        </G>
-      );
-    case 'viento':
-      return (
-        <G>
-          <Circle cx="66" cy="40" r="24" fill={glow} />
-          {[34, 48, 62].map((y, i) => (
-            <Path key={i} d={`M${12 + i * 6} ${y} H${66 - i * 4} a8 8 0 1 0 -8 -8`} stroke={luz} strokeWidth={1.3} fill="none" opacity={0.8 - i * 0.15} strokeLinecap="round" />
-          ))}
-        </G>
-      );
-    case 'pajaros':
-      return (
-        <G>
-          <Circle cx="50" cy="70" r="30" fill={glow} />
-          {[
-            [30, 34, 1],
-            [52, 26, 1.3],
-            [70, 40, 0.9],
-          ].map(([x, y, k], i) => (
-            <Path key={i} d={`M${x - 7 * k} ${y} q${3.5 * k} ${-4 * k} ${7 * k} 0 q${3.5 * k} ${-4 * k} ${7 * k} 0`} stroke={luz} strokeWidth={1.3} fill="none" strokeLinecap="round" opacity={0.9} />
-          ))}
-          <Path d="M0 84 Q50 70 100 84 L100 100 L0 100 Z" fill="#141C0E" opacity={0.6} />
-        </G>
-      );
-    case 'rosa':
-    case 'marron':
-      return (
-        <G>
-          <Circle cx="50" cy="50" r="34" fill={glow} />
-          {Array.from({ length: 40 }, (_, i) => {
-            const x = 8 + i * 2.15;
-            const h = (id === 'rosa' ? 10 : 16) * (0.55 + 0.45 * Math.sin(i * 1.7) * Math.cos(i * 0.6));
-            return <Line key={i} x1={x} y1={50 - h} x2={x} y2={50 + h} stroke={luz} strokeWidth={0.9} opacity={0.55} />;
-          })}
         </G>
       );
     default:

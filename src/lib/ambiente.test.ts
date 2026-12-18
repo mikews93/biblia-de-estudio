@@ -138,9 +138,9 @@ describe('archivos de las pistas', () => {
     const fs = await import('node:fs');
     const { PISTAS_DIARIAS } = await import('./ambiente');
     for (const p of PISTAS) expect(fs.existsSync(`public/audio/ambiente/${p.id}.mp3`)).toBe(true);
-    // Las que eligió Mike (2026-12-18): dos himnos, dos de Freesound CC0, naturaleza y ruido suave.
-    for (const id of ['gracia', 'doxologia', 'penumbra', 'orilla', 'rio', 'viento', 'pajaros', 'rosa', 'marron'])
+    // Las que eligió Mike (2026-12-18): dos himnos, dos de Freesound CC0.
+    for (const id of ['gracia', 'doxologia', 'penumbra', 'orilla'])
       expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
-    expect(PISTAS.some((p) => p.id === 'alegria')).toBe(false);
+    for (const id of ['alegria', 'rio', 'viento', 'pajaros', 'rosa', 'marron']) expect(PISTAS.some((p) => p.id === id)).toBe(false);
   });
 });
