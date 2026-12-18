@@ -158,3 +158,22 @@ test('un carrusel de Zarza solo carga la imagen a la vista y sus vecinas', async
     await sql.end();
   }
 });
+
+test('Comunidad abre primero en Deslizar y la X deja el Muro a la vista', async ({ page, request }) => {
+  const yo = await cuentaNueva(request, 'Lectora Primero');
+  await page.addInitScript(() => {
+    localStorage.setItem('deslizar-guia', '1');
+    // Antes que conSesion: así no se guarda la preferencia de las pruebas de empezar en el Muro.
+    localStorage.setItem('comunidad-muro-primero', '0');
+  });
+  await conSesion(page, yo);
+  await page.goto('/comunidades');
+  await expect(page).toHaveURL(/\/comunidades\/deslizar/, { timeout: 15_000 });
+  await expect(page.getByTestId('deslizar-pantalla').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/comunidades$/);
+  await expect(page.getByTestId('entrada-deslizar')).toBeVisible();
+  // No vuelve a saltar mientras la app sigue abierta.
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/comunidades$/);
+});

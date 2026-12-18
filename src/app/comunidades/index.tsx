@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -24,6 +25,17 @@ import { serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
+// Una vez por cada vez que se abre la app: así, al cerrar Deslizar, el Muro queda a la vista y no vuelve a saltar.
+let deslizarYaAbierto = false;
+/** Las pruebas de punta a punta guardan `comunidad-muro-primero` para empezar en el Muro como antes. */
+function abrirDeslizarPrimero(abrir: () => void) {
+  if (deslizarYaAbierto) return;
+  deslizarYaAbierto = true;
+  AsyncStorage.getItem('comunidad-muro-primero')
+    .then((v) => v !== '1' && abrir())
+    .catch(() => abrir());
+}
+
 /**
  * La pestaña Comunidad. Primero «Cerca de ti» (tus amigos, lo que leyeron contigo, quién necesita oración), después
  * deslizar lo de hoy y, al fondo, el muro de lo que comparten tus amigos o toda la comunidad (doc «Comunidad sana»).
@@ -87,6 +99,8 @@ export default function Comunidad() {
           setSinAmigos(r.amigos.length ? null : { codigo: r.codigo ?? null });
           // Sin amigos, «Amigos» sería un muro vacío: se pasa a «Todos», salvo que la persona eligiera a mano.
           if (!r.amigos.length && !elegidoAMano.current && !jovenes) setFilter((f) => (f === 'amigos' ? 'todos' : f));
+          // Comunidad abre primero en Deslizar (Mike, 2026-12-18: casi nadie llegaba allá); la X vuelve al Muro.
+          abrirDeslizarPrimero(() => (pasoEmbudo('entrada-deslizar'), navigate(() => router.push(`/comunidades/deslizar${!r.amigos.length && !jovenes ? '?filtro=todos' : ''}` as never), 'forward')));
         })
         .catch(() => {});
     }, [usuario?.id, filter, load, online, ready, jovenes]),
@@ -166,11 +180,8 @@ export default function Comunidad() {
         </>
       ) : (
         <>
-          {/* Dos pestañas: el muro (aquí) y Deslizar, con el aviso de lo nuevo (Mike, 2026-12-15). */}
+          {/* Dos pestañas: Deslizar primero (Mike, 2026-12-18), con el aviso de lo nuevo, y el muro (aquí). */}
           <View style={[styles.tabs, { backgroundColor: colors.accentSoft }]} accessibilityRole="tablist">
-            <View style={[styles.tab, { backgroundColor: colors.surface }]} accessibilityRole="tab" accessibilityState={{ selected: true }}>
-              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>{t('Muro')}</Text>
-            </View>
             <Pressable
               onPress={() => (pasoEmbudo('entrada-deslizar'), go(`/comunidades/deslizar${filter === 'todos' ? '?filtro=todos' : ''}`))}
               accessibilityRole="tab"
@@ -185,6 +196,9 @@ export default function Comunidad() {
                 </View>
               )}
             </Pressable>
+            <View style={[styles.tab, { backgroundColor: colors.surface }]} accessibilityRole="tab" accessibilityState={{ selected: true }}>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>{t('Muro')}</Text>
+            </View>
           </View>
 
           {/* Sin amigos, una sola tarjeta: invitar por WhatsApp o buscarlos. Con amigos, «Cerca de ti» en una línea. */}

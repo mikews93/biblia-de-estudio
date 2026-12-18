@@ -41,11 +41,12 @@ test('lo del teléfono pasa a la cuenta y aparece en otro dispositivo', async ({
   });
   await conSesion(page, ana);
   await page.goto('/cuenta');
-  await expect(page.getByTestId('aviso-sincronia')).toHaveText('Tu progreso quedó guardado en tu cuenta');
   const tarjeta = page.getByTestId('progreso-cuenta');
   await expect(tarjeta).toContainText('Todo guardado en tu cuenta');
   await expect(tarjeta).toContainText('2capítulos leídos');
   await expect(tarjeta).toContainText('2notas y resaltados');
+  // Guardar no se anuncia (solo traer de la cuenta).
+  await expect(page.getByTestId('aviso-sincronia')).toHaveCount(0);
 
   // En otro dispositivo, al entrar con la misma cuenta, llega todo.
   const otro = await browser.newContext();

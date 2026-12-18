@@ -26,7 +26,7 @@ const CADA = 4 * 60_000;
 
 /**
  * Sin interfaz salvo un aviso: une la sincronía a la cuenta al entrar o salir, sincroniza al volver a la app
- * y cada pocos minutos, y la primera vez avisa que el progreso quedó guardado (o que llegó de la cuenta).
+ * y cada pocos minutos, y avisa solo cuando trae a este dispositivo el progreso que ya estaba en la cuenta.
  */
 export default function SincroniaCuenta() {
   const colors = useColors();
@@ -40,7 +40,10 @@ export default function SincroniaCuenta() {
   useEffect(
     () =>
       alUnirseALaCuenta((traidas) => {
-        setAviso(traidas ? tr('Trajimos tu progreso de la cuenta') : tr('Tu progreso quedó guardado en tu cuenta'));
+        // Que se guardó no hace falta decirlo (Mike, 2026-12-18: tapaba las historias); solo cuando llega algo de la
+        // cuenta a este dispositivo, para que no sorprenda ver lecturas y notas que no hizo aquí.
+        if (!traidas) return;
+        setAviso(tr('Trajimos tu progreso de la cuenta'));
         setTimeout(() => setAviso(null), 3500);
       }),
     [],
