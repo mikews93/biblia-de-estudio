@@ -45,7 +45,12 @@ for (const q of KEY ? CONSULTAS : []) {
     if (vistos.has(s.id) || s.num_ratings < 2 || MAL.some((m) => texto.includes(m))) continue;
     vistos.add(s.id);
     const archivo = `fs-${s.id}.mp3`;
-    await bajar(s.previews['preview-hq-mp3'], path.join(DIR, archivo));
+    try {
+      await bajar(s.previews['preview-hq-mp3'], path.join(DIR, archivo));
+    } catch (e) {
+      console.error(String(e));
+      continue;
+    }
     fichas.push({ archivo, fuente: 'Freesound', titulo: s.name, autor: s.username, licencia: s.license, url: s.url, duracion: Math.round(s.duration), consulta: q, nota: s.avg_rating });
     if (++n >= 2) break;
   }
