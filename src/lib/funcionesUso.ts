@@ -131,6 +131,11 @@ const ACCION: Record<string, string> = {
   'invitar-app-abrir': 'Abrió «Llévate la app»',
   'invitar-app-cerrar': 'Cerró «Llévate la app»',
   'devocional-abrir': 'Abrió el devocional',
+  'devocional-lee': 'Devocional: pasó a Lee (2 de 5)',
+  'devocional-medita': 'Devocional: pasó a Medita (3 de 5)',
+  'devocional-vive': 'Devocional: pasó a Vive (4 de 5)',
+  'devocional-ora': 'Devocional: pasó a Ora (5 de 5)',
+  'devocional-ia-fallo': 'Devocional: la IA falló al meditar',
   'devocional-terminar': 'Terminó el devocional',
 };
 

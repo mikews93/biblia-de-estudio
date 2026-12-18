@@ -727,3 +727,14 @@ export const ChartIcon = (p: Props) => (
     <Path d="M6.5 17V6M10.5 17V9M14.5 17v-5M18.5 17v-3" />
   </Line>
 );
+
+/** Dos flechas que se cruzan: otra al azar. */
+export const ShuffleIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M4 7h3.5c2 0 3.2 1 4.3 2.6l1.4 2.2c1.1 1.6 2.3 2.7 4.3 2.7H20" />
+    <Path d="M4 17h3.5c1.4 0 2.4-.5 3.3-1.4" />
+    <Path d="M13.2 8.4c.9-.9 1.9-1.4 3.3-1.4H20" />
+    <Path d="M17.5 4.5 20 7l-2.5 2.5" />
+    <Path d="M17.5 12 20 14.5 17.5 17" />
+  </Line>
+);

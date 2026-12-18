@@ -80,3 +80,28 @@ test('las oraciones viajan en la cuenta a otro dispositivo', async ({ page, requ
   await expect(v(page2.getByTestId('oracion'))).toContainText('Isaías 41:10');
   await otro.close();
 });
+
+test('lo que se pidió al orar ayer cambia el devocional de hoy, con su porqué a un toque', async ({ page, request }) => {
+  const orante = await cuentaNueva(request, 'Orante de ayer');
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('sembrado')) return;
+    sessionStorage.setItem('sembrado', '1');
+    // Como lo deja «Pide» al orar en el devocional (src/lib/oraciones.ts guardarPedidos)
+    localStorage.setItem('oraciones', JSON.stringify([{ id: 'p1', titulo: 'Por paz', created: Date.now() - 86_400_000, versiculos: [] }]));
+  });
+  await conSesion(page, orante);
+  await page.goto('/');
+  await page.getByRole('button', { name: /Haz el devocional de hoy/ }).click();
+
+  // El devocional sale de un versículo del tema, no del de todos
+  await expect(page).toHaveURL(/\/devocional\/.+pensar=1&pt=ansiedad$/);
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
+  const marca = page.getByTestId('devocional-para-ti');
+  await expect(marca).toContainText('PARA TI');
+  await marca.getByRole('button', { name: 'Para ti: ¿por qué este devocional?' }).click();
+  await expect(marca).toContainText('Lo elegimos en tu teléfono por lo que has pedido al orar: tu ansiedad. Nadie más lo ve.');
+
+  // Desde ahí se ocultan o se apagan los temas
+  await marca.getByText('Mis temas ›').click();
+  await expect(page).toHaveURL(/\/mis-temas$/);
+});

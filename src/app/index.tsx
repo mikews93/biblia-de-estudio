@@ -26,7 +26,7 @@ import {
   RepeatIcon,
 } from '@/components/icons';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
-import ParaTiHoy from '@/components/ParaTi';
+import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
 import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
@@ -54,7 +54,7 @@ import { seasonTint } from '@/lib/retos';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { ganadosRecientes, sellosPara, useSellos } from '@/lib/sellos';
 import { diaDeHoy, semanaActiva, siguiente, useSemanas } from '@/lib/semanas';
-import { chapterHref, verseHref } from '@/lib/routes';
+import { chapterHref, devocionalHref, verseHref } from '@/lib/routes';
 import { dueCards, useCards } from '@/lib/tarjetas';
 import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -109,6 +109,7 @@ function Today() {
   const [devotional, setDevotional] = useState(false);
   const [estudio, setEstudio] = useState(false);
   const daily = verseOfTheDay();
+  const devocionalPT = useDevocionalParaTi(daily);
   const avisos = useAvisos();
   // Los retos de preguntas (PR #418): el que falta por hacer y la tarea a la que me sumé, como filas de «Sigue donde ibas».
   const { retos, miCodigo } = useRetosParaMi(!!usuario);
@@ -331,7 +332,16 @@ function Today() {
                 <Pressable
                   onPress={() => {
                     tocar('hoy', 'devocional');
-                    setDevotional(true);
+                    // Si la persona ha orado por algo en días anteriores, su devocional sale de ese tema («Para ti»).
+                    if (devocionalPT && books.some((b) => b.id === devocionalPT.book)) {
+                      navigate(
+                        () =>
+                          router.push(
+                            devocionalHref(devocionalPT.book, devocionalPT.chapter, devocionalPT.verse, devocionalPT.hasta, true, devocionalPT.tema) as never,
+                          ),
+                        'forward',
+                      );
+                    } else setDevotional(true);
                   }}
                   style={({ pressed }) => [
                     styles.devotional,

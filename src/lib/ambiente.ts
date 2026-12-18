@@ -15,18 +15,50 @@ import { mainPlaying } from './audio';
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 const KEY = 'ambiente';
 
-export type Pista = { id: string; nombre: string; detalle: string; bucle: number };
+export type Pista = {
+  id: string;
+  nombre: string;
+  detalle: string;
+  bucle: number;
+  /** Entra en la música del día del devocional (src/lib/ambiente.ts pistaDelDia). */
+  diaria?: boolean;
+  /** Nueva desde el rediseño del devocional (2026-12-18): se marca «NUEVA» en la hoja. */
+  nueva?: boolean;
+};
 
 /** Las pistas, con la duración del bucle en segundos (sin la cola). */
 export const PISTAS: Pista[] = [
-  { id: 'quietud', nombre: 'Quietud', detalle: 'Cálido y sereno', bucle: 64 },
-  { id: 'amanecer', nombre: 'Amanecer', detalle: 'Claro, con campanas', bucle: 60 },
-  { id: 'noche', nombre: 'Noche', detalle: 'Grave, para concentrarse', bucle: 72 },
+  { id: 'quietud', nombre: 'Quietud', detalle: 'Cálido y sereno', bucle: 64, diaria: true },
+  { id: 'amanecer', nombre: 'Amanecer', detalle: 'Claro, con campanas', bucle: 60, diaria: true },
+  { id: 'noche', nombre: 'Noche', detalle: 'Grave, para concentrarse', bucle: 72, diaria: true },
   { id: 'presencia', nombre: 'Presencia', detalle: 'Casi quieto, bajo la voz', bucle: 64 },
   // La única que no es sintetizada: un loop de piano CC0 de Freesound (pipeline/ambiente/piano.json). La que suena
   // por defecto debajo del pódcast (src/lib/musicaPodcast.ts).
   { id: 'piano', nombre: 'Piano', detalle: 'Piano lento, para el pódcast', bucle: 109 },
+  // Las cinco nuevas del devocional (Mike, 2026-12-18: «añadir más opciones y que sea aleatoria cada día»), también de
+  // pipeline/ambiente/pads.py.
+  { id: 'cuerdas', nombre: 'Cuerdas', detalle: 'Un pad de cuerdas que entra despacio', bucle: 64, diaria: true, nueva: true },
+  { id: 'lluvia', nombre: 'Lluvia en el techo', detalle: 'Lluvia suave y un acorde cálido', bucle: 64, diaria: true, nueva: true },
+  { id: 'guitarra', nombre: 'Guitarra', detalle: 'Un arpegio lento, pulsado', bucle: 60, diaria: true, nueva: true },
+  { id: 'arpa', nombre: 'Arpa', detalle: 'Notas sueltas sobre un fondo quieto', bucle: 64, diaria: true, nueva: true },
+  { id: 'monte', nombre: 'Monte de madrugada', detalle: 'Viento suave y quintas abiertas', bucle: 72, diaria: true, nueva: true },
 ];
+
+/** Las que se turnan como música del día del devocional. */
+export const PISTAS_DIARIAS = PISTAS.filter((p) => p.diaria);
+
+/** La pista del día para una fecha «AAAA-MM-DD»: la misma todo el día, distinta (casi siempre) al día siguiente. */
+export function pistaDelDia(fecha: string): Pista {
+  let h = 2166136261;
+  for (const c of fecha) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return PISTAS_DIARIAS[(h >>> 0) % PISTAS_DIARIAS.length];
+}
+
+/** Otra pista del día al azar, distinta de la que suena. */
+export function otraAlAzar(actual: string | null, azar = Math.random): Pista {
+  const resto = PISTAS_DIARIAS.filter((p) => p.id !== actual);
+  return resto[Math.floor(azar() * resto.length) % resto.length];
+}
 
 /** Segundos que se cruzan dos vueltas, y lo que tarda en entrar o salir. */
 export const CRUCE = 4;
@@ -35,6 +67,10 @@ const SALIDA = 1.5;
 /** Cuánto baja el ambiente mientras suena la lectura o el pódcast. */
 export const APARTE = 0.4;
 const TICK = 100;
+/** Segundos que se espera a que cargue una pista antes de pasar a otra (Mike, 2026-12-18: «fallback si no carga»). */
+export const ESPERA_CARGA = 8;
+/** Pistas que se intentan seguidas antes de rendirse (sin red no carga ninguna). */
+export const INTENTOS_CARGA = 3;
 
 export type AmbienteState = {
   /** Lo que suena ahora, o null. */
@@ -43,9 +79,13 @@ export type AmbienteState = {
   elegida: string;
   /** 0 a 1. */
   volumen: number;
+  /** El devocional empieza con música sola (Mike, 2026-12-18). */
+  auto: boolean;
+  /** La pista que la persona dejó fija para el devocional; si no, la del día. */
+  fija: string | null;
 };
 
-let state: AmbienteState = { sonando: null, elegida: 'quietud', volumen: 0.5 };
+let state: AmbienteState = { sonando: null, elegida: 'quietud', volumen: 0.5, auto: true, fija: null };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AmbienteState>) {
@@ -68,13 +108,43 @@ function load() {
       set({
         elegida: PISTAS.some((p) => p.id === saved.elegida) ? saved.elegida! : state.elegida,
         volumen: typeof saved.volumen === 'number' ? clamp(saved.volumen) : state.volumen,
+        auto: typeof saved.auto === 'boolean' ? saved.auto : state.auto,
+        fija: PISTAS.some((p) => p.id === saved.fija) ? saved.fija! : null,
       });
     })
     .catch(() => {});
   return loaded;
 }
 
-const save = () => AsyncStorage.setItem(KEY, JSON.stringify({ elegida: state.elegida, volumen: state.volumen })).catch(() => {});
+const save = () =>
+  AsyncStorage.setItem(KEY, JSON.stringify({ elegida: state.elegida, volumen: state.volumen, auto: state.auto, fija: state.fija })).catch(() => {});
+
+/** Que el devocional empiece (o no) con música sola. */
+export async function setAuto(auto: boolean) {
+  await load();
+  set({ auto });
+  save();
+}
+
+/** Deja una pista fija para el devocional, o vuelve a la del día con null. */
+export async function setFija(fija: string | null) {
+  await load();
+  set({ fija });
+  save();
+}
+
+/**
+ * Al abrir el devocional: si la persona no la apagó, la música entra sola y despacio, con su pista fija o la del día.
+ * Devuelve la pista que suena, o null.
+ */
+export async function empezarDevocional(fecha: string): Promise<string | null> {
+  await load();
+  if (!state.auto) return null;
+  if (state.sonando) return state.sonando;
+  const id = state.fija ?? pistaDelDia(fecha).id;
+  await playAmbiente(id);
+  return id;
+}
 
 export function useAmbiente(): AmbienteState {
   useEffect(() => {
@@ -102,6 +172,9 @@ let voces: Voz[] = [];
 let activa = 0;
 let pista: Pista | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
+/** Cuándo empezó a cargar la pista que suena, y cuántas seguidas no cargaron. */
+let cargaDesde = 0;
+let fallos: string[] = [];
 
 const url = (id: string) => `${API}/audio/ambiente/${id}.mp3`;
 
@@ -120,8 +193,32 @@ function soltar() {
   pista = null;
 }
 
+/** Si la pista no cargó a tiempo, suena otra de las del día; tras INTENTOS_CARGA seguidas, se apaga. */
+function vigilarCarga(): boolean {
+  const cur = voces[activa];
+  if (!pista || !cur || !state.sonando || cur.player.isLoaded !== false) return false;
+  if (Date.now() - cargaDesde < ESPERA_CARGA * 1000) return false;
+  fallos = [...fallos, pista.id];
+  const elegida = state.elegida;
+  soltar();
+  if (fallos.length >= INTENTOS_CARGA) {
+    fallos = [];
+    set({ sonando: null });
+    return true;
+  }
+  const resto = PISTAS_DIARIAS.filter((p) => !fallos.includes(p.id));
+  const otra = resto[Math.floor(Math.random() * resto.length)] ?? PISTAS_DIARIAS[0];
+  set({ sonando: null });
+  void playAmbiente(otra.id, { respaldo: true }).then(() => {
+    set({ elegida });
+    save();
+  });
+  return true;
+}
+
 function tick() {
   if (!pista) return;
+  if (vigilarCarga()) return;
   const aparte = mainPlaying();
   const cur = voces[activa];
   // Al final del bucle: la otra voz empieza desde el principio y las dos se cruzan.
@@ -154,14 +251,16 @@ function tick() {
  * Pone una pista (o la elegida) con una entrada suave. Si ya sonaba otra, se cruzan. Con `ya`, a su volumen de una
  * vez (en segundo plano la entrada suave no avanzaría).
  */
-export async function playAmbiente(id?: string, { ya = false }: { ya?: boolean } = {}) {
+export async function playAmbiente(id?: string, { ya = false, respaldo = false }: { ya?: boolean; respaldo?: boolean } = {}) {
   await load();
+  if (!respaldo) fallos = [];
   const next = PISTAS.find((p) => p.id === (id ?? state.elegida)) ?? PISTAS[0];
   if (state.sonando === next.id && pista?.id === next.id) return;
   if (pista && pista.id !== next.id) soltar();
   if (!voces.length) {
     voces = [0, 1].map(() => ({ player: createAudioPlayer({ uri: url(next.id) }, { updateInterval: 500 }), gain: 0, target: 0, fade: ENTRADA }));
     activa = 0;
+    cargaDesde = Date.now();
   }
   pista = next;
   const v = voces[activa];

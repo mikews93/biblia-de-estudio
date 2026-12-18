@@ -16,6 +16,7 @@ import { Line, SPEAKERS, chunks, pickVoices } from './podcast';
 import { lineStarts } from './podcastTiempos';
 import { chapterHref } from './routes';
 import { huella } from './sellos';
+import { estimarTiempos, limitesTramo, MARGEN_ESTIMADO } from './tramoAudio';
 import { paraHablar } from './voces';
 
 const API = process.env.EXPO_PUBLIC_API_URL ?? '';
@@ -159,6 +160,11 @@ export function useCatalog(): Catalog {
 
 let player: AudioPlayer | null = null;
 let request = 0;
+/**
+ * Un tramo de versículos (el pasaje del devocional, Mike 2026-12-18): suena desde el primero y se para donde empieza el
+ * que sigue al último, sin pasar de capítulo. `fin` null = el tramo llega al final del capítulo.
+ */
+let tramo: { fin: number | null } | null = null;
 let location = '';
 
 /** La barra del reproductor avisa de la pantalla abierta: solo se pasa de página si se está leyendo ese capítulo. */
@@ -361,6 +367,12 @@ function onStatus(status: AudioStatus) {
     });
   }
   if (!state.audio) return;
+  if (tramo?.fin != null && status.playing && chapterTime(status.currentTime) >= tramo.fin) {
+    tramo = null;
+    callar();
+    avisarTermino();
+    return;
+  }
   const ultima = state.track + 1 >= state.audio.tracks.length;
   if (ultima && !terminoAvisado && status.duration > 0 && status.currentTime >= status.duration * CASI_TODO) avisarTermino();
   if (!status.didJustFinish) return;
@@ -369,6 +381,11 @@ function onStatus(status: AudioStatus) {
     return;
   }
   avisarTermino();
+  // Un tramo que llega al final del capítulo se queda ahí: no sigue con el capítulo siguiente.
+  if (tramo) {
+    tramo = null;
+    return;
+  }
   const tomado = avisarAcabo();
   if (state.kind === 'lectura' && !tomado) playNextChapter();
 }
@@ -428,6 +445,7 @@ async function loadVersions() {
 /** Abre la barra para algo nuevo y para lo que estuviera sonando antes. Devuelve el turno de esta petición. */
 function start(kind: AudioKind, book: string, chapter: number, title: string): number {
   const id = ++request;
+  tramo = null;
   stopSpeech();
   getPlayer();
   callar();
@@ -455,18 +473,51 @@ async function playFile(id: number, load: () => Promise<ChapterAudio>, at?: (aud
 
 type LecturaResponse = Omit<ChapterAudio, 'label'> & { version: { id: string; name: string } };
 
-/** Lectura del capítulo con la versión elegida (Bible Brain, o LibriVox si no hay clave). */
-export function playChapter(book: string, chapter: number, title: string, versionId?: string) {
+/**
+ * Lectura del capítulo con la versión elegida (Bible Brain, o LibriVox si no hay clave). Con `rango`, solo esos
+ * versículos (si la grabación no trae los tiempos de cada versículo, suena el capítulo entero).
+ */
+export function playChapter(
+  book: string,
+  chapter: number,
+  title: string,
+  versionId?: string,
+  rango?: { desde: number; hasta: number; versiculos?: [number, string][] },
+) {
   anotar('escuchar', `${book}.${chapter}`, title);
   const id = start('lectura', book, chapter, title);
   loadVersions();
-  return playFile(id, async () => {
+  const alCargar = rango
+    ? (audio: ChapterAudio) => {
+        // Sin tiempos por versículo en la grabación, se estiman con el texto del capítulo (con un margen).
+        const estimado = !audio.timestamps.length && !!rango.versiculos?.length;
+        const duracion = audio.tracks.reduce((s, t) => s + t.duration, 0);
+        const tiempos = estimado ? estimarTiempos(duracion, rango.versiculos!) : audio.timestamps;
+        const exacto = limitesTramo(tiempos, rango.desde, rango.hasta);
+        if (!exacto) return 0;
+        const limites = estimado
+          ? {
+              inicio: Math.max(0, exacto.inicio - MARGEN_ESTIMADO.antes),
+              fin: exacto.fin == null ? null : Math.min(duracion, exacto.fin + MARGEN_ESTIMADO.despues),
+            }
+          : exacto;
+        tramo = { fin: limites.fin };
+        // Con varios archivos el inicio puede caer en otro: se busca después de empezar a sonar.
+        if (audio.tracks.length > 1) {
+          queueMicrotask(() => id === request && seekChapter(limites.inicio));
+          return 0;
+        }
+        return limites.inicio;
+      }
+    : undefined;
+  return playFile(id, leerLectura, alCargar);
+  async function leerLectura(): Promise<ChapterAudio> {
     const bible = versionId ?? (await AsyncStorage.getItem(VERSION_KEY).catch(() => null)) ?? '';
     const res = await fetchJson<LecturaResponse>(
       `${API}/api/audio?book=${book}&chapter=${chapter}${bible ? `&bible=${encodeURIComponent(bible)}` : ''}`,
     );
     return { ...res, label: res.version.name };
-  });
+  }
 }
 
 /** Lo que guarda la acción de grabación junto a cada MP3 (pipeline/audio_dramatizado). */

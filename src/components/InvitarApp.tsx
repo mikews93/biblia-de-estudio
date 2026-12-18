@@ -116,6 +116,8 @@ export default function InvitarApp() {
   }, []);
 
   if (Platform.OS !== 'web' || !listo || cerrado || conTarjeta) return null;
+  // No en las pantallas completas del devocional y del estudio profundo: abajo va la caja de preguntas.
+  if (path.startsWith('/devocional/') || path.startsWith('/profundo/')) return null;
   const donde = invitacionAqui(path, width);
   if (!donde) return null;
 

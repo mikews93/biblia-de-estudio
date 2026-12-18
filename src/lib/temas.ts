@@ -19,7 +19,10 @@ export type TemaId =
   | 'salud'
   | 'dudas'
   | 'proposito'
-  | 'gratitud';
+  | 'gratitud'
+  | 'perdonar'
+  | 'iglesia'
+  | 'evangelio';
 
 /** [libro, capítulo, versículo, hasta] y la línea que lo acompaña. */
 export type Palabra = { ref: [string, number, number, number?]; luz: string };
@@ -49,7 +52,7 @@ export const TEMAS: Tema[] = [
     plan: 'paz-ansiedad',
     cuidado: true,
     palabras: [
-      'ansiedad', 'ansios', 'angusti', 'panico', 'nervios', 'preocupa', 'estres', 'agobi', 'inquiet', 'insomnio',
+      'ansiedad', 'ansios', 'paz', 'angusti', 'panico', 'nervios', 'preocupa', 'estres', 'agobi', 'inquiet', 'insomnio',
       'no puedo dormir', 'ataque de', 'intranquil', 'abrumad',
     ],
     versiculos: [
@@ -275,6 +278,49 @@ export const TEMAS: Tema[] = [
       { ref: ['psa', 118, 1], luz: 'Alabad al Señor, porque es bueno.' },
       { ref: ['1th', 5, 18], luz: 'Dad gracias en todo.' },
       { ref: ['psa', 9, 1], luz: 'Contaré todas sus maravillas.' },
+    ],
+  },
+  // Los tres que siguen nacieron de los pedidos que se tocan al orar en el devocional (src/lib/oraGuiada.ts, 2026-12-18).
+  {
+    id: 'perdonar',
+    nombre: 'Alguien que me cuesta',
+    tuyo: 'una relación que te cuesta',
+    palabras: ['me cuesta', 'perdonar', 'rencor', 'resentim', 'me hirio', 'me ofendi', 'enemig', 'conflicto', 'pelead'],
+    versiculos: [
+      { ref: ['luk', 6, 27, 28], luz: 'Orar por quien te cuesta también es amarlo.' },
+      { ref: ['rom', 12, 18], luz: 'En lo que depende de ti, busca la paz.' },
+      { ref: ['eph', 4, 31, 32], luz: 'Perdonar como Dios te perdonó en Cristo.' },
+      { ref: ['mat', 18, 21, 22], luz: 'El perdón de Jesús no lleva la cuenta.' },
+      { ref: ['rom', 12, 21], luz: 'El mal no se vence con más mal, sino con el bien.' },
+      { ref: ['1pe', 3, 9], luz: 'Bendecir en vez de devolver: para eso fuiste llamado.' },
+    ],
+  },
+  {
+    id: 'iglesia',
+    nombre: 'Mi iglesia',
+    tuyo: 'tu iglesia',
+    palabras: ['mi iglesia', 'la iglesia', 'congregacion', 'mi pastor', 'mi celula', 'avivamiento'],
+    versiculos: [
+      { ref: ['mat', 16, 18], luz: 'Jesús edifica su iglesia, y nada la vencerá.' },
+      { ref: ['heb', 10, 24, 25], luz: 'Animarse unos a otros y no dejar de congregarse.' },
+      { ref: ['psa', 133, 1], luz: 'Qué bueno es vivir los hermanos en unidad.' },
+      { ref: ['jhn', 17, 21], luz: 'Jesús oró para que su iglesia fuera una.' },
+      { ref: ['eph', 3, 20, 21], luz: 'Dios puede hacer en la iglesia más de lo que pedimos.' },
+      { ref: ['1th', 5, 11], luz: 'Consolarse y edificarse los unos a los otros.' },
+    ],
+  },
+  {
+    id: 'evangelio',
+    nombre: 'Alguien que no conoce a Jesús',
+    tuyo: 'alguien que quieres que conozca a Jesús',
+    palabras: ['no conoce a jesus', 'no conoce a dios', 'conozca a jesus', 'conozca a cristo', 'sea salvo', 'sean salvos', 'se convierta', 'lejos de dios'],
+    versiculos: [
+      { ref: ['1ti', 2, 3, 4], luz: 'Dios quiere que todos lleguen a conocer la verdad.' },
+      { ref: ['2pe', 3, 9], luz: 'Dios es paciente: no quiere que nadie se pierda.' },
+      { ref: ['luk', 19, 10], luz: 'Jesús vino a buscar a los que estaban perdidos.' },
+      { ref: ['rom', 10, 1], luz: 'Pablo oraba de corazón por la salvación de los suyos.' },
+      { ref: ['col', 4, 3], luz: 'Pide que Dios abra la puerta para hablar de Cristo.' },
+      { ref: ['jhn', 3, 17], luz: 'Dios no envió a su Hijo para condenar, sino para salvar.' },
     ],
   },
 ];

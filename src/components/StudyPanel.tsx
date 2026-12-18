@@ -43,7 +43,7 @@ import { conversationKey, forgetConversation, saveConversation, savedConversatio
 import { forgetKept, studyKeep } from '@/lib/recordado';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { usar } from '@/lib/usoFunciones';
-import { BOOK_SLUGS, chapterHref, verseHref } from '@/lib/routes';
+import { BOOK_SLUGS, chapterHref, devocionalHref, verseHref } from '@/lib/routes';
 import { navigate } from '@/lib/transition';
 import { hrefDeCita } from '@/lib/destinoFuente';
 import SembrarTope from '@/components/SembrarTope';
@@ -80,7 +80,23 @@ const FOLLOW_PAUSE = 1200;
  * dispositivo (src/lib/misPreguntas.ts). Al seguir un enlace la ventana se oculta y, al volver atrás,
  * reaparece donde estaba.
  */
-export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDado, word, onClose, enfoque: initial, pensar }: Props) {
+export default function StudyPanel(props: Props) {
+  // El devocional ya no es una ventana (Mike, 2026-12-18): se abre su pantalla completa (src/app/devocional).
+  if (props.enfoque === 'devocional' && !props.word) return <AbrirDevocional {...props} />;
+  return <Ventana {...props} />;
+}
+
+/** Abre la pantalla del devocional y cierra la ventana que lo pedía, sin mostrarla. */
+function AbrirDevocional({ book, chapter, verse, hasta, pensar, onClose }: Props) {
+  useEffect(() => {
+    navigate(() => router.push(devocionalHref(book.id, chapter, verse, hasta, !!pensar) as never), 'forward');
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+function Ventana({ book, chapter, verse: given, hasta: hastaDado, word, onClose, enfoque: initial, pensar }: Props) {
   const teclado = useTecladoPanel();
   const colors = useColors();
   // Abierto en un versículo, se puede pasar al estudio de todo el capítulo (y volver): es otro estudio guardado.
@@ -91,7 +107,7 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
   const tramo = hasta ? `${verse}-${hasta}` : verse;
   const { settings, update } = useSettings();
   // «¿Por qué esta palabra?» siempre es estudio profundo.
-  const [chosen, setChosen] = useState<Enfoque>(initial ?? settings.enfoque);
+  const [chosen, setChosen] = useState<Enfoque>(initial ?? (settings.enfoque === 'devocional' ? 'profundo' : settings.enfoque));
   const mode: Enfoque = word ? 'profundo' : chosen;
   // Al seguir un enlace o ir a /entrar, la ventana se oculta para no tapar esa pantalla y vuelve al regresar.
   const focused = useIsFocused();
@@ -172,6 +188,11 @@ export default function StudyPanel({ book, chapter, verse: given, hasta: hastaDa
 
   const switchMode = (next: Enfoque) => {
     if (next === mode) return;
+    // El devocional se hace en su pantalla completa; la ventana queda en el estudio profundo.
+    if (next === 'devocional' && !word) {
+      navigate(() => router.push(devocionalHref(book.id, chapter, verse, hasta) as never), 'forward');
+      return;
+    }
     setChosen(next);
     update({ enfoque: next });
     setPeek(null);
