@@ -45,7 +45,15 @@ export const PISTAS: Pista[] = [
   // Himnos antiguos de dominio público tocados en piano suave sobre el pad (Mike, 2026-12-18), también de pads.py.
   { id: 'gracia', nombre: 'Gracia', detalle: 'Sublime gracia, en piano lento', bucle: 51.3, diaria: true, nueva: true },
   { id: 'doxologia', nombre: 'Doxología', detalle: '«A Dios el Padre celestial», en piano', bucle: 47.6, diaria: true, nueva: true },
-  { id: 'alegria', nombre: 'Alegría', detalle: 'Himno de la alegría, en piano', bucle: 57.6, diaria: true, nueva: true },
+  // Grabaciones libres de Freesound (CC0, sin crédito obligatorio; ficha en pipeline/ambiente/traidas.json) y ruido
+  // suave hecho aquí (pipeline/ambiente/bucle.py). Mike las eligió el 2026-12-18.
+  { id: 'penumbra', nombre: 'Penumbra', detalle: 'Un fondo quieto, casi en sombra', bucle: 0, diaria: true, nueva: true },
+  { id: 'orilla', nombre: 'Orilla', detalle: 'Guitarra junto al mar', bucle: 0, diaria: true, nueva: true },
+  { id: 'rio', nombre: 'Río', detalle: 'Agua que corre entre piedras', bucle: 0, diaria: true, nueva: true },
+  { id: 'viento', nombre: 'Viento suave', detalle: 'Brisa entre los árboles', bucle: 0, diaria: true, nueva: true },
+  { id: 'pajaros', nombre: 'Pájaros', detalle: 'Una mañana en el bosque', bucle: 0, diaria: true, nueva: true },
+  { id: 'rosa', nombre: 'Ruido rosa', detalle: 'Un murmullo parejo, para concentrarse', bucle: 67, diaria: true, nueva: true },
+  { id: 'marron', nombre: 'Ruido marrón', detalle: 'Grave y quieto, como el mar lejos', bucle: 67, diaria: true, nueva: true },
 ];
 
 /** Las que se turnan como música del día del devocional. */

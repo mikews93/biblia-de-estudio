@@ -32,7 +32,7 @@ async function api(ruta, params = {}) {
 }
 
 async function bajar(s, archivo) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     try {
       const r = await fetch(s.previews['preview-hq-mp3'], { signal: AbortSignal.timeout(90_000) });
       if (!r.ok) throw new Error(String(r.status));
@@ -56,13 +56,21 @@ for (const [id, fs, dbfs] of ELEGIDAS) {
   fichas.push(ficha(id, s, dbfs));
 }
 for (const [id, q, dbfs] of NATURALEZA) {
-  const { results } = await api('search/text/', { query: q, filter: 'license:"Creative Commons 0" duration:[60 TO 600]', sort: 'rating_desc', page_size: '30' });
+  const { results } = await api('search/text/', { query: q, filter: 'license:"Creative Commons 0" duration:[60 TO 300]', sort: 'rating_desc', page_size: '30' });
   const buenas = results.filter((s) => s.num_ratings >= 3 && !MAL.some((m) => `${s.name} ${s.tags.join(' ')}`.toLowerCase().includes(m)));
-  for (const [i, s] of buenas.slice(0, 2).entries()) {
-    const nombre = i === 0 ? id : `${id}-2`;
-    await bajar(s, `${nombre}.mp3`);
-    fichas.push(ficha(nombre, s, dbfs, i > 0));
+  let n = 0;
+  for (const s of buenas) {
+    const nombre = n === 0 ? id : `${id}-2`;
+    try {
+      await bajar(s, `${nombre}.mp3`);
+    } catch (e) {
+      console.error(String(e));
+      continue;
+    }
+    fichas.push(ficha(nombre, s, dbfs, n > 0));
+    if (++n >= 2) break;
   }
+  if (!n) throw new Error(`Nada para ${id}`);
 }
 await writeFile(path.join(process.cwd(), 'pipeline', 'ambiente', 'traidas.json'), JSON.stringify(fichas, null, 1) + '\n');
 console.log(fichas.map((f) => `${f.id} ← ${f.titulo} (${f.autor})`).join('\n'));
