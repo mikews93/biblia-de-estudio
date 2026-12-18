@@ -119,6 +119,10 @@ async function devocional(prefix, opts) {
   await p.getByRole('button', { name: /^Música:/ }).click();
   await wait(600);
   await shot(p, `${prefix}-5-musica`);
+  // Los himnos van al final de la fila de carátulas.
+  await p.getByText('Doxología', { exact: true }).last().scrollIntoViewIfNeeded();
+  await wait(400);
+  await shot(p, `${prefix}-5b-himnos`);
   await p.getByLabel('Cerrar', { exact: true }).click();
   await p.getByRole('button', { name: 'Amén · Terminar' }).click();
   await wait(800);

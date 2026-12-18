@@ -107,6 +107,34 @@ def pulsadas(total: int, notas, cada: float, brillo: float, rng, arpegio: bool =
     return out
 
 
+def piano(total: int, melodia, pulso: float, rng) -> np.ndarray:
+    """Melodía en un piano suave (de fieltro): armónicos que se apagan más rápido cuanto más agudos, ataque blando y
+    una cola que sigue sonando bajo la nota siguiente. melodia: [(nota o 'R', pulsos)]."""
+    out = np.zeros((2, total))
+    pos = 0.0
+    for i, (nota, pulsos) in enumerate(melodia):
+        inicio, pos = pos, pos + pulsos * pulso
+        if nota == 'R':
+            continue
+        f0 = hz(nota)
+        largo = int((pulsos * pulso + 4.0) * SR)
+        t = np.arange(largo) / SR
+        s = np.zeros(largo)
+        for k in range(1, 7):
+            inarm = 1 + 0.0004 * k * k
+            s += (0.6 ** (k - 1)) * np.sin(2 * np.pi * f0 * k * inarm * t + rng.uniform(0, 6.28)) * np.exp(-t * (0.5 + 0.9 * k))
+        s *= np.minimum(1, t / 0.012)
+        # al soltar la tecla la nota cae más rápido, sin cortarse
+        suelta = int(pulsos * pulso * 1.05 * SR)
+        s[suelta:] *= np.exp(-np.arange(largo - suelta) / SR / 0.9)
+        s *= rng.uniform(0.82, 1.0) * (0.85 if f0 > 600 else 1.0)
+        idx = (int(inicio * SR) + np.arange(largo)) % total
+        pan = 0.5 + 0.12 * np.sin(i * 0.7)
+        np.add.at(out[0], idx, s * (1 - pan))
+        np.add.at(out[1], idx, s * pan)
+    return out
+
+
 def ruido(total: int, corte: float, olas: float, rng) -> np.ndarray:
     """Ruido suave filtrado (lluvia en el techo o viento en el monte), que sube y baja `olas` veces por vuelta."""
     x = rng.standard_normal((2, total))
@@ -209,6 +237,47 @@ PISTAS = {
         dur=18, brillo=0.3, corte=1500, reverb=6.5, mezcla=0.65,
         ruido=(700, 2, 0.35), campanas=(['D5', 'A5', 'E6'], 4),
     ),
+    # Himnos antiguos tocados aquí (Mike, 2026-12-18): melodías de dominio público en piano suave sobre el pad.
+    # Sublime gracia (NEW BRITAIN, 1829), en Sol, 3/4.
+    'gracia': dict(
+        acordes=[['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'],
+                 ['G2', 'D3', 'B3'], ['D3', 'A3', 'F#3'], ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'],
+                 ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'], ['E2', 'B2', 'G3'], ['G2', 'D3', 'B3'],
+                 ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3']],
+        dur=2.7, brillo=0.3, corte=2600, reverb=4.5, mezcla=0.5, pad=0.45,
+        piano=([('R', 2), ('D4', 1),
+                ('G4', 2), ('B4', .5), ('G4', .5), ('B4', 2), ('A4', 1), ('G4', 2), ('E4', 1), ('D4', 2), ('D4', 1),
+                ('G4', 2), ('B4', .5), ('G4', .5), ('B4', 2), ('A4', 1), ('D5', 5), ('B4', 1),
+                ('D5', 2), ('B4', .5), ('D5', .5), ('B4', 2), ('G4', 1), ('D4', 2), ('E4', 1), ('G4', 2), ('E4', 1),
+                ('D4', 2), ('D4', 1), ('G4', 2), ('B4', .5), ('G4', .5), ('B4', 2), ('A4', 1), ('G4', 3), ('R', 6)], 0.9),
+    ),
+    # Doxología (OLD HUNDREDTH, 1551), en Sol: cada frase empieza y termina larga.
+    'doxologia': dict(
+        acordes=[['G2', 'D3', 'B3'], ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'],
+                 ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'],
+                 ['D3', 'A3', 'F#3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3']],
+        dur=3.4, brillo=0.3, corte=2600, reverb=5.0, mezcla=0.55, pad=0.45,
+        piano=([('G4', 2), ('G4', 1), ('F#4', 1), ('E4', 1), ('D4', 1), ('G4', 1), ('A4', 1), ('B4', 2), ('R', 2),
+                ('B4', 2), ('B4', 1), ('B4', 1), ('A4', 1), ('G4', 1), ('C5', 1), ('B4', 1), ('A4', 2), ('R', 2),
+                ('G4', 2), ('A4', 1), ('B4', 1), ('A4', 1), ('G4', 1), ('E4', 1), ('F#4', 1), ('G4', 2), ('R', 2),
+                ('D5', 2), ('B4', 1), ('G4', 1), ('A4', 1), ('C5', 1), ('B4', 1), ('A4', 1), ('G4', 2), ('R', 10)], 0.85),
+    ),
+    # Himno de la alegría (Beethoven, 1824), en Do, despacio.
+    'alegria': dict(
+        acordes=[['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'],
+                 ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'],
+                 ['G2', 'D3', 'B3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'], ['G2', 'D3', 'B3'], ['C3', 'G3', 'E3'],
+                 ['C3', 'G3', 'E3'], ['F2', 'C3', 'A3'], ['C3', 'G3', 'E3']],
+        dur=3.2, brillo=0.3, corte=2600, reverb=4.5, mezcla=0.5, pad=0.45,
+        piano=([('E4', 1), ('E4', 1), ('F4', 1), ('G4', 1), ('G4', 1), ('F4', 1), ('E4', 1), ('D4', 1),
+                ('C4', 1), ('C4', 1), ('D4', 1), ('E4', 1), ('E4', 1.5), ('D4', .5), ('D4', 2),
+                ('E4', 1), ('E4', 1), ('F4', 1), ('G4', 1), ('G4', 1), ('F4', 1), ('E4', 1), ('D4', 1),
+                ('C4', 1), ('C4', 1), ('D4', 1), ('E4', 1), ('D4', 1.5), ('C4', .5), ('C4', 2),
+                ('D4', 1), ('D4', 1), ('E4', 1), ('C4', 1), ('D4', 1), ('E4', .5), ('F4', .5), ('E4', 1), ('C4', 1),
+                ('D4', 1), ('E4', .5), ('F4', .5), ('E4', 1), ('D4', 1), ('C4', 1), ('D4', 1), ('G3', 2),
+                ('E4', 1), ('E4', 1), ('F4', 1), ('G4', 1), ('G4', 1), ('F4', 1), ('E4', 1), ('D4', 1),
+                ('C4', 1), ('C4', 1), ('D4', 1), ('E4', 1), ('D4', 1.5), ('C4', .5), ('C4', 2), ('R', 8)], 0.8),
+    ),
 }
 
 
@@ -220,6 +289,10 @@ def render(nombre: str, p: dict) -> np.ndarray:
         notas, cada, brillo, arpegio = p['pulsadas']
         pul = pulsadas(total, notas, cada, brillo, rng, arpegio)
         x += pul * np.max(np.abs(x)) / max(np.max(np.abs(pul)), 1e-9) * 1.6
+    if 'piano' in p:
+        notas, pulso = p['piano']
+        pi = piano(total, notas, pulso, rng)
+        x += pi * np.max(np.abs(x)) / max(np.max(np.abs(pi)), 1e-9) * 2.2
     if 'campanas' in p:
         notas, cuantas = p['campanas']
         x += campanas(total, notas, cuantas, rng) * np.max(np.abs(x)) * 0.35

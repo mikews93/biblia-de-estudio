@@ -132,3 +132,12 @@ describe('si una pista no carga, suena otra', () => {
     expect(fakes.length).toBe(2 * INTENTOS_CARGA);
   });
 });
+
+describe('archivos de las pistas', () => {
+  it('cada pista tiene su MP3 y los himnos entran en la música del día', async () => {
+    const fs = await import('node:fs');
+    const { PISTAS_DIARIAS } = await import('./ambiente');
+    for (const p of PISTAS) expect(fs.existsSync(`public/audio/ambiente/${p.id}.mp3`)).toBe(true);
+    for (const id of ['gracia', 'doxologia', 'alegria']) expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
+  });
+});
