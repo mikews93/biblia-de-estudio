@@ -14,7 +14,10 @@ const API = 'https://rest.api.bible/v1';
 const KEY = process.env.API_BIBLE_KEY;
 const YV_API = 'https://api.youversion.com/v1';
 const YV_KEY = process.env.YVP_APP_KEY;
-const LIST_TTL = 6 * 60 * 60 * 1000;
+// API.Bible (plan Starter) da 5.000 llamadas al mes: la lista de Biblias de la clave se pide una vez al día.
+const LIST_TTL = 24 * 60 * 60 * 1000;
+// Su licencia deja guardar capítulos sueltos hasta 14 días: en la caché de Vercel quedan 13.
+const API_BIBLE_CACHE = 'public, s-maxage=1123200, stale-while-revalidate=86400';
 const YV_LIST_TTL = 30 * 60 * 1000;
 
 class HttpError extends Error {
@@ -31,9 +34,21 @@ async function apiBible<T>(pathAndQuery: string): Promise<T> {
   if (res.status === 401) throw new HttpError(503, 'La clave de API.Bible no es válida.');
   if (res.status === 403) throw new HttpError(403, 'Tu cuenta de API.Bible no tiene esta versión.');
   if (res.status === 404) throw new HttpError(404, 'Este capítulo no está en esta versión.');
+  if (res.status === 429) {
+    agotadaHasta = Date.now() + AGOTADA_PAUSA;
+    console.error('API.Bible: se acabaron las llamadas (429)');
+    throw new HttpError(503, AGOTADA);
+  }
   if (!res.ok) throw new HttpError(502, `API.Bible respondió ${res.status}.`);
   return (await res.json()) as T;
 }
+
+// Cuando API.Bible dice que se acabaron las llamadas del mes (429), no se le vuelve a preguntar en un rato:
+// las versiones que también están en YouVersion se leen por ahí.
+const AGOTADA = 'Se acabaron por ahora las lecturas de esta versión. Prueba más tarde o lee en otra.';
+const AGOTADA_PAUSA = 60 * 60 * 1000;
+let agotadaHasta = 0;
+const apiBibleAgotada = () => Date.now() < agotadaHasta;
 
 let accessCache: { at: number; ids: Promise<Set<string>> } | null = null;
 
@@ -104,10 +119,11 @@ function yvIdOf(v: Licensed, bibles: YvBible[]): number | undefined {
 /** De dónde se lee una versión: API.Bible si la clave la tiene, si no YouVersion; null si ninguna. */
 async function sourceOf(v: Licensed): Promise<{ apiBible: string } | { yv: number } | null> {
   const [api, yv] = await Promise.all([
-    KEY ? accessible().catch(() => new Set<string>()) : new Set<string>(),
+    KEY && v.bibleId ? accessible().catch(() => null) : new Set<string>(),
     YV_KEY ? yvAccessible() : ([] as YvBible[]),
   ]);
-  if (v.bibleId && api.has(v.bibleId)) return { apiBible: v.bibleId };
+  // Si la lista no llegó (p. ej. sin llamadas este mes), la versión no se esconde: la clave la sigue teniendo.
+  if (v.bibleId && (api === null || api.has(v.bibleId))) return { apiBible: v.bibleId };
   const yvId = yvIdOf(v, yv);
   return yvId ? { yv: yvId } : null;
 }
@@ -206,7 +222,7 @@ export async function GET(request: Request) {
         // guardable: por API.Bible, los últimos capítulos leídos se pueden guardar unos días en el dispositivo
         return source ? [{ id, abbr, name, credit, links, licensed: true, guardable: 'apiBible' in source }] : [];
       });
-      return json({ versions }, 200, 'public, s-maxage=3600, stale-while-revalidate=86400');
+      return json({ versions }, 200, 'public, s-maxage=21600, stale-while-revalidate=86400');
     }
     const version = licensedById(query.get('v') ?? '');
     const book = (query.get('book') ?? '').toLowerCase();
@@ -215,22 +231,27 @@ export async function GET(request: Request) {
     if (!/^[1-3]?[a-z]{2,3}$/.test(book) || !Number.isInteger(chapter) || chapter < 1 || chapter > 150) {
       return json({ error: 'Falta el libro o el capítulo.' }, 400);
     }
-    const source = await sourceOf(version);
-    if (!source) throw new HttpError(403, 'Esta versión no está disponible.');
-    // API.Bible permite guardar capítulos sueltos (menos de 500 versículos seguidos) hasta 14 días: un día en el CDN.
     const cache = 'public, s-maxage=86400, stale-while-revalidate=3600';
-    if ('yv' in source) {
+    const porYouversion = async (yvId: number) => {
       const [res, copyright] = await Promise.all([
         youversion<{ content: string }>(
           // Las notas al pie van con el texto: Bíblica pide que se puedan leer.
-          `bibles/${source.yv}/passages/${book.toUpperCase()}.${chapter}?format=html&include_headings=false&include_notes=true`,
+          `bibles/${yvId}/passages/${book.toUpperCase()}.${chapter}?format=html&include_headings=false&include_notes=true`,
         ),
-        yvCopyrightOf(source.yv),
+        yvCopyrightOf(yvId),
       ]);
       const { verses, notes } = chapterHtml(res.content);
       if (!verses.length) throw new HttpError(404, 'Este capítulo no está en esta versión.');
       return json({ verses, notes, copyright: copyright ?? version.credit, fums: null }, 200, cache);
+    };
+    const enYouversion = async () => (YV_KEY ? yvIdOf(version, await yvAccessible()) : undefined);
+    // Por API.Bible directamente, sin pedir antes su lista de Biblias (cada pregunta gasta una de las 5.000 del mes).
+    if (!version.bibleId || !KEY || apiBibleAgotada()) {
+      const yvId = await enYouversion();
+      if (yvId) return await porYouversion(yvId);
+      throw version.bibleId && KEY ? new HttpError(503, AGOTADA) : new HttpError(403, 'Esta versión no está disponible.');
     }
+    const source = { apiBible: version.bibleId };
     const params = new URLSearchParams({
       'content-type': 'json',
       'include-notes': 'false',
@@ -240,9 +261,19 @@ export async function GET(request: Request) {
       'include-verse-spans': 'false',
       'fums-version': '3',
     });
-    const res = await apiBible<ChapterResponse>(
-      `bibles/${source.apiBible}/chapters/${book.toUpperCase()}.${chapter}?${params}`,
-    );
+    let res: ChapterResponse;
+    try {
+      res = await apiBible<ChapterResponse>(
+        `bibles/${source.apiBible}/chapters/${book.toUpperCase()}.${chapter}?${params}`,
+      );
+    } catch (err) {
+      // Sin llamadas o sin la versión en API.Bible: si YouVersion la tiene, se lee por ahí.
+      if (err instanceof HttpError && err.status !== 404) {
+        const yvId = await enYouversion().catch(() => undefined);
+        if (yvId) return await porYouversion(yvId);
+      }
+      throw err;
+    }
     const verses = chapterVerses(res.data.content);
     if (!verses.length) throw new HttpError(404, 'Este capítulo no está en esta versión.');
     return json(
@@ -253,7 +284,7 @@ export async function GET(request: Request) {
         guardable: true, // API.Bible deja guardar capítulos sueltos unos días en el dispositivo
       },
       200,
-      cache,
+      API_BIBLE_CACHE,
     );
   } catch (err) {
     const status = err instanceof HttpError ? err.status : 500;
