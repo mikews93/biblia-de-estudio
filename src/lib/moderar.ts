@@ -49,10 +49,13 @@ export function tieneContacto(texto: string) {
   if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|ly|io|xyz)\b/.test(t)) return true;
   if (/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/.test(t)) return true;
   if (/(^|\s)@[a-z0-9_.]{3,}/.test(t)) return true;
-  // Siete dígitos o más, aunque vengan con espacios, puntos o guiones (no versículos como 3:16 ni años como 2027).
-  // Las cifras con miles (1.100.000) tampoco.
-  const sinCifras = t.replace(/\d+:\d+(-\d+)?/g, '').replace(/\b\d{1,3}(?:[.,]\d{3})+\b/g, '');
-  if (/(\d[\s.\-()]*){7,}/.test(sinCifras)) return true;
+  // Teléfonos: grupos de 3 o más dígitos (300 123 4567, (604) 444-5555, +57 3001234567) que suman de 7 a 12. Así no
+  // cuentan versículos (3:16), listas de capítulos (3 16 17), cifras con miles (1.100.000) ni números largos.
+  const sinCitas = t.replace(/\d+:\d+(-\d+)?/g, '').replace(/\b\d{1,3}(?:[.,]\d{3})+\b/g, '');
+  for (const m of sinCitas.matchAll(/(?<![\d])(\+\d{1,3}[\s.-]?)?\(?\d{3,}\)?(?:[\s.-]?\(?\d{3,}\)?)*(?![\d])/g)) {
+    const n = m[0].replace(/\D/g, '').length;
+    if (n >= 7 && n <= 12) return true;
+  }
   return /whats?app|wasap|telegram|escr[ií]beme al|al privado|por interno|mi (n[uú]mero|cel|celular|insta|ig)\b/.test(t);
 }
 

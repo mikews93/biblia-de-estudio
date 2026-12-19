@@ -28,6 +28,10 @@ describe('moderar', () => {
     expect(tieneContacto('sígueme @hermana.ana')).toBe(true);
     expect(tieneContacto('háblame por WhatsApp')).toBe(true);
     expect(tieneContacto('Dios.me ama')).toBe(false);
+    expect(tieneContacto('llámame al (604) 444-5555')).toBe(true);
+    expect(tieneContacto('+57 3001234567')).toBe(true);
+    expect(tieneContacto('Publicación de prueba 1766180000000')).toBe(false);
+    expect(tieneContacto('Leí Juan 3 16 17 18 19 20 y 21')).toBe(false);
     expect(moderar('mi cel 3001234567', { contacto: false })).toEqual({ tipo: 'ok' });
   });
 
