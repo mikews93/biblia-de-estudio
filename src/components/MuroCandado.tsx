@@ -180,7 +180,7 @@ export default function MuroCandado({
           </View>
           {(aviso ?? error) && (
             <Text style={{ color: colors.warm, fontSize: 14, lineHeight: 20 }} testID={`${testID}-aviso`}>
-              {aviso ?? error}
+              {aviso ? t(aviso) : error}
             </Text>
           )}
           {pausa}
