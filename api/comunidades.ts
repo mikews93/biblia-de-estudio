@@ -1899,7 +1899,7 @@ const actions: Record<string, Handler> = {
     const raw = (body.datos ?? {}) as Json;
     const datos =
       tipo === 'resaltado'
-        ? { color: HIGHLIGHTS.includes(raw.color as string) ? raw.color : 'amarillo' }
+        ? { color: HIGHLIGHTS.includes(raw.color as string) || /^#[0-9a-f]{6}$/i.test(String(raw.color)) ? raw.color : 'amarillo' }
         : tipo === 'imagen'
           ? datosDeImagen(raw)
           : {};

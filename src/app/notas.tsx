@@ -6,7 +6,7 @@ import { LockIcon } from '@/components/icons';
 import NoteEditor from '@/components/NoteEditor';
 import { Chips, IconText, text } from '@/components/comunidad/ui';
 import { Book, getBooks, getChapter } from '@/lib/data';
-import { HIGHLIGHT_COLORS, HighlightColor, useAllHighlights } from '@/lib/highlights';
+import { HIGHLIGHT_COLORS, ColorBase, HighlightColor, colorDe, esPropio, useAllHighlights } from '@/lib/highlights';
 import { parseNoteKey, useNotes } from '@/lib/notas';
 import { verseHref } from '@/lib/routes';
 import { Colors, serif, useColors } from '@/lib/theme';
@@ -38,9 +38,13 @@ export default function MisNotas() {
   const filters: { value: Filter; label: string }[] = [
     { value: 'todo', label: t('Todo') },
     { value: 'notas', label: `Notas (${Object.keys(notes).length})` },
-    ...(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[])
+    ...(Object.keys(HIGHLIGHT_COLORS) as ColorBase[])
       .filter((c) => Object.values(marks).some((m) => m.color === c))
       .map((c) => ({ value: c, label: `● ${c[0].toUpperCase()}${c.slice(1)}` })),
+    ...[...new Set(Object.values(marks).map((m) => m.color))].filter(esPropio).map((c, i) => ({
+      value: c as Filter,
+      label: `● ${t('Tu color')}${i ? ` ${i + 1}` : ''}`,
+    })),
   ];
 
   return (
@@ -116,11 +120,11 @@ function Item({
     <View style={[styles.item, { borderColor: colors.border }]}>
       <Pressable onPress={() => navigate(() => router.push(verseHref(book, chapter, verse)), 'forward')} accessibilityRole="link">
         <View style={styles.refRow}>
-          {color && <View style={[styles.dot, { backgroundColor: HIGHLIGHT_COLORS[color] }]} />}
+          {color && <View style={[styles.dot, { backgroundColor: colorDe(color) }]} />}
           <Text style={{ color: colors.accent, fontWeight: '700' }}>{reference}</Text>
         </View>
         <Text
-          style={[styles.verse, { color: colors.text, backgroundColor: color ? HIGHLIGHT_COLORS[color] : undefined }]}
+          style={[styles.verse, { color: colors.text, backgroundColor: colorDe(color) }]}
           numberOfLines={note ? 2 : 4}
         >
           {verseText}

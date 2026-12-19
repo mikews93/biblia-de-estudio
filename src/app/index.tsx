@@ -22,18 +22,21 @@ import {
   ArrowRightIcon,
   ChevronRightIcon,
   FlameIcon,
+  PrayIcon,
   type IconProps,
   RepeatIcon,
-  PrayIcon,
 } from '@/components/icons';
 import { avisoHoy, usePropositos } from '@/lib/propositos';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
 import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
+import MiAnoHoy from '@/components/hoy/MiAnoHoy';
 import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
 import { kickerReto, retarA, useRetosParaMi } from '@/components/reto/RetosCard';
 import { lineaPresencia } from '@/lib/retoTexto';
+import { desdeCuando, oracionDeHoy } from '@/lib/orandoHoy';
+import { responder, useOraciones } from '@/lib/oraciones';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
 import SermonDelDia from '@/components/hoy/SermonDelDia';
@@ -101,6 +104,7 @@ function Today() {
   const plans = usePlans();
   const words = useWords();
   const due = dueCards(useCards()).length;
+  const orando = oracionDeHoy(useOraciones());
   const semana = semanaActiva(useSemanas().semanas);
   const [books, setBooks] = useState<Book[]>([]);
   const last = useLastRead();
@@ -466,6 +470,35 @@ function Today() {
                   testID="reto-tarea-hoy"
                 />
               )}
+              {orando && (
+                <FilaHoy
+                  key="orando"
+                  colors={colors}
+                  calida
+                  icono={<PrayIcon color={colors.warm} size={20} />}
+                  kicker={t('Sigues orando por')}
+                  acento={colors.warm}
+                  titulo={orando.oracion.titulo}
+                  detalle={[t(desdeCuando(orando.dias)), orando.otras ? (orando.otras === 1 ? t('1 petición más') : t('{n} peticiones más', { n: orando.otras })) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  onPress={() => {
+                    tocar('hoy', 'orando');
+                    navigate(() => router.push('/diario?vista=oraciones' as never), 'forward');
+                  }}
+                  accion={{
+                    label: t('Dios respondió'),
+                    icono: <CheckIcon color={colors.warm} size={14} />,
+                    testID: 'orando-respondio',
+                    onPress: () => {
+                      tocar('hoy', 'dios-respondio');
+                      void responder(orando.oracion.id, '');
+                    },
+                  }}
+                  label={t('Sigues orando por {titulo}', { titulo: orando.oracion.titulo })}
+                  testID="hoy-orando"
+                />
+              )}
               {semana && <SemanaFila key="semana" semana={semana} colors={colors} />}
               {activePlans.map((p) => (
                 <PlanFila key={p.id} plan={p} books={books} words={words} colors={colors} />
@@ -492,6 +525,7 @@ function Today() {
 
         <View style={ancho ? styles.derecha : styles.pila}>
           <HoyEnZarza colors={colors} columna={ancho}>
+            <MiAnoHoy key="mi-ano" />
             {books.length > 0 && <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" />}
             <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} />
             {upcoming && upcomingTint && <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} />}

@@ -92,19 +92,25 @@ function Devocional() {
                 <Text style={[styles.pensarText, { color: colors.text }]}>{questionOfTheDay()}</Text>
               </View>
             )}
-            {/* Dos puertas lado a lado, para que el Amén quepa sin bajar (Mike 2026-12-18). */}
-            <View style={styles.puertas}>
+            {/* Las puertas como filas de un índice, sin cajas (Mike, 2026-12-18: la caja de «Ir más hondo» no le gustaba). */}
+            <View style={[styles.puertas, { borderColor: colors.border }]}>
               <Pressable
                 onPress={hondo}
                 accessibilityRole="button"
                 accessibilityLabel={t('Ir más hondo: estudio profundo de {pasaje}', { pasaje: passage })}
-                style={({ pressed }) => [styles.puerta, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.8 }]}
+                style={({ pressed }) => [styles.puerta, pressed && { opacity: 0.7 }]}
+                testID="devocional-hondo"
               >
-                <View style={[styles.hondoIcon, { backgroundColor: colors.accentSoft }]}>
-                  <SparkIcon color={colors.accent} size={17} />
+                <View style={[styles.hondoIcon, { backgroundColor: colors.accent }]}>
+                  <SparkIcon color={colors.background} size={18} />
                 </View>
-                <Text style={[styles.kicker, { color: colors.accent }]}>{t('IR MÁS HONDO')}</Text>
-                <Text style={[styles.puertaTitulo, { color: colors.text }]}>{t('Estudio profundo')}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.puertaTitulo, { color: colors.text }]}>{t('Ir más hondo')}</Text>
+                  <Text style={[styles.puertaDetalle, { color: colors.muted }]} numberOfLines={1}>
+                    {t('Contexto, original y preguntas')}
+                  </Text>
+                </View>
+                <ChevronRightIcon color={colors.accent} size={18} />
               </Pressable>
               <VocesIglesia book={book} chapter={chapter} verse={verse} colors={colors} compacta />
             </View>
@@ -137,9 +143,10 @@ const styles = StyleSheet.create({
   pensar: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16 },
   pensarText: { fontSize: 17, lineHeight: 25, marginTop: 6, fontFamily: serif, fontStyle: 'italic' },
   hondo: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
-  hondoIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  puertas: { flexDirection: 'row', gap: 10 },
-  puerta: { flex: 1, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 4 },
-  puertaTitulo: { fontFamily: serif, fontSize: 17, lineHeight: 22 },
+  hondoIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  puertas: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 4 },
+  puerta: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
+  puertaTitulo: { fontFamily: serif, fontSize: 19, lineHeight: 24 },
+  puertaDetalle: { fontSize: 13, marginTop: 2 },
   hondoTitle: { fontFamily: serif, fontSize: 18, lineHeight: 24, marginTop: 2 },
 });
