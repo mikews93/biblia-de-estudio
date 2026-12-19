@@ -123,7 +123,7 @@ function Profundo() {
             onAsk={est.ask}
             onStop={est.stop}
             onClear={est.clearMine}
-            placeholder={t('Pregunta sobre {title}', { title: passage })}
+            placeholder={t('Pregunta lo que quieras')}
             disabled={!first?.text}
             colors={colors}
           />

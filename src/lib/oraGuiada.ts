@@ -16,6 +16,27 @@ export const PEDIDOS = [
   'Por alguien que no conoce a Jesús',
 ];
 
+const llave = (s: string) => s.trim().toLocaleLowerCase('es');
+
+/** Los generales que quedan junto a los del pasaje: siempre a mano, pero menos. */
+export const PEDIDOS_SIEMPRE = ['Por mi familia', 'Por mi salud', 'Por mi iglesia', 'Por alguien que no conoce a Jesús'];
+
+/**
+ * Los pedidos de «Pide»: primero los que salen del pasaje (los escribe la IA con el devocional) y después unos pocos
+ * generales; sin pasaje (devocionales guardados de antes), la lista general entera.
+ */
+export function pedidosDelDia(delPasaje: string[]): { pasaje: string[]; generales: string[] } {
+  const vistos = new Set<string>();
+  const pasaje = delPasaje.filter((p) => {
+    const k = llave(p);
+    if (!k || vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+  const generales = (pasaje.length ? PEDIDOS_SIEMPRE : PEDIDOS).filter((p) => !vistos.has(llave(p)));
+  return { pasaje, generales };
+}
+
 export function ordenarPistas<T extends { label: string }>(pistas: T[]): T[] {
   const lugar = (l: string) => {
     const i = (ORDEN_ORA as readonly string[]).indexOf(l);
@@ -23,8 +44,6 @@ export function ordenarPistas<T extends { label: string }>(pistas: T[]): T[] {
   };
   return [...pistas].sort((a, b) => lugar(a.label) - lugar(b.label));
 }
-
-const llave = (s: string) => s.trim().toLocaleLowerCase('es');
 
 /**
  * Qué hacer con los pedidos tocados: los que ya están abiertos en el diario de oración (mismo título, sin respuesta)

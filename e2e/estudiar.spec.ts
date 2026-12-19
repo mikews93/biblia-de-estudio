@@ -232,8 +232,9 @@ test('el devocional se abre a pantalla completa desde el versículo y también s
   await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
 
   const pregunta = `¿Qué es el mundo aquí? ${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
-  const caja = page.getByPlaceholder('¿Qué no entiendes de Juan 3:16?');
-  // Vacía mide una línea aunque el texto de ejemplo no quepa (field-sizing medía también el ejemplo).
+  // El texto de ayuda es corto: con el nombre del pasaje no cabía en el teléfono (Mike, 2026-12-19).
+  const caja = page.getByPlaceholder('¿Qué no entiendes?');
+  // Vacía mide una línea (field-sizing medía también el ejemplo).
   expect((await caja.boundingBox())!.height).toBeLessThan(60);
   await caja.fill(pregunta);
   await page.getByLabel('Enviar pregunta').first().click();
