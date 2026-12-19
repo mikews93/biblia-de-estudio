@@ -86,6 +86,25 @@ const derecha = async (p) => {
   await wait(400);
 };
 
+if (process.env.SOLO_PROFUNDO) {
+  const q = await page({});
+  await q.goto(`${BASE}/juan/15`);
+  await q.goto(`${BASE}/profundo/juan/15?v=1`);
+  await q.getByText('Momento histórico').first().waitFor();
+  for (let i = 0; i < 12; i++) {
+    const b = q.getByRole('button', { name: /^Seguir a/ });
+    if (!(await b.count())) break;
+    await b.click();
+    await wait(250);
+  }
+  await shot(q, '5-profundo-final');
+  await q.getByRole('button', { name: 'Terminar', exact: true }).click();
+  await wait(800);
+  console.log('después de terminar:', q.url());
+  await browser.close();
+  process.exit(0);
+}
+
 const p = await page({});
 await p.goto(`${BASE}/devocional/juan/15?v=5`);
 await p.getByText('Aquiétate').first().waitFor();

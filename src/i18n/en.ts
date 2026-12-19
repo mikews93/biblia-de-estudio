@@ -2232,6 +2232,8 @@ const en: Record<string, string> = {
   "Pregunta sobre {greek}": "Question about {greek}",
   "Pregunta sobre {title}": "Question about {title}",
   "Pregunta lo que quieras": "Ask anything",
+  "Terminar": "Finish",
+  "Terminar el estudio": "Finish the study",
   "Pregunta {hechas} de {total}": "Question {hechas} of {total}",
   "Pregunta {t} de {length}": "Question {t} of {length}",
   "Preguntar": "Ask",
