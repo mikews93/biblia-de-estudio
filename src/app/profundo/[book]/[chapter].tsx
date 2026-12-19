@@ -7,7 +7,7 @@ import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
-import { BotonCerrar, Marco, PreguntasAbajo, Problema, abrirCita, usePasajeDeRuta, useEstudio } from '@/components/estudio/EstudioPantalla';
+import { BotonCerrar, Marco, cerrarPantalla, PreguntasAbajo, Problema, abrirCita, usePasajeDeRuta, useEstudio } from '@/components/estudio/EstudioPantalla';
 import Historias from '@/components/estudio/Historias';
 import { ChevronRightIcon } from '@/components/icons';
 import { MusicaPildora } from '@/components/MusicaDevocional';
@@ -101,6 +101,7 @@ function Profundo() {
         actual={actual}
         puedeSeguir={actual < partes.length - 1}
         onIr={ir}
+        alTerminar={listo ? cerrarPantalla : undefined}
         colors={colors}
         scrollRef={scroll}
         izquierda={<BotonCerrar colors={colors} label={t('Cerrar el estudio')} />}
@@ -123,7 +124,7 @@ function Profundo() {
             onAsk={est.ask}
             onStop={est.stop}
             onClear={est.clearMine}
-            placeholder={t('Pregunta sobre {title}', { title: passage })}
+            placeholder={t('Pregunta lo que quieras')}
             disabled={!first?.text}
             colors={colors}
           />
@@ -188,6 +189,15 @@ function Profundo() {
                 onCite={setPeek}
               />
             )}
+            {/* El final del estudio: un botón claro para salir, además de la franja derecha. */}
+            <Pressable
+              onPress={cerrarPantalla}
+              accessibilityRole="button"
+              testID="profundo-terminar"
+              style={({ pressed }) => [styles.terminar, { backgroundColor: colors.warm }, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={[styles.terminarTexto, { color: colors.background }]}>{t('Terminar el estudio')}</Text>
+            </Pressable>
           </View>
         )}
       </Historias>
@@ -201,5 +211,7 @@ const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   num: { fontFamily: serif, fontSize: 20, fontWeight: '700', width: 22 },
   filaTitulo: { flex: 1, fontSize: 16, fontWeight: '600' },
+  terminar: { alignSelf: 'center', borderRadius: 26, paddingHorizontal: 28, paddingVertical: 14, marginTop: 6 },
+  terminarTexto: { fontSize: 16, fontWeight: '700' },
   cargando: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'center', paddingVertical: 12 },
 });

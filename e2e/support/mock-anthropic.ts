@@ -66,7 +66,7 @@ ${llevar}`,
 const DEVOCIONAL = SEMANA.split('## Día 4 · ')[1]
   .split('\n\n## Día 5')[0]
   .replace(/^[^\n]*\n(Pasaje|Del domingo)[^\n]*\n(Del domingo[^\n]*\n)?/, '')
-  .replace(/^### /gm, '## ');
+  .replace(/^### /gm, '## ') + '\n\n## Pedidos\n- Por un corazón que obedezca\n- Por vivir libre del pecado\n- Por fruto que dure';
 
 /**
  * Un relato con citas a pasajes concretos (la de jésed, la palabra de la semana en las pruebas): cada tramo cita el

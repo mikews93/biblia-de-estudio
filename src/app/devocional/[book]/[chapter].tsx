@@ -127,7 +127,7 @@ function Devocional() {
               onAsk={est.ask}
               onStop={est.stop}
               onClear={est.clearMine}
-              placeholder={t('¿Qué no entiendes de {title}?', { title: passage })}
+              placeholder={t('¿Qué no entiendes?')}
               disabled={!first?.text}
               colors={colors}
             />

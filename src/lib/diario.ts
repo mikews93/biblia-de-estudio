@@ -105,6 +105,8 @@ export type Devocional = {
   medita: string[];
   ora: { label: string; text: string }[];
   vive: string[];
+  /** Pedidos para tocar en «Pide» sacados del pasaje (Mike, 2026-12-19). Los devocionales de antes no los traen. */
+  pedidos: string[];
   llevar?: number;
 };
 
@@ -140,6 +142,10 @@ export function parseDevocional(text: string): Devocional {
     medita: bullets(find('medita')),
     ora,
     vive: bullets(find('vive')),
+    pedidos: bullets(find('pedido'))
+      .map((l) => l.replace(/⟦\d+⟧|\*+|[«»"“”]/g, '').replace(/[.;,]+$/, '').trim())
+      .filter((l) => l.length >= 4 && l.length <= 48)
+      .slice(0, 3),
     llevar: Number.isInteger(llevar) && llevar > 0 ? llevar : undefined,
   };
 }

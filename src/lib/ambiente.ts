@@ -182,6 +182,12 @@ let timer: ReturnType<typeof setInterval> | null = null;
 /** Cuándo empezó a cargar la pista que suena, y cuántas seguidas no cargaron. */
 let cargaDesde = 0;
 let fallos: string[] = [];
+/**
+ * Si la pista que suena ya cargó alguna vez. Desde ahí no se vigila la carga: al cruzar una vuelta, la voz que entra
+ * puede tardar un momento en cargar (Chrome de Android no la baja hasta que suena) y eso no es un fallo. Antes se
+ * tomaba por fallo y saltaba a otra pista en cada vuelta, hasta rendirse y callarse (Mike, 2026-12-19).
+ */
+let cargada = false;
 
 const url = (id: string) => `${API}/audio/ambiente/${id}.mp3`;
 
@@ -203,7 +209,12 @@ function soltar() {
 /** Si la pista no cargó a tiempo, suena otra de las del día; tras INTENTOS_CARGA seguidas, se apaga. */
 function vigilarCarga(): boolean {
   const cur = voces[activa];
-  if (!pista || !cur || !state.sonando || cur.player.isLoaded !== false) return false;
+  if (cargada || !pista || !cur || !state.sonando) return false;
+  if (voces.some((v) => v.player.isLoaded)) {
+    cargada = true;
+    fallos = [];
+    return false;
+  }
   if (Date.now() - cargaDesde < ESPERA_CARGA * 1000) return false;
   fallos = [...fallos, pista.id];
   const elegida = state.elegida;
@@ -268,6 +279,7 @@ export async function playAmbiente(id?: string, { ya = false, respaldo = false }
     voces = [0, 1].map(() => ({ player: createAudioPlayer({ uri: url(next.id) }, { updateInterval: 500 }), gain: 0, target: 0, fade: ENTRADA }));
     activa = 0;
     cargaDesde = Date.now();
+    cargada = false;
   }
   pista = next;
   const v = voces[activa];
