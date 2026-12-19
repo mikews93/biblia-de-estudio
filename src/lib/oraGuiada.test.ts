@@ -52,3 +52,20 @@ describe('pedidos del día', () => {
     expect(d.llevar).toBe(22);
   });
 });
+
+describe('un devocional por pasaje y día', () => {
+  it('junta las dos entradas del mismo día sin perder lo que tenía cada una', async () => {
+    const { juntarDelDia } = await import('./diario');
+    const base = { book: 'rom', chapter: 6, verse: 23, reference: 'Romanos 6:23', palabra: '', oracion: '' };
+    const hoy = new Date(2026, 11, 19, 9).getTime();
+    const ayer = new Date(2026, 11, 18, 9).getTime();
+    const out = juntarDelDia([
+      { ...base, id: 'b', paso: '', pidio: ['Por mi iglesia'], created: hoy + 3600_000 },
+      { ...base, id: 'a', paso: 'Nombra un regalo de Dios', created: hoy },
+      { ...base, id: 'c', paso: 'Otro día', created: ayer },
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ id: 'a', paso: 'Nombra un regalo de Dios', pidio: ['Por mi iglesia'] });
+    expect(out[1].id).toBe('c');
+  });
+});
