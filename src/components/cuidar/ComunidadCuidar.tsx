@@ -127,6 +127,8 @@ export default function ComunidadCuidar({ colors }: { colors: Colors }) {
           <Dato label="Vieron publicaciones en el muro" valor={extras.verMuro} colors={colors} />
           <Dato label="Abrieron Publicar → publicaron" valor={extras.publicarAbrir} extra={`→ ${n(extras.publicar)}`} colors={colors} />
           <Dato label="Pidieron una amistad" valor={extras.pedirAmistad} colors={colors} />
+          <Dato label="Deslizaron sin cuenta" valor={extras.deslizarSinCuenta} colors={colors} />
+          <Dato label="Tocaron algo que pide cuenta" valor={extras.pedirCuenta} colors={colors} />
         </View>
       </View>
 

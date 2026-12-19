@@ -824,6 +824,9 @@ const friendIds = (sql: Sql, me: string) => sql`
   select case when de = ${me} then para else de end from amistades where aceptada and (de = ${me} or para = ${me})`;
 
 /** Lo que una persona puede ver: lo suyo, lo de sus amigos y lo público que no se ha reportado de más. */
+/** Quien mira sin cuenta: un id que no es de nadie (sin amigos, sin reacciones propias, sin bloqueos). */
+const NADIE = '00000000-0000-4000-8000-000000000000';
+
 const visible = (sql: Sql, me: string) => sql`
   (p.usuario_id = ${me}
     or p.usuario_id in (${friendIds(sql, me)})
@@ -1685,16 +1688,26 @@ const actions: Record<string, Handler> = {
    * reflexiones del banco de Zarza (sin ellos). Nada de esto sale en el muro; el cliente lo mezcla y aprende qué gusta.
    */
   async descubrir({ sql, body, request }) {
-    const user = await auth(sql, request);
+    // Sin cuenta también (Mike, 2026-12-19: quien llegaba a Comunidad sin cuenta solo veía «Entra»): entonces van solo
+    // las cosas de Zarza, sin nombres ni respuestas de nadie, y la cuenta se pide al reaccionar o comentar.
+    const user = request.headers.get('authorization') ? await auth(sql, request) : null;
+    const me = user?.id ?? NADIE;
     // Los videos y carruseles son publicaciones de Zarza fuera del muro: llevan reacciones y comentarios.
     await asegurarPublicacionesMedios(sql).catch((err) => console.error('medios', err));
     const items: Json[] = await posts(
       sql,
-      user.id,
-      sql`p.usuario_id = ${ZARZA_ID} and p.clave like 'medio:%'`,
-      80,
+      me,
+      user
+        ? sql`p.usuario_id = ${ZARZA_ID} and p.clave like 'medio:%'`
+        : // Sin cuenta no hay muro: el «Zarza del día» de esta semana va aquí, sin el aviso fijado.
+          sql`p.usuario_id = ${ZARZA_ID} and p.tipo <> 'historia'
+            and (p.clave like 'medio:%' or (coalesce(p.clave, '') not like 'medio:%'
+              and coalesce(p.datos->>'fijado', '') <> 'true' and p.actualizado > now() - ${`${DIAS_ZARZA} days`}::interval))`,
+      user ? 80 : 100,
       body.jovenes === true,
-    ).catch(() => []);
+    )
+      .then((lista) => (user ? lista : lista.map((p) => ({ ...p, respuesta: null, amigosReaccion: null }))))
+      .catch(() => []);
     const all = await books();
     const vacia = {
       audiencia: 'todos', libro: null, libroNombre: null, capitulo: null, versiculo: null, version: null, cita: null,

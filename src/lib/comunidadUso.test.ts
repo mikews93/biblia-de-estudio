@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { claveComunidadValida } from './comunidadClaves';
-import { type ComunidadUso, diagnostico, embudo, resumirGrupos } from './comunidadUso';
+import { type ComunidadUso, diagnostico, embudo, extrasEmbudo, resumirGrupos } from './comunidadUso';
 import { claveDeUsoValida } from './usoClaves';
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -61,7 +61,13 @@ describe('lo que dicen los números', () => {
   it('arma el camino desde abrir Comunidad', () => {
     const camino = embudo(base);
     expect(camino[0].n).toBe(50);
-    expect(camino[3]).toMatchObject({ paso: 'Abrieron Deslizar', n: 10, de: 20 });
+    expect(camino[1]).toMatchObject({ paso: 'Abrieron Deslizar (con o sin cuenta)', n: 10, de: 20 });
+  });
+
+  it('cuenta como «abrieron Deslizar» también a quien desliza sin cuenta', () => {
+    const conSin = { ...base, anonimas: [...base.anonimas, { clave: 'embudo:deslizar-sin-cuenta', n: 5, semana: 5 }] };
+    expect(embudo(conSin)[1].n).toBe(15);
+    expect(extrasEmbudo(conSin).deslizarSinCuenta).toBe(5);
   });
 
   it('dice lo importante: pocas cuentas con amigos, qué engancha, qué se pasa', () => {
