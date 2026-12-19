@@ -42,7 +42,9 @@ test('dos toques en un versículo de un amigo dan Amén con la llama, y otro dob
   await expect(amen).toHaveAttribute('aria-selected', 'true');
 });
 
-const conVideo = async (prueba: (ir: (page: Page) => Promise<Locator>, medio: string) => Promise<void>) => {
+const conVideo = async (request: APIRequestContext, prueba: (ir: (page: Page) => Promise<Locator>, medio: string) => Promise<void>) => {
+  // Una llamada antes crea las tablas de Zarza (zarza_medios) si esta prueba es la primera de su máquina.
+  await api(request, 'descubrir', {});
   const sql = postgres(DB, { max: 1, onnotice: () => {} });
   const texto = `Video amén ${Math.random().toString(36).slice(2, 7)}`;
   const [m] = await sql<{ id: string }[]>`
@@ -78,7 +80,7 @@ const conVideo = async (prueba: (ir: (page: Page) => Promise<Locator>, medio: st
 };
 
 test('en un video de Zarza dos toques dan Amén con la llama y no lo pausan', async ({ page, request }) => {
-  await conVideo(async (ir, medio) => {
+  await conVideo(request, async (ir, medio) => {
     const yo = await cuentaNueva(request, 'Lectora Video Amén');
     await conSesion(page, yo);
     const video = await ir(page);
@@ -93,8 +95,8 @@ test('en un video de Zarza dos toques dan Amén con la llama y no lo pausan', as
   });
 });
 
-test('sin cuenta, dos toques en un video llevan a crearla', async ({ page }) => {
-  await conVideo(async (ir) => {
+test('sin cuenta, dos toques en un video llevan a crearla', async ({ page, request }) => {
+  await conVideo(request, async (ir) => {
     const video = await ir(page);
     await video.getByTestId('video-tocar').dblclick({ position: { x: 100, y: 200 } });
     await expect(page).toHaveURL(/\/registro/);
