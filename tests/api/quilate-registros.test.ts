@@ -37,15 +37,18 @@ afterAll(() => {
 });
 
 describe('los avisos y errores de las funciones llegan a Quilate', () => {
-  it('console.warn y console.error van con su nivel, la fuente «api» y la llave tachada; console.log no', async () => {
+  it('console.warn y console.error y console.log van con su nivel, la fuente «api» y la llave tachada', async () => {
     const pantalla = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    console.log('solo en la consola');
+    const salida = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    console.log('citas corregidas');
     console.warn('la voz tardó');
     console.error('Falló Claude con sk-ant-api03-abcdefghijklmnop', new Error('se cortó'));
     pantalla.mockRestore();
+    salida.mockRestore();
     await quilate.quilate.flush();
     expect(new Set(llaves)).toEqual(new Set(['Bearer quilate_sk_prueba']));
     expect(renglones.map((r) => [r.level, r.message, r.source])).toEqual([
+      ['info', 'citas corregidas', 'api'],
       ['warn', 'la voz tardó', 'api'],
       ['error', 'Falló Claude con [tachado] Error: se cortó', 'api'],
     ]);
