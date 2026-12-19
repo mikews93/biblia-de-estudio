@@ -3658,6 +3658,20 @@ const pt: Record<string, string> = {
   "Sermones": "Sermões",
   "Ir más hondo": "Ir mais fundo",
   "Empieza con:": "Comece com:",
+  "Ya leíste {pasaje}.": "Você já leu {pasaje}.",
+  "Primero, {pasaje}.": "Primeiro, {pasaje}.",
+  "Si quieres, vuelve a leerlo aquí antes de empezar.": "Se quiser, leia de novo aqui antes de começar.",
+  "Lo lees aquí mismo, sin salir del reto. Si ya lo leíste, empieza de una.": "Leia aqui mesmo, sem sair do desafio. Se já leu, comece direto.",
+  "Leer {pasaje}": "Ler {pasaje}",
+  "Ya lo leí, empezar": "Já li, começar",
+  "Leer {pasaje} otra vez": "Ler {pasaje} de novo",
+  "Antes de las preguntas": "Antes das perguntas",
+  "Léelo con calma. Las preguntas te esperan al final.": "Leia com calma. As perguntas esperam você no final.",
+  "Al seguir, el capítulo cuenta como leído.": "Ao continuar, o capítulo conta como lido.",
+  "Listo el pasaje.": "Pronto, esse é o trecho.",
+  "Ya lo leí · Ir a las preguntas": "Já li · Ir às perguntas",
+  "Seguir con el reto": "Voltar ao desafio",
+  "Abrir el capítulo en la Biblia": "Abrir o capítulo na Bíblia",
 };
 
 export default pt;

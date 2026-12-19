@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LockIcon, PeopleIcon, ShareIcon } from '@/components/icons';
+import AvisoDerechos from '@/components/AvisoDerechos';
+import { BooksIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LockIcon, PeopleIcon, ShareIcon } from '@/components/icons';
 import { Avatar } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
 import { lanzarConfeti } from '@/lib/confeti';
 import { type Book, getBooks, getChapter } from '@/lib/data';
+import { useCapitulo } from '@/lib/enVersion';
 import { leerCita } from '@/lib/eventos';
+import { markChapterRead, useProgress } from '@/lib/progress';
 import { abiertaReto, enlaceReto, invitarAlReto, mensajeReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
 import {
   type ResultadoPregunta,
@@ -31,12 +34,14 @@ import {
 } from '@/lib/retoTexto';
 import { network } from '@/lib/social';
 import { verseHref } from '@/lib/routes';
-import { type Colors, serif, useColors } from '@/lib/theme';
+import { type Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
-type Paso = 'portada' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
+type Paso = 'portada' | 'leer' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
 type Verso = { cita: string; antes: string; despues: string; palabra: string };
+/** Lo que se lee antes de las preguntas: el capítulo entero o, si el reto es de unos versículos, solo esos. */
+type Lectura = { book: string; chapter: number; from: number | null; to: number | null; titulo: string };
 const LETRAS = ['A', 'B', 'C', 'D'];
 
 /** Dónde retomar: lo que falta por responder. */
@@ -68,6 +73,9 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
   const [i, setI] = useState(0);
   const [books, setBooks] = useState<Book[]>([]);
   const verso = useVerso(reto, books);
+  const lectura = useMemo(() => lecturaDe(reto, books), [reto, books]);
+  // El pasaje de una cita que se abre sin salir del reto (tras responder o en el repaso).
+  const [cita, setCita] = useState<string | null>(null);
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
@@ -104,13 +112,26 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {paso === 'portada' ? (
-        <Portada reto={reto} colors={colors} top={insets.top} onEmpezar={() => (setPaso('pregunta'), setI(0))} />
+        <Portada reto={reto} lectura={lectura} colors={colors} top={insets.top} onLeer={() => setPaso('leer')} onEmpezar={() => (setPaso('pregunta'), setI(0))} />
+      ) : paso === 'leer' && lectura ? (
+        <Leer
+          lectura={lectura}
+          colors={colors}
+          top={insets.top}
+          bottom={insets.bottom}
+          onVolver={() => setPaso('portada')}
+          onListo={() => {
+            if (lectura.from === null) void markChapterRead(lectura.book, lectura.chapter);
+            setPaso('pregunta');
+            setI(0);
+          }}
+        />
       ) : (
         <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
           {paso !== 'final' && paso !== 'repaso' && (
             <Avance colors={colors} hechas={paso === 'abierta' ? total : paso === 'versiculo' ? total - 1 : i + 1} total={total} />
           )}
-          {paso === 'repaso' && <Repaso reto={reto} verso={verso} colors={colors} books={books} onVer={() => setPaso('final')} />}
+          {paso === 'repaso' && <Repaso reto={reto} verso={verso} colors={colors} onCita={setCita} onVer={() => setPaso('final')} />}
           {paso === 'pregunta' && (
             <Pregunta
               key={i}
@@ -118,7 +139,7 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
               i={i}
               por={por}
               colors={colors}
-              books={books}
+              onCita={setCita}
               onRespondida={(res) => {
                 const resultados = [...reto.yo.resultados];
                 resultados[i] = res;
@@ -143,6 +164,7 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
           {paso === 'final' && <Final reto={reto} colors={colors} onCambio={actualizar} />}
         </ScrollView>
       )}
+      <PasajeHoja cita={cita} books={books} colors={colors} onCerrar={() => setCita(null)} />
     </View>
   );
 }
@@ -176,7 +198,25 @@ function Pergamino({ colors }: { colors: Colors }) {
   );
 }
 
-function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Colors; top: number; onEmpezar: () => void }) {
+function Portada({
+  reto,
+  lectura,
+  colors,
+  top,
+  onLeer,
+  onEmpezar,
+}: {
+  reto: RetoVista;
+  lectura: Lectura | null;
+  colors: Colors;
+  top: number;
+  onLeer: () => void;
+  onEmpezar: () => void;
+}) {
+  const progreso = useProgress();
+  // Si ya lo leyó (en el lector o aquí), empezar va primero; si no, leer va primero, sin salir del reto.
+  const yaLeido = !!lectura && lectura.from === null && !!progreso.chapters[lectura.book]?.includes(lectura.chapter);
+  const leerPrimero = !!lectura && !yaLeido && !reto.terminado;
   const presencia = lineaPresencia(reto.presencia);
   const reciente = lineaReciente(reto.presencia.haceMin);
   const descripcion =
@@ -186,6 +226,15 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
         ? t('Cada semana, un capítulo para repasar con toda la comunidad de Zarza. Esta semana, {pasaje}.', { pasaje: reto.pasaje })
         : `${reto.pasaje ?? t('El capítulo')} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
   const filas: { icono: ReactNode; titulo: string; detalle: string }[] = [
+    ...(lectura && !reto.terminado
+      ? [
+          {
+            icono: <BooksIcon color={colors.text} size={17} />,
+            titulo: yaLeido ? t('Ya leíste {pasaje}.', { pasaje: lectura.titulo }) : t('Primero, {pasaje}.', { pasaje: lectura.titulo }),
+            detalle: yaLeido ? t('Si quieres, vuelve a leerlo aquí antes de empezar.') : t('Lo lees aquí mismo, sin salir del reto. Si ya lo leíste, empieza de una.'),
+          },
+        ]
+      : []),
     {
       icono: <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{reto.preguntas.length}</Text>,
       titulo: t('Preguntas de opción múltiple.'),
@@ -249,8 +298,20 @@ function Portada({ reto, colors, top, onEmpezar }: { reto: RetoVista; colors: Co
           )}
           {reto.terminado ? (
             <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>{t('Este reto ya cerró. Pronto habrá otro.')}</Text>
+          ) : leerPrimero && lectura ? (
+            <>
+              <Boton colors={colors} label={t('Leer {pasaje}', { pasaje: lectura.titulo })} icon={<BooksIcon color={colors.background} size={18} />} onPress={onLeer} testID="reto-leer" />
+              <Boton colors={colors} kind="outline" label={t('Ya lo leí, empezar')} onPress={onEmpezar} testID="reto-empezar" />
+            </>
           ) : (
-            <Boton colors={colors} label={t('Empezar el reto')} onPress={onEmpezar} testID="reto-empezar" />
+            <>
+              <Boton colors={colors} label={t('Empezar el reto')} onPress={onEmpezar} testID="reto-empezar" />
+              {lectura && (
+                <Pressable onPress={onLeer} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 4 }} testID="reto-leer">
+                  <Text style={{ color: colors.warm, fontSize: 14, fontWeight: '700' }}>{t('Leer {pasaje} otra vez', { pasaje: lectura.titulo })}</Text>
+                </Pressable>
+              )}
+            </>
           )}
           <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center' }}>{t('No necesitas cuenta para hacerlo')}</Text>
         </View>
@@ -263,7 +324,7 @@ function Pregunta({
   reto,
   i,
   colors,
-  books,
+  onCita,
   onRespondida,
   onSiguiente,
   ultimaLabel,
@@ -273,7 +334,7 @@ function Pregunta({
   i: number;
   por?: string;
   colors: Colors;
-  books: Book[];
+  onCita: (cita: string) => void;
   onRespondida: (r: ResultadoPregunta) => void;
   onSiguiente: () => void;
   ultimaLabel?: string;
@@ -298,10 +359,7 @@ function Pregunta({
     }
   };
   const cita = res?.cita ?? q.cita;
-  const abrirCita = () => {
-    const c = cita ? leerCita(cita, books) : null;
-    if (c) navigate(() => router.push(verseHref(c.book, c.chapter, c.from ?? 1) as never), 'forward');
-  };
+  const abrirCita = () => cita && onCita(cita);
 
   return (
     <Appear style={{ gap: 14 }}>
@@ -613,6 +671,110 @@ const compartirReto = async (reto: RetoVista) => {
   }
 };
 
+/**
+ * Qué leer antes de las preguntas. Del pasaje del reto («Juan 3» o «Hechos 17:10-12») si se entiende; si no, del libro y
+ * capítulo guardados. Sin capítulo (un reto de un tema) no hay lectura.
+ */
+function lecturaDe(reto: RetoVista | null, books: Book[]): Lectura | null {
+  if (!reto) return null;
+  const c = reto.pasaje && books.length ? leerCita(reto.pasaje, books) : null;
+  if (c) {
+    const desde = /:\d/.test(reto.pasaje ?? '') ? (c.from ?? null) : null;
+    return { book: c.book, chapter: c.chapter, from: desde, to: desde === null ? null : (c.to ?? desde), titulo: reto.pasaje! };
+  }
+  if (!reto.libro || !reto.capitulo) return null;
+  const libro = books.find((b) => b.id === reto.libro);
+  return { book: reto.libro, chapter: reto.capitulo, from: null, to: null, titulo: libro ? `${libro.name} ${reto.capitulo}` : (reto.pasaje ?? t('El capítulo')) };
+}
+
+/** Los versículos con su número pequeño, en la versión que la persona lee (o la RV1909 si no carga). */
+function TextoLectura({ lectura, colors, tamano }: { lectura: Pick<Lectura, 'book' | 'chapter' | 'from' | 'to'>; colors: Colors; tamano: number }) {
+  const capitulo = useCapitulo(lectura.book, lectura.chapter);
+  if (!capitulo) return <ActivityIndicator color={colors.accent} style={{ marginVertical: 24 }} />;
+  const { from, to } = lectura;
+  const versos = from === null ? capitulo.verses : capitulo.verses.filter(([v]) => v >= from && v <= (to ?? from));
+  return (
+    <View style={{ gap: 14 }}>
+      <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{capitulo.sigla}</Text>
+      <Text style={{ color: colors.text, fontFamily: serif, fontSize: tamano, lineHeight: Math.round(tamano * 1.62) }} testID="reto-lectura-texto">
+        {versos.map(([v, texto]) => (
+          <Text key={v}>
+            <Text style={{ color: colors.muted, fontSize: Math.round(tamano * 0.62), fontFamily: undefined }}>{v} </Text>
+            {texto}{' '}
+          </Text>
+        ))}
+      </Text>
+      <AvisoDerechos version={capitulo.sigla} colors={colors} forma="corto" align="left" />
+    </View>
+  );
+}
+
+/** Leer el capítulo dentro del reto: sin salir a la Biblia y volver. Al terminar, las preguntas. */
+function Leer({ lectura, colors, top, bottom, onVolver, onListo }: { lectura: Lectura; colors: Colors; top: number; bottom: number; onVolver: () => void; onListo: () => void }) {
+  const { settings } = useSettings();
+  return (
+    <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: top + 12, paddingBottom: bottom + 28 }]}>
+      <View style={styles.avance}>
+        <Pressable onPress={onVolver} accessibilityRole="button" accessibilityLabel={t('Volver')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <ChevronLeftIcon color={colors.text} size={20} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Antes de las preguntas')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Léelo con calma. Las preguntas te esperan al final.')}</Text>
+        </View>
+      </View>
+      <Appear style={{ gap: 16 }}>
+        <Text style={[styles.titulo, { color: colors.text }]} accessibilityRole="header">
+          {lectura.titulo}
+        </Text>
+        <TextoLectura lectura={lectura} colors={colors} tamano={settings.fontSize} />
+      </Appear>
+      <View style={[styles.finLectura, { borderColor: colors.border }]}>
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
+          {lectura.from === null ? t('Al seguir, el capítulo cuenta como leído.') : t('Listo el pasaje.')}
+        </Text>
+        <Boton colors={colors} label={t('Ya lo leí · Ir a las preguntas')} icon={<ChevronRightIcon color={colors.background} size={18} />} onPress={onListo} testID="reto-leido" />
+      </View>
+    </ScrollView>
+  );
+}
+
+/** El pasaje de una cita, encima del reto: se lee y se vuelve a la pregunta sin perder el lugar. */
+function PasajeHoja({ cita, books, colors, onCerrar }: { cita: string | null; books: Book[]; colors: Colors; onCerrar: () => void }) {
+  const { height } = useWindowDimensions();
+  const c = cita ? leerCita(cita, books) : null;
+  const abrirEnBiblia = () => {
+    if (!c) return;
+    onCerrar();
+    navigate(() => router.push(verseHref(c.book, c.chapter, c.from ?? 1) as never), 'forward');
+  };
+  return (
+    <Modal visible={!!c} transparent animationType="fade" onRequestClose={onCerrar}>
+      <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel={t('Cerrar')}>
+        <Pressable style={[styles.hoja, { backgroundColor: colors.background, maxHeight: height * 0.8 }]} onPress={() => {}} testID="reto-pasaje">
+          <View style={styles.filaEntre}>
+            <Text style={[styles.preguntaChica, { color: colors.text, flex: 1 }]} accessibilityRole="header">
+              {cita}
+            </Text>
+            <Pressable onPress={onCerrar} accessibilityRole="button" accessibilityLabel={t('Cerrar')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <CloseIcon color={colors.text} size={18} />
+            </Pressable>
+          </View>
+          {c && (
+            <ScrollView style={{ flexShrink: 1 }}>
+              <TextoLectura lectura={{ book: c.book, chapter: c.chapter, from: c.from ?? 1, to: c.to ?? c.from ?? 1 }} colors={colors} tamano={18} />
+            </ScrollView>
+          )}
+          <Boton colors={colors} label={t('Seguir con el reto')} onPress={onCerrar} />
+          <Pressable onPress={abrirEnBiblia} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 4 }}>
+            <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>{t('Abrir el capítulo en la Biblia')}</Text>
+          </Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 /** El versículo para completar de memoria: el de la primera cita de las preguntas, en RV1909. */
 function useVerso(reto: RetoVista | null, books: Book[]) {
   const [verso, setVerso] = useState<Verso | null>(null);
@@ -698,7 +860,7 @@ function Completar({ verso, colors, siguiente, onListo }: { verso: Verso; colors
  * El repaso de mitad de semana (desde el aviso): dos preguntas otra vez, primero las que se fallaron, y el versículo de
  * memoria. No cambia el resultado ni cuenta para nadie: es solo para recordar.
  */
-function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso: Verso | null; colors: Colors; books: Book[]; onVer: () => void }) {
+function Repaso({ reto, verso, colors, onCita, onVer }: { reto: RetoVista; verso: Verso | null; colors: Colors; onCita: (cita: string) => void; onVer: () => void }) {
   const indices = useMemo(() => preguntasDeRepaso(reto.yo.resultados), [reto]);
   const [paso, setPaso] = useState(0);
   const [elegida, setElegida] = useState<number | null>(null);
@@ -711,10 +873,7 @@ function Repaso({ reto, verso, colors, books, onVer }: { reto: RetoVista; verso:
     setElegida(null);
     setPaso(paso + 1);
   };
-  const abrirCita = (cita: string) => {
-    const c = leerCita(cita, books);
-    if (c) navigate(() => router.push(verseHref(c.book, c.chapter, c.from ?? 1) as never), 'forward');
-  };
+  const abrirCita = onCita;
 
   return (
     <View style={{ gap: 16 }}>
@@ -963,6 +1122,7 @@ const styles = StyleSheet.create({
   ver: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chipMomento: { borderRadius: 20, borderWidth: 1.5, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   amigo: { borderRadius: 22, padding: 18, gap: 10 },
+  finLectura: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 20, gap: 12, marginTop: 8 },
   versiculo: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 10 },
   palabra: { borderWidth: 1.5, borderRadius: 16, paddingHorizontal: 16, minHeight: 52, fontSize: 18 },
   meta: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 8 },
