@@ -42,6 +42,7 @@ import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { RETOS_SCHEMA, retosActions } from './_retos';
+import { MUROS_SCHEMA, murosActions } from './_muros';
 import { PLANES_SCHEMA, planesActions } from './_planes';
 import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
@@ -445,7 +446,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -2500,6 +2501,14 @@ Object.assign(
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
     codigoDe: friendCode,
+  }),
+);
+// «Muros con candado» (api/_muros.ts): un toque y una línea que abre lo de los demás, con o sin cuenta.
+Object.assign(
+  actions,
+  murosActions({
+    quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
+    fail: (message, status) => new Fail(message, status),
   }),
 );
 // «Planes de la comunidad» (api/_planes.ts): crear, compartir por enlace, publicar en Descubrir con revisión.

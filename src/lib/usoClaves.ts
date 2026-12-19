@@ -38,6 +38,8 @@ export const ACCIONES = [
   'devocional-lee', 'devocional-medita', 'devocional-vive', 'devocional-ora', 'devocional-ia-fallo',
   // El proceso entero, para la tasa de abandono de Quilate (`abandono:devocional`).
   'devocional',
+  // Muros con candado (src/lib/muroTexto.ts): cuántos los ven, tocan, escriben y abren lo de los demás, por lugar.
+  ...(['dev', 'cap', 'ora', 'zarza'] as const).flatMap((t) => [`muro-${t}-ver`, `muro-${t}-tocar`, `muro-${t}-escribir`, `muro-${t}-leer`] as const),
 ] as const;
 
 /**

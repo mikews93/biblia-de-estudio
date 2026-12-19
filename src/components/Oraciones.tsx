@@ -15,8 +15,12 @@ import {
   Oracion,
   acompanar,
   borrarOracion,
+  MOMENTOS_ORACION,
+  type MomentoOracion,
   cuantoTiempo,
+  diasOrando,
   editarOracion,
+  fijarMomento,
   marcarCompartida,
   nuevaOracion,
   quitarVersiculo,
@@ -24,6 +28,8 @@ import {
   seguirOrando,
   useOraciones,
 } from '@/lib/oraciones';
+import MuroCandado from '@/components/MuroCandado';
+import { COMO_RESPONDIO, MURO_RESPONDIO } from '@/lib/muroTexto';
 import { anoParaEncomendar } from '@/lib/propositosDatos';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
@@ -187,7 +193,10 @@ function OracionCard({
           {r ? <CheckIcon color={colors.warm} size={16} strokeWidth={2.4} /> : <PrayIcon color={colors.accent} size={16} />}
         </View>
         <Text style={[styles.kickerSmall, { color: r ? colors.warm : colors.muted, flex: 1 }]} numberOfLines={1}>
-          {r ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}` : tr('ORANDO DESDE EL {corta}', { corta: corta(o.created).toUpperCase() })}
+          {r
+            ? `RESPONDIDA ${cuantoTiempo(o.created, r.fecha).toUpperCase()}`
+            : tr('ORANDO DESDE EL {corta}', { corta: corta(o.created).toUpperCase() }) +
+              (o.momento ? ` · ${MOMENTOS_ORACION.find((m) => m.id === o.momento)!.frase.toUpperCase()}` : '')}
         </Text>
         <Pressable onPress={onEditar} hitSlop={10} accessibilityLabel={tr('Editar petición')} style={styles.iconBtn}>
           <PencilIcon color={colors.muted} size={17} />
@@ -340,10 +349,12 @@ export function OracionEditor({
   const [titulo, setTitulo] = useState(oracion?.titulo ?? '');
   const [detalle, setDetalle] = useState(oracion?.detalle ?? inicial?.detalle ?? '');
   const [borrar, setBorrar] = useState(false);
+  const [momento, setMomento] = useState<MomentoOracion | null>(oracion?.momento ?? null);
 
   const guardar = async () => {
+    const id = oracion ? oracion.id : await nuevaOracion(titulo, detalle, inicial?.versiculo);
     if (oracion) await editarOracion(oracion.id, titulo, detalle);
-    else await nuevaOracion(titulo, detalle, inicial?.versiculo);
+    if (momento !== (oracion?.momento ?? null)) await fijarMomento(id, momento);
     onGuardada?.();
     onClose();
   };
@@ -368,6 +379,32 @@ export function OracionEditor({
         multiline
         accessibilityLabel={tr('Detalle de la petición')}
       />
+      {!oracion?.respondida && (
+        <View style={{ gap: 8 }} testID="oracion-momento">
+          <Text style={[styles.kickerSmall, { color: colors.muted }]}>{tr('¿CUÁNDO VAS A ORAR POR ESTO?')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
+            {MOMENTOS_ORACION.map((m) => {
+              const sel = momento === m.id;
+              return (
+                <Pressable
+                  key={m.id}
+                  onPress={() => setMomento(sel ? null : m.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: sel }}
+                  style={({ pressed }) => [
+                    styles.chipMomento,
+                    { backgroundColor: sel ? colors.accent : colors.accentSoft },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={{ color: sel ? colors.background : colors.text, fontWeight: '600', fontSize: 14 }}>{m.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}>{tr('Decir cuándo ayuda a no olvidarlo.')}</Text>
+        </View>
+      )}
       <View style={styles.buttons}>
         {oracion && (
           <Button
@@ -436,11 +473,55 @@ export function PedirAlGrupo({ oracion, onClose }: { oracion: Oracion; onClose: 
   );
 }
 
-/** «Dios respondió»: cómo, para recordarlo después. */
+/**
+ * «Dios respondió»: primero un toque (cómo respondió) y lo que quiera recordar, que queda en su diario. Después, un
+ * cierre: cuántos días oró, y si quiere, contarlo sin su nombre para animar a otros, que abre las historias de los
+ * demás (src/components/MuroCandado.tsx, muro ora:respondio).
+ */
 function RespuestaEditor({ oracion, onClose }: { oracion: Oracion; onClose: () => void }) {
   const colors = useColors();
   const [nota, setNota] = useState('');
+  const [como, setComo] = useState<string | null>(null);
+  const [guardada, setGuardada] = useState(false);
+  const [contar, setContar] = useState(false);
   const [tiempo] = useState(() => cuantoTiempo(oracion.created, Date.now()));
+  const [dias] = useState(() => diasOrando(oracion.created, Date.now()));
+  const guardar = async () => {
+    await responder(oracion.id, nota || como || '', Date.now(), como);
+    setGuardada(true);
+  };
+  if (guardada) {
+    return (
+      <Hoja titulo={tr('Dios respondió')} onClose={onClose}>
+        <Appear style={[styles.cierre, { backgroundColor: colors.warmSoft }]}>
+          <Text style={[styles.cierreNumero, { color: colors.warm }]} testID="respuesta-cierre">{dias}</Text>
+          <Text style={[styles.kickerSmall, { color: colors.warm }]}>{dias === 1 ? tr('DÍA ORANDO') : tr('DÍAS ORANDO')}</Text>
+          <Text style={[styles.titulo, { color: colors.text, textAlign: 'center' }]}>{oracion.titulo}</Text>
+          <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
+            {tr('Quedó en tu diario, con la fecha. Cuando vuelvas a esperar algo, vas a poder releer esto.')}
+          </Text>
+        </Appear>
+        {contar ? (
+          <MuroCandado
+            muro={MURO_RESPONDIO}
+            colors={colors}
+            abierta={tr('Cuéntalo en una línea para animar a alguien que aún espera')}
+            textoInicial={nota.trim()}
+            eleccion={como}
+            testID="respuesta-muro"
+          />
+        ) : (
+          <View style={{ gap: 8 }}>
+            <Button label={tr('Contarlo para animar a otros')} icon={HeartIcon} kind="outline" onPress={() => setContar(true)} />
+            <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' }}>
+              {tr('Sin tu nombre si quieres. Al contarlo se abren las respuestas que otros contaron.')}
+            </Text>
+          </View>
+        )}
+        <Button label={tr('Listo')} kind="quiet" onPress={onClose} />
+      </Hoja>
+    );
+  }
   return (
     <Hoja titulo={tr('Dios respondió')} onClose={onClose}>
       <View style={[styles.answer, { backgroundColor: colors.warmSoft, marginTop: 0 }]}>
@@ -449,19 +530,35 @@ function RespuestaEditor({ oracion, onClose }: { oracion: Oracion; onClose: () =
         </Text>
         <Text style={[styles.titulo, { color: colors.text, marginTop: 4 }]}>{oracion.titulo}</Text>
       </View>
+      <Text style={[styles.kickerSmall, { color: colors.muted }]}>{tr('¿CÓMO RESPONDIÓ?')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }} accessibilityRole="radiogroup" testID="respuesta-como">
+        {COMO_RESPONDIO.map((c) => {
+          const sel = como === c;
+          return (
+            <Pressable
+              key={c}
+              onPress={() => setComo(sel ? null : c)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: sel }}
+              style={({ pressed }) => [styles.chipMomento, { backgroundColor: sel ? colors.warm : colors.warmSoft }, pressed && styles.pressed]}
+            >
+              <Text style={{ color: sel ? colors.background : colors.text, fontWeight: '600', fontSize: 14 }}>{c}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <Field
-        label={tr('¿Cómo respondió?')}
+        label={tr('Para recordarlo (opcional)')}
         value={nota}
         onChangeText={setNota}
         placeholder={tr('Lo que pasó, lo que aprendiste, a quién se lo contaste…')}
         multiline
-        autoFocus
         accessibilityLabel={tr('Cómo respondió')}
       />
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
         {tr('A veces la respuesta es un sí, a veces es «espera» o algo distinto. Escríbelo como lo vives.')}
       </Text>
-      <Button label={tr('Guardar respuesta')} icon={CheckIcon} onPress={() => responder(oracion.id, nota).then(onClose)} />
+      <Button label={tr('Guardar respuesta')} icon={CheckIcon} onPress={guardar} disabled={!como && !nota.trim()} />
     </Hoja>
   );
 }
@@ -597,6 +694,9 @@ const sombra = (colors: Colors) =>
   isDark(colors) ? null : { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 8px 24px rgba(60, 40, 20, 0.05)' };
 
 const styles = StyleSheet.create({
+  chipMomento: { borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  cierre: { borderRadius: 20, padding: 18, gap: 6, alignItems: 'center' },
+  cierreNumero: { fontFamily: serif, fontSize: 44, lineHeight: 48, fontWeight: '700' },
   misTemas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12 },
   hero: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 20, marginBottom: 16 },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, marginBottom: 10 },

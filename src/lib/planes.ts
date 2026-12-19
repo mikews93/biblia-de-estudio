@@ -40,7 +40,43 @@ export type MyPlan = {
   finished?: string;
   /** Solo en los retos de temporada: índice de la lectura → lo que la persona respondió a la pregunta del día. */
   reflections?: Record<number, string>;
+  /** Cuándo dijo que leería (decir cuándo ayuda a hacerlo; hilo de la psicología de los retos). */
+  momento?: MomentoLectura;
 };
+
+export type MomentoLectura = 'manana' | 'mediodia' | 'noche';
+export const MOMENTOS_LECTURA: { id: MomentoLectura; label: string; frase: string }[] = [
+  { id: 'manana', label: 'Al despertar', frase: 'al despertar' },
+  { id: 'mediodia', label: 'A mediodía', frase: 'a mediodía' },
+  { id: 'noche', label: 'Antes de dormir', frase: 'antes de dormir' },
+];
+
+/**
+ * Los capítulos terminados hoy (en este teléfono). Al empezar un plan, los que ya leyó hoy cuentan: quien empieza con
+ * el día 1 hecho sigue más que quien empieza de cero (el impulso de arranque), y aquí es verdad, no un regalo.
+ */
+const HOY_KEY = 'planes.leidosHoy';
+let leidosHoy: { fecha: string; caps: string[] } = { fecha: '', caps: [] };
+const hoyListo = AsyncStorage.getItem(HOY_KEY)
+  .then((raw) => {
+    if (raw) leidosHoy = JSON.parse(raw);
+  })
+  .catch(() => {});
+async function anotarHoy(book: string, chapter: number) {
+  await hoyListo;
+  const fecha = todayKey();
+  const caps = leidosHoy.fecha === fecha ? leidosHoy.caps : [];
+  const k = `${book}.${chapter}`;
+  if (caps.includes(k)) return;
+  leidosHoy = { fecha, caps: [...caps, k].slice(-40) };
+  AsyncStorage.setItem(HOY_KEY, JSON.stringify(leidosHoy)).catch(() => {});
+}
+
+/** Índices de las lecturas del primer día del plan que ya se leyeron hoy. */
+export function yaLeidasHoy(readings: Reading[], primerDia: number[], hoy: { fecha: string; caps: string[] }, fecha: string) {
+  if (hoy.fecha !== fecha) return [];
+  return primerDia.filter((i) => readings[i] && hoy.caps.includes(`${readings[i][0]}.${readings[i][1]}`));
+}
 
 export type PlanDay = { readings: number[]; title?: string; date?: string };
 
@@ -256,8 +292,26 @@ export async function startPlan(def: PlanDef, books: Book[], opts: { minutes: nu
     started: season?.start ?? todayKey(),
     done: {},
   };
+  // Lo que ya leyó hoy del primer día cuenta (solo en los planes que empiezan hoy).
+  if (plan.started <= todayKey()) {
+    await hoyListo;
+    const primerDia = planDays(plan, def, null)[0]?.readings ?? [];
+    for (const i of yaLeidasHoy(plan.readings, primerDia, leidosHoy, todayKey())) plan.done[i] = todayKey();
+  }
   save([plan, ...state.plans.filter((p) => p.id !== id)]);
   return plan;
+}
+
+/** Cuándo leerá; null lo quita. */
+export async function fijarMomentoPlan(id: string, momento: MomentoLectura | null) {
+  await load();
+  save(
+    state.plans.map((p) => {
+      if (p.id !== id) return p;
+      const { momento: _, ...rest } = p;
+      return momento ? { ...rest, momento } : rest;
+    }),
+  );
 }
 
 export async function updatePlan(id: string, patch: Partial<Pick<MyPlan, 'minutes' | 'daysPerWeek'>>) {
@@ -287,6 +341,7 @@ export async function removePlan(id: string) {
 /** Al terminar un capítulo: cuenta para la primera lectura pendiente que coincida en cada plan ya empezado. */
 export async function markPlanReading(book: string, chapter: number) {
   await load();
+  await anotarHoy(book, chapter);
   const today = todayKey();
   let changed = false;
   const plans = state.plans.map((p) => {
