@@ -64,6 +64,7 @@ export function catalogo(ultimo: { book: string; chapter: number }): Grupo[] {
         { id: 'notas', titulo: 'Mis resaltados y notas', detalle: 'Todo lo que marcaste mientras leías.', icono: 'pencil', href: '/notas' },
         { id: 'exportar', titulo: 'Llévate lo tuyo', detalle: 'Notas, diario, oraciones y sermones en Word, PDF o texto.', icono: 'document', href: '/exportar', palabras: 'exportar descargar copia respaldo pdf word' },
         { id: 'sellos', titulo: 'Mis sellos', detalle: 'Los pasos que vas dando, sin competir con nadie.', icono: 'star', href: '/sellos', palabras: 'logros racha' },
+        { id: 'propositos', titulo: 'Propósitos del año', detalle: 'Lo que le encomiendas a Dios para el año, por áreas.', icono: 'heart', href: '/propositos', palabras: 'metas propositos año nuevo mapa de sueños peticiones' },
         { id: 'mi-ano', titulo: 'Mi año', detalle: 'Tu año con la Palabra en una imagen.', icono: 'sunrise', href: '/mi-ano' },
         { id: 'mis-temas', titulo: 'Mis temas', detalle: 'Lo que «Para ti» tiene en cuenta en Hoy.', icono: 'topic', href: '/mis-temas', palabras: 'para ti' },
       ],

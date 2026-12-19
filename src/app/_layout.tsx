@@ -1,6 +1,8 @@
 import '@/lib/polyfills';
 // Los planes que escribe la gente: trae la copia de un plan empezado en otro dispositivo y sincroniza «Guardados».
 import '@/lib/planesComunidad';
+// Los propósitos del año (se sincronizan con la cuenta aunque no se abra /propositos).
+import '@/lib/propositos';
 
 import { Stack, router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -134,6 +136,7 @@ function AppStack() {
           <Stack.Screen name="ocasiones" options={{ title: t('Para alguien') }} />
           <Stack.Screen name="recibidos" options={{ title: t('Versículos para ti') }} />
           <Stack.Screen name="mi-ano" options={{ title: t('Mi año') }} />
+          <Stack.Screen name="propositos" options={{ title: t('Propósitos del año') }} />
           <Stack.Screen name="podcast/[book]/[chapter]" options={{ title: t('Resumen en audio') }} />
           <Stack.Screen name="comparar/[book]/[chapter]" options={{ title: t('Comparar versiones') }} />
           <Stack.Screen name="concordancia/[strong]" options={{ title: t('Concordancia') }} />
