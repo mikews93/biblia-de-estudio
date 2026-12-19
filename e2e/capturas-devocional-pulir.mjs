@@ -82,7 +82,10 @@ const shot = async (p, name) => {
   await p.screenshot({ path: `${OUT}/${name}.png` });
 };
 const derecha = async (p) => {
-  await p.getByRole('button', { name: /^Seguir a/ }).click();
+  await p.getByRole('button', { name: /^Seguir a/ }).click({ timeout: 8000 }).catch(async (e) => {
+    await p.screenshot({ path: `${OUT}/fallo.png` });
+    throw e;
+  });
   await wait(400);
 };
 
@@ -125,4 +128,10 @@ await shot(p, '3-caja-corta');
 await p.getByPlaceholder('¿Qué no entiendes?').first().press('Enter');
 await wait(2500);
 await shot(p, '4-respuesta-desde-el-principio');
+await p.getByLabel('Cerrar', { exact: true }).click();
+await wait(500);
+await shot(p, '6-caja-flotante');
+await p.getByRole('button', { name: 'Amén · Terminar' }).click();
+await wait(900);
+await shot(p, '7-amen-caja-flotante');
 await browser.close();

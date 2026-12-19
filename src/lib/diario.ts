@@ -38,7 +38,7 @@ const listeners = new Set<() => void>();
 function load() {
   loaded ??= AsyncStorage.getItem(KEY)
     .then((raw) => {
-      if (raw) state = JSON.parse(raw);
+      if (raw) state = juntarDelDia(JSON.parse(raw));
     })
     .catch(() => {})
     .then(() => listeners.forEach((l) => l()));
@@ -61,14 +61,56 @@ registrar<Entrada[]>({
   leer: () => load().then(() => state),
   escribir: write,
   partir: (s) => Object.fromEntries(s.map((e) => [e.id, e])),
-  unir: (entradas) => (Object.values(entradas) as Entrada[]).sort((a, b) => b.created - a.created),
+  unir: (entradas) => juntarDelDia((Object.values(entradas) as Entrada[]).sort((a, b) => b.created - a.created)),
   hora: (v) => (v as Entrada).created,
 });
 
-/** Guarda la entrada (o la reemplaza si ya existe con el mismo id) y la deja la primera. */
+const diaDe = (t: number) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+/** Une dos entradas del mismo devocional: lo nuevo manda, pero no se pierde lo que solo tenía la otra. */
+function unirDos(nueva: Entrada, vieja: Entrada): Entrada {
+  const pidio = [...new Set([...(nueva.pidio ?? []), ...(vieja.pidio ?? [])])];
+  return {
+    ...vieja,
+    ...nueva,
+    id: vieja.id,
+    palabra: nueva.palabra || vieja.palabra,
+    oracion: nueva.oracion || vieja.oracion,
+    paso: nueva.paso || vieja.paso,
+    llevar: nueva.llevar ?? vieja.llevar,
+    hecho: nueva.paso && nueva.paso !== vieja.paso ? nueva.hecho : vieja.hecho || nueva.hecho,
+    ...(pidio.length ? { pidio } : {}),
+    created: Math.max(nueva.created, vieja.created),
+  };
+}
+
+/**
+ * Un devocional por pasaje y día: si se hace dos veces el mismo día (o se volvió a abrir), queda una sola entrada con
+ * todo lo de las dos (Mike, 2026-12-19: salían dos tarjetas de Romanos 6:23 el mismo día). Mantiene el orden.
+ */
+export function juntarDelDia(entradas: Entrada[]): Entrada[] {
+  const vistas = new Map<string, number>();
+  const out: Entrada[] = [];
+  for (const e of entradas) {
+    const k = `${diaDe(e.created)}|${e.reference}`;
+    const i = vistas.get(k);
+    if (i === undefined) {
+      vistas.set(k, out.length);
+      out.push(e);
+    } else out[i] = unirDos(out[i], e);
+  }
+  return out;
+}
+
+/** Guarda la entrada (o la une a la del mismo pasaje y día) y la deja la primera. */
 export async function saveEntrada(entrada: Entrada) {
   await load();
-  save([entrada, ...state.filter((e) => e.id !== entrada.id)]);
+  const misma = state.find((e) => e.id !== entrada.id && e.reference === entrada.reference && diaDe(e.created) === diaDe(entrada.created));
+  const lista = [entrada, ...state.filter((e) => e.id !== entrada.id)];
+  save(misma ? juntarDelDia(lista) : lista);
   // En Mi diario y en la racha devocional: el día cuenta aunque luego se borre la entrada.
   const { book, chapter, verse } = entrada;
   markStudyDay();
