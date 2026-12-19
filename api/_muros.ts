@@ -16,6 +16,7 @@ import {
   limpiarTexto,
   tipoDe,
 } from '../src/lib/muroTexto';
+import { revisarTexto } from './_moderar';
 import { esCuidador } from './_senales';
 
 export const MUROS_SCHEMA = `
@@ -33,6 +34,12 @@ create table if not exists muro_respuestas (
   unique (muro, quien)
 );
 create index if not exists muro_respuestas_muro on muro_respuestas (muro, escrito desc nulls last);
+create table if not exists muro_reportes (
+  respuesta_id bigint not null references muro_respuestas on delete cascade,
+  quien text not null,
+  creado timestamptz not null default now(),
+  primary key (respuesta_id, quien)
+);
 `;
 
 type Sql = ReturnType<typeof postgres>;
@@ -43,6 +50,9 @@ type Helpers = {
   quien: (sql: Sql, request: Request) => Promise<Yo | null>;
   fail: (message: string, status?: number) => Error;
 };
+
+/** Con tantos reportes de personas distintas una línea deja de verse (quien la reporta deja de verla al instante). */
+export const REPORTES_PARA_OCULTAR = 2;
 
 const nombreCorto = (n: string) => n.trim().split(/\s+/)[0] ?? n;
 
@@ -85,10 +95,15 @@ async function vista(sql: Sql, muro: string, yo: Yo | null, quien: string, joven
     const rows = await sql<
       { id: string; nombre: string | null; texto: string; eleccion: string | null; quien: string; oculta: boolean; amigo: boolean }[]
     >`
-      select x.id::text, case when x.anonima then null else u.nombre end as nombre, x.texto, x.eleccion, x.quien, x.oculta,
+      select x.id::text, case when x.anonima then null else u.nombre end as nombre, x.texto, x.eleccion, x.quien,
+        (x.oculta or (select count(*) from muro_reportes r where r.respuesta_id = x.id) >= ${REPORTES_PARA_OCULTAR}) as oculta,
         ${yo ? sql`coalesce(x.usuario_id in (${amigosDe(sql, yo.id)}), false)` : sql`false`} as amigo
       from muro_respuestas x left join usuarios u on u.id = x.usuario_id
-      where x.muro = ${muro} and x.texto is not null ${cuidador ? sql`` : sql`and (not x.oculta or x.quien = ${quien})`} ${bloqueo} ${soloAmigos}
+      where x.muro = ${muro} and x.texto is not null
+        ${cuidador ? sql`` : sql`and (x.quien = ${quien} or (not x.oculta
+          and (select count(*) from muro_reportes r where r.respuesta_id = x.id) < ${REPORTES_PARA_OCULTAR}
+          and not exists (select 1 from muro_reportes r where r.respuesta_id = x.id and r.quien = ${quien})))`}
+        ${bloqueo} ${soloAmigos}
       order by (x.quien = ${quien}) desc, x.escrito desc nulls last limit 60`;
     lineas = rows.map((r) => ({
       id: Number(r.id),
@@ -141,10 +156,14 @@ export function murosActions({ quien: quienEs, fail }: Helpers) {
       if (!texto) throw fail('Escribe algo antes de enviarlo', 400);
       const anonima = !yo || ctx.body.anonima !== false;
       const eleccion = ctx.body.eleccion === undefined ? undefined : limpiarEleccion(ctx.body.eleccion);
+      // Lo que no puede ir no se guarda; lo que suena a riesgo se guarda solo para quien lo escribió (oculta).
+      const revision = await revisarTexto(ctx.sql, texto, 'muro', (m) => fail(m, 400));
+      const oculta = revision.tipo === 'riesgo';
       await ctx.sql`
-        insert into muro_respuestas (muro, quien, usuario_id, eleccion, texto, anonima, escrito)
-        values (${muro}, ${quien}, ${yo?.id ?? null}, ${eleccion ?? null}, ${texto}, ${anonima}, now())
+        insert into muro_respuestas (muro, quien, usuario_id, eleccion, texto, anonima, escrito, oculta)
+        values (${muro}, ${quien}, ${yo?.id ?? null}, ${eleccion ?? null}, ${texto}, ${anonima}, now(), ${oculta})
         on conflict (muro, quien) do update set texto = excluded.texto, anonima = excluded.anonima, escrito = now(),
+          oculta = muro_respuestas.oculta or excluded.oculta,
           eleccion = ${eleccion === undefined ? ctx.sql`muro_respuestas.eleccion` : ctx.sql`excluded.eleccion`}`;
       return { vista: await vista(ctx.sql, muro, yo, quien, jovenes) };
     },
@@ -156,6 +175,18 @@ export function murosActions({ quien: quienEs, fail }: Helpers) {
       return { vista: await vista(ctx.sql, muro, yo, quien, jovenes) };
     },
 
+    /** Reportar una línea de otra persona: deja de verla al instante; con varios reportes deja de verse para todos. */
+    async muroReportar(ctx: Ctx) {
+      const { muro, yo, quien, jovenes } = await contexto(ctx);
+      const id = Number(ctx.body.id);
+      if (!Number.isInteger(id)) throw fail('Falta cuál', 400);
+      const [linea] = await ctx.sql<{ quien: string }[]>`select quien from muro_respuestas where id = ${id} and muro = ${muro}`;
+      if (!linea) throw fail('Esa línea ya no está', 404);
+      if (linea.quien === quien) throw fail('No puedes reportar lo tuyo', 400);
+      await ctx.sql`insert into muro_reportes (respuesta_id, quien) values (${id}, ${quien}) on conflict do nothing`;
+      return { vista: await vista(ctx.sql, muro, yo, quien, jovenes) };
+    },
+
     /** Quien cuida Zarza oculta (o vuelve a mostrar) una línea. */
     async muroOcultar(ctx: Ctx) {
       const { muro, yo, quien, jovenes } = await contexto(ctx);
@@ -163,6 +194,8 @@ export function murosActions({ quien: quienEs, fail }: Helpers) {
       const id = Number(ctx.body.id);
       if (!Number.isInteger(id)) throw fail('Falta cuál', 400);
       await ctx.sql`update muro_respuestas set oculta = ${ctx.body.oculta !== false} where id = ${id} and muro = ${muro}`;
+      // Volver a mostrarla también borra sus reportes (si no, seguiría oculta por ellos).
+      if (ctx.body.oculta === false) await ctx.sql`delete from muro_reportes where respuesta_id = ${id}`;
       return { vista: await vista(ctx.sql, muro, yo, quien, jovenes) };
     },
   };

@@ -25,6 +25,10 @@ export const quitarDelMuro = async (muro: string) => (await api<{ vista: MuroVis
 export const ocultarDelMuro = async (muro: string, id: number, oculta: boolean) =>
   (await api<{ vista: MuroVista }>('muroOcultar', await conTelefono({ muro, id, oculta }))).vista;
 
+/** Reportar la línea de otra persona: deja de verla al instante. */
+export const reportarDelMuro = async (muro: string, id: number) =>
+  (await api<{ vista: MuroVista }>('muroReportar', await conTelefono({ muro, id }))).vista;
+
 /** El estado de un muro: se carga al montar y cada acción lo reemplaza con lo que devuelve el servidor. */
 export function useMuro(muro: string | null) {
   // Cada vista va con su muro: al cambiar de muro no se ve la del anterior mientras llega la nueva.

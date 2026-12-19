@@ -9,7 +9,10 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import Appear from '@/components/Appear';
 import { CheckIcon, ChevronRightIcon, LockIcon } from '@/components/icons';
 import { useAccount } from '@/lib/comunidad';
-import { contarMuro, escribirMuro, ocultarDelMuro, quitarDelMuro, tocarMuro, useMuro } from '@/lib/muro';
+import { NoEstasSolo } from '@/components/ParaTi';
+import { usePausa } from '@/components/comunidad/Pausa';
+import { contarMuro, escribirMuro, ocultarDelMuro, quitarDelMuro, reportarDelMuro, tocarMuro, useMuro } from '@/lib/muro';
+import { moderar } from '@/lib/moderar';
 import { MAX_MURO_TEXTO, type MuroVista, porcentajes, primeros, textoCandado, tipoDe, tituloMuro } from '@/lib/muroTexto';
 import { type Colors, serif } from '@/lib/theme';
 
@@ -64,6 +67,9 @@ export default function MuroCandado({
   const [anonima, setAnonima] = useState(true);
   const [todas, setTodas] = useState(false);
   const [editando, setEditando] = useState(false);
+  // Lo que no puede ir se avisa antes de enviarlo (el servidor lo revisa igual: src/lib/moderar.ts).
+  const [aviso, setAviso] = useState<string | null>(null);
+  const { intentar, pausa } = usePausa();
 
   useEffect(() => contarMuro(muro, 'ver'), [muro]);
 
@@ -77,8 +83,17 @@ export default function MuroCandado({
     contarMuro(muro, 'tocar');
     await hacer(() => tocarMuro(muro, o === miEleccion ? null : o));
   };
-  const enviar = async () => {
+  const enviar = () => {
     if (!texto.trim() || cargando) return;
+    const revision = moderar(texto);
+    if (revision.tipo === 'no') {
+      setAviso(revision.mensaje);
+      return;
+    }
+    setAviso(null);
+    intentar(texto, () => void mandar());
+  };
+  const mandar = async () => {
     contarMuro(muro, 'escribir');
     const e = eleccionFuera !== undefined ? eleccionFuera : undefined;
     const v = await hacer(() => escribirMuro(muro, texto.trim(), anonima, e));
@@ -124,7 +139,10 @@ export default function MuroCandado({
           </Text>
           <TextInput
             value={texto}
-            onChangeText={setTexto}
+            onChangeText={(v) => {
+              setTexto(v);
+              setAviso(null);
+            }}
             multiline
             maxLength={MAX_MURO_TEXTO}
             placeholder={t('Una línea basta')}
@@ -160,7 +178,12 @@ export default function MuroCandado({
               {vista.escribieron ? ` ${vista.escribieron} ${t('ya escribieron.')}` : ''}
             </Text>
           </View>
-          {error && <Text style={{ color: colors.warm, fontSize: 14 }}>{error}</Text>}
+          {(aviso ?? error) && (
+            <Text style={{ color: colors.warm, fontSize: 14, lineHeight: 20 }} testID={`${testID}-aviso`}>
+              {aviso ?? error}
+            </Text>
+          )}
+          {pausa}
           <Pressable
             onPress={enviar}
             disabled={!texto.trim() || cargando}
@@ -196,6 +219,7 @@ export default function MuroCandado({
           }}
           onQuitar={() => hacer(() => quitarDelMuro(muro)).then(() => setTexto(''))}
           onOcultar={(id, oculta) => hacer(() => ocultarDelMuro(muro, id, oculta))}
+          onReportar={(id) => hacer(() => reportarDelMuro(muro, id))}
           testID={`${testID}-lineas`}
         />
       )}
@@ -288,6 +312,7 @@ function Lineas({
   onEditar,
   onQuitar,
   onOcultar,
+  onReportar,
   testID,
 }: {
   vista: MuroVista;
@@ -299,6 +324,7 @@ function Lineas({
   onEditar: () => void;
   onQuitar: () => void;
   onOcultar: (id: number, oculta: boolean) => void;
+  onReportar: (id: number) => void;
   testID: string;
 }) {
   const lineas = vista.lineas ?? [];
@@ -323,6 +349,16 @@ function Lineas({
             </Pressable>
           </View>
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 24 }}>{mia.texto}</Text>
+          {mia.oculta && (
+            <View style={{ gap: 10, marginTop: 4 }} testID={`${testID}-solo-tu`}>
+              <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
+                {moderar(mia.texto).tipo === 'riesgo'
+                  ? t('Lo que escribiste pesa mucho: por ahora solo tú lo ves. Habla hoy con alguien que pueda estar contigo.')
+                  : t('Por ahora solo tú lo ves.')}
+              </Text>
+              {moderar(mia.texto).tipo === 'riesgo' && <NoEstasSolo colors={colors} />}
+            </View>
+          )}
         </View>
       )}
       {visibles.length === 0 ? (
@@ -337,9 +373,19 @@ function Lineas({
               {l.amigo && <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '600' }}>{t('tu amigo')}</Text>}
               {l.eleccion && <Text style={{ color: colors.muted, fontSize: 12 }}>· {etiqueta ? etiqueta(l.eleccion) : l.eleccion}</Text>}
               <View style={{ flex: 1 }} />
-              {vista.cuidador && (
+              {vista.cuidador ? (
                 <Pressable onPress={() => onOcultar(l.id, !l.oculta)} accessibilityRole="button" hitSlop={8}>
                   <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{l.oculta ? t('Mostrar') : t('Ocultar')}</Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={() => onReportar(l.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('Reportar esta línea')}
+                  hitSlop={8}
+                  testID={`${testID}-reportar`}
+                >
+                  <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{t('Reportar')}</Text>
                 </Pressable>
               )}
             </View>

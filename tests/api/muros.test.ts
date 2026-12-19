@@ -29,7 +29,7 @@ type Vista = {
   total: number | null;
   escribieron: number | null;
   yo: { eleccion: string | null; texto: string | null; anonima: boolean } | null;
-  lineas: { nombre: string | null; texto: string; mia: boolean; eleccion: string | null }[] | null;
+  lineas: { id: number; nombre: string | null; texto: string; mia: boolean; eleccion: string | null; oculta: boolean }[] | null;
 };
 
 describe.skipIf(!DB_URL)('muros con candado', () => {
@@ -79,6 +79,46 @@ describe.skipIf(!DB_URL)('muros con candado', () => {
     vista = await v('muroQuitar', {}, beto.llave);
     expect(vista.lineas).toBeNull();
     expect(vista.escribieron).toBeNull(); // quedan 2: menos de 3, sin número
+  });
+
+  it('modera: no guarda groserías ni contactos, el riesgo solo lo ve quien lo escribió y dos reportes ocultan', async () => {
+    const muro = `dev:rom-${Math.floor(Math.random() * 1e6)}`;
+    const v = async (accion: string, body: Record<string, unknown>) => {
+      const r = await call<{ vista: Vista; error?: string }>(
+        accion,
+        { muro, ...body },
+      );
+      return r;
+    };
+    const [a, b, c, d] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+
+    let r = await v('muroEscribir', { participante: a, texto: 'qué malparido el de arriba' });
+    expect(r.status).toBe(400);
+    r = await v('muroEscribir', { participante: a, texto: 'escríbanme al 300 123 4567' });
+    expect(r.status).toBe(400);
+
+    // Riesgo: se guarda, pero los demás no lo ven.
+    r = await v('muroEscribir', { participante: a, texto: 'ya no quiero vivir' });
+    expect(r.status).toBe(200);
+    expect(r.json.vista.lineas?.[0]).toMatchObject({ mia: true, oculta: true });
+    r = await v('muroEscribir', { participante: b, texto: 'Dios no me suelta' });
+    expect(r.json.vista.lineas?.map((l) => l.texto)).toEqual(['Dios no me suelta']);
+
+    // Reportar: quien reporta deja de verla; con dos reportes nadie más la ve.
+    await v('muroEscribir', { participante: c, texto: 'Me habló de su paciencia' });
+    r = await v('muroVer', { participante: b });
+    const idDeC = r.json.vista.lineas!.find((l) => !l.mia)!.id;
+    expect((await v('muroReportar', { participante: c, id: idDeC })).status).toBe(400);
+    r = await v('muroReportar', { participante: b, id: idDeC });
+    expect(r.json.vista.lineas?.some((l) => l.id === idDeC)).toBe(false);
+    await v('muroEscribir', { participante: d, texto: 'Gracias' });
+    expect((await v('muroVer', { participante: d })).json.vista.lineas?.some((l) => l.id === idDeC)).toBe(true);
+    await v('muroReportar', { participante: d, id: idDeC });
+    const e = randomUUID();
+    r = await v('muroEscribir', { participante: e, texto: 'Amén' });
+    expect(r.json.vista.lineas?.some((l) => l.id === idDeC)).toBe(false);
+    r = await v('muroVer', { participante: c });
+    expect(r.json.vista.lineas?.find((l) => l.id === idDeC)).toMatchObject({ mia: true });
   });
 
   it('rechaza muros desconocidos, textos vacíos y ocultar sin ser cuidador', async () => {
