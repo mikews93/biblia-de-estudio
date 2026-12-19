@@ -6,7 +6,7 @@ import { CommentIcon } from '@/components/icons';
 import VerseArt from '@/components/VerseArt';
 import { lookDeDatos } from '@/lib/compartir';
 import { ago, chapterHref } from '@/lib/comunidad';
-import { HIGHLIGHT_COLORS } from '@/lib/highlights';
+import { colorDe } from '@/lib/highlights';
 import { Publicacion, chaptersLabel, deletePost, postReference, report } from '@/lib/social';
 import { HAY_SOSTENER } from '@/lib/sostener';
 import { serif, useColors } from '@/lib/theme';
@@ -36,6 +36,7 @@ const KIND: Record<Publicacion['tipo'], string> = {
   reflexion: 'compartió lo que aprendió',
   video: 'compartió un video',
   carrusel: 'compartió imágenes',
+  historia: 'compartió una historia',
 };
 
 /** Una publicación del muro de Comunidad, con «me gusta» y comentarios. */
@@ -215,7 +216,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
           style={[
             styles.quote,
             { borderColor: colors.accent },
-            post.tipo === 'resaltado' && { backgroundColor: HIGHLIGHT_COLORS[post.datos.color ?? 'amarillo'] },
+            post.tipo === 'resaltado' && { backgroundColor: colorDe(post.datos.color ?? 'amarillo') },
           ]}
           accessibilityRole="link"
         >

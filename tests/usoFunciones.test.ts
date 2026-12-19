@@ -9,7 +9,7 @@ const ahora = Date.parse('2026-11-05T12:00:00Z');
 
 describe('accesos de Hoy según el uso', () => {
   it('sin uso sale el orden de siempre, con Estudiar con IA primero', () => {
-    expect(ordenar(todas, {}, ahora).map((f) => f.id).slice(0, 5)).toEqual(['estudiar', 'libros', 'notas', 'diario', 'despertador']);
+    expect(ordenar(todas, {}, ahora).map((f) => f.id).slice(0, 5)).toEqual(['estudiar', 'libros', 'podcast', 'palabras', 'sermones']);
   });
 
   it('lo que se usa sube, y dos usos bastan para pasar al primero de siempre', () => {

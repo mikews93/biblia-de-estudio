@@ -3,15 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APARTE, CRUCE, PISTAS, paso, playAmbiente, stopAmbiente, volumenReal } from './ambiente';
 
-type Fake = { uri: string; volume: number; currentTime: number; playing: boolean; play: () => void; pause: () => void; seekTo: (s: number) => void; remove: () => void };
+type Fake = { uri: string; isLoaded: boolean; volume: number; currentTime: number; playing: boolean; play: () => void; pause: () => void; seekTo: (s: number) => void; remove: () => void };
 let fakes: Fake[] = [];
+/** Qué archivos cargan; por defecto todos. */
+let carga: (uri: string) => boolean = () => true;
 
 beforeEach(() => {
   vi.useFakeTimers();
   fakes = [];
+  carga = () => true;
   vi.mocked(createAudioPlayer).mockImplementation(((src: { uri: string }) => {
     const f: Fake = {
       uri: src.uri,
+      isLoaded: carga(src.uri),
       volume: 1,
       currentTime: 0,
       playing: false,
@@ -82,5 +86,61 @@ describe('reproductor de ambiente', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await playAmbiente();
     expect(fakes.at(-1)!.uri).toBe('/audio/ambiente/amanecer.mp3');
+  });
+});
+
+describe('música del día del devocional', () => {
+  it('la misma todo el día, entre las diarias, y cambia entre días', async () => {
+    const { pistaDelDia, PISTAS_DIARIAS, otraAlAzar } = await import('./ambiente');
+    expect(pistaDelDia('2026-12-18').id).toBe(pistaDelDia('2026-12-18').id);
+    const ids = new Set(Array.from({ length: 30 }, (_, i) => pistaDelDia(`2026-12-${String(i + 1).padStart(2, '0')}`).id));
+    expect(ids.size).toBeGreaterThan(4);
+    for (const id of ids) expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
+    expect(otraAlAzar('quietud', () => 0).id).not.toBe('quietud');
+  });
+});
+
+describe('si una pista no carga, suena otra', () => {
+  it('a los segundos sin cargar pasa a otra de las del día', async () => {
+    const { ESPERA_CARGA, PISTAS_DIARIAS, ambienteSonando } = await import('./ambiente');
+    carga = (uri) => !uri.endsWith('/lluvia.mp3');
+    await playAmbiente('lluvia');
+    await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+    expect(fakes.length).toBe(4);
+    const otra = fakes[2].uri.match(/ambiente\/(.+)\.mp3$/)![1];
+    expect(otra).not.toBe('lluvia');
+    expect(PISTAS_DIARIAS.some((p) => p.id === otra)).toBe(true);
+    expect(fakes[2].playing).toBe(true);
+    expect(fakes[0].remove).toHaveBeenCalled();
+    expect(ambienteSonando()).toBe(otra);
+  });
+
+  it('una pista que carga sigue sonando', async () => {
+    const { ESPERA_CARGA } = await import('./ambiente');
+    await playAmbiente('noche');
+    await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+    expect(fakes).toHaveLength(2);
+    expect(fakes[0].playing).toBe(true);
+  });
+
+  it('sin red (no carga ninguna) se rinde después de unos intentos y se apaga', async () => {
+    const { ESPERA_CARGA, INTENTOS_CARGA, ambienteSonando } = await import('./ambiente');
+    carga = () => false;
+    await playAmbiente('arpa');
+    await vi.advanceTimersByTimeAsync((ESPERA_CARGA * 1000 + 300) * (INTENTOS_CARGA + 2));
+    expect(ambienteSonando()).toBeNull();
+    expect(fakes.length).toBe(2 * INTENTOS_CARGA);
+  });
+});
+
+describe('archivos de las pistas', () => {
+  it('cada pista tiene su MP3 y los himnos entran en la música del día', async () => {
+    const fs = await import('node:fs');
+    const { PISTAS_DIARIAS } = await import('./ambiente');
+    for (const p of PISTAS) expect(fs.existsSync(`public/audio/ambiente/${p.id}.mp3`)).toBe(true);
+    // Las que eligió Mike (2026-12-18): dos himnos, dos de Freesound CC0.
+    for (const id of ['gracia', 'doxologia', 'penumbra', 'orilla'])
+      expect(PISTAS_DIARIAS.some((p) => p.id === id)).toBe(true);
+    for (const id of ['alegria', 'rio', 'viento', 'pajaros', 'rosa', 'marron']) expect(PISTAS.some((p) => p.id === id)).toBe(false);
   });
 });

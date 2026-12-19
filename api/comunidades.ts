@@ -25,7 +25,10 @@ import postgres from 'postgres';
 import { idiomaDe } from './_idioma';
 import { nonceAppleValido, nuevoNonceApple, revocarApple, tokenDeCodigoApple, verificarTokenApple } from './_appleNativo';
 import { appleSecret, authJs, esProveedor, Externo, hayLlaveApple, NOMBRE, paginaVuelta, Proveedor, proveedoresListos, puedeUnirPorCorreo } from './_entrar';
-import { downloadPhoto, imageType, MAX_PHOTO_BYTES, removePhoto, storePhoto } from './_perfil';
+import {
+  downloadPhoto, esHistoriaDe, historiasLocales, imageType, MAX_HISTORIA_FOTO, MAX_HISTORIA_VIDEO, MAX_PHOTO_BYTES, permisoVideoHistoria,
+  removePhoto, storeHistoria, storePhoto, videoType,
+} from './_perfil';
 import { CIRCULO_SCHEMA, circuloActions } from './_circulo';
 import { CORREO_VUELTA_SCHEMA, correoVueltaActions } from './_correoVuelta';
 import { CUIDAR_SCHEMA, cuidarActions } from './_cuidar';
@@ -76,6 +79,10 @@ const PAGE = 30;
 const REACCIONES = ['amen', 'ore', 'mehablo'] as const;
 type Reaccion = (typeof REACCIONES)[number];
 const REPORTS_TO_HIDE = 3;
+// Historias de 24 horas (solo para amigos): cuántas por día y con cuántos reportes de amigos dejan de verse.
+const HISTORIAS_DIA = 10;
+const REPORTES_HISTORIA = 2;
+const MAX_TEXTO_HISTORIA = 150;
 const POST_TYPES = ['resaltado', 'imagen', 'pregunta', 'reflexion'];
 const HIGHLIGHTS = ['amarillo', 'verde', 'azul', 'rosa'];
 // «Te envié un versículo»: cuántos se pueden mandar por hora y las respuestas posibles.
@@ -281,6 +288,22 @@ create table if not exists presencia (
   t timestamptz not null default now(),
   primary key (clave, token)
 );
+-- «Voces de la iglesia» (Mike, 2026-12-18): pastores y líderes graban un minuto sobre el pasaje del devocional. Solo se
+-- muestran las aprobadas; la app no lo enseña hasta que haya voluntarios (src/components/estudio/VocesIglesia.tsx).
+create table if not exists voces_iglesia (
+  id uuid primary key default gen_random_uuid(),
+  usuario_id uuid not null references usuarios on delete cascade,
+  iglesia text not null default '',
+  libro text not null,
+  capitulo int not null,
+  desde int,
+  hasta int,
+  audio text not null,
+  segundos int not null default 0,
+  estado text not null default 'pendiente',
+  creado timestamptz not null default now()
+);
+create index if not exists voces_iglesia_pasaje on voces_iglesia (libro, capitulo) where estado = 'aprobada';
 create table if not exists comentarios (
   id uuid primary key default gen_random_uuid(),
   publicacion_id uuid not null references publicaciones on delete cascade,
@@ -807,6 +830,8 @@ const visible = (sql: Sql, me: string) => sql`
     or p.usuario_id = ${ZARZA_ID}
     or (p.audiencia = 'todos' and (select count(*) from reportes r where r.publicacion_id = p.id) < ${REPORTS_TO_HIDE}))
   and not exists (select 1 from reportes r where r.publicacion_id = p.id and r.usuario_id = ${me})
+  and not (p.tipo = 'historia' and p.usuario_id <> ${me}
+    and (select count(*) from reportes r where r.publicacion_id = p.id) >= ${REPORTES_HISTORIA})
   and not ${blocked(sql, me, sql`p.usuario_id`)}`;
 
 type PostRow = { id: string; libro: string | null; mia: boolean } & Json;
@@ -898,6 +923,13 @@ async function personByCode(sql: Sql, code: unknown) {
 }
 
 /** Freno para que nadie llene la comunidad de mensajes. */
+/** Tope de historias por día: así nadie llena el Deslizar de sus amigos (ni el almacén). */
+async function historiasDeHoy(sql: Sql, userId: string) {
+  const [{ n }] = await sql<{ n: number }[]>`
+    select count(*)::int as n from publicaciones where usuario_id = ${userId} and tipo = 'historia' and creado > now() - interval '24 hours'`;
+  if (n >= HISTORIAS_DIA) throw new Fail(`Ya compartiste ${HISTORIAS_DIA} historias hoy. Vuelve mañana.`, 429);
+}
+
 async function tooMany(sql: Sql, table: 'publicaciones' | 'comentarios' | 'charlas', userId: string, max: number) {
   const [{ n }] = await sql<{ n: number }[]>`
     select count(*)::int as n from ${sql(table)} where usuario_id = ${userId} and creado > now() - interval '1 hour'`;
@@ -1632,7 +1664,8 @@ const actions: Record<string, Handler> = {
           and p.actualizado > now() - ${`${DIAS_ZARZA} days`}::interval`;
       cuantas = cuantasDeZarza(reales);
     }
-    const base = sql`${where} and p.tipo <> 'lectura' and ${filtroZarza(sql, cuantas)}`;
+    // Las historias no van al muro: viven 24 horas en Deslizar (acción `historias`).
+    const base = sql`${where} and p.tipo <> 'lectura' and p.tipo <> 'historia' and ${filtroZarza(sql, cuantas)}`;
     const cut = since ? sql`${base} and p.actualizado > ${since}` : base;
     const lista = await posts(sql, user.id, before ? sql`${cut} and p.actualizado < ${before}` : cut, PAGE, body.jovenes === true);
     // El aviso que invita a sembrar va fijado arriba de la primera página del muro (no en Deslizar ni en el Modo
@@ -1780,6 +1813,24 @@ const actions: Record<string, Handler> = {
   },
 
   /**
+   * Las voces de la iglesia aprobadas para un pasaje (Mike, 2026-12-18): quién habla, de qué iglesia y su audio. Un
+   * versículo trae las que lo incluyen; sin versículo, las del capítulo.
+   */
+  async vocesDelPasaje({ sql, body }) {
+    const libro = typeof body.libro === 'string' && /^[a-z0-9]{2,4}$/.test(body.libro) ? body.libro : null;
+    const capitulo = Number(body.capitulo);
+    const versiculo = Number(body.versiculo) || null;
+    if (!libro || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150) throw new Fail('Pedido no válido');
+    const voces = await sql<{ id: string; nombre: string; iglesia: string; audio: string; segundos: number }[]>`
+      select v.id, coalesce(nullif(u.nombre, ''), 'Alguien') as nombre, v.iglesia, v.audio, v.segundos
+      from voces_iglesia v join usuarios u on u.id = v.usuario_id
+      where v.estado = 'aprobada' and v.libro = ${libro} and v.capitulo = ${capitulo}
+        and (${versiculo}::int is null or v.desde is null or ${versiculo}::int between v.desde and coalesce(v.hasta, v.desde))
+      order by v.creado desc limit 5`.catch(() => []);
+    return { voces };
+  },
+
+  /**
    * «Leyendo contigo ahora»: el capítulo abierto avisa cada minuto y medio con un número al azar de esa visita (sin
    * cuenta ni aparato) y recibe cuántas otras visitas lo tienen abierto en los últimos 3 minutos.
    */
@@ -1848,7 +1899,7 @@ const actions: Record<string, Handler> = {
     const raw = (body.datos ?? {}) as Json;
     const datos =
       tipo === 'resaltado'
-        ? { color: HIGHLIGHTS.includes(raw.color as string) ? raw.color : 'amarillo' }
+        ? { color: HIGHLIGHTS.includes(raw.color as string) || /^#[0-9a-f]{6}$/i.test(String(raw.color)) ? raw.color : 'amarillo' }
         : tipo === 'imagen'
           ? datosDeImagen(raw)
           : {};
@@ -1863,8 +1914,64 @@ const actions: Record<string, Handler> = {
 
   async borrarPublicacion({ sql, body, request }) {
     const user = await auth(sql, request);
-    await sql`delete from publicaciones where id = ${uuid(body.id)} and usuario_id = ${user.id}`;
+    const [borrada] = await sql<{ tipo: string; datos: Json }[]>`
+      delete from publicaciones where id = ${uuid(body.id)} and usuario_id = ${user.id} returning tipo, datos`;
+    // La foto o el video de una historia ya no lo ve nadie.
+    if (borrada?.tipo === 'historia') await removePhoto(((borrada.datos.medios as string[] | undefined) ?? [])[0] ?? null);
     return {};
+  },
+
+  /**
+   * Historias de 24 horas (Mike, 2026-12-18): una foto o un video corto que solo ven los amigos y que se va al día.
+   * Van primero en Deslizar; no salen en el muro. Se pueden reportar (con dos reportes dejan de verse) y bloquear.
+   */
+  async historias({ sql, request, body }) {
+    const user = await auth(sql, request);
+    const lista = await posts(
+      sql,
+      user.id,
+      sql`p.tipo = 'historia' and p.creado > now() - interval '24 hours'
+        and (p.usuario_id = ${user.id} or p.usuario_id in (${friendIds(sql, user.id)}))`,
+      60,
+      body.jovenes === true,
+    );
+    return { publicaciones: lista };
+  },
+
+  /** Cómo subir el video de una historia: con permiso directo a Vercel Blob, o por aquí si no hay Blob (pruebas). */
+  async permisoHistoria({ sql, body, request }) {
+    const user = await auth(sql, request);
+    await historiasDeHoy(sql, user.id);
+    if (historiasLocales()) return { local: true };
+    const tipo = ['video/mp4', 'video/quicktime', 'video/webm'].includes(body.tipo as string) ? (body.tipo as 'video/mp4') : 'video/mp4';
+    return await permisoVideoHistoria(user.id, tipo);
+  },
+
+  /** La foto de una historia (y en las pruebas, también el video) llega aquí en base64. */
+  async subirHistoria({ sql, body, request }) {
+    const user = await auth(sql, request);
+    await historiasDeHoy(sql, user.id);
+    const raw = typeof body.archivo === 'string' ? body.archivo.replace(/^data:[^,]*,/, '') : '';
+    const bytes = new Uint8Array(Buffer.from(raw, 'base64'));
+    const foto = bytes.length ? imageType(bytes) : null;
+    const video = !foto && bytes.length && historiasLocales() ? videoType(bytes) : null;
+    if (!foto && !video) throw new Fail('Elige una foto (JPG, PNG o WebP) o un video');
+    if (bytes.length > (foto ? MAX_HISTORIA_FOTO : MAX_HISTORIA_VIDEO)) throw new Fail(foto ? 'La foto es demasiado grande' : 'El video es demasiado grande');
+    return { url: await storeHistoria(user.id, bytes, (foto ?? video)!) };
+  },
+
+  async publicarHistoria({ sql, body, request }) {
+    const user = await auth(sql, request);
+    await historiasDeHoy(sql, user.id);
+    if (!esHistoriaDe(body.url, user.id)) throw new Fail('Sube primero la foto o el video');
+    const tipoMedio = body.tipoMedio === 'video' ? 'video' : 'foto';
+    const texto = typeof body.texto === 'string' && body.texto.trim() ? text(body.texto, MAX_TEXTO_HISTORIA, 'lo que quieres decir') : null;
+    const datos = { medios: [body.url], forma: 'historia', tipoMedio };
+    const [row] = await sql<{ id: string }[]>`
+      insert into publicaciones (usuario_id, tipo, audiencia, texto, datos)
+      values (${user.id}, 'historia', 'amigos', ${texto}, ${sql.json(datos as postgres.JSONValue)})
+      returning id`;
+    return { id: row.id };
   },
 
   async meGusta({ sql, body, request }) {

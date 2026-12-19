@@ -24,6 +24,7 @@ import {
   seguirOrando,
   useOraciones,
 } from '@/lib/oraciones';
+import { anoParaEncomendar } from '@/lib/propositosDatos';
 import { chapterHref, verseHref } from '@/lib/routes';
 import { Colors, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -79,6 +80,16 @@ export function OracionesVista() {
           <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>
             {settings.paraTi.activo ? tr('Hoy te acompaña en lo que oras · Mis temas') : tr('Mis temas en Hoy')}
           </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigate(() => router.push('/propositos' as never), 'forward')}
+          hitSlop={6}
+          style={[styles.misTemas, { marginTop: 8 }]}
+          accessibilityRole="link"
+          testID="oraciones-propositos"
+        >
+          <HeartIcon color={colors.warm} size={13} />
+          <Text style={{ color: colors.warm, fontSize: 13, fontWeight: '700' }}>{tr('Lo que encomiendas para {ano} ›', { ano: anoParaEncomendar() })}</Text>
         </Pressable>
       </Appear>
 

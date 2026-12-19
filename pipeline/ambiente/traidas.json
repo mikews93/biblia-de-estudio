@@ -1,0 +1,28 @@
+[
+ {
+  "id": "penumbra",
+  "archivo": "penumbra.mp3",
+  "dbfs": -20,
+  "alterna": false,
+  "freesound": 883531,
+  "titulo": "Quiet Ruins – Calm Mysterious Ambient Game Music (Loop)",
+  "autor": "caboodle.tools",
+  "licencia": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/caboodle.tools/sounds/883531/",
+  "duracion": 150,
+  "bucle": 142.0
+ },
+ {
+  "id": "orilla",
+  "archivo": "orilla.mp3",
+  "dbfs": -20,
+  "alterna": false,
+  "freesound": 755797,
+  "titulo": "shoreline healing",
+  "autor": "wkalmar",
+  "licencia": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://freesound.org/people/wkalmar/sounds/755797/",
+  "duracion": 140,
+  "bucle": 132.22
+ }
+]

@@ -269,6 +269,13 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
         </Pressable>
       )}
 
+      {!!e.pidio?.length && (
+        <View style={{ marginTop: 12 }}>
+          <Text style={[styles.stepLabel, { color: colors.muted }]}>{t('ORASTE POR')}</Text>
+          <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{e.pidio.map((p) => t(p)).join(' · ')}</Text>
+        </View>
+      )}
+
       {!!e.oracion &&
         (prayer ? (
           <Pressable onPress={() => setPrayer(false)}>

@@ -41,19 +41,20 @@ test('lo del teléfono pasa a la cuenta y aparece en otro dispositivo', async ({
   });
   await conSesion(page, ana);
   await page.goto('/cuenta');
-  await expect(page.getByTestId('aviso-sincronia')).toHaveText('Tu progreso quedó guardado en tu cuenta');
   const tarjeta = page.getByTestId('progreso-cuenta');
   await expect(tarjeta).toContainText('Todo guardado en tu cuenta');
   await expect(tarjeta).toContainText('2capítulos leídos');
   await expect(tarjeta).toContainText('2notas y resaltados');
+  // Ni guardar ni traer de la cuenta se anuncian con un aviso flotante.
+  await expect(page.getByTestId('aviso-sincronia')).toHaveCount(0);
 
   // En otro dispositivo, al entrar con la misma cuenta, llega todo.
   const otro = await browser.newContext();
   const page2 = await otro.newPage();
   await conSesion(page2, ana);
   await page2.goto('/');
-  await expect(page2.getByTestId('aviso-sincronia')).toHaveText('Trajimos tu progreso de la cuenta');
   await expect(page2.getByText('Romanos 8')).toBeVisible();
+  await expect(page2.getByTestId('aviso-sincronia')).toHaveCount(0);
   await expect(page2.getByTestId('nube-estado')).toBeVisible();
   await expect(page2.getByRole('button', { name: 'Tu perfil · Guardado en tu cuenta' })).toBeVisible();
   await page2.goto('/notas');

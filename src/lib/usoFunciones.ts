@@ -26,8 +26,12 @@ export const EN_OTRO_LUGAR = new Set([
   'modo',
 ]);
 
-/** El orden de siempre, para quien aún no ha usado nada: el primero va en grande. */
-export const POR_DEFECTO = ['estudiar', 'libros', 'notas', 'diario', 'despertador', 'comparar', 'podcast', 'semana'];
+/**
+ * El orden de siempre, para quien aún no ha usado nada: el primero va en grande. Sale del uso real de 11-18 dic 2026
+ * (Mike, «funciones escondidas»): Libros, Pódcast, Palabras y Sermones son lo que más abre la gente; Mis notas, Mi
+ * diario y Despertador casi nadie los tocaba desde aquí, y lo que viene puesto es lo único que casi todos conocen.
+ */
+export const POR_DEFECTO = ['estudiar', 'libros', 'podcast', 'palabras', 'sermones', 'comparar', 'notas', 'diario'];
 
 /** Nombres cortos para las tarjetas pequeñas (el catálogo usa el nombre largo). */
 export const CORTO: Record<string, string> = {
@@ -35,6 +39,7 @@ export const CORTO: Record<string, string> = {
   podcast: 'Pódcast',
   comparar: 'Comparar',
   semana: 'Del sermón',
+  sermones: 'Sermones',
   palabras: 'Palabras',
   repaso: 'Repaso',
   promesas: 'Promesas',

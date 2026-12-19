@@ -23,6 +23,8 @@ export async function cuentaNueva(request: APIRequestContext, nombre: string): P
 export async function conSesion(page: Page, cuenta: Cuenta) {
   await page.addInitScript((value) => {
     window.localStorage.setItem('cuenta', value);
+    // Comunidad abre primero en Deslizar; las pruebas empiezan en el Muro salvo la que prueba eso (historias.spec).
+    if (window.localStorage.getItem('comunidad-muro-primero') === null) window.localStorage.setItem('comunidad-muro-primero', '1');
   }, JSON.stringify(cuenta));
 }
 

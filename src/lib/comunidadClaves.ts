@@ -12,6 +12,7 @@ export const GRUPOS = [
   'gente-pregunta',
   'gente-reflexion',
   'gente-lectura',
+  'gente-historia',
 ] as const;
 export type Grupo = (typeof GRUPOS)[number];
 

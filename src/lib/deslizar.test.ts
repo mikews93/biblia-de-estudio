@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, claveVista, cuantasSinVer, ordenParaVer, paraDeslizar } from './deslizar';
+import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, claveVista, cuantasSinVer, deAntes, ordenParaVer, otraVuelta, paraDeslizar } from './deslizar';
 import type { Publicacion } from './social';
 
 const ahora = Date.parse('2026-12-02T20:00:00Z');
@@ -79,5 +79,22 @@ describe('lo ya visto', () => {
   });
   it('vuelve a ser nueva si se actualizó', () => {
     expect(cuantasSinVer([p('a', '2026-12-05T11:00:00Z')], new Set([claveVista(p('a'))]))).toBe(1);
+  });
+});
+
+describe('lo de antes, para que el deslizar no se acabe', () => {
+  it('toma lo más viejo que los días del deslizar, sin lo mío, lo fijado ni repetidos', () => {
+    const viejo = post({ id: 'v', actualizado: hace(24 * (DIAS_DESLIZAR + 2)) });
+    const nuevo = post({ id: 'n', actualizado: hace(2) });
+    const mio = post({ id: 'm', mia: true, actualizado: hace(24 * 10) });
+    const fijado = post({ id: 'f', datos: { fijado: true }, actualizado: hace(24 * 10) });
+    expect(deAntes([viejo, nuevo, mio, fijado, viejo], ahora).map((p) => p.id)).toEqual(['v']);
+  });
+
+  it('otra vuelta no empieza por lo que acaba de salir', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((id) => post({ id }));
+    expect(otraVuelta([a, b, c], a).map((p) => p.id)).toEqual(['b', 'c', 'a']);
+    expect(otraVuelta([b, a, c], a).map((p) => p.id)).toEqual(['b', 'a', 'c']);
+    expect(otraVuelta([a], a).map((p) => p.id)).toEqual(['a']);
   });
 });

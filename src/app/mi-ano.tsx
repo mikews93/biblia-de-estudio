@@ -1,6 +1,6 @@
 // /mi-ano: «Mi año con la Palabra», el resumen del año al estilo de los «Wrapped» con una tarjeta vertical para
 // compartir en Historias. Sale solo de lo que la app guarda (src/lib/miAno.ts).
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -33,7 +33,11 @@ export default function MiAno() {
   const notas = useNotes();
   const diario = useDiario();
   const oraciones = useOraciones();
-  const resumen = resumenDelAño({ progreso, sellos, resaltados, notas, diario, oraciones });
+  // ?ano=2026: en enero, la tarjeta de Hoy abre el año que terminó (src/lib/temporadaAno.ts).
+  const { ano } = useLocalSearchParams<{ ano?: string }>();
+  const pedido = Number(ano);
+  const año = Number.isInteger(pedido) && pedido > 2000 && pedido <= new Date().getFullYear() ? pedido : undefined;
+  const resumen = resumenDelAño({ progreso, sellos, resaltados, notas, diario, oraciones }, año);
   const [tarjeta, setTarjeta] = useState<Tarjeta | null>(null);
   const [busy, setBusy] = useState(false);
   const [nota, setNota] = useState<string | null>(null);
@@ -137,6 +141,17 @@ export default function MiAno() {
               </Pressable>
             )}
             {nota && <Text style={{ color: colors.muted, textAlign: 'center' }}>{nota}</Text>}
+            {new Date().getMonth() === 11 && (
+            <Pressable
+              onPress={() => ir(`/propositos?ano=${resumen.año + 1}`)}
+              style={({ pressed }) => [styles.encomendar, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.75 }]}
+              accessibilityRole="button"
+              testID="mi-ano-propositos"
+            >
+              <Text style={{ color: colors.warm, fontSize: 12, fontWeight: '800', letterSpacing: 1 }}>{tr('Y AHORA')}</Text>
+              <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 25 }}>{tr('Encomienda tu {ano} a Dios ›', { ano: resumen.año + 1 })}</Text>
+            </Pressable>
+            )}
             <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.listTitle, { color: colors.text }]}>{tr('Y además')}</Text>
               {detalle.map((d) => (
@@ -163,6 +178,7 @@ const styles = StyleSheet.create({
   wide: { flexDirection: 'row', alignItems: 'flex-start', gap: 36, justifyContent: 'center' },
   frame: { borderRadius: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   side: { gap: 14, maxWidth: 440, width: '100%', alignSelf: 'center' },
+  encomendar: { borderRadius: 18, padding: 16, gap: 4 },
   primary: { borderRadius: 24, paddingVertical: 13, alignItems: 'center' },
   list: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8, marginTop: 6 },
   listTitle: { fontFamily: serif, fontSize: 19, fontWeight: '700', paddingVertical: 8 },

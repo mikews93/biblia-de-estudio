@@ -138,8 +138,8 @@ test('un versículo resaltado en el lector se publica y el amigo lo ve con su ci
 
   await pa.goto('/juan/3');
   await pa.getByText('Porque de tal manera amó Dios al mundo').click();
+  // Al resaltar, la hoja del versículo se queda abierta.
   await pa.getByLabel('Resaltar en verde').click();
-  await pa.getByText('Porque de tal manera amó Dios al mundo').click();
   await pa.getByRole('button', { name: 'Compartir', exact: true }).click();
   await expect(pa.getByText('Compartir Juan 3:16')).toBeVisible();
   await pa.getByText('Publicar en Comunidad').click();
@@ -206,7 +206,9 @@ test('lo que se lee aparece en «Cerca de ti», abre la charla del capítulo y �
   await expect(pa.getByRole('switch')).not.toBeChecked();
   await terminar(pa, 4);
   await pb.reload();
-  await abrirCerca();
+  // Sin nada de nadie, «Cerca de ti» no ocupa lugar.
+  await expect(pb.getByTestId('entrada-deslizar')).toBeVisible();
+  await expect(pb.getByTestId('cerca-linea')).toHaveCount(0);
   await expect(lectura).toHaveCount(0);
 
   // Al volver a encenderlo, se ven todos los capítulos de hoy.

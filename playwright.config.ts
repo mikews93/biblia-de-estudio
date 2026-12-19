@@ -19,6 +19,11 @@ export default defineConfig({
     locale: 'es-ES',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // Comunidad abre primero en Deslizar; las pruebas empiezan en el Muro salvo la que prueba eso (historias.spec).
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'comunidad-muro-primero', value: '1' }] }],
+    },
   },
   projects: [
     { name: 'movil', use: { ...devices['Pixel 7'] } },

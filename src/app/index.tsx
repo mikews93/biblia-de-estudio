@@ -22,16 +22,21 @@ import {
   ArrowRightIcon,
   ChevronRightIcon,
   FlameIcon,
+  PrayIcon,
   type IconProps,
   RepeatIcon,
 } from '@/components/icons';
+import { avisoHoy, usePropositos } from '@/lib/propositos';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
-import ParaTiHoy from '@/components/ParaTi';
+import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
+import MiAnoHoy from '@/components/hoy/MiAnoHoy';
 import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
 import { kickerReto, retarA, useRetosParaMi } from '@/components/reto/RetosCard';
 import { lineaPresencia } from '@/lib/retoTexto';
+import { desdeCuando, oracionDeHoy } from '@/lib/orandoHoy';
+import { responder, useOraciones } from '@/lib/oraciones';
 import HoyJovenes from '@/components/jovenes/HoyJovenes';
 import HoyNinos from '@/components/ninos/HoyNinos';
 import SermonDelDia from '@/components/hoy/SermonDelDia';
@@ -54,7 +59,7 @@ import { seasonTint } from '@/lib/retos';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { ganadosRecientes, sellosPara, useSellos } from '@/lib/sellos';
 import { diaDeHoy, semanaActiva, siguiente, useSemanas } from '@/lib/semanas';
-import { chapterHref, verseHref } from '@/lib/routes';
+import { chapterHref, devocionalHref, verseHref } from '@/lib/routes';
 import { dueCards, useCards } from '@/lib/tarjetas';
 import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -99,6 +104,7 @@ function Today() {
   const plans = usePlans();
   const words = useWords();
   const due = dueCards(useCards()).length;
+  const orando = oracionDeHoy(useOraciones());
   const semana = semanaActiva(useSemanas().semanas);
   const [books, setBooks] = useState<Book[]>([]);
   const last = useLastRead();
@@ -109,9 +115,12 @@ function Today() {
   const [devotional, setDevotional] = useState(false);
   const [estudio, setEstudio] = useState(false);
   const daily = verseOfTheDay();
+  const devocionalPT = useDevocionalParaTi(daily);
   const avisos = useAvisos();
   // Los retos de preguntas (PR #418): el que falta por hacer y la tarea a la que me sumé, como filas de «Sigue donde ibas».
   const { retos, miCodigo } = useRetosParaMi(!!usuario);
+  const { propositos, encomiendas } = usePropositos();
+  const propositosAviso = avisoHoy(propositos, encomiendas);
   const reto = retos?.length ? [...retos].sort((a, b) => Number(a.hecho) - Number(b.hecho))[0] : null;
   const tarea = retos?.find((r) => r.tarea) ?? null;
   // En el computador o la tableta acostada, Hoy va en dos columnas.
@@ -331,7 +340,16 @@ function Today() {
                 <Pressable
                   onPress={() => {
                     tocar('hoy', 'devocional');
-                    setDevotional(true);
+                    // Si la persona ha orado por algo en días anteriores, su devocional sale de ese tema («Para ti»).
+                    if (devocionalPT && books.some((b) => b.id === devocionalPT.book)) {
+                      navigate(
+                        () =>
+                          router.push(
+                            devocionalHref(devocionalPT.book, devocionalPT.chapter, devocionalPT.verse, devocionalPT.hasta, true, devocionalPT.tema) as never,
+                          ),
+                        'forward',
+                      );
+                    } else setDevotional(true);
                   }}
                   style={({ pressed }) => [
                     styles.devotional,
@@ -376,6 +394,33 @@ function Today() {
                 testID="hoy-seguir-leyendo"
                 destacada
               />
+              {propositosAviso && (
+                <FilaHoy
+                  key="propositos"
+                  colors={colors}
+                  calida
+                  portada="anio-nuevo"
+                  icono={<PrayIcon color={colors.warm} size={22} />}
+                  acento={colors.warm}
+                  kicker={propositosAviso.tipo === 'encomendar' ? t('Antes de que empiece {ano}', { ano: propositosAviso.ano }) : t('Tus propósitos para {ano}', { ano: propositosAviso.ano })}
+                  titulo={propositosAviso.tipo === 'encomendar' ? t('Encomienda tu {ano} a Dios', { ano: propositosAviso.ano }) : t('¿Cómo vas este mes?')}
+                  detalle={
+                    propositosAviso.tipo === 'encomendar'
+                      ? propositosAviso.antes
+                        ? t('Hace un año encomendaste {n} cosas. Mira cómo te fue y encomienda el que viene.', { n: propositosAviso.antes })
+                        : t('Mira atrás con gratitud, ora por lo que anhelas y entrégaselo.')
+                      : propositosAviso.pendientes === 1
+                        ? t('1 propósito espera que lo revises y sigas orando')
+                        : t('{n} propósitos esperan que los revises y sigas orando', { n: propositosAviso.pendientes })
+                  }
+                  onPress={() => {
+                    tocar('hoy', 'propositos');
+                    navigate(() => router.push(`/propositos?ano=${propositosAviso.ano}` as never), 'forward');
+                  }}
+                  label={t('Propósitos para {ano}', { ano: propositosAviso.ano })}
+                  testID="hoy-propositos"
+                />
+              )}
               {reto && (
                 <FilaHoy
                   key="reto"
@@ -425,6 +470,35 @@ function Today() {
                   testID="reto-tarea-hoy"
                 />
               )}
+              {orando && (
+                <FilaHoy
+                  key="orando"
+                  colors={colors}
+                  calida
+                  icono={<PrayIcon color={colors.warm} size={20} />}
+                  kicker={t('Sigues orando por')}
+                  acento={colors.warm}
+                  titulo={orando.oracion.titulo}
+                  detalle={[t(desdeCuando(orando.dias)), orando.otras ? (orando.otras === 1 ? t('1 petición más') : t('{n} peticiones más', { n: orando.otras })) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  onPress={() => {
+                    tocar('hoy', 'orando');
+                    navigate(() => router.push('/diario?vista=oraciones' as never), 'forward');
+                  }}
+                  accion={{
+                    label: t('Dios respondió'),
+                    icono: <CheckIcon color={colors.warm} size={14} />,
+                    testID: 'orando-respondio',
+                    onPress: () => {
+                      tocar('hoy', 'dios-respondio');
+                      void responder(orando.oracion.id, '');
+                    },
+                  }}
+                  label={t('Sigues orando por {titulo}', { titulo: orando.oracion.titulo })}
+                  testID="hoy-orando"
+                />
+              )}
               {semana && <SemanaFila key="semana" semana={semana} colors={colors} />}
               {activePlans.map((p) => (
                 <PlanFila key={p.id} plan={p} books={books} words={words} colors={colors} />
@@ -451,6 +525,7 @@ function Today() {
 
         <View style={ancho ? styles.derecha : styles.pila}>
           <HoyEnZarza colors={colors} columna={ancho}>
+            <MiAnoHoy key="mi-ano" />
             {books.length > 0 && <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" />}
             <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} />
             {upcoming && upcomingTint && <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} />}

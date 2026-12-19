@@ -33,7 +33,7 @@ const TABS_NINOS: Tab[] = [
 ];
 
 function current(path: string): Tab['key'] {
-  if (path === '/' || path === '/todo' || path === '/exportar' || path === '/modo' || path === '/sellos' || path === '/notas' || path === '/diario' || path === '/repaso' || path === '/descargas' || path.startsWith('/semana') || path.startsWith('/pareja')) return 'hoy';
+  if (path === '/' || path === '/todo' || path === '/exportar' || path === '/modo' || path === '/sellos' || path === '/notas' || path === '/diario' || path === '/propositos' || path === '/mi-ano' || path === '/repaso' || path === '/descargas' || path.startsWith('/semana') || path.startsWith('/pareja')) return 'hoy';
   if (/^\/(planes|grupos|unirse|vivo)(\/|$)/.test(path)) return 'planes';
   if (/^\/(comunidades|amigo|cuenta|eventos?)(\/|$)/.test(path)) return 'comunidad';
   if (path.startsWith('/taller')) return 'taller';
@@ -62,8 +62,10 @@ export default function TabBar() {
   if (/^\/vivo\/[^/]+$/.test(path)) return null;
   // La mañana del despertador ocupa toda la pantalla.
   if (path === '/despertar') return null;
+  // El devocional y el estudio profundo a pantalla completa (Mike, 2026-12-18): abajo va la caja de preguntas.
+  if (path.startsWith('/devocional/') || path.startsWith('/profundo/')) return null;
   // Deslizar lo de hoy en Comunidad: una cosa por pantalla, de borde a borde.
-  if (path === '/comunidades/deslizar' || path.startsWith('/video/')) return null;
+  if (path === '/comunidades/deslizar' || path === '/comunidades/nueva-historia' || path.startsWith('/video/')) return null;
 
   const go = async (key: Tab['key']) => {
     if (key === active && key !== 'leer' && (key !== 'hoy' || path === '/')) return;

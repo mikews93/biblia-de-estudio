@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, GestureResponderEvent, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import AvisoDerechos, { CreditoCapitulo } from '@/components/AvisoDerechos';
@@ -42,11 +43,11 @@ import {
 import { journeysFor, recorridoHref } from '@/lib/recorridos';
 import { getPlayer, playChapter, playDramatized, playOriginal, recordingId, seekWord, useAudioSelect, useCatalog, useSpoken } from '@/lib/audio';
 import { CompletaIcon, OriginalIcon } from '@/components/audioIcons';
-import { sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
-import { HIGHLIGHT_COLORS, HighlightColor, setHighlight, useChapterHighlights } from '@/lib/highlights';
+import { isDark, sans, saveLastRead, serif, useColors, useSettings } from '@/lib/theme';
+import { HIGHLIGHT_COLORS, HighlightColor, PALETA_PROPIA, colorDe, esPropio, setColorPropio, setHighlight, useChapterHighlights, useColorPropio } from '@/lib/highlights';
 import { useChapterNotes } from '@/lib/notas';
 import { panoramaDe } from '@/lib/panoramas';
-import { BOOK_SLUGS, bookIdFromParam, chapterHref } from '@/lib/routes';
+import { BOOK_SLUGS, bookIdFromParam, chapterHref, devocionalHref } from '@/lib/routes';
 import { alternar, citaDe, ordenar, sumarTramo, textoDe, textoParaCopiar } from '@/lib/seleccion';
 import { verseUrl } from '@/lib/compartir';
 import { addCards, useCards, verseCardId } from '@/lib/tarjetas';
@@ -77,17 +78,20 @@ import {
   ListenIcon,
   MindMapIcon,
   PencilIcon,
+  MicIcon,
   PrayIcon,
   PromiseIcon,
   RouteIcon,
   ShareIcon,
   SparkIcon,
+  HeartIcon,
   TalkIcon,
 } from '@/components/icons';
 import { abrirHilo } from '@/components/Promesas';
 import { hilosEn } from '@/lib/promesas';
 import { chrome, setChromeHidden, useAutoHide } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { voiceSupported } from '@/lib/voz';
 import { usePantallaEncendida } from '@/lib/pantalla';
 import DramatizarHoja from '@/components/DramatizarHoja';
 import { empezarEscucha } from '@/lib/escuchaCompleta';
@@ -159,6 +163,7 @@ export default function Reader() {
   // ?estudiar=1: se llega desde la escucha completa y se abre el estudio de todo el capítulo.
   const [study, setStudy] = useState<{ verse?: number; hasta?: number } | null>(params.estudiar === '1' ? {} : null);
   const [writing, setWriting] = useState(false);
+  const [dictarNota, setDictarNota] = useState(false);
   const [fichas, setFichas] = useState<CapituloRow[]>([]);
   const [placeCount, setPlaceCount] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -447,7 +452,9 @@ export default function Reader() {
   };
 
   const marks = useChapterHighlights(bookId, chapter);
-  const mark = (n: number) => (marks[n] ? HIGHLIGHT_COLORS[marks[n]] : undefined);
+  const mark = (n: number) => colorDe(marks[n]);
+  const propio = useColorPropio();
+  const [paleta, setPaleta] = useState(false);
   /** El color está puesto en todos los elegidos: tocarlo lo quita. */
   const pintado = (color: HighlightColor) => sel.length > 0 && sel.every((n) => marks[n] === color);
   const paint = (color: HighlightColor) => {
@@ -455,7 +462,9 @@ export default function Reader() {
     const quitar = pintado(color);
     tocar('versiculo', 'resaltar');
     for (const n of sel) setHighlight(bookId, chapter, n, quitar ? null : color);
-    setSelected(null);
+    // Al resaltar un solo versículo la hoja se queda abierta con «¿Qué te llamó la atención?» (Mike, 2026-12-18:
+    // resaltar lo usan 24 personas y la nota 3; la pregunta llega justo cuando algo llamó la atención).
+    if (quitar || multi) setSelected(null);
   };
 
   const notes = useChapterNotes(bookId, chapter);
@@ -647,11 +656,20 @@ export default function Reader() {
     selected === null || !book
       ? []
       : [
+          // Dos puertas desde el versículo (Mike, 2026-12-18): el devocional y el estudio profundo, cada uno en su pantalla.
+          // Varios: los dos van del primero al último elegido.
+          {
+            key: 'devocional',
+            label: tr('Devocional'),
+            icon: (c: string) => <HeartIcon color={c} size={21} />,
+            onPress: () => navigate(() => router.push(devocionalHref(bookId, chapter, selected, multi ? ultimo : undefined) as never), 'forward'),
+          },
           {
             key: 'estudiar',
             label: tr('Estudiar'),
             icon: (c: string) => <SparkIcon color={c} size={21} />,
-            // Varios: el estudio del tramo, del primero al último elegido.
+            // El estudio completo (versión, compartir, pasar a sermón) sigue en su ventana; la pantalla por capítulos
+            // (src/app/profundo) se abre con «Ir más hondo» al terminar el devocional.
             onPress: () => setStudy(multi ? { verse: selected, hasta: ultimo } : { verse: selected }),
           },
           ...(book.interlinear
@@ -690,9 +708,7 @@ export default function Reader() {
               ]
             : []),
           { key: 'comentario', label: 'Comentario', icon: (c: string) => <CommentaryIcon color={c} size={21} />, onPress: () => setPanelTab('comentario') },
-          ...(multi
-            ? []
-            : [{ key: 'nota', label: notes[selected] ? 'Mi nota' : 'Nota', icon: (c: string) => <PencilIcon color={c} size={21} />, onPress: () => setWriting(true) }]),
+          // La nota ya no es un botón más: es la caja «¿Qué te llamó la atención?» de arriba (AtencionCaja).
           { key: 'compartir', label: 'Compartir', icon: (c: string) => <ShareIcon color={c} size={21} />, onPress: () => setSharing(true) },
           {
             key: 'copiar',
@@ -1022,22 +1038,38 @@ export default function Reader() {
               )}
             </View>
             <View style={styles.swatches}>
-              {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map((c) => (
+              {[...(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]), ...(propio ? [propio] : [])].map((c) => (
                 <Pressable
                   key={c}
                   onPress={() => paint(c)}
                   hitSlop={6}
                   accessibilityRole="button"
-                  accessibilityLabel={pintado(c) ? tr('Quitar resaltado {c}', { c }) : tr('Resaltar en {c}', { c })}
+                  accessibilityLabel={(() => {
+                    const nombre = esPropio(c) ? tr('tu color') : c;
+                    return pintado(c) ? tr('Quitar resaltado {c}', { c: nombre }) : tr('Resaltar en {c}', { c: nombre });
+                  })()}
                   style={({ pressed }) => [
                     styles.swatch,
-                    { backgroundColor: HIGHLIGHT_COLORS[c], borderColor: pintado(c) ? colors.accent : colors.border },
+                    { backgroundColor: colorDe(c), borderColor: pintado(c) ? colors.accent : colors.border },
                     pressed && styles.pressed,
                   ]}
+                  testID={esPropio(c) ? 'resaltar-propio' : undefined}
                 >
                   {pintado(c) && <CloseIcon color={colors.text} size={12} />}
                 </Pressable>
               ))}
+              {/* Botón multicolor: abre la paleta para elegir un color propio (Mike, 2026-12-18). */}
+              <Pressable
+                onPress={() => setPaleta((v) => !v)}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={tr('Elegir otro color')}
+                accessibilityState={{ expanded: paleta }}
+                style={({ pressed }) => [styles.swatch, { borderColor: paleta ? colors.accent : 'transparent', borderWidth: 1.5, overflow: 'hidden' }, pressed && styles.pressed]}
+                testID="resaltar-paleta"
+              >
+                <Multicolor size={22} />
+              </Pressable>
             </View>
             <Pressable
               onPress={() => setSelected(null)}
@@ -1049,14 +1081,46 @@ export default function Reader() {
               <CloseIcon color={colors.muted} size={16} />
             </Pressable>
           </View>
+          {paleta && (
+            <View style={styles.paleta} testID="paleta-propia">
+              {[PALETA_PROPIA.slice(0, 6), PALETA_PROPIA.slice(6)].map((fila, i) => (
+                <View key={i} style={styles.paletaFila}>
+                  {fila.map((c) => (
+                    <Pressable
+                      key={c}
+                      onPress={() => {
+                        setColorPropio(c as `#${string}`);
+                        setPaleta(false);
+                        paint(c as `#${string}`);
+                      }}
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityLabel={tr('Resaltar en {c}', { c })}
+                      style={({ pressed }) => [styles.paletaColor, { backgroundColor: c, borderColor: propio === c ? colors.text : 'transparent' }, pressed && styles.pressed]}
+                    />
+                  ))}
+                </View>
+              ))}
+            </View>
+          )}
           {varios ? (
             <Text style={[styles.consejo, { color: colors.muted }]}>
               {multi ? tr('{length} versículos elegidos · toca otros para sumarlos o quitarlos', { length: sel.length }) : tr('Toca otros versículos para sumarlos')}
             </Text>
           ) : (
             <>
+              <AtencionCaja
+                nota={notes[selected]?.text}
+                resaltado={!!marks[selected]}
+                colors={colors}
+                onEscribir={(dictar) => {
+                  tocar('versiculo', dictar ? 'atencion-dictar' : 'atencion');
+                  setDictarNota(dictar);
+                  setWriting(true);
+                }}
+              />
               <FichaChips rows={fichasDelVersiculo(fichas, selected)} colors={colors} onOpen={openFicha} />
-              {!sabeVarios && (
+              {!sabeVarios && !(marks[selected] && !notes[selected]) && (
                 <Pressable
                   onPress={() => elegirVarios(sel)}
                   accessibilityRole="button"
@@ -1169,6 +1233,7 @@ export default function Reader() {
           verse={selected}
           reference={`${book.name} ${chapter}:${selected}`}
           text={selectedText}
+          dictar={dictarNota}
           onClose={() => setWriting(false)}
         />
       )}
@@ -1178,7 +1243,122 @@ export default function Reader() {
   );
 }
 
+/**
+ * «¿Qué te llamó la atención?» en la hoja del versículo (Mike, 2026-12-18): una sola invitación, como la hoja de un
+ * diario. Recién resaltado y sin nota, crece para invitar; con nota, la muestra. Tocarla abre la escritura a pantalla
+ * completa (NoteEditor), y el micrófono la abre escuchando.
+ */
+// El círculo multicolor del botón de la paleta: seis gajos de colores.
+function Multicolor({ size }: { size: number }) {
+  const r = size / 2;
+  const tonos = ['#F97316', '#EAB308', '#84CC16', '#0EA5E9', '#6366F1', '#EC4899'];
+  return (
+    <Svg width={size} height={size}>
+      {tonos.map((c, i) => {
+        const a0 = (i / tonos.length) * 2 * Math.PI - Math.PI / 2;
+        const a1 = ((i + 1) / tonos.length) * 2 * Math.PI - Math.PI / 2;
+        const d = `M${r},${r} L${r + r * Math.cos(a0)},${r + r * Math.sin(a0)} A${r},${r} 0 0 1 ${r + r * Math.cos(a1)},${r + r * Math.sin(a1)} Z`;
+        return <Path key={c} d={d} fill={c} />;
+      })}
+    </Svg>
+  );
+}
+
+// El papel de la hoja en claro, el del boceto 2a.
+const PAPEL = '#FBF3E7';
+const PAPEL_BORDE = '#EBD6B8';
+const PAPEL_RENGLON = '#EFDFC6';
+
+function AtencionCaja({
+  nota,
+  resaltado,
+  colors,
+  onEscribir,
+}: {
+  nota?: string;
+  resaltado: boolean;
+  colors: ReturnType<typeof useColors>;
+  onEscribir: (dictar: boolean) => void;
+}) {
+  // Recién resaltado y sin nota: la hoja de diario del boceto (renglones, pregunta grande, pie y micrófono).
+  const grande = resaltado && !nota;
+  const mic = voiceSupported() && (
+    <Pressable
+      onPress={() => onEscribir(true)}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel={tr('Dictar')}
+      style={({ pressed }) => [styles.atencionMic, { backgroundColor: colors.warm }, grande && styles.atencionMicGrande, pressed && styles.pressed]}
+    >
+      <MicIcon color="#FFFFFF" size={grande ? 24 : 18} />
+    </Pressable>
+  );
+  return (
+    <Pressable
+      onPress={() => onEscribir(false)}
+      accessibilityRole="button"
+      accessibilityLabel={nota ? tr('Tu nota: {nota}. Tocar para editarla', { nota }) : tr('¿Qué te llamó la atención? Toca para escribir o dictar')}
+      style={({ pressed }) => [
+        styles.atencion,
+        { backgroundColor: colors.warmSoft, borderColor: colors.border },
+        grande && styles.atencionGrande,
+        grande && !isDark(colors) && { backgroundColor: PAPEL, borderColor: PAPEL_BORDE },
+        pressed && (grande ? styles.pressedSoft : styles.pressed),
+      ]}
+      testID="atencion-caja"
+    >
+      {grande ? (
+        <>
+          {/* Renglones de cuaderno en el espacio libre, sin cruzar el texto (como el boceto). */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            {[0, 1].map((i) => (
+              <View key={i} style={[styles.renglon, { top: 134 + i * 34, backgroundColor: isDark(colors) ? colors.border : PAPEL_RENGLON }]} />
+            ))}
+          </View>
+          <Text style={[styles.atencionPreguntaGrande, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué te llamó la atención?')}</Text>
+          <Text style={[styles.atencionAyuda, { color: colors.muted }]}>{tr('Toca para escribir o dictar.')}</Text>
+          <View style={styles.atencionPie}>
+            <Text style={[styles.atencionPieTexto, { color: colors.muted }]} numberOfLines={1}>
+              {tr('Queda como tu nota')}
+            </Text>
+            {mic}
+          </View>
+        </>
+      ) : (
+        <View style={styles.atencionFila}>
+          <View style={{ flex: 1 }}>
+            {nota ? (
+              <>
+                <Text style={[styles.atencionKicker, { color: colors.warm }]}>{tr('Tu nota')}</Text>
+                <Text style={[styles.atencionNota, { color: colors.text, fontFamily: serif }]} numberOfLines={2}>
+                  {nota}
+                </Text>
+              </>
+            ) : (
+              <Text style={[styles.atencionPregunta, { color: colors.text, fontFamily: serif }]}>{tr('¿Qué te llamó la atención?')}</Text>
+            )}
+          </View>
+          {mic}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  atencion: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingLeft: 14, paddingRight: 10, marginTop: 12, overflow: 'hidden' },
+  atencionGrande: { minHeight: 250, borderRadius: 22, borderWidth: 1, paddingTop: 20, paddingBottom: 14, paddingLeft: 20, paddingRight: 14 },
+  atencionFila: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  renglon: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
+  atencionPregunta: { fontSize: 17, lineHeight: 23 },
+  atencionPreguntaGrande: { fontSize: 26, lineHeight: 32, maxWidth: 240 },
+  atencionAyuda: { fontSize: 15, marginTop: 8 },
+  atencionPie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 'auto', paddingTop: 16 },
+  atencionPieTexto: { fontSize: 13, flex: 1 },
+  atencionKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  atencionNota: { fontSize: 16, lineHeight: 22, marginTop: 2 },
+  atencionMic: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  atencionMicGrande: { width: 56, height: 56, borderRadius: 28, boxShadow: '0 6px 16px rgba(148, 86, 26, 0.28)' } as never,
   pressed: { opacity: 0.7, transform: [{ scale: 0.94 }] },
   pressedSoft: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   content: { paddingHorizontal: 24, paddingBottom: 140, maxWidth: 680, width: '100%', alignSelf: 'center' },
@@ -1246,7 +1426,11 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   actionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  swatches: { flexDirection: 'row', gap: 10, marginLeft: 'auto', marginRight: 4 },
+  swatches: { flexDirection: 'row', gap: 8, marginLeft: 'auto', marginRight: 2 },
+  // Dos filas de seis, de borde a borde.
+  paleta: { gap: 12, marginTop: 14, paddingHorizontal: 4 },
+  paletaFila: { flexDirection: 'row', justifyContent: 'space-between' },
+  paletaColor: { width: 34, height: 34, borderRadius: 17, borderWidth: 2 },
   swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, marginTop: 14, marginHorizontal: -6 },
