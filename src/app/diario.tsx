@@ -235,7 +235,9 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.cardRow}>
       <View style={[styles.dateCol, { borderColor: colors.border }]}>
-        <Text style={[styles.dateDay, { color: colors.accent }]}>{created.getDate()}</Text>
+        <Text style={[styles.dateDay, { color: colors.accent }]} numberOfLines={1}>
+          {created.getDate()}
+        </Text>
         <Text style={[styles.dateMonth, { color: colors.muted }]}>{month.toUpperCase()}</Text>
       </View>
       <View style={{ flex: 1 }}>
@@ -338,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   cardRow: { flexDirection: 'row', gap: 16 },
-  dateCol: { alignItems: 'center', width: 44, borderRightWidth: StyleSheet.hairlineWidth, paddingRight: 14 },
+  dateCol: { alignItems: 'center', width: 58, borderRightWidth: StyleSheet.hairlineWidth, paddingRight: 12 },
   dateDay: { fontFamily: serif, fontSize: 28, lineHeight: 32 },
   dateMonth: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 18, marginBottom: 14 },
