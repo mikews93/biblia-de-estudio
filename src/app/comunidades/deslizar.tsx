@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
+import AmenQueSalta, { useDobleToque } from '@/components/comunidad/AmenQueSalta';
 import MedioZarza from '@/components/comunidad/MedioZarza';
 import { Avatar, AvatarZarza, SelloOficial } from '@/components/comunidad/ui';
 import Reacciones from '@/components/comunidad/Reacciones';
@@ -420,6 +421,16 @@ const Pantalla = memo(function Pantalla({
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   // Sin cuenta se desliza igual; la cuenta se pide al querer responder o comentar (Mike, 2026-12-19).
   const pedirCuenta = () => (pasoEmbudo('pedir-cuenta'), go('/registro'));
+  // Dos toques en cualquier parte = Amén, nuestro «me gusta» (Mike, 2026-12-19). No en lo mío ni en lo que no es
+  // publicación (el banco de Zarza); sin cuenta lleva a crearla, como los botones.
+  const reaccionable = !original.mia && !original.id.startsWith('semilla:') && !original.id.startsWith('medio:');
+  // (En la web, sin seleccionar texto: el doble clic marcaba una palabra del versículo.)
+  const [amen, setAmen] = useState(0);
+  const dobleToque = useDobleToque(() => {
+    if (!reaccionable) return;
+    if (!usuario) return pedirCuenta();
+    setAmen((n) => n + 1);
+  });
   // Las de Zarza traen el versículo en la RV1909: aquí va en la versión que lee cada quien.
   const { cita, version } = useCitaZarza(original);
   const post = { ...original, cita, version };
@@ -449,7 +460,13 @@ const Pantalla = memo(function Pantalla({
   };
 
   return (
-    <View style={{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }} testID="deslizar-pantalla">
+    <Pressable
+      onPress={dobleToque}
+      accessible={false}
+      focusable={false}
+      style={[{ height: alto, width: ancho, alignItems: 'center', backgroundColor: fondo.background }, Platform.OS === 'web' && ({ cursor: 'auto', userSelect: 'none' } as object)]}
+      testID="deslizar-pantalla"
+    >
       {xml ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <SvgXml xml={xml} width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
@@ -582,10 +599,12 @@ const Pantalla = memo(function Pantalla({
               {post.comentarios ? <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{post.comentarios}</Text> : null}
             </Pressable>
           }
+          amen={amen}
         />
         )}
       </View>
-    </View>
+      <AmenQueSalta senal={amen} />
+    </Pressable>
   );
 });
 

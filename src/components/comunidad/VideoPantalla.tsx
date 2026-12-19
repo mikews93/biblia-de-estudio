@@ -3,14 +3,14 @@ import { useEvent } from 'expo';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { type ReactNode, memo, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { CommentIcon, FlagIcon, FlameIcon, HeartIcon, PlayIcon, ShareIcon, TrashIcon } from '@/components/icons';
 import { Line, type IconProps } from '@/components/iconLine';
 import { useAccount } from '@/lib/comunidad';
-import { medirPublicacion } from '@/lib/medirComunidad';
+import { medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { origenCompartir } from '@/lib/sitio';
 import { quedaHistoria } from '@/lib/historias';
 import { type Publicacion, deletePost, like, report } from '@/lib/social';
@@ -18,6 +18,7 @@ import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import AmenQueSalta from './AmenQueSalta';
 import ComentariosHoja from './ComentariosHoja';
 import CompartirHoja from './CompartirHoja';
 import { Avatar, AvatarZarza, SelloOficial } from './ui';
@@ -38,7 +39,7 @@ export const medioDe = (p: Publicacion) => p.datos.medio ?? (p.id.startsWith('me
 
 /**
  * Un video de Zarza a pantalla completa, como en TikTok o Reels: arranca solo y con sonido al llegar a él, se pausa al
- * salir (o al dejar la app), tocar pausa, dos toques es «Me gusta», y al lado van Me gusta, Amén, comentarios y
+ * salir (o al dejar la app), tocar pausa, dos toques es «Amén», y al lado van Me gusta, Amén, comentarios y
  * compartir. Si el navegador no deja sonar sin un toque previo (un enlace recién abierto), arranca en silencio con
  * un aviso para activar el sonido.
  */
@@ -84,9 +85,11 @@ export default memo(function VideoPantalla({
   useEffect(() => {
     if (!activo) setAlFinal(false);
   }, [activo]);
-  const [corazon] = useState(() => new Animated.Value(0));
+  // Cada doble toque suma uno y hace saltar la llama de Amén.
+  const [senalAmen, setSenalAmen] = useState(0);
 
-  const entrar = () => navigate(() => router.push('/entrar' as never), 'forward');
+  // Sin cuenta se mira igual; reaccionar o responder lleva a crearla, como en el resto de Deslizar (PR #462).
+  const entrar = () => (pasoEmbudo('pedir-cuenta'), navigate(() => router.push('/registro' as never), 'forward'));
   const reaccionar = (r: 'megusta' | 'amen', soloPoner = false) => {
     if (!usuario) return entrar();
     if (soloPoner && mia) return;
@@ -95,13 +98,12 @@ export default memo(function VideoPantalla({
     setMia(nueva);
     like(post.id, nueva !== null, nueva === 'amen' ? 'amen' : undefined).catch(() => setMia(antes));
   };
+  // Dos toques = Amén, nuestro «me gusta» (Mike, 2026-12-19). Solo pone, nunca quita; sin cuenta lleva a crearla.
   const dobleToque = () => {
-    if (conversa) reaccionar('megusta', true);
-    corazon.setValue(0);
-    Animated.sequence([
-      Animated.spring(corazon, { toValue: 1, useNativeDriver: Platform.OS !== 'web', friction: 4 }),
-      Animated.timing(corazon, { toValue: 2, duration: 380, delay: 260, useNativeDriver: Platform.OS !== 'web' }),
-    ]).start();
+    if (!conversa) return;
+    if (!usuario) return entrar();
+    if (!mia) reaccionar('amen', true);
+    setSenalAmen((n) => n + 1);
   };
 
   const texto = post.texto ?? '';
@@ -202,20 +204,8 @@ export default memo(function VideoPantalla({
           </View>
         )}
 
-        {/* El corazón que salta con dos toques. */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            styles.centro,
-            {
-              opacity: corazon.interpolate({ inputRange: [0, 0.2, 1, 2], outputRange: [0, 1, 1, 0] }),
-              transform: [{ scale: corazon.interpolate({ inputRange: [0, 1, 2], outputRange: [0.4, 1, 1.25] }) }],
-            },
-          ]}
-        >
-          <HeartIcon color="#FFFFFF" size={110} filled />
-        </Animated.View>
+        {/* La llama de Amén que salta con dos toques. */}
+        <AmenQueSalta senal={senalAmen} tam={Math.min(116, w * 0.28)} />
 
         {alFinal && !hoja ? (
           <View style={styles.cierre} testID="video-pregunta">
@@ -294,7 +284,7 @@ export default memo(function VideoPantalla({
   );
 });
 
-/** La foto de una historia: entera sobre negro (cualquier proporción), dos toques es «Me gusta». */
+/** La foto de una historia: entera sobre negro (cualquier proporción), dos toques es «Amén». */
 function FotoHistoria({ url, onDobleToque }: { url: string; onDobleToque: () => void }) {
   const ultimo = useRef(0);
   const tocar = () => {
@@ -311,7 +301,7 @@ function FotoHistoria({ url, onDobleToque }: { url: string; onDobleToque: () => 
 
 /**
  * El reproductor: se crea cuando el video está cerca (para que arranque al instante) y suena solo cuando está a la
- * vista. Tocar pausa o sigue; dos toques es «Me gusta».
+ * vista. Tocar pausa o sigue; dos toques es «Amén».
  */
 function Reproductor({
   url,
@@ -385,7 +375,7 @@ function Reproductor({
   };
   const alternarSonido = () => (frenado || !sonido ? activarSonido() : ponerSonido(false));
 
-  // Un toque pausa (o activa el sonido si estaba frenado); dos toques seguidos, «Me gusta».
+  // Un toque pausa (o activa el sonido si estaba frenado); dos toques seguidos, «Amén».
   const ultimo = useRef(0);
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tocar = () => {
