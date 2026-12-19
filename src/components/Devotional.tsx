@@ -17,7 +17,7 @@ import { Book, Verse } from '@/lib/data';
 import AvisoDerechos from '@/components/AvisoDerechos';
 import { useCapitulo } from '@/lib/enVersion';
 import { parseDevocional, saveEntrada } from '@/lib/diario';
-import { ordenarPistas, PEDIDOS } from '@/lib/oraGuiada';
+import { ordenarPistas, pedidosDelDia } from '@/lib/oraGuiada';
 import { guardarPedidos } from '@/lib/oraciones';
 import { propositoDelDia, usePropositos } from '@/lib/propositos';
 import { useRacha } from '@/lib/racha';
@@ -128,6 +128,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
   const [marked, setMarked] = useKept<number | null>(`${keep}marcado`, null);
   const [id] = useKept(`${keep}id`, () => `${Date.now()}`);
   const d = useMemo(() => parseDevocional(text), [text]);
+  const pedidos = useMemo(() => pedidosDelDia(d.pedidos), [d.pedidos]);
   const range = !!verse && !!hasta && hasta > verse;
   const passage = verse ? `${book.name} ${chapter}:${verse}${range ? `-${hasta}` : ''}` : `${book.name} ${chapter}`;
 
@@ -340,7 +341,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
       {step === 2 && !!d.observa && (
         <Appear key="medita" style={styles.step}>
           <View style={inm ? styles.insightDesnudo : [styles.insight, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <View style={[styles.insightRule, { backgroundColor: colors.accent }]} />
+            {/* A pantalla completa sin raya: junto al borde ámbar de las citas hacía un doble borde (Mike, 2026-12-19). */}
+            {!inm && <View style={[styles.insightRule, { backgroundColor: colors.accent }]} />}
             <View style={{ flex: 1 }}>
               <Label colors={colors}>{tr('LO QUE DICE EL TEXTO')}</Label>
               <Markdown text={d.observa} colors={colors} sources={sources} onCite={onCite} onOpenRef={onOpen} />
@@ -453,21 +455,26 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
           )}
           {pista.label === 'Pide' && (
             <View style={styles.pedidos}>
-              {PEDIDOS.map((p) => {
+              {/* Primero los del pasaje (la IA los saca del texto) y después unos generales (Mike, 2026-12-19: «parecen
+                  estáticas, deberían ser dinámicas respecto al tema del devocional»). */}
+              {[...pedidos.pasaje, ...pedidos.generales].map((p) => {
                 const on = pidio.includes(p);
+                const delPasaje = pedidos.pasaje.includes(p);
                 return (
                   <Pressable
                     key={p}
                     onPress={() => setPidio(on ? pidio.filter((x) => x !== p) : [...pidio, p])}
                     style={({ pressed }) => [
                       styles.pedido,
-                      { borderColor: on ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : 'transparent' },
+                      { borderColor: on || delPasaje ? colors.warm : colors.border, backgroundColor: on ? colors.warmSoft : 'transparent' },
                       pressed && { opacity: 0.75 },
                     ]}
                     accessibilityRole="checkbox"
                     aria-checked={on}
                   >
-                    <Text style={{ color: on ? colors.text : colors.muted, fontSize: 14, fontWeight: on ? '700' : '500' }}>{tr(p)}</Text>
+                    <Text style={{ color: on || delPasaje ? colors.text : colors.muted, fontSize: 14, fontWeight: on ? '700' : '500' }}>
+                      {delPasaje ? p : tr(p)}
+                    </Text>
                   </Pressable>
                 );
               })}

@@ -34,3 +34,21 @@ describe('orar sin escribir (Mike, 2026-12-18: «orar por escrito no se siente m
     expect(repartirPedidos(['Por paz', 'Por paz'], [])).toEqual({ acompanar: [], crear: ['Por paz'] });
   });
 });
+
+describe('pedidos del día', () => {
+  it('pone primero los del pasaje y deja pocos generales', async () => {
+    const { pedidosDelDia, PEDIDOS, PEDIDOS_SIEMPRE } = await import('./oraGuiada');
+    const { pasaje, generales } = pedidosDelDia(['Por vivir libre del pecado', 'por vivir libre del pecado', 'Por mi familia']);
+    expect(pasaje).toEqual(['Por vivir libre del pecado', 'Por mi familia']);
+    expect(generales).toEqual(PEDIDOS_SIEMPRE.filter((p) => p !== 'Por mi familia'));
+    expect(pedidosDelDia([]).generales).toEqual(PEDIDOS);
+  });
+
+  it('el devocional trae sus pedidos sin citas ni comillas', async () => {
+    const { parseDevocional } = await import('./diario');
+    const d = parseDevocional('## Observa\nTexto.\n\n## Ora\n- Pide: algo ⟦1⟧\n\n## Pedidos\n- «Por vivir libre del pecado».\n- **Por un corazón obediente** ⟦2⟧\n- Por fruto\n- Por otro más\n\n## Llévalo contigo\n22');
+    expect(d.pedidos).toEqual(['Por vivir libre del pecado', 'Por un corazón obediente', 'Por fruto']);
+    expect(d.ora).toHaveLength(1);
+    expect(d.llevar).toBe(22);
+  });
+});

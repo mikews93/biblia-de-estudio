@@ -7,7 +7,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimen
 
 import Appear from '@/components/Appear';
 import CieloHoy, { horaDelDia } from '@/components/hoy/CieloHoy';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { Colors, serif } from '@/lib/theme';
 
 import { t } from '@/lib/i18n';
@@ -23,6 +23,11 @@ type Props = {
   onIr: (i: number) => void;
   /** Quedan cosas dentro de la última parte (las pistas de «Ora»): la flecha derecha sigue y llama a onIr(actual + 1). */
   haySiguienteDentro?: boolean;
+  /**
+   * En la última parte, tocar a la derecha termina y cierra (Mike, 2026-12-19: «no hay forma de cerrar las historias
+   * del profundo, ¿no debería quitarse al dar siguiente en la última?»).
+   */
+  alTerminar?: () => void;
   colors: Colors;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
   /** A la izquierda y a la derecha del kicker, arriba: cerrar y la música. */
@@ -52,6 +57,7 @@ export default function Historias({
   puedeSeguir = true,
   onIr,
   haySiguienteDentro = false,
+  alTerminar,
   colors,
   scrollRef,
   izquierda,
@@ -67,10 +73,13 @@ export default function Historias({
 }: Props) {
   const { width } = useWindowDimensions();
   const hayAntes = !terminada && actual > 0;
-  const haySiguiente = !terminada && (actual < partes.length - 1 || haySiguienteDentro);
+  const ultima = actual >= partes.length - 1 && !haySiguienteDentro;
+  const terminar = !terminada && ultima && !!alTerminar;
+  const haySiguiente = !terminada && (!ultima || terminar);
   const ir = (d: 1 | -1) => {
-    if (d < 0 ? !hayAntes : !haySiguiente || !puedeSeguir) return;
-    onIr(actual + d);
+    if (d < 0 ? !hayAntes : !haySiguiente || (!puedeSeguir && !terminar)) return;
+    if (d > 0 && terminar) alTerminar!();
+    else onIr(actual + d);
   };
   // Las franjas que se tocan: anchas en el teléfono para el pulgar, sin tapar el texto en el computador.
   const franja = Math.round(Math.min(110, Math.max(40, width * 0.13)));
@@ -170,12 +179,16 @@ export default function Historias({
         {haySiguiente && (
           <Pressable
             onPress={() => ir(1)}
-            disabled={!puedeSeguir}
-            style={[styles.lado, styles.ladoDer, { right: 0, width: ancho ? 72 : franja, opacity: puedeSeguir ? 1 : 0.25 }]}
+            disabled={!puedeSeguir && !terminar}
+            style={[styles.lado, styles.ladoDer, { right: 0, width: ancho ? 72 : franja, opacity: puedeSeguir || terminar ? 1 : 0.25 }]}
             accessibilityRole="button"
-            accessibilityLabel={partes[actual + 1] ? t('Seguir a {paso}', { paso: partes[actual + 1] }) : t('Seguir')}
+            accessibilityLabel={terminar ? t('Terminar') : partes[actual + 1] ? t('Seguir a {paso}', { paso: partes[actual + 1] }) : t('Seguir')}
           >
-            <ChevronRightIcon color={puedeSeguir ? colors.warm : colors.muted} size={ancho ? 28 : 22} strokeWidth={1.8} />
+            {terminar ? (
+              <CloseIcon color={colors.warm} size={ancho ? 24 : 20} />
+            ) : (
+              <ChevronRightIcon color={puedeSeguir ? colors.warm : colors.muted} size={ancho ? 28 : 22} strokeWidth={1.8} />
+            )}
           </Pressable>
         )}
       </View>

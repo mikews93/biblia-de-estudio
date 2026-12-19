@@ -1282,6 +1282,9 @@ De 80 a 140 palabras en uno o dos párrafos: qué dice el pasaje en su contexto 
 - Pide: qué tiene sentido pedir a la luz del texto (una frase, con cita).
 Son pistas breves para que la persona ore con sus palabras, no oraciones redactadas.
 
+## Pedidos
+- Tres pedidos cortos que salgan de este pasaje, para tocarlos al orar: de 2 a 6 palabras cada uno, sin cita, como títulos de un diario de oración que empiezan por «Por» (por ejemplo, para Romanos 6: «Por vivir libre del pecado»). Distintos entre sí y distintos de pedidos generales como la familia o la salud.
+
 ## Llévalo contigo
 El número del versículo del pasaje que conviene memorizar o repetir durante el día, solo el número${verse ? ` (normalmente ${verse})` : ''}.`;
 }

@@ -123,6 +123,24 @@ describe('si una pista no carga, suena otra', () => {
     expect(fakes[0].playing).toBe(true);
   });
 
+  it('se queda en la misma pista vuelta tras vuelta aunque la otra voz tarde en cargar (Mike, 2026-12-19)', async () => {
+    const { ESPERA_CARGA, ambienteSonando } = await import('./ambiente');
+    // Como Chrome de Android: la segunda voz no carga hasta que suena, y tarda un momento.
+    let n = 0;
+    carga = () => n++ % 2 === 0;
+    await playAmbiente('doxologia');
+    const bucle = PISTAS.find((p) => p.id === 'doxologia')!.bucle;
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+      const activa = fakes.find((f) => f.playing && f.currentTime < bucle)!;
+      activa.currentTime = bucle;
+      await vi.advanceTimersByTimeAsync(300);
+    }
+    await vi.advanceTimersByTimeAsync(ESPERA_CARGA * 1000 + 300);
+    expect(fakes).toHaveLength(2);
+    expect(ambienteSonando()).toBe('doxologia');
+  });
+
   it('sin red (no carga ninguna) se rinde después de unos intentos y se apaga', async () => {
     const { ESPERA_CARGA, INTENTOS_CARGA, ambienteSonando } = await import('./ambiente');
     carga = () => false;

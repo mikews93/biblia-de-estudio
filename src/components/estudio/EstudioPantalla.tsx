@@ -22,6 +22,7 @@ import { Enfoque, Source, askStudy, esTope } from '@/lib/estudio';
 import { licensedById } from '@/lib/licenciadas';
 import { conversationKey, forgetConversation, saveConversation, savedConversation } from '@/lib/misPreguntas';
 import { bookIdFromParam } from '@/lib/routes';
+import { useTecladoAbierto, useTecladoPanel, useTecladoPantalla } from '@/lib/teclado';
 import { Colors, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
@@ -186,6 +187,7 @@ export function PreguntasAbajo({
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const insets = useSafeAreaInsets();
+  const tecladoAbierto = useTecladoAbierto();
   const preguntas = turns.filter((x, i) => i > 0 && x.role === 'user').length;
   const send = () => {
     if (!q.trim()) return;
@@ -196,7 +198,7 @@ export function PreguntasAbajo({
   // Deslizar hacia arriba sobre la pestaña la abre.
   const y0 = useRef(0);
   return (
-    <View style={{ paddingBottom: Math.max(0, insets.bottom - 6) }}>
+    <View style={{ paddingBottom: tecladoAbierto ? 0 : Math.max(0, insets.bottom - 6) }}>
       {preguntas > 0 && (
         <Pressable
           onPress={() => setOpen(true)}
@@ -254,11 +256,22 @@ function PreguntasHoja({
   const [q, setQ] = useState('');
   const [clearing, setClearing] = useState(false);
   const insets = useSafeAreaInsets();
+  // El teclado: en Android y en la web KeyboardAvoidingView no basta dentro de un Modal (src/lib/teclado.ts).
+  const teclado = useTecladoPanel();
+  // Al llegar una respuesta no se persigue el texto mientras se escribe (Mike, 2026-12-19: «no me deja empezar a
+  // leer»): la hoja se coloca una sola vez con la última pregunta arriba y la respuesta debajo, y de ahí se lee.
+  const ultima = turns.reduce((n, x, i) => (i > 0 && x.role === 'user' ? i : n), -1);
+  const colocada = useRef(-1);
+  const colocar = (i: number, y: number) => {
+    if (i !== ultima || colocada.current === ultima) return;
+    colocada.current = ultima;
+    scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+  };
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('Cerrar tus preguntas')} />
       <View style={[styles.sheet, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: insets.bottom }]}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, paddingBottom: teclado ? Math.max(0, teclado - insets.bottom) : 0 }}>
           <View style={styles.sheetHead}>
             <View style={[styles.grip, { backgroundColor: colors.border }]} />
             <View style={styles.sheetRow}>
@@ -281,11 +294,15 @@ function PreguntasHoja({
               </Pressable>
             </View>
           </View>
-          <ScrollView ref={scroll} contentContainerStyle={styles.sheetBody} onContentSizeChange={() => busy && scroll.current?.scrollToEnd({ animated: true })}>
+          <ScrollView ref={scroll} contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
             {turns.slice(1).map((turn, j) => {
               const i = j + 1;
               return turn.role === 'user' ? (
-                <Appear key={i} style={[styles.question, { backgroundColor: colors.accentSoft }]}>
+                <Appear
+                  key={i}
+                  style={[styles.question, { backgroundColor: colors.accentSoft }]}
+                  onLayout={(e: { nativeEvent: { layout: { y: number } } }) => colocar(i, e.nativeEvent.layout.y)}
+                >
                   <Text style={{ color: colors.text, fontSize: 15 }}>{turn.text}</Text>
                 </Appear>
               ) : (
@@ -338,13 +355,10 @@ export function BotonCerrar({ colors, label }: { colors: Colors; label: string }
 export function Marco({ children }: { children: ReactNode }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        {children}
-      </KeyboardAvoidingView>
-    </View>
-  );
+  // Sin KeyboardAvoidingView: solo actuaba en iPhone y en Android el teclado tapaba la caja de preguntas (Mike,
+  // 2026-12-19). Se deja debajo lo que de verdad tapa el teclado, como en Pregúntale a la Biblia.
+  const teclado = useTecladoPantalla();
+  return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: teclado }}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
