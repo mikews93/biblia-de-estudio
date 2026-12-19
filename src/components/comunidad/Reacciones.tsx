@@ -4,6 +4,8 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { CheckIcon, FlameIcon, HeartIcon, PrayIcon } from '@/components/icons';
 import { MAX_LINEA } from '@/lib/cercaTexto';
+import { useAccount } from '@/lib/comunidad';
+import { pasoEmbudo } from '@/lib/medirComunidad';
 import { Publicacion, REACCIONES, Reaccion, like, resumenReacciones } from '@/lib/social';
 import { useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -37,6 +39,7 @@ type Props = {
  */
 export default function Reacciones({ post, grande, extra, barra }: Props) {
   const colors = useColors();
+  const { usuario } = useAccount();
   const [mia, setMia] = useState<Reaccion | null>(post.miReaccion && post.miReaccion !== 'megusta' ? post.miReaccion : null);
   const [abierta, setAbierta] = useState(false);
   const [linea, setLinea] = useState('');
@@ -66,6 +69,12 @@ export default function Reacciones({ post, grande, extra, barra }: Props) {
   }
 
   const reaccionar = (r: Reaccion) => {
+    // Sin cuenta se puede mirar (Deslizar sin cuenta, Mike 2026-12-19); reaccionar pide crearla.
+    if (!usuario) {
+      pasoEmbudo('pedir-cuenta');
+      navigate(() => router.push('/registro' as never), 'forward');
+      return;
+    }
     const antes = mia;
     const nueva = mia === r ? null : r;
     setMia(nueva);

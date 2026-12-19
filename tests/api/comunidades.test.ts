@@ -730,6 +730,18 @@ describe.skipIf(!DB_URL)('/api/comunidades: videos de Zarza con reacciones y com
       const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from publicaciones where clave = ${`medio:${m.id}`}`;
       expect(n).toBe(1);
 
+      // Sin cuenta también se desliza (Mike, 2026-12-19): el video está, sin respuestas ni nombres de nadie, y
+      // reaccionar sigue pidiendo cuenta.
+      type Anon = { id: string; miReaccion: string | null; respuesta: unknown; amigosReaccion: unknown; autorOficial: boolean };
+      const anon = await call<{ publicaciones: Anon[] }>('descubrir', {});
+      expect(anon.status).toBe(200);
+      const va = anon.json.publicaciones.find((p) => p.id === v.id)!;
+      expect(va).toBeTruthy();
+      expect(va.miReaccion).toBeNull();
+      expect(va.respuesta).toBeNull();
+      expect(anon.json.publicaciones.every((p) => p.autorOficial)).toBe(true);
+      expect((await call('meGusta', { id: v.id, si: true })).status).toBe(401);
+
       // No sale en el muro.
       const muro = await call<{ publicaciones: { id: string }[] }>('muro', { filtro: 'todos' }, ana.llave);
       expect(muro.json.publicaciones.some((p) => p.id === v.id)).toBe(false);

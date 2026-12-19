@@ -177,3 +177,19 @@ test('Comunidad abre primero en Deslizar y la X deja el Muro a la vista', async 
   await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/\/comunidades$/);
 });
+
+test('sin cuenta también se desliza lo de Zarza', async ({ page }) => {
+  // Mike, 2026-12-19: 10 de cada 14 que abrían Comunidad no tenían cuenta y solo veían «Entra».
+  await page.addInitScript(() => localStorage.setItem('deslizar-guia', '1'));
+  await page.goto('/comunidades');
+  const entrada = page.getByTestId('entrada-deslizar');
+  await expect(entrada).toBeVisible({ timeout: 15_000 });
+  await expect(entrada).toContainText('Sin cuenta');
+  await entrada.click();
+  await expect(page).toHaveURL(/comunidades\/deslizar/);
+  await expect(page.getByTestId('deslizar-zarza').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Entra para ver a tus amigos')).toHaveCount(0);
+  // Sigue: hay más de una pantalla de Zarza para pasar.
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('deslizar-pantalla').nth(1)).toBeInViewport();
+});

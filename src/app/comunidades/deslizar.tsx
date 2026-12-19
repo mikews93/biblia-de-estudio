@@ -85,7 +85,21 @@ export default function Deslizar() {
   const primerPlano = usePrimerPlano();
 
   useEffect(() => {
-    if (!usuario) return;
+    if (!ready) return;
+    if (!usuario) {
+      // Sin cuenta (Mike, 2026-12-19): se desliza lo de Zarza (videos, carruseles, versículos y el «Zarza del día»); la
+      // cuenta se pide al reaccionar o comentar. Sin amigos ni historias, todo es «lo de antes», vuelta tras vuelta.
+      Promise.all([descubrir().catch((e) => (setError(e instanceof Error ? e.message : String(e)), [] as Publicacion[])), vistas(), leerGustos()]).then(
+        ([extra, v, g]) => {
+          gustos.current = g;
+          pasoEmbudo('deslizar-sin-cuenta');
+          setPosts([]);
+          reserva.current = extra;
+          setMas(mezclar(extra, g, v));
+        },
+      );
+      return;
+    }
     const desde = new Date(Date.now() - DIAS_DESLIZAR * 86_400_000).toISOString();
     Promise.all([
       wall(filtro, undefined, desde).catch((e) => (setError(e instanceof Error ? e.message : String(e)), [] as Publicacion[])),
@@ -108,7 +122,7 @@ export default function Deslizar() {
       setMas(mezclar(reserva.current, g, v));
     });
     getCerca().then(setCerca).catch(() => {});
-  }, [usuario?.id, filtro]);
+  }, [usuario?.id, filtro, ready]);
 
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/comunidades' as never));
@@ -299,11 +313,15 @@ export default function Deslizar() {
           titulo={error ? t('No se pudo cargar') : t('Nada nuevo por ahora')}
           texto={
             error ??
-            t('Tus amigos no han compartido nada en los últimos {DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.', { DIAS_DESLIZAR })
+            (usuario
+              ? t('Tus amigos no han compartido nada en los últimos {DIAS_DESLIZAR} días. Cuando lean, resalten o pregunten algo, lo verás aquí.', { DIAS_DESLIZAR })
+              : t('Vuelve más tarde: cada día hay algo nuevo de Zarza para deslizar.'))
           }
           botones={[
             { label: t('Seguir leyendo mi Biblia'), onPress: seguirLeyendo },
-            { label: t('Agregar amigos'), onPress: () => go('/comunidades/amigos'), quiet: true },
+            usuario
+              ? { label: t('Agregar amigos'), onPress: () => go('/comunidades/amigos'), quiet: true }
+              : { label: t('Crear cuenta gratis'), onPress: () => (pasoEmbudo('pedir-cuenta'), go('/registro')), quiet: true },
           ]}
           alto={alto}
         />
@@ -336,18 +354,8 @@ export default function Deslizar() {
         <Rect width="100%" height="100%" fill="url(#luz)" />
       </Svg>
 
-      {!ready || (usuario && posts === null) ? (
+      {!ready || posts === null ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: alto * 0.4 }} />
-      ) : !usuario ? (
-        <Final
-          titulo={t('Entra para ver a tus amigos')}
-          texto={t('Aquí deslizas lo que leen y comparten tus amigos. Necesitas una cuenta para tener amigos.')}
-          botones={[
-            { label: t('Entrar'), onPress: () => go('/entrar') },
-            { label: t('Volver'), onPress: salir, quiet: true },
-          ]}
-          alto={alto}
-        />
       ) : (
         <ScrollView
           ref={lista}
@@ -408,7 +416,10 @@ const Pantalla = memo(function Pantalla({
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { usuario } = useAccount();
   const go = (href: string) => navigate(() => router.push(href as never), 'forward');
+  // Sin cuenta se desliza igual; la cuenta se pide al querer responder o comentar (Mike, 2026-12-19).
+  const pedirCuenta = () => (pasoEmbudo('pedir-cuenta'), go('/registro'));
   // Las de Zarza traen el versículo en la RV1909: aquí va en la versión que lee cada quien.
   const { cita, version } = useCitaZarza(original);
   const post = { ...original, cita, version };
@@ -524,7 +535,7 @@ const Pantalla = memo(function Pantalla({
         {/* El versículo nunca queda suelto: su capítulo, a un toque. */}
         {post.tipo === 'pregunta' ? (
           <Pressable
-            onPress={() => go(`/comunidades/publicacion/${post.id}`)}
+            onPress={() => (usuario ? go(`/comunidades/publicacion/${post.id}`) : pedirCuenta())}
             style={({ pressed }) => [styles.leer, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}
             accessibilityRole="button"
           >
@@ -562,7 +573,7 @@ const Pantalla = memo(function Pantalla({
           grande
           extra={
             <Pressable
-              onPress={() => go(`/comunidades/publicacion/${post.id}`)}
+              onPress={() => (usuario ? go(`/comunidades/publicacion/${post.id}`) : pedirCuenta())}
               accessibilityRole="button"
               accessibilityLabel={post.tipo === 'pregunta' ? 'Responder' : 'Comentar'}
               style={({ pressed }) => [styles.comentar, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.75 }]}

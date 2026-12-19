@@ -44,6 +44,9 @@ export const EMBUDO = [
   'publicar-abrir',
   'publicar',
   'pedir-amistad',
+  // Deslizar sin cuenta (Mike, 2026-12-19): cuántos deslizan sin cuenta y cuántos tocan algo que les pide crearla.
+  'deslizar-sin-cuenta',
+  'pedir-cuenta',
 ] as const;
 export type PasoEmbudo = (typeof EMBUDO)[number];
 
