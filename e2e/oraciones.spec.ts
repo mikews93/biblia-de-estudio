@@ -39,7 +39,12 @@ test('orar con un versículo del lector, unir otro, marcar la respuesta y verla 
   // Dios respondió.
   await tarjeta.getByRole('button', { name: 'Dios respondió' }).click();
   await v(page.getByLabel('Cómo respondió')).fill('Lo contrataron en la panadería.');
+  await v(page.getByRole('radio', { name: 'Sí, como pedí' })).click();
   await v(page.getByRole('button', { name: 'Guardar respuesta' })).click();
+  // El cierre: los días orando y, si quiere, contarlo para animar a otros.
+  await expect(v(page.getByTestId('respuesta-cierre'))).toHaveText('1');
+  await expect(v(page.getByText('DÍA ORANDO'))).toBeVisible();
+  await v(page.getByRole('button', { name: 'Listo' })).click();
   await expect(v(page.getByText('No tienes peticiones abiertas ahora.'))).toBeVisible();
   await v(page.getByRole('tab', { name: 'Respondidas · 1' })).click();
   await expect(v(page.getByTestId('oracion'))).toContainText('RESPONDIDA EL MISMO DÍA');
