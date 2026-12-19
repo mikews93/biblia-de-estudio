@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Contexto, invitacionDeHoy } from './sembrarTexto';
+import { Contexto, invitacionDeHoy, invitacionPodcast, queSiembra } from './sembrarTexto';
 
 const base: Contexto = {
   hoy: '2027-03-10',
@@ -20,8 +20,9 @@ describe('invitar a sembrar sin presión', () => {
     expect(inv?.texto).toContain('es tuya igual');
   });
 
-  it('el plan cuenta solo durante una semana', () => {
-    expect(invitacionDeHoy({ ...base, hoy: '2027-03-20' })).toBeNull();
+  it('el plan cuenta solo durante una semana; después, lo leído', () => {
+    expect(invitacionDeHoy({ ...base, hoy: '2027-03-20' })?.momento).toBe('lectura');
+    expect(invitacionDeHoy({ ...base, hoy: '2027-03-20', chaptersRead: 2 })).toBeNull();
   });
 
   it('nunca a quien ya aporta, con lectura tranquila, en las tiendas o con el mes cubierto', () => {
@@ -31,20 +32,35 @@ describe('invitar a sembrar sin presión', () => {
     expect(invitacionDeHoy({ ...base, mesCubierto: true })).toBeNull();
   });
 
-  it('no invita a quien llegó hace menos de un mes', () => {
-    expect(invitacionDeHoy({ ...base, desde: '2027-02-20' })).toBeNull();
+  it('no invita a quien llegó hace menos de una semana', () => {
+    expect(invitacionDeHoy({ ...base, desde: '2027-03-05' })).toBeNull();
+    expect(invitacionDeHoy({ ...base, desde: '2027-03-03' })?.momento).toBe('plan');
     expect(invitacionDeHoy({ ...base, desde: undefined })).toBeNull();
   });
 
-  it('después de responder, espera un año', () => {
-    expect(invitacionDeHoy({ ...base, respondida: '2026-12-01' })).toBeNull();
-    expect(invitacionDeHoy({ ...base, respondida: '2026-03-01' })?.momento).toBe('plan');
+  it('después de responder, espera un mes', () => {
+    expect(invitacionDeHoy({ ...base, respondida: '2027-02-20' })).toBeNull();
+    expect(invitacionDeHoy({ ...base, respondida: '2027-02-01' })?.momento).toBe('plan');
+  });
+
+  it('al terminar un pódcast, una vez al mes y con las mismas reglas', () => {
+    const p = { hoy: '2027-03-10', abierto: true, tranquila: false, mesCubierto: false };
+    expect(invitacionPodcast(p)).toBe(true);
+    expect(invitacionPodcast({ ...p, podcast: '2027-03-01' })).toBe(false);
+    expect(invitacionPodcast({ ...p, podcast: '2027-03-10' })).toBe(true);
+    expect(invitacionPodcast({ ...p, podcast: '2027-02-01' })).toBe(true);
+    expect(invitacionPodcast({ ...p, aporta: true })).toBe(false);
+    expect(invitacionPodcast({ ...p, mesCubierto: true })).toBe(false);
+  });
+
+  it('cada aporte dice qué siembra', () => {
+    expect([1, 3, 5].map(queSiembra)).toEqual(['Siembra 2 pódcasts', 'Siembra un dramatizado', 'Siembra un mes de preguntas']);
   });
 
   it('al cumplir un año, y en diciembre si ya leyó algo', () => {
     expect(invitacionDeHoy({ ...base, terminados: [], desde: '2026-02-01' })?.momento).toBe('aniversario');
     expect(invitacionDeHoy({ ...base, terminados: [], hoy: '2026-12-15' })?.momento).toBe('diciembre');
-    expect(invitacionDeHoy({ ...base, terminados: [], hoy: '2026-12-15', chaptersRead: 3 })).toBeNull();
-    expect(invitacionDeHoy({ ...base, terminados: [] })).toBeNull();
+    expect(invitacionDeHoy({ ...base, terminados: [], hoy: '2026-12-15', chaptersRead: 2 })).toBeNull();
+    expect(invitacionDeHoy({ ...base, terminados: [], chaptersRead: 0 })).toBeNull();
   });
 });

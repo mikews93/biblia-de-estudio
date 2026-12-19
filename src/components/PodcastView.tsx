@@ -17,6 +17,7 @@ import { Sources } from '@/components/StudyPanel';
 import PreparandoPodcast, { FasePodcast } from '@/components/PreparandoPodcast';
 import { ToolFooter, ToolState } from '@/components/ToolState';
 import { IconText } from '@/components/comunidad/ui';
+import SembrarTrasPodcast from '@/components/SembrarTrasPodcast';
 import SembrarVoces from '@/components/SembrarVoces';
 import { VersionPodcast, useHerramienta } from '@/lib/herramientas';
 import {
@@ -222,6 +223,12 @@ export default function PodcastView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remota?.url]);
 
+  // Llegó a la última intervención: al final se invita (una vez al mes) a sembrar el próximo.
+  const [alFinal, setAlFinal] = useState(false);
+  useEffect(() => {
+    if (ready && player.started && lines.length > 1 && player.index >= lines.length - 1) setAlFinal(true);
+  }, [ready, player.started, player.index, lines.length]);
+
   // Sigue la intervención que suena
   useEffect(() => {
     const y = positions.current[player.index];
@@ -327,6 +334,8 @@ export default function PodcastView({
             );
           })}
         </View>
+
+        {alFinal && <SembrarTrasPodcast colors={colors} />}
 
         {/* Las voces naturales llevan su crédito aquí (el reproductor de abajo ya no lo repite, para ocupar menos). */}
         {grabado.estado === 'listo' && !!grabado.credito && (

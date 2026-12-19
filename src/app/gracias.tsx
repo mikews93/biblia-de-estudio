@@ -6,7 +6,7 @@ import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
 import { HeartIcon, LampIcon } from '@/components/icons';
 import { lanzarConfeti } from '@/lib/confeti';
-import { marcarAporta } from '@/lib/sembrar';
+import { contarSembrar, marcarAporta } from '@/lib/sembrar';
 import { CORREO_SOSTENER, ENLACE_CANCELAR, PAGO_PLAY, enlacePlaySuscripciones } from '@/lib/sostener';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -20,6 +20,7 @@ export default function Gracias() {
   const colors = useColors();
   useEffect(() => {
     marcarAporta();
+    contarSembrar('paso:sembrar:4-volvio');
     lanzarConfeti('fuegos');
   }, []);
   const cancelar = () =>

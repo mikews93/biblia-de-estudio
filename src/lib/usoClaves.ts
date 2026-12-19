@@ -34,6 +34,8 @@ export const ACCIONES = [
   'invitar-app-ver', 'invitar-app-abrir', 'invitar-app-cerrar',
   // El devocional guiado: cuántos lo abren y cuántos lo terminan (guardan la entrada de Mi diario).
   'devocional-abrir', 'devocional-terminar',
+  // Dónde se vio cada invitación a sembrar (y «Ahora no»), para saber cuál funciona.
+  'sembrar-hoy', 'sembrar-podcast', 'sembrar-aviso', 'sembrar-ahora-no',
   // Hasta qué paso llegan (src/components/Devotional.tsx): Aquiétate → Lee → Medita → Vive → Ora, y si la IA falló.
   'devocional-lee', 'devocional-medita', 'devocional-vive', 'devocional-ora', 'devocional-ia-fallo',
   // El proceso entero, para la tasa de abandono de Quilate (`abandono:devocional`).
@@ -48,6 +50,8 @@ export const ACCIONES = [
  */
 export const EMBUDOS: Record<string, readonly string[]> = {
   devocional: ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora', '6-amen'],
+  // El camino de un aporte (src/lib/sembrarTexto.ts): vio una invitación, la abrió, eligió cuánto y volvió a /gracias.
+  sembrar: ['1-invito', '2-abrio', '3-eligio', '4-volvio'],
 };
 
 /** Procesos que se pueden dejar a medias: `abandono:<proceso>`, junto a `funcion:<proceso>` (los que terminan). */

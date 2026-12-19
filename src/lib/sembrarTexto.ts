@@ -1,9 +1,10 @@
 // Cuándo Zarza invita a sembrar, sin presión (investigación del 2026-10-30, paquete B que eligió Mike):
-// una tarjeta suave en Hoy, como mucho una vez al año, después de un buen momento. Nunca a quien ya aporta,
+// una tarjeta suave en Hoy después de un buen momento. Desde el 2026-12-19 (Mike eligió «1+2+3+6 y Hoy cada mes»):
+// desde la primera semana y como mucho una vez al mes, y además al terminar un pódcast. Nunca a quien ya aporta,
 // nunca con «Lectura tranquila», nunca a quien llegó hace poco y nunca si el mes ya está cubierto
 // (la «regla de Éxodo 36»: cuando hay lo suficiente, se deja de pedir).
 
-export type Momento = 'plan' | 'aniversario' | 'diciembre';
+export type Momento = 'plan' | 'aniversario' | 'diciembre' | 'lectura';
 
 export type Invitacion = { momento: Momento; titulo: string; texto: string };
 
@@ -14,6 +15,8 @@ export type Recuerdo = {
   respondida?: string;
   /** Volvió de Stripe a la pantalla de gracias en este dispositivo. */
   aporta?: boolean;
+  /** El último día que vio la invitación al terminar un pódcast. */
+  podcast?: string;
 };
 
 export type Contexto = Recuerdo & {
@@ -32,10 +35,12 @@ export type Contexto = Recuerdo & {
 /** Días entre dos fechas «AAAA-MM-DD». */
 export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
-/** No se invita a quien llegó hace menos de un mes. */
-export const DIAS_DE_GRACIA = 30;
-/** Entre una invitación respondida y la siguiente. */
-export const DIAS_ENTRE_INVITACIONES = 365;
+/** No se invita a quien llegó hace menos de una semana. */
+export const DIAS_DE_GRACIA = 7;
+/** Entre una invitación respondida y la siguiente (en Hoy, y aparte la del pódcast). */
+export const DIAS_ENTRE_INVITACIONES = 30;
+/** Capítulos leídos para que la primera semana ya cuente como buen momento. */
+const CAPITULOS_PARA_INVITAR = 3;
 /** Un plan terminado cuenta como buen momento durante una semana. */
 const DIAS_DEL_PLAN = 7;
 
@@ -67,12 +72,39 @@ export function invitacionDeHoy(c: Contexto): Invitacion | null {
       texto: `Gracias por leer con nosotros. Zarza sigue sin anuncios y sin cobrar. ${CIERRE}`,
     };
   }
-  if (c.hoy.slice(5, 7) === '12' && c.chaptersRead >= 10) {
+  if (c.hoy.slice(5, 7) === '12' && c.chaptersRead >= CAPITULOS_PARA_INVITAR) {
     return {
       momento: 'diciembre',
       titulo: 'Cerrando el año con la Palabra',
       texto: `Ya leíste ${c.chaptersRead} capítulos en Zarza, sin anuncios y sin cobrar. ${CIERRE}`,
     };
   }
+  if (c.chaptersRead >= CAPITULOS_PARA_INVITAR) {
+    return {
+      momento: 'lectura',
+      titulo: `Ya leíste ${c.chaptersRead} capítulos en Zarza`,
+      texto: `Sin anuncios y sin cobrar. ${CIERRE}`,
+    };
+  }
   return null;
+}
+
+/**
+ * Al terminar un pódcast (reciprocidad: acaba de recibir algo que costó): una vez al mes como mucho, con las mismas
+ * reglas que la tarjeta de Hoy pero sin esperar la primera semana.
+ */
+export function invitacionPodcast(c: Pick<Contexto, 'hoy' | 'abierto' | 'aporta' | 'tranquila' | 'mesCubierto' | 'podcast'>) {
+  if (!c.abierto || c.aporta || c.tranquila || c.mesCubierto) return false;
+  // El mismo día en que se vio sigue valiendo (al marcarla vista no se esconde mientras se lee).
+  return !c.podcast || c.podcast === c.hoy || diasEntre(c.podcast, c.hoy) >= DIAS_ENTRE_INVITACIONES;
+}
+
+/**
+ * Lo que siembra cada aporte, para que se pueda imaginar (impacto concreto). Estimado con lo que cuestan hoy las voces
+ * (un pódcast ≈ 0,40 USD) y la IA; si cambian mucho, se ajusta aquí.
+ */
+export function queSiembra(monto: number) {
+  if (monto <= 1) return 'Siembra 2 pódcasts';
+  if (monto <= 3) return 'Siembra un dramatizado';
+  return 'Siembra un mes de preguntas';
 }

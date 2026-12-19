@@ -1,11 +1,13 @@
 import { Redirect, Stack, router } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import SembrarPlay from '@/components/SembrarPlay';
 import { text } from '@/components/comunidad/ui';
 import { ChurchIcon, ExternalIcon, FlagIcon, HeartIcon, InviteIcon, LampIcon, ListenIcon, PrayIcon, SparkIcon, type IconProps } from '@/components/icons';
 import {
+  CARTA,
   CORREO_SOSTENER,
   ENLACE_CANCELAR,
   ENLACE_GITHUB,
@@ -22,6 +24,8 @@ import {
   mesCubierto,
 } from '@/lib/sostener';
 import { useAccount } from '@/lib/comunidad';
+import { contarSembrar } from '@/lib/sembrar';
+import { queSiembra } from '@/lib/sembrarTexto';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 
 import { t } from '@/lib/i18n';
@@ -101,6 +105,9 @@ const FORMAS = () => (HAY_APORTE_IGLESIAS ? TODAS() : TODAS().slice(0, 1));
 export default function Sostener() {
   const colors = useColors();
   const cuenta = useAccount();
+  useEffect(() => {
+    if (HAY_SOSTENER) contarSembrar('paso:sembrar:2-abrio');
+  }, []);
   if (!HAY_SOSTENER) return <Redirect href="/" />;
   const parte = FONDO ? cubierta(FONDO) : null;
   const cubierto = mesCubierto();
@@ -157,6 +164,10 @@ export default function Sostener() {
             </View>
           )}
         </View>
+      </Appear>
+
+      <Appear delay={40}>
+        <Carta colors={colors} />
       </Appear>
 
       {FORMAS().map((f, i) => (
@@ -312,29 +323,57 @@ function EstadoSembrador({ colors, hasta, conSesion, listo }: { colors: Colors; 
 }
 
 /** Sembrar cada mes: un botón por monto, con el del medio sugerido. */
+/** Que lo pida una persona: su cara, su nombre y unas líneas suyas. */
+function Carta({ colors }: { colors: Colors }) {
+  return (
+    <View style={[styles.card, styles.carta, { backgroundColor: colors.surface, borderColor: colors.border }, shadow(colors)]} testID="carta">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {CARTA.foto ? (
+          <Image source={{ uri: CARTA.foto }} style={styles.foto} accessibilityIgnoresInvertColors />
+        ) : (
+          <View style={[styles.foto, { backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }]}>
+            <Text style={{ color: colors.accent, fontFamily: serif, fontSize: 24, fontWeight: '700' }}>{CARTA.nombre[0]}</Text>
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16 }}>{CARTA.nombre}</Text>
+          <Text style={[text.small, { color: colors.muted }]}>{t(CARTA.firma)}</Text>
+        </View>
+      </View>
+      <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, lineHeight: 27 }}>«{t(CARTA.texto)}»</Text>
+    </View>
+  );
+}
+
 function Mensual({ colors, usuario }: { colors: Colors; usuario?: string }) {
   if (!STRIPE_MENSUAL.length) return null;
   const sugerido = STRIPE_MENSUAL[Math.floor(STRIPE_MENSUAL.length / 2)].monto;
   return (
     <View style={{ gap: 8 }}>
       <Text style={[styles.label, { color: colors.muted }]}>{t('CADA MES')}</Text>
-      <View style={styles.montos}>
+      <View style={{ gap: 8 }}>
         {STRIPE_MENSUAL.map(({ monto, enlace }) => {
           const lleno = monto === sugerido;
           return (
             <Pressable
               key={monto}
-              onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
+              onPress={() => {
+                contarSembrar('paso:sembrar:3-eligio');
+                Linking.openURL(conCuenta(enlace, usuario));
+              }}
               accessibilityRole="link"
-              accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
+              accessibilityLabel={`${t(queSiembra(monto))}: ${t('Sembrar {monto} dólares cada mes', { monto })}`}
+              testID={`sembrar-mes-${monto}`}
               style={({ pressed }) => [
-                styles.monto,
+                styles.opcion,
                 lleno ? { backgroundColor: colors.accent } : { borderColor: colors.accent, borderWidth: 1 },
                 pressed && { opacity: 0.8 },
               ]}
             >
-              <Text style={[styles.montoValor, { color: lleno ? colors.background : colors.accent }]}>{monto} USD</Text>
-              <Text style={[styles.montoMes, { color: lleno ? colors.background : colors.muted }]}>{t('al mes')}</Text>
+              <Text style={{ color: lleno ? colors.background : colors.text, fontWeight: '700', fontSize: 16, flex: 1 }}>{t(queSiembra(monto))}</Text>
+              <Text style={{ color: lleno ? colors.background : colors.accent, fontWeight: '800', fontSize: 15 }}>
+                {t('{monto} USD al mes', { monto })}
+              </Text>
             </Pressable>
           );
         })}
@@ -410,6 +449,9 @@ const styles = StyleSheet.create({
   pagos: { marginTop: 16, gap: 14 },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 1, textAlign: 'center' },
   montos: { flexDirection: 'row', gap: 10 },
+  opcion: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, paddingHorizontal: 16, minHeight: 52 },
+  carta: { gap: 12 },
+  foto: { width: 56, height: 56, borderRadius: 28 },
   monto: { flex: 1, borderRadius: 18, paddingVertical: 12, alignItems: 'center' },
   montoValor: { fontSize: 17, fontWeight: '800' },
   montoMes: { fontSize: 12, fontWeight: '600', marginTop: 1 },
