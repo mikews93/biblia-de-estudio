@@ -12,7 +12,7 @@ import { NeedsConnection } from '@/components/SinConexion';
 import InvitarAmigosCard from '@/components/comunidad/InvitarAmigosCard';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
 import { useRacha } from '@/lib/racha';
-import { ChevronRightIcon, ChurchIcon, HeartIcon, LockIcon } from '@/components/icons';
+import { ArrowUpIcon, ChevronRightIcon, ChurchIcon, HeartIcon, LockIcon } from '@/components/icons';
 import { type Cerca, getCerca } from '@/lib/cerca';
 import { cuantasSinVer, paraDeslizar } from '@/lib/deslizar';
 import { useVistas } from '@/lib/deslizarVistas';
@@ -21,7 +21,7 @@ import { useServicio } from '@/lib/servicioUso';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
 import { Audiencia, Publicacion, type Red, askFriend, historias, network, wall } from '@/lib/social';
-import { serif, useColors, useSettings } from '@/lib/theme';
+import { isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
@@ -89,7 +89,12 @@ export default function Comunidad() {
       if (!online || !ready) return;
       // Qué funciona en Comunidad (src/lib/medirComunidad.ts): cuántos llegan sin cuenta o sin amigos.
       pasoEmbudo(usuario ? 'con-cuenta' : 'sin-cuenta');
-      if (!usuario) return;
+      if (!usuario) {
+        // Sin cuenta también se abre Deslizar primero, con lo de Zarza (Mike, 2026-12-19: 10 de cada 14 que abrían
+        // Comunidad no tenían cuenta y solo veían «Entra»).
+        abrirDeslizarPrimero(() => (pasoEmbudo('entrada-deslizar'), navigate(() => router.push('/comunidades/deslizar' as never), 'forward')));
+        return;
+      }
       load(filter);
       getCerca().then(setCerca).catch(() => {});
       historias().then(setHist).catch(() => {});
@@ -181,6 +186,29 @@ export default function Comunidad() {
       ) : !usuario ? (
         <>
           <Text style={[text.title, { color: colors.text, marginBottom: 12 }]}>{t('La comunidad')}</Text>
+          {/* Sin cuenta se puede deslizar lo de Zarza; la cuenta se pide al reaccionar o comentar. */}
+          <Pressable
+            onPress={() => (pasoEmbudo('entrada-deslizar'), go('/comunidades/deslizar'))}
+            accessibilityRole="button"
+            testID="entrada-deslizar"
+            style={({ pressed }) => [
+              styles.deslizarSinCuenta,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              !isDark(colors) && { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.05)' },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <View style={[styles.deslizarIcono, { backgroundColor: colors.accentSoft }]}>
+              <ArrowUpIcon color={colors.accent} size={22} />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>{t('Deslizar')}</Text>
+              <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 19 }}>
+                {t('Videos, carruseles y versículos de Zarza, uno tras otro. Sin cuenta.')}
+              </Text>
+            </View>
+            <ChevronRightIcon color={colors.muted} size={18} />
+          </Pressable>
           <Welcome intro={t('Mira lo que leen tus amigos, comparte los versículos que resaltas y las imágenes que creas, haz preguntas y anímense unos a otros.')} />
           <EntradaEventos style={{ marginTop: 14 }} />
         </>
@@ -426,6 +454,17 @@ function Acceso({
 }
 
 const styles = StyleSheet.create({
+  deslizarSinCuenta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    marginBottom: 14,
+  },
+  deslizarIcono: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   page: { padding: 20, paddingBottom: 60, maxWidth: 640, width: '100%', alignSelf: 'center' },
   composer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 14 },

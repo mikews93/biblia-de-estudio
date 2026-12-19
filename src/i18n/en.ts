@@ -3658,6 +3658,20 @@ const en: Record<string, string> = {
   "Sermones": "Sermons",
   "Ir más hondo": "Go deeper",
   "Empieza con:": "Start with:",
+  "Ya leíste {pasaje}.": "You already read {pasaje}.",
+  "Primero, {pasaje}.": "First, {pasaje}.",
+  "Si quieres, vuelve a leerlo aquí antes de empezar.": "If you like, read it again here before you start.",
+  "Lo lees aquí mismo, sin salir del reto. Si ya lo leíste, empieza de una.": "Read it right here without leaving the challenge. If you already read it, jump right in.",
+  "Leer {pasaje}": "Read {pasaje}",
+  "Ya lo leí, empezar": "I've read it, start",
+  "Leer {pasaje} otra vez": "Read {pasaje} again",
+  "Antes de las preguntas": "Before the questions",
+  "Léelo con calma. Las preguntas te esperan al final.": "Take your time. The questions are waiting at the end.",
+  "Al seguir, el capítulo cuenta como leído.": "When you continue, the chapter counts as read.",
+  "Listo el pasaje.": "That's the passage.",
+  "Ya lo leí · Ir a las preguntas": "I've read it · Go to the questions",
+  "Seguir con el reto": "Back to the challenge",
+  "Abrir el capítulo en la Biblia": "Open the chapter in the Bible",
 };
 
 export default en;

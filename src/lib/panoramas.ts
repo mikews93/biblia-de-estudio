@@ -362,7 +362,7 @@ export const PANORAMAS: Panorama[] = [
     nota: {
       titulo: 'Habla de creer 98 veces y nunca dice «fe»',
       texto:
-        'Juan usa el verbo «creer» (pisteúō) unas 98 veces, pero el sustantivo «fe» (pístis) no aparece ni una vez en su evangelio. Para Juan la fe no es algo que se tiene, es algo que se hace: confiar en Jesús, una y otra vez.',
+        'Juan usa el verbo «creer» (pisteúō) unas 98 veces, pero el sustantivo «fe» (pístis) no aparece ni una vez en su evangelio. Para Juan la fe no es una idea, es un verbo: Dios nos da creer (Juan 6:65), y creer es confiar en Jesús una y otra vez.',
     },
   },
   {

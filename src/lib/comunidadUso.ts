@@ -122,12 +122,13 @@ export function embudo(d: ComunidadUso) {
   const abrieron = Math.max(anon.get('pantalla:comunidades') ?? 0, e('con-cuenta') + e('sin-cuenta'));
   return [
     { paso: 'Abrieron Comunidad', n: abrieron },
-    { paso: 'Con cuenta', n: e('con-cuenta') },
-    { paso: 'Con al menos un amigo', n: e('con-amigos') },
-    { paso: 'Abrieron Deslizar', n: e('deslizar') },
+    // Desde 2026-12-19 se desliza también sin cuenta (lo de Zarza): los dos cuentan como «abrieron Deslizar».
+    { paso: 'Abrieron Deslizar (con o sin cuenta)', n: e('deslizar') + e('deslizar-sin-cuenta') },
     { paso: 'Pasaron 3 o más', n: e('deslizar-3') },
     { paso: 'Pasaron 10 o más', n: e('deslizar-10') },
     { paso: 'Llegaron a «Ya estás al día»', n: e('al-dia') },
+    { paso: 'Con cuenta', n: e('con-cuenta') },
+    { paso: 'Con al menos un amigo', n: e('con-amigos') },
     { paso: 'Reaccionaron, comentaron o compartieron', n: e('interactuar') },
   ].map((p) => ({ ...p, de: pct(p.n, abrieron) }));
 }
@@ -145,6 +146,8 @@ export function extrasEmbudo(d: ComunidadUso) {
     publicarAbrir: e('publicar-abrir'),
     publicar: e('publicar'),
     pedirAmistad: e('pedir-amistad'),
+    deslizarSinCuenta: e('deslizar-sin-cuenta'),
+    pedirCuenta: e('pedir-cuenta'),
     fin: e('fin'),
   };
 }
@@ -185,7 +188,7 @@ export function diagnostico(d: ComunidadUso): string[] {
   const rapido = resumirGrupos(d).filter((g) => g.ver >= 5 && g.pasar / g.ver >= 0.5);
   if (rapido.length) frases.push(`Se pasa rápido (menos de 1,5 s): ${rapido.map((g) => g.nombre).join(', ')}.`);
   const camino = embudo(d);
-  const [abrieron, , , deslizar] = camino;
+  const [abrieron, deslizar] = camino;
   if (abrieron.n >= 5 && deslizar.n / abrieron.n < 0.3) {
     frases.push(`Solo ${deslizar.de} de cada 100 que abren Comunidad entran a Deslizar.`);
   }
