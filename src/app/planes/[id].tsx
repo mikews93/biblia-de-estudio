@@ -21,6 +21,7 @@ import {
   PlanDay,
   dayMinutes,
   expand,
+  minutesOf,
   parseDate,
   planDays,
   planDef,
@@ -45,7 +46,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import MomentoPlan from '@/components/MomentoPlan';
-import { Boton } from '@/components/ds';
+import { Boton, Etiqueta, Tarjeta, TituloSeccion, espacio, radio, sombras, tipo } from '@/components/ds';
 import { t } from '@/lib/i18n';
 export default function PlanScreen() {
   const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
@@ -116,15 +117,7 @@ export default function PlanScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
       <Stack.Screen options={{ title: '' }} />
-      {tienePortada(def.id) ? (
-        <PortadaPlan id={def.id} colors={colors} style={[styles.portada, { backgroundColor: colors.accentSoft }]} testID="plan-portada" />
-      ) : (
-        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-          <PlanIcon icono={def.icono} color={colors.accent} size={30} />
-        </View>
-      )}
-      <Text style={[text.title, { color: colors.text }]}>{def.title}</Text>
-      <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>{def.description}</Text>
+      <Cabecera def={def} books={books} words={words} propio={!!propio} colors={colors} />
       {propio && <AutorPlan plan={propio} colors={colors} />}
       <EnPlan def={def.id} reto={!!def.season} colors={colors} />
       {propio?.mio && comunidad ? (
@@ -220,15 +213,153 @@ function Setup({
 }
 
 /** Un plan para un momento de la vida: siete días con su título, sin elegir ritmo. */
+/**
+ * La presentación de un plan: la acuarela grande y, encima de su borde, una hoja con lo que es (sobretítulo, título,
+ * para qué sirve y unas pastillas con lo que pide: días, minutos, si se lee con alguien). Sin portada, el ícono.
+ */
+function Cabecera({
+  def,
+  books,
+  words,
+  propio,
+  colors,
+}: {
+  def: NonNullable<ReturnType<typeof planDef>>;
+  books: Book[];
+  words: ReturnType<typeof useWords>;
+  propio: boolean;
+  colors: Colors;
+}) {
+  const readings = expand(def, books);
+  const unoAlDia = !!(def.tema || def.sermones) && !def.porDia;
+  const minutos = readings.length ? Math.max(1, Math.round(readings.reduce((s, r) => s + minutesOf(r, words), 0) / readings.length)) : 0;
+  const sobre = propio
+    ? t('Plan de la comunidad')
+    : def.juntos
+      ? t('Para leer con alguien')
+      : def.sermones
+        ? t('Con los predicadores')
+        : def.tema
+          ? t('Para un momento difícil')
+          : t('Plan de lectura');
+  const pastillas = unoAlDia
+    ? [
+        t('{n} días', { n: readings.length }),
+        t('Unos {m} min al día', { m: minutos }),
+        ...(def.juntos ? [def.juntos === 'ZARZAMR' ? t('En pareja o en grupo') : t('Solo o acompañado')] : []),
+        ...(def.sermones ? [t('Con un sermón al día')] : []),
+      ]
+    : readings.length > 1
+      ? [t('{n} capítulos', { n: readings.length })]
+      : [];
+  const hoja = (
+    <>
+      <Text style={[tipo.sobretitulo, { color: colors.muted }]} testID="plan-sobretitulo">
+        {sobre}
+      </Text>
+      <Text style={[tipo.display, { color: colors.text, marginTop: espacio.xs }]} accessibilityRole="header">
+        {def.title}
+      </Text>
+      <Text style={[tipo.cuerpo, { color: colors.muted, marginTop: espacio.xs }]}>{def.description}</Text>
+      {pastillas.length > 0 && (
+        <View style={styles.pastillas} testID="plan-datos">
+          {pastillas.map((p) => (
+            <Etiqueta key={p} tono="contorno" grande>
+              {p}
+            </Etiqueta>
+          ))}
+        </View>
+      )}
+    </>
+  );
+  if (!tienePortada(def.id)) {
+    return (
+      <View>
+        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+          <PlanIcon icono={def.icono} color={colors.accent} size={30} />
+        </View>
+        {hoja}
+      </View>
+    );
+  }
+  return (
+    <View>
+      <PortadaPlan id={def.id} colors={colors} style={[styles.portada, { backgroundColor: colors.accentSoft }]} testID="plan-portada" />
+      <View style={[styles.hoja, { backgroundColor: colors.surface, borderColor: colors.border }, sombras(colors).flota]}>{hoja}</View>
+    </View>
+  );
+}
+
 function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof planDef>>; books: Book[]; colors: Colors }) {
+  const [todos, setTodos] = useState(false);
   const readings = expand(def, books);
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
   if (def.porDia) return <SetupPropio def={def} books={books} colors={colors} />;
+  const visibles = todos ? readings : readings.slice(0, VISTA_DIAS);
+  const pasos = [
+    def.sermones
+      ? t('Cada día, un capítulo y lo que un predicador de otro siglo vio en él, ya en español.')
+      : t('Cada día, un capítulo corto con su título. Se lee en unos minutos.'),
+    def.juntos === 'ZARZAMR'
+      ? t('Cada día trae un reto para vivir en casa y una pregunta para conversar los dos.')
+      : def.juntos
+        ? t('Cada día trae una pregunta para conversar. Si lo leen juntos, cada uno ve lo que respondió el otro.')
+        : t('Cada día trae una pregunta para llevar a la oración.'),
+    t('Si un día no puedes, el plan te espera. Aquí no se pierde nada ni se compite con nadie.'),
+  ];
   return (
     <>
-      <SectionTitle>{def.sermones ? t('Un capítulo y un sermón al día') : t('Un capítulo al día')}</SectionTitle>
-      <Card>
-        {readings.map(([b, c], i) => (
+      <View style={styles.empezar}>
+        <Boton
+          label={t('Empezar el plan')}
+          tamano="grande"
+          ancho
+          testID="plan-empezar"
+          onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })}
+        />
+        {def.juntos && <LeerConAlguien codigo={def.juntos} />}
+      </View>
+
+      <TituloSeccion>{t('Cómo funciona')}</TituloSeccion>
+      <Tarjeta>
+        {pasos.map((paso, i) => (
+          <View key={i} style={[styles.paso, i > 0 && { marginTop: espacio.s }]}>
+            <View style={[styles.pasoN, { backgroundColor: colors.accentSoft }]}>
+              <Text style={[tipo.etiqueta, { color: colors.text }]}>{i + 1}</Text>
+            </View>
+            <Text style={[tipo.cuerpo, { color: colors.text, flex: 1 }]}>{paso}</Text>
+          </View>
+        ))}
+      </Tarjeta>
+
+      {/* Una probada del primer día: el título, el capítulo y su pregunta (en los de la gente, su reflexión). */}
+      {def.notas ? (
+        <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />
+      ) : (
+        def.days?.[0] && (
+          <>
+            <TituloSeccion>{t('El día 1')}</TituloSeccion>
+            <Tarjeta suave testID="plan-dia-uno">
+              <Text style={[tipo.titulo, { color: colors.text }]}>{def.days[0]}</Text>
+              <Text style={[tipo.nota, { color: colors.muted, marginTop: espacio.xxs }]}>
+                {name(readings[0][0])} {readings[0][1]}
+              </Text>
+              {partesDelDia(def.questions?.[0]).map(([rotulo, texto]) => (
+                <View key={rotulo || texto} style={{ marginTop: espacio.s }}>
+                  {!!rotulo && <Text style={[tipo.sobretitulo, { color: colors.muted, marginBottom: espacio.xxs }]}>{rotulo}</Text>}
+                  <Text style={[tipo.lectura, { color: colors.text, fontStyle: 'italic' }]}>{texto}</Text>
+                </View>
+              ))}
+            </Tarjeta>
+          </>
+        )
+      )}
+
+      <TituloSeccion>
+        {def.sermones ? t('Un capítulo y un sermón al día') : t('Los {n} días', { n: readings.length })}
+      </TituloSeccion>
+      <Tarjeta testID="plan-dias">
+        {visibles.map(([b, c], i) => (
           <View key={i} style={[styles.temaDia, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>
             <Text style={[styles.temaN, { color: colors.accent, fontFamily: serif }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
@@ -240,19 +371,30 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
             </View>
           </View>
         ))}
-        <Text style={[text.small, { color: colors.muted, marginTop: 12 }]}>
-          {def.sermones
-            ? t('Primero el capítulo y después lo que un predicador de otro siglo vio en él, ya en español. Cada día trae una pregunta para la oración. Si un día no puedes, el plan te espera.')
-            : t('Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.')}
-        </Text>
-        <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
-        {def.juntos && <LeerConAlguien codigo={def.juntos} />}
-      </Card>
-      {/* En los que escribe la gente, una probada del primer día */}
-      {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
+        {readings.length > VISTA_DIAS && (
+          <Boton
+            label={todos ? t('Ver menos') : t('Ver los {n} días', { n: readings.length })}
+            variante="quieto"
+            ancho
+            style={{ marginTop: espacio.xs }}
+            testID="plan-ver-dias"
+            onPress={() => setTodos((x) => !x)}
+          />
+        )}
+      </Tarjeta>
     </>
   );
 }
+
+/** «Reto: … Pregunta: …» (40 días de amor) se enseña en dos partes con su rótulo; lo demás, tal cual. */
+function partesDelDia(q?: string): [string, string][] {
+  if (!q) return [];
+  const m = q.match(/^Reto:\s*(.+?)\s*Pregunta:\s*(.+)$/s);
+  return m ? [[t('Reto'), m[1]], [t('Pregunta'), m[2]]] : [['', q]];
+}
+
+/** Cuántos días se ven antes de «Ver los N días»: una semana. */
+const VISTA_DIAS = 7;
 
 /** Un plan de la comunidad antes de empezarlo: sus días, cada uno con sus capítulos. */
 function SetupPropio({ def, books, colors }: { def: NonNullable<ReturnType<typeof planDef>>; books: Book[]; colors: Colors }) {
@@ -462,7 +604,18 @@ function Stat({ value, label, colors }: { value: number; label: string; colors: 
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
-  portada: { width: '100%', aspectRatio: 3 / 2, maxHeight: 300, borderRadius: 20, marginBottom: 16 },
+  portada: { width: '100%', aspectRatio: 4 / 3, maxHeight: 400, borderRadius: radio.hoja },
+  hoja: {
+    marginTop: -40,
+    marginHorizontal: espacio.s,
+    padding: espacio.l,
+    borderRadius: radio.tarjeta,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs, marginTop: espacio.m },
+  empezar: { gap: espacio.s, marginTop: espacio.xl },
+  paso: { flexDirection: 'row', alignItems: 'flex-start', gap: espacio.s },
+  pasoN: { width: 30, height: 30, borderRadius: radio.redondo, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
@@ -507,7 +660,6 @@ function LeerConAlguien({ codigo }: { codigo: string }) {
       rol="link"
       icono={PeopleIcon}
       ancho
-      style={{ marginTop: 10 }}
       testID="plan-con-alguien"
       onPress={() => navigate(() => router.push(`/grupos/nuevo?plan=${codigo}` as never), 'forward')}
     />

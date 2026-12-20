@@ -13,9 +13,20 @@ test('en Planes hay una sección para leer con alguien, sin mezclarse con los de
   await expect(v(page.getByRole('button', { name: /^Juan en 21 días/ }))).toBeVisible();
   await v(page.getByRole('button', { name: /^40 días de amor/ })).click();
   await expect(page).toHaveURL(/\/planes\/amor-40$/);
-  await expect(v(page.getByText('Hechos el uno para el otro'))).toBeVisible();
-  await expect(v(page.getByText('Génesis 2', { exact: true })).first()).toBeVisible();
+  // La presentación: qué es, cuánto pide, el día 1 con su reto y su pregunta, y los días plegados a una semana
+  await expect(v(page.getByTestId('plan-sobretitulo'))).toHaveText(/Para leer con alguien/i);
+  await expect(v(page.getByTestId('plan-datos'))).toContainText('40 días');
+  await expect(v(page.getByTestId('plan-datos'))).toContainText('En pareja o en grupo');
+  const dia1 = v(page.getByTestId('plan-dia-uno'));
+  await expect(dia1).toContainText('Hechos el uno para el otro');
+  await expect(dia1).toContainText('Génesis 2');
+  await expect(dia1).toContainText(/díganse una cosa del otro/);
+  await expect(v(page.getByTestId('plan-dias')).getByText('Alguien que te rescata')).toBeVisible();
+  await expect(v(page.getByTestId('plan-dias')).getByText('Llorar acompañados')).toHaveCount(0);
+  await v(page.getByTestId('plan-ver-dias')).click();
+  await expect(v(page.getByTestId('plan-dias')).getByText('Llorar acompañados')).toBeVisible();
   await expect(v(page.getByTestId('plan-con-alguien'))).toBeVisible();
+  await expect(v(page.getByTestId('plan-empezar'))).toBeVisible();
 });
 
 test('leer 40 días de amor en pareja: el grupo ve el capítulo, el título y el reto del día', async ({ page, request }) => {

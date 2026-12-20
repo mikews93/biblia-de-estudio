@@ -17,6 +17,7 @@ export const CON_PORTADA = new Set<string>([
   'pentecostes', 'adviento', 'anio-nuevo', 'propositos', 'paz-ansiedad', 'alma-abatida', 'esperanza-duelo', 'nunca-solo',
   'libre-condenacion', 'no-temas', 'libres', 'predicadores', 'galeria-1', 'galeria-2', 'galeria-3', 'galeria-4',
   'galeria-5', 'galeria-6', 'galeria-7', 'galeria-8', 'galeria-9', 'galeria-10', 'galeria-11', 'galeria-12',
+  'juan-21', 'amor-40', 'biblia-anio',
 ]);
 
 /** Un reto de temporada guardado lleva el año («adviento-2026»); la portada es la del plan. */

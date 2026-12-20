@@ -75,8 +75,19 @@ export function Separador({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, alignSelf: 'stretch' }, style]} />;
 }
 
-/** Pastilla pequeña: «Nuevo», «Oficial», «3 días». «calida» solo para lo vivo o lo nuevo. */
-export function Etiqueta({ children, tono = 'neutra' }: { children: string; tono?: 'neutra' | 'calida' | 'contorno' }) {
+/**
+ * Pastilla pequeña: «Nuevo», «Oficial», «3 días». «calida» solo para lo vivo o lo nuevo. «grande» es para los datos de
+ * una portada («21 días», «Unos 5 min al día»), que se leen como texto y no como sello.
+ */
+export function Etiqueta({
+  children,
+  tono = 'neutra',
+  grande,
+}: {
+  children: string;
+  tono?: 'neutra' | 'calida' | 'contorno';
+  grande?: boolean;
+}) {
   const colors = useColors();
   const pint =
     tono === 'calida'
@@ -85,8 +96,10 @@ export function Etiqueta({ children, tono = 'neutra' }: { children: string; tono
         ? { backgroundColor: 'transparent', color: colors.muted, borderColor: colors.border }
         : { backgroundColor: colors.accentSoft, color: colors.text, borderColor: colors.accentSoft };
   return (
-    <View style={[styles.etiqueta, { backgroundColor: pint.backgroundColor, borderColor: pint.borderColor }]}>
-      <Text style={[styles.etiquetaTexto, { color: pint.color }]}>{children}</Text>
+    <View style={[styles.etiqueta, grande && styles.etiquetaGrande, { backgroundColor: pint.backgroundColor, borderColor: pint.borderColor }]}>
+      <Text style={[styles.etiquetaTexto, grande && styles.etiquetaTextoGrande, { color: grande && tono === 'contorno' ? colors.text : pint.color }]}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -479,6 +492,8 @@ const styles = StyleSheet.create({
   tituloSeccion: { marginTop: espacio.xxl - 4, marginBottom: espacio.s - 2 },
   etiqueta: { borderRadius: radio.redondo, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
   etiquetaTexto: { fontSize: 11, fontWeight: '800', letterSpacing: 0.4 },
+  etiquetaGrande: { paddingHorizontal: espacio.s, paddingVertical: 6 },
+  etiquetaTextoGrande: { fontSize: 13, fontWeight: '600', letterSpacing: 0 },
   aviso: { borderRadius: radio.tarjeta, padding: espacio.m },
   vacio: { alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.xxl, paddingHorizontal: espacio.l },
   vacioIcono: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: espacio.xs },
