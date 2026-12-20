@@ -49,6 +49,7 @@ import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, w
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
+import { comoPlanUsuario, planJuntos } from '../src/lib/planesJuntos';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
 import { diasDeReto, parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
@@ -619,8 +620,11 @@ async function retoReading(id: string, today: string) {
  * capítulos del primer libro del día (casi siempre el único); el título y la pregunta van para conversar.
  */
 async function propioReading(codigo: string, inicio: string, today: string) {
-  const [p] = await (await db())<{ titulo: string; dias: { titulo: string; lecturas: [string, number][]; pregunta: string }[] }[]>`
-    select titulo, dias from planes_usuario where codigo = ${codigo}`;
+  const zarza = planJuntos(codigo);
+  const [p] = zarza
+    ? [{ titulo: zarza.title, dias: comoPlanUsuario(zarza).dias }]
+    : await (await db())<{ titulo: string; dias: { titulo: string; lecturas: [string, number][]; pregunta: string }[] }[]>`
+        select titulo, dias from planes_usuario where codigo = ${codigo}`;
   if (!p?.dias.length) return null;
   const total = p.dias.length;
   const elapsed = daysBetween(inicio, today);
@@ -638,6 +642,8 @@ async function propioReading(codigo: string, inicio: string, today: string) {
 async function readPlan(body: Json): Promise<Plan> {
   const plan = (body.plan ?? null) as Json | null;
   if (typeof plan?.propio === 'string') {
+    // Juan en 21 días, 40 días de amor: planes de Zarza con código fijo (src/lib/planesJuntos.ts).
+    if (planJuntos(plan.propio)) return { libro: null, inicio: day(plan.inicio), porDia: 1, reto: null, propio: plan.propio };
     const [p] = await (await db())<{ codigo: string }[]>`
       select codigo from planes_usuario where codigo = ${plan.propio} and estado <> 'retirado' and not oculto`;
     if (!p) throw new Fail('Ese plan ya no está disponible');

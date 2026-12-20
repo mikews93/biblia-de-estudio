@@ -24,6 +24,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
+import { planJuntos } from '@/lib/planesJuntos';
 type Tab = 'notas' | 'oracion' | 'reunion';
 const TABS: Tab[] = ['notas', 'oracion', 'reunion'];
 
@@ -401,8 +402,8 @@ function PlanPropioDelGrupo({ propio }: { propio: NonNullable<NonNullable<Grupo[
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{propio.pregunta}</Text>
         </View>
       ) : null}
-      <Pressable onPress={() => navigate(() => router.push(`/planes/c-${propio.codigo}` as never), 'forward')} style={{ marginTop: 12 }} accessibilityRole="link">
-        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver «{propio.titulo}» y la reflexión del día</Text>
+      <Pressable onPress={() => navigate(() => router.push((planJuntos(propio.codigo) ? `/planes/${planJuntos(propio.codigo)!.id}` : `/planes/c-${propio.codigo}`) as never), 'forward')} style={{ marginTop: 12 }} accessibilityRole="link">
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{planJuntos(propio.codigo) ? `Ver «${propio.titulo}»` : `Ver «${propio.titulo}» y la reflexión del día`}</Text>
       </Pressable>
     </>
   );

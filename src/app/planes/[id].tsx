@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon, ChevronRightIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, PeopleIcon } from '@/components/icons';
 import PlanCard, { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
 import { AccionesPlan, AutorPlan, MiPlan, ReflexionDelDia } from '@/components/PlanComunidad';
@@ -45,6 +45,7 @@ import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import MomentoPlan from '@/components/MomentoPlan';
+import { Boton } from '@/components/ds';
 import { t } from '@/lib/i18n';
 export default function PlanScreen() {
   const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
@@ -245,6 +246,7 @@ function SetupTema({ def, books, colors }: { def: NonNullable<ReturnType<typeof 
             : t('Cada día trae una pregunta para llevar a la oración. Si un día no puedes, el plan te espera.')}
         </Text>
         <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
+        {def.juntos && <LeerConAlguien codigo={def.juntos} />}
       </Card>
       {/* En los que escribe la gente, una probada del primer día */}
       {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
@@ -276,6 +278,7 @@ function SetupPropio({ def, books, colors }: { def: NonNullable<ReturnType<typeo
           plan te espera.
         </Text>
         <Button label={t('Empezar el plan')} onPress={() => startPlan(def, books, { minutes: 10, daysPerWeek: 7 })} style={{ marginTop: 16 }} />
+        {def.juntos && <LeerConAlguien codigo={def.juntos} />}
       </Card>
       {def.notas && <ReflexionDelDia n={0} titulo={def.days?.[0]} nota={def.notas[0]} pregunta={def.questions?.[0]} autor={def.autor} colors={colors} />}
     </>
@@ -492,5 +495,21 @@ function EnPlan({ def, reto, colors }: { def: string; reto: boolean; colors: Col
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.warm }} />
       <Text style={{ color: colors.warm, fontSize: 14, fontWeight: '600' }}>{frase}</Text>
     </View>
+  );
+}
+
+/** Juan en 21 días, 40 días de amor: se leen con alguien. Abre un grupo (o la pareja) con este plan y su fecha. */
+function LeerConAlguien({ codigo }: { codigo: string }) {
+  return (
+    <Boton
+      label={t('Leerlo con alguien')}
+      variante="contorno"
+      rol="link"
+      icono={PeopleIcon}
+      ancho
+      style={{ marginTop: 10 }}
+      testID="plan-con-alguien"
+      onPress={() => navigate(() => router.push(`/grupos/nuevo?plan=${codigo}` as never), 'forward')}
+    />
   );
 }

@@ -116,12 +116,22 @@ export default function Planes() {
         ))}
       </View>
 
+      <SectionTitle>{t('Para leer con alguien')}</SectionTitle>
+      <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
+        {t('Con tu pareja, tu familia o un amigo: un capítulo al día y algo para conversar. Empiezan el día que ustedes elijan.')}
+      </Text>
+      <View style={{ gap: 10 }}>
+        {PLANS.filter((p) => p.juntos).map((def) => (
+          <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
+        ))}
+      </View>
+
       <SectionTitle>{t('Para un momento difícil')}</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
         {t('Siete días, un capítulo cada día, para lo que estás viviendo. Todos terminan mirando a Jesús.')}
       </Text>
       <View style={{ gap: 10 }}>
-        {PLANS.filter((p) => p.tema).map((def) => (
+        {PLANS.filter((p) => p.tema && !p.juntos).map((def) => (
           <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
         ))}
       </View>
