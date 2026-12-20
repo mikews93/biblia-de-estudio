@@ -2,13 +2,14 @@
 // vivió, dónde, sus versículos clave y en qué libros aparece. Junta las genealogías, los mapas y la línea de tiempo.
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, type StyleProp, StyleSheet, Text, View, type ViewStyle, useWindowDimensions } from 'react-native';
 
 import Appear from '@/components/Appear';
 import ImagenCommons from '@/components/ImagenCommons';
 import { Rich } from '@/components/Commentary';
 import { Icono } from '@/components/FichaChips';
 import Retrato from '@/components/Retrato';
+import SignificadoNombre, { formaCorta } from '@/components/SignificadoNombre';
 import { ArrowDownIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, LampIcon, StarIcon, TreeIcon } from '@/components/icons';
 import PlaceMap from '@/components/PlaceMap';
 import Svg, { Defs, LinearGradient as SvgGradient, Rect, Stop } from 'react-native-svg';
@@ -226,9 +227,9 @@ function Hero({ ficha, colors, wide, books, onRef }: { ficha: Ficha; colors: Col
       {(ficha.original.length > 0 || ficha.otros.length > 0) && (
         <View style={styles.names}>
           {ficha.original.map(([o]) => (
-            <View key={o} style={[styles.namePill, { backgroundColor: colors.accentSoft }]}>
+            <NombreOriginal key={o} ficha={ficha} forma={o} nombre={nombre} style={[styles.namePill, { backgroundColor: colors.accentSoft }]}>
               <Text style={{ color: colors.greek, fontSize: 16 }}>{o}</Text>
-            </View>
+            </NombreOriginal>
           ))}
           {ficha.otros.filter((o) => !ficha.nombre.includes(o)).slice(0, 5).map((o) => (
             <View key={o} style={[styles.namePill, { borderColor: colors.border, borderWidth: 1 }]}>
@@ -248,6 +249,26 @@ function Hero({ ficha, colors, wide, books, onRef }: { ficha: Ficha; colors: Col
         )}
       </View>
     </Appear>
+  );
+}
+
+/** El nombre hebreo o griego de la ficha: al tocarlo se abre lo que significa. Sin significado no se puede tocar. */
+function NombreOriginal({ ficha, forma, nombre, style, children }: { ficha: Ficha; forma: string; nombre: string; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const [abierto, setAbierto] = useState(false);
+  if (!ficha.original.find((o) => o[0] === forma)?.[4]) return <View style={style}>{children}</View>;
+  return (
+    <>
+      <Pressable
+        onPress={() => setAbierto(true)}
+        hitSlop={8}
+        style={({ pressed }) => [style, pressed && styles.pressed]}
+        accessibilityRole="button"
+        accessibilityLabel={tr('Qué significa el nombre {nombre}', { nombre })}
+      >
+        {children}
+      </Pressable>
+      {abierto && <SignificadoNombre ficha={ficha} forma={forma} nombre={nombre} onClose={() => setAbierto(false)} />}
+    </>
   );
 }
 
@@ -309,9 +330,9 @@ function Portada({ ficha, colors, wide, ancho, books, onRef }: { ficha: Ficha; c
       {(ficha.original.length > 0 || otros.length > 0) && (
         <View style={styles.nombresOriginales}>
           {ficha.original.map(([o]) => (
-            <Text key={o} style={{ color: colors.greek, fontSize: 21, lineHeight: 30 }}>
-              {o.split(',')[0].trim()}
-            </Text>
+            <NombreOriginal key={o} ficha={ficha} forma={o} nombre={nombre}>
+              <Text style={[{ color: colors.greek, fontSize: 21, lineHeight: 30 }, !!ficha.original.find((x) => x[0] === o)?.[4] && styles.subrayado]}>{formaCorta(o)}</Text>
+            </NombreOriginal>
           ))}
           {otros.map((o) => (
             <Text key={o} style={{ color: colors.muted, fontFamily: serif, fontStyle: 'italic', fontSize: 17, lineHeight: 30 }}>
@@ -949,6 +970,7 @@ const styles = StyleSheet.create({
   indicePill: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
   marco: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 1, shadowOpacity: 0.14, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   portadaNombre: { fontFamily: serif, fontWeight: '700', marginTop: 6, letterSpacing: -0.5 },
+  subrayado: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   nombresOriginales: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, marginTop: 6 },
   ficheta: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1.5, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 10, marginTop: 18 },
   comillas: { fontFamily: serif, fontSize: 72, lineHeight: 72, marginTop: -6, width: 34 },

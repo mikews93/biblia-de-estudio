@@ -20,6 +20,7 @@ import {
   Tarjeta,
   TituloSeccion,
   Vacio,
+  Ventana,
   alto,
   anchoLectura,
   espacio,
@@ -272,6 +273,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           <Aviso tono="error" titulo="No se pudo enviar" accion={<Boton label="Reintentar" tamano="chico" variante="contorno" onPress={nada} />}>
             Revisa tu conexión e inténtalo otra vez.
           </Aviso>
+          <DemoVentana />
           <View style={{ flexDirection: 'row', gap: espacio.xs, flexWrap: 'wrap' }}>
             <Etiqueta>Neutra</Etiqueta>
             <Etiqueta tono="calida">Nuevo</Etiqueta>
@@ -408,6 +410,24 @@ const VOZ: [string, string][] = [
   ['Errores que dicen qué pasó y qué hacer: «No se pudo enviar. Revisa tu conexión».', 'Culpar a quien usa la app o dejarlo sin salida.'],
   ['Celebrar con sobriedad: «Leíste los 7 días. Bien hecho».', 'Exagerar con signos y emojis: «¡¡¡INCREÍBLE!!! 🎉🔥».'],
 ];
+
+/** La ventana centrada: para mirar algo de cerca sin salir de la pantalla (el significado de un nombre). */
+function DemoVentana() {
+  const colors = useColors();
+  const [abierta, setAbierta] = useState(false);
+  return (
+    <>
+      <Boton label="Abrir una ventana" variante="contorno" tamano="chico" onPress={() => setAbierta(true)} style={{ alignSelf: 'flex-start' }} />
+      {abierta && (
+        <Ventana onClose={() => setAbierta(false)}>
+          <Text style={[tipo.sobretitulo, { color: colors.warm }]}>QUÉ SIGNIFICA SU NOMBRE</Text>
+          <Text style={{ fontFamily: serif, fontSize: 46, lineHeight: 62, color: colors.greek }}>אֵלִיָּה</Text>
+          <Text style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 26, color: colors.text, textAlign: 'center' }}>«Mi Dios es Jehová»</Text>
+        </Ventana>
+      )}
+    </>
+  );
+}
 
 function Seccion({ n, titulo, children }: { n: string; titulo: string; children: ReactNode }) {
   const colors = useColors();

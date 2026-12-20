@@ -32,6 +32,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import genealogias
+import nombres
 import traducciones_fichas
 from books import BOOKS
 from build_data import (CACHE, PLACE_NAMES, PROPER, ROOT, STEP_TO_ID, XREF_TO_ID, fetch as fetch_data,
@@ -191,6 +192,7 @@ def parse_tipnr(path):
                 if len(c) > 4:
                     english = [e.strip() for n in c[3].split(";") for e in n.split("=")[0].split(",") if e.strip()]
                     rec["forms"].append({"sig": c[0][2:].strip(), "name": c[1].strip(), "orig": c[2].split("=", 1)[-1].strip(),
+                                         "strong": c[2].split("=", 1)[0].split("«")[0].strip(),
                                          "english": english, "refs": parse_refs(c[4])})
             m2 = re.match(r"@(Briefest|Brief|Short|Article)=\s*(.*)", line)
             if m2:
@@ -596,12 +598,17 @@ def main():
 
 
 def original_forms(rec):
-    """El nombre en hebreo o griego, sin repetir: [[forma, nombre inglés]]."""
+    """El nombre en hebreo o griego, sin repetir: [[forma, nombre inglés, Strong, transliteración, significado]].
+
+    El significado es el de cada forma («Χριστός: ungido», «Σίμων: el que oye»), en español, o null si no hay
+    (pipeline/nombres.py)."""
     out, seen = [], set()
     for f in rec["forms"]:
         if f["orig"] and f["orig"] not in seen and not f["sig"].startswith(("(same", "Form")):
             seen.add(f["orig"])
-            out.append([f["orig"], f["english"][0] if f["english"] else ""])
+            ingles = f["english"][0] if f["english"] else ""
+            out.append([f["orig"], ingles, f["strong"], nombres.transliteracion(f["strong"]),
+                        nombres.en_espanol(f["strong"], ingles or rec["key"].split("@")[0])])
     return out[:4]
 
 

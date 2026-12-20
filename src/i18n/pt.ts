@@ -3717,6 +3717,18 @@ const pt: Record<string, string> = {
   "Dos conversaciones de Ana y Tomás sobre un capítulo, para quien las escuche después.": "Duas conversas de Ana e Tomás sobre um capítulo, para quem ouvir depois.",
   "Un capítulo contado con voces, música y sonidos.": "Um capítulo contado com vozes, música e sons.",
   "Que alguien le pregunte a la Biblia todo un mes sin pagar nada.": "Que alguém pergunte à Bíblia um mês inteiro sem pagar nada.",
+  "QUÉ SIGNIFICA SU NOMBRE": "O QUE SIGNIFICA O NOME",
+  "hebreo": "hebraico",
+  "griego": "grego",
+  "También se entiende como {otros}.": "Também se entende como {otros}.",
+  " o ": " ou ",
+  "No tenemos el significado de este nombre.": "Não temos o significado deste nome.",
+  "Es la forma griega del nombre hebreo": "É a forma grega do nome hebraico",
+  ", y lleva su mismo significado.": ", e tem o mesmo significado.",
+  "Según el léxico hebreo de Brown, Driver y Briggs (STEPBible, Tyndale House).": "Segundo o léxico hebraico de Brown, Driver e Briggs (STEPBible, Tyndale House).",
+  "Según el diccionario de nombres bíblicos de Hitchcock (1869). Algunos significados antiguos son discutidos.": "Segundo o dicionário de nomes bíblicos de Hitchcock (1869). Alguns significados antigos são discutidos.",
+  "Qué significa el nombre {nombre}": "O que significa o nome {nombre}",
+  "Qué significa {forma}": "O que significa {forma}",
 };
 
 export default pt;
