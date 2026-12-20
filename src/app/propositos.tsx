@@ -114,7 +114,7 @@ export default function Propositos() {
 
       {/* Portada: la acuarela de año nuevo a todo lo ancho, y el título encima, donde se funde con la página. */}
       <View style={{ height: altoHero }} testID="propositos-portada">
-        <PortadaPlan id="anio-nuevo" colors={colors} style={StyleSheet.absoluteFill} />
+        <PortadaPlan id="propositos" colors={colors} style={StyleSheet.absoluteFill} />
         <Degradado color={colors.background} desde={0.42} />
         <Pressable
           onPress={salir}
