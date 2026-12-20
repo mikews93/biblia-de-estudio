@@ -43,8 +43,15 @@ const TIPOS: Record<Paso['tipo'], { icon: ((p: IconProps) => ReactNode) | string
   recorrido: { icon: RouteIcon, haciendo: 'Siguiendo el tema por toda la Biblia:', hecho: 'Recorrido:' },
 };
 
+/**
+ * Lo que se dice de un paso. Un tipo que esta versión de la app no conoce (el servidor estrena una herramienta antes de
+ * que la app instalada se actualice) se cuenta como una consulta cualquiera, en vez de romper la pantalla.
+ */
+const OTRO = { icon: SearchIcon, haciendo: 'Consultando', hecho: 'Consultó' };
+const tipoDe = (tipo: string) => TIPOS[tipo as Paso['tipo']] ?? OTRO;
+
 function Icon({ tipo, color, size = 14 }: { tipo: Paso['tipo']; color: string; size?: number }) {
-  const I = TIPOS[tipo].icon;
+  const I = tipoDe(tipo).icon;
   if (typeof I === 'string') return <Text style={{ color, fontFamily: serif, fontSize: size, lineHeight: size + 2 }}>{I}</Text>;
   return <I color={color} size={size} strokeWidth={2} />;
 }
@@ -83,7 +90,7 @@ export default function Investigacion({
                 <Icon tipo={p.tipo} color={current ? colors.accent : colors.muted} size={13} />
               </View>
               <Text style={[styles.rowText, { color: current ? colors.text : colors.muted }]} numberOfLines={2}>
-                {current ? TIPOS[p.tipo].haciendo : TIPOS[p.tipo].hecho} <Text style={{ fontWeight: '700' }}>{p.texto}</Text>
+                {current ? tipoDe(p.tipo).haciendo : tipoDe(p.tipo).hecho} <Text style={{ fontWeight: '700' }}>{p.texto}</Text>
                 {current ? '…' : ''}
               </Text>
               {current ? <ActivityIndicator size="small" color={colors.accent} /> : <CheckIcon color={colors.accent} size={14} strokeWidth={2.6} />}
@@ -115,7 +122,7 @@ export default function Investigacion({
             <View key={i} style={[styles.chip, { borderColor: colors.border, backgroundColor: colors.surface }]}>
               <Icon tipo={p.tipo} color={colors.accent} size={12} />
               <Text style={[styles.chipText, { color: colors.text }]} numberOfLines={1}>
-                {TIPOS[p.tipo].hecho} {p.texto}
+                {tipoDe(p.tipo).hecho} {p.texto}
               </Text>
             </View>
           ))}

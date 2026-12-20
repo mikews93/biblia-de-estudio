@@ -1,5 +1,6 @@
 // Cliente de /api/estudiar: pide el estudio de un pasaje o la respuesta a una pregunta y lo va recibiendo por partes.
 
+import { CABECERA_PROTOCOLO, PROTOCOLO, type TipoPaso } from './protocolo';
 import { aRitmo } from './aRitmo';
 import { aiDenied, aiHeaders, sessionKey } from './comunidad';
 import { requireConnection } from './conexion';
@@ -15,7 +16,7 @@ const API = process.env.EXPO_PUBLIC_API_URL ?? '';
 export type Source = { n: number; label: string; ref?: string; url?: string; nota?: string };
 /** Lo que la IA consultó para responder una pregunta (las herramientas de api/_investigar.ts). */
 export type Paso = {
-  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca' | 'edades' | 'numeros' | 'recorrido';
+  tipo: TipoPaso;
   texto: string;
 };
 export type Turn = {
@@ -108,7 +109,12 @@ export type Enfoque = 'devocional' | 'profundo';
 async function palabraHeaders(): Promise<Record<string, string>> {
   requireConnection();
   const llave = await sessionKey();
-  return { 'Content-Type': 'application/json', 'X-Idioma': idiomaActual(), ...(llave && { Authorization: `Bearer ${llave}` }) };
+  return {
+    'Content-Type': 'application/json',
+    'X-Idioma': idiomaActual(),
+    [CABECERA_PROTOCOLO]: String(PROTOCOLO),
+    ...(llave && { Authorization: `Bearer ${llave}` }),
+  };
 }
 
 /**

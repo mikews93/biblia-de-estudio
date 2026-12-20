@@ -237,8 +237,11 @@ export default function Reader() {
     // Pasar la hoja con el dedo cambia de capítulo en el mismo lector (ver swap abajo): el nuevo empieza arriba.
     if (shown.current !== `${bookId}/${chapter}` && restoreY.current === null) scroll.current?.scrollTo({ y: 0, animated: false });
     shown.current = `${bookId}/${chapter}`;
-    getChapter(bookId, chapter, settings.version)
-      .then((v) => {
+    // Los versículos se ponen junto con la lista de libros: todo lo que se pinta con ellos usa el libro (su idioma
+    // original, su nombre). Antes, con la lista aún en camino, el interlineal rompía el capítulo («testament of undefined»).
+    Promise.all([getChapter(bookId, chapter, settings.version), getBooks()])
+      .then(([v, bs]) => {
+        setBooks(bs);
         setVerses(v);
         getChapterExtras(bookId, chapter, settings.version).then(setExtras, () => {});
       })
