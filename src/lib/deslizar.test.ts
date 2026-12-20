@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, claveVista, cuantasSinVer, deAntes, ordenParaVer, otraVuelta, paraDeslizar } from './deslizar';
+import { DIAS_DESLIZAR, MAX_DESLIZAR, aspectoDe, claveVista, cuantasSinVer, deAntes, ordenParaVer, otraVuelta, paraDeslizar, partirPorVistas } from './deslizar';
 import type { Publicacion } from './social';
 
 const ahora = Date.parse('2026-12-02T20:00:00Z');
@@ -76,6 +76,12 @@ describe('lo ya visto', () => {
     const vistas = new Set([claveVista(p('a'))]);
     expect(ordenParaVer(posts, vistas).map((x) => x.id)).toEqual(['b', 'c', 'a']);
     expect(cuantasSinVer(posts, vistas)).toBe(2);
+  });
+  it('lo de hoy ya visto no abre el deslizar: va aparte, a la mezcla de lo de antes', () => {
+    const posts = [p('zarza-hoy'), p('b')];
+    const r = partirPorVistas(posts, new Set([claveVista(p('zarza-hoy'))]));
+    expect(r.nuevas.map((x) => x.id)).toEqual(['b']);
+    expect(r.vistas.map((x) => x.id)).toEqual(['zarza-hoy']);
   });
   it('vuelve a ser nueva si se actualizó', () => {
     expect(cuantasSinVer([p('a', '2026-12-05T11:00:00Z')], new Set([claveVista(p('a'))]))).toBe(1);

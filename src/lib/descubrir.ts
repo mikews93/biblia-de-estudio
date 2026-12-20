@@ -36,15 +36,22 @@ export function aprenderDe(g: Gustos, c: Clase, ms: number): Gustos {
 }
 
 /**
- * El orden de «más de Zarza»: primero lo que no se ha visto, luego lo ya visto (para no quedarse sin nada). En cada
- * paso se elige una clase al azar según el gusto, sin repetir la anterior si hay otra.
+ * El orden de «más de Zarza»: primero lo que no se ha visto, luego lo ya visto (para no quedarse sin nada), empezando
+ * por lo que se vio hace más tiempo: así, aunque ya se haya visto todo, cada vez que se entra sale algo distinto y no
+ * lo mismo de la última vez. En cada paso se elige una clase al azar según el gusto, sin repetir la anterior si hay otra.
  */
 export function mezclar(items: Publicacion[], gustos: Gustos, vistas: ReadonlySet<string>, azar = Math.random): Publicacion[] {
-  const orden = (grupo: Publicacion[], previa: Clase | null) => {
+  // Cuándo se vio cada cosa (las vistas se guardan de la más vieja a la más reciente: src/lib/deslizarVistas.ts).
+  const cuando = new Map([...vistas].map((k, i) => [k, i]));
+  const orden = (grupo: Publicacion[], previa: Clase | null, porVista = false) => {
     const porClase = new Map<Clase, Publicacion[]>();
     for (const p of grupo) porClase.set(claseDe(p), [...(porClase.get(claseDe(p)) ?? []), p]);
-    // Dentro de cada clase, al azar (los videos nuevos no siempre en el mismo orden).
-    for (const l of porClase.values()) l.sort(() => azar() - 0.5);
+    // Dentro de cada clase, al azar (los videos nuevos no siempre en el mismo orden); lo ya visto, de lo que se vio
+    // hace más tiempo a lo más reciente.
+    for (const l of porClase.values()) {
+      l.sort(() => azar() - 0.5);
+      if (porVista) l.sort((a, b) => (cuando.get(claveVista(a)) ?? 0) - (cuando.get(claveVista(b)) ?? 0));
+    }
     const salida: Publicacion[] = [];
     let ultima = previa;
     while (porClase.size) {
@@ -67,7 +74,7 @@ export function mezclar(items: Publicacion[], gustos: Gustos, vistas: ReadonlySe
     return salida;
   };
   const nuevas = orden(items.filter((p) => !vistas.has(claveVista(p))), null);
-  const vistasYa = orden(items.filter((p) => vistas.has(claveVista(p))), nuevas.length ? claseDe(nuevas[nuevas.length - 1]) : null);
+  const vistasYa = orden(items.filter((p) => vistas.has(claveVista(p))), nuevas.length ? claseDe(nuevas[nuevas.length - 1]) : null, true);
   return [...nuevas, ...vistasYa];
 }
 

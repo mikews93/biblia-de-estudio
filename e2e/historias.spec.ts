@@ -193,3 +193,35 @@ test('sin cuenta también se desliza lo de Zarza', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('deslizar-pantalla').nth(1)).toBeInViewport();
 });
+
+test('cada vez que se entra sale algo nuevo, no lo mismo de la vez anterior', async ({ page, request }) => {
+  // Mike, 2026-12-20: «siempre sale la misma del día de hoy». Lo de hoy ya visto no vuelve a abrir el deslizar.
+  const yo = await cuentaNueva(request, 'Lectora Algo Nuevo');
+  const o = await cuentaNueva(request, 'Amigo De Hoy');
+  await api(request, 'pedirAmistad', { usuario: o.usuario.id }, yo.llave);
+  await api(request, 'responderAmistad', { usuario: yo.usuario.id, aceptar: true }, o.llave);
+  const texto = `¿Qué versículo te sostuvo hoy ${Math.random().toString(36).slice(2, 7)}?`;
+  await api(request, 'publicar', { tipo: 'pregunta', texto }, o.llave);
+  await page.addInitScript(() => localStorage.setItem('deslizar-guia', '1'));
+  await conSesion(page, yo);
+  await page.goto('/comunidades');
+  const entrada = page.getByTestId('entrada-deslizar');
+  const primera = async () => {
+    await entrada.click();
+    const p = page.getByTestId('deslizar-pantalla').first();
+    await expect(p).toBeInViewport({ timeout: 15_000 });
+    await page.waitForTimeout(600); // que quede como vista
+    const t = (await p.innerText()).trim();
+    await page.keyboard.press('Escape');
+    await expect(entrada).toBeVisible();
+    return t;
+  };
+  const vistas: string[] = [];
+  vistas.push(await primera());
+  expect(vistas[0]).toContain(texto);
+  for (let i = 0; i < 3; i++) {
+    const t = await primera();
+    expect(vistas).not.toContain(t);
+    vistas.push(t);
+  }
+});
