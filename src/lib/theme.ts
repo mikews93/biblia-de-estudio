@@ -20,6 +20,18 @@ const light = {
   warmSoft: '#F5E9D8',
   highlight: '#FFF1C7',
   greek: '#2F4A6B',
+  /** Texto e íconos sobre accent lleno (el botón principal). */
+  onAccent: '#FFFFFF',
+  /** Texto e íconos sobre warm lleno (el interruptor, el chulo del logro). */
+  onWarm: '#FFFFFF',
+  /** Lo que brota y lo completado (la semilla, un aviso de logro). */
+  leaf: '#3F6B3A',
+  leafSoft: '#E4EEDF',
+  leafLight: '#7FAE5A',
+  soil: '#9A7350',
+  soilDeep: '#6E4F35',
+  /** Solo errores, siempre con palabra o ícono. */
+  danger: '#A4302A',
 };
 
 export type Colors = typeof light;
@@ -36,6 +48,18 @@ const sepia: Colors = {
   warmSoft: '#EED9B8',
   highlight: '#F2DFA6',
   greek: '#3D5470',
+  /** Texto e íconos sobre accent lleno (el botón principal). */
+  onAccent: '#FBF5E6',
+  /** Texto e íconos sobre warm lleno (el interruptor, el chulo del logro). */
+  onWarm: '#FFFFFF',
+  /** Lo que brota y lo completado (la semilla, un aviso de logro). */
+  leaf: '#46683C',
+  leafSoft: '#DCE4C9',
+  leafLight: '#86A85C',
+  soil: '#8E6A48',
+  soilDeep: '#664A31',
+  /** Solo errores, siempre con palabra o ícono. */
+  danger: '#9A2F25',
 };
 
 const dark: Colors = {
@@ -50,6 +74,18 @@ const dark: Colors = {
   warmSoft: '#36291B',
   highlight: '#4A3F1E',
   greek: '#9DB8D9',
+  /** Texto e íconos sobre accent lleno (el botón principal). */
+  onAccent: '#131313',
+  /** Texto e íconos sobre warm lleno (el interruptor, el chulo del logro). */
+  onWarm: '#1A1208',
+  /** Lo que brota y lo completado (la semilla, un aviso de logro). */
+  leaf: '#8DBF84',
+  leafSoft: '#1F2A1D',
+  leafLight: '#B4DA8F',
+  soil: '#6B4E36',
+  soilDeep: '#4A3625',
+  /** Solo errores, siempre con palabra o ícono. */
+  danger: '#F09A8F',
 };
 
 /**
@@ -68,6 +104,18 @@ export const historia: Colors = {
   warmSoft: '#2B1F14',
   highlight: '#5A4420',
   greek: '#A9C2E0',
+  /** Texto e íconos sobre accent lleno (el botón principal). */
+  onAccent: '#120E0B',
+  /** Texto e íconos sobre warm lleno (el interruptor, el chulo del logro). */
+  onWarm: '#1A1208',
+  /** Lo que brota y lo completado (la semilla, un aviso de logro). */
+  leaf: '#9CCB8F',
+  leafSoft: '#1F2619',
+  leafLight: '#BFDF9C',
+  soil: '#6E5038',
+  soilDeep: '#4C3726',
+  /** Solo errores, siempre con palabra o ícono. */
+  danger: '#F2988C',
 };
 
 /** Fuerza una paleta en una parte de la app (las pantallas «como historias»). */

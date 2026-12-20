@@ -1,4 +1,6 @@
 import { router } from 'expo-router';
+import { ExternalIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -248,14 +250,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
         />
       )}
 
-      <Pressable
-        onPress={() => ew.url && Linking.openURL(ew.url(book.ewSlug, chapter))}
-        style={[styles.ewButton, { backgroundColor: colors.accent }]}
-      >
-        <Text style={{ color: colors.surface, fontWeight: '600' }}>
-          Leer {book.name} {chapter} en Enduring Word ↗
-        </Text>
-      </Pressable>
+      <Boton label={`Leer ${book.name} ${chapter} en Enduring Word`} icono={ExternalIcon} iconoDespues rol="link" onPress={() => ew.url && Linking.openURL(ew.url(book.ewSlug, chapter))} style={{ marginTop: 20 }} />
       <Text style={[styles.credit, { color: colors.muted }]}>{ew.obra}, por {ew.autor}, en su sitio web.</Text>
     </View>
   );
@@ -398,5 +393,4 @@ const styles = StyleSheet.create({
   more: { marginTop: 8, borderWidth: 1, borderRadius: 24, paddingVertical: 10, alignItems: 'center' },
   input: { borderWidth: 1, borderRadius: 8, padding: 10, minHeight: 64, textAlignVertical: 'top' },
   credit: { fontSize: 11, marginTop: 16 },
-  ewButton: { marginTop: 20, borderRadius: 24, paddingVertical: 12, paddingHorizontal: 16, alignItems: 'center' },
 });

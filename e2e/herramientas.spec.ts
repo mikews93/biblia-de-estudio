@@ -358,12 +358,12 @@ test.describe('Mapas, genealogías e historia', () => {
     await expect(aqui).toHaveCount(1);
     await expect(aqui).toBeInViewport();
     await expect(v(page.getByText('Estás leyendo esta época', { exact: false }))).toBeVisible();
-    await expect(v(page.getByText('Leer 2 Reyes 18 ›'))).toBeVisible();
+    await expect(v(page.getByRole('link', { name: 'Leer 2 Reyes 18' }))).toBeVisible();
 
     // En la ficha, el sitio de Senaquerib; su ficha lleva a 2 Reyes 18:13
     await v(page.getByText('Senaquerib contra Judá')).last().click();
     await expect(v(page.getByText('En la Biblia, por esos años', { exact: false }))).toBeVisible();
-    await v(page.getByText('2 Reyes 18:13 ›')).click();
+    await v(page.getByRole('link', { name: '2 Reyes 18:13' })).click();
     await expect(page).toHaveURL(/\/2-reyes\/18\/13$/);
     await expect(v(page.getByText('2 Reyes 18:13', { exact: true }))).toBeVisible();
 
@@ -372,7 +372,7 @@ test.describe('Mapas, genealogías e historia', () => {
     await expect(v(page.getByText('AQUÍ ESTÁS'))).toHaveCount(0);
     await v(page.getByText('El reino dividido')).first().click();
     await v(page.getByText('Caída de Samaria')).first().click();
-    await v(page.getByText('Leer 2 Reyes 17 ›')).click();
+    await v(page.getByRole('link', { name: 'Leer 2 Reyes 17' })).click();
     await expect(page).toHaveURL(/\/2-reyes\/17$/);
   });
 });

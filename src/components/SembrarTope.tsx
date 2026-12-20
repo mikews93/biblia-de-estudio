@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { LampIcon } from '@/components/icons';
 import { esTope } from '@/lib/estudio';
@@ -22,14 +23,7 @@ export default function SembrarTope({ error, colors }: { error: string | null | 
           {t('Zarza no tiene anuncios. La sostienen personas que la usan, y quien siembra tiene el doble de estudios y preguntas cada día.')}
         </Text>
       </View>
-      <Pressable
-        onPress={() => navigate(() => router.push('/sostener'), 'forward')}
-        style={[styles.button, { backgroundColor: colors.accentSoft }]}
-        accessibilityRole="link"
-        accessibilityLabel={t('Sembrar en Zarza')}
-      >
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Sembrar en Zarza')}</Text>
-      </Pressable>
+      <Boton style={{ alignSelf: 'center' }} label={t('Sembrar en Zarza')} variante="fuego" rol="link" onPress={() => navigate(() => router.push('/sostener'), 'forward')} />
     </View>
   );
 }

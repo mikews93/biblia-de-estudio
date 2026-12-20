@@ -4,6 +4,7 @@
 // Las notas nunca salen de este teléfono.
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import {
   ChevronDownIcon,
@@ -373,14 +374,7 @@ export function NotasPresentador({
                           <Text style={[vivoText.kicker, { color: colors.warm }]}>{tr('NOTA PARA TI')}</Text>
                           <Text style={{ color: colors.text, fontSize: size * 0.85, lineHeight: size * 1.3, fontStyle: 'italic' }}>{nota}</Text>
                           {deDinamica && (
-                            <Pressable
-                              onPress={onDinamica}
-                              accessibilityRole="button"
-                              style={({ pressed }) => [styles.accion, { backgroundColor: colors.warm, alignSelf: 'flex-start', marginTop: 4 }, pressed && { opacity: 0.85 }]}
-                            >
-                              <EyeIcon color="#FFFFFF" size={15} />
-                              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>Mostrar «{d!.nombre}» ahora</Text>
-                            </Pressable>
+                            <Boton label={`Mostrar «${d!.nombre}» ahora`} icono={EyeIcon} tono="calido" tamano="chico" onPress={onDinamica} style={{ marginTop: 4 }} />
                           )}
                         </View>
                       );
@@ -581,41 +575,19 @@ export function NotasPresentador({
               </Text>
             </View>
           ))}
-          <Pressable
-            onPress={onDinamica}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.accion,
-              {
-                backgroundColor: colors.warm,
-                alignSelf: 'flex-start',
-                marginTop: 6,
-              },
-              pressed && { opacity: 0.85 },
-            ]}
-          >
-            <EyeIcon color="#FFFFFF" size={15} />
-            <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{sale ? 'Mostrarla otra vez' : 'Mostrar la dinámica a todos'}</Text>
-          </Pressable>
+          <Boton label={sale ? 'Mostrarla otra vez' : 'Mostrar la dinámica a todos'} icono={EyeIcon} tono="calido" tamano="chico" onPress={onDinamica} style={{ marginTop: 6 }} />
           <View style={[styles.acciones, { marginTop: 2 }]}>
-            <Pressable
-              onPress={() => setEligiendo(true)}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
-            >
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 13.5 }}>{tr('Cambiar dinámica')}</Text>
-            </Pressable>
-            <Pressable
+            <Boton label={tr('Cambiar dinámica')} variante="contorno" tono="calido" tamano="chico" onPress={() => setEligiendo(true)} />
+            <Boton
+              label={tr('Quitar')}
+              variante="contorno"
+              tamano="chico"
+              accessibilityLabel={tr('Quitar la dinámica {nombre}', { nombre: d.nombre })}
               onPress={() => {
                 quitarDinamica(m, s);
                 onDinamicaCambiada?.({ ...s, dinamica: undefined, dinamicaPasos: undefined, dinamicaElegida: undefined });
               }}
-              accessibilityRole="button"
-              accessibilityLabel={tr('Quitar la dinámica {nombre}', { nombre: d.nombre })}
-              style={({ pressed }) => [styles.accion, { borderWidth: 1, borderColor: colors.border }, pressed && { opacity: 0.75 }]}
-            >
-              <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{tr('Quitar')}</Text>
-            </Pressable>
+            />
           </View>
         </View>
       )}

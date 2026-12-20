@@ -53,6 +53,8 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run typecheck
+      # Design system: no deja entrar botones hechos a mano ni Switch nativo nuevos (CLAUDE.md)
+      - run: npm run diseno
       - run: npm run data
       - run: npm run comentarios
       - run: npm run sermones

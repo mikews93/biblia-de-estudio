@@ -1,5 +1,6 @@
 // /sermones/<id>: un sermón clásico en español. Se traduce por partes mientras se lee (la primera al abrir, la
 // siguiente al acercarse al final) y queda guardado para todos; «Original» muestra el texto en inglés.
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -301,9 +302,7 @@ export default function SermonScreen() {
               {error !== '' && (
                 <View style={styles.errorBox}>
                   <Text style={{ color: colors.warm, fontSize: 15, lineHeight: 22 }}>{error}</Text>
-                  <Pressable onPress={load} style={({ pressed }) => [styles.boton, { borderColor: colors.accent }, pressed && styles.pressed]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar de nuevo')}</Text>
-                  </Pressable>
+                  <Boton style={{ alignSelf: 'flex-start', marginTop: 8 }} label={tr('Intentar de nuevo')} variante="contorno" tamano="chico" onPress={load} />
                 </View>
               )}
               {next !== null && draft === null && error === '' && parts.length > 0 && (
@@ -328,12 +327,7 @@ export default function SermonScreen() {
               </Text>
               <View style={styles.finAcciones}>
                 {libro && (
-                  <Pressable
-                    onPress={() => abrirRef(sermon.libro, sermon.cap, sermon.v || 1)}
-                    style={({ pressed }) => [styles.finBoton, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-                  >
-                    <Text style={{ color: colors.background, fontWeight: '700' }}>Leer {pasaje}</Text>
-                  </Pressable>
+                  <Boton label={`Leer ${pasaje}`} onPress={() => abrirRef(sermon.libro, sermon.cap, sermon.v || 1)} />
                 )}
                 <Pressable
                   onPress={() => navigate(() => router.push(`/sermones?libro=${sermon.libro}&cap=${sermon.cap}` as never), 'forward')}
@@ -585,7 +579,11 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
         maxLength={500}
         style={[styles.input, { color: colors.text, borderColor: colors.border }]}
       />
-      <Pressable
+      <Boton
+        style={{ alignSelf: 'flex-start', marginTop: 8 }}
+        label={state === 'sending' ? 'Enviando…' : 'Enviar aviso'}
+        variante="contorno"
+        tamano="chico"
         disabled={!text.trim() || state === 'sending'}
         onPress={async () => {
           setState('sending');
@@ -596,10 +594,7 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
             setState(err instanceof Error ? err.message : tr('No se pudo enviar'));
           }
         }}
-        style={[styles.boton, { borderColor: colors.accent, opacity: text.trim() ? 1 : 0.5 }]}
-      >
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{state === 'sending' ? 'Enviando…' : 'Enviar aviso'}</Text>
-      </Pressable>
+      />
       {!['idle', 'sending'].includes(state) && <Text style={{ color: colors.warm, marginTop: 6 }}>{state}</Text>}
     </View>
   );

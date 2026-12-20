@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
+import { Interruptor } from '@/components/ds/Formas';
 import { Stack, router } from 'expo-router';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
@@ -118,16 +119,7 @@ export default function DespertadorScreen() {
                 {d.activo ? diasLabel(d.dias) : t('Actívalo y elige la hora.')}
               </Text>
             </View>
-            <Switch
-              value={d.activo}
-              disabled={save.busy}
-              onValueChange={(v) => void update({ activo: v })}
-              trackColor={{ false: colors.border, true: dark ? '#E2A868' : '#94561A' }}
-              thumbColor={colors.surface}
-              {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-              accessibilityLabel={t('Despertador')}
-              testID="despertador-activo"
-            />
+            <Interruptor value={d.activo} onValueChange={(v) => void update({ activo: v })} disabled={save.busy} accessibilityLabel={t('Despertador')} testID="despertador-activo" />
           </View>
           <ErrorText>{save.error}</ErrorText>
           {ALARMA_NATIVA && d.activo && !exacta && (

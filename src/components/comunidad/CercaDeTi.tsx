@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Boton as DSBoton } from '@/components/ds/Boton';
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -43,8 +44,8 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
           {t('Lo que hace bien no es ver a todos, sino a los tuyos: quién leyó lo mismo que tú, quién oró por ti. Agrega a tu familia y a tus amigos de la iglesia.')}
         </Text>
         <View style={styles.fila}>
-          <Boton label={t('Agregar amigos')} onPress={() => go('/comunidades/amigos')} primario />
-          <Boton label={t('Invitar a Zarza')} onPress={() => go('/invitar')} icono={<InviteIcon color={colors.accent} size={16} />} />
+          <BotonCerca label={t('Agregar amigos')} onPress={() => go('/comunidades/amigos')} primario />
+          <BotonCerca label={t('Invitar a Zarza')} onPress={() => go('/invitar')} icono={<InviteIcon color={colors.accent} size={16} />} />
         </View>
       </Card>
     );
@@ -196,22 +197,8 @@ function conmigo(amigos: string[]) {
   return `Tú, ${n[0]} y ${n.length - 1} más`;
 }
 
-function Boton({ label, onPress, primario, icono }: { label: string; onPress: () => void; primario?: boolean; icono?: ReactNode }) {
-  const colors = useColors();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.boton,
-        primario ? { backgroundColor: colors.accent } : { borderColor: colors.accent, borderWidth: 1.5 },
-        pressed && { opacity: 0.8 },
-      ]}
-    >
-      {icono}
-      <Text style={{ color: primario ? colors.surface : colors.accent, fontWeight: '800', fontSize: 14 }}>{label}</Text>
-    </Pressable>
-  );
+function BotonCerca({ label, onPress, primario, icono }: { label: string; onPress: () => void; primario?: boolean; icono?: ReactNode }) {
+  return <DSBoton label={label} onPress={onPress} variante={primario ? 'primario' : 'contorno'} tamano="chico" iconoNodo={icono} />;
 }
 
 const styles = StyleSheet.create({
@@ -227,5 +214,4 @@ const styles = StyleSheet.create({
   ore: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   pedir: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   fila: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  boton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
 });

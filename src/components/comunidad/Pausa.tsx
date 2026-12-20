@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { PAUSA, suenaAspero } from '@/lib/cercaTexto';
 import { serif, useColors } from '@/lib/theme';
@@ -44,9 +45,7 @@ function Pausa({ onEditar, onPublicar }: { onEditar: () => void; onPublicar: () 
         {t('Del otro lado hay una persona que también busca a Dios. Puedes decir lo mismo con cariño.')}
       </Text>
       <View style={styles.botones}>
-        <Pressable onPress={onEditar} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]} testID="pausa-editar">
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('Editar')}</Text>
-        </Pressable>
+        <Boton label={t('Editar')} tamano="chico" testID="pausa-editar" onPress={onEditar} />
         <Pressable onPress={onPublicar} accessibilityRole="button" hitSlop={8} testID="pausa-publicar">
           <Text style={{ color: colors.muted, fontWeight: '700' }}>{t('Publicar así')}</Text>
         </Pressable>

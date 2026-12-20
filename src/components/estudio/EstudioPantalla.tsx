@@ -1,5 +1,6 @@
 // Lo que comparten el devocional y el estudio profundo cuando se abren a pantalla completa (Mike, 2026-12-18): la
 // conversación con la IA, lo que se muestra si falla, la caja de preguntas fija abajo y la hoja con «Tus preguntas».
+import { BotonIcono } from '@/components/ds/Boton';
 import { router, useLocalSearchParams } from "expo-router";
 import { ComponentRef, ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -575,7 +576,7 @@ function BurbujaIcon({ color }: { color: string }) {
   );
 }
 
-/** Botón redondo de la barra de arriba (cerrar). */
+/** Botón redondo de la barra de arriba (cerrar), el BotonIcono del design system. */
 export function BotonCerrar({
   colors,
   label,
@@ -583,21 +584,7 @@ export function BotonCerrar({
   colors: Colors;
   label: string;
 }) {
-  return (
-    <Pressable
-      onPress={cerrarPantalla}
-      hitSlop={10}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.close,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-        pressed && { opacity: 0.7 },
-      ]}
-    >
-      <CloseIcon color={colors.text} size={18} />
-    </Pressable>
-  );
+  return <BotonIcono icono={CloseIcon} onPress={cerrarPantalla} accessibilityLabel={label} tamano={36} hitSlop={10} colors={colors} />;
 }
 
 /** El marco de la pantalla: fondo, zona segura arriba y teclado. */
@@ -682,13 +669,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     maxWidth: "88%",
-  },
-  close: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: StyleSheet.hairlineWidth,
   },
 });

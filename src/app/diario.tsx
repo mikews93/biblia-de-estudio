@@ -1,4 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Boton } from '@/components/ds/Boton';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
@@ -98,9 +99,7 @@ export default function Diario() {
             {t('Al terminar un devocional, lo que escribas (la frase que te detuvo, tu oración y tu paso para hoy) se guarda aquí. Es privado: solo tú lo ves.')}
           </Text>
           {dailyBook && (
-            <Pressable onPress={() => setToday(true)} style={[styles.cta, { backgroundColor: colors.accent }]}>
-              <Text style={{ color: colors.surface, fontWeight: '700' }}>{t('Hacer el devocional de hoy')}</Text>
-            </Pressable>
+            <Boton label={t('Hacer el devocional de hoy')} onPress={() => setToday(true)} style={{ marginTop: 20 }} />
           )}
         </Appear>
       ) : (
@@ -323,7 +322,6 @@ function EntryCard({ entrada: e, colors, onOrar }: { entrada: Entrada; colors: C
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 64, maxWidth: 680, width: '100%', alignSelf: 'center' },
   empty: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 28, alignItems: 'center', marginTop: 12 },
-  cta: { borderRadius: 24, paddingHorizontal: 22, paddingVertical: 12, marginTop: 20 },
   hero: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, padding: 20, marginBottom: 18 },
   heroKicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, marginBottom: 14 },
   week: { flexDirection: 'row', justifyContent: 'space-between' },

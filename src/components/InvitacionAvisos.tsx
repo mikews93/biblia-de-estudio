@@ -2,9 +2,10 @@
 // (src/components/ChapterEnd.tsx, como la sugerencia del final). Enseña cómo se ve el aviso de mañana, con el dato del
 // día de verdad (src/lib/datoDelDia.ts), y lo activa a la hora en que la persona está leyendo ahora.
 // «Ahora no» la esconde dos semanas; la segunda vez, para siempre (src/lib/avisos.ts tocaInvitarLeer).
+import { Boton } from '@/components/ds/Boton';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BellIcon, CloseIcon } from '@/components/icons';
 import { activarAHora, cerrarInvitacionLeer, horaDeAhora } from '@/lib/avisos';
@@ -103,19 +104,7 @@ export default function InvitacionAvisos({ colors }: { colors: Colors }) {
       )}
 
       <View style={styles.botones}>
-        <Pressable
-          onPress={activar}
-          disabled={estado.paso === 'activando'}
-          accessibilityRole="button"
-          testID="avisos-si"
-          style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent, opacity: pressed ? 0.85 : 1 }]}
-        >
-          {estado.paso === 'activando' ? (
-            <ActivityIndicator color={colors.surface} />
-          ) : (
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Sí, avísame')}</Text>
-          )}
-        </Pressable>
+        <Boton label={t('Sí, avísame')} onPress={activar} ocupado={estado.paso === 'activando'} testID="avisos-si" style={{ flex: 1 }} />
         <Pressable onPress={estado.paso === 'error' ? ajustes : ahoraNo} accessibilityRole="button" style={styles.secundario}>
           <Text style={{ color: colors.muted, fontWeight: '600', fontSize: 14 }}>{estado.paso === 'error' ? 'Ver ajustes' : 'Ahora no'}</Text>
         </Pressable>
@@ -135,7 +124,6 @@ const styles = StyleSheet.create({
   muestraCabeza: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   punto: { width: 8, height: 8, borderRadius: 4 },
   botones: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
-  boton: { flex: 1, minHeight: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   secundario: { minHeight: 46, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   enlace: { marginTop: 10 },
 });

@@ -1,5 +1,6 @@
 // /correos?u=…&f=…: la baja de los correos de Zarza desde el enlace del correo de regreso (api/_correoVuelta.ts),
 // sin entrar a la cuenta. Se da de baja al abrir la página, y se puede deshacer con un toque.
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -71,13 +72,7 @@ export default function Correos() {
                   </Text>
                 </Pressable>
               )}
-              <Pressable
-                onPress={() => navigate(() => router.replace('/' as never), 'forward')}
-                accessibilityRole="button"
-                style={[styles.boton, { backgroundColor: colors.accent }]}
-              >
-                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Abrir Zarza')}</Text>
-              </Pressable>
+              <Boton label={t('Abrir Zarza')} onPress={() => navigate(() => router.replace('/' as never), 'forward')} ancho style={{ marginTop: 20 }} />
             </>
           )}
         </View>
@@ -94,5 +89,4 @@ const styles = StyleSheet.create({
   titulo: { fontFamily: serif, fontSize: 24, fontWeight: '700', textAlign: 'center', marginTop: 18 },
   cuerpo: { fontSize: 16, lineHeight: 24, textAlign: 'center', marginTop: 10 },
   enlace: { marginTop: 16, paddingVertical: 6 },
-  boton: { marginTop: 20, minHeight: 48, borderRadius: 24, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
 });

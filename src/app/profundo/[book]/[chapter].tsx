@@ -5,6 +5,7 @@
 import { Stack } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { BotonCerrar, Marco, cerrarPantalla, PreguntasAbajo, Problema, abrirCita, usePasajeDeRuta, useEstudio } from '@/components/estudio/EstudioPantalla';
@@ -190,14 +191,7 @@ function Profundo() {
               />
             )}
             {/* El final del estudio: un botón claro para salir, además de la franja derecha. */}
-            <Pressable
-              onPress={cerrarPantalla}
-              accessibilityRole="button"
-              testID="profundo-terminar"
-              style={({ pressed }) => [styles.terminar, { backgroundColor: colors.warm }, pressed && { opacity: 0.8 }]}
-            >
-              <Text style={[styles.terminarTexto, { color: colors.background }]}>{t('Terminar el estudio')}</Text>
-            </Pressable>
+            <Boton label={t('Terminar el estudio')} ancho testID="profundo-terminar" onPress={cerrarPantalla} />
           </View>
         )}
       </Historias>

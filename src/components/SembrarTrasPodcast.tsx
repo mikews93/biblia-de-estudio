@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import Brasa from '@/components/sembrar/Brasa';
@@ -83,17 +84,16 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
               <Text style={{ color: NOCHE.background, fontSize: 12, opacity: 0.75 }}>{t('{monto} USD al mes', { monto: uno.monto })}</Text>
             )}
           </Pressable>
-          <Pressable
+          <Boton
+            label={t('Ahora no')}
+            variante="contorno"
+            colors={NOCHE}
+            testID="sembrar-podcast-no"
             onPress={() => {
               contarSembrar('funcion:sembrar-ahora-no');
               setCerrada(true);
             }}
-            accessibilityRole="button"
-            testID="sembrar-podcast-no"
-            style={({ pressed }) => [styles.boton, { borderColor: NOCHE.text, borderWidth: 1.5 }, pressed && { opacity: 0.85 }]}
-          >
-            <Text style={{ color: NOCHE.text, fontWeight: '700', fontSize: 15 }}>{t('Ahora no')}</Text>
-          </Pressable>
+          />
         </View>
       </Noche>
     </Appear>

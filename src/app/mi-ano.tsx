@@ -1,5 +1,6 @@
 // /mi-ano: «Mi año con la Palabra», el resumen del año al estilo de los «Wrapped» con una tarjeta vertical para
 // compartir en Historias. Sale solo de lo que la app guarda (src/lib/miAno.ts).
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
@@ -110,9 +111,7 @@ export default function MiAno() {
           <Text style={[styles.lead, { color: colors.text }]}>
             {tr('Tu año empieza hoy. Cada día que leas, resaltes un versículo, ores o descubras una palabra en hebreo o griego, se va sumando aquí.')}
           </Text>
-          <Pressable onPress={() => ir('/')} style={[styles.primary, { backgroundColor: colors.accent }]} accessibilityRole="button">
-            <Text style={{ color: colors.surface, fontWeight: '700' }}>{tr('Empezar con la lectura de hoy')}</Text>
-          </Pressable>
+          <Boton label={tr('Empezar con la lectura de hoy')} onPress={() => ir('/')} />
         </View>
       ) : (
         <View style={[styles.layout, width >= 900 && styles.wide]}>

@@ -22,7 +22,7 @@ test('una pregunta en el buscador muestra la respuesta corta y se abre completa 
 
   // La respuesta completa es la misma: no se vuelve a pedir
   const antes = (await peticionesIA(request, pregunta)).length;
-  await texto(page, 'Ver la respuesta completa ›').click();
+  await texto(page, 'Ver la respuesta completa').click();
   await expect(page).toHaveURL(/\/preguntar\?q=/);
   await expect(texto(page, 'Lo que dice la Biblia')).toBeVisible();
   await expect(texto(page, 'Para pensar')).toBeVisible();

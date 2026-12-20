@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { CommentIcon, PeopleIcon } from '@/components/icons';
 import { inviteMessage, inviteUrl, whatsappUrl } from '@/lib/invitar';
@@ -29,25 +30,16 @@ export default function InvitarAmigosCard({ codigo }: { codigo: string | null })
         </View>
       </View>
       <View style={styles.botones}>
-        <Pressable
+        <Boton
+          label={t('Invitar por WhatsApp')}
+          icono={CommentIcon}
+          testID="invitar-whatsapp"
           onPress={() => {
             pasoEmbudo('pedir-amistad');
             Linking.openURL(whatsappUrl(mensaje)).catch(() => {});
           }}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.boton, { backgroundColor: colors.text }, pressed && { opacity: 0.8 }]}
-          testID="invitar-whatsapp"
-        >
-          <CommentIcon color={colors.background} size={17} />
-          <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14.5 }}>{t('Invitar por WhatsApp')}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigate(() => router.push('/comunidades/amigos' as never), 'forward')}
-          accessibilityRole="link"
-          style={({ pressed }) => [styles.boton, styles.secundario, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.8 }]}
-        >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{t('Buscar amigos')}</Text>
-        </Pressable>
+        />
+        <Boton label={t('Buscar amigos')} variante="contorno" rol="link" onPress={() => navigate(() => router.push('/comunidades/amigos' as never), 'forward')} />
       </View>
     </View>
   );

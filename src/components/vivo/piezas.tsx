@@ -2,6 +2,7 @@
 // de caras de quienes están.
 import { ReactNode, useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/comunidad/ui';
@@ -33,9 +34,7 @@ export function EntrarParaParticipar({ para, compacto }: { para?: string; compac
         </Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        <Pressable onPress={() => pedirCuenta('registro')} accessibilityRole="button" style={({ pressed }) => [piezas.entrarBoton, { backgroundColor: colors.warm }, pressed && { opacity: 0.85 }]}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 14 }}>{tr('Crear cuenta gratis')}</Text>
-        </Pressable>
+        <Boton label={tr('Crear cuenta gratis')} tamano="chico" onPress={() => pedirCuenta('registro')} />
         <Pressable onPress={() => pedirCuenta('entrar')} accessibilityRole="button" style={({ pressed }) => [piezas.entrarBoton, { borderWidth: 1, borderColor: colors.warm }, pressed && { opacity: 0.75 }]}>
           <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 14 }}>{tr('Ya tengo cuenta')}</Text>
         </Pressable>

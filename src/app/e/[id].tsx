@@ -2,7 +2,8 @@
 // sin cuenta. La vista previa de WhatsApp e Instagram la arma el servidor (api/pagina.ts, ?t=estudio).
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import * as Clipboard from 'expo-clipboard';
 
 import Appear from '@/components/Appear';
@@ -111,14 +112,9 @@ export default function EstudioCompartidoPantalla() {
                 {tr('Zarza responde con la Biblia, el griego y el hebreo, y comentarios clásicos, con citas que puedes revisar. Es gratis.')}
               </Text>
               <View style={styles.botones}>
-                <Pressable onPress={() => go('/preguntar')} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]}>
-                  <SearchIcon color={colors.background} size={17} />
-                  <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>{tr('Haz tu pregunta')}</Text>
-                </Pressable>
+                <Boton label={tr('Haz tu pregunta')} icono={SearchIcon} onPress={() => go('/preguntar')} />
                 {!usuario && Platform.OS === 'web' && (
-                  <Pressable onPress={() => go('/instalar')} accessibilityRole="button" style={[styles.boton, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth }]}>
-                    <Text style={{ color: colors.text, fontWeight: '800', fontSize: 14 }}>{tr('Descargar Zarza')}</Text>
-                  </Pressable>
+                  <Boton label={tr('Descargar Zarza')} variante="contorno" onPress={() => go('/instalar')} />
                 )}
               </View>
             </Appear>
@@ -130,9 +126,7 @@ export default function EstudioCompartidoPantalla() {
             <FlameIcon color={colors.warm} size={30} filled />
           </View>
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 18, textAlign: 'center' }}>{error}</Text>
-          <Pressable onPress={() => go('/preguntar')} style={[styles.boton, { backgroundColor: colors.warm }]} accessibilityRole="button">
-            <Text style={{ color: colors.background, fontWeight: '800' }}>{ETIQUETA.pregunta}</Text>
-          </Pressable>
+          <Boton label={ETIQUETA.pregunta} onPress={() => go('/preguntar')} />
         </View>
       ) : (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 120 }} />

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Boton } from '@/components/ds/Boton';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -45,13 +46,7 @@ export default function Correcciones({ mensaje, text, busy, onPedir, colors }: P
             </Text>
           </View>
         </View>
-        <Pressable
-          onPress={onPedir}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-        >
-          <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Proponer correcciones')}</Text>
-        </Pressable>
+        <Boton label={tr('Proponer correcciones')} onPress={onPedir} />
       </Appear>
     );
   }

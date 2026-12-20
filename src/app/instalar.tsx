@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
+import { Boton } from '@/components/ds/Boton';
 import { Redirect, router, Stack } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -95,17 +96,10 @@ export default function Instalar() {
             {!iphone && <Descargar colors={colors} apk={apk} buscando={buscando} secundario={computador} />}
             {iphone && (
               <View style={styles.descargar}>
-                <Pressable
-                  onPress={() => {
-                    evento('Instalar', { destino: 'iphone-web', dentro: dentro ?? 'no' });
-                    router.replace('/');
-                  }}
-                  accessibilityRole="link"
-                  testID="usar-iphone"
-                  style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-                >
-                  <Text style={[styles.botonTexto, { color: colors.background }]}>{tr('Empezar a leer')}</Text>
-                </Pressable>
+                <Boton label={tr('Empezar a leer')} tamano="grande" ancho testID="usar-iphone" onPress={() => {
+                  evento('Instalar', { destino: 'iphone-web', dentro: dentro ?? 'no' });
+                  router.replace('/');
+                }} />
               </View>
             )}
           </View>
