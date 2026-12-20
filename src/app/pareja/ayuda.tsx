@@ -1,4 +1,5 @@
 import { Stack, router } from 'expo-router';
+import { Boton } from '@/components/ds/Boton';
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -33,9 +34,7 @@ export default function AyudaScreen() {
         options={{
           title: t('Ayuda'),
           headerRight: () => (
-            <Pressable onPress={salir} hitSlop={8} style={[styles.salir, { backgroundColor: colors.accent }]} accessibilityRole="button" accessibilityLabel={t('Salir rápido')}>
-              <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>{t('Salir rápido')}</Text>
-            </Pressable>
+            <Boton label={t('Salir rápido')} tamano="chico" onPress={salir} accessibilityLabel={t('Salir rápido')} style={{ marginRight: 14 }} />
           ),
         }}
       />
@@ -100,7 +99,6 @@ export default function AyudaScreen() {
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingTop: 16, paddingBottom: 64, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  salir: { marginRight: 14, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7 },
   title: { fontFamily: serif, fontSize: 28, lineHeight: 34 },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 20, marginTop: 22 },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },

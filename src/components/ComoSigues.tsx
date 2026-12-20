@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { PedirAlGrupo } from '@/components/Oraciones';
 import { NoEstasSolo } from '@/components/ParaTi';
@@ -106,20 +107,8 @@ export default function ComoSigues({ oraciones, ocultos, colors }: { oraciones: 
 
             {c.preguntarSiHablo && actual.hablo === undefined && (
               <View style={styles.fila}>
-                <Pressable
-                  onPress={() => hablo(true)}
-                  style={({ pressed }) => [styles.boton, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                >
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Sí, ya hablé con alguien')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => hablo(false)}
-                  style={({ pressed }) => [styles.boton, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                >
-                  <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{t('Todavía no')}</Text>
-                </Pressable>
+                <Boton label={t('Sí, ya hablé con alguien')} variante="secundario" tamano="chico" onPress={() => hablo(true)} />
+                <Boton label={t('Todavía no')} variante="secundario" tamano="chico" onPress={() => hablo(false)} />
               </View>
             )}
 

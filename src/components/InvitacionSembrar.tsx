@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Brasa from '@/components/sembrar/Brasa';
 import Noche, { NOCHE } from '@/components/sembrar/Noche';
@@ -53,26 +54,25 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
       </View>
       <Text style={[styles.body, { color: NOCHE.muted }]}>{inv.texto}</Text>
       <View style={styles.buttons}>
-        <Pressable
+        <Boton
+          label={t('Quiero sembrar')}
+          variante="fuego"
+          ancho
           onPress={() => {
             responderInvitacion();
             navigate(() => router.push('/sostener'), 'forward');
           }}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { backgroundColor: NOCHE.text }, pressed && styles.pressed]}
-        >
-          <Text style={[styles.label, { color: NOCHE.background }]}>{t('Quiero sembrar')}</Text>
-        </Pressable>
-        <Pressable
+        />
+        <Boton
+          label={t('Ahora no')}
+          variante="contorno"
+          colors={NOCHE}
+          ancho
           onPress={() => {
             contarSembrar('funcion:sembrar-ahora-no');
             responderInvitacion();
           }}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { borderColor: NOCHE.text, borderWidth: 1.5 }, pressed && styles.pressed]}
-        >
-          <Text style={[styles.label, { color: NOCHE.text }]}>{t('Ahora no')}</Text>
-        </Pressable>
+        />
       </View>
     </Noche>
   );

@@ -3,6 +3,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -113,7 +114,7 @@ export default function Propositos() {
 
       {/* Portada: la acuarela de año nuevo a todo lo ancho, y el título encima, donde se funde con la página. */}
       <View style={{ height: altoHero }} testID="propositos-portada">
-        <PortadaPlan id="anio-nuevo" colors={colors} style={StyleSheet.absoluteFill} />
+        <PortadaPlan id="propositos" colors={colors} style={StyleSheet.absoluteFill} />
         <Degradado color={colors.background} desde={0.42} />
         <Pressable
           onPress={salir}
@@ -125,8 +126,8 @@ export default function Propositos() {
         </Pressable>
         <View style={[s.heroTexto, { maxWidth: 720 }]}>
           <Appear>
-            <View style={s.anos}>
-              <Text style={[s.anoViejo, { color: colors.muted }]}>{ano - 1}</Text>
+            <View style={[s.anos, { backgroundColor: colors.surface + 'E0', borderColor: colors.border }]}>
+              <Text style={[s.anoViejo, { color: colors.text }]}>{ano - 1}</Text>
               <ArrowRightIcon color={colors.warm} size={18} />
               <Text style={[s.anoNuevo, { color: colors.warm }]}>{ano}</Text>
             </View>
@@ -369,19 +370,19 @@ function Entrega({ ano, delAno, areas, gracias, entregado }: { ano: number; delA
               </Text>
             ))}
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{tr('Basada en Santiago 4:15 y Proverbios 16:9')}</Text>
-            <Pressable
+            <Boton
+              label={tr('Amén, lo encomiendo a Dios')}
+              icono={PrayIcon}
+              tono="calido"
+              tamano="grande"
+              ancho
+              disabled={!delAno.length}
+              testID="propositos-amen"
               onPress={() => {
                 tocar('propositos', 'entregar');
                 entregar(ano);
               }}
-              disabled={!delAno.length}
-              style={({ pressed }) => [s.amen, { backgroundColor: colors.warm }, !delAno.length && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
-              accessibilityRole="button"
-              testID="propositos-amen"
-            >
-              <PrayIcon color={colors.background} size={20} />
-              <Text style={{ color: colors.background, fontWeight: '800', fontSize: 17 }}>{tr('Amén, lo encomiendo a Dios')}</Text>
-            </Pressable>
+            />
             {!delAno.length && <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}>{tr('Escribe al menos una cosa en el paso 2.')}</Text>}
           </>
         )}
@@ -639,8 +640,9 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 20, gap: 18, maxWidth: 720, width: '100%', alignSelf: 'center', marginTop: -6 },
   atras: { position: 'absolute', left: 16, width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   heroTexto: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 18, alignSelf: 'center', width: '100%' },
-  anos: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.8 },
+  // Los años van en una pastilla casi opaca: sobre la acuarela, el texto suelto casi no se veía (Mike, 2026-12-20).
+  anos: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.7 },
   anoNuevo: { fontFamily: serif, fontSize: 22, fontWeight: '700' },
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
   titulo: { fontFamily: serif, fontSize: 44, lineHeight: 48, fontWeight: '700', marginBottom: 12, letterSpacing: -0.5 },

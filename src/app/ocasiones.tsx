@@ -1,5 +1,6 @@
 // /ocasiones: mandarle un versículo a alguien según lo que vive (cumpleaños, duelo, enfermedad, examen…). Cada
 // ocasión trae versículos escogidos y su fondo; con IA, la persona puede contar qué pasa y recibir otros.
+import { Boton } from '@/components/ds/Boton';
 import { useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -157,14 +158,7 @@ export default function Ocasiones() {
                   style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
                   accessibilityLabel={t('Lo que está pasando')}
                 />
-                <Pressable
-                  onPress={buscar}
-                  disabled={!historia.trim() || ia.estado === 'buscando'}
-                  style={[styles.primary, { backgroundColor: colors.accent }, (!historia.trim() || ia.estado === 'buscando') && { opacity: 0.5 }]}
-                  accessibilityRole="button"
-                >
-                  <Text style={{ color: colors.surface, fontWeight: '700' }}>{ia.estado === 'buscando' ? 'Buscando…' : 'Buscar versículos'}</Text>
-                </Pressable>
+                <Boton label={t('Buscar versículos')} onPress={buscar} ocupado={ia.estado === 'buscando'} disabled={!historia.trim()} />
                 {ia.estado === 'error' && <Text style={{ color: '#B3412E' }}>{ia.error}</Text>}
               </View>
               {ia.items.length > 0 && (
@@ -204,5 +198,4 @@ const styles = StyleSheet.create({
   askBox: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 16, gap: 10, marginTop: 8 },
   askTitle: { fontSize: 17, fontWeight: '700' },
   input: { borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 70, fontSize: 15, textAlignVertical: 'top' },
-  primary: { borderRadius: 24, paddingVertical: 12, alignItems: 'center' },
 });

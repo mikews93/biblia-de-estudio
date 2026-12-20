@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Boton } from '@/components/ds/Boton';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -80,13 +81,7 @@ export default function ComentariosHoja({
         <View style={styles.vacio}>
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 16, textAlign: 'center' }}>{t('Entra para comentar')}</Text>
           <Text style={{ color: colors.muted, textAlign: 'center' }}>{t('Con una cuenta puedes ver lo que otros dijeron y dejar tu comentario.')}</Text>
-          <Pressable
-            onPress={() => (onClose(), navigate(() => router.push('/entrar' as never), 'forward'))}
-            style={[styles.entrar, { backgroundColor: colors.accent }]}
-            accessibilityRole="button"
-          >
-            <Text style={{ color: colors.surface, fontWeight: '700' }}>{t('Entrar')}</Text>
-          </Pressable>
+          <Boton label={t('Entrar')} onPress={() => (onClose(), navigate(() => router.push('/entrar' as never), 'forward'))} style={{ marginTop: 8 }} />
         </View>
       ) : (
         <>
@@ -161,7 +156,6 @@ export default function ComentariosHoja({
 
 const styles = StyleSheet.create({
   vacio: { alignItems: 'center', gap: 8, paddingVertical: 28, paddingHorizontal: 24 },
-  entrar: { borderRadius: 14, paddingHorizontal: 28, paddingVertical: 12, marginTop: 8 },
   comentario: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   caja: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, borderWidth: 1, padding: 6, paddingLeft: 8 },
   campo: { flex: 1, fontSize: 15, maxHeight: 110, paddingVertical: 6 },

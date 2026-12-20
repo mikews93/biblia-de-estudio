@@ -3,10 +3,11 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import Sello from '@/components/Sello';
-import { ChevronRightIcon, CloseIcon } from '@/components/icons';
+import { ArrowRightIcon, ChevronRightIcon, CloseIcon } from '@/components/icons';
 import { verseHref } from '@/lib/routes';
 import {
   avance,
@@ -186,13 +187,7 @@ function Detalle({ sello, estado, colors, onClose }: { sello: SelloDef; estado: 
             </Text>
             <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 6, textAlign: 'center' }}>{sello.versiculo.ref} ›</Text>
           </Pressable>
-          <Pressable
-            onPress={() => ir(sello.ir.href)}
-            style={({ pressed }) => [styles.boton, { backgroundColor: ganado ? colors.accentSoft : colors.accent }, pressed && styles.pressed]}
-            accessibilityRole="button"
-          >
-            <Text style={{ color: ganado ? colors.accent : colors.surface, fontWeight: '700' }}>{sello.ir.label} ›</Text>
-          </Pressable>
+          <Boton ancho style={{ marginTop: 20 }} label={sello.ir.label} icono={ArrowRightIcon} iconoDespues variante={ganado ? 'secundario' : 'primario'} tamano="chico" rol="link" onPress={() => ir(sello.ir.href)} />
         </Pressable>
       </Pressable>
     </Modal>

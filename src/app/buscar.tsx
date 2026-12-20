@@ -2,6 +2,8 @@
 // sin IA (por el sentido con internet, por palabras sin conexión) y la IA puede afinar después (con cuenta).
 // Una pregunta («¿qué dice la Biblia sobre la ansiedad?») además se responde arriba (src/lib/preguntar.ts).
 // /buscar?voz=1 empieza a escuchar al abrir.
+import { ArrowRightIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
 import { tocar } from '@/lib/toques';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
@@ -451,15 +453,7 @@ export default function Search() {
             )}
 
             {!blocked && (
-              <Pressable
-                onPress={() => open(cita)}
-                style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-                accessibilityRole="link"
-              >
-                <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
-                  {cita.verse === undefined ? `Leer ${bookName} ${cita.chapter}` : `Abrir en ${bookName} ${cita.chapter}`} ›
-                </Text>
-              </Pressable>
+              <Boton label={`${cita.verse === undefined ? `Leer ${bookName} ${cita.chapter}` : `Abrir en ${bookName} ${cita.chapter}`}`} icono={ArrowRightIcon} iconoDespues rol="link" onPress={() => open(cita)} style={{ marginTop: 18 }} />
             )}
           </Pressable>
           {query.trim().length >= 3 && (
@@ -1118,7 +1112,6 @@ const styles = StyleSheet.create({
   problem: { fontSize: 15, lineHeight: 22, marginTop: 10 },
   passage: { fontSize: 20, lineHeight: 31, marginTop: 14 },
   verseNum: { fontSize: 13, fontWeight: '700' },
-  primary: { borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 18 },
   secondary: { borderRadius: 14, paddingVertical: 10, paddingHorizontal: 20, marginTop: 14 },
   altSearch: { paddingVertical: 14 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

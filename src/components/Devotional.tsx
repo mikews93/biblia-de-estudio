@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
@@ -10,7 +11,7 @@ import RepasoAmen from '@/components/RepasoAmen';
 import { dueCards, useCards } from '@/lib/tarjetas';
 import { IconText } from '@/components/comunidad/ui';
 import MuroCandado from '@/components/MuroCandado';
-import { CheckIcon, ChevronRightIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
+import { ArrowRightIcon, CheckIcon, ChevronRightIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Markdown, Sources } from '@/components/StudyText';
 import VerseImage from '@/components/VerseImage';
 import { playChapter } from '@/lib/audio';
@@ -678,13 +679,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         abajo={pantalla.abajo}
         guardar={
           step === STEPS.length - 1 && !saved && ready && ultimaPista ? (
-            <Pressable
-              onPress={save}
-              style={({ pressed }) => [styles.primary, styles.pGuardar, { backgroundColor: colors.accent }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Terminar')}</Text>
-            </Pressable>
+            <Boton label={tr('Amén · Terminar')} onPress={save} ancho style={styles.pGuardar} />
           ) : null
         }
       >
@@ -731,31 +726,9 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             <View />
           )}
           {next ? (
-            <Pressable
-              onPress={() => setStep(step + 1)}
-              disabled={step >= 2 && !ready}
-              style={({ pressed }) => [
-                styles.primary,
-                { backgroundColor: step >= 2 && !ready ? colors.border : colors.accent },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-              ]}
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>
-                {step === 0 ? 'Estoy listo · Leer' : step === 1 ? 'Ya lo leí' : next.label} ›
-              </Text>
-            </Pressable>
+            <Boton label={step === 0 ? 'Estoy listo · Leer' : step === 1 ? 'Ya lo leí' : next.label} icono={ArrowRightIcon} iconoDespues onPress={() => setStep(step + 1)} disabled={step >= 2 && !ready} ancho />
           ) : (
-            <Pressable
-              onPress={save}
-              disabled={!ready}
-              style={({ pressed }) => [
-                styles.primary,
-                { backgroundColor: ready ? colors.accent : colors.border },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-              ]}
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Guardar')}</Text>
-            </Pressable>
+            <Boton label={tr('Amén · Guardar')} onPress={save} disabled={!ready} ancho />
           )}
         </View>
       )}
@@ -1024,14 +997,7 @@ function HojaEscribir({
             <IconText icon={LockIcon} color={colors.muted} size={12} gap={5}>
               <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Solo tú lo ves')}</Text>
             </IconText>
-            <Pressable
-              onPress={onClose}
-              hitSlop={10}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.listo, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
-            >
-              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 14 }}>{tr('Listo')}</Text>
-            </Pressable>
+            <Boton label={tr('Listo')} tamano="chico" onPress={onClose} />
           </View>
           <Text style={[styles.hojaLabel, { color: colors.warm }]}>{label}</Text>
           <TextInput

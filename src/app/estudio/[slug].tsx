@@ -1,5 +1,6 @@
 // /estudio/meson: el estudio corto que llega por mensaje al comentar la palabra clave de un reel de Zarza. Se abre casi
 // siempre en el navegador de Instagram o Facebook, sin la app: por eso termina con «Descarga Zarza gratis» en la web.
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -186,15 +187,7 @@ function PlanCorto({ plan, slug, books, colors }: { plan: NonNullable<EstudioRee
           </View>
         ))}
       </View>
-      <Pressable
-        onPress={() => navigate(() => router.push(`/planes/${planEstudioId(slug)}` as never), 'forward')}
-        accessibilityRole="link"
-        testID="estudio-plan-empezar"
-        style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-      >
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Empezar el plan')}</Text>
-        <ArrowRightIcon color={colors.background} size={17} />
-      </Pressable>
+      <Boton label={tr('Empezar el plan')} icono={ArrowRightIcon} iconoDespues testID="estudio-plan-empezar" onPress={() => navigate(() => router.push(`/planes/${planEstudioId(slug)}` as never), 'forward')} />
       <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>{tr('Un capítulo al día con una pregunta para pensar. Gratis.')}</Text>
     </View>
   );
@@ -257,15 +250,7 @@ export default function EstudioReelScreen() {
           <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Estúdialo tú mismo')}</Text>
           <Text style={[text.body, { color: colors.text }]}>{estudio.zarza.texto}</Text>
           {EN_LA_WEB && (
-            <Pressable
-              onPress={descargar}
-              accessibilityRole="link"
-              testID="estudio-descargar"
-              style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-            >
-              <PhoneDownloadIcon color={colors.background} size={18} />
-              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Descarga Zarza gratis')}</Text>
-            </Pressable>
+            <Boton label={tr('Descarga Zarza gratis')} icono={PhoneDownloadIcon} rol="link" testID="estudio-descargar" onPress={descargar} />
           )}
           {estudio.zarza.acciones.map((a) => (
             <Pressable

@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Interruptor } from '@/components/ds/Formas';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
@@ -221,12 +222,7 @@ function RetoDelMensaje({ m, books, colors }: { m: NonNullable<ReturnType<typeof
         {(grupos ?? []).map((g) => (
           <View key={g.id} style={[styles.entre, styles.renglon, { borderColor: colors.border }]}>
             <Text style={{ color: colors.text, fontSize: 15, flex: 1 }}>Avisar a {g.nombre}</Text>
-            <Switch
-              value={elegidos.includes(g.id)}
-              onValueChange={(v) => setElegidos((xs) => (v ? [...xs, g.id] : xs.filter((x) => x !== g.id)))}
-              trackColor={{ true: colors.warm, false: colors.border }}
-              accessibilityLabel={`Avisar a ${g.nombre}`}
-            />
+            <Interruptor value={elegidos.includes(g.id)} onValueChange={(v) => setElegidos((xs) => (v ? [...xs, g.id] : xs.filter((x) => x !== g.id)))} accessibilityLabel={`Avisar a ${g.nombre}`} />
           </View>
         ))}
       </View>

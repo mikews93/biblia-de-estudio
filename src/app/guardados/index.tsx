@@ -2,6 +2,7 @@
 // mandaron (src/lib/compartirEstudio.ts). Se guardan en el dispositivo y, con cuenta, en ella.
 import { Stack, router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { BookmarkIcon, ChevronRightIcon, LinkIcon, SearchIcon } from '@/components/icons';
@@ -38,10 +39,7 @@ export default function Guardados() {
           <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
             {tr('En un estudio o en una respuesta de «Pregúntale a la Biblia», toca Compartir y luego «Guardar en Mis estudios».')}
           </Text>
-          <Pressable onPress={() => go('/preguntar')} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.warm }]}>
-            <SearchIcon color={colors.background} size={17} />
-            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 14 }}>{tr('Haz una pregunta')}</Text>
-          </Pressable>
+          <Boton label={tr('Haz una pregunta')} icono={SearchIcon} onPress={() => go('/preguntar')} />
         </Appear>
       ) : (
         <View style={[styles.lista, { borderColor: colors.border, backgroundColor: colors.surface }]}>

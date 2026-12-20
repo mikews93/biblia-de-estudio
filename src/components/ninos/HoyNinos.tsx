@@ -1,5 +1,6 @@
 import { Stack, router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import SelloArte from '@/components/Sello';
@@ -80,13 +81,7 @@ export default function HoyNinos() {
               <Text style={[styles.kicker, { color: colors.warm }]}>{t('Para hablar en familia')}</Text>
             </View>
             <Text style={{ color: colors.text, fontSize: 18, lineHeight: 26, marginTop: 8, fontFamily: serif }}>{charla.familia}</Text>
-            <Pressable
-              onPress={() => conversada(charla.id, true)}
-              style={({ pressed }) => [styles.small, { backgroundColor: colors.warm }, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 15 }}>{t('Lo hablamos ⭐')}</Text>
-            </Pressable>
+            <Boton style={{ alignSelf: 'flex-start', marginTop: 14 }} label={t('Lo hablamos ⭐')} tono="calido" onPress={() => conversada(charla.id, true)} />
             <Text style={{ color: colors.muted, fontSize: 13, marginTop: 8 }}>De «{charla.titulo}». Que lo marque un adulto.</Text>
           </View>
         </Appear>

@@ -195,6 +195,11 @@ export default function AcercaScreen() {
           {t('Fuentes y créditos ›')}
         </Text>
       </Pressable>
+      <Pressable onPress={() => router.push('/diseno' as never)} accessibilityRole="link" testID="acerca-diseno" hitSlop={6}>
+        <Text style={[text.small, { color: colors.accent, textAlign: 'center', marginTop: 4, fontWeight: '700' }]}>
+          {t('Cómo se ve Zarza (design system) ›')}
+        </Text>
+      </Pressable>
       <Text style={[text.small, { color: colors.muted, textAlign: 'center', marginTop: 4 }]}>
         Zarza · {CORREO}
       </Text>

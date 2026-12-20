@@ -1,6 +1,7 @@
 import { Redirect, Stack, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import SembrarPlay from '@/components/SembrarPlay';
@@ -17,7 +18,7 @@ import {
   SparkIcon,
   type IconProps,
 } from '@/components/icons';
-import Brasa, { Llamita } from '@/components/sembrar/Brasa';
+import Brasa from '@/components/sembrar/Brasa';
 import Noche, { NOCHE } from '@/components/sembrar/Noche';
 import {
   CARTA,
@@ -255,26 +256,13 @@ export default function Sostener() {
                   </View>
                 ))}
               </View>
-              <Pressable
-                onPress={() => (f.ruta ? router.push(f.ruta as never) : f.enlace && Linking.openURL(f.enlace))}
+              <Boton
+                label={f.enlace || f.ruta ? f.boton : t('Muy pronto')}
+                variante={f.enlace || f.ruta ? 'primario' : 'contorno'}
+                rol="link"
                 disabled={!f.enlace && !f.ruta}
-                accessibilityRole="link"
-                style={({ pressed }) => [
-                  styles.button,
-                  f.enlace || f.ruta ? { backgroundColor: colors.accent } : { borderColor: colors.border, borderWidth: 1 },
-                  pressed && { opacity: 0.8 },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: f.enlace || f.ruta ? colors.background : colors.muted,
-                    fontWeight: '700',
-                    fontSize: 15,
-                  }}
-                >
-                  {f.enlace || f.ruta ? f.boton : t('Muy pronto')}
-                </Text>
-              </Pressable>
+                onPress={() => (f.ruta ? router.push(f.ruta as never) : f.enlace && Linking.openURL(f.enlace))}
+              />
               {f.extra && (
                 <Pressable onPress={() => router.push(f.extra!.ruta as never)} accessibilityRole="link" style={styles.extra}>
                   <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
@@ -556,17 +544,7 @@ function Elegir({ colors, cubierto }: { colors: Colors; cubierto: boolean }) {
         ) : (
           opcion && (
             <>
-              <Pressable
-                onPress={sembrarAhora}
-                accessibilityRole="link"
-                testID={`sembrar-mes-${opcion.monto}`}
-                style={({ pressed }) => [styles.cta, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-              >
-                <View>
-                  <Llamita size={18} color={colors.surface} centro={colors.accent} />
-                </View>
-                <Text style={[styles.ctaTexto, { color: colors.surface }]}>{t('Sembrar {monto} USD al mes', { monto: opcion.monto })}</Text>
-              </Pressable>
+              <Boton label={t('Sembrar {monto} USD al mes', { monto: opcion.monto })} variante="fuego" tamano="grande" ancho rol="link" testID={`sembrar-mes-${opcion.monto}`} onPress={sembrarAhora} />
               <Text style={[text.small, { color: colors.muted, textAlign: 'center', lineHeight: 19 }]}>
                 {t('Tarjeta o billetera digital · cancelas cuando quieras, sin explicar nada.')}{' '}
                 <Text

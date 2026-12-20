@@ -72,9 +72,9 @@ test('de las notas a cinco días: hacer el primero lo deja en el diario y en Hoy
   await v(page.getByText('Ya lo leí')).click();
   await expect(v(page.getByText('Observación simulada del día 1'))).toBeVisible();
   await page.getByLabel('¿Qué palabra o frase te detuvo?').fill(`De noche ${m}`);
-  await v(page.getByText('Vive ›')).click();
+  await v(page.getByRole('button', { name: 'Vive', exact: true })).click();
   await v(page.getByText('Paso simulado 1: llama a alguien y escúchale.')).click();
-  await v(page.getByText('Ora ›')).click();
+  await v(page.getByRole('button', { name: 'Ora', exact: true })).click();
   await page.getByLabel('Tu oración').fill('Señor, búscame');
   await v(page.getByText('Amén · Guardar')).click();
   await expect(v(page.getByText('Amén', { exact: true }))).toBeVisible();

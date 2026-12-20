@@ -1,5 +1,6 @@
-import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Interruptor } from '@/components/ds/Formas';
 import { MoonIcon } from '@/components/icons';
 import { Colors, sans, useSettings } from '@/lib/theme';
 
@@ -21,14 +22,7 @@ export default function Tranquila({ colors }: { colors: Colors }) {
             : t('Quita las rachas, las insignias y los porcentajes, si contar los días te quita la paz.')}
         </Text>
       </View>
-      <Switch
-        value={on}
-        onValueChange={(v) => update({ tranquila: v })}
-        trackColor={{ false: colors.border, true: colors.accent }}
-        thumbColor={colors.surface}
-        {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-        accessibilityLabel={t('Lectura tranquila')}
-      />
+      <Interruptor value={on} onValueChange={(v) => update({ tranquila: v })} accessibilityLabel={t('Lectura tranquila')} />
     </View>
   );
 }

@@ -4,6 +4,7 @@
 // reproductor no crezca.
 import { ReactNode, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton as BotonDs } from '@/components/ds/Boton';
 
 import { AmbienteHoja, Barras } from '@/components/Ambiente';
 import { useSegundos } from '@/components/PreparandoPodcast';
@@ -104,26 +105,16 @@ export default function PodcastAjustes({ colors, dispositivo, extras }: Props) {
                 : t('Nadie lo ha grabado aún. Se graba una vez, en uno o dos minutos, y queda lista para todos. Mientras tanto sigue sonando con la voz del teléfono.')}
           </Text>
           {!grabando && (
-            <Pressable
+            <BotonDs
+              label={grabado.estado === 'error' ? 'Intentar otra vez' : 'Grabar con voces naturales'}
+              icono={SparkIcon}
               onPress={() => {
                 extras.record();
                 setHoja(null);
               }}
-              accessibilityRole="button"
               accessibilityLabel={t('Grabar con voces naturales')}
-              style={({ pressed }) => [styles.grabar, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-            >
-              <SparkIcon color={colors.surface} size={18} />
-              <Text
-                style={{
-                  color: colors.surface,
-                  fontWeight: '700',
-                  fontSize: 15,
-                }}
-              >
-                {grabado.estado === 'error' ? 'Intentar otra vez' : 'Grabar con voces naturales'}
-              </Text>
-            </Pressable>
+              ancho
+            />
           )}
         </Hoja>
       )}
