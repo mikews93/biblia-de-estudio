@@ -1,5 +1,6 @@
 // /sermones/<id>: un sermón clásico en español. Se traduce por partes mientras se lee (la primera al abrir, la
 // siguiente al acercarse al final) y queda guardado para todos; «Original» muestra el texto en inglés.
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -328,12 +329,7 @@ export default function SermonScreen() {
               </Text>
               <View style={styles.finAcciones}>
                 {libro && (
-                  <Pressable
-                    onPress={() => abrirRef(sermon.libro, sermon.cap, sermon.v || 1)}
-                    style={({ pressed }) => [styles.finBoton, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-                  >
-                    <Text style={{ color: colors.background, fontWeight: '700' }}>Leer {pasaje}</Text>
-                  </Pressable>
+                  <Boton label={`Leer ${pasaje}`} onPress={() => abrirRef(sermon.libro, sermon.cap, sermon.v || 1)} />
                 )}
                 <Pressable
                   onPress={() => navigate(() => router.push(`/sermones?libro=${sermon.libro}&cap=${sermon.cap}` as never), 'forward')}

@@ -1,5 +1,7 @@
 // /historia?libro=2ki&cap=18: la historia bíblica y la del mundo en carriles paralelos, de izquierda a derecha,
 // como en la Carta sincronológica de Adams. Tocar algo marca sus años en todos los carriles.
+import { ArrowRightIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -798,11 +800,7 @@ function Detalle({
       </Text>
       {!!texto && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 8 }}>{texto}</Text>}
       {!!ref && (
-        <Pressable onPress={() => onRef(ref)} style={[styles.leer, { backgroundColor: colors.accent }]}>
-          <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>
-            {sel.kind === 'periodo' ? `Leer ${refLabel(ref)} ›` : `${refLabel(ref)} ›`}
-          </Text>
-        </Pressable>
+        <Boton label={sel.kind === 'periodo' ? `Leer ${refLabel(ref)}` : refLabel(ref)} icono={ArrowRightIcon} iconoDespues tamano="chico" onPress={() => onRef(ref)} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
       )}
       {sel.kind === 'periodo' && CON_VIDAS[sel.p.id] && (
         <Pressable
@@ -1022,7 +1020,6 @@ const styles = StyleSheet.create({
   paso: { borderWidth: 1, borderRadius: 14, padding: 12, marginTop: 12 },
   citaChip: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   vidas: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12, gap: 8 },
-  leer: { alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginTop: 12 },
   relacion: { fontSize: 10.5, fontWeight: '800', letterSpacing: 1.2, marginTop: 16, marginBottom: 8 },
   rel: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7, maxWidth: 260 },
 });

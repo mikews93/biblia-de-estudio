@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Boton } from '@/components/ds/Boton';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Chips } from '@/components/comunidad/ui';
@@ -159,13 +160,7 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
       )}
       <View style={styles.botones}>
         {!sale && (
-          <Pressable
-            onPress={() => elegirDinamica(m, s, d)}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent, borderColor: colors.accent }, pressed && { opacity: 0.85 }]}
-          >
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13.5 }}>{t('Usar esta')}</Text>
-          </Pressable>
+          <Boton label={t('Usar esta')} tamano="chico" onPress={() => elegirDinamica(m, s, d)} />
         )}
         <Pressable
           onPress={() => setEligiendo(true)}

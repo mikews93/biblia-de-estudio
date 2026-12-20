@@ -1,6 +1,8 @@
 // Piezas de «Pregúntale a la Biblia» (src/lib/preguntar.ts): la tarjeta del buscador con la respuesta corta, el
 // selector Sencillo / A fondo y la lista de preguntas que muchos hacen.
 
+import { ArrowRightIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -94,15 +96,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
             </Text>
           </View>
         )}
-        <Pressable
-          onPress={estado?.error && !corto ? () => c.preguntar() : abrir}
-          style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-          accessibilityRole={estado?.error && !corto ? 'button' : 'link'}
-        >
-          <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
-            {estado?.error && !corto ? t('Intentar otra vez') : t('Ver la respuesta completa ›')}
-          </Text>
-        </Pressable>
+        <Boton label={estado?.error && !corto ? t('Intentar otra vez') : t('Ver la respuesta completa')} icono={estado?.error && !corto ? undefined : ArrowRightIcon} iconoDespues onPress={estado?.error && !corto ? () => c.preguntar() : abrir} style={{ marginTop: 14 }} />
         <Text style={[styles.note, { color: colors.muted }]}>{t('Responde con la Biblia y las fuentes de la app. Puede equivocarse: revisa las citas.')}</Text>
       </View>
     </Appear>
@@ -208,7 +202,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 24 },
   waiting: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 14 },
   waitingText: { fontSize: 15, flex: 1 },
-  primary: { borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 14 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   note: { fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 10 },
   toggle: { flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, padding: 3 },

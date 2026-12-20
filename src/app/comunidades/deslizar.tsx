@@ -1,4 +1,5 @@
 import { lineaVida } from '@/lib/vidaComunidad';
+import { Boton as DSBoton } from '@/components/ds/Boton';
 import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -634,20 +635,7 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
       <Text style={[styles.nota, { color: colors.muted, maxWidth: 380, textAlign: 'center' }]}>{texto}</Text>
       <View style={{ gap: 10, marginTop: 14, width: '100%', maxWidth: 340 }}>
         {botones.map((b) => (
-          <Pressable
-            key={b.label}
-            onPress={b.onPress}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.boton,
-              b.quiet
-                ? { borderColor: colors.border, backgroundColor: colors.surface }
-                : { borderColor: colors.accent, backgroundColor: colors.accent },
-              pressed && { opacity: 0.8 },
-            ]}
-          >
-            <Text style={{ color: b.quiet ? colors.text : colors.surface, fontWeight: '700', fontSize: 15 }}>{b.label}</Text>
-          </Pressable>
+          <DSBoton key={b.label} label={b.label} variante={b.quiet ? 'secundario' : 'primario'} onPress={b.onPress} />
         ))}
       </View>
     </View>
@@ -690,5 +678,4 @@ const styles = StyleSheet.create({
   comentar: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 12 },
   final: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 12 },
   sello: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  boton: { borderRadius: 14, borderWidth: 1, paddingVertical: 14, alignItems: 'center' },
 });

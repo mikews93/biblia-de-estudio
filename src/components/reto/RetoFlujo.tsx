@@ -1022,15 +1022,7 @@ function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colo
                     {e === 'invitado' || e === 'hecho' ? (
                       <Text style={{ color: colors.muted, fontSize: 13 }}>{e === 'hecho' ? 'Ya lo hizo' : 'Invitado'}</Text>
                     ) : (
-                      <Pressable
-                        onPress={() => invitar(a.id)}
-                        disabled={e === 'enviando'}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Invitar a ${a.nombre}`}
-                        style={[styles.invitarBtn, { backgroundColor: colors.accent }]}
-                      >
-                        {e === 'enviando' ? <ActivityIndicator size="small" color={colors.background} /> : <Text style={{ color: colors.background, fontWeight: '700', fontSize: 14 }}>{t('Invitar')}</Text>}
-                      </Pressable>
+                      <DSBoton colors={colors} label={t('Invitar')} tamano="chico" ocupado={e === 'enviando'} accessibilityLabel={`Invitar a ${a.nombre}`} onPress={() => invitar(a.id)} />
                     )}
                   </View>
                 );
@@ -1129,5 +1121,4 @@ const styles = StyleSheet.create({
   filaAmigo: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   retador: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
   porMi: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 },
-  invitarBtn: { borderRadius: 18, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
 });

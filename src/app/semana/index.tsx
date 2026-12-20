@@ -1,4 +1,5 @@
 import { Stack, router } from 'expo-router';
+import { Boton } from '@/components/ds/Boton';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -32,9 +33,7 @@ export default function Semanas() {
           <View style={{ alignSelf: 'stretch', marginTop: 22 }}>
             <Ruta colors={colors} />
           </View>
-          <Pressable onPress={nueva} style={({ pressed }) => [styles.cta, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{t('Escribir mis notas del sermón')}</Text>
-          </Pressable>
+          <Boton label={t('Escribir mis notas del sermón')} onPress={nueva} style={{ marginTop: 24 }} />
         </Appear>
       ) : (
         <>
@@ -100,7 +99,6 @@ const styles = StyleSheet.create({
   emptyIcon: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontFamily: serif, fontSize: 25, lineHeight: 32, textAlign: 'center', marginTop: 14 },
   lead: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8 },
-  cta: { borderRadius: 24, paddingHorizontal: 22, paddingVertical: 13, marginTop: 24 },
   add: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, padding: 16 },
   addIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 18 },

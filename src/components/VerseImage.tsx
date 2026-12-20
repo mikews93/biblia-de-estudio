@@ -1,4 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
+import { ShareIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -442,22 +444,13 @@ export default function VerseImage({ verse: dado, onClose, inicial }: Props) {
               </View>
             )}
 
-            <Pressable
+            <Boton
+              label={carrusel ? `Compartir ${laminas?.length ?? 0} láminas` : dedicatoria.trim() ? tr('Enviar imagen') : tr('Compartir imagen')}
+              icono={ShareIcon}
               onPress={() => share()}
-              disabled={busy}
-              style={[styles.primary, { backgroundColor: colors.accent }, busy && { opacity: 0.6 }]}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>
-                {busy
-                  ? tr('Preparando…')
-                  : carrusel
-                    ? `Compartir ${laminas?.length ?? 0} láminas`
-                    : dedicatoria.trim()
-                      ? tr('Enviar imagen')
-                      : tr('Compartir imagen')}
-              </Text>
-            </Pressable>
+              ocupado={busy}
+              ancho
+            />
             <View style={styles.row}>
               {Platform.OS === 'web' && (
                 <Pressable onPress={() => share(true)} disabled={busy} hitSlop={8}>
@@ -596,14 +589,7 @@ function PublishToCommunity({
         {option('Mis amigos', audience === 'amigos', () => setAudience('amigos'))}
         {option('Toda la comunidad', audience === 'todos', () => setAudience('todos'))}
       </View>
-      <Pressable
-        onPress={send}
-        disabled={state === 'enviando'}
-        style={[styles.primary, { backgroundColor: colors.accent }, state === 'enviando' && { opacity: 0.6 }]}
-        accessibilityRole="button"
-      >
-        <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{state === 'enviando' ? 'Publicando…' : 'Publicar'}</Text>
-      </Pressable>
+      <Boton label="Publicar" onPress={send} ocupado={state === 'enviando'} ancho />
       {state !== 'listo' && state !== 'enviando' && <Text style={{ color: '#B3412E' }}>{state}</Text>}
     </View>
   );
@@ -652,5 +638,4 @@ const styles = StyleSheet.create({
   word: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', maxWidth: 140 },
   line: { minHeight: 0 },
   divider: { height: StyleSheet.hairlineWidth, alignSelf: 'stretch', marginVertical: 6 },
-  primary: { borderRadius: 24, paddingVertical: 13, alignSelf: 'stretch', alignItems: 'center' },
 });
