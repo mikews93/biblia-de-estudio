@@ -6,8 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { apiAnonima, esCuidador, today } from './comunidad';
-import { type Plataforma, type Recuerdo, claveDeUsoValida, claveDeVersion, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
-import { compilacion, numeroVersion } from './version';
+import { type Plataforma, type Recuerdo, claveDeUsoValida, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
 
 type Datos = Record<string, string | number | boolean | null>;
 
@@ -101,16 +100,18 @@ export async function enviarUso() {
 }
 
 /** Al abrir o volver a la app: las claves de apertura del día (una vez por día). */
-export async function avisarAppAbierta() {
+/**
+ * `version` es la clave de la versión que corre (usoClaves.claveDeVersion), que arma _layout: este archivo no importa
+ * version.ts para no cargar expo-constants en las pruebas que lo usan.
+ */
+export async function avisarAppAbierta(version?: string | null) {
   if (!cuenta()) return;
   try {
     const raw = await AsyncStorage.getItem(RECUERDO);
     const antes: Recuerdo = raw ? JSON.parse(raw) : {};
     // Quien ya tenía la app nativa antes de esto no es nuevo: avisaba con «uso-app-dia».
     if (!antes.primera && Platform.OS !== 'web' && (await AsyncStorage.getItem('uso-app-dia'))) antes.primera = '2026-12-10';
-    const c = compilacion();
-    const p = plataforma();
-    const { claves, recuerdo } = clavesDeApertura(today(), p, antes, claveDeVersion(p, numeroVersion(c), c.commit));
+    const { claves, recuerdo } = clavesDeApertura(today(), plataforma(), antes, version);
     if (!claves.length) return;
     await AsyncStorage.setItem(RECUERDO, JSON.stringify(recuerdo));
     pendientes.push(...claves);
