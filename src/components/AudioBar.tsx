@@ -136,7 +136,7 @@ function Bar() {
       if (path === chapterHref(desde.book, desde.chapter)) router.replace(chapterHref(sig.book, sig.chapter) as never);
       if (escucha) empezarEscucha(sig.book, sig.chapter, sig.title, versionPodcast);
       else escucharCapitulo(sig.book, sig.chapter, sig.title, { version: versionPodcast, prefiere: kind === 'lectura' || kind === 'original' ? kind : 'dramatizado' });
-    });
+    }, () => {}); // Sin conexión y sin la lista de libros guardada: el botón no hace nada, como sin capítulo siguiente.
   };
 
   const speech = audio.speech;

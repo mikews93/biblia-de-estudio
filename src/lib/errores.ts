@@ -41,11 +41,6 @@ export function ignorar(mensaje: string, pila: string) {
   // Una animación entre pantallas (src/lib/transition.ts) que el navegador saltó porque la pestaña se escondió o cambió
   // el tamaño de la ventana: la navegación ocurre igual, solo sin animación.
   if (/InvalidStateError/.test(mensaje) && /transition/i.test(mensaje)) return true;
-  // El navegador no deja reproducir un video o audio solo (ahorro de batería, sin un toque antes, Safari que no
-  // admite algo): expo-video llama a play() sin atrapar la promesa. El video queda quieto y se reproduce al tocarlo.
-  if (/^(NotAllowedError|NotSupportedError)\b/.test(mensaje)) return true;
-  // Sin conexión y sin el capítulo descargado: la pantalla ya lo dice; no es un fallo de Zarza (src/lib/data.ts).
-  if (/^(Error: )?Sin conexión, y esto no está descargado/.test(mensaje)) return true;
   // Billeteras cripto (window.ethereum), extensiones, navegadores dentro de otras apps: src/lib/fallosAjenos.ts.
   return esAjeno({ plataforma: Platform.OS, mensaje, pila });
 }

@@ -2,6 +2,7 @@
 // La llave de sesión se guarda en el dispositivo. La app se lee sin cuenta; la cuenta solo hace falta
 // para la comunidad y para las funciones con IA (que mandan la misma llave, ver aiHeaders).
 
+import { CABECERA_PROTOCOLO, PROTOCOLO } from './protocolo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
@@ -359,7 +360,13 @@ export async function aiHeaders(): Promise<Record<string, string>> {
   if (!account.llave) throw new Error(NEEDS_ACCOUNT);
   await pedirPermisoIa();
   // El idioma de la app: la IA responde en él (api/_idioma.ts).
-  return { 'Content-Type': 'application/json', Authorization: `Bearer ${account.llave}`, 'X-Idioma': idiomaActual() };
+  // Lo que esta versión de la app sabe recibir: el servidor no le manda nada más nuevo (src/lib/protocolo.ts).
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${account.llave}`,
+    'X-Idioma': idiomaActual(),
+    [CABECERA_PROTOCOLO]: String(PROTOCOLO),
+  };
 }
 
 /** La llave de sesión, o null sin cuenta (para /api/notificaciones, que también funciona sin cuenta). */

@@ -43,6 +43,7 @@ import {
   fichasDe,
   load,
   pasoDe,
+  type Paso,
   versionSystem,
   CON_MARCAS,
   RV1909,
@@ -55,6 +56,7 @@ import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
 import { firmar } from './_firma';
 import { Registro, detener, reanudar } from './_reanudar';
+import { pasoPara, protocoloDe } from '../src/lib/protocolo';
 import { SIN_BUFFER } from './_porPartes';
 import { LATIDO_MS, esperarOtra, soltar, tomar } from './_preparando';
 import { EN_OTRO_IDIOMA, conIdioma, idiomaDe, idiomaSystem } from './_idioma';
@@ -2215,12 +2217,15 @@ function streamAnswer(
   const encoder = new TextEncoder();
   // Si la persona cierra la conexión, lo que queda por enviar se descarta.
   let abierto = true;
+  const protocolo = protocoloDe(request.headers);
   const stream = new ReadableStream<Uint8Array>({
     cancel() {
       abierto = false;
     },
     async start(controller) {
-      const send = (event: object) => {
+      const send = (crudo: object) => {
+        // Un paso que la app que pregunta no conoce se le cuenta con el más cercano que sí (src/lib/protocolo.ts).
+        const event = (crudo as { type?: unknown }).type === 'paso' ? pasoPara(crudo as Paso & { type: 'paso' }, protocolo) : crudo;
         registro?.anotar(event as Record<string, unknown>);
         if (!abierto) return;
         try {

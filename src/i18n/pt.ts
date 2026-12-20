@@ -2844,6 +2844,7 @@ const pt: Record<string, string> = {
   "Toca otra vez una palabra para quitarle el color": "Toque de novo numa palavra para tirar a cor",
   "Toca otro libro, o el mismo para ver todos": "Toque em outro livro, ou no mesmo para ver todos",
   "Toca otros versículos para sumarlos": "Toque em outros versículos para somá-los",
+  "No se pudo reproducir este video.": "Não foi possível reproduzir este vídeo.",
   "Toca para activar el sonido": "Toque para ativar o som",
   "Toca para añadir o quitar.": "Toque para adicionar ou remover.",
   "Toca para editar esta parte": "Toque para editar esta parte",

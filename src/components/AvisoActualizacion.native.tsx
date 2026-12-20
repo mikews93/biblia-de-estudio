@@ -8,6 +8,9 @@ import { useColors } from '@/lib/theme';
 import { t } from '@/lib/i18n';
 // No vuelve a preguntar a EAS más de una vez cada 15 minutos al volver a la app.
 const CADA = 15 * 60 * 1000;
+// Al abrir con el código que trae la tienda, si la versión nueva baja en estos primeros segundos, se aplica sola.
+const ARRANQUE = 20 * 1000;
+const abiertaEn = Date.now();
 
 /**
  * Franja sobre las pestañas cuando ya se bajó una versión nueva (EAS Update, .github/workflows/app-actualizar.yml).
@@ -37,6 +40,15 @@ export default function AvisoActualizacion() {
     });
     return () => sub.remove();
   }, []);
+
+  // Recién instalada desde Google Play (o tras borrar los datos), la app abre con el código que trae la tienda, que puede
+  // tener semanas, y antes lo usaba toda la primera sesión: el servidor ya era más nuevo y se rompían pantallas (2026-12-20,
+  // Taller). Si la actualización baja en los primeros segundos, se reinicia sola con ella antes de que la persona empiece.
+  useEffect(() => {
+    if (!Updates.isEnabled || !Updates.isEmbeddedLaunch || !isUpdatePending) return;
+    if (Date.now() - abiertaEn > ARRANQUE) return;
+    Updates.reloadAsync().catch(() => {});
+  }, [isUpdatePending]);
 
   // En Presentar no se interrumpe a quien está guiando.
   if (!Updates.isEnabled || !isUpdatePending || path.endsWith('/presentar')) return null;
