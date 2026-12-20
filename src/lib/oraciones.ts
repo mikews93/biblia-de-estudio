@@ -27,10 +27,22 @@ export type Oracion = {
   created: number;
   versiculos: Acompana[];
   /** Cuándo y cómo respondió Dios. */
-  respondida?: { fecha: number; nota: string };
+  respondida?: { fecha: number; nota: string; /** El toque de «¿Cómo respondió?» (src/lib/muroTexto.ts COMO_RESPONDIO). */ como?: string };
+  /** Cuándo dijo que oraría por esto (decir cuándo ayuda a hacerlo). */
+  momento?: MomentoOracion;
   /** Si la pidió a un grupo de la comunidad: allí la ven y le envían ánimo (src/lib/pedirOracion.ts). */
   compartida?: Compartida;
 };
+
+export type MomentoOracion = 'manana' | 'mediodia' | 'noche';
+export const MOMENTOS_ORACION: { id: MomentoOracion; label: string; frase: string }[] = [
+  { id: 'manana', label: 'Al despertar', frase: 'al despertar' },
+  { id: 'mediodia', label: 'A mediodía', frase: 'a mediodía' },
+  { id: 'noche', label: 'Antes de dormir', frase: 'antes de dormir' },
+];
+
+/** Días que pasó orando (al menos 1), para el cierre de «Dios respondió». */
+export const diasOrando = (desde: number, hasta: number) => Math.max(1, Math.round((hasta - desde) / 86_400_000));
 
 export type Compartida = { grupo: string; nombre: string; peticion: string; fecha: number };
 
@@ -124,9 +136,21 @@ export async function quitarVersiculo(id: string, versiculo: Pick<Acompana, 'boo
 }
 
 /** Marca la oración como respondida, con lo que la persona quiera recordar. */
-export async function responder(id: string, nota: string, fecha = Date.now()) {
+export async function responder(id: string, nota: string, fecha = Date.now(), como?: string | null) {
   await load();
-  save(state.map((o) => (o.id === id ? { ...o, respondida: { fecha, nota: nota.trim() } } : o)));
+  save(state.map((o) => (o.id === id ? { ...o, respondida: { fecha, nota: nota.trim(), ...(como ? { como } : {}) } } : o)));
+}
+
+/** Cuándo orará por esto; null lo quita. */
+export async function fijarMomento(id: string, momento: MomentoOracion | null) {
+  await load();
+  save(
+    state.map((o) => {
+      if (o.id !== id) return o;
+      const { momento: _, ...rest } = o;
+      return momento ? { ...rest, momento } : rest;
+    }),
+  );
 }
 
 /** Vuelve a dejarla «en oración». */

@@ -1,29 +1,26 @@
 // Piezas del Espacio Niños: botones grandes (dedos pequeños), el botón de escuchar y el marco de las escenas.
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import Escena from './Escena';
+import { Boton } from '@/components/ds/Boton';
 import { ListenIcon, PauseIcon } from '@/components/icons';
 import { useColors } from '@/lib/theme';
 
 import { t } from '@/lib/i18n';
+/** El botón de los niños: el del design system en tamaño grande y tono cálido (dedos pequeños). */
 export function BotonGrande({ label, onPress, disabled, kind = 'lleno', testID }: { label: string; onPress: () => void; disabled?: boolean; kind?: 'lleno' | 'suave'; testID?: string }) {
-  const colors = useColors();
-  const lleno = kind === 'lleno';
   return (
-    <Pressable
+    <Boton
+      label={label}
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.grande,
-        { backgroundColor: lleno ? colors.warm : colors.warmSoft, opacity: disabled ? 0.4 : 1 },
-        pressed && styles.pressed,
-      ]}
-      accessibilityRole="button"
-      aria-disabled={disabled}
+      variante={kind === 'lleno' ? 'primario' : 'secundario'}
+      tamano="grande"
+      tono="calido"
+      ancho
+      style={styles.grande}
       testID={testID}
-    >
-      <Text style={{ color: lleno ? colors.surface : colors.warm, fontWeight: '800', fontSize: 18 }}>{label}</Text>
-    </Pressable>
+    />
   );
 }
 
@@ -71,7 +68,7 @@ export function Medallon({ id, size = 108, borde, grueso = 3, apagado }: { id: s
 }
 
 const styles = StyleSheet.create({
-  grande: { borderRadius: 22, paddingVertical: 18, alignItems: 'center', marginTop: 20 },
+  grande: { marginTop: 20 },
   escuchar: { alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

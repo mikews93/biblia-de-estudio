@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import SembrarPlay from '@/components/SembrarPlay';
 import { text } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
+import { contarSembrar } from '@/lib/sembrar';
 import { PAGO_PLAY, STRIPE_MENSUAL, STRIPE_UNA_VEZ, conCuenta } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
 
@@ -15,6 +17,10 @@ import { t } from '@/lib/i18n';
 export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; onVerMas: () => void }) {
   const cuenta = useAccount();
   const usuario = cuenta.usuario?.id;
+  useEffect(() => {
+    contarSembrar('paso:sembrar:1-invito');
+    contarSembrar('funcion:sembrar-aviso');
+  }, []);
   const sugerido = STRIPE_MENSUAL.length ? STRIPE_MENSUAL[Math.floor(STRIPE_MENSUAL.length / 2)].monto : 0;
 
   return (
@@ -29,7 +35,10 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
               return (
                 <Pressable
                   key={monto}
-                  onPress={() => Linking.openURL(conCuenta(enlace, usuario))}
+                  onPress={() => {
+                    contarSembrar('paso:sembrar:3-eligio');
+                    Linking.openURL(conCuenta(enlace, usuario));
+                  }}
                   accessibilityRole="link"
                   accessibilityLabel={t('Sembrar {monto} dólares cada mes', { monto })}
                   testID={`sembrar-rapido-${monto}`}
@@ -47,7 +56,10 @@ export default function SembrarRapido({ colors, onVerMas }: { colors: Colors; on
           </View>
           {STRIPE_UNA_VEZ ? (
             <Pressable
-              onPress={() => Linking.openURL(conCuenta(STRIPE_UNA_VEZ!, usuario))}
+              onPress={() => {
+                contarSembrar('paso:sembrar:3-eligio');
+                Linking.openURL(conCuenta(STRIPE_UNA_VEZ!, usuario));
+              }}
               accessibilityRole="link"
               style={({ pressed }) => [styles.unaVez, { borderColor: colors.border }, pressed && { opacity: 0.8 }]}
             >

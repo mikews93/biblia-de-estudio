@@ -1,11 +1,11 @@
 // Piezas comunes de las pantallas de comunidades, con los colores del tema.
 import { ReactNode, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import { Image, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
+import { Boton } from '@/components/ds/Boton';
 import { LuzDeLaFoto } from '@/components/comunidad/AroDeLuz';
 import type { IconProps } from '@/components/iconLine';
 import { initials } from '@/lib/comunidad';
-import { useCrecer } from '@/lib/crecer';
 import { resplandorDe } from '@/lib/resplandor';
 import { nivelDe } from '@/lib/servicio';
 import { Colors, sans, serif, useColors } from '@/lib/theme';
@@ -36,103 +36,46 @@ export function IconText({
   );
 }
 
+/**
+ * El botón de siempre de comunidad: ahora es el del design system (src/components/ds/Boton.tsx), con los nombres
+ * viejos de las variantes. Para código nuevo, usar `Boton` directamente.
+ */
 export function Button({
   label,
-  icon: Icon,
+  icon,
   iconAfter,
   onPress,
   kind = 'primary',
   busy,
   disabled,
   style,
+  testID,
 }: {
   label: string;
   /** Ícono de línea (src/components/icons.tsx) junto al texto; con «iconAfter», a la derecha. */
   icon?: (p: IconProps) => ReactNode;
   iconAfter?: boolean;
   onPress: () => void;
-  kind?: 'primary' | 'outline' | 'quiet';
+  kind?: 'primary' | 'outline' | 'quiet' | 'soft';
   busy?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
+  testID?: string;
 }) {
-  const colors = useColors();
-  const off = disabled || busy;
+  const variante = kind === 'outline' ? 'contorno' : kind === 'quiet' ? 'quieto' : kind === 'soft' ? 'secundario' : 'primario';
   return (
-    <Pressable
+    <Boton
+      label={label}
+      icono={icon}
+      iconoDespues={iconAfter}
       onPress={onPress}
-      disabled={off}
-      accessibilityRole="button"
-      style={[
-        styles.button,
-        kind === 'primary' && { backgroundColor: colors.accent },
-        kind === 'outline' && { borderWidth: 1.5, borderColor: colors.accent },
-        kind === 'quiet' && styles.quiet,
-        off && { opacity: 0.5 },
-        style,
-      ]}
-    >
-      {busy ? (
-        <ActivityIndicator color={kind === 'primary' ? colors.surface : colors.accent} />
-      ) : (
-        <View style={styles.buttonRow}>
-          {Icon && !iconAfter && <Icon color={kind === 'primary' ? colors.surface : colors.accent} size={17} strokeWidth={2} />}
-          <Text style={{ color: kind === 'primary' ? colors.surface : colors.accent, fontWeight: '700', fontSize: 15 }}>{label}</Text>
-          {Icon && iconAfter && <Icon color={kind === 'primary' ? colors.surface : colors.accent} size={17} strokeWidth={2} />}
-        </View>
-      )}
-    </Pressable>
+      variante={variante}
+      ocupado={busy}
+      disabled={disabled}
+      style={style}
+      testID={testID}
+    />
   );
-}
-
-export function Field({
-  label,
-  trailing,
-  ...props
-}: TextInputProps & { label?: string; /** Algo a la derecha dentro del campo, como «Mostrar». */ trailing?: ReactNode }) {
-  const colors = useColors();
-  const [focused, setFocused] = useState(false);
-  // Los de varias líneas crecen a medida que se escribe (en la web hay que medirlos).
-  const crecer = useCrecer(typeof props.value === 'string' ? props.value : undefined, !!props.multiline);
-  return (
-    <View style={{ alignSelf: 'stretch' }}>
-      {label && <Text style={[styles.label, { color: focused ? colors.accent : colors.muted }]}>{label}</Text>}
-      <View>
-        <TextInput
-          placeholderTextColor={colors.muted}
-          {...props}
-          ref={props.multiline ? (crecer.ref as never) : undefined}
-          onLayout={(e) => {
-            crecer.onLayout?.();
-            props.onLayout?.(e);
-          }}
-          onFocus={(e) => {
-            setFocused(true);
-            props.onFocus?.(e);
-          }}
-          onBlur={(e) => {
-            setFocused(false);
-            props.onBlur?.(e);
-          }}
-          style={[
-            styles.input,
-            { color: colors.text, borderColor: focused ? colors.accent : colors.border, backgroundColor: colors.surface },
-            Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
-            focused && { boxShadow: `0 0 0 3px ${colors.accentSoft}` },
-            props.multiline && { minHeight: 80, textAlignVertical: 'top' },
-            trailing ? { paddingRight: 84 } : null,
-            props.style,
-          ]}
-        />
-        {trailing && <View style={styles.trailing}>{trailing}</View>}
-      </View>
-    </View>
-  );
-}
-
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  const colors = useColors();
-  return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>{children}</View>;
 }
 
 /** La foto de la persona o, sin foto, sus iniciales en un círculo. */
@@ -188,44 +131,8 @@ export function Avatar({
   );
 }
 
-export function Chips<T extends string | number>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  const colors = useColors();
-  return (
-    <View style={styles.chips}>
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable
-            key={String(o.value)}
-            onPress={() => onChange(o.value)}
-            accessibilityRole="radio"
-            aria-checked={on}
-            style={[styles.chip, { borderColor: on ? colors.accent : colors.border }, on && { backgroundColor: colors.accentSoft }]}
-          >
-            <Text style={{ color: on ? colors.accent : colors.text, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-export function SectionTitle({ children }: { children: ReactNode }) {
-  const colors = useColors();
-  return <Text style={[styles.section, { color: colors.muted }]}>{children}</Text>;
-}
-
-export function ErrorText({ children }: { children: ReactNode }) {
-  return children ? <Text style={{ color: '#B3412E', marginTop: 8 }}>{children}</Text> : null;
-}
+/** Las piezas que pasaron al design system (src/components/ds): se siguen importando desde aquí con su nombre viejo. */
+export { Campo as Field, Tarjeta as Card, Chips, TituloSeccion as SectionTitle, TextoError as ErrorText } from '@/components/ds/Formas';
 
 /** Ejecuta una acción con indicador de carga y guarda el mensaje de error, si lo hay. */
 export function useAction() {
@@ -265,17 +172,7 @@ export const text = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  button: { borderRadius: 24, paddingVertical: 12, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', minHeight: 46 },
-  quiet: { paddingVertical: 8, paddingHorizontal: 8, minHeight: 0 },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 6, textTransform: 'uppercase' },
-  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  trailing: { position: 'absolute', right: 6, top: 0, bottom: 0, justifyContent: 'center' },
-  card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
   avatar: { borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
-  section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 28, marginBottom: 10 },
   bar: { height: 8, borderRadius: 4, overflow: 'hidden', alignSelf: 'stretch' },
   barFill: { height: 8, borderRadius: 4 },
 });

@@ -1,6 +1,7 @@
 import { Stack, router } from 'expo-router';
+import { Interruptor } from '@/components/ds/Formas';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
@@ -162,15 +163,7 @@ export default function NotificationsScreen() {
                     </Pressable>
                   )}
                 </View>
-                <Switch
-                  value={avisos.avisos[t.tipo] && !needsAccount}
-                  disabled={needsAccount}
-                  onValueChange={(v) => void update({ avisos: { [t.tipo]: v } as Record<Tipo, boolean> })}
-                  trackColor={{ false: colors.border, true: colors.accent }}
-                  thumbColor={colors.surface}
-                  {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-                  accessibilityLabel={t.title}
-                />
+                <Interruptor value={avisos.avisos[t.tipo] && !needsAccount} onValueChange={(v) => void update({ avisos: { [t.tipo]: v } as Record<Tipo, boolean> })} disabled={needsAccount} accessibilityLabel={t.title} />
               </View>
             );
           })}
@@ -203,14 +196,7 @@ export default function NotificationsScreen() {
                   : tr('Elige unas horas sin avisos de la comunidad ni de las rachas. El recordatorio y el despertador siguen a su hora.')}
               </Text>
             </View>
-            <Switch
-              value={avisos.silencio.activo}
-              onValueChange={(v) => void update({ silencio: { activo: v } })}
-              trackColor={{ false: colors.border, true: colors.accent }}
-              thumbColor={colors.surface}
-              {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-              accessibilityLabel={tr('Horario de silencio')}
-            />
+            <Interruptor value={avisos.silencio.activo} onValueChange={(v) => void update({ silencio: { activo: v } })} accessibilityLabel={tr('Horario de silencio')} />
           </View>
           {avisos.silencio.activo && (
             <View style={[styles.silencio, { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border }]}>

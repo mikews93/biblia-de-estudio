@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CheckIcon, FlameIcon, HeartIcon, PrayIcon } from '@/components/icons';
@@ -31,13 +31,15 @@ type Props = {
    * una línea fina, que forman un solo bloque con la caja. Sin la línea de «unas palabras», porque la caja ya la da.
    */
   barra?: boolean;
+  /** Cambia con cada doble toque en Deslizar: pone «Amén» si aún no hay reacción (nunca la quita ni la cambia). */
+  amen?: number;
 };
 
 /**
  * Amén / Oré / Me habló en vez de un «me gusta» con número. Nadie más que quien publicó ve cuántos hubo, y después de
  * reaccionar se puede dejar una línea que le llega como un regalo (doc «Comunidad sana en Zarza», ideas 4 y 6).
  */
-export default function Reacciones({ post, grande, extra, barra }: Props) {
+export default function Reacciones({ post, grande, extra, barra, amen }: Props) {
   const colors = useColors();
   const { usuario } = useAccount();
   const [mia, setMia] = useState<Reaccion | null>(post.miReaccion && post.miReaccion !== 'megusta' ? post.miReaccion : null);
@@ -46,6 +48,15 @@ export default function Reacciones({ post, grande, extra, barra }: Props) {
   const [enviada, setEnviada] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const nombre = post.autor.split(' ')[0];
+  // El doble toque de Deslizar: cada señal nueva pone «Amén» si todavía no hay reacción.
+  const senalVista = useRef(amen ?? 0);
+  useEffect(() => {
+    if (!amen || amen === senalVista.current) return;
+    senalVista.current = amen;
+    if (!usuario || post.mia || mia) return;
+    queueMicrotask(() => setMia('amen'));
+    like(post.id, true, 'amen').catch(() => setMia(null));
+  }, [amen, usuario, post.id, post.mia, mia]);
 
   if (post.mia) {
     // Lo mío: un resumen discreto que lleva a ver quién reaccionó y sus líneas.

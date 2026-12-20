@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
@@ -9,7 +10,8 @@ import Historias from '@/components/estudio/Historias';
 import RepasoAmen from '@/components/RepasoAmen';
 import { dueCards, useCards } from '@/lib/tarjetas';
 import { IconText } from '@/components/comunidad/ui';
-import { CheckIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
+import MuroCandado from '@/components/MuroCandado';
+import { ArrowRightIcon, CheckIcon, ChevronRightIcon, HeartIcon, type IconProps, ListenIcon, LockIcon, PencilIcon, PrayIcon, RefreshIcon, ShareIcon, SunIcon } from '@/components/icons';
 import { Markdown, Sources } from '@/components/StudyText';
 import VerseImage from '@/components/VerseImage';
 import { playChapter } from '@/lib/audio';
@@ -27,6 +29,7 @@ import Resplandor from '@/components/Resplandor';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RachaChip } from '@/components/Racha';
 import { Source } from '@/lib/estudio';
+import { muroDevocional } from '@/lib/muroTexto';
 import { studyKeep, useKept } from '@/lib/recordado';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -102,6 +105,44 @@ const limpiar = (t: string) => t.replace(/\s*⟦\d+⟧/g, '').replace(/\*\*?|__?
  * para hoy y orar con pistas del texto. La IA abre el texto y pregunta; lo que la persona escribe es suyo
  * y se guarda en su diario.
  */
+/**
+ * El candado del devocional (hilo de la psicología de los retos): la frase que te detuvo, si quieres, abre lo que
+ * otros vieron en el mismo pasaje. Cerrado hasta que la persona lo pide; nunca obliga a compartir.
+ */
+function MuroDelPasaje({ muro, palabra, marcado, colors }: { muro: string; palabra: string; marcado: number | null; colors: Colors }) {
+  const [abierto, setAbierto] = useState(false);
+  if (!abierto) {
+    return (
+      <Pressable
+        onPress={() => setAbierto(true)}
+        accessibilityRole="button"
+        testID="devocional-muro-abrir"
+        style={({ pressed }) => [styles.muroFila, { borderColor: colors.border, backgroundColor: colors.surface }, pressed && { opacity: 0.8 }]}
+      >
+        <LockIcon color={colors.warm} size={18} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>{tr('Lo que otros vieron en este pasaje')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }}>{tr('Comparte tu frase, con o sin tu nombre, y se abre.')}</Text>
+        </View>
+        <ChevronRightIcon color={colors.muted} size={18} />
+      </Pressable>
+    );
+  }
+  return (
+    <View style={{ marginTop: 18 }}>
+      <MuroCandado
+        muro={muro}
+        colors={colors}
+        abierta={tr('¿Qué palabra o frase te detuvo?')}
+        textoInicial={palabra.trim()}
+        eleccion={marcado === null ? undefined : String(marcado)}
+        etiquetaEleccion={(e) => `v. ${e}`}
+        testID="devocional-muro"
+      />
+    </View>
+  );
+}
+
 export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version, pantalla }: Props) {
   const colors = useColors();
   // El paso y lo escrito sobreviven a seguir un enlace y volver atrás (src/lib/recordado.ts).
@@ -378,6 +419,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             colors={colors}
             hoja={inm}
           />
+          <MuroDelPasaje muro={muroDevocional(book.id, chapter)} palabra={palabra} marcado={marked} colors={colors} />
         </Appear>
       )}
 
@@ -637,13 +679,7 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         abajo={pantalla.abajo}
         guardar={
           step === STEPS.length - 1 && !saved && ready && ultimaPista ? (
-            <Pressable
-              onPress={save}
-              style={({ pressed }) => [styles.primary, styles.pGuardar, { backgroundColor: colors.accent }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Terminar')}</Text>
-            </Pressable>
+            <Boton label={tr('Amén · Terminar')} onPress={save} ancho style={styles.pGuardar} />
           ) : null
         }
       >
@@ -690,31 +726,9 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
             <View />
           )}
           {next ? (
-            <Pressable
-              onPress={() => setStep(step + 1)}
-              disabled={step >= 2 && !ready}
-              style={({ pressed }) => [
-                styles.primary,
-                { backgroundColor: step >= 2 && !ready ? colors.border : colors.accent },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-              ]}
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>
-                {step === 0 ? 'Estoy listo · Leer' : step === 1 ? 'Ya lo leí' : next.label} ›
-              </Text>
-            </Pressable>
+            <Boton label={step === 0 ? 'Estoy listo · Leer' : step === 1 ? 'Ya lo leí' : next.label} icono={ArrowRightIcon} iconoDespues onPress={() => setStep(step + 1)} disabled={step >= 2 && !ready} ancho />
           ) : (
-            <Pressable
-              onPress={save}
-              disabled={!ready}
-              style={({ pressed }) => [
-                styles.primary,
-                { backgroundColor: ready ? colors.accent : colors.border },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-              ]}
-            >
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Amén · Guardar')}</Text>
-            </Pressable>
+            <Boton label={tr('Amén · Guardar')} onPress={save} disabled={!ready} ancho />
           )}
         </View>
       )}
@@ -983,14 +997,7 @@ function HojaEscribir({
             <IconText icon={LockIcon} color={colors.muted} size={12} gap={5}>
               <Text style={{ color: colors.muted, fontSize: 12 }}>{tr('Solo tú lo ves')}</Text>
             </IconText>
-            <Pressable
-              onPress={onClose}
-              hitSlop={10}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.listo, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
-            >
-              <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 14 }}>{tr('Listo')}</Text>
-            </Pressable>
+            <Boton label={tr('Listo')} tamano="chico" onPress={onClose} />
           </View>
           <Text style={[styles.hojaLabel, { color: colors.warm }]}>{label}</Text>
           <TextInput
@@ -1149,6 +1156,7 @@ function Label({ children, colors, style }: { children: ReactNode; colors: Color
 }
 
 const styles = StyleSheet.create({
+  muroFila: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, marginTop: 18 },
   pGuardar: { alignSelf: 'center', marginTop: 24, paddingHorizontal: 28 },
   racha: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14, alignSelf: 'center' },
   header: { paddingTop: 16 },

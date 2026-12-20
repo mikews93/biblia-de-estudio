@@ -1,6 +1,8 @@
 // Estudio en grupo dentro de la lectura en vivo: el estudio Profundo del capítulo que quien guía lleva a todas
 // las pantallas por secciones, el tablero de dudas del grupo (con «yo también») que se le preguntan al estudio,
 // y las rondas en las que cada uno responde en secreto hasta que quien guía revela las respuestas.
+import { Boton, BotonIcono } from '@/components/ds/Boton';
+import { alto, sombra } from '@/lib/diseno';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -893,28 +895,19 @@ export function BotonPreguntas({
   compact?: boolean;
   floating?: boolean;
 }) {
-  const colors = useColors();
+  const a11y = `Preguntas del grupo${count ? `, ${count} por ver` : ''}`;
+  if (compact) return <BotonIcono icono={CommentIcon} variante="suave" onPress={onPress} accessibilityLabel={a11y} insignia={count} />;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Preguntas del grupo${count ? `, ${count} por ver` : ''}`}
+    <Boton
+      label={tr('Preguntas')}
+      icono={CommentIcon}
+      variante="secundario"
+      tamano="chico"
       onPress={onPress}
-      style={({ pressed }) => [
-        compact ? styles.qRound : styles.qPill,
-        floating
-          ? { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, boxShadow: '0 6px 20px rgba(0,0,0,0.10)' }
-          : { backgroundColor: colors.accentSoft },
-        pressed && { opacity: 0.8 },
-      ]}
-    >
-      <CommentIcon color={colors.text} size={19} />
-      {!compact && <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13.5 }}>{tr('Preguntas')}</Text>}
-      {count > 0 && (
-        <View style={[styles.badge, { backgroundColor: colors.warm, borderColor: colors.surface }]}>
-          <Text style={styles.badgeText}>{count}</Text>
-        </View>
-      )}
-    </Pressable>
+      accessibilityLabel={a11y}
+      insignia={count}
+      style={floating && [sombra.flota, { minHeight: alto.icono }]}
+    />
   );
 }
 
@@ -1072,32 +1065,4 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     height: 38,
   },
-  qRound: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  qPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    height: 44,
-  },
-  badge: {
-    position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 19,
-    height: 19,
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-  },
-  badgeText: { color: '#FFFFFF', fontSize: 10.5, fontWeight: '800' },
 });

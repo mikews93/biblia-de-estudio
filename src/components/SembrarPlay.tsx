@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 
 import { text } from '@/components/comunidad/ui';
 import { HeartIcon } from '@/components/icons';
+import { contarSembrar } from '@/lib/sembrar';
 import { type Frecuencia, partes, useSembrarPlay } from '@/lib/sembrarPlay';
 import { PAQUETE_ANDROID, PLAY_MENSUAL, PLAY_UNA_VEZ } from '@/lib/sostener';
 import { Colors } from '@/lib/theme';
@@ -82,7 +83,10 @@ export default function SembrarPlay({ colors }: { colors: Colors }) {
             return (
               <Pressable
                 key={sku}
-                onPress={() => play.sembrar(frecuencia, monto)}
+                onPress={() => {
+                  contarSembrar('paso:sembrar:3-eligio');
+                  play.sembrar(frecuencia, monto);
+                }}
                 disabled={!play.listo || !!play.ocupado}
                 accessibilityRole="button"
                 accessibilityLabel={`Sembrar ${precio ?? `${monto} dólares`} ${frecuencia === 'mes' ? 'cada mes' : 'una vez'}`}

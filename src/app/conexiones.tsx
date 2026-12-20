@@ -3,6 +3,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import ArcosBiblia, { LeyendaDistancia } from '@/components/ArcosBiblia';
@@ -259,16 +260,7 @@ function Libro({ book, libro, books, resumen, filas, inicio, cap, refs, ancho, c
           );
         })
       )}
-      <Pressable
-        onPress={() => abrir(chapterHref(book.id, cap))}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.leer, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
-      >
-        <OpenBookIcon color={colors.background} size={18} />
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>
-          Leer {book.name} {cap}
-        </Text>
-      </Pressable>
+      <Boton label={`Leer ${book.name} ${cap}`} icono={OpenBookIcon} onPress={() => abrir(chapterHref(book.id, cap))} />
     </View>
   ) : null;
 

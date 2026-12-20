@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import Welcome from '@/components/comunidad/Welcome';
@@ -212,20 +213,8 @@ function Action({
   colors: Colors;
   onPress: () => void;
 }) {
-  const color = primary ? colors.background : colors.accent;
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.action,
-        primary ? { backgroundColor: colors.accent } : { borderColor: colors.accent, borderWidth: 1 },
-        pressed && { opacity: 0.8 },
-      ]}
-    >
-      <Icon color={color} size={18} strokeWidth={2} />
-      <Text style={{ color, fontWeight: '700', fontSize: 15 }}>{label}</Text>
-    </Pressable>
+    <Boton label={label} icono={Icon} variante={primary ? 'primario' : 'contorno'} colors={colors} onPress={onPress} ancho />
   );
 }
 

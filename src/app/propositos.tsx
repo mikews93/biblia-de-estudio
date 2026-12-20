@@ -3,6 +3,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -95,6 +96,10 @@ export default function Propositos() {
   const delAno = propositos.filter((p) => p.ano === ano);
   const anterior = propositos.filter((p) => p.ano === ano - 1);
   const [abierta, setAbierta] = useState<Area>('dios');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Dónde está cada cosa dentro del contenido, para bajar hasta el área que se toca.
+  const pos = useRef({ page: 0, rejilla: 0, fila: {} as Record<string, number>, editor: { fila: '', y: 0 } });
+  const bajar = useRef(false);
   const ancho = width >= 900;
   const columnas = width >= 700 ? 3 : 2;
   const altoHero = Math.round(Math.min(ancho ? 600 : height * 0.74, 680));
@@ -104,16 +109,30 @@ export default function Propositos() {
   const respondidas = oraciones.filter((o) => o.respondida && enAno(o.respondida.fecha));
   const devocionales = new Set(diario.filter((e) => enAno(e.created)).map((e) => new Date(e.created).toDateString())).size;
 
+  const filas = Array.from({ length: Math.ceil(AREAS.length / columnas) }, (_, i) => AREAS.slice(i * columnas, (i + 1) * columnas));
+  /** Baja hasta el editor del área abierta, dejando a la vista el final de su tesela para que se entienda de dónde sale. */
+  const verEditor = () => {
+    bajar.current = false;
+    const { page, rejilla, fila, editor } = pos.current;
+    const y = page + rejilla + (fila[editor.fila] ?? 0) + editor.y - Math.min(130, height * 0.16);
+    scroll.current?.scrollTo({ y: Math.max(0, y), animated: true });
+  };
+  const abrir = (a: Area) => {
+    bajar.current = true;
+    if (a === abierta) verEditor();
+    else setAbierta(a);
+  };
+
   const areasLlenas = AREAS.map((a) => a.id).filter((a) => delAno.some((p) => p.area === a));
   const salir = () => (router.canGoBack() ? router.back() : router.replace('/' as never));
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: 90 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: 90 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ headerShown: false, title: `Tu ${ano} con Dios` }} />
 
       {/* Portada: la acuarela de año nuevo a todo lo ancho, y el título encima, donde se funde con la página. */}
       <View style={{ height: altoHero }} testID="propositos-portada">
-        <PortadaPlan id="anio-nuevo" colors={colors} style={StyleSheet.absoluteFill} />
+        <PortadaPlan id="propositos" colors={colors} style={StyleSheet.absoluteFill} />
         <Degradado color={colors.background} desde={0.42} />
         <Pressable
           onPress={salir}
@@ -125,8 +144,8 @@ export default function Propositos() {
         </Pressable>
         <View style={[s.heroTexto, { maxWidth: 720 }]}>
           <Appear>
-            <View style={s.anos}>
-              <Text style={[s.anoViejo, { color: colors.muted }]}>{ano - 1}</Text>
+            <View style={[s.anos, { backgroundColor: colors.surface + 'E0', borderColor: colors.border }]}>
+              <Text style={[s.anoViejo, { color: colors.text }]}>{ano - 1}</Text>
               <ArrowRightIcon color={colors.warm} size={18} />
               <Text style={[s.anoNuevo, { color: colors.warm }]}>{ano}</Text>
             </View>
@@ -137,7 +156,7 @@ export default function Propositos() {
         </View>
       </View>
 
-      <View style={s.page}>
+      <View style={s.page} onLayout={(e) => (pos.current.page = e.nativeEvent.layout.y)}>
         <Text style={[s.intro, { color: colors.muted }]}>
           {tr('No es un mapa de sueños ni algo que se decreta: es mirar lo que Dios hizo, ponerle por delante lo que anhelas y orar por ello todo el año, diciendo «si el Señor quiere».')}
         </Text>
@@ -219,27 +238,40 @@ export default function Propositos() {
 
         {/* 2. Encomendar: seis áreas en acuarela. */}
         <Banda n={2} imagen="galeria-5" titulo={tr('Encomendar {ano}', { ano })} sub={tr('Toca un área y escribe o toca un comienzo')} colors={colors} />
-        <View style={s.rejilla}>
-          {AREAS.map((a) => (
-            <Tesela
-              key={a.id}
-              area={a}
-              n={delAno.filter((p) => p.area === a.id).length}
-              activa={abierta === a.id}
-              ancho={`${100 / columnas - 2}%`}
-              onPress={() => setAbierta(a.id)}
-              colors={colors}
-            />
+        {/* El área abierta se escribe justo debajo de su fila y la pantalla baja hasta ella: antes quedaba bajo las seis
+            teselas y en el teléfono nadie la veía sin desplazarse (Mike, 2026-12-20). */}
+        <View style={s.rejilla} onLayout={(e) => (pos.current.rejilla = e.nativeEvent.layout.y)}>
+          {filas.map((fila) => (
+            <View key={fila.map((a) => a.id).join()} style={{ gap: 12 }} onLayout={(e) => (pos.current.fila[fila[0].id] = e.nativeEvent.layout.y)}>
+              <View style={s.filaTeselas}>
+                {fila.map((a) => (
+                  <Tesela
+                    key={a.id}
+                    area={a}
+                    n={delAno.filter((p) => p.area === a.id).length}
+                    activa={abierta === a.id}
+                    ancho={`${100 / columnas - 2}%`}
+                    onPress={() => abrir(a.id)}
+                    colors={colors}
+                  />
+                ))}
+              </View>
+              {fila.some((a) => a.id === abierta) && (
+                <View
+                  key={abierta}
+                  onLayout={(e) => {
+                    pos.current.editor = { fila: fila[0].id, y: e.nativeEvent.layout.y };
+                    if (bajar.current) setTimeout(verEditor, 60);
+                  }}
+                >
+                  <Appear>
+                    <AreaEditor area={areaInfo(abierta)} ano={ano} lista={delAno.filter((p) => p.area === abierta)} entregado={entregado} colors={colors} />
+                  </Appear>
+                </View>
+              )}
+            </View>
           ))}
         </View>
-        <AreaEditor
-          key={abierta}
-          area={areaInfo(abierta)}
-          ano={ano}
-          lista={delAno.filter((p) => p.area === abierta)}
-          entregado={entregado}
-          colors={colors}
-        />
 
         {/* 3. Entregar: de noche, con la lámpara encendida. */}
         <ColoresForzados colors={historia}>
@@ -369,19 +401,19 @@ function Entrega({ ano, delAno, areas, gracias, entregado }: { ano: number; delA
               </Text>
             ))}
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{tr('Basada en Santiago 4:15 y Proverbios 16:9')}</Text>
-            <Pressable
+            <Boton
+              label={tr('Amén, lo encomiendo a Dios')}
+              icono={PrayIcon}
+              tono="calido"
+              tamano="grande"
+              ancho
+              disabled={!delAno.length}
+              testID="propositos-amen"
               onPress={() => {
                 tocar('propositos', 'entregar');
                 entregar(ano);
               }}
-              disabled={!delAno.length}
-              style={({ pressed }) => [s.amen, { backgroundColor: colors.warm }, !delAno.length && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
-              accessibilityRole="button"
-              testID="propositos-amen"
-            >
-              <PrayIcon color={colors.background} size={20} />
-              <Text style={{ color: colors.background, fontWeight: '800', fontSize: 17 }}>{tr('Amén, lo encomiendo a Dios')}</Text>
-            </Pressable>
+            />
             {!delAno.length && <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}>{tr('Escribe al menos una cosa en el paso 2.')}</Text>}
           </>
         )}
@@ -639,8 +671,9 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 20, gap: 18, maxWidth: 720, width: '100%', alignSelf: 'center', marginTop: -6 },
   atras: { position: 'absolute', left: 16, width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   heroTexto: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 18, alignSelf: 'center', width: '100%' },
-  anos: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.8 },
+  // Los años van en una pastilla casi opaca: sobre la acuarela, el texto suelto casi no se veía (Mike, 2026-12-20).
+  anos: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.7 },
   anoNuevo: { fontFamily: serif, fontSize: 22, fontWeight: '700' },
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
   titulo: { fontFamily: serif, fontSize: 44, lineHeight: 48, fontWeight: '700', marginBottom: 12, letterSpacing: -0.5 },
@@ -658,7 +691,8 @@ const s = StyleSheet.create({
   cifra: { fontFamily: serif, fontSize: 44, lineHeight: 50, fontWeight: '700' },
   piedras: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   piedra: { flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 14, paddingVertical: 10, maxWidth: '100%' },
-  rejilla: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  rejilla: { gap: 12 },
+  filaTeselas: { flexDirection: 'row', justifyContent: 'space-between' },
   tesela: { aspectRatio: 1, borderRadius: 19, borderWidth: 3, overflow: 'hidden', justifyContent: 'flex-end' },
   teselaPie: { padding: 12, gap: 4 },
   teselaNombre: { fontFamily: serif, fontSize: 19, lineHeight: 22, fontWeight: '700', color: BLANCO },

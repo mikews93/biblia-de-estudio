@@ -3,6 +3,7 @@
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { Avatar, Button, Card, Chips, ErrorText, text } from '@/components/comunidad/ui';
@@ -107,15 +108,7 @@ export default function Recibidos() {
           </View>
         ) : (
           <View style={styles.actions}>
-            <Pressable
-              onPress={() => responder(v, 'amen')}
-              style={({ pressed }) => [styles.answer, { backgroundColor: colors.warm }, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel={`Amén a ${v.deNombre}`}
-            >
-              <PrayIcon color="#FFFFFF" size={18} />
-              <Text style={styles.answerText}>{t('Amén')}</Text>
-            </Pressable>
+            <Boton label={t('Amén')} icono={PrayIcon} tono="calido" accessibilityLabel={`Amén a ${v.deNombre}`} onPress={() => responder(v, 'amen')} />
             <Pressable
               onPress={() => responder(v, 'gracias')}
               style={({ pressed }) => [styles.answer, { borderWidth: 1.5, borderColor: colors.warm }, pressed && styles.pressed]}

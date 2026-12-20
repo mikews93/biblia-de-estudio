@@ -3,6 +3,7 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import Bienvenida from '@/components/Bienvenida';
@@ -174,11 +175,12 @@ function Today() {
   // para que las dos columnas queden parejas.
   const abajo = (
     <>
-          {/* Una sola invitación a la vez: la primera que tenga algo que decir hoy. */}
+          {/* Una sola invitación a la vez: la primera que tenga algo que decir hoy. Sembrar va primero (2026-12-19): sale
+              como mucho una vez al mes y se va con una respuesta; detrás de la de la cuenta casi nadie la veía. */}
           <UnaALaVez>
+            <InvitacionSembrar key="sembrar" chaptersRead={chaptersRead} colors={colors} />
             <InvitacionCuenta key="cuenta" chapters={chaptersRead} />
             {canNotify && avisos.ready && !avisos.endpoint && !avisos.invitacionVista && <InvitacionAvisosHoy key="avisos" colors={colors} />}
-            <InvitacionSembrar key="sembrar" chaptersRead={chaptersRead} colors={colors} />
           </UnaALaVez>
 
           {/* Accesos: lo que cada persona más usa, sin repetir la barra de abajo ni lo que ya está en Hoy. */}
@@ -399,7 +401,7 @@ function Today() {
                   key="propositos"
                   colors={colors}
                   calida
-                  portada="anio-nuevo"
+                  portada="propositos"
                   icono={<PrayIcon color={colors.warm} size={22} />}
                   acento={colors.warm}
                   kicker={propositosAviso.tipo === 'encomendar' ? t('Antes de que empiece {ano}', { ano: propositosAviso.ano }) : t('Tus propósitos para {ano}', { ano: propositosAviso.ano })}
@@ -712,16 +714,14 @@ function InvitacionAvisosHoy({ colors }: { colors: C }) {
     <View style={[styles.invitacion, { backgroundColor: colors.accentSoft }]} testID="invitacion-avisos">
       <BellIcon color={colors.text} size={20} />
       <Text style={{ flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' }}>{t('¿Te recordamos leer cada día?')}</Text>
-      <Pressable
+      <Boton
+        label={t('Elegir hora')}
+        tamano="chico"
         onPress={() => {
           tocar('hoy', 'notificaciones');
           navigate(() => router.push('/notificaciones' as never), 'forward');
         }}
-        style={({ pressed }) => [styles.invitacionBoton, { backgroundColor: colors.text }, pressed && styles.pressed]}
-        accessibilityRole="button"
-      >
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13 }}>{t('Elegir hora')}</Text>
-      </Pressable>
+      />
       <Pressable onPress={cerrarInvitacion} hitSlop={8} style={styles.invitacionCerrar} accessibilityRole="button" accessibilityLabel={t('Ahora no')}>
         <Text style={{ color: colors.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
       </Pressable>

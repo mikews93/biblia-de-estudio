@@ -1,6 +1,7 @@
 import { Stack, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import VideoPantalla, { marcoVideo } from '@/components/comunidad/VideoPantalla';
@@ -66,9 +67,7 @@ export default function VideoCompartido() {
     <View style={[styles.invita, { backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.22)' }]} testID="video-invita">
       <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 14 }}>{t('La Biblia para estudiar a fondo, gratis.')}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable onPress={() => go('/instalar')} style={[styles.cta, { backgroundColor: colors.warm }]} accessibilityRole="button">
-          <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{t('Descargar Zarza')}</Text>
-        </Pressable>
+        <Boton label={t('Descargar Zarza')} tamano="chico" onPress={() => go('/instalar')} />
         <Pressable onPress={() => go('/')} style={[styles.cta, { backgroundColor: 'rgba(255,255,255,0.92)' }]} accessibilityRole="button">
           <Text style={{ color: '#111111', fontWeight: '800', fontSize: 13.5 }}>{t('Abrir en la web')}</Text>
         </Pressable>
@@ -87,9 +86,7 @@ export default function VideoCompartido() {
             <FlameIcon color={colors.warm} size={30} filled />
           </View>
           <Text style={{ color: marco.marco ? colors.text : '#FFFFFF', fontWeight: '700', fontSize: 18, textAlign: 'center' }}>{error}</Text>
-          <Pressable onPress={() => go('/')} style={[styles.cta, { backgroundColor: colors.warm, marginTop: 8 }]} accessibilityRole="button">
-            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('Ir a Zarza')}</Text>
-          </Pressable>
+          <Boton label={t('Ir a Zarza')} tamano="chico" onPress={() => go('/')} style={{ marginTop: 8 }} />
         </View>
       ) : (
         <ActivityIndicator color={marco.marco ? colors.accent : '#FFFFFF'} style={{ marginTop: alto * 0.45 }} />

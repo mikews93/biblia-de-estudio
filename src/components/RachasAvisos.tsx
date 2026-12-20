@@ -2,8 +2,10 @@
 // de dormir (con su hora), cómo se verían, y cómo proteger la racha (el día libre de cada semana y la pausa).
 // La lógica está en src/lib/rachaTexto.ts; los avisos los manda el servidor (o el teléfono, en la app nativa).
 
+import { Boton } from '@/components/ds/Boton';
+import { Interruptor as InterruptorDS } from '@/components/ds/Formas';
 import { ReactNode, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, ClockIcon, FlameIcon, MoonIcon, ShieldIcon } from '@/components/icons';
 import { PAUSA_MAXIMA, pausar, reanudar } from '@/lib/actividad';
@@ -200,14 +202,7 @@ export function ProtegerRacha({ colors }: { colors: Colors }) {
           </View>
         </View>
         {r.pausa ? (
-          <Pressable
-            onPress={() => hacer(reanudar)}
-            disabled={busy}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.reanudar, { backgroundColor: colors.accent }, (pressed || busy) && { opacity: 0.8 }]}
-          >
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 15 }}>{tr('Reanudar desde hoy')}</Text>
-          </Pressable>
+          <Boton label={tr('Reanudar desde hoy')} onPress={() => hacer(reanudar)} ocupado={busy} style={{ marginTop: 14 }} />
         ) : (
           <View style={styles.pausas}>
             {[
@@ -356,16 +351,9 @@ function Fila({
   );
 }
 
-function Interruptor({ colors, value, onChange, label }: { colors: Colors; value: boolean; onChange: (v: boolean) => void; label: string }) {
+function Interruptor({ value, onChange, label }: { colors?: Colors; value: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <Switch
-      value={value}
-      onValueChange={onChange}
-      trackColor={{ false: colors.border, true: colors.accent }}
-      thumbColor={colors.surface}
-      {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-      accessibilityLabel={label}
-    />
+    <InterruptorDS value={value} onValueChange={onChange} accessibilityLabel={label} />
   );
 }
 
@@ -410,5 +398,4 @@ const styles = StyleSheet.create({
   appIcono: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   pausas: { flexDirection: 'row', gap: 8, marginTop: 14 },
   pausa: { flex: 1, borderWidth: 1, borderRadius: 14, paddingVertical: 10, alignItems: 'center' },
-  reanudar: { marginTop: 14, borderRadius: 14, paddingVertical: 13, alignItems: 'center' },
 });

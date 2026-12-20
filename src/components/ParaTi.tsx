@@ -2,6 +2,7 @@ import { tocar } from '@/lib/toques';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import ComoSigues from '@/components/ComoSigues';
 import PlanIcon from '@/components/PlanIcon';
@@ -181,15 +182,15 @@ function Versiculo({ r, books, colors }: { r: ParaTi; books: Book[]; colors: Col
             </Text>
           </Pressable>
         ) : (
-          <Pressable
+          <Boton
+            label={tr('Llevarlo a la oración')}
+            icono={PrayIcon}
+            tamano="chico"
             onPress={() => {
               tocar('hoy', 'para-ti');
               orar();
             }}
-            style={({ pressed }) => [styles.small, { backgroundColor: colors.accent }, pressed && styles.pressed]} accessibilityRole="button">
-            <PrayIcon color={colors.surface} size={15} strokeWidth={2} />
-            <Text style={{ color: colors.surface, fontWeight: '700', fontSize: 13 }}>{tr('Llevarlo a la oración')}</Text>
-          </Pressable>
+          />
         )}
         <Pressable
           onPress={() => {

@@ -3,6 +3,7 @@
 // para preguntar, estudiar el capítulo o seguir con el siguiente.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { DramaIcon, ListenIcon, NextChapterIcon, PlayIcon, TalkIcon } from '@/components/audioIcons';
@@ -127,15 +128,7 @@ export function PuenteConversacion({ escucha, colors, desdePodcast }: { escucha:
         >
           <Text style={[styles.secundarioTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
         </Pressable>
-        <Pressable
-          onPress={() => ir.current()}
-          accessibilityRole="button"
-          accessibilityLabel={t('Escuchar ya la conversación sobre {title}', { title: escucha.title })}
-          style={({ pressed }) => [styles.primario, { backgroundColor: colors.warm }, pressed && styles.pressed]}
-        >
-          <PlayIcon color={colors.surface} size={16} />
-          <Text style={[styles.primarioTexto, { color: colors.surface }]}>{t('Escuchar ya')}</Text>
-        </Pressable>
+        <Boton style={{ flex: 1.4 }} label={t('Escuchar ya')} icono={PlayIcon} tamano="chico" onPress={() => ir.current()} accessibilityLabel={t('Escuchar ya la conversación sobre {title}', { title: escucha.title })} />
       </View>
     </Appear>
   );

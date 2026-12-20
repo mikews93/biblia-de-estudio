@@ -1,4 +1,5 @@
 import { router, usePathname } from 'expo-router';
+import { Boton } from '@/components/ds/Boton';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Path } from 'react-native-svg';
@@ -191,14 +192,7 @@ function Aviso({ donde, ruta, cerrar }: { donde: Dispositivo; ruta: string; cerr
           </Text>
         )}
       </View>
-      <Pressable
-        onPress={() => accionPrincipal(donde, ruta, 'franja')}
-        accessibilityRole={android || dentro ? 'link' : 'button'}
-        testID="invitar-app-abrir"
-        style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-      >
-        <Text style={[styles.botonTexto, { color: colors.background }]}>{android ? tr('Instalar') : dentro ? tr('Abrir en Safari') : tr('Ver cómo')}</Text>
-      </Pressable>
+      <Boton label={android ? tr('Instalar') : dentro ? tr('Abrir en Safari') : tr('Ver cómo')} tamano="chico" testID="invitar-app-abrir" onPress={() => accionPrincipal(donde, ruta, 'franja')} />
       <Cerrar colors={colors} onPress={cerrar} />
     </Animated.View>
   );
@@ -232,8 +226,6 @@ const styles = StyleSheet.create({
   icono: { width: 36, height: 36, borderRadius: 9 },
   titulo: { fontSize: 14, fontWeight: '700' },
   sub: { fontSize: 12.5, lineHeight: 17 },
-  boton: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  botonTexto: { fontSize: 13.5, fontWeight: '700' },
   cerrar: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16 },
   centro: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, maxWidth: 680, marginHorizontal: 'auto' },
   qr: { borderRadius: 8, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },

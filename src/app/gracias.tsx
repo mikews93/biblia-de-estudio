@@ -1,12 +1,13 @@
 import { Stack, router } from 'expo-router';
 import { useEffect } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
 import { HeartIcon, LampIcon } from '@/components/icons';
 import { lanzarConfeti } from '@/lib/confeti';
-import { marcarAporta } from '@/lib/sembrar';
+import { contarSembrar, marcarAporta } from '@/lib/sembrar';
 import { CORREO_SOSTENER, ENLACE_CANCELAR, PAGO_PLAY, enlacePlaySuscripciones } from '@/lib/sostener';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -20,6 +21,7 @@ export default function Gracias() {
   const colors = useColors();
   useEffect(() => {
     marcarAporta();
+    contarSembrar('paso:sembrar:4-volvio');
     lanzarConfeti('fuegos');
   }, []);
   const cancelar = () =>
@@ -70,20 +72,8 @@ export default function Gracias() {
 
       <Appear delay={140}>
         <View style={{ gap: 10 }}>
-          <Pressable
-            onPress={() => navigate(() => router.replace('/'), 'back')}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
-          >
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{t('Volver a Hoy')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => navigate(() => router.push('/sostener'), 'forward')}
-            accessibilityRole="link"
-            style={({ pressed }) => [styles.button, { borderColor: colors.accent, borderWidth: 1 }, pressed && { opacity: 0.8 }]}
-          >
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{t('Ver en qué se usa')}</Text>
-          </Pressable>
+          <Boton label={t('Volver a Hoy')} onPress={() => navigate(() => router.replace('/'), 'back')} />
+          <Boton label={t('Ver en qué se usa')} variante="contorno" rol="link" onPress={() => navigate(() => router.push('/sostener'), 'forward')} />
           <Pressable onPress={cancelar} accessibilityRole="link" style={styles.cancel}>
             <Text style={[text.small, { color: colors.muted, textAlign: 'center' }]}>
               ¿Quieres cambiar o cancelar tu aporte mensual? Puedes hacerlo cuando quieras, sin explicar nada.{' '}

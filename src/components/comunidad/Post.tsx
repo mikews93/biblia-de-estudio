@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { CommentIcon } from '@/components/icons';
 import VerseArt from '@/components/VerseArt';
@@ -19,6 +20,9 @@ import { useCitaZarza } from '@/lib/citaZarza';
 import Reacciones from './Reacciones';
 import { lineaVida } from '@/lib/vidaComunidad';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
+
+import MuroCandado from '@/components/MuroCandado';
+import { ENCUESTA_ZARZA, PREGUNTA_ZARZA, muroZarza } from '@/lib/muroTexto';
 
 import { t } from '@/lib/i18n';
 type Props = {
@@ -168,33 +172,12 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
       {fijado && post.datos.enlace === '/sostener' ? (
         <View style={{ gap: 10 }}>
           <SembrarRapido colors={colors} onVerMas={() => go('/sostener')} />
-          <Pressable
-            onPress={ahoraNo}
-            style={[styles.boton, { borderColor: colors.border, borderWidth: 1 }]}
-            accessibilityRole="button"
-            testID="aviso-ahora-no"
-          >
-            <Text style={[styles.botonTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
-          </Pressable>
+          <Boton style={{ flex: 1 }} label={t('Ahora no')} variante="contorno" tamano="chico" testID="aviso-ahora-no" onPress={ahoraNo} />
         </View>
       ) : fijado && post.datos.enlace ? (
         <View style={styles.botones}>
-          <Pressable
-            onPress={() => go(post.datos.enlace!)}
-            style={[styles.boton, { backgroundColor: colors.accent }]}
-            accessibilityRole="link"
-            testID="aviso-sembrar"
-          >
-            <Text style={[styles.botonTexto, { color: colors.background }]}>{post.datos.enlaceTexto ?? 'Abrir'}</Text>
-          </Pressable>
-          <Pressable
-            onPress={ahoraNo}
-            style={[styles.boton, { borderColor: colors.border, borderWidth: 1 }]}
-            accessibilityRole="button"
-            testID="aviso-ahora-no"
-          >
-            <Text style={[styles.botonTexto, { color: colors.text }]}>{t('Ahora no')}</Text>
-          </Pressable>
+          <Boton style={{ flex: 1 }} label={post.datos.enlaceTexto ?? 'Abrir'} variante="fuego" tamano="chico" rol="link" testID="aviso-sembrar" onPress={() => go(post.datos.enlace!)} />
+          <Boton style={{ flex: 1 }} label={t('Ahora no')} variante="contorno" tamano="chico" testID="aviso-ahora-no" onPress={ahoraNo} />
         </View>
       ) : null}
 
@@ -225,6 +208,19 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
           </Text>
           <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 6 }}>{caption}</Text>
         </Pressable>
+      )}
+
+      {oficial && !fijado && (post.tipo === 'resaltado' || post.tipo === 'reflexion') && (
+        <MuroCandado
+          muro={muroZarza(post.id)}
+          colors={colors}
+          pregunta={t(PREGUNTA_ZARZA)}
+          opciones={ENCUESTA_ZARZA}
+          abierta=""
+          soloEncuesta
+          compacta
+          testID="zarza-encuesta"
+        />
       )}
 
       {!detail && post.respuesta && (

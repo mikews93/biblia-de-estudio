@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronRightIcon, ContrastIcon, DevicesIcon, DownloadIcon } from '@/components/icons';
 import { IDIOMAS_APP, idiomaDelDispositivo, resolverIdioma, t, type AjusteIdioma } from '@/lib/i18n';
@@ -160,6 +160,19 @@ export default function ReaderSettings({ onClose }: { onClose: () => void }) {
           [true, t('Siempre encendida')],
           [false, t('Se apaga sola')],
         ])}
+
+        {Platform.OS !== 'web' && (
+          <>
+            <Text style={[styles.label, { color: colors.muted }]}>{t('Sonido al abrir')}</Text>
+            {segment('sonidoAlAbrir', [
+              [true, t('Espada')],
+              [false, t('Silencio')],
+            ])}
+            <Text style={[styles.nota, { color: colors.muted }]}>
+              {t('Al abrir la app, una espada sale de la vaina (Hebreos 4:12). No suena con el teléfono en silencio.')}
+            </Text>
+          </>
+        )}
 
         <Pressable
           onPress={() => {

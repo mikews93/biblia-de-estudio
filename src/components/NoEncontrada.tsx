@@ -1,6 +1,7 @@
 import { Stack, router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { text } from '@/components/comunidad/ui';
@@ -95,22 +96,8 @@ export default function NoEncontrada({ path: dada, sugerencia: propuesta }: { pa
 
       <Appear delay={sugerencia ? 140 : 80}>
         <View style={styles.actions}>
-          <Pressable
-            onPress={() => navigate(() => router.replace('/'), 'back')}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.8 }]}
-          >
-            <HomeIcon color={colors.background} size={18} />
-            <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{t('Volver a Hoy')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => navigate(() => router.replace('/buscar'), 'forward')}
-            accessibilityRole="link"
-            style={({ pressed }) => [styles.button, { borderColor: colors.accent, borderWidth: 1 }, pressed && { opacity: 0.8 }]}
-          >
-            <SearchIcon color={colors.accent} size={18} />
-            <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 15 }}>{t('Buscar en la Biblia')}</Text>
-          </Pressable>
+          <Boton label={t('Volver a Hoy')} icono={HomeIcon} onPress={() => navigate(() => router.replace('/'), 'back')} />
+          <Boton label={t('Buscar en la Biblia')} icono={SearchIcon} variante="contorno" rol="link" onPress={() => navigate(() => router.replace('/buscar'), 'forward')} />
         </View>
       </Appear>
 

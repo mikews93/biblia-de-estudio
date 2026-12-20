@@ -1,10 +1,11 @@
 // La hoja «Compartir este estudio»: la persona elige qué va (en corto o completo, cuáles de sus preguntas, si se ve su
 // nombre), crea el enlace zarzabiblia.com/e/<id> y lo manda por WhatsApp, Telegram, Facebook o cualquier app. También
 // lo guarda en «Mis estudios guardados». Sus preguntas son privadas: solo salen las que marca.
+import { Interruptor } from '@/components/ds/Formas';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import HojaAbajo from '@/components/comunidad/HojaAbajo';
 import { CorreoIcono, Redondo, TelegramLogo, WhatsAppLogo } from '@/components/comunidad/CompartirHoja';
@@ -205,7 +206,7 @@ function Contenido({ visible, onClose, datos }: Props & { datos: ParaCompartir }
               <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14.5 }}>{tr('Mostrar mi nombre')}</Text>
               <Text style={{ color: colors.muted, fontSize: 12.5 }}>«Compartido por {usuario.nombre.split(/\s+/)[0]}»</Text>
             </View>
-            <Switch value={conNombre} onValueChange={setConNombre} trackColor={{ true: colors.warm, false: colors.border }} thumbColor="#FFFFFF" {...({ activeThumbColor: '#FFFFFF' } as object)} />
+            <Interruptor value={conNombre} onValueChange={setConNombre} />
           </View>
         )}
 

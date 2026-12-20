@@ -14,7 +14,7 @@ const BASE = process.env.EXPO_PUBLIC_DATA_URL?.replace(/\/data\/?$/, '') ?? (Pla
 /** Los planes con portada: los que hay en public/planes/ (pipeline/planes/portadas.json). */
 export const CON_PORTADA = new Set<string>([
   'juan', 'marcos', 'salmos', 'proverbios', 'romanos', 'genesis', 'nt', 'biblia', 'cuaresma', 'semana-santa',
-  'pentecostes', 'adviento', 'anio-nuevo', 'paz-ansiedad', 'alma-abatida', 'esperanza-duelo', 'nunca-solo',
+  'pentecostes', 'adviento', 'anio-nuevo', 'propositos', 'paz-ansiedad', 'alma-abatida', 'esperanza-duelo', 'nunca-solo',
   'libre-condenacion', 'no-temas', 'libres', 'predicadores', 'galeria-1', 'galeria-2', 'galeria-3', 'galeria-4',
   'galeria-5', 'galeria-6', 'galeria-7', 'galeria-8', 'galeria-9', 'galeria-10', 'galeria-11', 'galeria-12',
 ]);

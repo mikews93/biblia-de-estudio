@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { sonarEspadaAlAbrir } from '@/lib/espada';
+import { useSettings } from '@/lib/theme';
+
 // Al abrir la app en el teléfono: la pantalla de arranque nativa (expo-splash-screen, assets/splash-icon.png)
 // es una imagen quieta, así que en cuanto se va dibujamos la misma llama, en el mismo sitio y sobre el mismo
 // fondo, y la dejamos arder un momento antes de fundirse con la primera pantalla. En la web lo hace la
@@ -88,6 +91,13 @@ export default function LlamaArranque() {
   const [der] = useState(() => new Animated.Value(0.5));
   const [brillo] = useState(() => new Animated.Value(0));
   const [opacidad] = useState(() => new Animated.Value(1));
+  const conSonido = useSettings().settings.sonidoAlAbrir;
+
+  // La espada suena una vez por arranque en frío, mientras arde la llama (src/lib/espada.ts).
+  useEffect(() => {
+    if (conSonido) sonarEspadaAlAbrir();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar: cambiar el ajuste después no la hace sonar
+  }, []);
 
   useEffect(() => {
     let fuego: Animated.CompositeAnimation | undefined;

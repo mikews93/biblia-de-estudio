@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AmbienteBoton from '@/components/Ambiente';
@@ -237,14 +238,7 @@ export default function PresentarScreen() {
                       <Text style={{ color: colors.warm, fontWeight: '800', fontSize: 13.5 }}>{tr('En los teléfonos de todos')}</Text>
                     </View>
                   ) : (
-                    <Pressable
-                      onPress={mandar}
-                      accessibilityRole="button"
-                      style={({ pressed }) => [styles.mandar, { backgroundColor: colors.warm }, pressed && { opacity: 0.8 }]}
-                    >
-                      <PeopleIcon color="#FFFFFF" size={16} />
-                      <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13.5 }}>{tr('Mandarla a los teléfonos')}</Text>
-                    </Pressable>
+                    <Boton label={tr('Mandarla a los teléfonos')} icono={PeopleIcon} tono="calido" tamano="chico" onPress={mandar} style={{ marginTop: 10 }} />
                   ))}
                 <View style={styles.cambiarFila}>
                   <Pressable onPress={() => setEligiendo(true)} accessibilityRole="button" hitSlop={6}>
@@ -325,15 +319,7 @@ export default function PresentarScreen() {
                     {preguntada === q ? (
                       <CheckIcon color={colors.warm} size={18} strokeWidth={2.4} />
                     ) : (
-                      <Pressable
-                        onPress={() => preguntar(q)}
-                        accessibilityRole="button"
-                        accessibilityLabel={tr('Mandar a los teléfonos: {q}', { q })}
-                        style={({ pressed }) => [styles.mandar, { backgroundColor: colors.warm, marginTop: 0 }, pressed && { opacity: 0.8 }]}
-                      >
-                        <PeopleIcon color="#FFFFFF" size={15} />
-                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>{tr('Mandar')}</Text>
-                      </Pressable>
+                      <Boton label={tr('Mandar')} icono={PeopleIcon} tono="calido" tamano="chico" accessibilityLabel={tr('Mandar a los teléfonos: {q}', { q })} onPress={() => preguntar(q)} />
                     )}
                   </View>
                 ))}

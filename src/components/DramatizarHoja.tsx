@@ -3,6 +3,7 @@
 // guion, las voces y sonidos y la mezcla. Mientras tanto se puede cerrar y seguir leyendo: queda listo para todos.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import { DramaIcon, PlayIcon } from '@/components/audioIcons';
@@ -90,14 +91,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
               <Feature colors={colors} icon={<WavesIcon color={colors.accent} size={17} />} text="El lugar de cada escena: su eco, su ambiente y sus sonidos" />
               <Feature colors={colors} icon={<MusicIcon color={colors.accent} size={17} />} text="Música de entrada y de cierre (o solo voces, si lo prefieres)" />
             </View>
-            <Pressable
-              onPress={() => drama.record()}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}
-            >
-              <DramaIcon color={colors.surface} size={20} />
-              <Text style={[styles.primaryText, { color: colors.surface }]}>{tr('Dramatizar este capítulo')}</Text>
-            </Pressable>
+            <Boton label={tr('Dramatizar este capítulo')} icono={DramaIcon} onPress={() => drama.record()} ancho />
             <Text style={[styles.note, { color: colors.muted }]}>{tr('Tarda unos minutos. Cada cuenta puede dramatizar un capítulo al día.')}</Text>
           </>
         )}
@@ -130,10 +124,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
         {drama.estado === 'listo' && !drama.inicial && (
           <>
             <Text style={[styles.body, { color: colors.text }]}>¡Listo! Ya quedó para todos, en la {version.sigla}.</Text>
-            <Pressable onPress={escuchar} accessibilityRole="button" style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
-              <PlayIcon color={colors.surface} size={20} />
-              <Text style={[styles.primaryText, { color: colors.surface }]}>Escuchar · {Math.max(1, Math.round(drama.duracion / 60))} min</Text>
-            </Pressable>
+            <Boton label={`Escuchar · ${Math.max(1, Math.round(drama.duracion / 60))} min`} icono={PlayIcon} onPress={escuchar} ancho />
           </>
         )}
 
@@ -143,10 +134,7 @@ export default function DramatizarHoja({ book, chapter, title, colors, onClose }
               Este capítulo se grabó antes de la dirección nueva. Puedes escucharlo así o rehacerlo con escenas de corrido, voces fijas,
               sonidos reales y música; mientras se rehace, nadie lo puede escuchar.
             </Text>
-            <Pressable onPress={escuchar} accessibilityRole="button" style={({ pressed }) => [styles.primary, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
-              <PlayIcon color={colors.surface} size={20} />
-              <Text style={[styles.primaryText, { color: colors.surface }]}>Escuchar · {Math.max(1, Math.round(drama.duracion / 60))} min</Text>
-            </Pressable>
+            <Boton label={`Escuchar · ${Math.max(1, Math.round(drama.duracion / 60))} min`} icono={PlayIcon} onPress={escuchar} ancho />
             <Pressable
               onPress={() => drama.record(true)}
               accessibilityRole="button"

@@ -44,6 +44,7 @@ import {
   tareaDe,
 } from '../src/lib/retoTexto';
 import { notifyUser, type Aviso } from './_push';
+import { revisarTexto } from './_moderar';
 
 export const RETOS_SCHEMA = `
 create table if not exists retos (
@@ -529,12 +530,15 @@ export function retosActions({ auth, quien: quienEs, fail, codigoDe }: Helpers) 
       abierto(r, fail);
       const t = texto(body.texto, MAX_ABIERTA);
       if (!t) throw fail('Escribe tu respuesta');
+      // Lo que no puede ir no se guarda; lo que suena a riesgo se guarda solo para quien lo escribió.
+      const revision = await revisarTexto(sql, t, 'reto', (msg) => fail(msg, 400));
       const m = await mia(sql, r.codigo, q);
       if ((m?.elecciones.length ?? 0) < r.preguntas.length) throw fail('Responde primero las preguntas', 409);
       // Sin cuenta no hay nombre que mostrar: va como «Alguien».
       const anonima = !yo || body.anonima === true;
       await sql`
-        update reto_respuestas set abierta = ${t}, anonima = ${anonima}, terminado = coalesce(terminado, now())
+        update reto_respuestas set abierta = ${t}, anonima = ${anonima}, terminado = coalesce(terminado, now()),
+          oculta = oculta or ${revision.tipo === 'riesgo'}
         where reto = ${r.codigo} and quien = ${q}`;
       // La primera vez que lo termina, le aviso a quien se lo pasó (una vez por persona) con cuántos van por él.
       if (m && !m.terminado && m.invitado_por && m.invitado_por !== yo?.id) {

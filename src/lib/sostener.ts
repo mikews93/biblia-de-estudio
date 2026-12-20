@@ -45,6 +45,18 @@ export const ENLACE_CANCELAR: string | null = 'https://billing.stripe.com/p/logi
 export const CORREO_SOSTENER = 'zarza@migueblanco.com';
 
 /**
+ * La carta de quien hace Zarza, arriba de /sostener (Mike eligió el 2026-12-19 que lo pida una persona, no una marca).
+ * `foto`: la ruta de su foto en public/ cuando la mande; mientras tanto, la inicial.
+ */
+export const CARTA: { nombre: string; firma: string; foto: string | null; texto: string } = {
+  nombre: 'Miguel',
+  firma: 'Miguel Blanco · hago Zarza desde Envigado',
+  foto: null,
+  texto:
+    'Soy Miguel. Hago Zarza con la ayuda de Dios y de unas pocas personas, para que cualquiera pueda estudiar la Biblia sin pagar y sin anuncios. Las voces y la IA cuestan cada día. Si Zarza te ha servido, siembra lo que te nazca; y si no, sigue leyendo: es tuya igual.',
+};
+
+/**
  * Lo que tiene quien siembra mientras su aporte vale, según el monto (los NIVELES de api/_sembrar.ts; si se cambian
  * allí, aquí también). Quien no siembra: 15 preguntas, 10 estudios, 3 pódcasts y 1 dramatizado al día.
  */

@@ -363,13 +363,14 @@ export class Quilate {
 export const quilate = Quilate.fromEnv({ environment: process.env.VERCEL_ENV, appVersion: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), maxRetries: 2, source: 'api' });
 
 /**
- * Registros (ADR 0008 de Quilate): Vercel Hobby guarda los registros de las funciones solo una hora. Los avisos y errores
- * de la consola también van a Quilate, que los guarda 30 días; `console.log` se queda solo en Vercel. Cada uno sale
- * después de responder, como las trazas. Lo que parece una llave sale tachado.
+ * Registros (ADR 0008 de Quilate): Zarza no usa Observability Plus de Vercel (se sacó el 2026-12-19 por costo), así que
+ * Vercel guarda los registros de las funciones solo 3 días. Todo lo que se escribe en la consola (log, warn y error)
+ * también va a Quilate, que lo guarda 30 días. Los avisos y errores salen en cuanto se escriben; `console.log` sale con
+ * las trazas, después de responder. Lo que parece una llave sale tachado.
  */
 // El aviso de Node al arrancar en frío («ExperimentalWarning: vm.USE_MAIN_CONTEXT…») sale por console.error en cada
 // función y tapaba los errores de verdad: se queda en Vercel y no va a Quilate.
-const quitarCaptura = quilate.captureConsole(console, { levels: ['warn', 'error'], ignore: [/^\(node:\d+\) ExperimentalWarning:/] });
+const quitarCaptura = quilate.captureConsole(console, { levels: ['info', 'warn', 'error'], ignore: [/^\(node:\d+\) ExperimentalWarning:/] });
 const conEnvio = (['warn', 'error'] as const).map((metodo) => {
   const anterior = console[metodo];
   console[metodo] = (...partes: unknown[]) => { anterior.apply(console, partes); waitUntil(quilate.flush()); };
