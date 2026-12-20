@@ -14,15 +14,18 @@ import InvitacionAvisos from '@/components/InvitacionAvisos';
 import { invitacionAqui } from '@/components/InvitarApp';
 import MuroCandado from '@/components/MuroCandado';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
-import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
+import { Boton } from '@/components/ds/Boton';
+import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, ConcordanceIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
 import { permiso, soporte, tocaInvitarLeer, useAvisos } from '@/lib/avisos';
 import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
-import { Book, getBooks, getPlaces } from '@/lib/data';
+import { concordanceHref } from '@/lib/concordancia';
+import { Book, type Rara, getBooks, getPlaces, getRaras } from '@/lib/data';
 import { claveCerrada, elegirSugerencia, type Sugerencia } from '@/lib/finCapitulo';
 import { DEJO_CAPITULO, abiertaCapitulo, muroCapitulo, preguntaCapitulo } from '@/lib/muroTexto';
 import { hallazgosDe } from '@/lib/patrones';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
+import { formatRef } from '@/lib/refs';
 import { questionFor, seasonTint } from '@/lib/retos';
 import { WEEKLY_GOAL, markChapterRead, useProgress, weekDays } from '@/lib/progress';
 import { pedirResenaSiToca } from '@/lib/resena';
@@ -79,17 +82,23 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
     clave: string;
     places: string[];
     sermones: number;
-  }>({ clave: '', places: [], sermones: 0 });
+    rara: Rara | null;
+  }>({ clave: '', places: [], sermones: 0, rara: null });
   const [cerradas, setCerradas] = useState<string[] | null>(null);
   const [mas, setMas] = useState(false);
   useEffect(() => {
     let vivo = true;
-    Promise.all([getPlaces(book.id, chapter).catch(() => []), sermonesDe(book.id, chapter).catch(() => [])]).then(([p, l]) => {
+    Promise.all([
+      getPlaces(book.id, chapter).catch(() => []),
+      sermonesDe(book.id, chapter).catch(() => []),
+      getRaras(book.id, chapter).catch(() => [] as Rara[]),
+    ]).then(([p, l, r]) => {
       if (vivo)
         setDatos({
           clave: `${book.id}.${chapter}`,
           places: p.map((x) => x.name),
           sermones: l.length,
+          rara: r[0] ?? null,
         });
     });
     return () => {
@@ -98,6 +107,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   }, [book.id, chapter]);
   const places = datos.clave === clave ? datos.places : [];
   const sermones = datos.clave === clave ? datos.sermones : 0;
+  const rara = datos.clave === clave && books.length > 0 ? datos.rara : null;
   useEffect(() => {
     AsyncStorage.getItem(CERRADAS)
       .then((raw) => setCerradas(raw ? JSON.parse(raw) : []))
@@ -137,6 +147,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             avisos: conAvisos,
             pregunta: done,
             hallazgo: hallazgosDe(book.id, chapter).length > 0,
+            rara: !!rara,
             sermones: sermones > 0,
             mapa: places.length > 0,
             juntos: true,
@@ -153,6 +164,8 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
   };
 
   const slug = BOOK_SLUGS[book.id] ?? book.id;
+  // La concordancia de la palabra, con el versículo de aquí marcado.
+  const raraHref = (r: Rara) => concordanceHref(r.s, `${book.id}.${chapter}.${r.v}`);
   const mapaHref = `/mapa/${slug}/${chapter}`;
   const sermonesHref = `/sermones?libro=${book.id}&cap=${chapter}`;
   const mapaEtiqueta = `Ver en el mapa ${places.length === 1 ? 'el lugar' : `los ${places.length} lugares`} de este capítulo ›`;
@@ -312,6 +325,11 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           </Tarjeta>
         )}
         {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
+        {sugerencia === 'rara' && rara && (
+          <Tarjeta colors={colors} over={t('Lo que casi nadie nota')} icono={<ConcordanceIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('rara')} testID="casi-nadie-nota">
+            <CasiNadieNota rara={rara} book={book} chapter={chapter} books={books} colors={colors} onVer={() => ir(raraHref(rara))} />
+          </Tarjeta>
+        )}
         {sugerencia === 'sermones' && (
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />
         )}
@@ -414,6 +432,15 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
 
       {mas && (
         <HojaMas colors={colors} titulo={t('Más de {name} {chapter}', { name: book.name, chapter })} onClose={() => setMas(false)}>
+          {rara && sugerencia !== 'rara' && (
+            <FilaHoja
+              colors={colors}
+              icono={<ConcordanceIcon color={colors.accent} size={20} />}
+              titulo={t('Lo que casi nadie nota: {lema}', { lema: rara.l })}
+              detalle={t('«{glosa}» sale solo {n} veces en toda la Biblia', { glosa: rara.g, n: rara.otros.length + 1 })}
+              onPress={deHoja(() => ir(raraHref(rara)))}
+            />
+          )}
           {sermones > 0 && (
             <FilaHoja
               colors={colors}
@@ -466,6 +493,28 @@ function Fila({ colors, texto, onPress }: { colors: Colors; texto: string; onPre
     <Pressable onPress={onPress} style={[styles.fila, { borderColor: colors.border }]} accessibilityRole="link">
       <Text style={{ color: colors.text, fontSize: 13, flex: 1 }}>{texto}</Text>
     </Pressable>
+  );
+}
+
+/**
+ * «Lo que casi nadie nota» (PR #276): una palabra del original de este capítulo que sale solo 2 o 3 veces en toda la
+ * Biblia, y dónde más. Los datos salen de la concordancia de STEPBible (pipeline/build_data.py, raras/<libro>/<cap>.json).
+ */
+function CasiNadieNota({ rara, book, chapter, books, colors, onVer }: { rara: Rara; book: Book; chapter: number; books: Book[]; colors: Colors; onVer: () => void }) {
+  const veces = rara.otros.length + 1;
+  const otros = rara.otros.map((r) => formatRef(r, books));
+  const lista = otros.length === 1 ? otros[0] : `${otros.slice(0, -1).join(', ')} ${t('y')} ${otros[otros.length - 1]}`;
+  return (
+    <View>
+      <Text style={[styles.raraLema, { color: colors.text }]}>
+        {rara.l}
+      </Text>
+      <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
+        {t('«{glosa}», en {name} {chapter}:{v}, sale solo', { glosa: rara.g, name: book.name, chapter, v: rara.v })}{' '}
+        <Text style={{ fontWeight: '700' }}>{t('{n} veces', { n: veces })}</Text> {t('en toda la Biblia. También en {lista}.', { lista })}
+      </Text>
+      <Boton label={t('Ver dónde y compararlos')} variante="quieto" tamano="chico" rol="link" onPress={onVer} style={{ alignSelf: 'flex-start', marginTop: 6, marginLeft: -10 }} />
+    </View>
   );
 }
 
@@ -553,6 +602,8 @@ function FilaHoja({
 }
 
 const styles = StyleSheet.create({
+  // El hebreo se alinearía solo a la derecha: a la izquierda, como el resto de la tarjeta.
+  raraLema: { fontFamily: serif, fontSize: 30, lineHeight: 38, marginBottom: 2, textAlign: 'left', writingDirection: 'ltr' },
   wrap: { alignItems: 'center', marginTop: 32, gap: 14 },
   ornament: { width: 48, height: 2, borderRadius: 1, marginBottom: 6 },
   franja: {
