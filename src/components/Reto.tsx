@@ -68,7 +68,7 @@ export default function Reto({ def, books, focus }: { def: PlanDef; books: Book[
 
   return (
     <>
-      <Hero def={def} tint={tint} colors={colors} run={run} plan={mine} today={today} />
+      <Hero def={def} tint={tint} colors={colors} run={run} plan={mine} today={today} books={books} />
       {mine ? (
         <Joined def={def} plan={mine} books={books} tint={tint} colors={colors} dates={run.dates} focus={focus} />
       ) : (
@@ -85,6 +85,7 @@ function Hero({
   run,
   plan,
   today,
+  books,
 }: {
   def: PlanDef;
   tint: Tint;
@@ -92,8 +93,14 @@ function Hero({
   run: ReturnType<typeof seasonRun>;
   plan?: MyPlan;
   today: string;
+  books: Book[];
 }) {
   const index = run.dates.indexOf(today);
+  // Quien ya está en el reto ve arriba cuánto lleva y lo de hoy a un toque, antes de bajar al calendario.
+  const enCurso = !!plan && !plan.finished && index >= 0 && index < plan.readings.length;
+  const llevas = plan ? Object.keys(plan.done).length : 0;
+  const leidoHoy = enCurso && plan.done[index] !== undefined;
+  const lecturaHoy = enCurso ? readingsLabel(plan, [index], books) : '';
   const status = plan?.finished
     ? t('Terminado el {shortDate}', { shortDate: shortDate(plan.finished) })
     : run.end < today
@@ -131,6 +138,25 @@ function Hero({
           <Fact label={t('~5 min al día')} tint={tint} colors={colors} />
         </View>
         <Text style={[styles.status, { color: tint.accent }]}>{status}</Text>
+        {enCurso && (
+          <View testID="reto-hoy">
+            <Text style={{ color: colors.text, fontSize: 15, marginTop: 4 }}>
+              {llevas === 1 ? t('Llevas 1 lectura de {n}', { n: run.dates.length }) : t('Llevas {llevas} lecturas de {n}', { llevas, n: run.dates.length })}
+            </Text>
+            <Boton
+              label={leidoHoy ? t('Hoy ya leíste {x}', { x: lecturaHoy }) : t('Leer lo de hoy: {x}', { x: lecturaHoy })}
+              hecho={leidoHoy}
+              variante={leidoHoy ? 'contorno' : 'primario'}
+              rol="link"
+              style={{ alignSelf: 'flex-start', marginTop: 12 }}
+              testID="reto-leer-hoy"
+              onPress={() => {
+                const [b, c] = plan.readings[index];
+                navigate(() => router.push(chapterHref(b, c)), 'forward');
+              }}
+            />
+          </View>
+        )}
         <Text style={[styles.meaning, { color: colors.muted }]}>{tint.meaning}</Text>
       </View>
     </Appear>

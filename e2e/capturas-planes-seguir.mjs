@@ -62,6 +62,11 @@ for (const [tema, desktop, k] of [['claro', false, 'm'], ['oscuro', false, 'o'],
     await p.getByTestId('hoy-plan-destacado').waitFor({ timeout: 30000 });
     await alCentro(p, 'sigue-donde-ibas');
     await shot(p, `${k}-1-hoy-reto-del-dia`);
+    // 7 · Al tocarlo abre el reto en el día de hoy: primero se ve cuánto lleva, luego la lectura.
+    await p.getByTestId('hoy-plan-destacado').click();
+    await p.waitForURL(/\/planes\/adviento\?dia=\d+/);
+    await wait(1500);
+    await shot(p, `${k}-7-reto-al-tocar`);
     await ctx.close();
   }
   // 2 · Hoy: quien vuelve a su plan tras unos días («Retoma tu plan»), sin contar lo que no hizo.

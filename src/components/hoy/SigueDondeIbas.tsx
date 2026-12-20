@@ -9,7 +9,6 @@ import type { Book } from '@/lib/data';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
 import { type MyPlan, type Words, lecturaDeHoy, parseDate, planDays, planDef, todayKey } from '@/lib/planes';
 import { seasonTint } from '@/lib/retos';
-import { chapterHref } from '@/lib/routes';
 import { type Colors, serif } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
@@ -154,7 +153,7 @@ export function planQueToca(plans: MyPlan[], books: Book[], words: Words | null,
 const diasEntre = (a: string, b: string) => Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 86_400_000);
 
 /**
- * Un plan o reto en curso como fila: lo que toca hoy y cuántos días van. Abre la lectura que toca. Con `destacada`, es
+ * Un plan o reto en curso como fila: lo que toca hoy y cuántos días van. Abre el plan en el día de hoy, con el avance. Con `destacada`, es
  * la fila principal de Hoy (la lectura del día). En un reto atrasado lleva a lo de hoy, no al día 1: lo de antes espera.
  */
 export function PlanFila({
@@ -175,7 +174,7 @@ export function PlanFila({
   const def = planDef(plan.def, books);
   const days = planDays(plan, def, words);
   const today = todayKey();
-  const { dia: diaIdx, pendiente, hechoHoy, atrasados, ultima, status } = lecturaDeHoy(plan, days, today);
+  const { dia: diaIdx, hechoHoy, atrasados, ultima, status } = lecturaDeHoy(plan, days, today);
   const juntos = fraseEnPlan(useEnPlan(plan.def), !!def?.season);
   const tint = def?.season ? seasonTint(def.season, colors) : null;
   const esperando = plan.started > today;
@@ -196,9 +195,9 @@ export function PlanFila({
         : [dia ? `Hoy: ${hoy}` : null, numero, atrasados > 1 ? t('{n} días esperan, sin prisa', { n: atrasados }) : juntos].filter(Boolean).join(' · ');
   const abrir = () => {
     tocar('hoy', destacada ? 'plan-hoy' : 'plan');
-    if (esperando || pendiente === undefined || hechoHoy) return navigate(() => router.push(`/planes/${plan.def}`), 'forward');
-    const [b, c] = plan.readings[pendiente];
-    navigate(() => router.push(chapterHref(b, c)), 'forward');
+    // Primero el plan, con el día de hoy a la vista: se ve cuánto lleva antes de leer (Mike, 2026-12-20).
+    const foco = def?.season && diaIdx !== null && !esperando ? `?dia=${diaIdx + 1}` : '';
+    navigate(() => router.push(`/planes/${plan.def}${foco}` as never), 'forward');
   };
   return (
     <FilaHoy
