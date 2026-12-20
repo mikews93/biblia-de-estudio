@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { LampIcon } from '@/components/icons';
+import Brasa from '@/components/sembrar/Brasa';
+import Noche, { NOCHE } from '@/components/sembrar/Noche';
 import { usePlans } from '@/lib/planes';
 import { contarSembrar, responderInvitacion, useSembrar } from '@/lib/sembrar';
 import { invitacionDeHoy } from '@/lib/sembrarTexto';
@@ -40,15 +41,17 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
   }, []);
   const inv = { titulo, texto };
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="invitacion-sembrar">
-      <View style={styles.head}>
-        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-          <LampIcon color={colors.accent} size={20} />
+    <Noche style={styles.card} testID="invitacion-sembrar" resplandor="izquierda">
+      <View style={styles.fila}>
+        <View style={styles.llama}>
+          <Brasa size={44} />
         </View>
-        <Text style={[styles.kicker, { color: colors.accent }]}>{t('Sostén Zarza')}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.kicker, { color: NOCHE.fuego }]}>{t('Sostén Zarza')}</Text>
+          <Text style={[styles.title, { color: NOCHE.text }]}>{inv.titulo}</Text>
+        </View>
       </View>
-      <Text style={[styles.title, { color: colors.text }]}>{inv.titulo}</Text>
-      <Text style={[styles.body, { color: colors.muted }]}>{inv.texto}</Text>
+      <Text style={[styles.body, { color: NOCHE.muted }]}>{inv.texto}</Text>
       <View style={styles.buttons}>
         <Pressable
           onPress={() => {
@@ -56,9 +59,9 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
             navigate(() => router.push('/sostener'), 'forward');
           }}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { backgroundColor: colors.accentSoft }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: NOCHE.fuego }, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, { color: colors.accent }]}>{t('Quiero sembrar')}</Text>
+          <Text style={[styles.label, { color: '#2A1405' }]}>{t('Quiero sembrar')}</Text>
         </Pressable>
         <Pressable
           onPress={() => {
@@ -66,24 +69,47 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
             responderInvitacion();
           }}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { borderColor: colors.border, borderWidth: 1 }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { borderColor: NOCHE.border, borderWidth: 1 }, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, { color: colors.text }]}>{t('Ahora no')}</Text>
+          <Text style={[styles.label, { color: NOCHE.text }]}>{t('Ahora no')}</Text>
         </Pressable>
       </View>
-    </View>
+    </Noche>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 20 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  icon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  kicker: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
-  title: { fontFamily: serif, fontSize: 21, fontWeight: '700', marginTop: 12 },
-  body: { fontSize: 15, lineHeight: 22, marginTop: 6 },
+  card: { padding: 20 },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  llama: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: -12,
+  },
+  kicker: {
+    fontSize: 11,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+  },
+  title: {
+    fontFamily: serif,
+    fontSize: 21,
+    lineHeight: 27,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  body: { fontSize: 15, lineHeight: 22, marginTop: 10 },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  button: { flex: 1, borderRadius: 18, paddingVertical: 11, alignItems: 'center' },
-  label: { fontWeight: '700', fontSize: 14 },
-  pressed: { opacity: 0.75 },
+  button: {
+    flex: 1,
+    borderRadius: 18,
+    minHeight: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontWeight: '800', fontSize: 14 },
+  pressed: { opacity: 0.8 },
 });

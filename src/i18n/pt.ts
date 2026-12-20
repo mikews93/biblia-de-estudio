@@ -3701,6 +3701,18 @@ const pt: Record<string, string> = {
   "Soy Miguel. Hago Zarza con la ayuda de Dios y de unas pocas personas, para que cualquiera pueda estudiar la Biblia sin pagar y sin anuncios. Las voces y la IA cuestan cada día. Si Zarza te ha servido, siembra lo que te nazca; y si no, sigue leyendo: es tuya igual.": "Sou o Miguel. Faço o Zarza com a ajuda de Deus e de algumas poucas pessoas, para que qualquer um possa estudar a Bíblia sem pagar e sem anúncios. As vozes e a IA custam todos os dias. Se o Zarza te ajudou, semeie o que sentir no coração; e se não, continue lendo: ele é seu do mesmo jeito.",
   "Hay palabras que aquí no van. ¿Lo dices de otra manera?": "Algumas palavras não cabem aqui. Pode dizer de outro jeito?",
   "Para cuidar a todos, aquí no van enlaces, teléfonos, correos ni usuarios de otras redes.": "Para cuidar de todos, aqui não vão links, telefones, e-mails nem perfis de outras redes.",
+  "Que la zarza siga ardiendo": "Que a sarça continue ardendo",
+  "Zarza es gratis, sin anuncios y sin vender datos. Las voces y la IA cuestan cada mes, y personas como tú lo sostienen para que nadie tenga que pagar por estudiar la Biblia.": "Zarza é gratuita, sem anúncios e sem vender dados. As vozes e a IA custam todo mês, e pessoas como você a sustentam para que ninguém precise pagar para estudar a Bíblia.",
+  "«La zarza ardía en fuego, y la zarza no se consumía.» Éxodo 3:2": "“A sarça ardia no fogo, e a sarça não se consumia.” Êxodo 3:2",
+  "Elige qué sembrar": "Escolha o que semear",
+  "Cada mes, para alguien que todavía no conoces.": "Todo mês, para alguém que você ainda não conhece.",
+  "Sembrar {monto} USD al mes": "Semear {monto} USD por mês",
+  "Tarjeta o billetera digital · cancelas cuando quieras, sin explicar nada.": "Cartão ou carteira digital · cancele quando quiser, sem explicar nada.",
+  "o también": "ou também",
+  "QUIEN SIEMBRA": "QUEM SEMEIA",
+  "Dos conversaciones de Ana y Tomás sobre un capítulo, para quien las escuche después.": "Duas conversas de Ana e Tomás sobre um capítulo, para quem ouvir depois.",
+  "Un capítulo contado con voces, música y sonidos.": "Um capítulo contado com vozes, música e sons.",
+  "Que alguien le pregunte a la Biblia todo un mes sin pagar nada.": "Que alguém pergunte à Bíblia um mês inteiro sem pagar nada.",
 };
 
 export default pt;

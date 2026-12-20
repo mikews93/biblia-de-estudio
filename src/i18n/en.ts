@@ -3701,6 +3701,18 @@ const en: Record<string, string> = {
   "Soy Miguel. Hago Zarza con la ayuda de Dios y de unas pocas personas, para que cualquiera pueda estudiar la Biblia sin pagar y sin anuncios. Las voces y la IA cuestan cada día. Si Zarza te ha servido, siembra lo que te nazca; y si no, sigue leyendo: es tuya igual.": "I'm Miguel. I make Zarza with God's help and a few people, so anyone can study the Bible without paying and without ads. The voices and the AI cost money every day. If Zarza has helped you, sow whatever you feel led to; and if not, keep reading: it's yours all the same.",
   "Hay palabras que aquí no van. ¿Lo dices de otra manera?": "Some words don't belong here. Could you say it another way?",
   "Para cuidar a todos, aquí no van enlaces, teléfonos, correos ni usuarios de otras redes.": "To keep everyone safe, links, phone numbers, emails and social media handles aren't allowed here.",
+  "Que la zarza siga ardiendo": "Keep the bush burning",
+  "Zarza es gratis, sin anuncios y sin vender datos. Las voces y la IA cuestan cada mes, y personas como tú lo sostienen para que nadie tenga que pagar por estudiar la Biblia.": "Zarza is free, with no ads and no selling of data. The voices and the AI cost money every month, and people like you sustain it so no one has to pay to study the Bible.",
+  "«La zarza ardía en fuego, y la zarza no se consumía.» Éxodo 3:2": "“The bush burned with fire, and the bush was not consumed.” Exodus 3:2",
+  "Elige qué sembrar": "Choose what to sow",
+  "Cada mes, para alguien que todavía no conoces.": "Every month, for someone you haven't met yet.",
+  "Sembrar {monto} USD al mes": "Sow {monto} USD a month",
+  "Tarjeta o billetera digital · cancelas cuando quieras, sin explicar nada.": "Card or digital wallet · cancel anytime, no questions asked.",
+  "o también": "or also",
+  "QUIEN SIEMBRA": "WHEN YOU SOW",
+  "Dos conversaciones de Ana y Tomás sobre un capítulo, para quien las escuche después.": "Two conversations between Ana and Tomás about a chapter, for whoever listens next.",
+  "Un capítulo contado con voces, música y sonidos.": "A chapter told with voices, music and sound.",
+  "Que alguien le pregunte a la Biblia todo un mes sin pagar nada.": "Someone gets to ask the Bible questions for a whole month without paying.",
 };
 
 export default en;

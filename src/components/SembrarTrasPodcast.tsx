@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import Brasa from '@/components/sembrar/Brasa';
+import Noche, { NOCHE } from '@/components/sembrar/Noche';
 import { useAccount } from '@/lib/comunidad';
 import { contarSembrar, useSembrar, vioInvitacionPodcast } from '@/lib/sembrar';
 import { invitacionPodcast, queSiembra } from '@/lib/sembrarTexto';
@@ -26,7 +28,13 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
   const toca =
     sembrar.ready &&
     settings.modo === 'general' &&
-    invitacionPodcast({ ...sembrar, hoy: todayKey(), abierto: HAY_SOSTENER && HAY_APORTES, tranquila: settings.tranquila, mesCubierto: mesCubierto() });
+    invitacionPodcast({
+      ...sembrar,
+      hoy: todayKey(),
+      abierto: HAY_SOSTENER && HAY_APORTES,
+      tranquila: settings.tranquila,
+      mesCubierto: mesCubierto(),
+    });
 
   // La primera vez que aparece: queda vista por un mes y se cuenta.
   useEffect(() => {
@@ -47,10 +55,20 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
 
   return (
     <Appear>
-      <View style={[styles.caja, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="sembrar-podcast">
-        <Text style={[styles.kicker, { color: colors.warm }]}>{t('Sembrar el próximo')}</Text>
-        <Text style={[styles.titulo, { color: colors.text }]}>{t('Este pódcast se grabó para ti y quedó para todos')}</Text>
-        <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
+      <Noche style={styles.caja} testID="sembrar-podcast">
+        <View style={styles.cabeza}>
+          <Brasa size={64} />
+          <Text style={[styles.kicker, { color: NOCHE.fuego }]}>{t('Sembrar el próximo')}</Text>
+          <Text style={[styles.titulo, { color: NOCHE.text }]}>{t('Este pódcast se grabó para ti y quedó para todos')}</Text>
+        </View>
+        <Text
+          style={{
+            color: NOCHE.muted,
+            fontSize: 15,
+            lineHeight: 22,
+            textAlign: 'center',
+          }}
+        >
           {t('Las voces cuestan cada vez que se graba uno. Si quieres, siembra el próximo para alguien que lo escuche después.')}
         </Text>
         <View style={styles.botones}>
@@ -58,10 +76,12 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
             onPress={sembrarAhora}
             accessibilityRole="button"
             testID="sembrar-podcast-si"
-            style={({ pressed }) => [styles.boton, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.boton, { backgroundColor: NOCHE.fuego }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={{ color: colors.background, fontWeight: '800', fontSize: 15 }}>{t(queSiembra(1))}</Text>
-            {!PAGO_PLAY && uno && <Text style={{ color: colors.background, fontSize: 12, opacity: 0.8 }}>{t('{monto} USD al mes', { monto: uno.monto })}</Text>}
+            <Text style={{ color: '#2A1405', fontWeight: '800', fontSize: 15 }}>{t(queSiembra(1))}</Text>
+            {!PAGO_PLAY && uno && (
+              <Text style={{ color: '#2A1405', fontSize: 12, opacity: 0.75 }}>{t('{monto} USD al mes', { monto: uno.monto })}</Text>
+            )}
           </Pressable>
           <Pressable
             onPress={() => {
@@ -70,20 +90,40 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
             }}
             accessibilityRole="button"
             testID="sembrar-podcast-no"
-            style={({ pressed }) => [styles.boton, { borderColor: colors.border, borderWidth: 1 }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.boton, { borderColor: NOCHE.border, borderWidth: 1 }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t('Ahora no')}</Text>
+            <Text style={{ color: NOCHE.text, fontWeight: '700', fontSize: 15 }}>{t('Ahora no')}</Text>
           </Pressable>
         </View>
-      </View>
+      </Noche>
     </Appear>
   );
 }
 
 const styles = StyleSheet.create({
-  caja: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, gap: 10, marginTop: 20 },
-  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
-  titulo: { fontFamily: serif, fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  caja: { paddingHorizontal: 20, paddingBottom: 20, gap: 12, marginTop: 20 },
+  cabeza: { alignItems: 'center', gap: 6 },
+  kicker: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  titulo: {
+    fontFamily: serif,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
+    textAlign: 'center',
+    maxWidth: 360,
+  },
   botones: { flexDirection: 'row', gap: 10, marginTop: 4 },
-  boton: { flex: 1, minHeight: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  boton: {
+    flex: 1,
+    minHeight: 54,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
 });

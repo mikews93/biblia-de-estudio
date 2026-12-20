@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Contexto, invitacionDeHoy, invitacionPodcast, queSiembra } from './sembrarTexto';
+import { Contexto, SIEMBRAS, invitacionDeHoy, invitacionPodcast, queSiembra } from './sembrarTexto';
 
 const base: Contexto = {
   hoy: '2027-03-10',
@@ -62,5 +62,12 @@ describe('invitar a sembrar sin presión', () => {
     expect(invitacionDeHoy({ ...base, terminados: [], hoy: '2026-12-15' })?.momento).toBe('diciembre');
     expect(invitacionDeHoy({ ...base, terminados: [], hoy: '2026-12-15', chaptersRead: 2 })).toBeNull();
     expect(invitacionDeHoy({ ...base, terminados: [], chaptersRead: 0 })).toBeNull();
+  });
+});
+
+describe('SIEMBRAS', () => {
+  it('cada monto dice lo mismo que queSiembra, de menor a mayor', () => {
+    expect(SIEMBRAS.map((s) => s.monto)).toEqual([1, 3, 5]);
+    for (const s of SIEMBRAS) expect(queSiembra(s.monto)).toBe(s.titulo);
   });
 });

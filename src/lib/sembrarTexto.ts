@@ -99,6 +99,13 @@ export function invitacionPodcast(c: Pick<Contexto, 'hoy' | 'abierto' | 'aporta'
   return !c.podcast || c.podcast === c.hoy || diasEntre(c.podcast, c.hoy) >= DIAS_ENTRE_INVITACIONES;
 }
 
+/** Lo que siembra cada aporte al mes, con lo que hace posible para alguien más (impacto concreto). */
+export const SIEMBRAS = [
+  { monto: 1, titulo: 'Siembra 2 pódcasts', detalle: 'Dos conversaciones de Ana y Tomás sobre un capítulo, para quien las escuche después.' },
+  { monto: 3, titulo: 'Siembra un dramatizado', detalle: 'Un capítulo contado con voces, música y sonidos.' },
+  { monto: 5, titulo: 'Siembra un mes de preguntas', detalle: 'Que alguien le pregunte a la Biblia todo un mes sin pagar nada.' },
+] as const;
+
 /**
  * Lo que siembra cada aporte, para que se pueda imaginar (impacto concreto). Estimado con lo que cuestan hoy las voces
  * (un pódcast ≈ 0,40 USD) y la IA; si cambian mucho, se ajusta aquí.
