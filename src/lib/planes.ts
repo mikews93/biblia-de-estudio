@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 import { lanzarConfeti } from './confeti';
+import { tocar } from './toques';
 import { Book, getWords } from './data';
 import { getEstudioReel, planEstudioId } from './estudiosReel';
 import { PLANS, PlanDef } from './planesCatalogo';
@@ -42,13 +43,19 @@ export type MyPlan = {
   reflections?: Record<number, string>;
   /** Cuándo dijo que leería (decir cuándo ayuda a hacerlo; hilo de la psicología de los retos). */
   momento?: MomentoLectura;
+  /**
+   * Solo en los retos de temporada: el día desde el que la persona decidió seguir («Seguir desde hoy»). Lo de antes
+   * queda para leer cuando quiera, pero ya no cuenta como atrasado ni hace falta para terminar el reto.
+   */
+  desde?: number;
 };
 
 export type MomentoLectura = 'manana' | 'mediodia' | 'noche';
-export const MOMENTOS_LECTURA: { id: MomentoLectura; label: string; frase: string }[] = [
-  { id: 'manana', label: 'Al despertar', frase: 'al despertar' },
-  { id: 'mediodia', label: 'A mediodía', frase: 'a mediodía' },
-  { id: 'noche', label: 'Antes de dormir', frase: 'antes de dormir' },
+/** `minuto`: la hora del aviso si la persona quiere que se lo recuerden a ese momento (minutos del día). */
+export const MOMENTOS_LECTURA: { id: MomentoLectura; label: string; frase: string; minuto: number }[] = [
+  { id: 'manana', label: 'Al despertar', frase: 'al despertar', minuto: 7 * 60 },
+  { id: 'mediodia', label: 'A mediodía', frase: 'a mediodía', minuto: 12 * 60 + 30 },
+  { id: 'noche', label: 'Antes de dormir', frase: 'antes de dormir', minuto: 21 * 60 },
 ];
 
 /**
@@ -132,10 +139,7 @@ registrar<MyPlan[]>({
       if (kind === 'd') plan.done[Number(i)] = v as string;
       if (kind === 'r') (plan.reflections ??= {})[Number(i)] = v as string;
     }
-    for (const plan of plans.values()) {
-      const dates = Object.values(plan.done);
-      if (dates.length >= plan.readings.length) plan.finished = dates.sort().at(-1);
-    }
+    for (const plan of plans.values()) if (terminado(plan)) plan.finished = Object.values(plan.done).sort().at(-1);
     // Se conserva el orden que tenía el dispositivo; los planes que llegan de otro van primero.
     const order = antes.map((p) => p.id);
     return [...plans.values()].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
@@ -262,7 +266,8 @@ export function dayMinutes(plan: MyPlan, day: PlanDay, w: Words | null) {
 /** Dónde va la persona: el primer día con algo sin leer y, en temporada, el día que toca por fecha. */
 export function planStatus(plan: MyPlan, days: PlanDay[], today = todayKey()) {
   const isDone = (d: PlanDay) => d.readings.every((i) => plan.done[i]);
-  const next = days.findIndex((d) => !isDone(d));
+  const desde = days[0]?.date ? (plan.desde ?? 0) : 0;
+  const next = days.findIndex((d, i) => i >= desde && !isDone(d));
   const doneDays = days.filter(isDone).length;
   let scheduled: number | null = null;
   if (days[0]?.date) {
@@ -270,11 +275,35 @@ export function planStatus(plan: MyPlan, days: PlanDay[], today = todayKey()) {
     scheduled = idx;
   }
   /** Lecturas de temporada cuya fecha ya pasó y siguen sin leer. */
-  const behind = scheduled === null ? 0 : days.slice(0, scheduled + 1).filter((d) => !isDone(d)).length;
+  const behind = scheduled === null ? 0 : days.slice(desde, scheduled + 1).filter((d) => !isDone(d)).length;
   const remaining = days.length - doneDays;
   const weeks = remaining / Math.max(1, plan.daysPerWeek);
   const estimatedEnd = dateKey(addDays(parseDate(today), Math.ceil(weeks * 7) - 1));
   return { next: next === -1 ? null : next, doneDays, scheduled, behind, remaining, estimatedEnd };
+}
+
+/**
+ * Lo que toca hoy en un plan, para Hoy y el aviso: en los retos de temporada, el día de hoy (o el último que ya pasó) si
+ * no se ha leído, para que quien se atrasó no vuelva al día 1 sino a lo que lee todo el mundo hoy; en los demás, el
+ * primer día sin leer. `hechoHoy`: ya leyó algo del plan hoy. `atrasados`: días de temporada que pasaron sin leer.
+ */
+export function lecturaDeHoy(plan: MyPlan, days: PlanDay[], today = todayKey()) {
+  const status = planStatus(plan, days, today);
+  const isDone = (d: PlanDay) => d.readings.every((i) => plan.done[i]);
+  const hechoHoy = Object.values(plan.done).includes(today);
+  let dia = status.next;
+  if (status.scheduled !== null && status.scheduled >= 0 && !isDone(days[status.scheduled]) && status.scheduled >= (plan.desde ?? 0)) dia = status.scheduled;
+  const pendiente = dia !== null ? days[dia].readings.find((i) => !plan.done[i]) : undefined;
+  // Los atrasados son los de antes del día que toca (el de hoy ya no es atraso).
+  const atrasados = Math.max(0, status.behind - (dia !== null && dia === status.scheduled ? 1 : 0));
+  const ultima = Object.values(plan.done).sort().at(-1);
+  return { dia, pendiente, hechoHoy, atrasados, ultima, status };
+}
+
+/** ¿Terminó el plan? Todo leído, o (en un reto donde decidió seguir desde un día) todo lo de ese día en adelante. */
+export function terminado(plan: Pick<MyPlan, 'readings' | 'done' | 'desde'>) {
+  const desde = plan.desde ?? 0;
+  return plan.readings.length > 0 && plan.readings.every((_, i) => i < desde || plan.done[i]);
 }
 
 // ——— Guardado ———
@@ -315,6 +344,12 @@ export async function fijarMomentoPlan(id: string, momento: MomentoLectura | nul
   );
 }
 
+/** «Seguir desde hoy»: lo atrasado de un reto queda para cuando quiera, sin contar como pendiente. */
+export async function seguirDesde(id: string, dia: number) {
+  await load();
+  save(state.plans.map((p) => (p.id === id ? { ...p, desde: dia } : p)));
+}
+
 export async function updatePlan(id: string, patch: Partial<Pick<MyPlan, 'minutes' | 'daysPerWeek'>>) {
   await load();
   save(state.plans.map((p) => (p.id === id ? { ...p, ...patch } : p)));
@@ -350,15 +385,19 @@ export async function markPlanReading(book: string, chapter: number) {
     const i = p.readings.findIndex(([b, c], idx) => b === book && c === chapter && !p.done[idx]);
     if (i === -1) return p;
     changed = true;
+    // Medir si se siguen los planes (sin saber quién): un día del plan leído, y si volvió tras 3 días o más.
+    const antes = Object.values(p.done).sort().at(-1);
+    tocar('plan', 'leyo-dia');
+    if (antes && parseDate(today).getTime() - parseDate(antes).getTime() >= 3 * 86_400_000) tocar('plan', 'retomo');
     const done = { ...p.done, [i]: today };
-    const finished = Object.keys(done).length === p.readings.length ? today : undefined;
+    const finished = terminado({ ...p, done }) ? today : undefined;
     return { ...p, done, finished };
   });
   if (!changed) return;
   // Terminar un plan o un reto de temporada: fuegos artificiales
-  const terminado = plans.some((p, i) => p.finished && !state.plans[i].finished);
+  const acabo = plans.some((p, i) => p.finished && !state.plans[i].finished);
   save(plans);
-  if (terminado) lanzarConfeti('fuegos');
+  if (acabo) lanzarConfeti('fuegos');
 }
 
 /** Planes activos que tienen este capítulo pendiente. */

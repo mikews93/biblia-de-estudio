@@ -4,12 +4,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import PlanIcon from '@/components/PlanIcon';
 import PortadaPlan from '@/components/PortadaPlan';
-import { ArrowRightIcon, ChevronDownIcon, ChevronRightIcon } from '@/components/icons';
+import { ArrowRightIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon } from '@/components/icons';
 import type { Book } from '@/lib/data';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
-import { type MyPlan, type Words, parseDate, planDays, planDef, planStatus, todayKey } from '@/lib/planes';
+import { type MyPlan, type Words, lecturaDeHoy, parseDate, planDays, planDef, todayKey } from '@/lib/planes';
 import { seasonTint } from '@/lib/retos';
-import { chapterHref } from '@/lib/routes';
 import { type Colors, serif } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
@@ -134,41 +133,87 @@ export function FilaHoy({ colors, icono, kicker, titulo, detalle, avance, acento
 
 const fecha = (s: string) => parseDate(s).toLocaleDateString('es', { day: 'numeric', month: 'long' });
 
-/** Un plan o reto en curso como fila: lo que toca hoy y cuántos días van. Abre la lectura que toca. */
-export function PlanFila({ plan, books, words, colors, primera }: { plan: MyPlan; books: Book[]; words: Words | null; colors: Colors; primera?: boolean }) {
+/**
+ * El plan que toca leer hoy, si hay uno: empezado, con algo pendiente y sin nada leído hoy (los retos de temporada
+ * primero, porque tienen fecha). Ese día del plan pasa a ser «lo que hay que leer» en Hoy (Mike, 2026-12-20: casi
+ * nadie seguía sus planes; se unían y no volvían a verlos).
+ */
+export function planQueToca(plans: MyPlan[], books: Book[], words: Words | null, today = todayKey()) {
+  const candidatos = plans
+    .filter((p) => !p.finished && p.started <= today)
+    .map((plan) => {
+      const def = planDef(plan.def, books);
+      return { plan, def, hoy: lecturaDeHoy(plan, planDays(plan, def, words), today) };
+    })
+    .filter((c) => c.hoy.pendiente !== undefined && !c.hoy.hechoHoy);
+  return candidatos.find((c) => c.def?.season) ?? candidatos[0] ?? null;
+}
+
+/** Días enteros entre dos fechas «AAAA-MM-DD». */
+const diasEntre = (a: string, b: string) => Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 86_400_000);
+
+/**
+ * Un plan o reto en curso como fila: lo que toca hoy y cuántos días van. Abre el plan en el día de hoy, con el avance. Con `destacada`, es
+ * la fila principal de Hoy (la lectura del día). En un reto atrasado lleva a lo de hoy, no al día 1: lo de antes espera.
+ */
+export function PlanFila({
+  plan,
+  books,
+  words,
+  colors,
+  primera,
+  destacada,
+}: {
+  plan: MyPlan;
+  books: Book[];
+  words: Words | null;
+  colors: Colors;
+  primera?: boolean;
+  destacada?: boolean;
+}) {
   const def = planDef(plan.def, books);
   const days = planDays(plan, def, words);
-  const status = planStatus(plan, days);
+  const today = todayKey();
+  const { dia: diaIdx, hechoHoy, atrasados, ultima, status } = lecturaDeHoy(plan, days, today);
   const juntos = fraseEnPlan(useEnPlan(plan.def), !!def?.season);
   const tint = def?.season ? seasonTint(def.season, colors) : null;
-  const esperando = plan.started > todayKey();
-  const dia = status.next !== null ? days[status.next] : null;
-  const pendiente = dia?.readings.find((i) => !plan.done[i]);
+  const esperando = plan.started > today;
+  const dia = diaIdx !== null ? days[diaIdx] : null;
   const hoy = dia ? readingsLabel(plan, dia.readings, books) : '';
-  const kicker = tint ? t('Reto de {name}', { name: tint.name }) : 'Tu plan';
+  const nombre = tint ? t('Reto de {name}', { name: tint.name }) : t('Tu plan');
+  // Quien vuelve tras unos días: una bienvenida, nunca la cuenta de lo que no hizo.
+  const vuelve = !hechoHoy && !!ultima && diasEntre(ultima, today) >= 3;
+  const numero = diaIdx !== null && days.length ? t('día {Math} de {length}', { Math: diaIdx + 1, length: days.length }) : null;
+  const kicker = destacada ? (vuelve ? t('Retoma tu plan') : t('Hoy en tu plan')) : nombre;
+  const titulo = destacada ? hoy || plan.title : plan.title;
   const detalle = esperando
     ? t('Empieza el {fecha}', { fecha: fecha(plan.started) })
-    : [dia ? `Hoy: ${hoy}` : null, days.length ? t('día {Math} de {length}', { Math: Math.min(status.doneDays + 1, days.length), length: days.length }) : null, juntos].filter(Boolean).join(' · ');
+    : hechoHoy
+      ? [t('Listo por hoy'), dia ? t('después: {hoy}', { hoy }) : null].filter(Boolean).join(' · ')
+      : destacada
+        ? [plan.title, numero, dia?.title ? `«${dia.title}»` : null, juntos].filter(Boolean).join(' · ')
+        : [dia ? `Hoy: ${hoy}` : null, numero, atrasados > 1 ? t('{n} días esperan, sin prisa', { n: atrasados }) : juntos].filter(Boolean).join(' · ');
   const abrir = () => {
-    tocar('hoy', 'plan');
-    if (esperando || pendiente === undefined) return navigate(() => router.push(`/planes/${plan.def}`), 'forward');
-    const [b, c] = plan.readings[pendiente];
-    navigate(() => router.push(chapterHref(b, c)), 'forward');
+    tocar('hoy', destacada ? 'plan-hoy' : 'plan');
+    // Primero el plan, con el día de hoy a la vista: se ve cuánto lleva antes de leer (Mike, 2026-12-20).
+    const foco = def?.season && diaIdx !== null && !esperando ? `?dia=${diaIdx + 1}` : '';
+    navigate(() => router.push(`/planes/${plan.def}${foco}` as never), 'forward');
   };
   return (
     <FilaHoy
       colors={colors}
       primera={primera}
-      icono={<PlanIcon icono={def?.icono ?? 'libro'} color={tint?.accent ?? colors.text} size={22} />}
-      portada={plan.def}
+      destacada={destacada}
+      icono={hechoHoy ? <CheckIcon color={tint?.accent ?? colors.text} size={22} /> : <PlanIcon icono={def?.icono ?? 'libro'} color={tint?.accent ?? colors.text} size={22} />}
+      portada={hechoHoy ? undefined : plan.def}
       kicker={kicker}
-      titulo={plan.title}
+      titulo={titulo}
       detalle={detalle}
       avance={days.length ? status.doneDays / days.length : undefined}
       acento={tint?.accent}
       onPress={abrir}
-      label={`${kicker}: ${plan.title}. ${detalle}`}
-      testID={`hoy-plan-${plan.id}`}
+      label={`${kicker}: ${titulo}. ${detalle}`}
+      testID={destacada ? 'hoy-plan-destacado' : `hoy-plan-${plan.id}`}
     />
   );
 }

@@ -19,8 +19,13 @@ export const TOQUES = {
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
     'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'ocultar-comunidad', 'reto', 'reto-retar',
-    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos',
+    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos', 'plan-hoy',
   ],
+  /**
+   * Seguir los planes (Mike, 2026-12-20: «que los terminen»): días del plan leídos, quién retoma tras 3 días o más,
+   * «Seguir desde hoy» en un reto atrasado, cuándo dijo que leería y si pidió el aviso a esa hora.
+   */
+  plan: ['leyo-dia', 'retomo', 'seguir-desde-hoy', 'ponerme-al-dia', 'momento', 'avisame', 'aviso-hora'],
   /** «Encomienda tu año» (/propositos): si escriben, si tocan comienzos, si lo entregan y si vuelven a decir cómo va. */
   propositos: ['gracias', 'agregar', 'entregar', 'estado'],
   /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */
@@ -28,7 +33,7 @@ export const TOQUES = {
   /** El estudio con IA: con qué enfoque se abre y si después se pregunta algo más. */
   estudio: ['profundo', 'devocional', 'palabra', 'pregunta', 'fuente', 'repaso-ver', 'repaso-bien', 'repaso-costo'],
   /** Abrir la app tocando un aviso (push, racha o despertador). */
-  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra'],
+  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra', 'plan'],
   /** La bienvenida del primer día: dónde se queda la gente. */
   bienvenida: ['ver', 'meta', 'letra', 'saltar', 'terminar'],
   /**
