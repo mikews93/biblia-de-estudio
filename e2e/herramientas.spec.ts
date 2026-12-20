@@ -344,7 +344,7 @@ test.describe('Mapas, genealogías e historia', () => {
     await page.goBack();
 
     // Primera mención: Rut 4:17 en el lector
-    await v(page.getByRole('link', { name: 'Rut 4:17' })).click();
+    await v(page.getByText('Rut 4:17 ›')).click();
     await expect(page).toHaveURL(/\/rut\/4\/17$/);
     await expect(v(page.getByText('Rut 4:17', { exact: true }))).toBeVisible();
   });
