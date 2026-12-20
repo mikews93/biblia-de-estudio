@@ -1,7 +1,6 @@
 import { Redirect, Stack, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient as SvgGradient, Rect, Stop } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import SembrarPlay from '@/components/SembrarPlay';
@@ -561,21 +560,12 @@ function Elegir({ colors, cubierto }: { colors: Colors; cubierto: boolean }) {
                 onPress={sembrarAhora}
                 accessibilityRole="link"
                 testID={`sembrar-mes-${opcion.monto}`}
-                style={({ pressed }) => [styles.cta, pressed && { opacity: 0.88, transform: [{ scale: 0.99 }] }]}
+                style={({ pressed }) => [styles.cta, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
               >
-                <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-                  <Defs>
-                    <SvgGradient id="cta-fuego" x1="0" y1="0" x2="1" y2="1">
-                      <Stop offset="0" stopColor="#F6C26C" />
-                      <Stop offset="1" stopColor="#E07B2E" />
-                    </SvgGradient>
-                  </Defs>
-                  <Rect x="0" y="0" width="100%" height="100%" fill="url(#cta-fuego)" />
-                </Svg>
                 <View>
-                  <Llamita size={20} color="#7A3410" centro="#FFE7B8" />
+                  <Llamita size={18} color={colors.surface} centro={colors.accent} />
                 </View>
-                <Text style={styles.ctaTexto}>{t('Sembrar {monto} USD al mes', { monto: opcion.monto })}</Text>
+                <Text style={[styles.ctaTexto, { color: colors.surface }]}>{t('Sembrar {monto} USD al mes', { monto: opcion.monto })}</Text>
               </Pressable>
               <Text style={[text.small, { color: colors.muted, textAlign: 'center', lineHeight: 19 }]}>
                 {t('Tarjeta o billetera digital · cancelas cuando quieras, sin explicar nada.')}{' '}
@@ -751,16 +741,15 @@ const styles = StyleSheet.create({
   },
   radioPunto: { width: 10, height: 10, borderRadius: 5 },
   cta: {
-    minHeight: 58,
-    borderRadius: 29,
-    overflow: 'hidden',
+    minHeight: 52,
+    borderRadius: 26,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    boxShadow: '0 6px 18px rgba(224, 123, 46, 0.35)',
+    gap: 9,
+    paddingHorizontal: 20,
   },
-  ctaTexto: { color: '#2A1405', fontWeight: '800', fontSize: 17 },
+  ctaTexto: { fontWeight: '700', fontSize: 16 },
   o: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   oLinea: { flex: 1, height: StyleSheet.hairlineWidth },
   recibes: {

@@ -76,11 +76,11 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
             onPress={sembrarAhora}
             accessibilityRole="button"
             testID="sembrar-podcast-si"
-            style={({ pressed }) => [styles.boton, { backgroundColor: NOCHE.fuego }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.boton, { backgroundColor: NOCHE.text }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={{ color: '#2A1405', fontWeight: '800', fontSize: 15 }}>{t(queSiembra(1))}</Text>
+            <Text style={{ color: NOCHE.background, fontWeight: '700', fontSize: 15 }}>{t(queSiembra(1))}</Text>
             {!PAGO_PLAY && uno && (
-              <Text style={{ color: '#2A1405', fontSize: 12, opacity: 0.75 }}>{t('{monto} USD al mes', { monto: uno.monto })}</Text>
+              <Text style={{ color: NOCHE.background, fontSize: 12, opacity: 0.75 }}>{t('{monto} USD al mes', { monto: uno.monto })}</Text>
             )}
           </Pressable>
           <Pressable
@@ -90,7 +90,7 @@ export default function SembrarTrasPodcast({ colors }: { colors: Colors }) {
             }}
             accessibilityRole="button"
             testID="sembrar-podcast-no"
-            style={({ pressed }) => [styles.boton, { borderColor: NOCHE.border, borderWidth: 1 }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.boton, { borderColor: NOCHE.text, borderWidth: 1.5 }, pressed && { opacity: 0.85 }]}
           >
             <Text style={{ color: NOCHE.text, fontWeight: '700', fontSize: 15 }}>{t('Ahora no')}</Text>
           </Pressable>

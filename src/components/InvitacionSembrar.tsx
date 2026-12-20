@@ -59,9 +59,9 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
             navigate(() => router.push('/sostener'), 'forward');
           }}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { backgroundColor: NOCHE.fuego }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { backgroundColor: NOCHE.text }, pressed && styles.pressed]}
         >
-          <Text style={[styles.label, { color: '#2A1405' }]}>{t('Quiero sembrar')}</Text>
+          <Text style={[styles.label, { color: NOCHE.background }]}>{t('Quiero sembrar')}</Text>
         </Pressable>
         <Pressable
           onPress={() => {
@@ -69,7 +69,7 @@ function Tarjeta({ titulo, texto, colors }: { titulo: string; texto: string; col
             responderInvitacion();
           }}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.button, { borderColor: NOCHE.border, borderWidth: 1 }, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, { borderColor: NOCHE.text, borderWidth: 1.5 }, pressed && styles.pressed]}
         >
           <Text style={[styles.label, { color: NOCHE.text }]}>{t('Ahora no')}</Text>
         </Pressable>
@@ -110,6 +110,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontWeight: '800', fontSize: 14 },
+  label: { fontWeight: '700', fontSize: 15 },
   pressed: { opacity: 0.8 },
 });
