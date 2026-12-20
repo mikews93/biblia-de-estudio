@@ -53,8 +53,8 @@ describe('catálogo', () => {
     }
   });
 
-  it('los de temporada tienen un título por lectura', () => {
-    for (const p of PLANS.filter((x) => x.season)) expect(p.days?.length, p.id).toBe(p.spec.length);
+  it('los de temporada tienen un título por lectura (salvo La Biblia en un año, que va por pasajes)', () => {
+    for (const p of PLANS.filter((x) => x.season && !x.porDia)) expect(p.days?.length, p.id).toBe(p.spec.length);
   });
 
   it('expand reparte los libros enteros en capítulos', () => {

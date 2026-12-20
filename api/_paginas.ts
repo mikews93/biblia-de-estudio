@@ -697,3 +697,34 @@ export function paginaEstudio(e: EstudioCompartido): Pagina {
     `<p><small>Generado con IA a partir de la Biblia y las fuentes de Zarza.</small></p>`;
   return { titulo, descripcion: desc, ruta: `/e/${e.id}`, cuerpo, ld: [], tipo: 'article', noindex: true, imagen: '/og-estudio.png' };
 }
+
+// ─── Invitaciones (zarzabiblia.com/unirse/<código> y /pareja/unirse/<código>) ──────────────────────────────────────
+
+/**
+ * La vista previa de una invitación a un grupo en WhatsApp: el nombre del grupo y cuántos ya leen, en vez de la portada
+ * de Zarza. Solo lo que la invitación ya enseña en la app; no se guarda en Google.
+ */
+export function paginaGrupo(g: { codigo: string; nombre: string; miembros: number }): Pagina {
+  const ya = g.miembros > 1 ? ` ${g.miembros} personas ya leen juntas.` : '';
+  return {
+    titulo: `Te invitan a leer la Biblia en «${g.nombre}»`,
+    descripcion: `Un grupo para leer la Biblia en Zarza: el mismo pasaje cada día, lo comentan y oran unos por otros.${ya}`,
+    ruta: `/unirse/${g.codigo}`,
+    cuerpo: `<h1>Te invitan a «${esc(g.nombre)}»</h1><p>Un grupo para leer la Biblia juntos en Zarza.</p>`,
+    ld: [],
+    noindex: true,
+  };
+}
+
+/** La vista previa de la invitación de pareja: quién invita (solo su primer nombre) y qué es. */
+export function paginaPareja(p: { codigo: string; nombre: string | null }): Pagina {
+  const quien = p.nombre?.trim().split(/\s+/)[0];
+  return {
+    titulo: quien ? `${quien} te invita a hacer devocionales en pareja` : 'Te invitan a hacer devocionales en pareja',
+    descripcion: 'Cinco minutos al día en Zarza: el mismo pasaje, una pregunta que cada uno responde y oración del uno por el otro. Solo ustedes dos lo ven.',
+    ruta: `/pareja/unirse/${p.codigo}`,
+    cuerpo: '<h1>Devocionales en pareja</h1><p>Cinco minutos al día, solo para ustedes dos.</p>',
+    ld: [],
+    noindex: true,
+  };
+}

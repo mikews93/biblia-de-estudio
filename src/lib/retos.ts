@@ -41,6 +41,12 @@ const TINTS: Record<Season, { light: [string, string]; dark: [string, string]; n
     name: 'Año nuevo',
     meaning: 'El dorado del año nuevo: empezar con fundamentos firmes.',
   },
+  'biblia-anio': {
+    light: ['#2F5D50', '#E1EFEA'],
+    dark: ['#9BD1BF', '#1B2D28'],
+    name: 'La Biblia en un año',
+    meaning: 'El verde del tiempo ordinario: crecer despacio, un día tras otro, leyendo juntos.',
+  },
 };
 
 /** El color del reto; `dark` según el tema de la app. */
@@ -125,9 +131,10 @@ export const CELEBRATIONS: Record<string, { text: string; verse: string; ref: st
 };
 
 /** Dónde va la persona en el reto. Ningún día se pierde: lo pendiente solo espera. */
-export function retoProgress(plan: MyPlan, run: Pick<SeasonRun, 'dates'>, today = todayKey()) {
+export function retoProgress(plan: MyPlan, run: Pick<SeasonRun, 'dates'>, today = todayKey(), dias?: number[][]) {
   const total = run.dates.length;
-  const isDone = (i: number) => !!plan.done[i];
+  // Un día está hecho cuando se leyeron todos sus capítulos (uno, salvo en La Biblia en un año)
+  const isDone = (i: number) => (dias?.[i] ?? [i]).every((r) => !!plan.done[r]);
   const state = (i: number): DayState =>
     isDone(i) ? 'hecho' : run.dates[i] === today ? 'hoy' : run.dates[i] < today ? 'pendiente' : 'futuro';
   const done = run.dates.filter((_, i) => isDone(i)).length;

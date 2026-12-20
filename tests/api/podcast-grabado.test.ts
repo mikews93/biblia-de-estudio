@@ -18,6 +18,8 @@ type Handler = {
   GET: (r: Request) => Promise<Response>;
   POST: Post;
   scriptLines: (t: string) => { voice: string; text: string }[];
+  proximoDia: (hoy: string) => { reto: string; fecha: string; capitulos: [string, number][] } | null;
+  hoyEnColombia: (ahora?: Date) => string;
   mudas: (p: Parte, n: number, rate?: number, textos?: string[], soloUltima?: boolean) => number[];
   ultimaPerdida: (p: Parte, lines: { text: string }[]) => Parte | null;
   reemplazar: (p: Parte, k: number, nuevo: Float32Array) => Parte;
@@ -157,6 +159,23 @@ afterAll(async () => {
 const get = (book: string, chapter: number) =>
   api.GET(new Request(`http://localhost/api/podcast-grabado?book=${book}&chapter=${chapter}`)).then((r) => r.json());
 const post = (body: unknown, llave?: string) => api.POST(request('/api/podcast-grabado', body, llave));
+
+describe('la víspera de «La Biblia en un año»', () => {
+  it('el viernes prepara el lunes, y el 31 de diciembre el 1 de enero', () => {
+    const primero = api.proximoDia('2026-12-31')!;
+    expect(primero).toMatchObject({ reto: 'biblia-anio-2027', fecha: '2027-01-01' });
+    expect(primero.capitulos[0]).toEqual(['gen', 1]);
+    expect(api.proximoDia('2027-01-08')!.fecha).toBe('2027-01-11');
+    expect(api.proximoDia('2027-01-09')!.fecha).toBe('2027-01-11');
+    // Cada día va en un solo libro.
+    expect(new Set(api.proximoDia('2027-03-03')!.capitulos.map(([b]) => b)).size).toBe(1);
+  });
+
+  it('el día es el de Colombia, no el del servidor', () => {
+    expect(api.hoyEnColombia(new Date('2027-01-08T03:00:00Z'))).toBe('2027-01-07');
+    expect(api.hoyEnColombia(new Date('2027-01-08T06:00:00Z'))).toBe('2027-01-08');
+  });
+});
 
 describe('guion', () => {
   it('separa a Ana y Tomás y quita las marcas de cita', () => {
@@ -491,6 +510,50 @@ describe.skipIf(!DB_URL)('/api/podcast-grabado', () => {
     expect(await (await grabadas('book=oba&chapter=1')).json()).toEqual({ versiones: ['rv1909', 'pdt'] }); // la RV1909 se grabó antes
     expect(await (await grabadas('book=oba&chapter=2')).json()).toEqual({ versiones: [] });
     expect((await grabadas('book=../x&chapter=1')).status).toBe(400);
+  });
+
+  it('la víspera graba los capítulos del día siguiente solo si alguien va en el plan, sin repetir lo grabado', async () => {
+    process.env.VISPERA_HOY = '2027-01-08';
+    const dia = api.proximoDia('2027-01-08')!;
+    const caps = dia.capitulos;
+    const libro = caps[0][0];
+    const limpiar = async () => {
+      await sql`delete from podcast_grabado where (libro = ${libro} or libro = ${`${libro}:pdt`}) and capitulo in ${sql(caps.map(([, c]) => c))}`;
+      await sql`delete from herramientas_ia where herramienta = 'podcast:pdt' and libro = ${libro} and capitulo in ${sql(caps.map(([, c]) => c))}`;
+      await sql`delete from grupos where plan_reto = ${dia.reto}`;
+    };
+    const vispera = (q = '') => api.GET(new Request(`http://localhost/api/podcast-grabado?vispera=1${q}`)).then((r) => r.json());
+    try {
+      await limpiar();
+      for (const [b, c] of caps) {
+        await sql`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes) values ('podcast:pdt', ${b}, ${c}, ${SCRIPT}, '[]')`;
+      }
+      // Nadie va en el plan: no se graba nada.
+      const antes = calls.length;
+      expect(await vispera()).toMatchObject({ grabado: null, razon: 'nadie sigue el plan', fecha: '2027-01-11' });
+      expect(calls.length).toBe(antes);
+
+      await sql`insert into grupos (nombre, tipo, codigo, plan_reto) values ('Biblia en un año', 'celula', ${`V${Date.now()}`.slice(0, 12)}, ${dia.reto})`;
+      // El primero ya estaba grabado en la RV1909: no se paga otra vez.
+      await sql`insert into podcast_grabado (libro, capitulo, estado, url, guion) values (${libro}, ${caps[0][1]}, 'listo', 'http://x/y.mp3', null)`;
+      // Cada llamada graba uno (la cadena se corta aquí porque localhost no responde de verdad).
+      const grabados: string[] = [];
+      for (let i = 0; i < caps.length; i++) {
+        const r = await vispera('&cadena=99');
+        if (r.grabado) grabados.push(r.grabado);
+      }
+      expect(grabados).toEqual(caps.slice(1).map(([b, c]) => `${b} ${c}`));
+      const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from podcast_grabado
+        where libro = ${`${libro}:pdt`} and capitulo in ${sql(caps.map(([, c]) => c))} and estado = 'listo' and pedido_por is null`;
+      expect(n).toBe(caps.length - 1);
+      // Ya está todo: otra llamada no gasta.
+      const despues = calls.length;
+      expect(await vispera()).toMatchObject({ grabado: null, pendientes: 0 });
+      expect(calls.length).toBe(despues);
+    } finally {
+      delete process.env.VISPERA_HOY;
+      await limpiar();
+    }
   });
 
   it('el pódcast de una palabra se graba con su guion y queda listo para todos', async () => {

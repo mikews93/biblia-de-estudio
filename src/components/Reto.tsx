@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
-import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon, WavesIcon } from '@/components/icons';
 import { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
 import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
@@ -31,7 +31,7 @@ import {
 import { CELEBRATIONS, CalendarCell, Tint, calendarWeeks, focusDay, retoProgress, seasonTint } from '@/lib/retos';
 import { chapterHref } from '@/lib/routes';
 import { origenCompartir } from '@/lib/sitio';
-import { nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
+import { diasDeReto, nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { tocar } from '@/lib/toques';
@@ -97,10 +97,13 @@ function Hero({
 }) {
   const index = run.dates.indexOf(today);
   // Quien ya está en el reto ve arriba cuánto lleva y lo de hoy a un toque, antes de bajar al calendario.
-  const enCurso = !!plan && !plan.finished && index >= 0 && index < plan.readings.length;
-  const llevas = plan ? Object.keys(plan.done).length : 0;
-  const leidoHoy = enCurso && plan.done[index] !== undefined;
-  const lecturaHoy = enCurso ? readingsLabel(plan, [index], books) : '';
+  // En «La Biblia en un año» cada día trae varios capítulos: el día cuenta cuando están todos.
+  const dias = diasDeReto(def);
+  const enCurso = !!plan && !plan.finished && index >= 0 && index < dias.length;
+  const llevas = plan ? dias.filter((d) => d.every((i) => plan.done[i] !== undefined)).length : 0;
+  const lecturasHoy = enCurso ? dias[index] : [];
+  const leidoHoy = enCurso && lecturasHoy.every((i) => plan.done[i] !== undefined);
+  const lecturaHoy = enCurso ? readingsLabel(plan, lecturasHoy, books) : '';
   const status = plan?.finished
     ? t('Terminado el {shortDate}', { shortDate: shortDate(plan.finished) })
     : run.end < today
@@ -134,8 +137,8 @@ function Hero({
         <Text style={[text.body, { color: colors.text, marginTop: 8, opacity: 0.85 }]}>{def.description}</Text>
         <View style={styles.facts}>
           <Fact label={range(run.start, run.end)} tint={tint} colors={colors} />
-          <Fact label={`${run.dates.length} lecturas`} tint={tint} colors={colors} />
-          <Fact label={t('~5 min al día')} tint={tint} colors={colors} />
+          <Fact label={def.porDia ? `${run.dates.length} días de lectura` : `${run.dates.length} lecturas`} tint={tint} colors={colors} />
+          <Fact label={def.porDia ? t('~18 min al día') : t('~5 min al día')} tint={tint} colors={colors} />
         </View>
         <Text style={[styles.status, { color: tint.accent }]}>{status}</Text>
         {enCurso && (
@@ -151,7 +154,7 @@ function Hero({
               style={{ alignSelf: 'flex-start', marginTop: 12 }}
               testID="reto-leer-hoy"
               onPress={() => {
-                const [b, c] = plan.readings[index];
+                const [b, c] = plan.readings[lecturasHoy.find((i) => plan.done[i] === undefined) ?? lecturasHoy[0]];
                 navigate(() => router.push(chapterHref(b, c)), 'forward');
               }}
             />
@@ -186,9 +189,14 @@ function Invitation({
   dates: string[];
   running: boolean;
 }) {
+  const largo = !!def.porDia;
   const steps = [
-    ['1', t('Un capítulo al día, unos cinco minutos, con la misma fecha para todos los que se unen.')],
-    ['2', t('Una pregunta para pensar cada día. Lo que respondas se queda solo en tu dispositivo.')],
+    largo
+      ? ['1', t('De lunes a viernes, unos 18 minutos, con la misma fecha para todos los que se unen. El fin de semana es para ponerse al día.')]
+      : ['1', t('Un capítulo al día, unos cinco minutos, con la misma fecha para todos los que se unen.')],
+    largo
+      ? ['2', t('En el orden en que pasó la historia: Job junto a los patriarcas, los salmos con David y los profetas con sus reyes.')]
+      : ['2', t('Una pregunta para pensar cada día. Lo que respondas se queda solo en tu dispositivo.')],
     ['3', t('Si un día no puedes, la lectura te espera. Aquí no se pierde nada ni se compite con nadie.')],
   ];
   return (
@@ -227,13 +235,18 @@ function Invitation({
       <SectionTitle>{t('El camino')}</SectionTitle>
       <Calendar dates={dates} tint={tint} colors={colors} />
       <View style={{ marginTop: 8 }}>
-        {def.days!.slice(0, 3).map((title, i) => (
+        {primerosDias(def, books).map(({ title, label }, i) => (
           <Text key={i} style={[text.small, { color: colors.muted, marginTop: 4 }]}>
-            Día {i + 1} · <Text style={{ color: colors.text, fontFamily: serif, fontSize: 15 }}>{title}</Text> ·{' '}
-            {books.find((b) => b.id === def.spec[i][0])?.name} {def.spec[i][1]}
+            Día {i + 1} ·{' '}
+            {title ? (
+              <>
+                <Text style={{ color: colors.text, fontFamily: serif, fontSize: 15 }}>{title}</Text> ·{' '}
+              </>
+            ) : null}
+            {label}
           </Text>
         ))}
-        <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>y {def.days!.length - 3} días más.</Text>
+        <Text style={[text.small, { color: colors.muted, marginTop: 4 }]}>y {dates.length - 3} días más.</Text>
       </View>
     </Appear>
   );
@@ -259,7 +272,8 @@ function Joined({
   const words = useWords();
   const marks = useAllHighlights();
   const { grupos } = useAccount();
-  const progress = retoProgress(plan, { dates });
+  const dias = diasDeReto(def);
+  const progress = retoProgress(plan, { dates }, undefined, dias);
   const [selected, setSelected] = useState(() => (focus !== undefined && focus < dates.length ? focus : focusDay(progress)));
   const days = planDays(plan, def, words);
   const chapters = new Set(plan.readings.map(([b, c]) => `${b}.${c}.`));
@@ -321,6 +335,7 @@ function Joined({
           tint={tint}
           colors={colors}
           date={dates[selected]}
+          lecturas={dias[selected] ?? [selected]}
           minutes={dayMinutes(plan, days[selected], words)}
           state={progress.state(selected)}
         />
@@ -377,7 +392,7 @@ function Calendar({
   tint: Tint;
   colors: Colors;
 }) {
-  const weeks = calendarWeeks(dates);
+  const weeks = semanasVisibles(calendarWeeks(dates), dates, selected);
   const today = todayKey();
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, paddingHorizontal: 10 }]}>
@@ -484,6 +499,28 @@ function Cell({
   );
 }
 
+/** Los tres primeros días del reto, con su título si lo tiene, para la invitación. */
+function primerosDias(def: PlanDef, books: Book[]) {
+  const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
+  return diasDeReto(def)
+    .slice(0, 3)
+    .map((lecturas, i) => {
+      const [libro, desde] = def.spec[lecturas[0]];
+      const hasta = def.spec[lecturas[lecturas.length - 1]][1];
+      return { title: def.days?.[i], label: `${name(libro)} ${desde}${hasta !== desde ? `–${hasta}` : ''}` };
+    });
+}
+
+/** Semanas que se muestran a la vez: en un reto de todo el año, cinco alrededor del día elegido (o las primeras). */
+const SEMANAS_A_LA_VEZ = 5;
+function semanasVisibles(weeks: CalendarCell[][], dates: string[], selected?: number) {
+  if (weeks.length <= 8) return weeks;
+  const fecha = selected !== undefined ? dates[selected] : dates[0];
+  const i = Math.max(0, weeks.findIndex((w) => w.some((c) => c.date === fecha)));
+  const desde = Math.max(0, Math.min(i - 1, weeks.length - SEMANAS_A_LA_VEZ));
+  return weeks.slice(desde, desde + SEMANAS_A_LA_VEZ);
+}
+
 function Legend({ swatch, label, colors }: { swatch: ReactNode; label: string; colors: Colors }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -501,6 +538,7 @@ function DayCard({
   tint,
   colors,
   date,
+  lecturas,
   minutes,
   state,
 }: {
@@ -511,6 +549,8 @@ function DayCard({
   tint: Tint;
   colors: Colors;
   date: string;
+  /** Los capítulos del día (uno, salvo en La Biblia en un año). */
+  lecturas: number[];
   minutes: number;
   state: ReturnType<ReturnType<typeof retoProgress>['state']>;
 }) {
@@ -518,8 +558,9 @@ function DayCard({
   const [draft, setDraft] = useState(saved);
   const [justSaved, setJustSaved] = useState(false);
   useEffect(() => setDraft(saved), [saved]);
-  const [b, c] = plan.readings[index];
-  const label = readingsLabel(plan, [index], books);
+  // Se abre el primer capítulo del día que falte por leer
+  const [b, c] = plan.readings[lecturas.find((r) => !plan.done[r]) ?? lecturas[0]];
+  const label = readingsLabel(plan, lecturas, books);
   const done = state === 'hecho';
   const changed = draft.trim() !== saved;
 
@@ -541,7 +582,7 @@ function DayCard({
       </Text>
       {done && (
         <IconText icon={CheckIcon} color={tint.accent} size={15} gap={5} style={{ marginTop: 8 }}>
-          <Text style={{ color: tint.accent, fontSize: 13, fontWeight: '600' }}>Leído el {shortDate(plan.done[index])}</Text>
+          <Text style={{ color: tint.accent, fontSize: 13, fontWeight: '600' }}>Leído el {shortDate(plan.done[lecturas[lecturas.length - 1]])}</Text>
         </IconText>
       )}
       <Pressable
@@ -557,6 +598,18 @@ function DayCard({
           {done ? `Volver a leer ${label}` : `Leer ${label}`}
         </Text>
       </Pressable>
+      {/* Mike (2026-12-20): en La Biblia en un año, escuchar el resumen de Ana y Tomás del capítulo que toca. Es el
+          pódcast de siempre: se graba la primera vez que alguien lo pide y desde ahí se reutiliza para todos. */}
+      {def.porDia && (
+        <Boton
+          label={t('Escuchar el resumen de {capitulo}', { capitulo: `${books.find((x) => x.id === b)?.name ?? b} ${c}` })}
+          variante="quieto"
+          icono={WavesIcon}
+          rol="link"
+          onPress={() => navigate(() => router.push(`/podcast${chapterHref(b, c)}` as never), 'forward')}
+          style={{ marginTop: 6 }}
+        />
+      )}
 
       {def.questions?.[index] && (
         <View style={[styles.think, { borderColor: colors.border }]}>

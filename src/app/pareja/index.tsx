@@ -1,9 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
+import { Boton, FilaBotones } from '@/components/ds';
 import { CheckIcon, LockIcon, PrayIcon } from '@/components/icons';
 import Trenza from '@/components/pareja/Trenza';
 import Welcome from '@/components/comunidad/Welcome';
@@ -11,6 +12,8 @@ import { confirm } from '@/components/comunidad/confirm';
 import { Avatar, Button, Card, Chips, Field, SectionTitle, text } from '@/components/comunidad/ui';
 import { shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
+import { mensajePareja } from '@/lib/invitacionTexto';
+import { whatsappUrl } from '@/lib/invitar';
 import { DIAS_SEMANA } from '@/lib/pareja';
 import {
   type Pareja,
@@ -27,6 +30,7 @@ import {
 import { DIAS_PLAN, type Etapa, type PlanPareja, planPareja, planesPara } from '@/lib/parejaPlanes';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { contarInvitacion } from '@/lib/unirsePendiente';
 
 import { t as tr } from '@/lib/i18n';
 const ETAPAS: { value: Etapa; label: string }[] = [
@@ -118,7 +122,10 @@ function SinPareja({ colors }: { colors: Colors }) {
     setBusy(que);
     setError(null);
     try {
-      if (que === 'invitar') await invitar(etapa);
+      if (que === 'invitar') {
+        await invitar(etapa);
+        contarInvitacion('paso:pareja:1-creo');
+      }
       else await unirse(codigo);
     } catch (e) {
       setError((e as Error).message);
@@ -164,10 +171,19 @@ function Esperando({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
   const { usuario } = useAccount();
   const [copied, setCopied] = useState(false);
   const url = enlacePareja(pareja.codigo!);
-  const message = `${usuario?.nombre ?? 'Tu pareja'} te invita a hacer devocionales en pareja en Zarza. Acepta aquí: ${url}`;
+  // Concreto y sin presión (src/lib/invitacionTexto.ts): qué es, cuánto toma y que es solo de los dos.
+  const message = mensajePareja({ nombre: usuario?.nombre, plan: planPareja(pareja.plan)?.titulo, url });
   const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && 'share' in navigator);
+  const compartio = () => contarInvitacion('paso:pareja:2-compartio');
+  const whatsapp = () => {
+    compartio();
+    const ir = whatsappUrl(message);
+    if (Platform.OS === 'web') window.open(ir, '_blank', 'noopener');
+    else Linking.openURL(ir).catch(() => shareMessage(message));
+  };
 
   const copy = async () => {
+    compartio();
     await Clipboard.setStringAsync(message);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
@@ -190,10 +206,21 @@ function Esperando({ pareja, colors }: { pareja: Pareja; colors: Colors }) {
           <Text style={[styles.code, { color: colors.accent }]} selectable>
             {pareja.codigo}
           </Text>
-          <View style={styles.row}>
-            <Button label={copied ? tr('Enlace copiado') : tr('Copiar enlace')} kind="outline" onPress={copy} style={{ flex: 1 }} />
-            {canShare && <Button label={tr('Compartir')} onPress={() => shareMessage(message)} style={{ flex: 1 }} />}
-          </View>
+          <Boton label={tr('Mandar por WhatsApp')} onPress={whatsapp} ancho />
+          <FilaBotones style={{ marginTop: 10 }}>
+            <Boton label={copied ? tr('Mensaje copiado') : tr('Copiar mensaje')} variante="contorno" hecho={copied} onPress={copy} style={{ flex: 1 }} />
+            {canShare && (
+              <Boton
+                label={tr('Otra app')}
+                variante="contorno"
+                onPress={() => {
+                  compartio();
+                  shareMessage(message);
+                }}
+                style={{ flex: 1 }}
+              />
+            )}
+          </FilaBotones>
         </Card>
       </Appear>
       <Button label={tr('Cancelar invitación')} kind="quiet" onPress={cancelar} style={{ marginTop: 12, alignSelf: 'center' }} />

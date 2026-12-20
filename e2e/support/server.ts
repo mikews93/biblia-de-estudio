@@ -41,7 +41,7 @@ process.env.AUTH_SECRET ??= 'secreto-de-prueba-para-auth-js';
 
 type Handler = (request: Request) => Promise<Response>;
 const handlers = new Map<string, Promise<Record<string, Handler>>>();
-const FUNCTIONS = ['audio', 'buscar', 'comentario', 'auth', 'comunidades', 'estudiar', 'notificaciones', 'podcast-grabado', 'dramatizado', 'sincronizar', 'vivo'];
+const FUNCTIONS = ['audio', 'buscar', 'comentario', 'auth', 'comunidades', 'estudiar', 'notificaciones', 'podcast-grabado', 'dramatizado', 'sincronizar', 'vivo', 'pagina'];
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -109,6 +109,12 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   // Como la reescritura de vercel.json: todo /api/auth/… va a la función api/auth.ts.
   if (pathname.startsWith('/api/auth/')) return api('auth', req, res);
   if (pathname.startsWith('/api/')) return api(pathname.slice(5).replace(/\/$/, ''), req, res);
+  // Como vercel.json: las invitaciones a un grupo o de pareja llevan su vista previa (api/pagina.ts).
+  const invitacion = /^\/(pareja\/)?unirse\/([A-Za-z0-9]{4,12})$/.exec(pathname);
+  if (invitacion) {
+    req.url = `/api/pagina?t=${invitacion[1] ? 'pareja' : 'grupo'}&id=${invitacion[2]}`;
+    return api('pagina', req, res);
+  }
   // Como vercel.json: los archivos que existen se sirven tal cual; el resto de rutas abren la app.
   let p = await file(path.join(DIST, path.normalize(pathname)));
   if (!p && /^\/i\/[^/]+$/.test(pathname)) p = await file(path.join(DIST, 'invitar.html'));
