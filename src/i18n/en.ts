@@ -2059,7 +2059,7 @@ const en: Record<string, string> = {
   "Para cualquier pregunta sobre tus datos, escríbenos a privacidad@zarzabiblia.com.": "For any question about your data, write to us at privacidad@zarzabiblia.com.",
   "Para el PDF se abre la ventana de imprimir: elige «Guardar como PDF».": "For the PDF, the print window opens: choose “Save as PDF”.",
   "Para el grupo": "For the group",
-  "Para elegir varios, mantén presionado un versículo o": "To pick several, press and hold a verse or",
+  "Toca otros versículos para sumarlos, o mantén presionado y arrastra.": "Tap other verses to add them, or press, hold and drag.",
   "Para empezar": "To start",
   "Para empezar el día": "To start the day",
   "Para entrar al círculo de tu iglesia necesitas una cuenta gratuita.": "You need a free account to join your church's circle.",

@@ -67,6 +67,8 @@ test.describe('Resaltados y notas', () => {
     // Abrir el versículo desde la lista: el lector lo marca y muestra la nota
     await item316.click();
     await expect(page).toHaveURL(/\/juan\/3\/16$/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await tocarVersiculo(page, 'Porque de tal manera amó Dios al mundo');
     await expect(v(page.getByText('Juan 3:16', { exact: true }))).toBeVisible();
     await expect(v(page.getByTestId('atencion-caja'))).toContainText('quiero amar así');
     await v(page.getByTestId('atencion-caja')).click();
@@ -81,9 +83,9 @@ test.describe('Resaltados y notas', () => {
     await expect(item316).toBeVisible();
 
     // Quitar los dos resaltados deja la lista vacía
-    await page.goto('/juan/3/16');
+    await page.goto('/juan/3/16?abrir=1');
     await v(page.getByRole('button', { name: 'Quitar resaltado amarillo' })).click();
-    await page.goto('/juan/3/3');
+    await page.goto('/juan/3/3?abrir=1');
     await v(page.getByRole('button', { name: 'Quitar resaltado verde' })).click();
     await page.goto('/notas');
     await expect(v(page.getByText('Aún no hay nada aquí'))).toBeVisible();
