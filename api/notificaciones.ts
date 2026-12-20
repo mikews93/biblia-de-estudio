@@ -164,6 +164,16 @@ export function cleanEstado(raw: unknown): EstadoAvisos {
   const lt = str(lectura.titulo, 60);
   const lu = path(lectura.url);
   if (lt && lu) out.lectura = { titulo: lt, url: lu };
+  const plan = (r.plan ?? null) as Json | null;
+  const pt = plan && str(plan.titulo, 60);
+  const pl = plan && str(plan.lectura, 60);
+  const pu = plan && path(plan.url);
+  if (plan && pt && pl && pu) {
+    const n = (v: unknown) => (Number.isInteger(v) && (v as number) > 0 && (v as number) < 2000 ? (v as number) : undefined);
+    const dia = n(plan.dia);
+    const de = n(plan.de);
+    out.plan = { titulo: pt, lectura: pl, url: pu, ...(dia && de && dia <= de ? { dia, de } : {}), ...(isDate(plan.hecho) ? { hecho: plan.hecho } : {}) };
+  }
   if (Array.isArray(r.tarjetas)) out.tarjetas = r.tarjetas.filter(isDate).sort().slice(0, 500);
   const reto = (r.reto ?? null) as Json | null;
   const rt = reto && str(reto.titulo, 60);

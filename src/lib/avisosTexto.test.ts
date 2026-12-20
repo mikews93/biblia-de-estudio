@@ -6,6 +6,25 @@ const all = { lectura: true, tarjetas: true, reto: true };
 const HOY = '2026-12-03';
 
 describe('dailyMessage', () => {
+  it('con un plan: cada día su lectura y el número de día, aunque toque el dato', () => {
+    const estado: EstadoAvisos = {
+      abierta: HOY,
+      leido: HOY,
+      plan: { titulo: 'Paz en la ansiedad', dia: 3, de: 7, lectura: 'Salmos 23', url: '/salmos/23', hecho: '2026-12-02' },
+    };
+    expect(dailyMessage(estado, all, HOY)).toEqual({
+      title: 'Paz en la ansiedad · Día 3 de 7',
+      body: 'Hoy toca Salmos 23. Unos minutos y sigues.',
+      url: '/salmos/23?aviso=plan',
+      tag: 'diario',
+    });
+    // Si hoy ya leyó del plan, no se le recuerda.
+    expect(dailyMessage({ ...estado, plan: { ...estado.plan!, hecho: HOY } }, all, HOY)).toBeNull();
+    // Sin número de día (plan a tu ritmo)
+    expect(dailyMessage({ plan: { titulo: 'Juan', lectura: 'Juan 4', url: '/juan/4' } }, all, HOY)?.title).toBe('Tu plan: Juan');
+    expect(botonDeAviso('/salmos/23?aviso=plan')).toBe('plan');
+  });
+
   it('sin leer hoy: la lectura que toca, con las tarjetas pendientes', () => {
     const estado: EstadoAvisos = {
       leido: '2026-12-02',
@@ -40,7 +59,7 @@ describe('dailyMessage', () => {
     expect(dailyMessage(estado, all, HOY)).toEqual({
       title: '🕯 Adviento · Día 5',
       body: '«El ángel visita a María». Hoy toca Lucas 1. Y tienes 1 tarjeta para repasar.',
-      url: '/planes/adviento',
+      url: '/planes/adviento?aviso=plan',
       tag: 'diario',
     });
   });

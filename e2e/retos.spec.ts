@@ -59,7 +59,7 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
   await expect(v(page.getByText('respuesta escrita'))).toBeVisible();
 
   // Los días anteriores esperan sin culpa; tocar uno en el calendario lo abre
-  await expect(v(page.getByText('2 lecturas de días anteriores te esperan.', { exact: false }))).toBeVisible();
+  await expect(v(page.getByText('Se quedaron 2 días atrás. Está bien.'))).toBeVisible();
   await v(page.getByRole('button', { name: /^Día 1, martes, 1 de diciembre, te espera$/ })).click();
   await expect(v(page.getByText('La primera promesa'))).toBeVisible();
   await expect(v(page.getByRole('button', { name: 'Leer Génesis 3' }))).toBeVisible();
@@ -68,7 +68,12 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
   await page.goto('/');
   const fila = v(page.getByTestId(/^hoy-plan-adviento-/));
   await expect(fila).toContainText('Reto de Adviento');
-  await expect(fila).toContainText('Hoy: Génesis 3');
+  await expect(fila).toContainText('Listo por hoy · después: Génesis 3');
+  // Al tocarlo se abre el reto con el avance arriba, no directo la lectura
+  await fila.click();
+  await expect(page).toHaveURL(/\/planes\/adviento\?dia=\d+$/);
+  await expect(v(page.getByTestId('reto-hoy'))).toContainText('Llevas 1 lectura de 25');
+  await expect(v(page.getByTestId('reto-leer-hoy'))).toContainText('Hoy ya leíste 2 Samuel 7');
 
   // En Planes, la tarjeta del reto dice que te uniste
   await page.goto('/planes');
