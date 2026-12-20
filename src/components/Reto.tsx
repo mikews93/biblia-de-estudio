@@ -5,7 +5,6 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon, WavesIcon } from '@/components/icons';
-import { Boton } from '@/components/ds';
 import { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
 import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
@@ -98,10 +97,13 @@ function Hero({
 }) {
   const index = run.dates.indexOf(today);
   // Quien ya está en el reto ve arriba cuánto lleva y lo de hoy a un toque, antes de bajar al calendario.
-  const enCurso = !!plan && !plan.finished && index >= 0 && index < plan.readings.length;
-  const llevas = plan ? Object.keys(plan.done).length : 0;
-  const leidoHoy = enCurso && plan.done[index] !== undefined;
-  const lecturaHoy = enCurso ? readingsLabel(plan, [index], books) : '';
+  // En «La Biblia en un año» cada día trae varios capítulos: el día cuenta cuando están todos.
+  const dias = diasDeReto(def);
+  const enCurso = !!plan && !plan.finished && index >= 0 && index < dias.length;
+  const llevas = plan ? dias.filter((d) => d.every((i) => plan.done[i] !== undefined)).length : 0;
+  const lecturasHoy = enCurso ? dias[index] : [];
+  const leidoHoy = enCurso && lecturasHoy.every((i) => plan.done[i] !== undefined);
+  const lecturaHoy = enCurso ? readingsLabel(plan, lecturasHoy, books) : '';
   const status = plan?.finished
     ? t('Terminado el {shortDate}', { shortDate: shortDate(plan.finished) })
     : run.end < today
@@ -152,7 +154,7 @@ function Hero({
               style={{ alignSelf: 'flex-start', marginTop: 12 }}
               testID="reto-leer-hoy"
               onPress={() => {
-                const [b, c] = plan.readings[index];
+                const [b, c] = plan.readings[lecturasHoy.find((i) => plan.done[i] === undefined) ?? lecturasHoy[0]];
                 navigate(() => router.push(chapterHref(b, c)), 'forward');
               }}
             />

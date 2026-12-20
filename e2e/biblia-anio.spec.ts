@@ -32,6 +32,9 @@ test('unirse a La Biblia en un año: el día de hoy trae varios capítulos de un
   await expect(v(page.getByText('0 de 261'))).toBeVisible();
   await expect(v(page.getByText('Día 2 · hoy'))).toBeVisible();
   await expect(v(page.getByRole('button', { name: `Leer ${pasaje(2)}` }))).toBeVisible();
+  // Arriba, lo de hoy con todos sus capítulos (no solo el primero) y cuántos días lleva.
+  await expect(v(page.getByTestId('reto-hoy'))).toContainText('Llevas 0 lecturas de 261');
+  await expect(v(page.getByTestId('reto-leer-hoy'))).toContainText(`Leer lo de hoy: ${pasaje(2)}`);
   // El viernes 1 quedó atrás y espera, sin culpa
   await expect(v(page.getByText(/Una lectura de días anteriores te espera/))).toBeVisible();
 });
