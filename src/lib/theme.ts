@@ -99,13 +99,15 @@ export type Settings = {
   pantallaEncendida: boolean;
   /** «Lectura tranquila»: sin rachas, insignias ni porcentajes (src/lib/tranquila.ts). */
   tranquila: boolean;
+  /** La espada que suena al abrir la app en frío (src/lib/espada.ts). */
+  sonidoAlAbrir: boolean;
   /** Idioma de la app y de la IA: el del dispositivo («auto») o uno elegido (src/lib/i18n.ts). */
   idioma: 'auto' | 'es' | 'en' | 'pt';
 };
 
 export type Modo = 'general' | 'jovenes' | 'ninos';
 
-const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false, idioma: 'auto' };
+const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false, sonidoAlAbrir: true, idioma: 'auto' };
 const KEY = 'ajustes';
 
 type Ctx = { settings: Settings; update: (patch: Partial<Settings>) => void };
