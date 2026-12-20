@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { claveDeUsoValida, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
+import { claveDeUsoValida, claveDeVersion, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
 
 describe('claves de uso', () => {
   it('saca la pantalla de la ruta', () => {
@@ -33,6 +33,35 @@ describe('claves de uso', () => {
     // Lunes 14: semana nueva.
     expect(clavesDeApertura('2026-12-14', 'android', manana.recuerdo).claves).toEqual(['app:abierta:dia:android', 'app:abierta:semana:android']);
     expect(clavesDeApertura('2026-12-17', 'android', manana.recuerdo).claves).toContain('app:edad:7:android');
+  });
+});
+
+describe('versión de la app (Quilate, ADR 0013)', () => {
+  it('arma la clave con la versión de la tienda y el commit de lo que corre', () => {
+    expect(claveDeVersion('android', '1.0.11', 'fb4d5cc7a3648ff4ae41ee69d208daa25215a114')).toBe('version:android:1-0-11:fb4d5cc');
+    expect(claveDeVersion('ios', '1.0.3', '')).toBe('version:ios:1-0-3');
+    // En la web la versión es el commit publicado.
+    expect(claveDeVersion('web', '1.0.0', 'FB4D5CC7')).toBe('version:web:fb4d5cc');
+    expect(claveDeVersion('pwa', '1.0.0', 'fb4d5cc')).toBe('version:pwa:fb4d5cc');
+    expect(claveDeVersion('web', '1.0.0', '')).toBeNull();
+    expect(claveDeVersion('android', 'raro', 'zz')).toBeNull();
+  });
+
+  it('el servidor solo acepta claves de versión con esa forma', () => {
+    expect(claveDeUsoValida('version:android:1-0-11:fb4d5cc')).toBe(true);
+    expect(claveDeUsoValida('version:web:fb4d5cc')).toBe(true);
+    expect(claveDeUsoValida('version:android:1-0-11')).toBe(true);
+    expect(claveDeUsoValida('version:tv:1-0-11')).toBe(false);
+    expect(claveDeUsoValida('version:android:hola:fb4d5cc')).toBe(false);
+    expect(claveDeUsoValida('version:web:no-es-commit')).toBe(false);
+  });
+
+  it('va con la apertura del día, una vez por día', () => {
+    const v = 'version:android:1-0-11:fb4d5cc';
+    const primera = clavesDeApertura('2026-12-10', 'android', {}, v);
+    expect(primera.claves).toContain(v);
+    expect(clavesDeApertura('2026-12-10', 'android', primera.recuerdo, v).claves).toEqual([]);
+    expect(clavesDeApertura('2026-12-11', 'android', primera.recuerdo, v).claves).toEqual(['app:abierta:dia:android', v, 'app:edad:1:android']);
   });
 });
 
