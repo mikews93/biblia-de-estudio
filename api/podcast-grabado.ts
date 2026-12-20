@@ -812,10 +812,13 @@ async function vispera(request: Request) {
   if (!dia) return json({ grabado: null, razon: 'sin plan' });
 
   // ¿Alguien va en el plan? Un grupo con el reto, o alguien que lo empezó (almacén «planes» sincronizado).
-  const [sigue] = await s<{ si: boolean }[]>`select exists (select 1 from grupos where plan_reto = ${dia.reto})
-      or exists (select 1 from datos where almacen = 'planes' and (clave = ${dia.reto} or clave like ${`${dia.reto}/%`})) as si`.catch(
-    () => [{ si: false }],
-  );
+  // Cada tabla por separado: si una no existe todavía (una base nueva), la otra igual cuenta.
+  const enGrupo = await s<{ si: boolean }[]>`select exists (select 1 from grupos where plan_reto = ${dia.reto}) as si`.catch(() => []);
+  const solo = enGrupo[0]?.si
+    ? enGrupo
+    : await s<{ si: boolean }[]>`select exists (select 1 from datos where almacen = 'planes'
+        and (clave = ${dia.reto} or clave like ${`${dia.reto}/%`})) as si`.catch(() => []);
+  const sigue = solo[0];
   if (!sigue?.si) return json({ grabado: null, razon: 'nadie sigue el plan', fecha: dia.fecha });
   if (!process.env.ELEVENLABS_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) return json({ grabado: null, razon: 'sin voces' });
 
