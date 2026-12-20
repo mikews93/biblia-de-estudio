@@ -37,8 +37,10 @@ import postgres from 'postgres';
 
 import { muestrasA16, nivelar, pcmAMuestras, type Tramo, tramosPorSilencio, volumenHabla } from '../src/lib/nivelarVoces';
 import { palabraAudioId, palabraPorId } from '../src/lib/palabras';
-import { conVersion, versionPodcast } from '../src/lib/podcastVersion';
+import { planById } from '../src/lib/planesCatalogo';
+import { PODCAST_LIBRE, conVersion, versionPodcast } from '../src/lib/podcastVersion';
 import { lineStarts } from '../src/lib/podcastTiempos';
+import { diasDeReto, seasonRun } from '../src/lib/temporadas';
 import { codificarMp3, decodificarMp3 } from './_mp3';
 import { esCuidador } from './_senales';
 import { topeCon } from './_sembrar';
@@ -201,6 +203,7 @@ async function grabadas(s: NonNullable<typeof sql>, book: unknown, chapter: unkn
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  if (params.get('vispera') !== null) return vispera(request);
   if (params.get('cuota') !== null) {
     const s = await db().catch(() => null);
     const user = s && (await account(s, request));
@@ -325,7 +328,9 @@ async function hechos(s: NonNullable<typeof sql>): Promise<number | null> {
 
 async function usados(s: NonNullable<typeof sql>, user: string) {
   const [row] = await s<{ mias: number; todas: number; correo: string | null }[]>`select
-      count(*) filter (where pedido_por = ${user})::int as mias, count(*)::int as todas,
+      count(*) filter (where pedido_por = ${user})::int as mias,
+      -- Lo que se graba la víspera para «La Biblia en un año» (sin quien lo pida) no gasta el tope del día de la app.
+      count(*) filter (where pedido_por is not null)::int as todas,
       (select correo from usuarios where id = ${user}) as correo
     from podcast_grabado where creado > now() - interval '1 day'`;
   return row;
@@ -730,29 +735,144 @@ export async function POST(request: Request) {
     return json({ error: 'Las voces naturales descansan hasta el próximo mes.', limite: 'creditos', sostener: true, hechos: await hechos(s) }, 429);
   }
 
-  // Solo una grabación por capítulo: si otra persona empezó justo ahora, esta espera la suya.
+  const hecho = await grabar(s, where, guion.texto, lines, user);
+  if (hecho === 'ocupado') return json({ estado: 'grabando' });
+  if (hecho === 'fallo') return json({ error: 'No se pudo grabar el pódcast. Inténtalo de nuevo más tarde.' }, 502);
+  return json(hecho);
+}
+
+/**
+ * Graba el guion de un capítulo y lo deja listo para todos. Solo una grabación por capítulo: si otra persona (o la
+ * víspera) empezó justo ahora, responde «ocupado». `user` es null cuando lo graba la víspera.
+ */
+async function grabar(s: NonNullable<typeof sql>, where: Target, texto: string, lines: Line[], user: string | null) {
+  const { book, chapter } = where;
   const [mine] = await s`insert into podcast_grabado (libro, capitulo, estado, guion, pedido_por)
-    values (${book}, ${chapter}, 'grabando', ${guion.texto}, ${user})
+    values (${book}, ${chapter}, 'grabando', ${texto}, ${user})
     on conflict (libro, capitulo) do update
       set estado = 'grabando', guion = excluded.guion, pedido_por = excluded.pedido_por, creado = now(), actualizado = now()
       where podcast_grabado.estado = 'error'
         or (podcast_grabado.estado = 'listo' and podcast_grabado.guion is not null and podcast_grabado.guion <> excluded.guion)
         or (podcast_grabado.estado = 'grabando' and podcast_grabado.actualizado < now() - make_interval(mins => ${STALE_MINUTES}))
     returning 1`;
-  if (!mine) return json({ estado: 'grabando' });
+  if (!mine) return 'ocupado' as const;
 
   try {
     const { audio, tiempos, duracion: largo, diagnostico } = await record(lines);
-    const tag = createHash('sha256').update(guion.texto).digest('hex').slice(0, 10);
+    const tag = createHash('sha256').update(texto).digest('hex').slice(0, 10);
     const url = await store(`${(chapter ? `${book}-${chapter}` : book).replaceAll(':', '-')}-${tag}.mp3`, audio);
     const duracion = Math.round(largo);
     await s`update podcast_grabado set estado = 'listo', url = ${url}, duracion = ${duracion}, credito = ${CREDIT},
       tiempos = ${s.json(tiempos)}, diagnostico = ${s.json(diagnostico)}, nivelado = true, nivelando = null, revisado = true, revision = ${REVISION}, revisando = null, actualizado = now() where libro = ${book} and capitulo = ${chapter}`;
-    return json({ estado: 'listo', url, duracion, credito: CREDIT, tiempos, ...(diagnostico.length ? { diagnostico } : {}) });
+    return { estado: 'listo' as const, url, duracion, credito: CREDIT, tiempos, ...(diagnostico.length ? { diagnostico } : {}) };
   } catch (err) {
     console.error('podcast-grabado: grabar', err);
     await s`update podcast_grabado set estado = 'error', actualizado = now()
       where libro = ${book} and capitulo = ${chapter}`.catch(() => {});
-    return json({ error: 'No se pudo grabar el pódcast. Inténtalo de nuevo más tarde.' }, 502);
+    return 'fallo' as const;
   }
+}
+
+// ——— La víspera ———
+// Mike (2026-12-20): en «La Biblia en un año, juntos» el pódcast de cada capítulo del día tiene que estar grabado desde
+// la noche anterior, solo si alguien va en el plan, y sin volver a pagar lo que ya está grabado en cualquier versión.
+// El cron de Vercel (vercel.json) llama GET ?vispera=1 en la noche de Colombia. Cada llamada graba UN capítulo (tarda
+// uno o dos minutos) y, si quedan más, se vuelve a llamar sola. Llamarla de más no gasta: lo grabado no se repite, lo
+// que se está grabando no se toca y la reserva de créditos de ElevenLabs se respeta.
+
+const PLAN_VISPERA = 'biblia-anio';
+/** Cuántas veces se encadena en una noche, por si algo falla en bucle. */
+const MAX_CADENA = 12;
+
+/** La fecha de hoy en Colombia (YYYY-MM-DD). */
+export const hoyEnColombia = (ahora = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ahora);
+
+/** El próximo día de lectura del plan después de hoy (el lunes, si hoy es viernes): su edición y sus capítulos. */
+export function proximoDia(hoy: string): { reto: string; fecha: string; capitulos: [string, number][] } | null {
+  const def = planById(PLAN_VISPERA);
+  if (!def?.season) return null;
+  const year = Number(hoy.slice(0, 4));
+  for (const y of [year, year + 1]) {
+    const run = seasonRun(def, y, hoy);
+    const i = run.dates.findIndex((d) => d > hoy);
+    if (i < 0) continue;
+    const spec = def.spec as [string, number][];
+    return { reto: `${def.id}-${y}`, fecha: run.dates[i], capitulos: diasDeReto(def)[i].map((k) => spec[k]) };
+  }
+  return null;
+}
+
+async function vispera(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const s = await db().catch(() => null);
+  if (!s) return json({ grabado: null, razon: 'sin base' });
+  // VISPERA_HOY solo existe en las pruebas, para fijar el día.
+  const dia = proximoDia(process.env.VISPERA_HOY ?? hoyEnColombia());
+  if (!dia) return json({ grabado: null, razon: 'sin plan' });
+
+  // ¿Alguien va en el plan? Un grupo con el reto, o alguien que lo empezó (almacén «planes» sincronizado).
+  const [sigue] = await s<{ si: boolean }[]>`select exists (select 1 from grupos where plan_reto = ${dia.reto})
+      or exists (select 1 from datos where almacen = 'planes' and (clave = ${dia.reto} or clave like ${`${dia.reto}/%`})) as si`.catch(
+    () => [{ si: false }],
+  );
+  if (!sigue?.si) return json({ grabado: null, razon: 'nadie sigue el plan', fecha: dia.fecha });
+  if (!process.env.ELEVENLABS_API_KEY || (!STORE_DIR && !BLOB_TOKEN)) return json({ grabado: null, razon: 'sin voces' });
+
+  const pendientes: [string, number][] = [];
+  let sinGuion = 0;
+  for (const [book, chapter] of dia.capitulos) {
+    // Ya grabado en cualquier versión: la app lo reutiliza (src/lib/podcastVersion.ts).
+    if ((await grabadas(s, book, chapter))?.length) continue;
+    pendientes.push([book, chapter]);
+  }
+  let grabado: string | null = null;
+  for (const [book, chapter] of pendientes) {
+    const where = place(book, chapter, undefined, PODCAST_LIBRE)!;
+    const [fila] = await s<{ estado: string; reciente: boolean }[]>`select estado,
+        actualizado > now() - make_interval(mins => 30) as reciente
+      from podcast_grabado where libro = ${where.book} and capitulo = ${chapter}`;
+    // Se está grabando, o falló hace poco: esta noche lo intenta otra llamada más tarde.
+    if (fila && (fila.estado === 'grabando' || fila.estado === 'error') && fila.reciente) continue;
+    const texto = await guionVispera(s, request, where);
+    if (!texto) {
+      sinGuion++;
+      continue;
+    }
+    const lines = scriptLines(texto);
+    if (!lines.length) continue;
+    if (!(await alcanzan(lines))) return json({ grabado: null, razon: 'creditos', fecha: dia.fecha });
+    const hecho = await grabar(s, where, texto, lines, null);
+    if (hecho === 'ocupado') continue;
+    // Si falló, queda en «error» y la siguiente llamada sigue con los demás (este se reintenta en 30 minutos).
+    grabado = hecho === 'fallo' ? null : `${book} ${chapter}`;
+    // Quedan más: la siguiente llamada graba el que sigue (esta función ya gastó su tiempo en este).
+    const cadena = Number(params.get('cadena') ?? 0);
+    if (pendientes.length > 1 && cadena < MAX_CADENA) {
+      const siguiente = new URL(request.url);
+      siguiente.search = `?vispera=1&cadena=${cadena + 1}`;
+      waitUntil(fetch(siguiente, { signal: AbortSignal.timeout(5000) }).catch(() => {}));
+    }
+    break;
+  }
+  return json({ grabado, fecha: dia.fecha, pendientes: pendientes.length - (grabado ? 1 : 0), sinGuion });
+}
+
+/** El guion en la versión libre: el guardado, o el escrito de antemano (public/data/guiones/podcast), que se guarda. */
+async function guionVispera(s: NonNullable<typeof sql>, request: Request, where: Target): Promise<string | null> {
+  const { herramienta, libro, capitulo } = where.guion;
+  const [guardado] = await s<{ texto: string }[]>`select texto from herramientas_ia
+    where herramienta = ${herramienta} and libro = ${libro} and capitulo = ${capitulo}`.catch(() => []);
+  if (guardado?.texto) return guardado.texto;
+  const version = herramienta.split(':')[1] ?? 'rv1909';
+  const escrito = await fetch(new URL(`/data/guiones/podcast/${version}/${libro}/${capitulo}.json`, request.url), {
+    signal: AbortSignal.timeout(8000),
+  })
+    .then((r) => (r.ok ? (r.json() as Promise<{ texto?: string; fuentes?: unknown[] }>) : null))
+    .catch(() => null);
+  if (!escrito?.texto) return null;
+  await s`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes)
+    values (${herramienta}, ${libro}, ${capitulo}, ${escrito.texto}, ${s.json((escrito.fuentes ?? []) as never)})
+    on conflict (herramienta, libro, capitulo) do nothing`.catch(() => {});
+  return escrito.texto;
 }
