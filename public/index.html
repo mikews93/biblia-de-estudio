@@ -285,7 +285,9 @@
     </div>
     <script>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+        // Sin .catch, un fallo al traer sw.js (sin red, un 429 del servidor) llegaba a /cuidar como fallo de la app; la
+        // app funciona igual sin él y lo vuelve a intentar en la próxima visita.
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
       }
     </script>
   </body>

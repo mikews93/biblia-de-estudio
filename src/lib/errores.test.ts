@@ -22,6 +22,10 @@ describe('avisos de fallos', () => {
     expect(ignorar('boom', 'at x (chrome-extension://abc/a.js:1:2)')).toBe(true);
     expect(ignorar('boom', 'at x (https://zarzabiblia.com/_expo/a.js:1:2)')).toBe(false);
     expect(armarAviso('', 'global')).toBeNull();
+    // Avisos de /cuidar (2026-12-20): un video que Safari no dejó reproducir solo y un capítulo sin conexión.
+    expect(ignorar('NotSupportedError: The operation is not supported.', 'play@[native code]')).toBe(true);
+    expect(ignorar('NotAllowedError: play() failed because the user didn\'t interact', '')).toBe(true);
+    expect(armarAviso(new Error('Sin conexión, y esto no está descargado en este dispositivo.'), 'promesa')).toBeNull();
     // El aviso que llegó a Mike: una billetera cripto del navegador de la persona.
     expect(armarAviso(new TypeError("undefined is not an object (evaluating 'window.ethereum.selectedAddress')"), 'global')).toBeNull();
   });

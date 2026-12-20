@@ -941,7 +941,7 @@ export default function Reader() {
                   n={n}
                   text={text}
                   words={interlinear[String(n)]}
-                  rtl={original(book).rtl}
+                  rtl={book ? original(book).rtl : false}
                   refCount={xrefs[String(n)]?.length ?? 0}
                   selected={marcado(n)}
                   mark={mark(n)}
