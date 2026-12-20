@@ -14,7 +14,7 @@ export type Moderacion =
   | { tipo: 'ok' }
   | { tipo: 'pausa' }
   | { tipo: 'riesgo' }
-  | { tipo: 'no'; motivo: 'groseria' | 'contacto'; mensaje: string };
+  | { tipo: 'no'; motivo: 'groseria' | 'contacto' | 'ia'; mensaje: string };
 
 /** Minúsculas, sin tildes y con los disfraces más comunes deshechos (pvt4, h1jo, puuuta). */
 export function aplanar(texto: string) {

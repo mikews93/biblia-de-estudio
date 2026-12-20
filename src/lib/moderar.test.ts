@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { aplanar, moderar, tieneContacto, tieneGroseria } from './moderar';
+import { combinarVeredicto } from './moderarIa';
 
 describe('moderar', () => {
   it('deja pasar lo normal y lo bíblico', () => {
@@ -42,5 +43,16 @@ describe('moderar', () => {
 
   it('aplanar deshace tildes y repeticiones', () => {
     expect(aplanar('Ácido PVT4 sooool')).toBe('acido pvta sol');
+  });
+});
+
+describe('combinarVeredicto (lista + IA)', () => {
+  it('gana lo más serio y, sin IA, manda la lista', () => {
+    expect(combinarVeredicto('ok', null)).toBe('ok');
+    expect(combinarVeredicto('pausa', null)).toBe('pausa');
+    expect(combinarVeredicto('ok', { tipo: 'no' })).toBe('no');
+    expect(combinarVeredicto('pausa', { tipo: 'riesgo' })).toBe('riesgo');
+    expect(combinarVeredicto('pausa', { tipo: 'ok' })).toBe('pausa');
+    expect(combinarVeredicto('ok', { tipo: 'pausa' })).toBe('pausa');
   });
 });

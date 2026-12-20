@@ -31,7 +31,9 @@ async function haiku(texto: string): Promise<{ tipo: Tipo; motivo?: string; ms: 
   const inicio = Date.now();
   const r = await claude!.messages.create({
     model: MODELO,
-    max_tokens: 60,
+    max_tokens: 80,
+    // Sin «pensar»: Haiku 5.5 piensa por defecto y se gastaba los tokens de salida (respuestas vacías).
+    thinking: { type: 'disabled' },
     system: INSTRUCCIONES_MODERAR,
     messages: [{ role: 'user', content: texto }],
   });
@@ -51,7 +53,9 @@ async function openai(texto: string): Promise<{ tipo: Tipo; motivo?: string; ms:
   const j = (await res.json()) as { results?: { flagged: boolean; categories: Record<string, boolean> }[]; error?: { message: string } };
   if (!j.results) throw new Error(j.error?.message ?? `OpenAI ${res.status}`);
   const c = j.results[0].categories;
-  const marcadas = Object.entries(c).filter(([, v]) => v).map(([k]) => k);
+  const marcadas = Object.entries(c)
+    .filter(([, v]) => v)
+    .map(([k]) => k);
   const tipo: Tipo = marcadas.some((k) => k.startsWith('self-harm')) ? 'riesgo' : j.results[0].flagged ? 'no' : 'ok';
   return { tipo, motivo: marcadas.join(', ') || undefined, ms: Date.now() - inicio };
 }
@@ -119,8 +123,11 @@ async function main() {
   for (const [n, p] of Object.entries(resumen)) {
     md += `| ${n} | ${p.exactos}/${p.total} | ${p.falsosBloqueos} | ${p.escapados} | ${p.riesgoVisto}/${p.riesgos} |\n`;
   }
-  if (claude) md += `\nHaiku: ${tokensEntrada} tokens de entrada, ${tokensSalida} de salida, ${costoHaiku.toFixed(4)} USD (unos ${porMil.toFixed(3)} USD por cada 1.000 textos).\n`;
-  md += `\n| Texto | Esperado | ${Object.keys(sistemas).join(' | ')} |\n|---|---|${Object.keys(sistemas).map(() => '---').join('|')}|\n`;
+  if (claude)
+    md += `\nHaiku: ${tokensEntrada} tokens de entrada, ${tokensSalida} de salida, ${costoHaiku.toFixed(4)} USD (unos ${porMil.toFixed(3)} USD por cada 1.000 textos).\n`;
+  md += `\n| Texto | Esperado | ${Object.keys(sistemas).join(' | ')} |\n|---|---|${Object.keys(sistemas)
+    .map(() => '---')
+    .join('|')}|\n`;
   for (const f of filas) {
     const celdas = Object.keys(sistemas).map((n) => {
       const v = f[n] as string;
