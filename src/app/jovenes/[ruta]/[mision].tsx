@@ -1,4 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Boton as DSBoton } from '@/components/ds/Boton';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -417,18 +418,10 @@ function Cuidado({ colors }: { colors: Colors }) {
   );
 }
 
+/** El botón de la misión: el del design system, pintado con el tinte de la ruta. */
 function Boton({ label, t, onPress, disabled }: { label: string; t: Tinte; onPress: () => void; disabled?: boolean }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [styles.boton, { backgroundColor: t.accent, opacity: disabled ? 0.4 : 1 }, pressed && styles.pressed]}
-      accessibilityRole="button"
-      aria-disabled={disabled}
-    >
-      <Text style={{ color: t.soft, fontWeight: '800', fontSize: 16 }}>{label}</Text>
-    </Pressable>
-  );
+  const colors = useColors();
+  return <DSBoton label={label} onPress={onPress} disabled={disabled} tamano="grande" ancho style={{ marginTop: 20 }} colors={{ ...colors, accent: t.accent, surface: t.soft }} />;
 }
 
 function Enlace({ label, colors, onPress }: { label: string; colors: Colors; onPress: () => void }) {
@@ -463,7 +456,6 @@ const styles = StyleSheet.create({
   cuidado: { flexDirection: 'row', gap: 10, borderWidth: 1, borderRadius: 14, padding: 14, marginTop: 12 },
   halo: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
   linea: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  boton: { borderRadius: 16, paddingVertical: 15, alignItems: 'center', marginTop: 20 },
   enlace: { alignSelf: 'center', paddingVertical: 12 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

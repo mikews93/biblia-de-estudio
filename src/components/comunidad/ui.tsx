@@ -1,7 +1,8 @@
 // Piezas comunes de las pantallas de comunidades, con los colores del tema.
 import { ReactNode, useState } from 'react';
-import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 
+import { Boton } from '@/components/ds/Boton';
 import { LuzDeLaFoto } from '@/components/comunidad/AroDeLuz';
 import type { IconProps } from '@/components/iconLine';
 import { initials } from '@/lib/comunidad';
@@ -36,52 +37,45 @@ export function IconText({
   );
 }
 
+/**
+ * El botón de siempre de comunidad: ahora es el del design system (src/components/ds/Boton.tsx), con los nombres
+ * viejos de las variantes. Para código nuevo, usar `Boton` directamente.
+ */
 export function Button({
   label,
-  icon: Icon,
+  icon,
   iconAfter,
   onPress,
   kind = 'primary',
   busy,
   disabled,
   style,
+  testID,
 }: {
   label: string;
   /** Ícono de línea (src/components/icons.tsx) junto al texto; con «iconAfter», a la derecha. */
   icon?: (p: IconProps) => ReactNode;
   iconAfter?: boolean;
   onPress: () => void;
-  kind?: 'primary' | 'outline' | 'quiet';
+  kind?: 'primary' | 'outline' | 'quiet' | 'soft';
   busy?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
+  testID?: string;
 }) {
-  const colors = useColors();
-  const off = disabled || busy;
+  const variante = kind === 'outline' ? 'secundario' : kind === 'quiet' ? 'texto' : kind === 'soft' ? 'suave' : 'primario';
   return (
-    <Pressable
+    <Boton
+      label={label}
+      icono={icon}
+      iconoDespues={iconAfter}
       onPress={onPress}
-      disabled={off}
-      accessibilityRole="button"
-      style={[
-        styles.button,
-        kind === 'primary' && { backgroundColor: colors.accent },
-        kind === 'outline' && { borderWidth: 1.5, borderColor: colors.accent },
-        kind === 'quiet' && styles.quiet,
-        off && { opacity: 0.5 },
-        style,
-      ]}
-    >
-      {busy ? (
-        <ActivityIndicator color={kind === 'primary' ? colors.surface : colors.accent} />
-      ) : (
-        <View style={styles.buttonRow}>
-          {Icon && !iconAfter && <Icon color={kind === 'primary' ? colors.surface : colors.accent} size={17} strokeWidth={2} />}
-          <Text style={{ color: kind === 'primary' ? colors.surface : colors.accent, fontWeight: '700', fontSize: 15 }}>{label}</Text>
-          {Icon && iconAfter && <Icon color={kind === 'primary' ? colors.surface : colors.accent} size={17} strokeWidth={2} />}
-        </View>
-      )}
-    </Pressable>
+      variante={variante}
+      ocupado={busy}
+      disabled={disabled}
+      style={style}
+      testID={testID}
+    />
   );
 }
 
@@ -265,9 +259,6 @@ export const text = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  button: { borderRadius: 24, paddingVertical: 12, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center', minHeight: 46 },
-  quiet: { paddingVertical: 8, paddingHorizontal: 8, minHeight: 0 },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, marginBottom: 6, textTransform: 'uppercase' },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   trailing: { position: 'absolute', right: 6, top: 0, bottom: 0, justifyContent: 'center' },

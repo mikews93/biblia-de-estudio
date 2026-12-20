@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Boton as DSBoton } from '@/components/ds/Boton';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1044,6 +1045,7 @@ function ElegirAmigo({ reto, colors, onCerrar }: { reto: RetoVista; colors: Colo
   );
 }
 
+/** El botón del reto: el del design system con los nombres de variante de antes. */
 function Boton({
   colors,
   label,
@@ -1065,25 +1067,19 @@ function Boton({
   style?: object;
   testID?: string;
 }) {
-  const bg = kind === 'primary' ? colors.accent : kind === 'suave' ? colors.accentSoft : 'transparent';
-  const fg = kind === 'primary' ? colors.background : colors.text;
   return (
-    <Pressable
+    <DSBoton
+      colors={colors}
+      label={label}
       onPress={onPress}
-      disabled={disabled || busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!(disabled || busy) }}
+      variante={kind === 'primary' ? 'primario' : kind === 'suave' ? 'suave' : 'secundario'}
+      tamano="grande"
+      iconoNodo={icon}
+      ocupado={busy}
+      disabled={disabled}
+      style={style}
       testID={testID}
-      style={({ pressed }) => [
-        styles.boton,
-        { backgroundColor: bg, borderColor: kind === 'outline' ? colors.border : bg, opacity: disabled ? 0.45 : 1 },
-        pressed && { opacity: 0.8 },
-        style,
-      ]}
-    >
-      {busy ? <ActivityIndicator color={fg} /> : icon}
-      <Text style={{ color: fg, fontSize: 16, fontWeight: '700' }}>{label}</Text>
-    </Pressable>
+    />
   );
 }
 
@@ -1134,5 +1130,4 @@ const styles = StyleSheet.create({
   retador: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
   porMi: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 },
   invitarBtn: { borderRadius: 18, paddingHorizontal: 16, minHeight: 36, justifyContent: 'center' },
-  boton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 28, borderWidth: 1, minHeight: 52, paddingHorizontal: 18 },
 });
