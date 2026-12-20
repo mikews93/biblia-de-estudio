@@ -1,7 +1,7 @@
 // «La Biblia en un año, juntos» (Mike, 2026-12-20): toda la Biblia una vez, de lunes a viernes, cada día en un libro.
 import { describe, expect, it } from 'vitest';
 
-import books from '../../public/data/books.json';
+import { BOOKS } from '../../tests/fixtures/books';
 import { CRONOLOGICO, CRONOLOGICO_POR_DIA } from './planCronologico';
 import { PLANS } from './planesCatalogo';
 import { retoProgress } from './retos';
@@ -11,7 +11,7 @@ const def = PLANS.find((p) => p.id === 'biblia-anio')!;
 
 describe('La Biblia en un año, juntos', () => {
   it('trae cada capítulo de la Biblia una sola vez', () => {
-    const total = (books as { chapters: number }[]).reduce((s, b) => s + b.chapters, 0);
+    const total = BOOKS.reduce((s, b) => s + b.chapters, 0);
     expect(new Set(CRONOLOGICO.map(([b, c]) => `${b}.${c}`)).size).toBe(total);
     expect(CRONOLOGICO).toHaveLength(total);
     expect(CRONOLOGICO_POR_DIA.reduce((s, n) => s + n, 0)).toBe(total);
