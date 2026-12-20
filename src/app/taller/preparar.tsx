@@ -40,6 +40,7 @@ import { chapterHref, verseHref } from '@/lib/routes';
 import { PLANTILLAS, Pasaje, TIPOS, Tipo, pasajeLabel, plantilla as plantillaDe, tipoInfo } from '@/lib/taller';
 import { borrarTallerIa, guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
 import { useTecladoPantalla } from '@/lib/teclado';
+import { PARA_QUIEN, TONOS, type Toques, VIVEN, avance, conToques, leerToques, partirTexto } from '@/lib/tallerToques';
 import { MAX_TEMA, MIN_TEMA, conCitas, estructuraParaIA, leerExploracion } from '@/lib/tallerTema';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
@@ -674,13 +675,15 @@ function Orar({
         })}
       </View>
 
+      <EmpezarTocando texto={texto} setTexto={setTexto} colors={colors} />
+
       <View style={{ height: 18 }} />
       <Cuaderno
-        value={texto}
-        onChange={setTexto}
+        value={partirTexto(texto).resto}
+        onChange={(v) => setTexto((tx) => conToques(typeof v === 'function' ? v(partirTexto(tx).resto) : v, leerToques(tx)))}
         colors={colors}
         max={MAX_TEMA}
-        label={tr('Lo que Dios te puso')}
+        label={tr('Lo que Dios te puso, aunque sea una línea')}
         placeholder={tr('Por ejemplo: «Siento que los muchachos andan con ansiedad por el futuro… me vino Mateo 6 y lo de Pedro caminando sobre el agua.»')}
         accessibilityLabel={tr('Lo que Dios te puso')}
         dictarLabel={tr('Grabar')}
@@ -690,6 +693,57 @@ function Orar({
       <Button label={tr('Investigar esto')} icon={SparkIcon} onPress={onInvestigar} disabled={texto.trim().length < MIN_TEMA} style={{ marginTop: 16 }} />
       {hayInvestigacion && <Button label={tr('Volver a lo que encontré')} kind="quiet" onPress={onVolver} style={{ marginTop: 6 }} />}
     </>
+  );
+}
+
+/**
+ * Las primeras decisiones son toques (boceto D): para quién, qué viven y en qué tono. La barra marca avance antes de
+ * escribir nada, y la caja de abajo ya solo pide una línea.
+ */
+function EmpezarTocando({ texto, setTexto, colors }: { texto: string; setTexto: (t: string | ((t: string) => string)) => void; colors: Colors }) {
+  const toques = leerToques(texto);
+  const { listos, total } = avance(toques, partirTexto(texto).resto);
+  const cambiar = (t: Toques) => setTexto((tx) => conToques(tx, t));
+  const alternar = (lista: string[], v: string) => (lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]);
+  const fila = (titulo: string, opciones: readonly string[], activo: (o: string) => boolean, tocarla: (o: string) => void, testID: string) => (
+    <View style={{ gap: 8, marginTop: 16 }} testID={testID}>
+      <Text style={[styles.label, { color: colors.muted }]}>{titulo}</Text>
+      <View style={styles.toques}>
+        {opciones.map((o) => {
+          const on = activo(o);
+          return (
+            <Pressable
+              key={o}
+              onPress={() => tocarla(o)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              style={({ pressed }) => [
+                styles.toque,
+                { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : colors.surface },
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={{ color: on ? colors.background : colors.text, fontWeight: on ? '700' : '500', fontSize: 14 }}>{tr(o)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+  return (
+    <View style={{ marginTop: 18 }}>
+      <View style={[styles.avance, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="taller-avance">
+        <View style={[styles.avanceBarra, { backgroundColor: colors.accentSoft }]}>
+          <View style={[styles.avanceRelleno, { width: `${(listos / total) * 100}%`, backgroundColor: colors.warm }]} />
+        </View>
+        <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>
+          {listos} de {total} listo{listos < total - 1 ? ' · sin escribir todavía' : ''}
+        </Text>
+      </View>
+      {fila(tr('PARA QUIÉN'), PARA_QUIEN, (o) => toques.para.includes(o), (o) => cambiar({ ...toques, para: alternar(toques.para, o) }), 'taller-para')}
+      {fila(tr('QUÉ ESTÁN VIVIENDO'), VIVEN, (o) => toques.viven.includes(o), (o) => cambiar({ ...toques, viven: alternar(toques.viven, o) }), 'taller-viven')}
+      {fila(tr('EN QUÉ TONO'), TONOS, (o) => toques.tono === o, (o) => cambiar({ ...toques, tono: toques.tono === o ? null : o }), 'taller-tono')}
+    </View>
   );
 }
 
@@ -824,6 +878,11 @@ function Opcion({ on, onPress, colors, children }: { on: boolean; onPress: () =>
 }
 
 const styles = StyleSheet.create({
+  toques: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  toque: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  avance: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 14, gap: 8 },
+  avanceBarra: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  avanceRelleno: { height: 8, borderRadius: 4 },
   page: { padding: 20, paddingBottom: 120, maxWidth: 680, width: '100%', alignSelf: 'center' },
   pasos: { borderBottomWidth: StyleSheet.hairlineWidth },
   pasosIn: { flexDirection: 'row', gap: 18, paddingHorizontal: 20, maxWidth: 680, width: '100%', alignSelf: 'center' },

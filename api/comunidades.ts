@@ -42,6 +42,8 @@ import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { RETOS_SCHEMA, retosActions } from './_retos';
+import { MUROS_SCHEMA, murosActions } from './_muros';
+import { MODERACION_SCHEMA, revisarTexto } from './_moderar';
 import { PLANES_SCHEMA, planesActions } from './_planes';
 import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, webhookStripe } from './_sembrar';
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
@@ -445,7 +447,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -1484,6 +1486,8 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const { id } = await membership(sql, user, body.grupo);
     const texto = text(body.texto, MAX_PRAYER, 'la petición');
+    // En el grupo se conocen: solo groserías (el riesgo ya lo cuida la app con las líneas de ayuda).
+    await revisarTexto(sql, texto, 'peticion', (m) => new Fail(m), { contacto: false });
     const [{ n }] = await sql<{ n: number }[]>`
       select count(*)::int as n from peticiones where usuario_id = ${user.id} and creado > now() - interval '1 day'`;
     if (n >= PETICIONES_DIA) throw new Fail('Ya compartiste varias peticiones hoy. Tu grupo está orando; vuelve mañana.', 429);
@@ -1526,6 +1530,7 @@ const actions: Record<string, Handler> = {
     await membership(sql, user, p.grupo_id);
     if (p.usuario_id === user.id) throw new Fail('Es tu petición', 400);
     const texto = text(body.texto, MAX_ANIMO, 'tu ánimo');
+    await revisarTexto(sql, texto, 'animo', (m) => new Fail(m), { contacto: false });
     const [nuevo] = await sql<{ nuevo: boolean }[]>`
       insert into animos (peticion_id, usuario_id, texto) values (${petitionId}, ${user.id}, ${texto})
       on conflict (peticion_id, usuario_id) do update set texto = excluded.texto, creado = now()
@@ -1909,6 +1914,8 @@ const actions: Record<string, Handler> = {
         ? text(body.texto, MAX_POST, 'lo que quieres decir')
         : null
       : text(body.texto, MAX_POST, tipo === 'pregunta' ? 'tu pregunta' : 'lo que quieres compartir');
+    // Entre amigos se pueden pasar enlaces o un teléfono; para todos, no.
+    if (texto) await revisarTexto(sql, texto, 'publicacion', (m) => new Fail(m), { contacto: audiencia === 'todos' });
     const raw = (body.datos ?? {}) as Json;
     const datos =
       tipo === 'resaltado'
@@ -1979,6 +1986,7 @@ const actions: Record<string, Handler> = {
     if (!esHistoriaDe(body.url, user.id)) throw new Fail('Sube primero la foto o el video');
     const tipoMedio = body.tipoMedio === 'video' ? 'video' : 'foto';
     const texto = typeof body.texto === 'string' && body.texto.trim() ? text(body.texto, MAX_TEXTO_HISTORIA, 'lo que quieres decir') : null;
+    if (texto) await revisarTexto(sql, texto, 'historia', (m) => new Fail(m), { contacto: false });
     const datos = { medios: [body.url], forma: 'historia', tipoMedio };
     const [row] = await sql<{ id: string }[]>`
       insert into publicaciones (usuario_id, tipo, audiencia, texto, datos)
@@ -1996,6 +2004,7 @@ const actions: Record<string, Handler> = {
       const reaccion = REACCIONES.includes(body.reaccion as Reaccion) ? (body.reaccion as Reaccion) : null;
       // «Oré por ti» con una línea: unas palabras opcionales que solo lee quien publicó.
       const nota = typeof body.nota === 'string' && body.nota.trim() ? text(body.nota, MAX_LINEA, 'tu línea') : null;
+      if (nota) await revisarTexto(sql, nota, 'reaccion', (m) => new Fail(m));
       await sql`
         insert into me_gusta (publicacion_id, usuario_id, reaccion, nota) values (${post.id}, ${user.id}, ${reaccion}, ${nota})
         on conflict (publicacion_id, usuario_id) do update set reaccion = excluded.reaccion,
@@ -2024,6 +2033,7 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const post = await visiblePost(sql, user.id, body.id);
     const texto = text(body.texto, MAX_COMMENT, 'tu comentario');
+    await revisarTexto(sql, texto, 'comentario', (m) => new Fail(m));
     await tooMany(sql, 'comentarios', user.id, COMMENTS_PER_HOUR);
     // En el Modo Jóvenes, lo que se comenta en una publicación de Zarza (abierta a todos) solo lo ven sus amigos.
     const soloAmigos = body.jovenes === true && Boolean((post as Json).autorOficial);
@@ -2405,6 +2415,7 @@ const actions: Record<string, Handler> = {
     const [leido] = await sql`select 1 from lecturas where usuario_id = ${user.id} and libro = ${book.id} and capitulo = ${chapter} limit 1`;
     if (!leido) throw new Fail('Primero lee el capítulo: después ves lo que escribieron quienes lo leyeron.', 403);
     const texto = text(body.texto, MAX_CHARLA, 'lo que quieres decir');
+    await revisarTexto(sql, texto, 'charla', (m) => new Fail(m));
     await tooMany(sql, 'charlas', user.id, COMMENTS_PER_HOUR);
     const [row] = await sql<{ id: string }[]>`
       insert into charlas (usuario_id, libro, capitulo, texto) values (${user.id}, ${book.id}, ${chapter}, ${texto}) returning id`;
@@ -2500,6 +2511,14 @@ Object.assign(
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
     codigoDe: friendCode,
+  }),
+);
+// «Muros con candado» (api/_muros.ts): un toque y una línea que abre lo de los demás, con o sin cuenta.
+Object.assign(
+  actions,
+  murosActions({
+    quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
+    fail: (message, status) => new Fail(message, status),
   }),
 );
 // «Planes de la comunidad» (api/_planes.ts): crear, compartir por enlace, publicar en Descubrir con revisión.

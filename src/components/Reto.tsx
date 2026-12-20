@@ -34,6 +34,7 @@ import { nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import MomentoPlan from '@/components/MomentoPlan';
 import { t } from '@/lib/i18n';
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -268,6 +269,7 @@ function Joined({
           </Text>
         </View>
         <Calendar dates={dates} plan={plan} progress={progress} selected={selected} onSelect={setSelected} tint={tint} colors={colors} />
+        {!plan.finished && <MomentoPlan plan={plan} colors={colors} acento={tint.accent} />}
         {progress.behind > 0 && !plan.finished && (
           <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]}>
             {progress.behind === 1

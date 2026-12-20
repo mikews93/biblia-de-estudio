@@ -40,8 +40,19 @@ export const desdeCuando = () => load().then(() => state.desde);
 /** «Quiero sembrar» o «Ahora no»: la tarjeta no vuelve en un año. */
 export const responderInvitacion = () => load().then(() => set({ respondida: todayKey() }));
 
+/** Vio la invitación al terminar un pódcast: no vuelve en un mes. */
+export const vioInvitacionPodcast = () => load().then(() => set({ podcast: todayKey() }));
+
 /** Volvió de Stripe: a quien aporta no se le vuelve a invitar. */
 export const marcarAporta = () => load().then(() => set({ aporta: true, respondida: todayKey() }));
+
+/**
+ * El camino del aporte en Quilate (src/lib/usoClaves.ts): `paso:sembrar:…` y desde dónde se invitó (`funcion:sembrar-…`).
+ * Se importa tarde para no cargar la medición con la tarjeta.
+ */
+export function contarSembrar(clave: `paso:sembrar:${'1-invito' | '2-abrio' | '3-eligio' | '4-volvio'}` | `funcion:sembrar-${'hoy' | 'podcast' | 'aviso' | 'ahora-no'}`) {
+  void import('./medir').then((m) => m.contar(clave)).catch(() => {});
+}
 
 export function useSembrar() {
   const [, render] = useState(0);

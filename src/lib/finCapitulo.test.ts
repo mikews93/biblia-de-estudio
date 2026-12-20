@@ -11,6 +11,12 @@ describe('elegirSugerencia', () => {
     expect(elegirSugerencia({ juntos: true }, 'gen', 5, [])).toBe('juntos');
   });
 
+  it('la pregunta del capítulo va después de los avisos y antes del hallazgo, y se cierra', () => {
+    expect(elegirSugerencia({ avisos: true, pregunta: true, hallazgo: true }, 'jhn', 3, [])).toBe('avisos');
+    expect(elegirSugerencia({ pregunta: true, hallazgo: true }, 'jhn', 3, [])).toBe('pregunta');
+    expect(elegirSugerencia({ pregunta: true, hallazgo: true }, 'jhn', 3, [claveCerrada('pregunta', 'jhn', 3)])).toBe('hallazgo');
+  });
+
   it('en la web, instalar la app va después del reto y antes de los avisos', () => {
     expect(elegirSugerencia({ reto: true, app: true, avisos: true }, 'jhn', 3, [])).toBe('reto');
     expect(elegirSugerencia({ app: true, avisos: true, juntos: true }, 'jhn', 3, [])).toBe('app');

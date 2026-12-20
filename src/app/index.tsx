@@ -174,11 +174,12 @@ function Today() {
   // para que las dos columnas queden parejas.
   const abajo = (
     <>
-          {/* Una sola invitación a la vez: la primera que tenga algo que decir hoy. */}
+          {/* Una sola invitación a la vez: la primera que tenga algo que decir hoy. Sembrar va primero (2026-12-19): sale
+              como mucho una vez al mes y se va con una respuesta; detrás de la de la cuenta casi nadie la veía. */}
           <UnaALaVez>
+            <InvitacionSembrar key="sembrar" chaptersRead={chaptersRead} colors={colors} />
             <InvitacionCuenta key="cuenta" chapters={chaptersRead} />
             {canNotify && avisos.ready && !avisos.endpoint && !avisos.invitacionVista && <InvitacionAvisosHoy key="avisos" colors={colors} />}
-            <InvitacionSembrar key="sembrar" chaptersRead={chaptersRead} colors={colors} />
           </UnaALaVez>
 
           {/* Accesos: lo que cada persona más usa, sin repetir la barra de abajo ni lo que ya está en Hoy. */}

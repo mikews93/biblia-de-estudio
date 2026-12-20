@@ -20,6 +20,9 @@ import Reacciones from './Reacciones';
 import { lineaVida } from '@/lib/vidaComunidad';
 import { Avatar, AvatarZarza, Card, SelloOficial, text } from './ui';
 
+import MuroCandado from '@/components/MuroCandado';
+import { ENCUESTA_ZARZA, PREGUNTA_ZARZA, muroZarza } from '@/lib/muroTexto';
+
 import { t } from '@/lib/i18n';
 type Props = {
   post: Publicacion;
@@ -225,6 +228,19 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
           </Text>
           <Text style={{ color: colors.accent, fontWeight: '700', marginTop: 6 }}>{caption}</Text>
         </Pressable>
+      )}
+
+      {oficial && !fijado && (post.tipo === 'resaltado' || post.tipo === 'reflexion') && (
+        <MuroCandado
+          muro={muroZarza(post.id)}
+          colors={colors}
+          pregunta={t(PREGUNTA_ZARZA)}
+          opciones={ENCUESTA_ZARZA}
+          abierta=""
+          soloEncuesta
+          compacta
+          testID="zarza-encuesta"
+        />
       )}
 
       {!detail && post.respuesta && (
