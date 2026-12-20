@@ -453,7 +453,7 @@ export default function Search() {
             )}
 
             {!blocked && (
-              <Boton label={`${cita.verse === undefined ? `Leer ${bookName} ${cita.chapter}` : `Abrir en ${bookName} ${cita.chapter}`}`} icono={ArrowRightIcon} iconoDespues onPress={() => open(cita)} style={{ marginTop: 18 }} />
+              <Boton label={`${cita.verse === undefined ? `Leer ${bookName} ${cita.chapter}` : `Abrir en ${bookName} ${cita.chapter}`}`} icono={ArrowRightIcon} iconoDespues rol="link" onPress={() => open(cita)} style={{ marginTop: 18 }} />
             )}
           </Pressable>
           {query.trim().length >= 3 && (

@@ -800,7 +800,7 @@ function Detalle({
       </Text>
       {!!texto && <Text style={{ color: colors.text, fontSize: 15, lineHeight: 22, marginTop: 8 }}>{texto}</Text>}
       {!!ref && (
-        <Boton label={sel.kind === 'periodo' ? `Leer ${refLabel(ref)}` : refLabel(ref)} icono={ArrowRightIcon} iconoDespues tamano="chico" onPress={() => onRef(ref)} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
+        <Boton label={sel.kind === 'periodo' ? `Leer ${refLabel(ref)}` : refLabel(ref)} icono={ArrowRightIcon} iconoDespues rol="link" tamano="chico" onPress={() => onRef(ref)} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
       )}
       {sel.kind === 'periodo' && CON_VIDAS[sel.p.id] && (
         <Pressable

@@ -231,7 +231,7 @@ test('el comentario del versículo: Tyndale, Matthew Henry y JFB vienen traducid
 
   // Enduring Word se abre en su sitio, en el capítulo
   const popup = page.waitForEvent('popup');
-  await visible(page.getByText('Leer Juan 3 en Enduring Word ↗')).click();
+  await visible(page.getByRole('link', { name: 'Leer Juan 3 en Enduring Word' })).click();
   await expect(await popup).toHaveURL('https://enduringword.com/bible-commentary/es/john-3/');
 });
 

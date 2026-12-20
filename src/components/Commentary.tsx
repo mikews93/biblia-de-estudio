@@ -250,7 +250,7 @@ export default function Commentary({ book, books, chapter, verse, colors, onNavi
         />
       )}
 
-      <Boton label={`Leer ${book.name} ${chapter} en Enduring Word`} icono={ExternalIcon} iconoDespues onPress={() => ew.url && Linking.openURL(ew.url(book.ewSlug, chapter))} style={{ marginTop: 20 }} />
+      <Boton label={`Leer ${book.name} ${chapter} en Enduring Word`} icono={ExternalIcon} iconoDespues rol="link" onPress={() => ew.url && Linking.openURL(ew.url(book.ewSlug, chapter))} style={{ marginTop: 20 }} />
       <Text style={[styles.credit, { color: colors.muted }]}>{ew.obra}, por {ew.autor}, en su sitio web.</Text>
     </View>
   );

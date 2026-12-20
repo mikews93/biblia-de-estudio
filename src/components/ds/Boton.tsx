@@ -95,6 +95,8 @@ type BotonProps = {
   colors?: Colors;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** «link» cuando el botón lleva a otra pantalla o a otro sitio, para lectores de pantalla. */
+  rol?: 'button' | 'link';
   testID?: string;
 };
 
@@ -115,6 +117,7 @@ export function Boton({
   colors: propios,
   style,
   accessibilityLabel,
+  rol = 'button',
   testID,
 }: BotonProps) {
   const delTema = useColors();
@@ -168,7 +171,7 @@ export function Boton({
           );
       }}
       disabled={apagado}
-      accessibilityRole="button"
+      accessibilityRole={rol}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!apagado, busy: !!ocupado }}
       testID={testID}

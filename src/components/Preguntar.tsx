@@ -96,7 +96,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
             </Text>
           </View>
         )}
-        <Boton label={estado?.error && !corto ? t('Intentar otra vez') : t('Ver la respuesta completa')} icono={estado?.error && !corto ? undefined : ArrowRightIcon} iconoDespues onPress={estado?.error && !corto ? () => c.preguntar() : abrir} style={{ marginTop: 14 }} />
+        <Boton label={estado?.error && !corto ? t('Intentar otra vez') : t('Ver la respuesta completa')} icono={estado?.error && !corto ? undefined : ArrowRightIcon} iconoDespues rol={estado?.error && !corto ? 'button' : 'link'} onPress={estado?.error && !corto ? () => c.preguntar() : abrir} style={{ marginTop: 14 }} />
         <Text style={[styles.note, { color: colors.muted }]}>{t('Responde con la Biblia y las fuentes de la app. Puede equivocarse: revisa las citas.')}</Text>
       </View>
     </Appear>
