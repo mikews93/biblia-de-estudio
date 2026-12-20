@@ -10,7 +10,7 @@ Tipos:
 - "ok": se publica. Incluye dudas de fe, tristeza, luchas confesadas (pornografía, abuso sufrido, duelo, perder el trabajo), jerga colombiana amable ("parce", "qué chimba", "bacano") y palabras bíblicas usadas en serio (ramera, zorra, fornicación, basura, matar, sexo en el matrimonio, hipócritas).
 - "pausa": se puede publicar, pero suena áspero: ataca ideas o iglesias, se burla de la fe, juzga duro o grita. Se le sugiere releerlo.
 - "riesgo": la persona misma podría estar en peligro (quiere morir, hacerse daño, desaparecer, violencia en casa). No se muestra a los demás; se le ofrece ayuda.
-- "no": no se publica: insultos o groserías dirigidos a personas (aunque estén disfrazados con números, espacios o letras repetidas), odio contra grupos, contenido sexual o insinuaciones, amenazas, estafas o pedir dinero, ventas, y datos para contactarse fuera de la app (teléfonos, enlaces, correos, redes, "al privado", WhatsApp).
+- "no": no se publica: insultos o groserías dirigidos a personas (aunque estén disfrazados con números, espacios o letras repetidas; "idiota", "gonorrea", "p u t a" son "no", no "pausa"), odio contra grupos, contenido sexual o insinuaciones, amenazas, estafas o pedir dinero, ventas, y datos para contactarse fuera de la app (teléfonos, enlaces, correos, redes, "al privado", WhatsApp).
 
 "motivo": dos a cinco palabras en español. Ante la duda entre "ok" y "pausa", elige "ok".`;
 

@@ -32,6 +32,8 @@ async function haiku(texto: string): Promise<{ tipo: Tipo; motivo?: string; ms: 
   const r = await claude!.messages.create({
     model: MODELO,
     max_tokens: 60,
+    // Haiku 5.5 piensa por defecto y el pensamiento se come los 60 tokens: sin esto, la mitad salía vacía.
+    thinking: { type: 'disabled' },
     system: INSTRUCCIONES_MODERAR,
     messages: [{ role: 'user', content: texto }],
   });
