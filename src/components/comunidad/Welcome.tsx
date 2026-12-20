@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAccount } from '@/lib/comunidad';
 import { isDark, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { recordarVolver } from '@/lib/volver';
 
 import { PeopleIcon, SparkIcon } from './icons';
 import { Button, text } from './ui';
@@ -21,7 +22,8 @@ type Props = {
 
 /**
  * Invitación a crear la cuenta o entrar, donde hace falta una (comunidad e IA). Lleva a las pantallas
- * /registro y /entrar, que al terminar vuelven aquí; si se pasa onReady, se llama al aparecer la cuenta
+ * /registro y /entrar, que al terminar vuelven aquí (también si Google o Facebook se abrieron en la misma pestaña y se
+ * perdió el historial: se recuerda esta pantalla, por ejemplo el enlace de invitación a un grupo); si se pasa onReady, se llama al aparecer la cuenta
  * (por ejemplo, para reintentar el pedido a la IA).
  */
 export default function Welcome({ intro, title, kind = 'comunidad', onReady }: Props) {
@@ -55,10 +57,20 @@ export default function Welcome({ intro, title, kind = 'comunidad', onReady }: P
       </Text>
       <Button
         label={t('Crear cuenta gratis')}
-        onPress={() => navigate(() => router.push('/registro'), 'forward')}
+        onPress={() => {
+          recordarVolver();
+          navigate(() => router.push('/registro'), 'forward');
+        }}
         style={{ alignSelf: 'stretch', marginTop: 4 }}
       />
-      <Pressable onPress={() => navigate(() => router.push('/entrar'), 'forward')} hitSlop={8} accessibilityRole="button">
+      <Pressable
+        onPress={() => {
+          recordarVolver();
+          navigate(() => router.push('/entrar'), 'forward');
+        }}
+        hitSlop={8}
+        accessibilityRole="button"
+      >
         <Text style={{ color: colors.muted, fontSize: 14 }}>
           {t('¿Ya tienes cuenta?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{t('Entra')}</Text>
         </Text>

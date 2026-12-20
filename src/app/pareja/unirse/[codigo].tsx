@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
@@ -10,6 +10,7 @@ import { useAccount } from '@/lib/comunidad';
 import { unirse, verCodigo } from '@/lib/parejaApi';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { contarInvitacion, marcarPendiente, tomarPendiente } from '@/lib/unirsePendiente';
 
 import { t } from '@/lib/i18n';
 /** El enlace de invitación de una pareja (/pareja/unirse/CODIGO): quién invita y aceptar. */
@@ -21,23 +22,43 @@ export default function UnirsePareja() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!usuario) return;
-    verCodigo(codigo)
-      .then(setQuien)
-      .catch((e: Error) => setError(e.message));
-  }, [codigo, usuario]);
-
   const aceptar = async () => {
     setBusy(true);
     try {
       await unirse(codigo);
+      contarInvitacion('paso:pareja:4-acepto');
       navigate(() => router.replace('/pareja' as never), 'forward');
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    contarInvitacion('paso:pareja:3-abrio');
+  }, [codigo]);
+
+  // Sin cuenta se recuerda la invitación; al volver con la cuenta recién hecha (aunque Google recargue la página),
+  // se acepta sola.
+  const pendiente = useRef<Promise<boolean> | null>(null);
+  useEffect(() => {
+    if (!ready || !codigo) return;
+    if (!usuario) void marcarPendiente('pareja', codigo);
+    else pendiente.current ??= tomarPendiente('pareja', codigo);
+  }, [ready, usuario, codigo]);
+
+  useEffect(() => {
+    if (!usuario) return;
+    verCodigo(codigo)
+      .then(async (q) => {
+        setQuien(q);
+        if (!q.esMio && (await pendiente.current)) aceptar();
+      })
+      .catch((e: Error) => setError(e.message));
+    // aceptar cambia en cada pintada; basta con el código y la cuenta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codigo, usuario]);
+
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>

@@ -5,8 +5,8 @@ import { router } from 'expo-router';
 const CLAVE = 'volver-tras-entrar';
 const VALE_MS = 30 * 60 * 1000;
 
-/** Manda a crear la cuenta o entrar, recordando a qué pantalla volver. */
-export function pedirCuenta(modo: 'entrar' | 'registro' = 'registro', desde?: string) {
+/** Recuerda la pantalla de ahora (o `desde`) para volver a ella después de entrar, aunque se pierda el historial. */
+export function recordarVolver(desde?: string) {
   const loc = (globalThis as { location?: { pathname: string; search: string } }).location;
   const a = desde ?? (loc ? `${loc.pathname}${loc.search}` : null);
   try {
@@ -14,6 +14,11 @@ export function pedirCuenta(modo: 'entrar' | 'registro' = 'registro', desde?: st
   } catch {
     // Sin almacenamiento: se vuelve con el historial.
   }
+}
+
+/** Manda a crear la cuenta o entrar, recordando a qué pantalla volver. */
+export function pedirCuenta(modo: 'entrar' | 'registro' = 'registro', desde?: string) {
+  recordarVolver(desde);
   router.push(`/${modo}`);
 }
 

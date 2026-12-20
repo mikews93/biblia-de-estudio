@@ -52,6 +52,10 @@ export const EMBUDOS: Record<string, readonly string[]> = {
   devocional: ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora', '6-amen'],
   // El camino de un aporte (src/lib/sembrarTexto.ts): vio una invitación, la abrió, eligió cuánto y volvió a /gracias.
   sembrar: ['1-invito', '2-abrio', '3-eligio', '4-volvio'],
+  // Invitar a un grupo o a la pareja (src/lib/unirsePendiente.ts): quien lo crea y lo comparte (en su aparato), y quien
+  // abre el enlace y se une (en el suyo). Así se ve si la gente no invita o si invita y el otro no llega.
+  grupo: ['1-creo', '2-compartio', '3-abrio', '4-se-unio'],
+  pareja: ['1-creo', '2-compartio', '3-abrio', '4-acepto'],
 };
 
 /** Procesos que se pueden dejar a medias: `abandono:<proceso>`, junto a `funcion:<proceso>` (los que terminan). */

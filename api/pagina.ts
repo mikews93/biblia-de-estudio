@@ -5,6 +5,8 @@
 //   /diccionario/838113    artículo         → ?t=diccionario&id=838113
 //   /mapa/juan/10          lugares          → ?t=mapa&l=juan&c=10
 //   /e/Ab3dEf7h            estudio compartido → ?t=estudio&id=Ab3dEf7h (de la base, no de los archivos)
+//   /unirse/ABCD2345       invitación a un grupo → ?t=grupo&id=ABCD2345 (de la base: la vista previa de WhatsApp)
+//   /pareja/unirse/ABC234  invitación de pareja  → ?t=pareja&id=ABC234
 // Lee app.html y los datos de la misma app (archivos estáticos, servidos por la red de Vercel) y guarda la respuesta en
 // esa red un día. Si algo falla, devuelve la app sola: la persona nunca ve un error por culpa de esta página.
 
@@ -13,7 +15,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import { baseCompartidos, leerCompartido } from './_compartidos';
-import { armar, paginaDiccionario, paginaEstudio, paginaFicha, paginaMapa, paginaPalabra, paginaVersiculo, type Leer, type Pagina } from './_paginas';
+import { armar, paginaDiccionario, paginaEstudio, paginaFicha, paginaGrupo, paginaMapa, paginaPalabra, paginaPareja, paginaVersiculo, type Leer, type Pagina } from './_paginas';
 
 const CACHE = {
   'Cache-Control': 'public, max-age=0, must-revalidate',
@@ -92,14 +94,37 @@ export async function GET(request: Request) {
         pagina = e ? paginaEstudio(e) : null;
         break;
       }
+      case 'grupo': {
+        const sql = baseCompartidos();
+        const codigo = id.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const [g] = sql && codigo
+          ? await sql<{ nombre: string; miembros: number }[]>`
+              select g.nombre, (select count(*)::int from miembros m where m.grupo_id = g.id) as miembros
+              from grupos g where g.codigo = ${codigo}`
+          : [];
+        pagina = g ? paginaGrupo({ codigo, nombre: g.nombre, miembros: g.miembros }) : null;
+        break;
+      }
+      case 'pareja': {
+        const sql = baseCompartidos();
+        const codigo = id.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const [p] = sql && codigo
+          ? await sql<{ nombre: string | null }[]>`
+              select u.nombre from parejas p join usuarios u on u.id = p.a where p.codigo = ${codigo} and p.b is null`
+          : [];
+        pagina = p ? paginaPareja({ codigo, nombre: p.nombre }) : null;
+        break;
+      }
     }
   } catch (e) {
     console.warn('[pagina]', q.toString(), e);
   }
-  // Un estudio compartido se puede quitar: la red lo guarda poco, para que el enlace deje de abrir pronto.
+  // Lo que sale de la base (un estudio compartido que se puede quitar, una invitación que cambia de código o de
+  // miembros): la red lo guarda poco.
+  const deLaBase = ['estudio', 'grupo', 'pareja'].includes(q.get('t') ?? '');
   const headers = {
     'Content-Type': 'text/html; charset=utf-8',
-    ...(q.get('t') === 'estudio' ? { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': 'max-age=300' } : CACHE),
+    ...(deLaBase ? { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': 'max-age=300' } : CACHE),
   };
   // Sin página propia (un id que no existe): la app sola, que muestra «no encontrada», y que Google no la guarde.
   if (!pagina) return new Response(shell.replace('</title>', '</title>\n    <meta name="robots" content="noindex" />'), { status: 404, headers });

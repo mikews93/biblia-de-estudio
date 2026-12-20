@@ -14,6 +14,7 @@ import { seasonTint } from '@/lib/retos';
 import { nextSeason } from '@/lib/temporadas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { contarInvitacion } from '@/lib/unirsePendiente';
 
 import { t as tr } from '@/lib/i18n';
 // Libros con los que suele empezar un grupo; el resto se busca por nombre.
@@ -147,6 +148,7 @@ export default function NewGroup() {
         navigate(() => router.back(), 'back');
       } else {
         const { id } = await api<{ id: string }>('crearGrupo', body);
+        contarInvitacion('paso:grupo:1-creo');
         await refreshGroups();
         navigate(() => router.replace(`/grupos/${id}?nuevo=1`), 'forward');
       }

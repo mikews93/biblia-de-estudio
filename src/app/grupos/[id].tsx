@@ -181,7 +181,7 @@ export default function GroupScreen() {
 
       {nuevo && (
         <View style={{ marginTop: 20 }}>
-          <Invite name={group.nombre} code={group.codigo} highlight />
+          <Invite name={group.nombre} code={group.codigo} lectura={group.lectura} inicio={group.plan.inicio} highlight />
         </View>
       )}
 
@@ -317,7 +317,7 @@ export default function GroupScreen() {
 
       {!nuevo && (
         <View style={{ marginTop: 36 }}>
-          <Invite name={group.nombre} code={group.codigo} />
+          <Invite name={group.nombre} code={group.codigo} lectura={group.lectura} inicio={group.plan.inicio} />
         </View>
       )}
 
