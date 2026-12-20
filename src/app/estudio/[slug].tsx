@@ -250,15 +250,7 @@ export default function EstudioReelScreen() {
           <Text style={[styles.kicker, { color: colors.warm }]}>{tr('Estúdialo tú mismo')}</Text>
           <Text style={[text.body, { color: colors.text }]}>{estudio.zarza.texto}</Text>
           {EN_LA_WEB && (
-            <Pressable
-              onPress={descargar}
-              accessibilityRole="link"
-              testID="estudio-descargar"
-              style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-            >
-              <PhoneDownloadIcon color={colors.background} size={18} />
-              <Text style={{ color: colors.background, fontWeight: '700', fontSize: 15 }}>{tr('Descarga Zarza gratis')}</Text>
-            </Pressable>
+            <Boton label={tr('Descarga Zarza gratis')} icono={PhoneDownloadIcon} rol="link" testID="estudio-descargar" onPress={descargar} />
           )}
           {estudio.zarza.acciones.map((a) => (
             <Pressable

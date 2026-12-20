@@ -3,6 +3,7 @@ import { Interruptor } from '@/components/ds/Formas';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Welcome from '@/components/comunidad/Welcome';
 import { ChevronRightIcon, InviteIcon, PersonIcon } from '@/components/icons';
@@ -85,14 +86,7 @@ export default function Amigos() {
   );
 
   const small = (label: string, onPress: () => void, primary?: boolean) => (
-    <Pressable
-      onPress={onPress}
-      hitSlop={6}
-      style={[styles.small, primary ? { backgroundColor: colors.accent } : { borderColor: colors.border, borderWidth: 1 }]}
-      accessibilityRole="button"
-    >
-      <Text style={{ color: primary ? colors.surface : colors.text, fontWeight: '700', fontSize: 13 }}>{label}</Text>
-    </Pressable>
+    <Boton label={label} variante={primary ? 'primario' : 'contorno'} tamano="chico" onPress={onPress} />
   );
 
   return (

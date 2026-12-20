@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { CheckIcon, PrayIcon } from '@/components/icons';
 import { useColors } from '@/lib/theme';
@@ -21,14 +22,8 @@ export function SigueVigente({ orando, onSigue, onRespondio }: { orando: number;
         Si Dios ya respondió, cuéntalo: quienes oraron recibirán la noticia.
       </Text>
       <View style={styles.fila}>
-        <Pressable onPress={onRespondio} accessibilityRole="button" style={[styles.boton, { backgroundColor: colors.accent }]}>
-          <CheckIcon color={colors.surface} size={14} />
-          <Text style={{ color: colors.surface, fontWeight: '800', fontSize: 13 }}>{t('Dios respondió')}</Text>
-        </Pressable>
-        <Pressable onPress={onSigue} accessibilityRole="button" style={[styles.boton, { borderColor: colors.accent, borderWidth: 1.5 }]}>
-          <PrayIcon color={colors.accent} size={14} />
-          <Text style={{ color: colors.accent, fontWeight: '800', fontSize: 13 }}>{t('Sigan orando')}</Text>
-        </Pressable>
+        <Boton label={t('Dios respondió')} icono={CheckIcon} tamano="chico" onPress={onRespondio} />
+        <Boton label={t('Sigan orando')} icono={PrayIcon} variante="contorno" tamano="chico" onPress={onSigue} />
       </View>
     </View>
   );

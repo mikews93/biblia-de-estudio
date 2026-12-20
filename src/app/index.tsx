@@ -3,6 +3,7 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import Appear from '@/components/Appear';
 import Bienvenida from '@/components/Bienvenida';
@@ -713,16 +714,14 @@ function InvitacionAvisosHoy({ colors }: { colors: C }) {
     <View style={[styles.invitacion, { backgroundColor: colors.accentSoft }]} testID="invitacion-avisos">
       <BellIcon color={colors.text} size={20} />
       <Text style={{ flex: 1, color: colors.text, fontSize: 14, fontWeight: '600' }}>{t('¿Te recordamos leer cada día?')}</Text>
-      <Pressable
+      <Boton
+        label={t('Elegir hora')}
+        tamano="chico"
         onPress={() => {
           tocar('hoy', 'notificaciones');
           navigate(() => router.push('/notificaciones' as never), 'forward');
         }}
-        style={({ pressed }) => [styles.invitacionBoton, { backgroundColor: colors.text }, pressed && styles.pressed]}
-        accessibilityRole="button"
-      >
-        <Text style={{ color: colors.background, fontWeight: '700', fontSize: 13 }}>{t('Elegir hora')}</Text>
-      </Pressable>
+      />
       <Pressable onPress={cerrarInvitacion} hitSlop={8} style={styles.invitacionCerrar} accessibilityRole="button" accessibilityLabel={t('Ahora no')}>
         <Text style={{ color: colors.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
       </Pressable>

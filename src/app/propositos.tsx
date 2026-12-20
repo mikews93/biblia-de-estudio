@@ -3,6 +3,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -369,19 +370,19 @@ function Entrega({ ano, delAno, areas, gracias, entregado }: { ano: number; delA
               </Text>
             ))}
             <Text style={{ color: colors.muted, fontSize: 12, marginTop: 2 }}>{tr('Basada en Santiago 4:15 y Proverbios 16:9')}</Text>
-            <Pressable
+            <Boton
+              label={tr('Amén, lo encomiendo a Dios')}
+              icono={PrayIcon}
+              tono="calido"
+              tamano="grande"
+              ancho
+              disabled={!delAno.length}
+              testID="propositos-amen"
               onPress={() => {
                 tocar('propositos', 'entregar');
                 entregar(ano);
               }}
-              disabled={!delAno.length}
-              style={({ pressed }) => [s.amen, { backgroundColor: colors.warm }, !delAno.length && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
-              accessibilityRole="button"
-              testID="propositos-amen"
-            >
-              <PrayIcon color={colors.background} size={20} />
-              <Text style={{ color: colors.background, fontWeight: '800', fontSize: 17 }}>{tr('Amén, lo encomiendo a Dios')}</Text>
-            </Pressable>
+            />
             {!delAno.length && <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}>{tr('Escribe al menos una cosa en el paso 2.')}</Text>}
           </>
         )}

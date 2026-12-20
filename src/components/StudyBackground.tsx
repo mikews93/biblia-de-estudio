@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
@@ -147,12 +148,7 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
       {open === 'mundo' && periodo && (
         <Appear style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <World periodo={periodo} eventos={eventos} colors={colors} onRef={goRef} refLabel={refLabel} />
-          <Pressable
-            onPress={() => go(`/historia?libro=${book}&cap=${chapter}`)}
-            style={({ pressed }) => [styles.button, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver la línea de tiempo completa')}</Text>
-          </Pressable>
+          <Boton label={tr('Ver la línea de tiempo completa')} variante="contorno" rol="link" onPress={() => go(`/historia?libro=${book}&cap=${chapter}`)} ancho />
           <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_HISTORIA}</Text>
         </Appear>
       )}
@@ -166,12 +162,7 @@ export default function StudyBackground({ book, bookName, chapter, verse }: Prop
             place={verse ? `${bookName} ${chapter}:${verse}` : `${bookName} ${chapter}`}
             onPerson={(p) => go(personaHref(p))}
           />
-          <Pressable
-            onPress={() => go('/genealogia')}
-            style={({ pressed }) => [styles.button, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Buscar a otra persona')}</Text>
-          </Pressable>
+          <Boton label={tr('Buscar a otra persona')} variante="contorno" rol="link" onPress={() => go('/genealogia')} ancho />
           <Text style={[styles.source, { color: colors.muted }]}>{FUENTE_GENEALOGIA}</Text>
         </Appear>
       )}

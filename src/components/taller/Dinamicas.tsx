@@ -162,21 +162,8 @@ export function DinamicaDeParte({ m, s, momento }: { m: Pick<Mensaje, 'id' | 'ti
         {!sale && (
           <Boton label={t('Usar esta')} tamano="chico" onPress={() => elegirDinamica(m, s, d)} />
         )}
-        <Pressable
-          onPress={() => setEligiendo(true)}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.boton, { borderColor: colors.accent }, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 13.5 }}>{t('Cambiar')}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => quitarDinamica(m, s)}
-          accessibilityRole="button"
-          accessibilityLabel={t('Quitar la dinámica {nombre}', { nombre: d.nombre })}
-          style={({ pressed }) => [styles.boton, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13.5 }}>{t('Quitar')}</Text>
-        </Pressable>
+        <Boton label={t('Cambiar')} variante="contorno" tamano="chico" onPress={() => setEligiendo(true)} />
+        <Boton label={t('Quitar')} variante="contorno" tamano="chico" accessibilityLabel={t('Quitar la dinámica {nombre}', { nombre: d.nombre })} onPress={() => quitarDinamica(m, s)} />
       </View>
       {picker}
     </View>

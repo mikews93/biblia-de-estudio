@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Boton } from '@/components/ds/Boton';
 
 import { LampIcon } from '@/components/icons';
 import { HAY_APORTES, HAY_SOSTENER, mesCubierto } from '@/lib/sostener';
@@ -48,15 +49,7 @@ export default function SembrarVoces({ que, hechos, colors }: { que: 'pódcasts'
           </Text>
         </View>
       </View>
-      <Pressable
-        onPress={() => navigate(() => router.push('/sostener'), 'forward')}
-        hitSlop={8}
-        style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && { opacity: 0.85 }]}
-        accessibilityRole="link"
-        accessibilityLabel={t('Sembrar en Zarza')}
-      >
-        <Text style={[styles.link, { color: colors.surface }]}>{t('Sembrar en Zarza')}</Text>
-      </Pressable>
+      <Boton style={{ alignSelf: 'flex-start' }} label={t('Sembrar en Zarza')} variante="fuego" rol="link" tamano="chico" onPress={() => navigate(() => router.push('/sostener'), 'forward')} />
     </View>
   );
 }

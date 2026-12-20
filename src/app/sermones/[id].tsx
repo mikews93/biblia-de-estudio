@@ -302,9 +302,7 @@ export default function SermonScreen() {
               {error !== '' && (
                 <View style={styles.errorBox}>
                   <Text style={{ color: colors.warm, fontSize: 15, lineHeight: 22 }}>{error}</Text>
-                  <Pressable onPress={load} style={({ pressed }) => [styles.boton, { borderColor: colors.accent }, pressed && styles.pressed]}>
-                    <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Intentar de nuevo')}</Text>
-                  </Pressable>
+                  <Boton style={{ alignSelf: 'flex-start', marginTop: 8 }} label={tr('Intentar de nuevo')} variante="contorno" tamano="chico" onPress={load} />
                 </View>
               )}
               {next !== null && draft === null && error === '' && parts.length > 0 && (
@@ -581,7 +579,11 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
         maxLength={500}
         style={[styles.input, { color: colors.text, borderColor: colors.border }]}
       />
-      <Pressable
+      <Boton
+        style={{ alignSelf: 'flex-start', marginTop: 8 }}
+        label={state === 'sending' ? 'Enviando…' : 'Enviar aviso'}
+        variante="contorno"
+        tamano="chico"
         disabled={!text.trim() || state === 'sending'}
         onPress={async () => {
           setState('sending');
@@ -592,10 +594,7 @@ function Reportar({ colors, send }: { colors: Colors; send: (nota: string) => Pr
             setState(err instanceof Error ? err.message : tr('No se pudo enviar'));
           }
         }}
-        style={[styles.boton, { borderColor: colors.accent, opacity: text.trim() ? 1 : 0.5 }]}
-      >
-        <Text style={{ color: colors.accent, fontWeight: '700' }}>{state === 'sending' ? 'Enviando…' : 'Enviar aviso'}</Text>
-      </Pressable>
+      />
       {!['idle', 'sending'].includes(state) && <Text style={{ color: colors.warm, marginTop: 6 }}>{state}</Text>}
     </View>
   );
