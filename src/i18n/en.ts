@@ -3717,6 +3717,18 @@ const en: Record<string, string> = {
   "Dos conversaciones de Ana y Tomás sobre un capítulo, para quien las escuche después.": "Two conversations between Ana and Tomás about a chapter, for whoever listens next.",
   "Un capítulo contado con voces, música y sonidos.": "A chapter told with voices, music and sound.",
   "Que alguien le pregunte a la Biblia todo un mes sin pagar nada.": "Someone gets to ask the Bible questions for a whole month without paying.",
+  "QUÉ SIGNIFICA SU NOMBRE": "WHAT THE NAME MEANS",
+  "hebreo": "Hebrew",
+  "griego": "Greek",
+  "También se entiende como {otros}.": "Also understood as {otros}.",
+  " o ": " or ",
+  "No tenemos el significado de este nombre.": "We don't have the meaning of this name.",
+  "Es la forma griega del nombre hebreo": "It is the Greek form of the Hebrew name",
+  ", y lleva su mismo significado.": ", and carries the same meaning.",
+  "Según el léxico hebreo de Brown, Driver y Briggs (STEPBible, Tyndale House).": "From the Brown-Driver-Briggs Hebrew lexicon (STEPBible, Tyndale House).",
+  "Según el diccionario de nombres bíblicos de Hitchcock (1869). Algunos significados antiguos son discutidos.": "From Hitchcock's Bible Names Dictionary (1869). Some older meanings are debated.",
+  "Qué significa el nombre {nombre}": "What the name {nombre} means",
+  "Qué significa {forma}": "What {forma} means",
 };
 
 export default en;

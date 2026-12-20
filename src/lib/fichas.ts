@@ -21,8 +21,9 @@ export type Ficha = {
   breve: string;
   /** Otras formas del nombre en la RV1909 (Abram, Efrata). */
   otros: string[];
-  /** [forma hebrea o griega, nombre inglés] */
-  original: [string, string][];
+  /** [forma hebrea o griega, nombre inglés, Strong, transliteración, qué significa] (las fichas viejas solo traen los
+   * dos primeros) */
+  original: [string, string, string?, string?, Significado?][];
   /** [libro, [[capítulo, versículos]]] en orden bíblico */
   citas: [string, [number, number[]][]][];
   menciones: number;
@@ -56,6 +57,15 @@ export type Ficha = {
   /** Tiene retrato en acuarela en public/retratos/<id>.webp. */
   retrato?: boolean;
 };
+
+/** Qué significa un nombre (pipeline/nombres.py), en español. f: «lexico» (Brown-Driver-Briggs, por STEPBible) o
+ * «hitchcock» (diccionario de nombres de 1869). */
+export type Significado = {
+  es: string[];
+  f: 'lexico' | 'hitchcock';
+  /** El nombre hebreo del que viene un nombre griego: [forma, transliteración] (Ἰησοῦς → יְהוֹשׁוּעַ). */
+  de?: [string, string];
+} | null;
 
 /** t: la lección · ref: el versículo que la respalda · v: su texto en la RV1909 */
 export type Leccion = { t: string; ref: string; v: string };
