@@ -33,6 +33,7 @@ import { MAX_PHOTO_BYTES, imageType, storePhoto } from './_perfil';
 import { notifyUser } from './_push';
 import { conClaude } from './_quilate';
 import { cuidadores, esCuidador } from './_senales';
+import { comoPlanUsuario, esCodigoZarza, planJuntos } from '../src/lib/planesJuntos';
 
 export const PLANES_SCHEMA = `
 create table if not exists planes_usuario (
@@ -209,6 +210,7 @@ function vista(f: Fila, mio: boolean, leyendo?: number): PlanUsuario {
 async function nuevoCodigo(sql: Sql) {
   for (let i = 0; i < 8; i++) {
     const c = Array.from({ length: 7 }, () => LETRAS_PLAN[randomInt(LETRAS_PLAN.length)]).join('');
+    if (esCodigoZarza(c)) continue;
     const [ya] = await sql`select 1 from planes_usuario where codigo = ${c}`;
     if (!ya) return c;
   }
@@ -397,6 +399,9 @@ export function planesActions({ auth, quien, fail, libros, modeloDe }: Helpers) 
      * sigue abriéndose para quien ya lo tenía empezado (`empezado`), para que no pierda su plan.
      */
     async planVer({ sql, body, request }: Ctx) {
+      // Un plan de Zarza para leer con alguien (Juan en 21 días, 40 días de amor): no está en la tabla.
+      const zarza = planJuntos(codigoDe(body.codigo));
+      if (zarza) return { plan: comoPlanUsuario(zarza) };
       const f = await filaDe(sql, codigoDe(body.codigo));
       const yo = await quien(sql, request).catch(() => null);
       const mio = !!yo && f.autor_id === yo.id;

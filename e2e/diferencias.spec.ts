@@ -32,7 +32,7 @@ test('en el panel del versículo, la palabra griega detrás de cada diferencia',
   page.on('request', (r) => {
     if (r.method() === 'POST') enviados.push(r.postData() ?? '');
   });
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.evaluate(() => {
     const a = JSON.parse(localStorage.getItem('ajustes') ?? '{}');
     localStorage.setItem('ajustes', JSON.stringify({ ...a, comparar: ['rv1909', 'rvg', 'bes', 'nbla'] }));

@@ -34,6 +34,12 @@ let installed = false;
  * bastante o se lanzó rápido; si no, vuelve a su sitio. Con swap el gesto cambia de capítulo en el mismo
  * lector (ver Swap); sin él, o si devuelve null, navega con router.replace.
  */
+/** Mientras se eligen versículos arrastrando el dedo en el lector, el gesto no pasa la hoja. */
+let enPausa = false;
+export const pausarPaseDeHoja = (pausa: boolean) => {
+  enPausa = pausa;
+};
+
 export function usePageSwipe(hrefFor: HrefFor, swap?: Swap) {
   const latest = useRef<Lector>({ hrefFor, swap });
   latest.current = { hrefFor, swap };
@@ -74,6 +80,10 @@ function install() {
     'pointermove',
     (e) => {
       if (!start || e.pointerId !== start.id) return;
+      if (enPausa && !gesture) {
+        start = null;
+        return;
+      }
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (!gesture) {

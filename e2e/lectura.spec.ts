@@ -60,11 +60,11 @@ test('desde Hoy se lee el versículo del día, se pasa de capítulo y «Leer» v
   await expect(texto(page, `«${dailyText}»`)).toBeVisible();
   await expect(texto(page, `${nombre(daily.book)} ${daily.chapter}:${daily.verse}`)).toBeVisible();
 
-  // Abre el capítulo con ese versículo ya seleccionado
+  // Abre el capítulo con ese versículo marcado, sin la hoja de opciones encima
   await page.getByRole('button', { name: 'Leer el capítulo' }).click();
   await expect(page).toHaveURL(url(daily.book, daily.chapter, daily.verse));
-  await expect(texto(page, `${nombre(daily.book)} ${daily.chapter}:${daily.verse}`)).toBeVisible();
-  await visible(page.getByLabel('Quitar selección')).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(texto(page, dailyText.slice(0, 40))).toBeInViewport();
 
   // Capítulo siguiente: se ve su primer versículo
   const next = vecino(daily.book, daily.chapter, 1);
@@ -112,11 +112,10 @@ test('el selector de libros lleva al capítulo elegido y entiende una cita escri
   await visible(page.getByPlaceholder('Buscar libro o cita (Jn 3:16)')).fill('ro 8 28');
   await visible(page.getByRole('link', { name: 'Abrir Romanos 8:28 ›' })).click();
   await expect(page).toHaveURL(url('rom', 8, 28));
-  await expect(texto(page, 'Romanos 8:28')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(texto(page, (await versiculo(request, 'rom', 8, 28)).slice(0, 50))).toBeVisible();
 
   // Abrir un libro desde la lista y elegir el capítulo
-  await visible(page.getByLabel('Quitar selección')).click();
   await visible(page.getByRole('button', { name: 'Elegir libro y capítulo' })).click();
   await visible(page.getByText('Salmos', { exact: true })).click();
   await visible(page.getByText('23', { exact: true })).click();
@@ -140,7 +139,7 @@ async function original(request: APIRequestContext, book: string, chapter: numbe
 
 test('el panel del versículo muestra el griego de Juan 3:16 con lema y Strong', async ({ page, request }) => {
   const amo = (await original(request, 'jhn', 3, 16)).find((w) => w[6] === 'G0025')!;
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await expect(texto(page, 'Juan 3:16')).toBeVisible();
   await visible(page.getByRole('button', { name: 'Original', exact: true })).click();
 
@@ -180,7 +179,7 @@ test('una referencia cruzada de Juan 3:16 lleva al pasaje y se puede volver', as
   const etiqueta = `${nombre(destino.book)} ${destino.chapter}:${destino.verse}`;
   const textoDestino = await versiculo(request, destino.book, destino.chapter, destino.verse);
 
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await visible(page.getByRole('button', { name: 'Referencias' })).click();
   const fila = visible(page.getByText(etiqueta, { exact: true })).first();
   // Cada referencia muestra el comienzo de su texto
@@ -188,18 +187,18 @@ test('una referencia cruzada de Juan 3:16 lleva al pasaje y se puede volver', as
   await fila.click();
 
   await expect(page).toHaveURL(url(destino.book, destino.chapter, destino.verse));
-  await expect(texto(page, etiqueta)).toBeVisible(); // queda seleccionado
+  await expect(page.getByRole('dialog')).toHaveCount(0); // queda marcado, sin la hoja encima
   await expect(texto(page, textoDestino.slice(0, 40))).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(url('jhn', 3, 16));
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   await expect(visible(page.getByRole('button', { name: 'Elegir libro y capítulo' }))).toHaveText('Juan 3');
 });
 
 test('el comentario del versículo: Tyndale, Matthew Henry y JFB vienen traducidos de antemano y los Padres se traducen con IA', async ({ page, context }) => {
   // Enduring Word es un sitio externo: se responde aquí para no depender de la red
   await context.route('https://enduringword.com/**', (route) => route.fulfill({ body: '<h1>Enduring Word</h1>', contentType: 'text/html' }));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await visible(page.getByRole('button', { name: 'Comentario' })).click();
 
   // Primero las notas de Tyndale: la sección que comenta el versículo, traducida de antemano (sin la IA)
@@ -237,7 +236,7 @@ test('el comentario del versículo: Tyndale, Matthew Henry y JFB vienen traducid
 
 test('cambiar de versión cambia el texto, se recuerda y también se usa en Hoy', async ({ page, request }) => {
   const [rv, bes, pdt] = await Promise.all(['rv1909', 'bes', 'pdt'].map((v) => versiculo(request, 'jhn', 3, 16, v)));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await expect(texto(page, rv)).toBeVisible();
 
   await visible(page.getByRole('button', { name: 'Versión: Reina-Valera 1909. Cambiar versión' })).click();

@@ -54,7 +54,7 @@ import { addCards, useCards, verseCardId } from '@/lib/tarjetas';
 import { CapituloRow, fichaHref, fichasDelVersiculo, getFichasCapitulo, marcarNombres } from '@/lib/fichas';
 import FichaChips from '@/components/FichaChips';
 import NoEncontrada from '@/components/NoEncontrada';
-import { usePageSwipe, type Swap } from '@/lib/pageSwipe';
+import { pausarPaseDeHoja, usePageSwipe, type Swap } from '@/lib/pageSwipe';
 import { useHojaNativa } from '@/components/HojaNativa';
 import { fixedInTransition, navigate } from '@/lib/transition';
 import ReaderHeader, { HEADER_HEIGHT, TOOLBAR_HEIGHT } from '@/components/ReaderHeader';
@@ -99,7 +99,7 @@ import { useVersionPodcast } from '@/lib/herramientas';
 
 import { t as tr } from '@/lib/i18n';
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string; abrir?: string }>();
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -128,9 +128,11 @@ export default function Reader() {
   const [error, setError] = useState<string | null>(null);
   // Los versículos elegidos. Con uno, como siempre; al mantener presionado uno se entra en «varios» y cada toque
   // suma o quita (en el computador, también Mayús o Ctrl/⌘ al hacer clic).
-  // ?llegada=1 (desde una fuente o cita de la IA): el versículo solo se marca y se lleva a la vista, sin elegirlo,
-  // para que la hoja de opciones no se abra encima y lo tape. Tocarlo lo elige como siempre.
-  const soloMarcar = params.llegada === '1';
+  // Al llegar a un pasaje (desde Hoy, el buscador, una fuente, un enlace compartido…) el versículo solo se marca y
+  // se lleva a la vista, sin elegirlo, para que la hoja de opciones no se abra encima y lo tape (Mike, 2026-12-20).
+  // Tocarlo lo elige como siempre. ?abrir=1 abre la hoja al llegar (lo usan las pruebas que revisan la hoja);
+  // ?llegada=1 queda de los enlaces viejos y hace lo mismo que sin nada.
+  const soloMarcar = params.abrir !== '1';
   const [sel, setSelSolo] = useState<number[]>(target && !soloMarcar ? [target] : []);
   const [varios, setVarios] = useState(false);
   const [llegada, setLlegada] = useState<number | null>(soloMarcar ? target : null);
@@ -227,14 +229,19 @@ export default function Reader() {
     destino.current = null;
     movioConDedo.current = false;
     parrafoObjetivo.current = null;
+    posVerso.current = {};
+    parrafos.current = {};
     setProgress(0);
     setChromeHidden(false);
     setExtras(null);
     // Pasar la hoja con el dedo cambia de capítulo en el mismo lector (ver swap abajo): el nuevo empieza arriba.
     if (shown.current !== `${bookId}/${chapter}` && restoreY.current === null) scroll.current?.scrollTo({ y: 0, animated: false });
     shown.current = `${bookId}/${chapter}`;
-    getChapter(bookId, chapter, settings.version)
-      .then((v) => {
+    // Los versículos se ponen junto con la lista de libros: todo lo que se pinta con ellos usa el libro (su idioma
+    // original, su nombre). Antes, con la lista aún en camino, el interlineal rompía el capítulo («testament of undefined»).
+    Promise.all([getChapter(bookId, chapter, settings.version), getBooks()])
+      .then(([v, bs]) => {
+        setBooks(bs);
         setVerses(v);
         getChapterExtras(bookId, chapter, settings.version).then(setExtras, () => {});
       })
@@ -327,7 +334,7 @@ export default function Reader() {
     pintado: verses ? `${bookId}/${chapter}` : '',
     papel: colors.background,
     // Ni en la cabecera (su barra de herramientas se desliza de lado) ni en la barra del versículo elegido.
-    puedeEmpezar: (_x, y) => y > insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT && (selected === null || y < actionBarTop.current),
+    puedeEmpezar: (_x, y) => !arrastre.current && y > insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT && (selected === null || y < actionBarTop.current),
   });
 
   const go = (delta: 1 | -1) => {
@@ -337,6 +344,8 @@ export default function Reader() {
   };
 
   const select = (n: number, e?: GestureResponderEvent) => {
+    // El toque que termina un arrastre no cuenta.
+    if (Date.now() - finArrastre.current < 400) return;
     const tecla = Platform.OS === 'web' ? (e?.nativeEvent as unknown as { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } | undefined) : undefined;
     const antes = ultimoToque.current;
     ultimoToque.current = n;
@@ -348,6 +357,8 @@ export default function Reader() {
       if (!next.length) setVarios(false);
       return;
     }
+    // Como en YouVersion: con un versículo elegido, tocar otro lo suma (y tocar el elegido lo quita).
+    if (sel.length && selected !== n) return elegirVarios(alternar(sel, n));
     setSelected(selected === n ? null : n);
   };
   const elegirVarios = (next: number[]) => {
@@ -392,7 +403,7 @@ export default function Reader() {
         } as object);
   /** El clic que termina un «mantener presionado» de la web no es un toque. */
   const tocarParrafo = (n: number, e: GestureResponderEvent) => {
-    if (largoWeb.current?.hecho && largoWeb.current.n === n) {
+    if (largoWeb.current?.hecho) {
       largoWeb.current = null;
       return;
     }
@@ -402,8 +413,152 @@ export default function Reader() {
   const mantener = (n: number) => {
     ultimoToque.current = n;
     if (Platform.OS === 'web') (globalThis.navigator as Navigator | undefined)?.vibrate?.(12);
-    elegirVarios(sel.includes(n) && varios ? sel : ordenar([...sel, n]));
+    const base = sel.includes(n) && varios ? sel : ordenar([...sel, n]);
+    elegirVarios(base);
+    empezarArrastre(n, base);
   };
+
+  // Mantener presionado y, sin soltar, arrastrar el dedo: se elige el tramo desde el versículo de partida hasta el
+  // que queda bajo el dedo (Mike, 2026-12-20). Cerca del borde de arriba o de abajo, el texto avanza solo.
+  const arrastre = useRef<{ ancla: number; base: number[]; ultimo: number; x: number; y: number; ventana: { x: number; y: number } | null; borde: ReturnType<typeof setInterval> | null; soltar?: () => void } | null>(null);
+  const finArrastre = useRef(0);
+  const [arrastrando, setArrastrando] = useState(false);
+  /** Dónde está cada versículo en el contenido (modo versículo e interlineal) y cada párrafo con sus líneas. */
+  const posVerso = useRef<Record<number, { y: number; h: number }>>({});
+  const parrafos = useRef<Record<number, { y: number; h: number; lineas: { x: number; y: number; width: number; height: number; text: string }[]; tramos: [number, number][] }>>({});
+  const paragraphX = useRef(0);
+  const cabecera = insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT;
+
+  const arrastrarA = (n: number | null) => {
+    const a = arrastre.current;
+    if (!a || n === null || n === a.ultimo) return;
+    a.ultimo = n;
+    setSelSolo(sumarTramo(a.base, a.ancla, n));
+    ultimoToque.current = n;
+  };
+  /** El versículo bajo el dedo, en coordenadas de la pantalla. */
+  const versoEn = (x: number, y: number): number | null => {
+    if (Platform.OS === 'web') {
+      const d = globalThis.document as Document | undefined;
+      const el = d?.elementFromPoint(x, y)?.closest?.('[id^="verso-"]');
+      return el ? Number(el.id.slice(6)) : null;
+    }
+    const v = arrastre.current?.ventana;
+    if (!v) return null;
+    const cy = y - v.y + scrollY.current;
+    const enBloques = Object.entries(posVerso.current);
+    if (verseBlocks && enBloques.length) {
+      let mejor: number | null = null;
+      let dist = Infinity;
+      for (const [k, p] of enBloques) {
+        const d = cy < p.y ? p.y - cy : cy > p.y + p.h ? cy - p.y - p.h : 0;
+        if (d < dist) [mejor, dist] = [Number(k), d];
+      }
+      return mejor;
+    }
+    // Párrafos: la línea bajo el dedo y, en ella, la letra; cada versículo ocupa un tramo de letras.
+    const py = cy - paragraphY.current;
+    const lista = Object.values(parrafos.current).sort((p, q) => p.y - q.y);
+    const par = lista.find((p) => py < p.y + p.h) ?? lista[lista.length - 1];
+    if (!par || !par.lineas.length) return null;
+    const ly = py - par.y;
+    let i = par.lineas.findIndex((l) => ly < l.y + l.height);
+    if (i < 0) i = par.lineas.length - 1;
+    const linea = par.lineas[i];
+    const inicio = par.lineas.slice(0, i).reduce((s2, l) => s2 + l.text.length, 0);
+    const lx = x - v.x - paragraphX.current - linea.x;
+    const letra = inicio + Math.round(Math.min(1, Math.max(0, lx / Math.max(1, linea.width))) * linea.text.length);
+    return (par.tramos.find(([, fin]) => letra < fin) ?? par.tramos[par.tramos.length - 1])[0];
+  };
+  const moverArrastre = (x: number, y: number) => {
+    const a = arrastre.current;
+    if (!a) return;
+    a.x = x;
+    a.y = y;
+    arrastrarA(versoEn(x, y));
+    // Cerca de los bordes, el texto avanza solo mientras el dedo siga ahí.
+    const arriba = (a.ventana?.y ?? 0) + cabecera + 40;
+    const abajo = (a.ventana?.y ?? 0) + altoVista.current - 60;
+    const paso = y < arriba ? -10 : y > abajo ? 10 : 0;
+    if (!paso && a.borde) {
+      clearInterval(a.borde);
+      a.borde = null;
+    } else if (paso && !a.borde) {
+      a.borde = setInterval(() => {
+        const b = arrastre.current;
+        if (!b) return;
+        const dir = b.y < arriba ? -1 : b.y > abajo ? 1 : 0;
+        if (!dir) return;
+        scroll.current?.scrollTo({ y: Math.max(0, scrollY.current + dir * 10), animated: false });
+        arrastrarA(versoEn(b.x, b.y));
+      }, 16);
+    }
+  };
+  const terminarArrastre = () => {
+    const a = arrastre.current;
+    if (!a) return;
+    if (a.borde) clearInterval(a.borde);
+    a.soltar?.();
+    arrastre.current = null;
+    if (a.ultimo !== a.ancla) finArrastre.current = Date.now();
+    setArrastrando(false);
+    pausarPaseDeHoja(false);
+    setSel(sumarTramo(a.base, a.ancla, a.ultimo));
+    setVarios(true);
+  };
+  const empezarArrastre = (n: number, base: number[]) => {
+    terminarArrastre();
+    arrastre.current = { ancla: n, base, ultimo: n, x: 0, y: 0, ventana: null, borde: null };
+    setArrastrando(true);
+    pausarPaseDeHoja(true);
+    if (Platform.OS !== 'web') {
+      scroll.current?.measureInWindow?.((x, y) => {
+        if (arrastre.current) arrastre.current.ventana = { x, y };
+      });
+      return;
+    }
+    const w = globalThis as unknown as Window;
+    const nodo = (scroll.current as unknown as { getScrollableNode?: () => HTMLElement })?.getScrollableNode?.();
+    const r = nodo?.getBoundingClientRect();
+    arrastre.current.ventana = { x: r?.left ?? 0, y: r?.top ?? 0 };
+    const cuerpo = w.document.body.style;
+    const antes = cuerpo.userSelect;
+    cuerpo.userSelect = 'none';
+    // Con el dedo se usan los eventos táctiles: con preventDefault la página no se desplaza mientras se arrastra.
+    const tocarMueve = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (t) moverArrastre(t.clientX, t.clientY);
+    };
+    const ratonMueve = (e: PointerEvent) => e.pointerType !== 'touch' && moverArrastre(e.clientX, e.clientY);
+    const ratonSuelta = (e: PointerEvent) => e.pointerType !== 'touch' && terminarArrastre();
+    const fin = () => terminarArrastre();
+    w.addEventListener('touchmove', tocarMueve, { passive: false });
+    w.addEventListener('touchend', fin);
+    w.addEventListener('touchcancel', fin);
+    w.addEventListener('pointermove', ratonMueve);
+    w.addEventListener('pointerup', ratonSuelta);
+    arrastre.current.soltar = () => {
+      cuerpo.userSelect = antes;
+      w.getSelection?.()?.removeAllRanges();
+      w.removeEventListener('touchmove', tocarMueve);
+      w.removeEventListener('touchend', fin);
+      w.removeEventListener('touchcancel', fin);
+      w.removeEventListener('pointermove', ratonMueve);
+      w.removeEventListener('pointerup', ratonSuelta);
+    };
+  };
+  // Si el lector se cierra a medio arrastrar, se sueltan los oyentes y el pase de hoja vuelve a funcionar.
+  useEffect(
+    () => () => {
+      const a = arrastre.current;
+      if (!a) return;
+      if (a.borde) clearInterval(a.borde);
+      a.soltar?.();
+      pausarPaseDeHoja(false);
+    },
+    [],
+  );
   const openFicha = (f: { id: string; nombre: string }) => navigate(() => router.push(fichaHref(f) as never), 'forward');
   /** En el versículo elegido, los nombres con ficha se pueden tocar (solo en la RV1909, que es la de los nombres). */
   const withNames = (n: number, text: string) =>
@@ -785,6 +940,11 @@ export default function Reader() {
         }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + HEADER_HEIGHT + TOOLBAR_HEIGHT + 10 }]}
         scrollEventThrottle={16}
+        // Mientras se arrastra el dedo para elegir varios versículos, el texto no se desplaza con él.
+        scrollEnabled={!arrastrando}
+        onTouchMove={Platform.OS === 'web' ? undefined : (e) => moverArrastre(e.nativeEvent.pageX, e.nativeEvent.pageY)}
+        onTouchEnd={Platform.OS === 'web' ? undefined : terminarArrastre}
+        onTouchCancel={Platform.OS === 'web' ? undefined : terminarArrastre}
         onScrollBeginDrag={() => {
           movioConDedo.current = true;
           destino.current = null;
@@ -877,26 +1037,40 @@ export default function Reader() {
             onLayout={(e) => {
               paragraphHeight.current = e.nativeEvent.layout.height;
               paragraphY.current = e.nativeEvent.layout.y;
+              paragraphX.current = e.nativeEvent.layout.x;
               scrollToTargetInParagraph();
             }}
           >
             {paragraphs(verses, paragraphEnds).map((group) => (
               <Text
                 key={group[0][0]}
-                onLayout={
-                  target && group.some(([n]) => n === target)
-                    ? (e) => {
-                        const { y, height } = e.nativeEvent.layout;
-                        parrafoObjetivo.current = { y, height, grupo: group.map(([n, t]) => [n, t.length]) };
-                        scrollToTargetInParagraph();
-                      }
-                    : undefined
-                }
+                onLayout={(e) => {
+                  const { y, height } = e.nativeEvent.layout;
+                  // Para elegir arrastrando en el teléfono: dónde está el párrafo y qué letras ocupa cada versículo
+                  let letras = 0;
+                  const previo = parrafos.current[group[0][0]];
+                  parrafos.current[group[0][0]] = {
+                    y,
+                    h: height,
+                    lineas: previo?.lineas ?? [],
+                    tramos: group.map(([n, t, label], i) => [n, (letras += (i ? 1 : 0) + String(label ?? n).length + 1 + t.length)]),
+                  };
+                  if (target && group.some(([n]) => n === target)) {
+                    parrafoObjetivo.current = { y, height, grupo: group.map(([n, t]) => [n, t.length]) };
+                    scrollToTargetInParagraph();
+                  }
+                }}
+                onTextLayout={(e) => {
+                  const p = parrafos.current[group[0][0]];
+                  if (p) p.lineas = e.nativeEvent.lines;
+                  else parrafos.current[group[0][0]] = { y: 0, h: 0, lineas: e.nativeEvent.lines, tramos: [] };
+                }}
                 style={{ fontFamily, fontSize: size, lineHeight: size * 1.7, color: colors.text, marginBottom: size * 0.8 }}
               >
                 {group.map(([n, text, label], i) => (
                   <Text
                     key={n}
+                    nativeID={`verso-${n}`}
                     onPress={(e) => tocarParrafo(n, e)}
                     onLongPress={() => mantener(n)}
                     {...presionarWeb(n)}
@@ -931,8 +1105,10 @@ export default function Reader() {
             interlinearOn ? (
               <View
                 key={n}
+                nativeID={`verso-${n}`}
                 onLayout={(e) => {
                   verseY.current[n] = e.nativeEvent.layout.y;
+                  posVerso.current[n] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
                   if (n === target) scrollToY(e.nativeEvent.layout.y);
                 }}
               >
@@ -966,7 +1142,11 @@ export default function Reader() {
                 onPress={(e) => select(n, e)}
                 onLongPress={() => mantener(n)}
                 delayLongPress={380}
-                onLayout={(e) => n === target && scrollToY(e.nativeEvent.layout.y)}
+                nativeID={`verso-${n}`}
+                onLayout={(e) => {
+                  posVerso.current[n] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height };
+                  if (n === target) scrollToY(e.nativeEvent.layout.y);
+                }}
                 accessibilityState={{ selected: sel.includes(n) }}
                 style={[
                   styles.verseLine,
@@ -1020,7 +1200,8 @@ export default function Reader() {
       </ScrollView>
       {hoja.capa}
 
-      {selected !== null && book && verses ? (
+      {/* Mientras se arrastra el dedo para elegir varios, la barra no tapa el texto: sale al soltar. */}
+      {arrastrando ? null : selected !== null && book && verses ? (
         <Appear
           key="actions"
           onLayout={(e) => (actionBarTop.current = e.nativeEvent.layout.y)}
@@ -1122,12 +1303,15 @@ export default function Reader() {
               <FichaChips rows={fichasDelVersiculo(fichas, selected)} colors={colors} onOpen={openFicha} />
               {!sabeVarios && !(marks[selected] && !notes[selected]) && (
                 <Pressable
-                  onPress={() => elegirVarios(sel)}
+                  onPress={() => {
+                    setSabeVarios(true);
+                    AsyncStorage.setItem(SABE_VARIOS, '1').catch(() => {});
+                  }}
                   accessibilityRole="button"
                   style={({ pressed }) => [styles.consejoBoton, pressed && { opacity: 0.6 }]}
                 >
                   <Text style={[styles.consejo, { color: colors.muted }]}>
-                    {tr('Para elegir varios, mantén presionado un versículo o')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('toca aquí')}</Text>
+                    {tr('Toca otros versículos para sumarlos, o mantén presionado y arrastra.')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Entendido')}</Text>
                   </Text>
                 </Pressable>
               )}

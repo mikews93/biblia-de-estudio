@@ -278,6 +278,9 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
             <Etiqueta>Neutra</Etiqueta>
             <Etiqueta tono="calida">Nuevo</Etiqueta>
             <Etiqueta tono="contorno">3 días</Etiqueta>
+            <Etiqueta tono="contorno" grande>
+              Unos 5 min al día
+            </Etiqueta>
           </View>
         </View>
       </Seccion>

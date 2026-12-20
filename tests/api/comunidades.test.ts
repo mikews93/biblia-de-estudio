@@ -534,6 +534,23 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       expect((await call('crearGrupo', { nombre: 'X', plan: { reto: `adviento-${y + 5}` } }, ana.llave)).json.error).toBe('Reto no válido');
     });
 
+    it('un grupo o una pareja puede leer un plan de Zarza para leer con alguien (Juan en 21 días, 40 días de amor)', async () => {
+      const ana = await persona('Ana');
+      const g = await grupo(ana.llave, { propio: 'ZARZAMR', inicio: daysAgo(2) });
+      expect((await call('grupo', { grupo: g.id }, ana.llave)).json.grupo.lectura).toMatchObject({
+        libro: 'gen',
+        capitulos: [29],
+        estado: 'activo',
+        dia: 3,
+        total: 40,
+        propio: { codigo: 'ZARZAMR', titulo: '40 días de amor', dia: 'Siete años que parecieron pocos días', pregunta: expect.stringMatching(/^Reto: /) },
+      });
+      const juan = await grupo(ana.llave, { propio: 'ZARZAJN', inicio: local(new Date(Date.now() + 2 * 86_400_000)) });
+      expect((await call('grupo', { grupo: juan.id }, ana.llave)).json.grupo.lectura).toMatchObject({ estado: 'pronto', libro: 'jhn', siguiente: 1, total: 21 });
+      // Se ve como un plan de la comunidad, aunque no esté en su tabla
+      expect((await call('planVer', { codigo: 'ZARZAJN' })).json.plan).toMatchObject({ codigo: 'ZARZAJN', titulo: 'Juan en 21 días', autor: { nombre: 'Zarza' } });
+    });
+
     it('solo quien administra edita, cambia el código o quita a alguien', async () => {
       const ana = await persona('Ana');
       const beto = await persona('Beto');

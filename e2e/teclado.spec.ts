@@ -12,7 +12,7 @@ for (const tema of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: W, height: H });
     await modoProfundo(page);
     await conSesion(page, await cuentaNueva(request, 'Teclado'));
-    await page.goto('/romanos/11/26');
+    await page.goto('/romanos/11/26?abrir=1');
     await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
     const caja = page.getByRole('dialog').getByRole('textbox').last();
     await expect(caja).toBeEnabled({ timeout: 20000 });
@@ -77,7 +77,7 @@ test('Chrome que encoge la ventana menos que el teclado: deja el trozo que falta
     };
   });
   await conSesion(page, await cuentaNueva(request, 'Teclado'));
-  await page.goto('/romanos/11/26');
+  await page.goto('/romanos/11/26?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const caja = page.getByRole('dialog').getByRole('textbox').last();
   await expect(caja).toBeEnabled({ timeout: 20000 });

@@ -61,7 +61,8 @@ test('crear un grupo con plan, unirse con el código y ver quién leyó hoy', as
   await pa.getByRole('button', { name: 'Crear el grupo' }).click();
 
   await expect(pa).toHaveURL(/\/grupos\/[0-9a-f-]{36}\?nuevo=1$/);
-  await expect(pa.getByText('Tu grupo está listo. Invita a los demás')).toBeVisible();
+  await expect(pa.getByText('Tu grupo está listo. ¿A quién le escribes primero?')).toBeVisible();
+  await expect(pa.getByRole('button', { name: 'Invitar por WhatsApp' })).toBeVisible();
   await expect(pa.getByText('LECTURA DE HOY · DÍA 1 DE 21')).toBeVisible();
   await expect(pa.getByText('Nadie ha leído todavía hoy.')).toBeVisible();
   const codigo = (await pa.getByText(/^[A-Z0-9]{8}$/).textContent())!;

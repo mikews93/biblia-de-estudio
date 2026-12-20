@@ -10,7 +10,7 @@ import { SectionTitle, text } from '@/components/comunidad/ui';
 import { Book, getBooks } from '@/lib/data';
 import { PLANS, PlanDef, nextSeason, usePlans, useWords } from '@/lib/planes';
 import { seasonTint } from '@/lib/retos';
-import type { SeasonRun } from '@/lib/temporadas';
+import { largoDeReto, type SeasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -116,12 +116,22 @@ export default function Planes() {
         ))}
       </View>
 
+      <SectionTitle>{t('Para leer con alguien')}</SectionTitle>
+      <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
+        {t('Con tu pareja, tu familia o un amigo: un capítulo al día y algo para conversar. Empiezan el día que ustedes elijan.')}
+      </Text>
+      <View style={{ gap: 10 }}>
+        {PLANS.filter((p) => p.juntos).map((def) => (
+          <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
+        ))}
+      </View>
+
       <SectionTitle>{t('Para un momento difícil')}</SectionTitle>
       <Text style={[text.small, { color: colors.muted, marginTop: -4, marginBottom: 12 }]}>
         {t('Siete días, un capítulo cada día, para lo que estás viviendo. Todos terminan mirando a Jesús.')}
       </Text>
       <View style={{ gap: 10 }}>
-        {PLANS.filter((p) => p.tema).map((def) => (
+        {PLANS.filter((p) => p.tema && !p.juntos).map((def) => (
           <PlanRow key={def.id} def={def} colors={colors} onPress={() => open(def.id)} />
         ))}
       </View>
@@ -260,7 +270,7 @@ function RetoTile({
         {subtitle(def.title)}
       </Text>
       <Text style={{ color: colors.text, opacity: 0.75, fontSize: 13, marginTop: 4 }}>
-        {def.spec.length} días · {range(season.start, season.end)}
+        {largoDeReto(def)} días · {range(season.start, season.end)}
       </Text>
       <Text style={{ color: tint.accent, fontSize: 13, fontWeight: '700', marginTop: 10 }}>{when}</Text>
     </Pressable>

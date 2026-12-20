@@ -65,7 +65,7 @@ async function vaivenesAlFinal(page: Page, antesDelFinal: number) {
 test('al final del estudio la cabecera no sube y baja sola', async ({ page, request }) => {
   await modoProfundo(page);
   await conSesion(page, await cuentaNueva(request, 'Lectora Barras'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('Estudio simulado del pasaje').first()).toBeVisible();
   await page.waitForTimeout(800);
@@ -85,7 +85,7 @@ test('al final del capítulo las barras no se esconden para volver a salir', asy
 test('en medio del estudio, arrastrar con el dedo no hace saltar el texto', async ({ page, request }) => {
   await modoProfundo(page);
   await conSesion(page, await cuentaNueva(request, 'Lectora Dedo'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   await expect(page.getByRole('dialog').getByText('Estudio simulado del pasaje').first()).toBeVisible();
   await page.waitForTimeout(800);

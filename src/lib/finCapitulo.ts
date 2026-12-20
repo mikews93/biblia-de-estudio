@@ -3,7 +3,7 @@
 // de «Descubrir» (antes, la invitación a los avisos si no están activos), si no los sermones clásicos, si no los lugares en el mapa, y si no leerlo con alguien.
 // Lo que la persona cierra con ✕ no vuelve en ese capítulo y deja su lugar a la siguiente; el reto no se cierra.
 
-export type Sugerencia = 'reto' | 'app' | 'avisos' | 'pregunta' | 'hallazgo' | 'sermones' | 'mapa' | 'juntos';
+export type Sugerencia = 'reto' | 'app' | 'avisos' | 'pregunta' | 'hallazgo' | 'rara' | 'sermones' | 'mapa' | 'juntos';
 
 // «avisos» (activar los avisos con un toque) va justo después del reto: es lo que más ayuda a volver mañana, y sale
 // solo mientras no estén activos y la persona no haya dicho «Ahora no» (src/lib/avisos.ts tocaInvitarLeer).
@@ -13,7 +13,10 @@ export type Sugerencia = 'reto' | 'app' | 'avisos' | 'pregunta' | 'hallazgo' | '
 // «pregunta» (hilo de la psicología de los retos, 2026-12-19): un toque sobre qué dejó el capítulo y, si quiere, una
 // línea que abre lo que escribieron quienes lo leyeron (src/components/MuroCandado.tsx). Va antes del hallazgo porque
 // es lo único que pide algo de la persona, y en los retos fue lo que más gente completó; se cierra con ✕ como las demás.
-export const ORDEN: Sugerencia[] = ['reto', 'app', 'avisos', 'pregunta', 'hallazgo', 'sermones', 'mapa', 'juntos'];
+// «rara» (Lo que casi nadie nota, PR #276, integrado el 2026-12-20): una palabra del original que sale solo 2 o 3 veces en
+// toda la Biblia. Va junto al hallazgo porque es de la misma familia («¿te diste cuenta?»); 989 de 1.189 capítulos tienen
+// una. No suma otra tarjeta ni otro chip: si no sale aquí, está en la hoja «Más» (Mike: ya hay muchas opciones abajo).
+export const ORDEN: Sugerencia[] = ['reto', 'app', 'avisos', 'pregunta', 'hallazgo', 'rara', 'sermones', 'mapa', 'juntos'];
 
 /** Las que se pueden cerrar con ✕. */
 export const cerrable = (s: Sugerencia) => s !== 'reto';

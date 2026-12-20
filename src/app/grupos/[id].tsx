@@ -24,6 +24,7 @@ import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
+import { planJuntos } from '@/lib/planesJuntos';
 type Tab = 'notas' | 'oracion' | 'reunion';
 const TABS: Tab[] = ['notas', 'oracion', 'reunion'];
 
@@ -181,7 +182,7 @@ export default function GroupScreen() {
 
       {nuevo && (
         <View style={{ marginTop: 20 }}>
-          <Invite name={group.nombre} code={group.codigo} highlight />
+          <Invite name={group.nombre} code={group.codigo} lectura={group.lectura} inicio={group.plan.inicio} highlight />
         </View>
       )}
 
@@ -317,7 +318,7 @@ export default function GroupScreen() {
 
       {!nuevo && (
         <View style={{ marginTop: 36 }}>
-          <Invite name={group.nombre} code={group.codigo} />
+          <Invite name={group.nombre} code={group.codigo} lectura={group.lectura} inicio={group.plan.inicio} />
         </View>
       )}
 
@@ -401,8 +402,8 @@ function PlanPropioDelGrupo({ propio }: { propio: NonNullable<NonNullable<Grupo[
           <Text style={{ color: colors.text, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{propio.pregunta}</Text>
         </View>
       ) : null}
-      <Pressable onPress={() => navigate(() => router.push(`/planes/c-${propio.codigo}` as never), 'forward')} style={{ marginTop: 12 }} accessibilityRole="link">
-        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>Ver «{propio.titulo}» y la reflexión del día</Text>
+      <Pressable onPress={() => navigate(() => router.push((planJuntos(propio.codigo) ? `/planes/${planJuntos(propio.codigo)!.id}` : `/planes/c-${propio.codigo}`) as never), 'forward')} style={{ marginTop: 12 }} accessibilityRole="link">
+        <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 14 }}>{planJuntos(propio.codigo) ? `Ver «${propio.titulo}»` : `Ver «${propio.titulo}» y la reflexión del día`}</Text>
       </Pressable>
     </>
   );
@@ -424,25 +425,24 @@ function RetoReading({
   const { def, tint } = reto;
   const i = reading.dia - 1;
   const open = (chapter: number) => navigate(() => router.push(chapterHref(reading.libro, chapter)), 'forward');
-  const kicker = t('Reto de {name}', { name: tint.name }).toUpperCase();
+  // La Biblia en un año lleva varios capítulos por día y no tiene títulos: el título es el pasaje
+  const kicker = (def.porDia ? tint.name : t('Reto de {name}', { name: tint.name })).toUpperCase();
+  const caps = reading.capitulos;
+  const pasaje = `${reading.nombre} ${caps[0]}${caps.length > 1 ? `–${caps[caps.length - 1]}` : ''}`;
   if (reading.estado === 'activo' && reading.capitulos[0]) {
     return (
       <>
         <Text style={[styles.kicker, { color: tint.accent }]}>
           {kicker} · DÍA {reading.dia} DE {reading.total}
         </Text>
-        <Text style={[styles.reading, { color: colors.text }]}>{def.days?.[i]}</Text>
-        <Text style={{ color: colors.muted, marginTop: 2 }}>
-          {reading.nombre} {reading.capitulos[0]}
-        </Text>
+        <Text style={[styles.reading, { color: colors.text }]}>{def.days?.[i] ?? pasaje}</Text>
+        {def.days?.[i] ? <Text style={{ color: colors.muted, marginTop: 2 }}>{pasaje}</Text> : null}
         <Pressable
           onPress={() => open(reading.capitulos[0])}
           style={({ pressed }) => [styles.retoButton, { backgroundColor: tint.accent }, pressed && { opacity: 0.85 }]}
           accessibilityRole="button"
         >
-          <Text style={{ color: tint.soft, fontWeight: '700', fontSize: 15 }}>
-            Leer {reading.nombre} {reading.capitulos[0]}
-          </Text>
+          <Text style={{ color: tint.soft, fontWeight: '700', fontSize: 15 }}>Leer {pasaje}</Text>
         </Pressable>
         {def.questions?.[i] && (
           <View style={[styles.talk, { backgroundColor: tint.soft }]}>
@@ -470,7 +470,7 @@ function RetoReading({
         <Text style={[styles.kicker, { color: tint.accent }]}>{kicker} · DÍA DE DESCANSO</Text>
         <Text style={[styles.reading, { color: colors.text }]}>{t('Hoy no hay lectura nueva')}</Text>
         <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-          Es día para descansar o ponerse al día. Mañana siguen con {reading.nombre} {reading.siguiente}.
+          Es día para descansar o ponerse al día. {def.porDia ? 'El lunes' : 'Mañana'} siguen con {reading.nombre} {reading.siguiente}.
         </Text>
       </>
     );

@@ -30,7 +30,7 @@ import { idsUnicos, useLetras } from '@/lib/fondos';
 import { Audiencia, Publicacion, chaptersLabel, historias, postReference, wall } from '@/lib/social';
 import { getLastRead, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
-import { DIAS_DESLIZAR, aspectoDe, claveVista, deAntes, ordenParaVer, otraVuelta, paraDeslizar } from '@/lib/deslizar';
+import { DIAS_DESLIZAR, aspectoDe, claveVista, deAntes, otraVuelta, paraDeslizar, partirPorVistas } from '@/lib/deslizar';
 import { hitoDeslizar, medirMirada, medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { type Gustos, aprenderDe, claseDe, descubrir, guardarGustos, leerGustos, mezclar, sinRepetir } from '@/lib/descubrir';
 import { aprenderGuia, guiaAprendida, marcarVista, vistas } from '@/lib/deslizarVistas';
@@ -117,10 +117,12 @@ export default function Deslizar() {
       // Qué funciona en Comunidad (src/lib/medirComunidad.ts): si al abrir había algo de personas o solo de Zarza.
       pasoEmbudo('deslizar');
       if (!paraDeslizar(muro).some((p) => !p.autorOficial)) pasoEmbudo('deslizar-sin-amigos');
-      // Primero lo que falta por ver; lo ya visto queda después, para repasarlo.
+      // Primero lo que falta por ver de estos días. Lo ya visto (como el «Zarza del día» de hoy) no vuelve a abrir el
+      // deslizar: se mezcla con lo de antes, detrás de lo que aún no se ha visto, para que al entrar salga algo nuevo.
       const recientes = [...hist].sort((a, b) => Date.parse(b.creado) - Date.parse(a.creado));
-      setPosts([...ordenParaVer(recientes, v), ...ordenParaVer(paraDeslizar(muro), v)]);
-      reserva.current = [...deAntes(viejo), ...sinRepetir(extra, [...muro, ...viejo])];
+      const hoy = partirPorVistas([...recientes, ...paraDeslizar(muro)], v);
+      setPosts(hoy.nuevas);
+      reserva.current = [...hoy.vistas, ...deAntes(viejo), ...sinRepetir(extra, [...muro, ...viejo])];
       setMas(mezclar(reserva.current, g, v));
     });
     getCerca().then(setCerca).catch(() => {});

@@ -29,6 +29,13 @@ describe('más de Zarza', () => {
     expect(orden.slice(-2).sort()).toEqual(['r1', 'v1']);
   });
 
+  it('si ya se vio todo, empieza por lo que se vio hace más tiempo, no por lo último', () => {
+    const tres = [p('a', 'video'), p('b', 'video'), p('c', 'video')];
+    // Vistas de la más vieja a la más reciente: c, a, b.
+    const vistas = new Set([claveVista(tres[2]), claveVista(tres[0]), claveVista(tres[1])]);
+    for (let s = 0; s < 10; s++) expect(mezclar(tres, {}, vistas).map((x) => x.id)).toEqual(['c', 'a', 'b']);
+  });
+
   it('aprende: lo que se mira sube, lo que se pasa baja, y lo viejo se olvida', () => {
     let g = aprenderDe({}, 'video', 8_000);
     expect(pesoDe(g, 'video')).toBeGreaterThan(1);

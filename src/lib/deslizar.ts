@@ -68,4 +68,13 @@ export function ordenParaVer(posts: Publicacion[], vistas: ReadonlySet<string>):
   return [...posts.filter((p) => !vistas.has(claveVista(p))), ...posts.filter((p) => vistas.has(claveVista(p)))];
 }
 
+/**
+ * Lo de estos días partido en lo que falta por ver y lo ya visto. Lo ya visto no abre el deslizar (Mike, 2026-12-20:
+ * «siempre sale la misma del día de hoy»): pasa a la mezcla de lo de antes, para que cada vez que se entra se vea
+ * algo nuevo.
+ */
+export function partirPorVistas(posts: Publicacion[], vistas: ReadonlySet<string>) {
+  return { nuevas: posts.filter((p) => !vistas.has(claveVista(p))), vistas: posts.filter((p) => vistas.has(claveVista(p))) };
+}
+
 export const cuantasSinVer = (posts: Publicacion[], vistas: ReadonlySet<string>) => posts.filter((p) => !vistas.has(claveVista(p))).length;

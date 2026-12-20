@@ -1,4 +1,5 @@
 import '@/lib/polyfills';
+import '@/lib/reproducirWeb';
 // Los planes que escribe la gente: trae la copia de un plan empezado en otro dispositivo y sincroniza «Guardados».
 import '@/lib/planesComunidad';
 // Los propósitos del año (se sincronizan con la cuenta aunque no se abra /propositos).

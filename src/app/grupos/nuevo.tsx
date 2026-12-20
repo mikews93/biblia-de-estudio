@@ -8,12 +8,14 @@ import { Button, Chips, ErrorText, Field, SectionTitle, text, useAction } from '
 import { Grupo, TIPOS, TipoGrupo, api, refreshGroups, today, useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
 import { PLANS } from '@/lib/planesCatalogo';
+import { esCodigoZarza } from '@/lib/planesJuntos';
 import { type PlanUsuario, CODIGO_PLAN, limpiarCodigoPlan } from '@/lib/planUsuario';
 import { verPlan } from '@/lib/planesComunidad';
 import { seasonTint } from '@/lib/retos';
 import { nextSeason } from '@/lib/temporadas';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { contarInvitacion } from '@/lib/unirsePendiente';
 
 import { t as tr } from '@/lib/i18n';
 // Libros con los que suele empezar un grupo; el resto se busca por nombre.
@@ -48,7 +50,7 @@ export default function NewGroup() {
   const { ready, usuario } = useAccount();
   const [books, setBooks] = useState<Book[]>([]);
   const [name, setName] = useState('');
-  const [type, setType] = useState<TipoGrupo>('celula');
+  const [type, setType] = useState<TipoGrupo>(planParam === 'ZARZAMR' ? 'familia' : 'celula');
   const [bookId, setBookId] = useState<string | null>('jhn');
   const [query, setQuery] = useState('');
   const [perDay, setPerDay] = useState(1);
@@ -147,6 +149,7 @@ export default function NewGroup() {
         navigate(() => router.back(), 'back');
       } else {
         const { id } = await api<{ id: string }>('crearGrupo', body);
+        contarInvitacion('paso:grupo:1-creo');
         await refreshGroups();
         navigate(() => router.replace(`/grupos/${id}?nuevo=1`), 'forward');
       }
@@ -181,6 +184,13 @@ export default function NewGroup() {
                 <>
                   <Field value={codigoPropio} onChangeText={setCodigoPropio} placeholder={tr('Pega el enlace del plan (zarzabiblia.com/p/…)')} autoCapitalize="none" />
                   {propioError && <ErrorText>{propioError}</ErrorText>}
+                  {/* Los de Zarza para leer con alguien, a un toque */}
+                  <Text style={[text.small, { color: colors.muted, marginTop: 12, marginBottom: 6 }]}>{tr('O uno de Zarza para leer juntos:')}</Text>
+                  <Chips
+                    options={PLANS.filter((p) => p.juntos).map((p) => ({ value: p.juntos!, label: tr(p.title) }))}
+                    value={codigoLimpio}
+                    onChange={setCodigoPropio}
+                  />
                   <Pressable onPress={() => navigate(() => router.push('/planes/descubrir' as never), 'forward')} style={{ marginTop: 10 }}>
                     <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Buscar uno en Descubrir')}</Text>
                   </Pressable>
@@ -198,7 +208,8 @@ export default function NewGroup() {
                     <Text style={[styles.retoTitle, { color: colors.text }]}>{propio.titulo}</Text>
                     <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
                       {propio.dias.length} {propio.dias.length === 1 ? 'día' : 'días'}: del {longDate(start)} al{' '}
-                      {longDate(addDays(start, propio.dias.length - 1))}, con la reflexión y la pregunta de cada día para conversar.
+                      {longDate(addDays(start, propio.dias.length - 1))},{' '}
+                      {esCodigoZarza(propio.codigo) ? 'un capítulo al día con una pregunta para conversar.' : 'con la reflexión y la pregunta de cada día para conversar.'}
                     </Text>
                     <Pressable onPress={() => setCodigoPropio('')} style={{ marginTop: 10 }}>
                       <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Elegir otro plan')}</Text>
@@ -222,8 +233,9 @@ export default function NewGroup() {
                 </Text>
                 <Text style={[styles.retoTitle, { color: colors.text }]}>{chosen.def.title}</Text>
                 <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-                  Del {longDate(chosen.run.start)} al {longDate(chosen.run.end)}: {chosen.def.spec.length} lecturas, una por día, con una
-                  pregunta para conversar en cada una.
+                  {chosen.def.porDia
+                    ? `Del ${longDate(chosen.run.start)} al ${longDate(chosen.run.end)}: ${chosen.run.dates.length} días de lectura, de lunes a viernes, en el orden de la historia.`
+                    : `Del ${longDate(chosen.run.start)} al ${longDate(chosen.run.end)}: ${chosen.def.spec.length} lecturas, una por día, con una pregunta para conversar en cada una.`}
                 </Text>
                 {chosen.run.running && (
                   <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{tr('Ya empezó: el grupo se une en el día de hoy.')}</Text>

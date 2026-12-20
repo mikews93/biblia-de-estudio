@@ -23,10 +23,20 @@ export const NOMBRE_ZONA: Record<Zona, { titulo: string; detalle: string }> = {
   aviso: { titulo: 'Avisos', detalle: 'Cuántos abren Zarza tocando una notificación.' },
   bienvenida: { titulo: 'Bienvenida', detalle: 'Hasta qué paso llega la gente el primer día.' },
   propositos: { titulo: 'Propósitos del año', detalle: 'Si escriben gratitud y propósitos, si los entregan en oración y si vuelven a decir cómo van.' },
+  plan: { titulo: 'Planes', detalle: 'Si la gente sigue sus planes: días leídos, quién retoma, «Seguir desde hoy» y el aviso a su hora.' },
   taller: { titulo: 'Taller', detalle: 'Por dónde entra la gente, hasta qué paso llega y si escribe o termina.' },
 };
 
 export const NOMBRE_BOTON: Record<string, string> = {
+  'plan:leyo-dia': 'Leyó un día de su plan',
+  'plan:retomo': 'Retomó su plan tras 3 días o más',
+  'plan:seguir-desde-hoy': 'Seguir desde hoy (reto atrasado)',
+  'plan:ponerme-al-dia': 'Ponerme al día (reto atrasado)',
+  'plan:momento': 'Eligió cuándo leer',
+  'plan:avisame': 'Activó el aviso a esa hora',
+  'plan:aviso-hora': 'Pasó su aviso a esa hora',
+  'hoy:plan-hoy': 'Lectura del día de su plan (fila principal)',
+  'aviso:plan': 'Abrió el aviso de su plan',
   'hoy:propositos': 'Encomienda tu año / ¿Cómo vas?',
   'propositos:gracias': 'Tocó un motivo de gratitud',
   'propositos:agregar': 'Añadió un propósito',

@@ -49,8 +49,9 @@ import { cuentaPlay, modeloDe, SEMBRAR_SCHEMA, sembradorHasta, sembrarActions, w
 import { DIAS_JUNTOS, DIAS_REVISAR, MAX_CHARLA, MAX_LINEA } from '../src/lib/cercaTexto';
 import { DIAS_VISIBLE, MAX_ANIMO, PETICIONES_DIA, revisarPeticion } from '../src/lib/pedirOracion';
 import { planById } from '../src/lib/planesCatalogo';
+import { comoPlanUsuario, planJuntos } from '../src/lib/planesJuntos';
 import { AVISO_SEMBRAR, BANCO, DIAS_ZARZA, ZARZA_ID, avisoSembrarHoy, cuantasDeZarza } from '../src/lib/zarzaOficial';
-import { parseRetoId, seasonRun } from '../src/lib/temporadas';
+import { diasDeReto, parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
 import { HOY_SQL } from './_dia';
 import { esRobot } from '../src/lib/usoClaves';
@@ -597,18 +598,21 @@ async function todaysReading(plan: Plan, today: string) {
 async function retoReading(id: string, today: string) {
   const { def, run } = retoOf(id);
   const total = run.dates.length;
-  const at = (i: number) => def.spec[i] as [string, number];
+  // Cada día va dentro de un solo libro: uno o varios capítulos seguidos (La Biblia en un año)
+  const dias = diasDeReto(def);
+  const at = (i: number) => dias[i].map((r) => def.spec[r] as [string, number]);
   const index = run.dates.indexOf(today);
   const passed = run.dates.filter((d) => d <= today).length;
   const pick = today < run.start ? 0 : today > run.end ? total - 1 : index >= 0 ? index : passed;
-  const [libro, capitulo] = at(Math.min(pick, total - 1));
+  const lecturas = at(Math.min(pick, total - 1));
+  const [libro, capitulo] = lecturas[0];
   const book = await bookOf(libro);
   const base = { libro: book.id, nombre: book.name, total, reto: id };
   // `siguiente`: el capítulo con que empieza (o sigue tras el descanso), para anunciarlo
   if (today < run.start) return { ...base, capitulos: [] as number[], estado: 'pronto', dia: 0, siguiente: capitulo };
   if (today > run.end) return { ...base, capitulos: [], estado: 'terminado', dia: total };
   if (index === -1) return { ...base, capitulos: [], estado: 'descanso', dia: passed, siguiente: capitulo };
-  return { ...base, capitulos: [capitulo], estado: 'activo', dia: index + 1 };
+  return { ...base, capitulos: lecturas.filter(([b]) => b === libro).map(([, c]) => c), estado: 'activo', dia: index + 1 };
 }
 
 /**
@@ -616,8 +620,11 @@ async function retoReading(id: string, today: string) {
  * capítulos del primer libro del día (casi siempre el único); el título y la pregunta van para conversar.
  */
 async function propioReading(codigo: string, inicio: string, today: string) {
-  const [p] = await (await db())<{ titulo: string; dias: { titulo: string; lecturas: [string, number][]; pregunta: string }[] }[]>`
-    select titulo, dias from planes_usuario where codigo = ${codigo}`;
+  const zarza = planJuntos(codigo);
+  const [p] = zarza
+    ? [{ titulo: zarza.title, dias: comoPlanUsuario(zarza).dias }]
+    : await (await db())<{ titulo: string; dias: { titulo: string; lecturas: [string, number][]; pregunta: string }[] }[]>`
+        select titulo, dias from planes_usuario where codigo = ${codigo}`;
   if (!p?.dias.length) return null;
   const total = p.dias.length;
   const elapsed = daysBetween(inicio, today);
@@ -635,6 +642,8 @@ async function propioReading(codigo: string, inicio: string, today: string) {
 async function readPlan(body: Json): Promise<Plan> {
   const plan = (body.plan ?? null) as Json | null;
   if (typeof plan?.propio === 'string') {
+    // Juan en 21 días, 40 días de amor: planes de Zarza con código fijo (src/lib/planesJuntos.ts).
+    if (planJuntos(plan.propio)) return { libro: null, inicio: day(plan.inicio), porDia: 1, reto: null, propio: plan.propio };
     const [p] = await (await db())<{ codigo: string }[]>`
       select codigo from planes_usuario where codigo = ${plan.propio} and estado <> 'retirado' and not oculto`;
     if (!p) throw new Fail('Ese plan ya no está disponible');

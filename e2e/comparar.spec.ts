@@ -26,7 +26,7 @@ async function simularApiBible(page: Page) {
 
 test('el versículo se compara en varias versiones desde su panel', async ({ page }) => {
   await simularApiBible(page);
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.waitForTimeout(600);
   await captura(page, '0-acciones');
   await visible(page.getByRole('button', { name: 'Versiones', exact: true })).click();

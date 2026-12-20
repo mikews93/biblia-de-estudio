@@ -24,6 +24,7 @@ import AmenQueSalta from './AmenQueSalta';
 import ComentariosHoja from './ComentariosHoja';
 import CompartirHoja from './CompartirHoja';
 import { Avatar, AvatarZarza, SelloOficial } from './ui';
+import { Boton } from '@/components/ds';
 
 import { t as tr } from '@/lib/i18n';
 /** Desde este ancho (computador, tableta acostada) el video va en un marco 9:16 al centro, con los botones al lado. */
@@ -423,6 +424,13 @@ function Reproductor({
   });
 
   const cargando = activo && !pausado && (status === 'loading' || (status === 'idle' && !isPlaying));
+  // El video no se pudo traer o este teléfono/navegador no lo puede reproducir: se dice, con un botón para reintentar,
+  // en vez de dejar la rueda girando para siempre.
+  const fallo = activo && status === 'error';
+  const reintentar = () => {
+    player.replace(url);
+    player.play();
+  };
 
   return (
     <>
@@ -448,6 +456,11 @@ function Reproductor({
           <View style={styles.grande}>
             <PlayIcon color="#FFFFFF" size={40} />
           </View>
+        </View>
+      ) : fallo ? (
+        <View style={[StyleSheet.absoluteFill, styles.centro, { gap: 14, padding: 32 }]} pointerEvents="box-none" testID="video-fallo">
+          <Text style={{ color: '#FFFFFF', fontSize: 15.5, fontWeight: '700', textAlign: 'center' }}>{tr('No se pudo reproducir este video.')}</Text>
+          <Boton label={tr('Intentar otra vez')} variante="secundario" tamano="chico" onPress={reintentar} />
         </View>
       ) : cargando ? (
         <View style={[StyleSheet.absoluteFill, styles.centro]} pointerEvents="none">

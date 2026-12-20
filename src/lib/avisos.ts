@@ -20,7 +20,7 @@ import { DESPERTADOR_POR_DEFECTO, Despertador } from './despertarTexto';
 import { sessionKey } from './comunidad';
 import { idiomaActual } from './i18n';
 import { Book } from './data';
-import { MyPlan, planDays, planDef } from './planes';
+import { MyPlan, lecturaDeHoy, planDays, planDef } from './planes';
 import { PUSH_NATIVO, tokenNativo } from './pushNativo';
 import { chapterHref } from './routes';
 import { Card } from './tarjetas';
@@ -522,6 +522,29 @@ export function buildEstado(input: {
         const [b, c] = p.readings[d.readings[0]];
         return { fecha: d.date!, dia: d.dia, titulo: d.title, lectura: `${name(b)} ${c}` };
       }),
+    };
+    break;
+  }
+
+  // El plan a tu ritmo o de un tema que va primero: su próximo día, para el aviso de cada día (no los de temporada).
+  for (const p of active) {
+    const def = planDef(p.def, books);
+    if (def?.season || p.started > today) continue;
+    const days = planDays(p, def, null);
+    const { status, ultima } = lecturaDeHoy(p, days, today);
+    if (status.next === null) continue;
+    const i = days[status.next].readings.find((r) => !p.done[r]);
+    if (i === undefined) continue;
+    const [b, c] = p.readings[i];
+    // Los días de un plan «a tu ritmo» dependen de cuántas palabras tiene cada capítulo, que aquí no se cargan: solo
+    // se dice el número de día cuando cada día es fijo (temas, predicadores, los que escribe la gente).
+    const fijo = !!(def?.tema || def?.sermones || def?.porDia);
+    estado.plan = {
+      titulo: p.title,
+      ...(fijo ? { dia: status.next + 1, de: days.length } : {}),
+      lectura: `${name(b)} ${c}`,
+      url: chapterHref(b, c),
+      ...(ultima ? { hecho: ultima } : {}),
     };
     break;
   }

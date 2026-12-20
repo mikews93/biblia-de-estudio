@@ -9,6 +9,7 @@
 // Herramientas: cada resultado vuelve como bloques «search_result» con citas activadas, así que lo que la IA saca de
 // ellos llega con sus números ⟦n⟧ igual que lo que saca de los documentos del pasaje.
 
+import type { TipoPaso } from '../src/lib/protocolo';
 import Anthropic from '@anthropic-ai/sdk';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -342,7 +343,7 @@ export async function searchVerses(query: string, books: Book[], testamento?: 'A
 // ---------------------------------------------------------------- Las herramientas
 
 export type Paso = {
-  tipo: 'leer' | 'buscar' | 'referencias' | 'comentarios' | 'original' | 'concordancia' | 'teologia' | 'diccionario' | 'temas' | 'web' | 'personajes' | 'biblioteca' | 'edades' | 'numeros' | 'recorrido';
+  tipo: TipoPaso;
   texto: string;
 };
 

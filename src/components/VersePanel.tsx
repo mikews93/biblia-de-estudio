@@ -16,6 +16,7 @@ import {
   original,
   parseRef,
 } from '@/lib/data';
+import { TextoError } from '@/components/ds';
 import Commentary from '@/components/Commentary';
 import { CompareVerse } from '@/components/Comparar';
 import GroupNotes from '@/components/comunidad/GroupNotes';
@@ -204,15 +205,21 @@ export default function VersePanel({ book, books, chapter, verse: primero, verse
 
 function Interlinear({ book, chapter, verse, colors }: { book: Book; chapter: number; verse: number; colors: Colors }) {
   const [words, setWords] = useState<Word[] | null>(null);
+  // Sin conexión y sin el capítulo descargado: se dice, en vez de dejar la rueda girando.
+  const [fallo, setFallo] = useState<{ clave: string; texto: string } | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const [why, setWhy] = useState(false);
 
   const lang = original(book);
 
   useEffect(() => {
-    getInterlinear(book.id, chapter).then((c) => setWords(c[String(verse)] ?? []));
+    getInterlinear(book.id, chapter).then(
+      (c) => setWords(c[String(verse)] ?? []),
+      (e: Error) => setFallo({ clave: `${book.id}.${chapter}`, texto: e.message }),
+    );
   }, [book, chapter, verse]);
 
+  if (fallo?.clave === `${book.id}.${chapter}`) return <TextoError>{fallo.texto}</TextoError>;
   if (!words) return <ActivityIndicator color={colors.accent} />;
   if (!words.length) return <Text style={{ color: colors.muted }}>No hay datos del {lang.name} para este versículo.</Text>;
 
@@ -282,6 +289,7 @@ function CrossRefs({
   onNavigate: () => void;
 }) {
   const [refs, setRefs] = useState<CrossRef[] | null>(null);
+  const [falloRefs, setFalloRefs] = useState<string | null>(null);
   const [tsk, setTsk] = useState<string[]>([]);
   const [verTsk, setVerTsk] = useState(false);
   const promesas = useMemo(() => hilosEn(book.id, chapter, verse), [book, chapter, verse]);
@@ -296,7 +304,7 @@ function CrossRefs({
       setRefs(propias);
       setTsk((t[String(verse)] ?? []).filter((r) => !ya.has(r.split('-')[0])));
       setVerTsk(false);
-    });
+    }, (e: Error) => vivo && setFalloRefs(e.message));
     return () => {
       vivo = false;
     };
@@ -307,6 +315,7 @@ function CrossRefs({
       <PromesasDelPasaje encontrados={promesas} books={books} colors={colors} onNavigate={onNavigate} />
     </View>
   );
+  if (!refs && falloRefs) return <TextoError>{falloRefs}</TextoError>;
   if (!refs) return <ActivityIndicator color={colors.accent} />;
   const tesoro = tsk.length > 0 && (
     <View style={[styles.tesoro, { borderColor: colors.border }]}>
@@ -385,7 +394,7 @@ function RefRow({
       const t = vs.find(([n]) => n === start.verse)?.[1] ?? '';
       const more = end.verse !== start.verse || end.chapter !== start.chapter;
       setPreview(more ? `${t} …` : t);
-    });
+    }, () => setPreview(''));
   }, [refId]);
 
   return (
@@ -427,13 +436,15 @@ function Places({
   onNavigate: () => void;
 }) {
   const [places, setPlaces] = useState<Place[] | null>(null);
+  const [fallo, setFallo] = useState<{ clave: string; texto: string } | null>(null);
   const [fichas, setFichas] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    getPlaces(book.id, chapter).then(setPlaces);
+    getPlaces(book.id, chapter).then(setPlaces, (e: Error) => setFallo({ clave: `${book.id}.${chapter}`, texto: e.message }));
     getFichaDeLugar().then(setFichas, () => {});
   }, [book, chapter]);
 
+  if (fallo?.clave === `${book.id}.${chapter}`) return <TextoError>{fallo.texto}</TextoError>;
   if (!places) return <ActivityIndicator color={colors.accent} />;
   if (!places.length) return <Text style={{ color: colors.muted }}>{tr('Este capítulo no nombra lugares que se puedan ubicar.')}</Text>;
   const here = places.filter((p) => p.verses.includes(verse));
