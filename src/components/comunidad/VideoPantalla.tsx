@@ -1,4 +1,6 @@
 import { lineaVida, preguntaDelVideo } from '@/lib/vidaComunidad';
+import MuroCandado from '@/components/MuroCandado';
+import { ENCUESTA_ZARZA, PREGUNTA_ZARZA, muroZarza } from '@/lib/muroTexto';
 import { useEvent } from 'expo';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -15,7 +17,7 @@ import { origenCompartir } from '@/lib/sitio';
 import { quedaHistoria } from '@/lib/historias';
 import { type Publicacion, deletePost, like, report } from '@/lib/social';
 import { puedeSonarSolo, useSonidoVideos } from '@/lib/sonidoVideos';
-import { serif, useColors } from '@/lib/theme';
+import { historia as nocheCalida, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import AmenQueSalta from './AmenQueSalta';
@@ -209,6 +211,18 @@ export default memo(function VideoPantalla({
 
         {alFinal && !hoja ? (
           <View style={styles.cierre} testID="video-pregunta">
+            <View style={{ width: '100%', maxWidth: 340 }}>
+              <MuroCandado
+                muro={muroZarza(post.id)}
+                colors={nocheCalida}
+                pregunta={tr(PREGUNTA_ZARZA)}
+                opciones={ENCUESTA_ZARZA}
+                abierta=""
+                soloEncuesta
+                compacta
+                testID="video-encuesta"
+              />
+            </View>
             <Text style={styles.cierreTexto}>{preguntaDelVideo(post.id)}</Text>
             <View style={styles.cierreBotones}>
               <Pressable
@@ -580,7 +594,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 20,
     right: 20,
-    top: '30%',
+    top: '22%',
     backgroundColor: 'rgba(20,18,16,0.82)',
     borderRadius: 20,
     padding: 20,

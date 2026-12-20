@@ -231,3 +231,12 @@ describe('guardado en el dispositivo', () => {
     expect((await saved()).plans).toEqual([]);
   });
 });
+
+describe('el día 1 que ya se leyó hoy', () => {
+  it('cuenta solo lo leído hoy y del primer día', async () => {
+    const { yaLeidasHoy } = await import('./planes');
+    const readings: [string, number][] = [['jhn', 1], ['jhn', 2], ['jhn', 3]];
+    expect(yaLeidasHoy(readings, [0, 1], { fecha: '2027-01-01', caps: ['jhn.1', 'jhn.3'] }, '2027-01-01')).toEqual([0]);
+    expect(yaLeidasHoy(readings, [0, 1], { fecha: '2026-12-31', caps: ['jhn.1'] }, '2027-01-01')).toEqual([]);
+  });
+});

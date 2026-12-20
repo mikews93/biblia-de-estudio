@@ -12,6 +12,7 @@ import { HallazgoFila } from '@/components/Hallazgo';
 import InvitacionApp from '@/components/InvitacionApp';
 import InvitacionAvisos from '@/components/InvitacionAvisos';
 import { invitacionAqui } from '@/components/InvitarApp';
+import MuroCandado from '@/components/MuroCandado';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
 import { permiso, soporte, tocaInvitarLeer, useAvisos } from '@/lib/avisos';
@@ -19,6 +20,7 @@ import { SITE, shareMessage } from '@/lib/compartir';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks, getPlaces } from '@/lib/data';
 import { claveCerrada, elegirSugerencia, type Sugerencia } from '@/lib/finCapitulo';
+import { DEJO_CAPITULO, abiertaCapitulo, muroCapitulo, preguntaCapitulo } from '@/lib/muroTexto';
 import { hallazgosDe } from '@/lib/patrones';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
 import { questionFor, seasonTint } from '@/lib/retos';
@@ -133,6 +135,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             reto: !!reto,
             app: !!app,
             avisos: conAvisos,
+            pregunta: done,
             hallazgo: hallazgosDe(book.id, chapter).length > 0,
             sermones: sermones > 0,
             mapa: places.length > 0,
@@ -292,6 +295,22 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
           <InvitacionApp colors={colors} donde={app} ruta={rutaCapitulo} libro={book.name} capitulo={chapter} onCerrar={() => cerrar('app')} />
         )}
         {sugerencia === 'avisos' && <InvitacionAvisos colors={colors} />}
+        {sugerencia === 'pregunta' && (
+          <Tarjeta colors={colors} over={t('Para pensar')} icono={<CommentIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('pregunta')} testID="pregunta-capitulo">
+            <View style={{ marginTop: 4 }}>
+              <MuroCandado
+                key={clave}
+                muro={muroCapitulo(book.id, chapter)}
+                colors={colors}
+                pregunta={preguntaCapitulo(`${book.name} ${chapter}`)}
+                opciones={DEJO_CAPITULO}
+                abierta={abiertaCapitulo}
+                pasaje={`${book.name} ${chapter}`}
+                testID="capitulo-muro"
+              />
+            </View>
+          </Tarjeta>
+        )}
         {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
         {sugerencia === 'sermones' && (
           <SermonesCapitulo book={book} chapter={chapter} colors={colors} mostrar={1} onCerrar={() => cerrar('sermones')} />

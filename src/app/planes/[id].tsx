@@ -44,6 +44,7 @@ import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
+import MomentoPlan from '@/components/MomentoPlan';
 import { t } from '@/lib/i18n';
 export default function PlanScreen() {
   const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
@@ -318,6 +319,7 @@ function Active({ plan, books, colors }: { plan: MyPlan; books: Book[]; colors: 
         <Stat value={noteCount} label={noteCount === 1 ? 'nota escrita' : 'notas escritas'} colors={colors} />
         <Stat value={markCount} label={markCount === 1 ? 'versículo resaltado' : 'versículos resaltados'} colors={colors} />
       </View>
+      {!plan.finished && <MomentoPlan plan={plan} colors={colors} />}
       {!plan.finished && !def?.season && (
         <Text style={[text.small, { color: colors.muted, textAlign: 'center', marginTop: 10 }]}>
           A este ritmo terminas hacia el {shortDate(status.estimatedEnd)}.
