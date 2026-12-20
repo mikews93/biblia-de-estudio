@@ -12,6 +12,7 @@ import DramatizadosCuidar from '@/components/cuidar/DramatizadosCuidar';
 import PlanesCuidar from '@/components/cuidar/PlanesCuidar';
 import RedesZarza from '@/components/cuidar/RedesZarza';
 import UsoZarza from '@/components/UsoZarza';
+import { Etiqueta } from '@/components/ds';
 import { Button, ErrorText, Field, text, useAction } from '@/components/comunidad/ui';
 import {
   ChartIcon,
@@ -719,11 +720,15 @@ function Fallo({ fallo, colors, onDone }: { fallo: FalloApp; colors: Colors; onD
             <Text style={{ color: colors.text, fontSize: 12.5 }}>{fallo.ruta}</Text>
           </View>
         )}
-        {!!fallo.version && (
-          <View style={[styles.chip, { borderColor: colors.border }]}>
-            <Text style={{ color: colors.text, fontSize: 12.5 }}>{fallo.version}</Text>
-          </View>
-        )}
+        {fallo.versiones?.length
+          ? fallo.versiones.map((v, i) => (
+              <Etiqueta key={v.version} tono={i === 0 ? 'calida' : 'contorno'}>{`${v.version} ×${v.veces}`}</Etiqueta>
+            ))
+          : !!fallo.version && (
+              <View style={[styles.chip, { borderColor: colors.border }]}>
+                <Text style={{ color: colors.text, fontSize: 12.5 }}>{fallo.version}</Text>
+              </View>
+            )}
         <View style={[styles.chip, { borderColor: colors.border }]} accessibilityLabel={`Código del fallo ${fallo.firma.slice(0, 8)}`}>
           <Text selectable style={[styles.mono, { color: colors.muted, fontSize: 12 }]}>
             #{fallo.firma.slice(0, 8)}

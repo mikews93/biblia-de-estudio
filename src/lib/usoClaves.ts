@@ -81,12 +81,26 @@ export function pantallaDeRuta(ruta: string): string | null {
 
 const PERIODO = /^app:abierta:(dia|semana|mes):(web|pwa|android|ios)$/;
 const NUEVO = /^app:nuevo:(web|pwa|android|ios)$/;
+const VERSION = /^version:(?:(?:web|pwa):[0-9a-f]{7}|(?:android|ios):\d{1,3}(?:-\d{1,4}){1,3}(?::[0-9a-f]{7})?)$/;
+
+/**
+ * Con qué versión se abrió la app hoy, para el porcentaje de adopción de Quilate (su ADR 0013; Mike, 2026-12-20).
+ * Nativa: la versión de la tienda (1.0.11 → «1-0-11») y el commit de lo que corre (cambia con cada actualización).
+ * Web: el commit publicado. Sin nada que la distinga, no se manda.
+ */
+export function claveDeVersion(plataforma: Plataforma, numero: string, commit: string): string | null {
+  const corto = /^[0-9a-f]{7}/i.test(commit) ? commit.slice(0, 7).toLowerCase() : '';
+  const clave = plataforma === 'web' || plataforma === 'pwa'
+    ? corto && `version:${plataforma}:${corto}`
+    : /^\d+(\.\d+)+$/.test(numero) && `version:${plataforma}:${numero.replaceAll('.', '-')}${corto ? `:${corto}` : ''}`;
+  return clave && VERSION.test(clave) ? clave : null;
+}
 const EDAD = new RegExp(`^app:edad:(${EDADES.join('|')}):(web|pwa|android|ios)$`);
 
 /** Si el servidor acepta la clave. */
 export function claveDeUsoValida(clave: unknown): clave is string {
   if (typeof clave !== 'string' || clave.length > 60) return false;
-  if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave)) return true;
+  if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave) || VERSION.test(clave)) return true;
   // Comunidad: qué pasa con cada clase de publicación, el embudo y cada video de Rvela (src/lib/comunidadClaves.ts).
   if (claveComunidadValida(clave)) return true;
   // Botones de adentro de cada pantalla (src/lib/toquesClaves.ts).
@@ -117,9 +131,10 @@ export const diasEntre = (desde: string, hasta: string) => Math.round((fecha(has
  * Las claves de apertura que tocan hoy y el recuerdo nuevo. Vacío si hoy ya avisó.
  * Así el total de `app:abierta:dia` de un día son los aparatos que la abrieron ese día, y el de `semana`, los de la semana.
  */
-export function clavesDeApertura(hoy: string, plataforma: Plataforma, antes: Recuerdo): { claves: string[]; recuerdo: Recuerdo } {
+export function clavesDeApertura(hoy: string, plataforma: Plataforma, antes: Recuerdo, version?: string | null): { claves: string[]; recuerdo: Recuerdo } {
   if (antes.dia === hoy) return { claves: [], recuerdo: antes };
   const claves = [`app:abierta:dia:${plataforma}`];
+  if (version) claves.push(version);
   const semana = lunesDe(hoy);
   const mes = hoy.slice(0, 7);
   if (antes.semana !== semana) claves.push(`app:abierta:semana:${plataforma}`);
