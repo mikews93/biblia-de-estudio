@@ -23,6 +23,12 @@ export type EstadoAvisos = {
   lectura?: { titulo: string; url: string };
   /** Fechas de repaso de las tarjetas, ordenadas. */
   tarjetas?: string[];
+  /**
+   * El día que toca de un plan a tu ritmo o de un tema (no de temporada, que va en `reto`), para que el aviso diga «Día 4
+   * de Juan: Juan 4» todos los días en vez de rotar con el dato o la palabra: es lo que la persona dijo que quería leer.
+   * `dia` y `lectura` son lo siguiente sin leer; `hecho`, el último día en que leyó algo del plan (ese día no se avisa).
+   */
+  plan?: { titulo: string; dia?: number; de?: number; lectura: string; url: string; hecho?: string };
   /** El desafío de temporada en curso, con sus días aún sin leer. */
   reto?: { titulo: string; icono?: string; url: string; dias: DiaReto[] };
   /** La racha devocional (src/lib/rachaTexto.ts): cuántos días lleva y el último día para no perderla. Solo la mandan las apps viejas. */
@@ -116,11 +122,14 @@ export function tipoDiario(hoy: string, conLectura: boolean): TipoDiario {
 }
 
 /** Qué aviso abrió la app, para contarlo (src/lib/toquesClaves.ts): el dato del día, el de vuelta, o cualquier otro. */
-export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'despertador' | 'abrir' {
+export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan' | 'despertador' | 'abrir' {
   if (url.startsWith('/despertar')) return 'despertador';
-  const m = /[?&]aviso=(dato|vuelta|podcast|palabra)\b/.exec(url);
-  return m ? (m[1] as 'dato' | 'vuelta' | 'podcast' | 'palabra') : 'abrir';
+  const m = /[?&]aviso=(dato|vuelta|podcast|palabra|plan)\b/.exec(url);
+  return m ? (m[1] as 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan') : 'abrir';
 }
+
+/** Añade «aviso=plan» a una dirección, para contar cuántos abren la app desde el aviso del plan. */
+const conAvisoPlan = (url: string) => `${url}${url.includes('?') ? '&' : '?'}aviso=plan`;
 
 /** El recordatorio de un día, o null si no hay nada que decir (ya leyó y no tiene tarjetas ni reto). */
 /**
@@ -148,9 +157,15 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
     return {
       title: `${reto.icono ? `${reto.icono} ` : ''}${reto.titulo} · Día ${retoHoy.dia}`,
       body: parts.filter(Boolean).join(' '),
-      url: reto.url,
+      url: conAvisoPlan(reto.url),
       tag: 'diario',
     };
+  }
+  // El plan que la persona eligió: cada día su lectura, con el número de día (avanzar se nota). Sin rotar.
+  if (prefs.lectura && estado.plan && estado.plan.hecho !== hoy) {
+    const p = estado.plan;
+    const second = cards ? `Y tienes ${cards}.` : 'Unos minutos y sigues.';
+    return { title: p.dia && p.de ? `${p.titulo} · Día ${p.dia} de ${p.de}` : `Tu plan: ${p.titulo}`, body: `Hoy toca ${p.lectura}. ${second}`, url: conAvisoPlan(p.url), tag: 'diario' };
   }
   if (prefs.lectura && estado.leido !== hoy) {
     // Con las apps nuevas (que dicen cuándo se abrió Zarza), el aviso va rotando; con tarjetas, siempre el de lectura.

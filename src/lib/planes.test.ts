@@ -6,6 +6,7 @@ import {
   dateKey,
   dayMinutes,
   expand,
+  lecturaDeHoy,
   MyPlan,
   nextSeason,
   parseDate,
@@ -15,6 +16,7 @@ import {
   plansWaitingFor,
   PLANS,
   splitByTime,
+  terminado,
 } from './planes';
 
 const def = (id: string) => planDef(id, BOOKS)!;
@@ -238,5 +240,43 @@ describe('el día 1 que ya se leyó hoy', () => {
     const readings: [string, number][] = [['jhn', 1], ['jhn', 2], ['jhn', 3]];
     expect(yaLeidasHoy(readings, [0, 1], { fecha: '2027-01-01', caps: ['jhn.1', 'jhn.3'] }, '2027-01-01')).toEqual([0]);
     expect(yaLeidasHoy(readings, [0, 1], { fecha: '2026-12-31', caps: ['jhn.1'] }, '2027-01-01')).toEqual([]);
+  });
+});
+
+describe('lo que toca hoy (para que la gente siga sus planes)', () => {
+  const adviento = def('adviento');
+  const reto = (patch: Partial<MyPlan> = {}) => plan({ id: 'adviento-2026', def: 'adviento', readings: expand(adviento, BOOKS), started: '2026-12-01', ...patch });
+
+  it('en un reto atrasado lleva al día de hoy, no al día 1, y cuenta lo de antes aparte', () => {
+    const p = reto({ done: { 0: '2026-12-01' } });
+    const days = planDays(p, adviento, null);
+    const h = lecturaDeHoy(p, days, '2026-12-20');
+    expect(h.dia).toBe(19);
+    expect(h.pendiente).toBe(19);
+    expect(h.atrasados).toBe(18);
+    expect(h.hechoHoy).toBe(false);
+  });
+
+  it('si ya leyó lo de hoy, sigue con lo pendiente y dice que hoy está hecho', () => {
+    const p = reto({ done: { 0: '2026-12-01', 19: '2026-12-20' } });
+    const h = lecturaDeHoy(p, planDays(p, adviento, null), '2026-12-20');
+    expect(h.hechoHoy).toBe(true);
+    expect(h.dia).toBe(1);
+  });
+
+  it('«Seguir desde hoy»: lo de antes ya no es atraso ni hace falta para terminar', () => {
+    const p = reto({ done: { 0: '2026-12-01' }, desde: 19 });
+    const days = planDays(p, adviento, null);
+    expect(planStatus(p, days, '2026-12-20')).toMatchObject({ next: 19, behind: 1 });
+    expect(lecturaDeHoy(p, days, '2026-12-20').atrasados).toBe(0);
+    const resto = Object.fromEntries(p.readings.map((_, i) => [i, '2026-12-25']).filter(([i]) => (i as number) >= 19));
+    expect(terminado({ ...p, done: { ...p.done, ...resto } })).toBe(true);
+    expect(terminado({ ...p, desde: undefined, done: { ...p.done, ...resto } })).toBe(false);
+  });
+
+  it('en un plan a tu ritmo no hay atraso: el siguiente día sin leer', () => {
+    const p = plan({ done: { 0: '2026-01-01' } });
+    const h = lecturaDeHoy(p, planDays(p, def('juan'), null), '2026-01-10');
+    expect(h).toMatchObject({ dia: 0, pendiente: 1, atrasados: 0, ultima: '2026-01-01' });
   });
 });

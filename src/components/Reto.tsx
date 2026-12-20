@@ -22,6 +22,7 @@ import {
   planDays,
   removePlan,
   saveReflection,
+  seguirDesde,
   startPlan,
   todayKey,
   usePlans,
@@ -33,8 +34,10 @@ import { origenCompartir } from '@/lib/sitio';
 import { nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { tocar } from '@/lib/toques';
 
 import MomentoPlan from '@/components/MomentoPlan';
+import { Boton, FilaBotones } from '@/components/ds';
 import { t } from '@/lib/i18n';
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -270,13 +273,15 @@ function Joined({
         </View>
         <Calendar dates={dates} plan={plan} progress={progress} selected={selected} onSelect={setSelected} tint={tint} colors={colors} />
         {!plan.finished && <MomentoPlan plan={plan} colors={colors} acento={tint.accent} />}
-        {progress.behind > 0 && !plan.finished && (
-          <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]}>
-            {progress.behind === 1
-              ? t('Una lectura de días anteriores te espera.')
-              : t('{behind} lecturas de días anteriores te esperan.', { behind: progress.behind })}{' '}
-            Léelas cuando puedas, sin prisa.
-          </Text>
+        {!plan.finished && (
+          <Atrasado
+            plan={plan}
+            behind={progress.behind}
+            desde={progress.desde}
+            todayIndex={progress.todayIndex}
+            colors={colors}
+            onLeerAntes={() => progress.next !== null && setSelected(progress.next)}
+          />
         )}
       </Appear>
 
@@ -652,6 +657,7 @@ function Stat({ value, label, tint, colors }: { value: number; label: string; ti
 }
 
 const styles = StyleSheet.create({
+  atrasado: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 14, gap: 8, marginTop: 14 },
   hero: { borderRadius: 24, padding: 22, overflow: 'hidden' },
   heroPortada: { height: 200, marginHorizontal: -22, marginTop: -22, marginBottom: 18 },
   heroGlyph: { position: 'absolute', right: -24, top: -26, opacity: 0.1 },
@@ -694,3 +700,69 @@ const styles = StyleSheet.create({
   companyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   flex: { flexGrow: 1, flexBasis: 200 },
 });
+
+/**
+ * Quien se atrasó en un reto no tiene que volver al día 1: puede «Seguir desde hoy» con todos, y lo de antes queda para
+ * cuando quiera (sin contar como atrasado ni hacer falta para terminar). Con un solo día atrás, basta una línea.
+ */
+function Atrasado({
+  plan,
+  behind,
+  desde,
+  todayIndex,
+  colors,
+  onLeerAntes,
+}: {
+  plan: MyPlan;
+  behind: number;
+  desde: number;
+  todayIndex: number | null;
+  colors: Colors;
+  onLeerAntes: () => void;
+}) {
+  // `behind` (src/lib/retos.ts) ya cuenta solo los días de antes de hoy: el de hoy no es atraso.
+  const antes = behind;
+  if (antes <= 0) {
+    if (desde <= 0) return null;
+    return (
+      <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]} testID="reto-desde">
+        {t('Sigues desde el día {dia}. Lo de antes queda aquí para cuando quieras.', { dia: desde + 1 })}
+      </Text>
+    );
+  }
+  if (antes === 1)
+    return (
+      <Text style={[text.small, { color: colors.muted, marginTop: 10, textAlign: 'center' }]}>
+        {t('Una lectura de días anteriores te espera. Léela cuando puedas, sin prisa.')}
+      </Text>
+    );
+  return (
+    <View style={[styles.atrasado, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-atrasado">
+      <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>{t('Se quedaron {n} días atrás. Está bien.', { n: antes })}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
+        {t('Puedes seguir desde hoy con todos y leer los anteriores cuando quieras, o ponerte al día.')}
+      </Text>
+      <FilaBotones>
+        <Boton
+          label={t('Seguir desde hoy')}
+          tamano="chico"
+          testID="reto-seguir-hoy"
+          onPress={() => {
+            tocar('plan', 'seguir-desde-hoy');
+            if (todayIndex !== null) void seguirDesde(plan.id, todayIndex);
+          }}
+        />
+        <Boton
+          label={t('Ponerme al día')}
+          variante="quieto"
+          tamano="chico"
+          testID="reto-ponerme-al-dia"
+          onPress={() => {
+            tocar('plan', 'ponerme-al-dia');
+            onLeerAntes();
+          }}
+        />
+      </FilaBotones>
+    </View>
+  );
+}

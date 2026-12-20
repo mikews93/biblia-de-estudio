@@ -33,7 +33,7 @@ import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
 import MiAnoHoy from '@/components/hoy/MiAnoHoy';
-import SigueDondeIbas, { FilaHoy, PlanFila } from '@/components/hoy/SigueDondeIbas';
+import SigueDondeIbas, { FilaHoy, PlanFila, planQueToca } from '@/components/hoy/SigueDondeIbas';
 import { kickerReto, retarA, useRetosParaMi } from '@/components/reto/RetosCard';
 import { lineaPresencia } from '@/lib/retoTexto';
 import { desdeCuando, oracionDeHoy } from '@/lib/orandoHoy';
@@ -169,6 +169,10 @@ function Today() {
     .sort((a, b) => a.season.start.localeCompare(b.season.start))
     .find(({ def, season }) => season.daysToStart <= 30 && !plans.some((p) => p.id === `${def.id}-${season.year}`));
   const upcomingTint = upcoming ? seasonTint(upcoming.def.season!, colors) : null;
+  // El día del plan es «lo que hay que leer hoy»: va arriba, como la fila principal, en lugar de «Seguir leyendo».
+  const planHoy = planQueToca(plans, books, words);
+  const planHoyLectura = planHoy ? planHoy.plan.readings[planHoy.hoy.pendiente!] : null;
+  const mismoCapitulo = !!planHoyLectura && planHoyLectura[0] === continueTo.book && planHoyLectura[1] === continueTo.chapter;
 
 
   // La invitación del día y los accesos: debajo de todo en el teléfono; en pantallas anchas, en la columna izquierda,
@@ -380,22 +384,25 @@ function Today() {
 
           <Appear delay={80}>
             <SigueDondeIbas colors={colors}>
-              <FilaHoy
-                key="leer"
-                colors={colors}
-                icono={<OpenBookIcon color={colors.text} size={24} />}
-                kicker={last ? t('Seguir leyendo') : t('Empieza aquí')}
-                titulo={`${name(continueTo.book)} ${continueTo.chapter}`}
-                detalle={libroActual ? t('Cap. {c} de {n}', { c: continueTo.chapter, n: libroActual.chapters }) : undefined}
-                avance={libroActual ? continueTo.chapter / libroActual.chapters : undefined}
-                onPress={() => {
-                  tocar('hoy', 'seguir-leyendo');
-                  navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
-                }}
-                label={`${last ? t('Seguir leyendo') : t('Empieza aquí')}: ${name(continueTo.book)} ${continueTo.chapter}`}
-                testID="hoy-seguir-leyendo"
-                destacada
-              />
+              {planHoy && <PlanFila key="plan-hoy" plan={planHoy.plan} books={books} words={words} colors={colors} destacada />}
+              {!mismoCapitulo && (
+                <FilaHoy
+                  key="leer"
+                  colors={colors}
+                  icono={<OpenBookIcon color={colors.text} size={24} />}
+                  kicker={last ? t('Seguir leyendo') : t('Empieza aquí')}
+                  titulo={`${name(continueTo.book)} ${continueTo.chapter}`}
+                  detalle={libroActual ? t('Cap. {c} de {n}', { c: continueTo.chapter, n: libroActual.chapters }) : undefined}
+                  avance={libroActual ? continueTo.chapter / libroActual.chapters : undefined}
+                  onPress={() => {
+                    tocar('hoy', 'seguir-leyendo');
+                    navigate(() => router.push(chapterHref(continueTo.book, continueTo.chapter)), 'forward');
+                  }}
+                  label={`${last ? t('Seguir leyendo') : t('Empieza aquí')}: ${name(continueTo.book)} ${continueTo.chapter}`}
+                  testID="hoy-seguir-leyendo"
+                  destacada={!planHoy}
+                />
+              )}
               {propositosAviso && (
                 <FilaHoy
                   key="propositos"
@@ -502,7 +509,7 @@ function Today() {
                 />
               )}
               {semana && <SemanaFila key="semana" semana={semana} colors={colors} />}
-              {activePlans.map((p) => (
+              {activePlans.filter((p) => p.id !== planHoy?.plan.id).map((p) => (
                 <PlanFila key={p.id} plan={p} books={books} words={words} colors={colors} />
               ))}
               {due > 0 && (
