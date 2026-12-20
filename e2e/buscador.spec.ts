@@ -29,11 +29,11 @@ test('una cita abreviada abre el versículo, y escrita con espacios se ve antes 
   const jn316 = await versiculo(request, 'jhn', 3, 16);
   await abrirBuscador(page);
 
-  // «Jn 3:16» + Enter: directo al versículo, seleccionado
+  // «Jn 3:16» + Enter: directo al versículo, marcado y sin la hoja de opciones encima
   await campo(page).fill('Jn 3:16');
   await campo(page).press('Enter');
   await expect(page).toHaveURL(/\/juan\/3\/16$/);
-  await expect(texto(page, 'Juan 3:16')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(texto(page, jn316)).toBeVisible();
 
   // «juan 3 16»: la tarjeta muestra la cita con su texto y la versión, y el botón la abre
@@ -199,7 +199,7 @@ test('con cuenta, la IA afina sola una búsqueda floja con pasajes comprobados y
 
   await filipenses.click();
   await expect(page).toHaveURL(/\/filipenses\/4\/6$/);
-  await expect(texto(page, 'Filipenses 4:6')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // Volver deja los resultados donde estaban
   await page.goBack();

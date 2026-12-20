@@ -127,7 +127,7 @@ test('prepara una reflexión desde cero con preguntas y sugerencias de la IA y s
 test('prepara un sermón desde el lector, lo revisa con la IA, lo presenta y lo borra', async ({ page, request }) => {
   const m = marca();
   await conSesion(page, await cuentaNueva(request, 'Predicador'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Preparar', exact: true }).click();
 
   await expect(page).toHaveURL(/\/taller\?libro=jhn&capitulo=3&versiculo=16/);
@@ -516,7 +516,7 @@ test('preparar un mensaje: investiga, marca lo que sirve, da la dirección y la 
 test('un estudio profundo se convierte en sermón con las preguntas que hizo la persona', async ({ page, request }) => {
   await modoProfundo(page);
   await conSesion(page, await cuentaNueva(request, 'Estudiosa'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = page.getByRole('dialog').filter({ hasText: 'ESTUDIO' });
   await expect(estudio.getByText('Estudio simulado del pasaje')).toBeVisible();

@@ -99,7 +99,7 @@ import { useVersionPodcast } from '@/lib/herramientas';
 
 import { t as tr } from '@/lib/i18n';
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string; abrir?: string }>();
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -128,9 +128,11 @@ export default function Reader() {
   const [error, setError] = useState<string | null>(null);
   // Los versículos elegidos. Con uno, como siempre; al mantener presionado uno se entra en «varios» y cada toque
   // suma o quita (en el computador, también Mayús o Ctrl/⌘ al hacer clic).
-  // ?llegada=1 (desde una fuente o cita de la IA): el versículo solo se marca y se lleva a la vista, sin elegirlo,
-  // para que la hoja de opciones no se abra encima y lo tape. Tocarlo lo elige como siempre.
-  const soloMarcar = params.llegada === '1';
+  // Al llegar a un pasaje (desde Hoy, el buscador, una fuente, un enlace compartido…) el versículo solo se marca y
+  // se lleva a la vista, sin elegirlo, para que la hoja de opciones no se abra encima y lo tape (Mike, 2026-12-20).
+  // Tocarlo lo elige como siempre. ?abrir=1 abre la hoja al llegar (lo usan las pruebas que revisan la hoja);
+  // ?llegada=1 queda de los enlaces viejos y hace lo mismo que sin nada.
+  const soloMarcar = params.abrir !== '1';
   const [sel, setSelSolo] = useState<number[]>(target && !soloMarcar ? [target] : []);
   const [varios, setVarios] = useState(false);
   const [llegada, setLlegada] = useState<number | null>(soloMarcar ? target : null);

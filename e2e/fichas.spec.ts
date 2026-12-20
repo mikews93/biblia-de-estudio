@@ -33,7 +33,7 @@ test('la ficha de un lugar tiene su mapa y la gente que vivió allí', async ({ 
 });
 
 test('en el lector, los nombres del versículo elegido llevan a su ficha', async ({ page }) => {
-  await page.goto('/rut/4/17');
+  await page.goto('/rut/4/17?abrir=1');
   // El versículo llega elegido: la barra muestra a las personas que nombra
   await visible(page.getByRole('link', { name: 'Ficha de David' })).first().click();
   await expect(page).toHaveURL(/\/ficha\/h1732-david$/);

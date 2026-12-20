@@ -78,7 +78,7 @@ test('el pódcast de la palabra: Ana y Tomás, con la opción de grabarlo con vo
 test('desde el interlineal, una palabra del catálogo abre su historia', async ({ page, request }) => {
   const res = await request.get('/data/interlinear/rut/2.json');
   const jesed = ((await res.json())['20'] as string[][]).find((w) => w[6] === 'H2617A')!;
-  await page.goto('/rut/2/20');
+  await page.goto('/rut/2/20?abrir=1');
   await v(page.getByRole('button', { name: 'Original', exact: true })).click();
   await v(page.getByText(jesed[0], { exact: true })).first().click();
   await expect(v(page.getByText('jésed por toda la Biblia, con pódcast'))).toBeVisible();

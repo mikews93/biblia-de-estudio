@@ -17,7 +17,7 @@ const panel = (page: Page, kicker = 'ESTUDIO') => page.getByRole('dialog').filte
 test.beforeEach(({ page }) => modoProfundo(page));
 
 test('sin cuenta, el estudio pide crearla y al registrarse sigue solo', async ({ page }) => {
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
 
   const estudio = panel(page);
@@ -34,14 +34,14 @@ test('sin cuenta, el estudio pide crearla y al registrarse sigue solo', async ({
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
 
   // Vuelve al lector y el estudio se genera sin volver a pedirlo
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   expect((await pedido).headers()['authorization']).toMatch(/^Bearer .+/);
   await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
 });
 
 test('estudia Juan 3:16 con fuentes y salta al versículo citado', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Estudiante'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
 
   const pedido = page.waitForRequest(esEstudio);
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
@@ -63,14 +63,14 @@ test('estudia Juan 3:16 con fuentes y salta al versículo citado', async ({ page
   let otraVez = false;
   page.on('request', (r) => esEstudio(r) && (otraVez = true));
   await page.goBack();
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
   expect(otraVez).toBe(false);
 });
 
 test('los números del estudio muestran su fuente y llevan a ella', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Citas'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
@@ -89,7 +89,7 @@ test('los números del estudio muestran su fuente y llevan a ella', async ({ pag
 
 test('mis preguntas se guardan solo para mí al cerrar y volver a abrir, y se pueden borrar', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Guardadora'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   let estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
@@ -122,7 +122,7 @@ test('mis preguntas se guardan solo para mí al cerrar y volver a abrir, y se pu
 
 test('una pregunta de seguimiento lleva la conversación anterior a la IA', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Preguntona'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
@@ -146,7 +146,7 @@ test('una pregunta de seguimiento lleva la conversación anterior a la IA', asyn
 
 test('«¿Por qué esta palabra?» desde el interlineal estudia la palabra griega', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Griego'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('switch', { name: /^Ver cada palabra en griego/ }).click();
 
   // Toca «amó» bajo Juan 3:16 y abre su ficha
@@ -200,7 +200,7 @@ test('estudia el capítulo entero y sigue con una sugerencia', async ({ page, re
 test('con la sesión caducada pide entrar de nuevo y luego estudia', async ({ page, request }) => {
   const cuenta = await cuentaNueva(request, 'Caducada');
   await conSesion(page, { ...cuenta, llave: 'llave-que-ya-no-vale' });
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
 
   const estudio = panel(page);
@@ -216,13 +216,13 @@ test('con la sesión caducada pide entrar de nuevo y luego estudia', async ({ pa
   await page.getByPlaceholder('Tu contraseña').fill('clave-segura-1');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   await expect(panel(page).getByText(ESTUDIO)).toBeVisible();
 });
 
 test('el devocional se abre a pantalla completa desde el versículo y también se puede preguntar', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Devota'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   const pedido = page.waitForRequest(esEstudio);
   await page.getByRole('button', { name: 'Devocional', exact: true }).click();
   expect((await pedido).postDataJSON()).toMatchObject({ book: 'jhn', chapter: 3, verse: 16, enfoque: 'devocional' });
@@ -257,7 +257,7 @@ test('el devocional se abre a pantalla completa desde el versículo y también s
 
 test('en «Ora» se ora sin escribir: una pista a la vez, pedidos tocados y van al diario de oración', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Orante'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Devocional', exact: true }).click();
   await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
   for (const paso of ['Lee', 'Medita', 'Vive', 'Ora']) await page.getByRole('button', { name: `Seguir a ${paso}` }).click();
@@ -304,7 +304,7 @@ test('en el computador, seleccionar texto del estudio con el ratón no pasa la h
 }, info) => {
   test.skip(info.project.name !== 'escritorio', 'el ratón es del computador');
   await conSesion(page, await cuentaNueva(request, 'Seleccionadora'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const texto = panel(page).getByText(ESTUDIO);
   await expect(texto).toBeVisible();
@@ -316,7 +316,7 @@ test('en el computador, seleccionar texto del estudio con el ratón no pasa la h
   for (let i = 1; i <= 10; i++) await page.mouse.move(box.x + 4 + i * 30, box.y + box.height / 2);
   await page.mouse.up();
 
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   await expect(texto).toBeVisible();
   expect((await page.evaluate(() => window.getSelection()?.toString() ?? '')).length).toBeGreaterThan(5);
 });
@@ -324,14 +324,14 @@ test('en el computador, seleccionar texto del estudio con el ratón no pasa la h
 test('en el teléfono, deslizar dentro del estudio no pasa la hoja; fuera de él sí', async ({ page, request }, info) => {
   test.skip(info.project.name !== 'movil', 'el dedo es del teléfono');
   await conSesion(page, await cuentaNueva(request, 'Deslizadora'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const texto = panel(page).getByText(ESTUDIO);
   await expect(texto).toBeVisible();
 
   const box = (await texto.boundingBox())!;
   await deslizar(page, box.x + box.width - 10, box.y + box.height / 2, -260);
-  await expect(page).toHaveURL(/\/juan\/3\/16$/);
+  await expect(page).toHaveURL(/\/juan\/3\/16\?abrir=1$/);
   await expect(texto).toBeVisible();
 
   // Sin el estudio abierto, el mismo gesto pasa al capítulo siguiente
@@ -347,7 +347,7 @@ test('en el teléfono, deslizar dentro del estudio no pasa la hoja; fuera de él
 
 test('mientras la IA responde, tocar el texto deja de seguirlo y «Ir al final» vuelve', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Lectora'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
@@ -387,7 +387,7 @@ test('mientras la IA responde, tocar el texto deja de seguirlo y «Ir al final»
 
 test('«Me ayudó» y «Algo suena raro» bajo el estudio guardado', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Agradecida'));
-  await page.goto('/juan/3/17');
+  await page.goto('/juan/3/17?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();
@@ -423,6 +423,12 @@ test('el devocional profundo de Hoy y «Estudiar» del versículo en el lector s
     (await peticionesIA(request, '')).filter((r) => !JSON.stringify(r.system ?? '').includes('títulos de sermones')).length;
   const antes = await estudiosIA();
   await page.getByRole('button', { name: 'Leer el capítulo' }).click();
+  // Llega marcado, sin abrir la hoja: se toca el versículo para elegirlo
+  const cap: [number, string][] = await (await request.get(`/data/text/rv1909/${book}/${chapter}.json`)).json();
+  const textoVersiculo = cap.find(([n]) => n === verse)![1];
+  await expect(page).toHaveURL(/\/\d+\/\d+$/);
+  // (sin la cita de Hoy, que lleva «», por si la pantalla de atrás sigue montada)
+  await page.getByText(textoVersiculo.slice(0, 30), { exact: false }).filter({ visible: true, hasNotText: '«' }).last().click();
   const segundo = page.waitForRequest(esEstudio);
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   expect((await segundo).postDataJSON()).toMatchObject({ book, chapter, verse, enfoque: 'profundo' });
@@ -439,7 +445,7 @@ test('el devocional profundo de Hoy y «Estudiar» del versículo en el lector s
 
 test('el «Estudiar» de arriba estudia todo el capítulo aunque haya un versículo marcado', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Capitulo marcado'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   const pedido = page.waitForRequest(esEstudio);
   await page.getByRole('button', { name: 'Estudiar este capítulo' }).click();
   const cuerpo = (await pedido).postDataJSON();
@@ -450,7 +456,7 @@ test('el «Estudiar» de arriba estudia todo el capítulo aunque haya un versíc
 
 test('las citas de la IA se corrigen antes de enseñarlas: la que no dice eso y la que no existe', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Lectora de citas'));
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await page.getByRole('button', { name: 'Estudiar', exact: true }).click();
   const estudio = panel(page);
   await expect(estudio.getByText(ESTUDIO)).toBeVisible();

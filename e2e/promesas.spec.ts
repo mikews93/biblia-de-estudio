@@ -20,7 +20,7 @@ test('de la lista de promesas a un hilo, con su promesa y su cumplimiento', asyn
 });
 
 test('el versículo de una promesa la ofrece en sus acciones', async ({ page }) => {
-  await page.goto('/isaias/7/14');
+  await page.goto('/isaias/7/14?abrir=1');
   await visible(page.getByText('Promesa', { exact: true })).first().click();
   await expect(page).toHaveURL(/\/promesas\/virgen$/);
 });

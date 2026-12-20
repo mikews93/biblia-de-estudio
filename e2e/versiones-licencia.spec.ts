@@ -35,7 +35,7 @@ async function simularApiBible(page: Page) {
 
 test('la NBLA se elige en su grupo, se lee con su aviso de derechos y se informa a FUMS', async ({ page }) => {
   const fums = await simularApiBible(page);
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
 
   await visible(page.getByRole('button', { name: 'Versión: Reina-Valera 1909. Cambiar versión' })).click();
   await expect(texto(page, 'Con permiso de sus editores · en línea')).toBeVisible();
@@ -113,7 +113,7 @@ for (const v of [NBLA, LBLA]) {
 
 test('los capítulos ya leídos de API.Bible se pueden volver a leer sin conexión', async ({ page }) => {
   const fums = await simularApiBible(page);
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await visible(page.getByRole('button', { name: 'Versión: Reina-Valera 1909. Cambiar versión' })).click();
   await visible(page.getByRole('button', { name: /Nueva Biblia de las Américas/ })).click();
   await expect(texto(page, JN316)).toBeVisible();
@@ -153,7 +153,7 @@ test('las versiones libres llevan su crédito en la misma píldora', async ({ pa
 });
 
 test('sin clave de API.Bible solo aparecen las versiones libres', async ({ page }) => {
-  await page.goto('/juan/3/16');
+  await page.goto('/juan/3/16?abrir=1');
   await visible(page.getByRole('button', { name: 'Versión: Reina-Valera 1909. Cambiar versión' })).click();
   await expect(visible(page.getByRole('button', { name: /La Biblia en Español Sencillo/ }))).toBeVisible();
   await expect(texto(page, 'Con permiso de sus editores')).toBeHidden();

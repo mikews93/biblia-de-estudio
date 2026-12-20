@@ -224,7 +224,7 @@ test.describe('Herramientas del capítulo con IA', () => {
   });
 
   test('memorizar un versículo lo lleva al repaso y aparece en Hoy', async ({ page }) => {
-    await page.goto('/juan/3/16');
+    await page.goto('/juan/3/16?abrir=1');
     await v(page.getByRole('button', { name: 'Memorizar' })).click();
     await expect(v(page.getByRole('button', { name: 'En repaso' }))).toBeVisible();
 
@@ -276,7 +276,7 @@ test.describe('Herramientas del capítulo con IA', () => {
     // Tocar una idea abre su versículo en el lector
     await v(page.getByText(/^Dios amó al mundo v\. 16$/)).click();
     await expect(page).toHaveURL(new RegExp(`/juan/${cap}/16$`));
-    await expect(v(page.getByText(`Juan ${cap}:16`, { exact: true }))).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0); // llega marcado, sin abrir la hoja
   });
 });
 
@@ -305,7 +305,7 @@ test.describe('Mapas, genealogías e historia', () => {
     await expect(v(page.getByText('Otra propuesta aparece con un círculo punteado en el mapa.'))).toBeVisible();
     await v(page.getByText('23', { exact: true })).click();
     await expect(page).toHaveURL(/\/juan\/3\/23$/);
-    await expect(v(page.getByText('Juan 3:23', { exact: true }))).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0); // llega marcado, sin abrir la hoja
 
     // Desde la lista también se llega al versículo
     await page.goBack();
@@ -346,7 +346,7 @@ test.describe('Mapas, genealogías e historia', () => {
     // Primera mención: Rut 4:17 en el lector
     await v(page.getByText('Rut 4:17 ›')).click();
     await expect(page).toHaveURL(/\/rut\/4\/17$/);
-    await expect(v(page.getByText('Rut 4:17', { exact: true }))).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0); // llega marcado, sin abrir la hoja
   });
 
   test('línea de tiempo: el capítulo que se lee está marcado y los hechos del mundo llevan a su pasaje', async ({ page }) => {
@@ -365,7 +365,7 @@ test.describe('Mapas, genealogías e historia', () => {
     await expect(v(page.getByText('En la Biblia, por esos años', { exact: false }))).toBeVisible();
     await v(page.getByRole('link', { name: '2 Reyes 18:13' })).click();
     await expect(page).toHaveURL(/\/2-reyes\/18\/13$/);
-    await expect(v(page.getByText('2 Reyes 18:13', { exact: true }))).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0); // llega marcado, sin abrir la hoja
 
     // Sin capítulo no hay marca ni ficha; tocar un periodo abre su ficha y desde ella su primer capítulo
     await page.goto('/historia');
