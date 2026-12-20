@@ -1,5 +1,5 @@
 // Qué pantallas de «Deslizar lo de hoy» ya vio esta persona en este dispositivo (src/lib/deslizar.ts claveVista).
-// Solo se guardan las de los últimos días: lo más viejo ya no entra en el deslizar.
+// Se guardan de la más vieja a la más reciente (ver otra vez algo lo pasa al final), y solo las últimas TOPE.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
@@ -20,8 +20,8 @@ export function vistas(): Promise<Set<string>> {
 
 export async function marcarVista(clave: string) {
   await vistas();
-  if (lista.includes(clave)) return;
-  lista = [...lista, clave].slice(-TOPE);
+  if (lista[lista.length - 1] === clave) return;
+  lista = [...lista.filter((k) => k !== clave), clave].slice(-TOPE);
   await AsyncStorage.setItem(KEY, JSON.stringify(lista)).catch(() => {});
 }
 
