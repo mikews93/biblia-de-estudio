@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
+import { Interruptor } from '@/components/ds/Formas';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Welcome from '@/components/comunidad/Welcome';
 import { ChevronRightIcon, InviteIcon, PersonIcon } from '@/components/icons';
@@ -232,15 +233,10 @@ export default function Amigos() {
                 {t('Cuando terminas un capítulo, tus amigos lo ven en «Cerca de ti» y pueden conversar contigo sobre él. Nadie más.')}
               </Text>
             </View>
-            <Switch
-              value={red.compartirLecturas}
-              onValueChange={(v) => {
+            <Interruptor value={red.compartirLecturas} onValueChange={(v) => {
                 setRed({ ...red, compartirLecturas: v });
                 setShareReadings(v).catch(load);
-              }}
-              trackColor={{ true: colors.accent, false: colors.border }}
-              thumbColor={colors.surface}
-            />
+              }} />
           </View>
         </>
       )}

@@ -1,9 +1,10 @@
 // En el Taller, paso «Presentar»: publicar el mensaje como evento de iglesia para que la congregación lo siga en
 // el teléfono. Se elige qué ve la congregación en cada punto y si los puntos aparecen a medida que se avanza.
+import { Interruptor } from '@/components/ds/Formas';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { confirm } from '@/components/comunidad/confirm';
 import { Button, Card, ErrorText, Field, SectionTitle, useAction } from '@/components/comunidad/ui';
@@ -186,7 +187,7 @@ function Opcion({ label, detalle, value, onChange, colors }: { label: string; de
         <Text style={{ color: colors.text, fontWeight: '600', fontSize: 15 }}>{label}</Text>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 2 }}>{detalle}</Text>
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.border }} thumbColor={colors.surface} />
+      <Interruptor value={value} onValueChange={onChange} />
     </Pressable>
   );
 }

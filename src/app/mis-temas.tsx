@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
+import { Interruptor } from '@/components/ds/Formas';
 import { useMemo } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
 import { SectionTitle, text } from '@/components/comunidad/ui';
@@ -48,14 +49,7 @@ export default function MisTemas() {
               {tr('Un versículo para lo que estás orando y un plan que te puede ayudar, debajo del versículo de todos.')}
             </Text>
           </View>
-          <Switch
-            value={ajustes.activo}
-            onValueChange={(v) => cambiar({ activo: v })}
-            trackColor={{ true: colors.accent, false: colors.border }}
-            thumbColor={colors.surface}
-            {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-            accessibilityLabel={tr('Para ti en Hoy')}
-          />
+          <Interruptor value={ajustes.activo} onValueChange={(v) => cambiar({ activo: v })} accessibilityLabel={tr('Para ti en Hoy')} />
         </View>
       </Appear>
 
@@ -77,14 +71,7 @@ export default function MisTemas() {
                 {tr('Cuando oras por una carga, Hoy te pregunta de vez en cuando cómo vas, como mucho una vez por semana, y te anima a hablarlo con alguien de confianza. Sin avisos y sin presión.')}
               </Text>
             </View>
-            <Switch
-              value={ajustes.acompanar !== false}
-              onValueChange={(v) => cambiar({ acompanar: v })}
-              trackColor={{ true: colors.accent, false: colors.border }}
-              thumbColor={colors.surface}
-              {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surface } as object) : {})}
-              accessibilityLabel={tr('Preguntarme cómo sigo')}
-            />
+            <Interruptor value={ajustes.acompanar !== false} onValueChange={(v) => cambiar({ acompanar: v })} accessibilityLabel={tr('Preguntarme cómo sigo')} />
           </View>
 
           <SectionTitle>{tr('¿Por qué estás orando estos días?')}</SectionTitle>
