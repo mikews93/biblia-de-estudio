@@ -4,11 +4,11 @@
 // brota al sembrar. Usan la duración «ceremonia» (900 ms) y la curva
 // del fuego. Con «reducir movimiento» se muestran en su estado final, sin moverse. Una ceremonia por momento: no
 // se encadenan ni se repiten solas.
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { LENGUAS_AMEN, LENGUAS_GRANDE, Lenguas } from './Llamarada';
+import { LENGUAS_GRANDE, Lenguas } from './Llamarada';
 
 import { llama, movimiento, nativo, useMenosMovimiento, vibrar } from '@/lib/diseno';
 import { serif, useColors } from '@/lib/theme';
@@ -21,7 +21,6 @@ const SIL_D = 'M524 800 C 652 786 732 704 732 584 C 732 432 640 340 600 176 C 55
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 /** La llama del logo, quieta, del tamaño que se pida. Base de Amén y de cualquier marca de fuego. */
 export function Llama({ size = 48 }: { size?: number }) {
@@ -73,70 +72,95 @@ export function Llamita({ size = 20, color, lleno }: { size?: number; color: str
   );
 }
 
-/**
- * El aro de fuego de Amén: un hilo de 2 px, de rojo hondo a oro, que da la vuelta al borde del botón y se apaga en un
- * segundo. El botón por dentro no cambia.
- */
-function AroDeFuego({ v, w, h }: { v: Animated.Value; w: number; h: number }) {
-  const id = `za${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+type Brasa = { x: number; y: number; dx: number; dy: number; d: number; dur: number; r: number };
+const VIDA_BRASAS = 1500;
+
+/** Un punto del contorno de una píldora (t de 0 a 1) con su normal hacia afuera. */
+function puntoDelBorde(t: number, w: number, h: number) {
   const r = h / 2;
-  const largo = 2 * (w - h) + Math.PI * h;
+  const L = w - h;
+  const P = 2 * L + Math.PI * h;
+  let s = t * P;
+  const cx = w / 2;
+  const cy = h / 2;
+  if (s < L) return { x: cx - L / 2 + s, y: cy - r, nx: 0, ny: -1 };
+  s -= L;
+  if (s < Math.PI * r) {
+    const a = -Math.PI / 2 + s / r;
+    return { x: cx + L / 2 + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
+  }
+  s -= Math.PI * r;
+  if (s < L) return { x: cx + L / 2 - s, y: cy + r, nx: 0, ny: 1 };
+  s -= L;
+  const a = Math.PI / 2 + s / r;
+  return { x: cx - L / 2 + Math.cos(a) * r, y: cy + Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) };
+}
+
+/** Brasas que nacen en cualquier punto del borde durante 0,7 s, suben un poco y se apagan (idea A que eligió Mike). */
+function nuevasBrasas(w: number, h: number): Brasa[] {
+  return Array.from({ length: 34 }, (_, i) => {
+    const p = puntoDelBorde(Math.random(), w + 2, h + 2);
+    const dur = 550 + Math.random() * 500;
+    const vx = p.nx * 10 + (Math.random() - 0.5) * 8;
+    const vy = p.ny * 6 - 22 - Math.random() * 20;
+    return { x: p.x - 1, y: p.y - 1, dx: (vx * dur) / 1000, dy: (vy * dur) / 1000, d: (i / 34) * 700, dur, r: 0.8 + Math.random() * 1.2 };
+  });
+}
+
+function BrasasDelContorno({ v, w, h }: { v: Animated.Value; w: number; h: number }) {
+  const [brasas] = useState(() => nuevasBrasas(w, h));
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.aro, { width: w, height: h, opacity: v.interpolate({ inputRange: [0, 0.18, 0.7, 1], outputRange: [0, 1, 0.9, 0] }) }]}
-    >
-      <Svg width={w} height={h}>
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="1" x2="1" y2="0">
-            <Stop offset="0" stopColor={llama.profunda} />
-            <Stop offset="0.5" stopColor={llama.cuerpo} />
-            <Stop offset="1" stopColor={llama.oro} />
-          </LinearGradient>
-        </Defs>
-        <AnimatedRect
-          x={1}
-          y={1}
-          width={w - 2}
-          height={h - 2}
-          rx={r - 1}
-          stroke={`url(#${id})`}
-          strokeWidth={2}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={`${largo * 0.75} ${largo * 0.25}`}
-          strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [0, -largo * 0.83] })}
-        />
-      </Svg>
-    </Animated.View>
+    <View pointerEvents="none" style={[styles.brasas, { width: w, height: h }]}>
+      {brasas.map((b, i) => {
+        const s = b.d / VIDA_BRASAS;
+        const L = b.dur / VIDA_BRASAS;
+        const tramo = (o: number[]) =>
+          v.interpolate({ inputRange: [s, s + L * 0.19, s + L * 0.385, s + L * 0.58, s + L * 0.77], outputRange: o, extrapolate: 'clamp' });
+        const mover = (fin: number) => v.interpolate({ inputRange: [s, s + L], outputRange: [0, fin], extrapolate: 'clamp' });
+        const R = b.r * 3;
+        return (
+          <Animated.View
+            key={i}
+            style={[
+              styles.brasa,
+              {
+                left: b.x - R,
+                top: b.y - R,
+                width: R * 2,
+                height: R * 2,
+                borderRadius: R,
+                opacity: tramo([0, 0.64, 0.9, 0.64, 0]),
+                transform: [{ translateX: mover(b.dx) }, { translateY: mover(b.dy) }],
+              },
+            ]}
+          >
+            <View style={[styles.brasaCorazon, { width: b.r * 2, height: b.r * 2, borderRadius: b.r }]} />
+          </Animated.View>
+        );
+      })}
+    </View>
   );
 }
 
 /**
- * «Amén», el «me gusta» de Zarza (no hay corazón). Al decirlo el fuego no llena el botón: sale por sus bordes (Mike,
- * 2026-12-20, «más sutil, sin perder la seriedad»). Un aro de fuego de 2 px da la vuelta al borde con un halo tenue,
- * cinco llamas pequeñas asoman por arriba y todo se apaga en un segundo; por dentro el botón no cambia, y queda
- * cálido con la llamita rellena.
+ * «Amén», el «me gusta» de Zarza (no hay corazón). Al decirlo el fuego no llena el botón: del borde entero nacen
+ * brasas que suben y se apagan en 1,5 s (Mike, 2026-12-20, eligió la idea A «brasas del contorno»: sutil, sin perder
+ * la seriedad). Van detrás del botón, así que solo se ven por fuera; por dentro el botón no cambia, y queda cálido
+ * con la llamita rellena.
  * Tocarlo otra vez lo retira, sin animación. `cuenta` va con números que no bailan.
  */
 export function Amen({ dicho, onPress, cuenta }: { dicho?: boolean; onPress?: () => void; cuenta?: number }) {
   const colors = useColors();
   const quieto = useMenosMovimiento();
   const [estallido, setEstallido] = useState(0);
-  const [ardiendo, setArdiendo] = useState(false);
   const [fuego] = useState(() => new Animated.Value(0));
-  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (espera.current && clearTimeout(espera.current)), []);
   const tocar = () => {
     if (!dicho) {
       vibrar('amen');
       if (!quieto) {
         setEstallido((n) => n + 1);
-        setArdiendo(true);
         fuego.setValue(0);
-        Animated.timing(fuego, { toValue: 1, duration: 1000, easing: movimiento.curva, useNativeDriver: false }).start();
-        if (espera.current) clearTimeout(espera.current);
-        espera.current = setTimeout(() => setArdiendo(false), 1000);
+        Animated.timing(fuego, { toValue: 1, duration: VIDA_BRASAS, easing: Easing.linear, useNativeDriver: nativo }).start();
       }
     }
     onPress?.();
@@ -144,27 +168,26 @@ export function Amen({ dicho, onPress, cuenta }: { dicho?: boolean; onPress?: ()
   const color = dicho ? colors.warm : colors.text;
   const [medida, setMedida] = useState({ w: 0, h: 0 });
   return (
-    <Pressable
-      onPress={tocar}
-      accessibilityRole="button"
-      accessibilityLabel={dicho ? 'Dijiste amén' : 'Decir amén'}
-      accessibilityState={{ selected: !!dicho }}
-      onLayout={(e) => setMedida({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-      style={({ pressed }) => [
-        styles.amen,
-        { backgroundColor: dicho ? colors.warmSoft : colors.surface, borderColor: dicho ? colors.warmSoft : colors.border },
-        ardiendo && styles.amenHalo,
-        pressed && !quieto && styles.hundido,
-      ]}
-    >
-      {estallido > 0 && medida.w > 0 && <AroDeFuego key={`f${estallido}`} v={fuego} w={medida.w + 6} h={medida.h + 6} />}
-      {estallido > 0 && <Lenguas key={`l${estallido}`} items={LENGUAS_AMEN} style={styles.amenLenguas} />}
-      <View style={styles.amenFila}>
-        <Llamita size={20} color={color} lleno={dicho} />
-        <Text style={[styles.amenTexto, { color }]}>Amén</Text>
-        {!!cuenta && <Text style={[styles.amenTexto, styles.cuenta, { color }]}>{cuenta}</Text>}
-      </View>
-    </Pressable>
+    <View style={styles.amenCaja} onLayout={(e) => setMedida({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {estallido > 0 && medida.w > 0 && <BrasasDelContorno key={estallido} v={fuego} w={medida.w} h={medida.h} />}
+      <Pressable
+        onPress={tocar}
+        accessibilityRole="button"
+        accessibilityLabel={dicho ? 'Dijiste amén' : 'Decir amén'}
+        accessibilityState={{ selected: !!dicho }}
+        style={({ pressed }) => [
+          styles.amen,
+          { backgroundColor: dicho ? colors.warmSoft : colors.surface, borderColor: dicho ? colors.warmSoft : colors.border },
+          pressed && !quieto && styles.hundido,
+        ]}
+      >
+        <View style={styles.amenFila}>
+          <Llamita size={20} color={color} lleno={dicho} />
+          <Text style={[styles.amenTexto, { color }]}>Amén</Text>
+          {!!cuenta && <Text style={[styles.amenTexto, styles.cuenta, { color }]}>{cuenta}</Text>}
+        </View>
+      </Pressable>
+    </View>
   );
 }
 
@@ -483,9 +506,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   hundido: { transform: [{ scale: 0.94 }] },
-  aro: { position: 'absolute', top: -4, left: -4, zIndex: 1 },
-  amenHalo: { boxShadow: '0 0 14px rgba(240,138,44,0.28)' },
-  amenLenguas: { left: 14, right: 14, top: 0, opacity: 0.85 },
+  amenCaja: { alignSelf: 'flex-start', position: 'relative' },
+  brasas: { position: 'absolute', top: 0, left: 0 },
+  brasa: { position: 'absolute', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(240,138,44,0.35)', boxShadow: '0 0 4px rgba(240,138,44,0.6)' },
+  brasaCorazon: { backgroundColor: '#FFE296' },
   amenFila: { flexDirection: 'row', alignItems: 'center', gap: 6, position: 'relative', zIndex: 2 },
   amenTexto: { fontSize: 14, fontWeight: '700' },
   cuenta: { fontVariant: ['tabular-nums'] },

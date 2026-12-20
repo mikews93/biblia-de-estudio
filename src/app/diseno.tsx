@@ -236,7 +236,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
       <Seccion n="7" titulo="Momentos">
         <Text style={[tipo.cuerpo, { color: colors.muted }]}>
           Las animaciones con sentido: solo cuando algo importa, una vez, y con la duración «ceremonia». Toca cada una para
-          verla otra vez. Al decir Amén el botón arde y queda cálido; en Deslizar, dos toques encienden un fuego con la palabra
+          verla otra vez. Al decir Amén salen brasas de su borde y queda cálido; en Deslizar, dos toques encienden un fuego con la palabra
           «Amén» (no sale el logo: sale fuego); al sembrar, la semilla cae, se abre, brota y se mece.
         </Text>
         <Momentos />
@@ -343,7 +343,7 @@ function Momentos() {
       <View style={styles.momentos}>
         <View style={styles.momento}>
           <Amen dicho={amen} cuenta={amen ? 13 : 12} onPress={() => setAmen((a) => !a)} />
-          <Text style={[tipo.nota, { color: colors.muted }]}>Amén: el botón arde</Text>
+          <Text style={[tipo.nota, { color: colors.muted }]}>Amén: brasas del borde</Text>
         </View>
         <Pressable key={`l${logro}`} onPress={() => setLogro((v) => v + 1)} style={styles.momento} accessibilityRole="button" accessibilityLabel="Ver el logro otra vez">
           <Logro />

@@ -12,14 +12,6 @@ export const LENGUA = 'M10 40 C3.5 34 1.5 26 5 18.5 C6.5 22.5 8.5 24 9 24.5 C8 1
 
 /** x: de 0 a 1 a lo ancho · alto en px · d: retraso en ms. */
 export type ItemLengua = { x: number; alto: number; d: number };
-/** Pequeñas, para que asomen por el borde de arriba de Amén: sutil, sin perder la seriedad (Mike, 2026-12-20). */
-export const LENGUAS_AMEN: ItemLengua[] = [
-  { x: 0.1, alto: 11, d: 60 },
-  { x: 0.32, alto: 16, d: 0 },
-  { x: 0.52, alto: 19, d: 90 },
-  { x: 0.72, alto: 15, d: 30 },
-  { x: 0.92, alto: 11, d: 120 },
-];
 export const LENGUAS_GRANDE: ItemLengua[] = [
   { x: 0.14, alto: 70, d: 60 },
   { x: 0.32, alto: 118, d: 0 },
