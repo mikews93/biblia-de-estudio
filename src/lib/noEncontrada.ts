@@ -19,7 +19,7 @@ export function limpiarRuta(path: string): string | null {
 
 /** Pantallas del primer nivel de src/app a las que tiene sentido llevar (src/lib/noEncontrada.test.ts lo comprueba). */
 export const PANTALLAS = [
-  'acerca', 'apologetica', 'buscar', 'circulo', 'comunidades', 'concordancia', 'conexiones', 'correos', 'cuenta', 'desde-adan', 'descargas', 'despertador', 'devocional',
+  'acerca', 'apologetica', 'buscar', 'circulo', 'comunidades', 'concordancia', 'conexiones', 'correos', 'cuenta', 'desde-adan', 'descargas', 'despertador', 'devocional', 'diseno',
   'diario', 'diccionario', 'e', 'entrar', 'estudio', 'eventos', 'exportar', 'fuentes', 'genealogia', 'gracias', 'grupos', 'guardados', 'herejias', 'historia', 'hombres', 'iglesia',
   'instalar', 'invitar', 'jovenes', 'lectura', 'libros', 'mi-ano', 'mis-temas', 'propositos', 'modo', 'ninos', 'notas', 'notificaciones',
   'objeto', 'ocasiones', 'p', 'palabras', 'panorama', 'pareja', 'personajes', 'planes', 'preguntar', 'privacidad', 'profundo', 'promesas', 'recibidos', 'recorridos',

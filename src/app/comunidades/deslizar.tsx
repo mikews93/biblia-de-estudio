@@ -635,7 +635,7 @@ function Final({ titulo, texto, botones, alto }: { titulo: string; texto: string
       <Text style={[styles.nota, { color: colors.muted, maxWidth: 380, textAlign: 'center' }]}>{texto}</Text>
       <View style={{ gap: 10, marginTop: 14, width: '100%', maxWidth: 340 }}>
         {botones.map((b) => (
-          <DSBoton key={b.label} label={b.label} variante={b.quiet ? 'secundario' : 'primario'} onPress={b.onPress} />
+          <DSBoton key={b.label} label={b.label} variante={b.quiet ? 'contorno' : 'primario'} onPress={b.onPress} />
         ))}
       </View>
     </View>

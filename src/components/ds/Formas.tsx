@@ -62,7 +62,7 @@ export function TituloSeccion({ children, style }: { children: ReactNode; style?
   const colors = useColors();
   return (
     <View style={[styles.tituloSeccion, style]}>
-      <Text style={[tipo.etiqueta, { color: colors.muted }]} accessibilityRole="header">
+      <Text style={[tipo.sobretitulo, { color: colors.muted }]} accessibilityRole="header">
         {children}
       </Text>
     </View>
@@ -155,7 +155,7 @@ export function Vacio({
       <View style={[styles.vacioIcono, { backgroundColor: colors.accentSoft }]}>
         <Icono color={colors.text} size={26} />
       </View>
-      <Text style={[tipo.subtitulo, { color: colors.text, textAlign: 'center' }]}>{titulo}</Text>
+      <Text style={[tipo.encabezado, { color: colors.text, textAlign: 'center' }]}>{titulo}</Text>
       {texto && <Text style={[tipo.cuerpo, { color: colors.muted, textAlign: 'center', maxWidth: 360 }]}>{texto}</Text>}
       {accion && <View style={{ marginTop: espacio.xs }}>{accion}</View>}
     </Aparecer>
@@ -186,7 +186,7 @@ export function Campo({
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   const crecer = useCrecer(typeof props.value === 'string' ? props.value : undefined, !!props.multiline);
-  const rojo = isDark(colors) ? '#EFA196' : '#A3352B';
+  const rojo = colors.danger;
   return (
     <View style={{ alignSelf: 'stretch' }}>
       {label && <Text style={[styles.campoLabel, { color: focused ? colors.accent : colors.muted }]}>{label}</Text>}
@@ -220,7 +220,7 @@ export function Campo({
         />
         {trailing && <View style={styles.trailing}>{trailing}</View>}
       </View>
-      {(error || ayuda) && <Text style={[tipo.pequeno, { color: error ? rojo : colors.muted, marginTop: 6 }]}>{error || ayuda}</Text>}
+      {(error || ayuda) && <Text style={[tipo.nota, { color: error ? rojo : colors.muted, marginTop: 6 }]}>{error || ayuda}</Text>}
     </View>
   );
 }
@@ -229,7 +229,7 @@ export function Campo({
 export function TextoError({ children }: { children: ReactNode }) {
   const colors = useColors();
   if (!children) return null;
-  return <Text style={{ color: isDark(colors) ? '#EFA196' : '#A3352B', marginTop: 8 }}>{children}</Text>;
+  return <Text style={{ color: colors.danger, marginTop: 8 }}>{children}</Text>;
 }
 
 /* ───────────── Selección ───────────── */
@@ -423,7 +423,7 @@ export function FilaInterruptor({
     <View style={styles.filaInterruptor}>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[tipo.cuerpo, { color: colors.text, fontWeight: '600' }]}>{titulo}</Text>
-        {detalle && <Text style={[tipo.pequeno, { color: colors.muted }]}>{detalle}</Text>}
+        {detalle && <Text style={[tipo.nota, { color: colors.muted }]}>{detalle}</Text>}
       </View>
       <Interruptor value={value} onValueChange={onValueChange} disabled={disabled} accessibilityLabel={titulo} />
     </View>

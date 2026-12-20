@@ -3,3 +3,4 @@
 export * from './Boton';
 export * from './Formas';
 export * from '@/lib/diseno';
+export * from './Ceremonias';

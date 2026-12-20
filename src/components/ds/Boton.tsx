@@ -1,49 +1,52 @@
 // Los botones de Zarza (design system, src/lib/diseno.ts). Toda pantalla nueva usa estos: no se dibujan botones
 // propios con Pressable + backgroundColor. La guía con todas las variantes está en /diseno.
 //
-// La personalidad (Mike, 2026-12-20: «personalidad y animaciones como Ruaj y Rvela»): al tocar, el botón se hunde un
-// poco y al soltarlo vuelve con un pequeño latido; el principal suelta una chispa ámbar, como la zarza que arde. Al
-// esperar, tres brasas se encienden por turnos en lugar de la ruedita. Al terminar («hecho»), un chulo se dibuja solo.
-// Con «reducir movimiento» del teléfono todo eso se queda quieto.
-import { ReactNode, useEffect, useState } from 'react';
+// La personalidad (Mike, 2026-12-20: «personalidad y animaciones como Ruaj y Rvela»): al tocar, el botón se hunde a
+// 0,96 en 90 ms y vuelve con un pequeño rebote, con un toque de vibración. El botón «fuego» es una brasa con un
+// fuego que respira desde abajo y sube a llenarlo al tocarlo. Al esperar, tres ascuas suben y bajan por turnos en lugar de la ruedita;
+// al terminar («hecho»), un chulo se dibuja solo. Con «reducir movimiento» del teléfono todo se queda quieto.
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { IconProps } from '@/components/iconLine';
-import { alto, espacio, movimiento, nativo, radio, sombra, tipo, useMenosMovimiento } from '@/lib/diseno';
-import { type Colors, isDark, useColors } from '@/lib/theme';
+import { FondoBrasa } from './Llamarada';
+import { alto, espacio, llama, movimiento, nativo, radio, sombras, tipo, useMenosMovimiento, vibrar } from '@/lib/diseno';
+import { type Colors, useColors } from '@/lib/theme';
 
 /**
- * - primario: la píldora grafito llena. La acción principal; una por pantalla o tarjeta.
- * - secundario: píldora con borde grafito. La segunda acción junto a la principal.
- * - suave: píldora con fondo suave, sin borde. Acciones de una lista o de una barra.
- * - texto: solo la etiqueta. «Ahora no», «Cancelar», enlaces dentro de una tarjeta.
- * - peligro: borde y texto rojizo para borrar o salir de un grupo.
+ * - primario: la píldora grafito llena (accent, texto onAccent). La acción principal; una por pantalla o tarjeta.
+ * - fuego: una brasa, no un botón amarillo: rojo hondo a casi café, texto crema y un fuego que respira desde abajo;
+ *   al tocarlo el fuego sube y lo llena. UNA por pantalla, y solo para sembrar o celebrar. Si todo arde, nada arde.
+ * - secundario: fondo suave (accentSoft) con texto. La segunda acción.
+ * - contorno: transparente con borde. Acciones que no deben pesar («Ya lo leí»).
+ * - quieto: solo la etiqueta. «Ahora no», «Cancelar».
+ * - peligro: borde y texto danger, para borrar o salir de un grupo.
  */
-export type VarianteBoton = 'primario' | 'secundario' | 'suave' | 'texto' | 'peligro';
+export type VarianteBoton = 'primario' | 'fuego' | 'secundario' | 'contorno' | 'quieto' | 'peligro';
 export type TamanoBoton = 'chico' | 'normal' | 'grande';
 /** «cálido» pinta con el ámbar: solo para el Espacio Niños y para marcar algo elegido o encendido. */
 export type TonoBoton = 'grafito' | 'calido';
 
-const ROJO = { claro: '#A3352B', oscuro: '#E58A7E' };
-
 /** Fondo, borde y color de la etiqueta de cada variante, con los colores del tema. */
 export function pinturaBoton(colors: Colors, variante: VarianteBoton, tono: TonoBoton = 'grafito') {
   const fuerte = tono === 'calido' ? colors.warm : colors.accent;
+  const sobre = tono === 'calido' ? colors.onWarm : colors.onAccent;
   const suave = tono === 'calido' ? colors.warmSoft : colors.accentSoft;
   switch (variante) {
     case 'primario':
-      return { fondo: fuerte, borde: fuerte, texto: colors.surface };
+      return { fondo: fuerte, borde: fuerte, texto: sobre };
+    case 'fuego':
+      // Una brasa (Mike, 2026-12-20: nada de botón amarillo). El fondo lo pinta FondoBrasa.
+      return { fondo: llama.profunda, borde: 'transparent', texto: llama.luz };
     case 'secundario':
-      return { fondo: 'transparent', borde: fuerte, texto: fuerte };
-    case 'suave':
       return { fondo: suave, borde: suave, texto: tono === 'calido' ? colors.warm : colors.text };
-    case 'texto':
+    case 'contorno':
+      return { fondo: 'transparent', borde: tono === 'calido' ? colors.warm : colors.border, texto: tono === 'calido' ? colors.warm : colors.text };
+    case 'quieto':
       return { fondo: 'transparent', borde: 'transparent', texto: fuerte };
-    case 'peligro': {
-      const rojo = isDark(colors) ? ROJO.oscuro : ROJO.claro;
-      return { fondo: 'transparent', borde: rojo, texto: rojo };
-    }
+    case 'peligro':
+      return { fondo: 'transparent', borde: colors.danger, texto: colors.danger };
   }
 }
 
@@ -51,12 +54,13 @@ export function pinturaBoton(colors: Colors, variante: VarianteBoton, tono: Tono
  * El hundirse y volver de todo lo tocable de Zarza. Devuelve la escala para el transform y los manejadores del
  * Pressable. `cuanto` es cuánto se achica (0.96 = un 4 %).
  */
-export function useHundir(cuanto = 0.965) {
+export function useHundir(cuanto = 0.96, gesto: Parameters<typeof vibrar>[0] | null = 'toque') {
   const quieto = useMenosMovimiento();
   const [v] = useState(() => new Animated.Value(1));
   const onPressIn = () => {
+    if (gesto) vibrar(gesto);
     if (quieto) return;
-    Animated.timing(v, { toValue: cuanto, duration: movimiento.rapido, easing: movimiento.curva, useNativeDriver: nativo }).start();
+    Animated.timing(v, { toValue: cuanto, duration: movimiento.presion, easing: movimiento.curva, useNativeDriver: nativo }).start();
   };
   const onPressOut = () => {
     if (quieto) return;
@@ -118,18 +122,37 @@ export function Boton({
   const p = pinturaBoton(colors, variante, tono);
   const apagado = disabled || ocupado;
   const medida = MEDIDAS[tamano];
-  const { escala, onPressIn, onPressOut, quieto } = useHundir(tamano === 'grande' ? 0.955 : 0.965);
-  const [chispa] = useState(() => new Animated.Value(0));
+  const fuego = variante === 'fuego';
+  const { escala, onPressIn, onPressOut, quieto } = useHundir(0.96, fuego ? 'fuego' : 'toque');
+  // El fuego del botón fuego respira desde abajo (2,8 s); al tocarlo sube y lo llena (b = 2).
+  const [brasa] = useState(() => new Animated.Value(0));
+  const [tocado, setTocado] = useState(false);
+  const respiro = useRef<Animated.CompositeAnimation | null>(null);
+  useEffect(() => {
+    if (!fuego || quieto || tocado) return;
+    const bucle = Animated.loop(
+      Animated.sequence([
+        Animated.timing(brasa, { toValue: 1, duration: 1400, easing: movimiento.curvaViaje, useNativeDriver: nativo }),
+        Animated.timing(brasa, { toValue: 0, duration: 1400, easing: movimiento.curvaViaje, useNativeDriver: nativo }),
+      ]),
+    );
+    respiro.current = bucle;
+    bucle.start();
+    return () => bucle.stop();
+  }, [fuego, quieto, tocado, brasa]);
   const encender = () => {
     onPressIn();
-    if (quieto || variante !== 'primario') return;
-    chispa.setValue(0);
-    Animated.timing(chispa, { toValue: 1, duration: movimiento.lento, easing: movimiento.curva, useNativeDriver: nativo }).start();
+    if (!fuego || quieto) return;
+    // Primero se para el respiro: si se parara después, cortaría también el fuego que sube.
+    respiro.current?.stop();
+    respiro.current = null;
+    setTocado(true);
+    Animated.timing(brasa, { toValue: 2, duration: movimiento.rapido, easing: movimiento.curvaFuego, useNativeDriver: nativo }).start();
   };
   const icono = hecho ? (
     <ChuloQueSeDibuja color={p.texto} size={medida.icono + 1} quieto={quieto} />
   ) : Icono ? (
-    <Icono color={p.texto} size={medida.icono} strokeWidth={2} />
+    <Icono color={fuego ? llama.oro : p.texto} size={medida.icono} strokeWidth={2} />
   ) : (
     iconoNodo
   );
@@ -137,7 +160,13 @@ export function Boton({
     <AnimatedPressable
       onPress={onPress}
       onPressIn={encender}
-      onPressOut={onPressOut}
+      onPressOut={() => {
+        onPressOut();
+        if (fuego && !quieto)
+          Animated.timing(brasa, { toValue: 0, duration: movimiento.lento, delay: movimiento.rapido, easing: movimiento.curva, useNativeDriver: nativo }).start(() =>
+            setTocado(false),
+          );
+      }}
       disabled={apagado}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -145,7 +174,7 @@ export function Boton({
       testID={testID}
       style={[
         styles.base,
-        variante === 'texto'
+        variante === 'quieto'
           ? styles.texto
           : { minHeight: medida.alto, paddingHorizontal: medida.lado, backgroundColor: p.fondo, borderColor: p.borde },
         ancho && styles.ancho,
@@ -154,31 +183,28 @@ export function Boton({
         { transform: [{ scale: escala }] },
       ]}
     >
-      {variante === 'primario' && (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.chispa,
-            {
-              borderColor: colors.warm,
-              opacity: chispa.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.9, 0] }),
-              transform: [
-                { scaleX: chispa.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) },
-                { scaleY: chispa.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) },
-              ],
-            },
-          ]}
-        />
+      {fuego && (
+        <>
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.halo, { opacity: brasa.interpolate({ inputRange: [0, 1, 2], outputRange: [0.6, 0.9, 1] }) }, sombras(colors).brasa]}
+          />
+          <View pointerEvents="none" style={[styles.capa, { borderRadius: radio.pildora, overflow: 'hidden' }]}>
+            <FondoBrasa b={brasa} alto={medida.alto} />
+          </View>
+        </>
       )}
-      {ocupado ? (
-        <Brasas color={p.texto} quieto={quieto} />
-      ) : (
-        <View style={styles.fila}>
-          {icono && !iconoDespues && icono}
-          <Text style={[tipo.boton, { color: p.texto, fontSize: medida.letra }]} numberOfLines={2}>
-            {label}
-          </Text>
-          {icono && iconoDespues && icono}
+      {/* Al esperar, la etiqueta se queda (invisible) para que el botón no cambie de ancho, y las brasas van encima. */}
+      <View style={[styles.fila, styles.encimaDelFuego, ocupado && styles.oculto]}>
+        {icono && !iconoDespues && icono}
+        <Text style={[tipo.etiqueta, { color: p.texto, fontSize: medida.letra }]} numberOfLines={2}>
+          {label}
+        </Text>
+        {icono && iconoDespues && icono}
+      </View>
+      {ocupado && (
+        <View style={styles.encima} pointerEvents="none">
+          <Brasas color={p.texto} quieto={quieto} />
         </View>
       )}
       {!!insignia && <Insignia n={insignia} colors={colors} />}
@@ -219,7 +245,7 @@ export function BotonIcono({
   const { escala, onPressIn, onPressOut } = useHundir(0.9);
   const fondo =
     variante === 'primario' ? colors.accent : variante === 'suave' ? colors.accentSoft : variante === 'superficie' ? colors.surface : 'transparent';
-  const color = variante === 'primario' ? colors.surface : colors.text;
+  const color = variante === 'primario' ? colors.onAccent : colors.text;
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -233,7 +259,7 @@ export function BotonIcono({
         styles.redondo,
         { width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: fondo },
         variante === 'superficie' && { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth },
-        flota && sombra.flota,
+        flota && sombras(colors).flota,
         style,
         { transform: [{ scale: escala }] },
       ]}
@@ -260,7 +286,7 @@ export function Insignia({ n, colors }: { n: number; colors: Colors }) {
   );
 }
 
-/** Tres brasas que se encienden por turnos: la espera de Zarza (en lugar de la ruedita). */
+/** Tres ascuas que suben y se encienden por turnos: la espera de Zarza (en lugar de la ruedita). */
 export function Brasas({ color, quieto, size = 7 }: { color: string; quieto?: boolean; size?: number }) {
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -282,7 +308,16 @@ export function Brasas({ color, quieto, size = 7 }: { color: string; quieto?: bo
                 return d < 0.6 ? 1 : 0.3;
               }),
             });
-        return <Animated.View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity }} />;
+        const translateY = quieto
+          ? 0
+          : v.interpolate({
+              inputRange: [0, 0.5, 1, 1.5, 2, 2.5, 3],
+              outputRange: [0, 0.5, 1, 1.5, 2, 2.5, 3].map((x) => {
+                const d = Math.min(Math.abs(x - (i + 0.5)), 3 - Math.abs(x - (i + 0.5)));
+                return d < 0.6 ? -3 : 0;
+              }),
+            });
+        return <Animated.View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, opacity, transform: [{ translateY }] }} />;
       })}
     </View>
   );
@@ -336,7 +371,11 @@ const styles = StyleSheet.create({
   ancho: { alignSelf: 'stretch' },
   apagado: { opacity: 0.45 },
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  chispa: { position: 'absolute', top: -3, bottom: -3, left: -3, right: -3, borderRadius: radio.pildora + 3, borderWidth: 2 },
+  halo: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, borderRadius: radio.pildora },
+  capa: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
+  encimaDelFuego: { position: 'relative', zIndex: 1 },
+  oculto: { opacity: 0 },
+  encima: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   brasas: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 20 },
   redondo: { alignItems: 'center', justifyContent: 'center' },
   insignia: {

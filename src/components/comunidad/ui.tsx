@@ -62,7 +62,7 @@ export function Button({
   style?: ViewStyle;
   testID?: string;
 }) {
-  const variante = kind === 'outline' ? 'secundario' : kind === 'quiet' ? 'texto' : kind === 'soft' ? 'suave' : 'primario';
+  const variante = kind === 'outline' ? 'contorno' : kind === 'quiet' ? 'quieto' : kind === 'soft' ? 'secundario' : 'primario';
   return (
     <Boton
       label={label}

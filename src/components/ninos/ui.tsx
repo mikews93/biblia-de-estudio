@@ -14,7 +14,7 @@ export function BotonGrande({ label, onPress, disabled, kind = 'lleno', testID }
       label={label}
       onPress={onPress}
       disabled={disabled}
-      variante={kind === 'lleno' ? 'primario' : 'suave'}
+      variante={kind === 'lleno' ? 'primario' : 'secundario'}
       tamano="grande"
       tono="calido"
       ancho

@@ -1064,7 +1064,7 @@ function Boton({
       colors={colors}
       label={label}
       onPress={onPress}
-      variante={kind === 'primary' ? 'primario' : kind === 'suave' ? 'suave' : 'secundario'}
+      variante={kind === 'primary' ? 'primario' : kind === 'suave' ? 'secundario' : 'contorno'}
       tamano="grande"
       iconoNodo={icon}
       ocupado={busy}

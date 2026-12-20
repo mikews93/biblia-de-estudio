@@ -421,7 +421,7 @@ function Cuidado({ colors }: { colors: Colors }) {
 /** El botón de la misión: el del design system, pintado con el tinte de la ruta. */
 function Boton({ label, t, onPress, disabled }: { label: string; t: Tinte; onPress: () => void; disabled?: boolean }) {
   const colors = useColors();
-  return <DSBoton label={label} onPress={onPress} disabled={disabled} tamano="grande" ancho style={{ marginTop: 20 }} colors={{ ...colors, accent: t.accent, surface: t.soft }} />;
+  return <DSBoton label={label} onPress={onPress} disabled={disabled} tamano="grande" ancho style={{ marginTop: 20 }} colors={{ ...colors, accent: t.accent, onAccent: t.soft }} />;
 }
 
 function Enlace({ label, colors, onPress }: { label: string; colors: Colors; onPress: () => void }) {

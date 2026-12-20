@@ -901,7 +901,7 @@ export function BotonPreguntas({
     <Boton
       label={tr('Preguntas')}
       icono={CommentIcon}
-      variante="suave"
+      variante="secundario"
       tamano="chico"
       onPress={onPress}
       accessibilityLabel={a11y}

@@ -198,7 +198,7 @@ function conmigo(amigos: string[]) {
 }
 
 function BotonCerca({ label, onPress, primario, icono }: { label: string; onPress: () => void; primario?: boolean; icono?: ReactNode }) {
-  return <DSBoton label={label} onPress={onPress} variante={primario ? 'primario' : 'secundario'} tamano="chico" iconoNodo={icono} />;
+  return <DSBoton label={label} onPress={onPress} variante={primario ? 'primario' : 'contorno'} tamano="chico" iconoNodo={icono} />;
 }
 
 const styles = StyleSheet.create({

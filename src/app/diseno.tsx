@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { ReactNode, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   Aparecer,
@@ -26,7 +26,12 @@ import {
   movimiento,
   radio,
   tipo,
+  Amen,
+  FuegoAmen,
+  Logro,
+  Semilla,
 } from '@/components/ds';
+import { useDobleToque } from '@/components/comunidad/AmenQueSalta';
 import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
 import { CloseIcon } from '@/components/audioIcons';
 import { t } from '@/lib/i18n';
@@ -55,7 +60,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina} testID="diseno">
       <Aparecer>
-        <Text style={[tipo.etiqueta, { color: colors.warm }]}>Design system</Text>
+        <Text style={[tipo.sobretitulo, { color: colors.warm }]}>Design system</Text>
         <Text style={[styles.portada, { color: colors.text }]}>La zarza arde y no se consume</Text>
         <Text style={[tipo.cuerpo, { color: colors.muted, marginTop: espacio.xs }]}>
           Así se ve, se mueve y se siente Zarza. Cada pieza de esta página es el componente real que usan las pantallas.
@@ -63,7 +68,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
       </Aparecer>
 
       <View style={{ marginTop: espacio.xl }}>
-        <Text style={[tipo.pequeno, { color: colors.muted, marginBottom: espacio.xs }]}>Ver la guía en el tema:</Text>
+        <Text style={[tipo.nota, { color: colors.muted, marginBottom: espacio.xs }]}>Ver la guía en el tema:</Text>
         <Segmentos
           value={tema as 'app'}
           onChange={setTema}
@@ -90,7 +95,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
                 <View style={{ flexDirection: 'row', gap: espacio.s }}>
                   <Text style={[styles.numero, { color: colors.warm }]}>{i + 1}</Text>
                   <View style={{ flex: 1, gap: 4 }}>
-                    <Text style={[tipo.subtitulo, { color: colors.text, fontSize: 18, lineHeight: 23 }]}>{p.titulo}</Text>
+                    <Text style={[tipo.encabezado, { color: colors.text, fontSize: 18, lineHeight: 23 }]}>{p.titulo}</Text>
                     <Text style={[tipo.cuerpo, { color: colors.muted }]}>{p.texto}</Text>
                   </View>
                 </View>
@@ -120,17 +125,20 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         </Text>
         {(
           [
-            ['titulo', 'Título de pantalla', 'Serif 28 / 700'],
-            ['subtitulo', 'Título de sección', 'Serif 21 / 700'],
-            ['cuerpo', 'Texto corrido que se lee con calma.', 'Sistema 15 / 22'],
-            ['pequeno', 'Una nota al pie o un dato de apoyo.', 'Sistema 13 / 18'],
-            ['etiqueta', 'Etiqueta sobre un bloque', 'Sistema 12 / 700, mayúsculas'],
-            ['boton', 'Etiqueta de botón', 'Sistema 15 / 700'],
+            ['display', 'Portada', 'Serif 34 / 40'],
+            ['titulo', 'Título de pantalla', 'Serif 26 / 32'],
+            ['versiculo', 'Porque de tal manera amó Dios al mundo', 'Serif 22 / 32'],
+            ['lectura', 'En el principio era el Verbo.', 'Serif 19 / 30'],
+            ['encabezado', 'Título de sección', 'Sistema 20 / 26'],
+            ['cuerpo', 'Texto de la interfaz que se lee con calma.', 'Sistema 16 / 24'],
+            ['nota', 'Una ayuda bajo un botón o una referencia.', 'Sistema 13 / 18'],
+            ['etiqueta', 'Botones, chips y pestañas', 'Sistema 15 / 20'],
+            ['sobretitulo', 'Versículo del día', 'Sistema 11 / 14, mayúsculas'],
           ] as const
         ).map(([k, ejemplo, medida]) => (
           <View key={k} style={styles.filaTipo}>
             <Text style={[tipo[k], { color: colors.text, flex: 1 }]}>{ejemplo}</Text>
-            <Text style={[tipo.pequeno, { color: colors.muted }]}>{medida}</Text>
+            <Text style={[tipo.nota, { color: colors.muted }]}>{medida}</Text>
           </View>
         ))}
       </Seccion>
@@ -140,7 +148,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <View style={{ gap: 6, marginTop: espacio.m }}>
           {Object.entries(espacio).map(([k, v]) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-              <Text style={[tipo.pequeno, { color: colors.muted, width: 70 }]}>
+              <Text style={[tipo.nota, { color: colors.muted, width: 70 }]}>
                 {k} · {v}
               </Text>
               <View style={{ width: v * 3, height: 10, borderRadius: 3, backgroundColor: colors.accent }} />
@@ -151,7 +159,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           {Object.entries(radio).map(([k, v]) => (
             <View key={k} style={{ alignItems: 'center', gap: 6 }}>
               <View style={{ width: 64, height: 48, borderRadius: Math.min(v, 24), borderWidth: 1.5, borderColor: colors.accent, backgroundColor: colors.accentSoft }} />
-              <Text style={[tipo.pequeno, { color: colors.muted }]}>
+              <Text style={[tipo.nota, { color: colors.muted }]}>
                 {k} · {v === 999 ? '∞' : v}
               </Text>
             </View>
@@ -166,8 +174,8 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           decir Amén, sembrar). Con «reducir movimiento» del teléfono todo se queda quieto.
         </Text>
         <View style={styles.duraciones}>
-          {(['rapido', 'normal', 'lento'] as const).map((k) => (
-            <Etiqueta key={k} tono="contorno">{`${k} · ${movimiento[k]} ms`}</Etiqueta>
+          {([['presion', 'Presión'], ['rapido', 'Rápido'], ['normal', 'Normal'], ['lento', 'Lento'], ['ceremonia', 'Ceremonia']] as const).map(([k, nombre]) => (
+            <Etiqueta key={k} tono="contorno">{`${nombre} · ${movimiento[k]} ms`}</Etiqueta>
           ))}
         </View>
         <DemoMovimiento />
@@ -176,15 +184,17 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
       <Seccion n="6" titulo="Botones">
         <Text style={[tipo.cuerpo, { color: colors.muted }]}>
           La píldora grafito es el botón de Zarza. Uno principal por pantalla o tarjeta; la segunda acción va con borde; lo
-          que se puede dejar para luego, solo en texto. Al tocarlos se hunden y vuelven con un latido; el principal suelta
-          una chispa ámbar.
+          que se puede dejar para luego, solo en texto. Al tocarlos se hunden y vuelven con un latido. El de fuego es una brasa, no un
+          botón amarillo: rojo hondo, letra crema y un fuego que respira desde abajo y sube a llenarlo al tocarlo. Uno por
+          pantalla, solo para sembrar o celebrar: si todo arde, nada arde.
         </Text>
         <TituloSeccion>Variantes</TituloSeccion>
         <FilaBotones>
           <Boton label="Primario" onPress={nada} />
+          <Boton label="Sembrar" variante="fuego" icono={FlameIcon} onPress={nada} />
           <Boton label="Secundario" variante="secundario" onPress={nada} />
-          <Boton label="Suave" variante="suave" onPress={nada} />
-          <Boton label="Texto" variante="texto" onPress={nada} />
+          <Boton label="Contorno" variante="contorno" onPress={nada} />
+          <Boton label="Quieto" variante="quieto" onPress={nada} />
           <Boton label="Peligro" variante="peligro" onPress={nada} />
         </FilaBotones>
         <TituloSeccion>Tamaños</TituloSeccion>
@@ -196,18 +206,18 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <TituloSeccion>Con ícono y estados</TituloSeccion>
         <FilaBotones>
           <Boton label="Compartir" icono={ShareIcon} onPress={nada} />
-          <Boton label="Seguir leyendo" icono={ArrowRightIcon} iconoDespues variante="secundario" onPress={nada} />
+          <Boton label="Seguir leyendo" icono={ArrowRightIcon} iconoDespues variante="contorno" onPress={nada} />
           <Boton label="Guardando" ocupado onPress={nada} />
-          <Boton label="Guardado" hecho variante="suave" onPress={nada} />
+          <Boton label="Guardado" hecho variante="secundario" onPress={nada} />
           <Boton label="Sin permiso" disabled onPress={nada} />
-          <Boton label="Preguntas" icono={CommentIcon} variante="suave" tamano="chico" insignia={3} onPress={nada} />
+          <Boton label="Preguntas" icono={CommentIcon} variante="secundario" tamano="chico" insignia={3} onPress={nada} />
         </FilaBotones>
         <TituloSeccion>Botón de ancho completo</TituloSeccion>
         <Boton label="Empezar el plan" tamano="grande" ancho onPress={nada} />
         <TituloSeccion>Espacio Niños (tono cálido)</TituloSeccion>
         <FilaBotones>
           <Boton label="¡Vamos!" tono="calido" tamano="grande" onPress={nada} />
-          <Boton label="Otra vez" tono="calido" variante="suave" tamano="grande" onPress={nada} />
+          <Boton label="Otra vez" tono="calido" variante="secundario" tamano="grande" onPress={nada} />
         </FilaBotones>
         <TituloSeccion>Solo ícono</TituloSeccion>
         <FilaBotones>
@@ -223,7 +233,17 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         />
       </Seccion>
 
-      <Seccion n="7" titulo="Elegir y ajustar">
+      <Seccion n="7" titulo="Momentos">
+        <Text style={[tipo.cuerpo, { color: colors.muted }]}>
+          Las animaciones con sentido: solo cuando algo importa, una vez, y con la duración «ceremonia». Toca cada una para
+          verla otra vez. Al decir Amén el botón arde y queda cálido; en Deslizar, dos toques encienden un fuego con la palabra
+          «Amén» (no sale el logo: sale fuego); al sembrar, la semilla cae, se abre, brota y se mece.
+        </Text>
+        <Momentos />
+        <Regla si="Celebrar al terminar un capítulo o un plan, al decir Amén y al sembrar." no="Confeti, sonidos o animaciones que se repiten solas o en cada toque." />
+      </Seccion>
+
+      <Seccion n="8" titulo="Elegir y ajustar">
         <TituloSeccion>Chips</TituloSeccion>
         <DemoChips />
         <TituloSeccion>Segmentos</TituloSeccion>
@@ -232,15 +252,15 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <DemoInterruptor />
       </Seccion>
 
-      <Seccion n="8" titulo="Campos">
+      <Seccion n="9" titulo="Campos">
         <DemoCampos />
       </Seccion>
 
-      <Seccion n="9" titulo="Tarjetas, avisos y etiquetas">
+      <Seccion n="10" titulo="Tarjetas, avisos y etiquetas">
         <View style={{ gap: espacio.s }}>
           <Tarjeta elevada onPress={nada} accessibilityLabel="Tarjeta que se toca">
-            <Text style={[tipo.etiqueta, { color: colors.muted }]}>Tarjeta que se toca</Text>
-            <Text style={[tipo.subtitulo, { color: colors.text, marginTop: 4 }]}>Juan 3</Text>
+            <Text style={[tipo.sobretitulo, { color: colors.muted }]}>Tarjeta que se toca</Text>
+            <Text style={[tipo.encabezado, { color: colors.text, marginTop: 4 }]}>Juan 3</Text>
             <Text style={[tipo.cuerpo, { color: colors.muted }]}>Tócala: se hunde un poco, como un botón.</Text>
           </Tarjeta>
           <Tarjeta suave>
@@ -249,7 +269,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           <Aviso titulo="Guardado en tu cuenta">Tus notas ya están en todos tus dispositivos.</Aviso>
           <Aviso tono="exito" titulo="¡Plan terminado!">Leíste los 7 días. Bien hecho.</Aviso>
           <Aviso tono="atencion" titulo="Sin conexión">Lo que escribas se guarda y se envía al volver.</Aviso>
-          <Aviso tono="error" titulo="No se pudo enviar" accion={<Boton label="Reintentar" tamano="chico" variante="secundario" onPress={nada} />}>
+          <Aviso tono="error" titulo="No se pudo enviar" accion={<Boton label="Reintentar" tamano="chico" variante="contorno" onPress={nada} />}>
             Revisa tu conexión e inténtalo otra vez.
           </Aviso>
           <View style={{ flexDirection: 'row', gap: espacio.xs, flexWrap: 'wrap' }}>
@@ -260,7 +280,7 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         </View>
       </Seccion>
 
-      <Seccion n="10" titulo="Vacío y cargando">
+      <Seccion n="11" titulo="Vacío y cargando">
         <Tarjeta>
           <Vacio icono={BookmarkIcon} titulo="Aún no guardas versículos" texto="Mantén presionado un versículo y toca Guardar." accion={<Boton label="Ir a leer" tamano="chico" onPress={nada} />} />
         </Tarjeta>
@@ -271,11 +291,11 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         </View>
         <View style={{ flexDirection: 'row', gap: espacio.l, alignItems: 'center', marginTop: espacio.m }}>
           <Brasas color={colors.text} />
-          <Text style={[tipo.pequeno, { color: colors.muted }]}>Las brasas: la espera de Zarza, en lugar de la ruedita.</Text>
+          <Text style={[tipo.nota, { color: colors.muted }]}>Las brasas: la espera de Zarza, en lugar de la ruedita.</Text>
         </View>
       </Seccion>
 
-      <Seccion n="11" titulo="Voz y tono">
+      <Seccion n="12" titulo="Voz y tono">
         <View style={{ gap: espacio.s }}>
           {VOZ.map(([si, no]) => (
             <Regla key={si} si={si} no={no} />
@@ -283,17 +303,26 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         </View>
       </Seccion>
 
-      <Seccion n="12" titulo="Cómo usarlo en el código">
+      <Seccion n="13" titulo="Cómo usarlo en el código">
         <Tarjeta suave>
           <Text style={[styles.codigo, { color: colors.text }]}>
             {`import { Boton, Tarjeta, espacio, tipo } from '@/components/ds';
 
 <Boton label="Guardar" onPress={guardar} ocupado={guardando} />
-<Boton label="Ahora no" variante="texto" onPress={cerrar} />`}
+<Boton label="Ahora no" variante="quieto" onPress={cerrar} />`}
           </Text>
         </Tarjeta>
-        <Text style={[tipo.pequeno, { color: colors.muted, marginTop: espacio.s }]}>
+        <Text style={[tipo.nota, { color: colors.muted, marginTop: espacio.s }]}>
           Tokens: src/lib/diseno.ts · Colores: src/lib/theme.ts · Componentes: src/components/ds · Esta página: src/app/diseno.tsx
+        </Text>
+      </Seccion>
+      <Seccion n="14" titulo="De dónde sale">
+        <Text style={[tipo.cuerpo, { color: colors.muted }]}>
+          Se juntó la guía de diseño que armamos en el Mac (filosofía, Norman, Rams, el «ma» japonés, Hallow y la
+          psicología de dar) con lo que enseñan los sistemas grandes: los principios de Apple (propósito, sencillez,
+          oficio, deleite), Material 3 Expressive (movimiento con resorte, lo importante se encuentra más rápido), el
+          movimiento «de tarea» y «de momento» de IBM Carbon, los 7 axiomas de la tecnología calmada de Amber Case y los
+          tokens de diseño del W3C.
         </Text>
       </Seccion>
     </ScrollView>
@@ -301,6 +330,47 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
 }
 
 const nada = () => {};
+
+function Momentos() {
+  const colors = useColors();
+  const [amen, setAmen] = useState(false);
+  const [logro, setLogro] = useState(0);
+  const [semilla, setSemilla] = useState(0);
+  const [fuego, setFuego] = useState(0);
+  const dobleToque = useDobleToque(() => setFuego((n) => n + 1));
+  return (
+    <View style={{ gap: espacio.l, marginVertical: espacio.m }}>
+      <View style={styles.momentos}>
+        <View style={styles.momento}>
+          <Amen dicho={amen} cuenta={amen ? 13 : 12} onPress={() => setAmen((a) => !a)} />
+          <Text style={[tipo.nota, { color: colors.muted }]}>Amén: el botón arde</Text>
+        </View>
+        <Pressable key={`l${logro}`} onPress={() => setLogro((v) => v + 1)} style={styles.momento} accessibilityRole="button" accessibilityLabel="Ver el logro otra vez">
+          <Logro />
+          <Text style={[tipo.nota, { color: colors.muted }]}>Logro</Text>
+        </Pressable>
+        <Pressable onPress={() => setSemilla((v) => v + 1)} style={styles.momento} accessibilityRole="button" accessibilityLabel="Ver la semilla otra vez">
+          <Semilla key={`s${semilla}`} size={170} />
+          <Text style={[tipo.nota, { color: colors.muted }]}>Sembrar (toca para verla otra vez)</Text>
+        </Pressable>
+      </View>
+      <Pressable onPress={dobleToque} accessibilityRole="button" accessibilityLabel="Toca dos veces para decir amén" testID="diseno-doble-toque">
+        <Tarjeta>
+          <View style={{ minHeight: 150, justifyContent: 'center' }}>
+            <Text style={[tipo.sobretitulo, { color: colors.muted }]}>Deslizar · toca dos veces</Text>
+            <Text style={[tipo.versiculo, { color: colors.text, marginTop: espacio.xs }]}>«Lámpara es a mis pies tu palabra, y lumbrera a mi camino.»</Text>
+            <Text style={[tipo.nota, { color: colors.muted, marginTop: espacio.xs }]}>Salmos 119:105</Text>
+            {fuego > 0 && (
+              <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+                <FuegoAmen key={fuego} />
+              </View>
+            )}
+          </View>
+        </Tarjeta>
+      </Pressable>
+    </View>
+  );
+}
 
 const PRINCIPIOS = [
   {
@@ -344,7 +414,7 @@ function Seccion({ n, titulo, children }: { n: string; titulo: string; children:
   return (
     <View style={styles.seccion}>
       <Separador style={{ marginBottom: espacio.xl }} />
-      <Text style={[tipo.etiqueta, { color: colors.muted }]}>{n.padStart(2, '0')}</Text>
+      <Text style={[tipo.sobretitulo, { color: colors.muted }]}>{n.padStart(2, '0')}</Text>
       <Text style={[tipo.titulo, { color: colors.text, marginBottom: espacio.s }]} accessibilityRole="header">
         {titulo}
       </Text>
@@ -364,10 +434,12 @@ function Paleta({ nombre, c }: { nombre: string; c: Colors }) {
     ['accentSoft', 'Suave'],
     ['warm', 'Ámbar'],
     ['warmSoft', 'Ámbar suave'],
+    ['leaf', 'Hoja'],
+    ['danger', 'Peligro'],
   ];
   return (
     <View style={[styles.paleta, { backgroundColor: c.background, borderColor: c.border }]}>
-      <Text style={[tipo.etiqueta, { color: c.text, marginBottom: espacio.xs }]}>{nombre}</Text>
+      <Text style={[tipo.sobretitulo, { color: c.text, marginBottom: espacio.xs }]}>{nombre}</Text>
       <View style={styles.fichas}>
         {fichas.map(([k, label]) => (
           <View key={k} style={styles.ficha}>
@@ -388,12 +460,12 @@ function Regla({ si, no }: { si: string; no: string }) {
   return (
     <View style={styles.regla}>
       <View style={[styles.reglaCaja, { borderColor: colors.border }]}>
-        <Text style={[tipo.etiqueta, { color: colors.text }]}>Sí</Text>
-        <Text style={[tipo.pequeno, { color: colors.text }]}>{si}</Text>
+        <Text style={[tipo.sobretitulo, { color: colors.text }]}>Sí</Text>
+        <Text style={[tipo.nota, { color: colors.text }]}>{si}</Text>
       </View>
       <View style={[styles.reglaCaja, { borderColor: colors.border, borderStyle: 'dashed' }]}>
-        <Text style={[tipo.etiqueta, { color: colors.muted }]}>No</Text>
-        <Text style={[tipo.pequeno, { color: colors.muted }]}>{no}</Text>
+        <Text style={[tipo.sobretitulo, { color: colors.muted }]}>No</Text>
+        <Text style={[tipo.nota, { color: colors.muted }]}>{no}</Text>
       </View>
     </View>
   );
@@ -416,8 +488,8 @@ function DemoMovimiento() {
     <Tarjeta style={{ marginTop: espacio.m, gap: espacio.m }}>
       <Text style={[tipo.cuerpo, { color: colors.text }]}>Toca «Guardar»: se hunde, suelta la chispa, espera con las brasas y termina con el chulo que se dibuja.</Text>
       <FilaBotones>
-        <Boton label={hecho ? 'Guardado' : 'Guardar'} ocupado={ocupado} hecho={hecho} variante={hecho ? 'suave' : 'primario'} onPress={guardar} testID="diseno-guardar" />
-        <Boton label="Otra vez" variante="texto" onPress={() => { setHecho(false); setVez((v) => v + 1); }} />
+        <Boton label={hecho ? 'Guardado' : 'Guardar'} ocupado={ocupado} hecho={hecho} variante={hecho ? 'secundario' : 'primario'} onPress={guardar} testID="diseno-guardar" />
+        <Boton label="Otra vez" variante="quieto" onPress={() => { setHecho(false); setVez((v) => v + 1); }} />
       </FilaBotones>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
         <ChuloQueSeDibuja key={vez} color={colors.warm} size={34} />
@@ -495,6 +567,8 @@ function DemoCampos() {
 }
 
 const styles = StyleSheet.create({
+  momentos: { flexDirection: 'row', flexWrap: 'wrap', gap: 24, alignItems: 'flex-end', marginVertical: 16 },
+  momento: { alignItems: 'center', gap: 8, minWidth: 96 },
   pagina: { padding: espacio.l, paddingBottom: 80, width: '100%', maxWidth: anchoLectura + 80, alignSelf: 'center' },
   portada: { fontFamily: serif, fontSize: 34, lineHeight: 40, fontWeight: '700', marginTop: espacio.xs },
   seccion: { marginTop: espacio.xxl },
