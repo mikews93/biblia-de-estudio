@@ -126,8 +126,8 @@ export default function Propositos() {
         </Pressable>
         <View style={[s.heroTexto, { maxWidth: 720 }]}>
           <Appear>
-            <View style={s.anos}>
-              <Text style={[s.anoViejo, { color: colors.muted }]}>{ano - 1}</Text>
+            <View style={[s.anos, { backgroundColor: colors.surface + 'E0', borderColor: colors.border }]}>
+              <Text style={[s.anoViejo, { color: colors.text }]}>{ano - 1}</Text>
               <ArrowRightIcon color={colors.warm} size={18} />
               <Text style={[s.anoNuevo, { color: colors.warm }]}>{ano}</Text>
             </View>
@@ -640,8 +640,9 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 20, gap: 18, maxWidth: 720, width: '100%', alignSelf: 'center', marginTop: -6 },
   atras: { position: 'absolute', left: 16, width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   heroTexto: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingBottom: 18, alignSelf: 'center', width: '100%' },
-  anos: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.8 },
+  // Los años van en una pastilla casi opaca: sobre la acuarela, el texto suelto casi no se veía (Mike, 2026-12-20).
+  anos: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 10, marginBottom: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  anoViejo: { fontFamily: serif, fontSize: 20, textDecorationLine: 'line-through', opacity: 0.7 },
   anoNuevo: { fontFamily: serif, fontSize: 22, fontWeight: '700' },
   kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
   titulo: { fontFamily: serif, fontSize: 44, lineHeight: 48, fontWeight: '700', marginBottom: 12, letterSpacing: -0.5 },
