@@ -4,7 +4,8 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Appear from '@/components/Appear';
-import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, MoonIcon, PeopleIcon, StarIcon, WavesIcon } from '@/components/icons';
+import { Boton } from '@/components/ds';
 import { readingsLabel, shortDate } from '@/components/PlanCard';
 import PlanIcon from '@/components/PlanIcon';
 import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
@@ -564,6 +565,18 @@ function DayCard({
           {done ? `Volver a leer ${label}` : `Leer ${label}`}
         </Text>
       </Pressable>
+      {/* Mike (2026-12-20): en La Biblia en un año, escuchar el resumen de Ana y Tomás del capítulo que toca. Es el
+          pódcast de siempre: se graba la primera vez que alguien lo pide y desde ahí se reutiliza para todos. */}
+      {def.porDia && (
+        <Boton
+          label={t('Escuchar el resumen de {capitulo}', { capitulo: `${books.find((x) => x.id === b)?.name ?? b} ${c}` })}
+          variante="quieto"
+          icono={WavesIcon}
+          rol="link"
+          onPress={() => navigate(() => router.push(`/podcast${chapterHref(b, c)}` as never), 'forward')}
+          style={{ marginTop: 6 }}
+        />
+      )}
 
       {def.questions?.[index] && (
         <View style={[styles.think, { borderColor: colors.border }]}>
