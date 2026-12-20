@@ -5,11 +5,12 @@
 //   lo que se busca es profundidad, no velocidad.
 
 import type { Icono } from './iconos';
+import { CRONOLOGICO, CRONOLOGICO_POR_DIA } from './planCronologico';
 
 /** Los dibujos de la línea de tiempo y dos más: el libro abierto y el sol. */
 export type PlanIcono = Icono | 'libro' | 'sol';
 
-export type Season = 'cuaresma' | 'semana-santa' | 'pentecostes' | 'adviento' | 'anio-nuevo';
+export type Season = 'cuaresma' | 'semana-santa' | 'pentecostes' | 'adviento' | 'anio-nuevo' | 'biblia-anio';
 
 /** [libro, capítulo] o [libro] para el libro entero. */
 type Spec = [string, number?];
@@ -41,8 +42,9 @@ export type PlanDef = {
    */
   sermones?: string[];
   /**
-   * Solo en los planes que crea la gente (src/lib/planUsuario.ts): cuántos capítulos lleva cada día (si falta, uno), la
-   * reflexión de quien lo escribió para cada día y su nombre.
+   * Cuántos capítulos lleva cada día (si falta, uno). En los planes que crea la gente (src/lib/planUsuario.ts), con la
+   * reflexión de quien lo escribió para cada día y su nombre; en un reto de temporada, los días de varios capítulos de
+   * «La Biblia en un año, juntos».
    */
   porDia?: number[];
   notas?: string[];
@@ -297,6 +299,19 @@ export const PLANS: PlanDef[] = [
       'Los magos viajaron lejos para adorar. ¿Qué te cuesta a ti adorar a Jesús, y qué le ofreces?',
       'Los pastores fueron a ver y luego contaron lo que vieron. ¿A quién le contarás hoy la buena noticia?',
     ],
+  },
+  {
+    // Mike (2026-12-20): toda la Biblia con otros, desde el 1 de enero. Orden de la historia, de lunes a viernes (el fin
+    // de semana es para ponerse al día), cada día dentro de un libro (scripts/plan-cronologico.mjs).
+    id: 'biblia-anio',
+    season: 'biblia-anio',
+    title: 'La Biblia en un año, juntos',
+    description:
+      'Toda la Biblia en el orden en que pasó la historia, de lunes a viernes desde el 1 de enero. Unos 18 minutos al día, con tu grupo o con quien quieras.',
+    icon: '☰',
+    icono: 'libro',
+    spec: CRONOLOGICO,
+    porDia: CRONOLOGICO_POR_DIA,
   },
   {
     id: 'anio-nuevo',

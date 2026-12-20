@@ -62,9 +62,10 @@ describe('el año cristiano', () => {
 describe('catálogo de retos', () => {
   const retos = PLANS.filter((p) => p.season);
 
-  it('hay cinco retos y cada día tiene título y pregunta', () => {
-    expect(retos.map((p) => p.id).sort()).toEqual(['adviento', 'anio-nuevo', 'cuaresma', 'pentecostes', 'semana-santa']);
-    for (const p of retos) {
+  it('hay seis retos; los del año cristiano tienen título y pregunta cada día', () => {
+    expect(retos.map((p) => p.id).sort()).toEqual(['adviento', 'anio-nuevo', 'biblia-anio', 'cuaresma', 'pentecostes', 'semana-santa']);
+    // La Biblia en un año va sin títulos ni preguntas (src/lib/planCronologico.test.ts)
+    for (const p of retos.filter((r) => !r.porDia)) {
       expect(p.questions?.length, p.id).toBe(p.spec.length);
       for (const q of p.questions!) expect(q.trim().length, `${p.id}: ${q}`).toBeGreaterThan(20);
       // Un capítulo por día: el servidor calcula la lectura de un grupo con esto

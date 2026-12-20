@@ -224,8 +224,9 @@ export default function NewGroup() {
                 </Text>
                 <Text style={[styles.retoTitle, { color: colors.text }]}>{chosen.def.title}</Text>
                 <Text style={[text.body, { color: colors.text, marginTop: 6 }]}>
-                  Del {longDate(chosen.run.start)} al {longDate(chosen.run.end)}: {chosen.def.spec.length} lecturas, una por día, con una
-                  pregunta para conversar en cada una.
+                  {chosen.def.porDia
+                    ? `Del ${longDate(chosen.run.start)} al ${longDate(chosen.run.end)}: ${chosen.run.dates.length} días de lectura, de lunes a viernes, en el orden de la historia.`
+                    : `Del ${longDate(chosen.run.start)} al ${longDate(chosen.run.end)}: ${chosen.def.spec.length} lecturas, una por día, con una pregunta para conversar en cada una.`}
                 </Text>
                 {chosen.run.running && (
                   <Text style={[text.small, { color: colors.muted, marginTop: 6 }]}>{tr('Ya empezó: el grupo se une en el día de hoy.')}</Text>

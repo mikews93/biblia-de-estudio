@@ -8,7 +8,7 @@ import { PLANS, PlanDef } from './planesCatalogo';
 import { lecturasPorDia } from './planUsuario';
 import { defPropio } from './planesPropios';
 import { cambio, Entradas, registrar } from './sincronia';
-import { addDays, dateKey, nextSeason, parseDate, seasonDates, todayKey } from './temporadas';
+import { addDays, dateKey, diasDeReto, nextSeason, parseDate, seasonDates, todayKey } from './temporadas';
 
 // Planes de lectura personales, guardados en el dispositivo (y en la cuenta, si hay una). El avance se cuenta por capítulos leídos,
 // no por fechas: si un día no se puede, el plan espera. Los de temporada tienen una fecha sugerida por día.
@@ -239,8 +239,9 @@ export function splitByTime(readings: Reading[], minutes: number, w: Words | nul
 /** Los días del plan: por tiempo en los de a tu ritmo; uno por fecha en los de temporada; uno por día en los de un tema y en «Con los predicadores». */
 export function planDays(plan: MyPlan, def: PlanDef | undefined, w: Words | null): PlanDay[] {
   if (def?.season) {
-    const dates = seasonDates(def.season, Number(plan.id.split('-').pop()), plan.readings.length);
-    return plan.readings.map((_, i) => ({ readings: [i], title: def.days?.[i], date: dates[i] }));
+    const dias = diasDeReto(def);
+    const dates = seasonDates(def.season, Number(plan.id.split('-').pop()), dias.length);
+    return dias.map((readings, i) => ({ readings, title: def.days?.[i], date: dates[i] }));
   }
   // Los que escribe la gente: cada día con sus capítulos (uno o varios), su título y su reflexión
   if (def?.porDia) {

@@ -10,7 +10,7 @@ import { SectionTitle, text } from '@/components/comunidad/ui';
 import { Book, getBooks } from '@/lib/data';
 import { PLANS, PlanDef, nextSeason, usePlans, useWords } from '@/lib/planes';
 import { seasonTint } from '@/lib/retos';
-import type { SeasonRun } from '@/lib/temporadas';
+import { largoDeReto, type SeasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
@@ -260,7 +260,7 @@ function RetoTile({
         {subtitle(def.title)}
       </Text>
       <Text style={{ color: colors.text, opacity: 0.75, fontSize: 13, marginTop: 4 }}>
-        {def.spec.length} días · {range(season.start, season.end)}
+        {largoDeReto(def)} días · {range(season.start, season.end)}
       </Text>
       <Text style={{ color: tint.accent, fontSize: 13, fontWeight: '700', marginTop: 10 }}>{when}</Text>
     </Pressable>
