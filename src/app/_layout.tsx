@@ -203,6 +203,7 @@ function AppStack() {
           <Stack.Screen name="privacidad" options={{ title: t('Privacidad') }} />
           <Stack.Screen name="terminos" options={{ title: t('Términos') }} />
           <Stack.Screen name="acerca" options={{ title: t('Acerca de Zarza') }} />
+          <Stack.Screen name="diseno" options={{ title: t('Cómo se ve Zarza') }} />
           <Stack.Screen name="todo" options={{ title: '' }} />
           <Stack.Screen name="exportar" options={{ title: '' }} />
           <Stack.Screen name="sostener" options={{ title: t('Sostén Zarza') }} />
