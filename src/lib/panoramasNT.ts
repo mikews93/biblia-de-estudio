@@ -44,7 +44,24 @@ export const PANORAMAS_NT: Panorama[] = [
     nota: {
       titulo: 'Tres veces catorce: el número de David',
       texto:
-        'Mateo ordena la genealogía de Jesús en tres series de catorce generaciones (1:17): de Abraham a David, de David al exilio y del exilio a Cristo. Para que cuadrara, se salta algunos reyes (1:8), así que el catorce es a propósito. En hebreo cada letra vale un número, y las tres letras de David en hebreo (dálet, vav, dálet: 4 + 6 + 4) suman 14. Un lector judío lo captaba enseguida: Jesús es el Hijo de David, el Rey prometido. Por eso Mateo empieza así y cita el Antiguo Testamento más que ningún otro evangelio.',
+        'Mateo ordena la genealogía de Jesús en tres series de catorce generaciones (1:17). Para que cuadrara, entre Joram y Ozías se salta a tres reyes (1:8): Ocozías, Joás y Amasías, hijo, nieto y bisnieto de Atalía, la hija de Acab y Jezabel que llevó la idolatría de Baal a la casa de David (2 Reyes 8:18, 26). Matthew Henry y JFB proponen que por eso escogió a esos tres, aunque Mateo no lo dice. ¿Y por qué catorce? En hebreo cada letra vale un número, y las tres letras de David (dálet, vav, dálet: 4 + 6 + 4) suman 14. Un lector judío lo captaba enseguida: Jesús es el Hijo de David. Pero no es una lista de santos: deja a reyes como Manasés y nombra a Tamar, Rahab, Rut y Betsabé. Es la gracia de Dios cumpliendo Su promesa a pesar de la familia.',
+    },
+    enlaces: {
+      titulo: 'Las genealogías de Mateo 1',
+      subtitulo: 'Toca para ver cada árbol familiar',
+      filas: [
+        { titulo: 'Jesús', detalle: 'Su linaje entero, generación por generación', ruta: '/genealogia/905-jesus' },
+        { titulo: 'Abraham', detalle: 'Donde empieza la lista (1:2)', ruta: '/genealogia/58-abraham' },
+        { titulo: 'David', detalle: 'El rey en medio: catorce y catorce (1:6)', ruta: '/genealogia/994-david' },
+        { titulo: 'Atalía', detalle: 'Hija de Acab y Jezabel, esposa del rey Joram', ruta: '/genealogia/359-athalia' },
+        { titulo: 'Ocozías', detalle: 'Primer rey omitido: hijo de Atalía', ruta: '/genealogia/121-ochozias' },
+        { titulo: 'Joás', detalle: 'Segundo rey omitido: nieto de Atalía', ruta: '/genealogia/1632-joas' },
+        { titulo: 'Amasías', detalle: 'Tercer rey omitido: bisnieto de Atalía', ruta: '/genealogia/214-amasias' },
+        { titulo: 'Tamar', detalle: 'La primera de las cuatro mujeres (1:3)', ruta: '/genealogia/2821-thamar' },
+        { titulo: 'Rahab', detalle: 'La cananea de Jericó (1:5)', ruta: '/genealogia/2385-rachab' },
+        { titulo: 'Rut', detalle: 'La moabita, bisabuela de David (1:5)', ruta: '/genealogia/2450-ruth' },
+        { titulo: 'Betsabé', detalle: '«La que fue mujer de Urías» (1:6)', ruta: '/genealogia/416-bath-sheba' },
+      ],
     },
   },
   {

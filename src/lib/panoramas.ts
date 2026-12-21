@@ -46,7 +46,11 @@ export type Panorama = {
   tabla: { titulo: string; subtitulo?: string; filas: Fila[] };
   /** «Casi nadie lo nota». */
   nota: { titulo: string; texto: string };
+  /** Para seguir explorando en la app: árboles familiares, fichas… `ruta` es una ruta de la app. */
+  enlaces?: { titulo: string; subtitulo?: string; filas: Enlace[] };
 };
+
+export type Enlace = { titulo: string; detalle: string; ruta: string };
 
 /** Los primeros, de los carruseles; el resto de los 66 libros está en panoramasAT.ts y panoramasNT.ts. */
 const DE_CARRUSELES: Panorama[] = [

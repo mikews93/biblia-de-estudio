@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { useHundir } from './Boton';
-import { CheckIcon, FlameIcon, type IconProps } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, FlameIcon, type IconProps } from '@/components/icons';
 import { useCrecer } from '@/lib/crecer';
 import { alto, espacio, movimiento, nativo, radio, sombra, tipo, useMenosMovimiento } from '@/lib/diseno';
 import { type Colors, isDark, useColors } from '@/lib/theme';
@@ -443,6 +443,52 @@ export function FilaInterruptor({
   );
 }
 
+/**
+ * Una fila que lleva a otra pantalla: ícono opcional, título, detalle y la flecha. Va en una lista dentro de una
+ * Tarjeta (sin relleno) o suelta; «separada» le pone la línea fina arriba. Se hunde al tocarla y se aclara al pasar
+ * el ratón.
+ */
+export function FilaEnlace({
+  titulo,
+  detalle,
+  icono: Icono,
+  onPress,
+  separada,
+  accessibilityLabel,
+}: {
+  titulo: string;
+  detalle?: string;
+  icono?: (p: IconProps) => ReactNode;
+  onPress: () => void;
+  separada?: boolean;
+  accessibilityLabel?: string;
+}) {
+  const colors = useColors();
+  const { escala, onPressIn, onPressOut } = useHundir(0.985);
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel ?? (detalle ? `${titulo}. ${detalle}` : titulo)}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+        separada && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+        (pressed || hovered) && { backgroundColor: colors.accentSoft },
+      ]}
+    >
+      <Animated.View style={[styles.filaEnlace, { transform: [{ scale: escala }] }]}>
+        {Icono && <Icono color={colors.warm} size={18} />}
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text style={[tipo.cuerpo, { color: colors.text, fontWeight: '600', fontSize: 15, lineHeight: 21 }]}>{titulo}</Text>
+          {detalle && <Text style={[tipo.nota, { color: colors.muted }]}>{detalle}</Text>}
+        </View>
+        <ChevronRightIcon color={colors.muted} size={15} strokeWidth={2} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 /* ───────────── Movimiento ───────────── */
 
 /** Entra suave: aparece y sube unos píxeles con la curva de la casa. Quieto con «reducir movimiento». */
@@ -507,5 +553,6 @@ const styles = StyleSheet.create({
   segmento: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: alto.botonChico },
   pista: { width: 48, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
   bolita: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' },
+  filaEnlace: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.s, paddingHorizontal: espacio.m },
   filaInterruptor: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, minHeight: alto.icono },
 });
