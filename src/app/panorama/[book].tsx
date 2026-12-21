@@ -5,6 +5,8 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { TreeIcon } from '@/components/Avatar';
+import { FilaEnlace } from '@/components/ds';
 import { BarraPartes, tonoDe } from '@/components/Panorama';
 import { Button } from '@/components/comunidad/ui';
 import { ChevronRightIcon, ClockIcon, CompassIcon, PencilIcon, PlansIcon, BooksIcon } from '@/components/icons';
@@ -187,6 +189,18 @@ export default function PanoramaScreen() {
         <Text style={[styles.notaTitulo, { color: colors.text, fontFamily: serif }]}>{p.nota.titulo}</Text>
         <Text style={[styles.notaTexto, { color: colors.text }]}>{p.nota.texto}</Text>
       </View>
+
+      {/* Para seguir explorando: árboles familiares y otras pantallas de la app */}
+      {p.enlaces && (
+        <>
+          <Titulo colors={colors} titulo={p.enlaces.titulo} sub={p.enlaces.subtitulo} />
+          <View style={[styles.tabla, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {p.enlaces.filas.map((f, i) => (
+              <FilaEnlace key={f.ruta} titulo={f.titulo} detalle={f.detalle} icono={TreeIcon} separada={i > 0} onPress={() => ir(f.ruta)} />
+            ))}
+          </View>
+        </>
+      )}
 
       {/* Empezar */}
       <View style={[styles.acciones, ancho && styles.accionesAnchas]}>
