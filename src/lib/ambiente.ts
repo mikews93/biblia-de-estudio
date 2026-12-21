@@ -7,8 +7,9 @@
 // cruzan: así no se oye el hueco que deja el MP3 al repetirse.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AudioPlayer, createAudioPlayer } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { useEffect, useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 import { mainPlaying } from './audio';
 
@@ -266,11 +267,43 @@ function tick() {
 }
 
 /**
+ * En el teléfono, el modo de sonido es de toda la app y lo deja quien sonó último. La espada al abrir (espada.ts) lo
+ * deja en «respetar el modo silencio»: con el teléfono en vibración, expo-audio no deja empezar ningún reproductor y
+ * la música del devocional se quedaba muda sin avisar (Mike, 2026-12-21). El ambiente pide su propio modo: suena
+ * aunque el teléfono esté en silencio, como la lectura, y sin cortar la música de otras apps. Si la lectura o el
+ * pódcast ya suenan, su modo (audio.ts) ya deja sonar y no se toca.
+ */
+async function modoAmbiente() {
+  if (Platform.OS === 'web' || mainPlaying()) return;
+  await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' }).catch(() => {});
+}
+
+/**
+ * En la web el navegador no deja sonar nada hasta el primer toque en la página: si el devocional se abre directo
+ * (desde un aviso o recargando), la música entra con el primer toque en cualquier parte, en vez de quedarse muda
+ * con la pastilla diciendo que suena.
+ */
+function sonarAlPrimerToque() {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const activacion = (globalThis.navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (!activacion || activacion.hasBeenActive) return;
+  const tocar = () => {
+    document.removeEventListener('pointerdown', tocar, true);
+    document.removeEventListener('keydown', tocar, true);
+    const v = voces[activa];
+    if (state.sonando && v && v.target > 0) v.player.play();
+  };
+  document.addEventListener('pointerdown', tocar, true);
+  document.addEventListener('keydown', tocar, true);
+}
+
+/**
  * Pone una pista (o la elegida) con una entrada suave. Si ya sonaba otra, se cruzan. Con `ya`, a su volumen de una
  * vez (en segundo plano la entrada suave no avanzaría).
  */
 export async function playAmbiente(id?: string, { ya = false, respaldo = false }: { ya?: boolean; respaldo?: boolean } = {}) {
   await load();
+  await modoAmbiente();
   if (!respaldo) fallos = [];
   const next = PISTAS.find((p) => p.id === (id ?? state.elegida)) ?? PISTAS[0];
   if (state.sonando === next.id && pista?.id === next.id) return;
@@ -288,6 +321,7 @@ export async function playAmbiente(id?: string, { ya = false, respaldo = false }
   if (ya) v.gain = 1;
   v.player.volume = volumenReal(state.volumen, v.gain, mainPlaying());
   v.player.play();
+  sonarAlPrimerToque();
   set({ sonando: next.id, elegida: next.id });
   save();
   timer ??= setInterval(tick, TICK);

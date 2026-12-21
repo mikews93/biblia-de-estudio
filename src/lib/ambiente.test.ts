@@ -1,4 +1,5 @@
-import { createAudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { Platform } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { APARTE, CRUCE, PISTAS, paso, playAmbiente, stopAmbiente, volumenReal } from './ambiente';
@@ -148,6 +149,26 @@ describe('si una pista no carga, suena otra', () => {
     await vi.advanceTimersByTimeAsync((ESPERA_CARGA * 1000 + 300) * (INTENTOS_CARGA + 2));
     expect(ambienteSonando()).toBeNull();
     expect(fakes.length).toBe(2 * INTENTOS_CARGA);
+  });
+});
+
+describe('modo de sonido en el teléfono', () => {
+  it('pide sonar aunque el teléfono esté en silencio: la espada al abrir lo deja en «respetar el silencio»', async () => {
+    vi.mocked(setAudioModeAsync).mockClear();
+    (Platform as { OS: string }).OS = 'android';
+    try {
+      await playAmbiente('quietud');
+      expect(setAudioModeAsync).toHaveBeenCalledWith({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' });
+      expect(fakes.some((f) => f.playing)).toBe(true);
+    } finally {
+      (Platform as { OS: string }).OS = 'web';
+    }
+  });
+
+  it('en la web no toca el modo', async () => {
+    vi.mocked(setAudioModeAsync).mockClear();
+    await playAmbiente('quietud');
+    expect(setAudioModeAsync).not.toHaveBeenCalled();
   });
 });
 
