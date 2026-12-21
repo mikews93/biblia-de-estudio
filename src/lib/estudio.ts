@@ -242,7 +242,14 @@ export async function askStudy(
 ): Promise<{ text: string; sources: Source[]; pasos?: Paso[]; firma?: string }> {
   // El Espacio Niños no usa IA: la Biblia se escucha y se conversa con un adulto.
   if (getSettings().modo === 'ninos') throw new Error('En el Espacio Niños no hay IA. Pregúntale a un adulto: ¡conversen juntos!');
-  const headers = req.palabra || (req.pregunta?.preparada && !req.messages.length) ? await palabraHeaders() : await aiHeaders();
+  // El primer devocional de un pasaje también: casi siempre ya está preparado (el de Hoy es el mismo para todos), y sin
+  // cuenta se lee igual; si hay que prepararlo, el servidor pide la cuenta (Mike, 2026-12-21: la mayoría llegaba a
+  // «Medita» sin cuenta y se iba ante la pantalla de entrar).
+  const devocionalGuardado =
+    req.enfoque === 'devocional' && !req.messages.length && !req.taller && !req.herramienta && !req.semana && req.word === undefined && !req.nueva;
+  // Con cuenta sigue como siempre (con el permiso antes de la IA, por si hay que prepararlo).
+  const sinCuenta = devocionalGuardado && !(await sessionKey());
+  const headers = req.palabra || (req.pregunta?.preparada && !req.messages.length) || sinCuenta ? await palabraHeaders() : await aiHeaders();
   // Con cuenta, la respuesta sigue en el servidor aunque se corte la conexión, y se recoge al volver.
   const seguir = headers.Authorization && !req.palabra && !compartida ? nuevoId() : undefined;
   // Si la persona la detiene (o cierra el estudio), también se detiene en el servidor.

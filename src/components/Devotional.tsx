@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Boton } from '@/components/ds/Boton';
+import { Chip } from '@/components/ds/Formas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
@@ -95,6 +96,8 @@ const ORA: Record<string, { icon: (p: IconProps) => ReactNode; hint: string }> =
 
 /** Contexto que se lee alrededor del versículo, para no sacarlo de su capítulo. */
 const AROUND = 3;
+/** Hasta cuántos versículos se ofrecen para tocar en «Medita» (con más, solo se escribe o se marca al leer). */
+const MAX_CHIPS = 10;
 const native = Platform.OS !== 'web';
 
 /** Sin las marcas de cita ni el formato, para leerlo grande. */
@@ -411,8 +414,20 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
               </View>
             </Appear>
           ))}
+          {inm && reading.length > 0 && reading.length <= MAX_CHIPS && (
+            // Tocar antes que escribir (Mike, 2026-12-21: 4 de cada 10 se iban entre Lee y Medita): el versículo que te
+            // detuvo se elige con un toque; escribir queda para quien quiera.
+            <View style={styles.detuvo} testID="devocional-detuvo">
+              <Label colors={colors}>{tr('¿QUÉ VERSÍCULO TE DETUVO?')}</Label>
+              <View style={styles.detuvoChips}>
+                {reading.map(([n, t]) => (
+                  <Chip key={n} label={`v. ${n}`} elegido={marked === n} onPress={() => mark(n, t)} testID={`devocional-detuvo-${n}`} />
+                ))}
+              </View>
+            </View>
+          )}
           <Journal
-            label={tr('¿Qué palabra o frase te detuvo?')}
+            label={inm ? tr('Escríbelo con tus palabras, si quieres') : tr('¿Qué palabra o frase te detuvo?')}
             placeholder={tr('Escríbela con tus palabras…')}
             value={palabra}
             onChange={setPalabra}
@@ -530,14 +545,15 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
                 : tr('Díselo a Dios con tus palabras, en silencio o en voz alta.')}
             </Text>
           </View>
-          {!ultimaPista && (
-            <Pressable
-              onPress={() => setOraI(oraI + 1)}
-              style={({ pressed }) => [styles.oraAmen, { borderColor: colors.warm }, pressed && { opacity: 0.75 }]}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.warm, fontWeight: '700', fontSize: 15 }}>{tr('Amén ›')}</Text>
-            </Pressable>
+          {/* Terminar está siempre a mano, en el mismo lugar que «Amén ›» (Mike, 2026-12-21: de cada 5 que llegaban a
+              «Ora», 2 no guardaban; el botón final quedaba abajo, debajo de los pedidos). */}
+          {ultimaPista ? (
+            <Boton label={tr('Amén · Terminar')} onPress={save} style={styles.oraAmen} testID="devocional-terminar" />
+          ) : (
+            <View style={styles.oraBotones}>
+              <Boton label={tr('Amén ›')} onPress={() => setOraI(oraI + 1)} variante="contorno" tono="calido" style={styles.oraAmen} />
+              <Boton label={tr('Terminar aquí')} onPress={save} variante="quieto" tamano="chico" testID="devocional-terminar-aqui" />
+            </View>
           )}
           <Text style={[styles.oraCuenta, { color: colors.muted }]}>
             {oraI + 1} / {pistas.length}
@@ -678,8 +694,17 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
         derecha={pantalla.derecha}
         abajo={pantalla.abajo}
         guardar={
-          step === STEPS.length - 1 && !saved && ready && ultimaPista ? (
-            <Boton label={tr('Amén · Terminar')} onPress={save} ancho style={styles.pGuardar} />
+          // Un botón claro para seguir, además de tocar a la derecha (Mike, 2026-12-21: muchos no pasaban de «Lee»).
+          !saved && next && (step < 2 || ready) ? (
+            <Boton
+              label={step === 0 ? tr('Estoy listo · Leer') : step === 1 ? tr('Ya lo leí · Meditar') : tr(next.label)}
+              icono={ArrowRightIcon}
+              iconoDespues
+              variante="secundario"
+              onPress={() => setStep(step + 1)}
+              style={styles.pGuardar}
+              testID="devocional-seguir"
+            />
           ) : null
         }
       >
@@ -1213,7 +1238,10 @@ const styles = StyleSheet.create({
   pedido: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
   oraPausa: { alignItems: 'center', gap: 10, marginTop: 26 },
   oraDilo: { fontSize: 14, lineHeight: 20, textAlign: 'center', maxWidth: 300 },
-  oraAmen: { marginTop: 22, borderWidth: 1, borderRadius: 999, paddingHorizontal: 26, paddingVertical: 11 },
+  oraAmen: { marginTop: 22, alignSelf: 'center' },
+  oraBotones: { alignItems: 'center', gap: 4 },
+  detuvo: { marginTop: 22, gap: 10 },
+  detuvoChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   oraCuenta: { marginTop: 14, fontSize: 12, letterSpacing: 1 },
   prayCard: {
     flexGrow: 1,
