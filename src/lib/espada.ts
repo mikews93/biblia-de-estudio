@@ -28,6 +28,8 @@ export async function sonarEspadaAlAbrir() {
       if (!s.didJustFinish) return;
       sub.remove();
       p.remove();
+      // El modo es de toda la app: dejarlo en «respetar el silencio» callaba después la música del devocional.
+      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
     });
     p.play();
   } catch {
