@@ -14,6 +14,7 @@ import {
   Esqueleto,
   Etiqueta,
   FilaBotones,
+  FilaEnlace,
   FilaInterruptor,
   Segmentos,
   Separador,
@@ -251,6 +252,8 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <DemoSegmentos />
         <TituloSeccion>Interruptor</TituloSeccion>
         <DemoInterruptor />
+        <TituloSeccion>Fila que lleva a otra pantalla</TituloSeccion>
+        <DemoFilaEnlace />
       </Seccion>
 
       <Seccion n="9" titulo="Campos">
@@ -574,6 +577,16 @@ function DemoInterruptor() {
       <Separador />
       <FilaInterruptor titulo="Comunidad" detalle="Necesita una cuenta." value={false} onValueChange={nada} disabled />
     </View>
+  );
+}
+
+function DemoFilaEnlace() {
+  return (
+    <Tarjeta style={{ padding: 0, overflow: 'hidden' }}>
+      <FilaEnlace titulo="David" detalle="El rey en medio: catorce y catorce" icono={FlameIcon} onPress={nada} />
+      <FilaEnlace titulo="Rut" detalle="La moabita, bisabuela de David" icono={FlameIcon} onPress={nada} separada />
+      <FilaEnlace titulo="Sin ícono" detalle="Solo título, detalle y la flecha" onPress={nada} separada />
+    </Tarjeta>
   );
 }
 

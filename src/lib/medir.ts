@@ -100,14 +100,18 @@ export async function enviarUso() {
 }
 
 /** Al abrir o volver a la app: las claves de apertura del día (una vez por día). */
-export async function avisarAppAbierta() {
+/**
+ * `version` es la clave de la versión que corre (usoClaves.claveDeVersion), que arma _layout: este archivo no importa
+ * version.ts para no cargar expo-constants en las pruebas que lo usan.
+ */
+export async function avisarAppAbierta(version?: string | null) {
   if (!cuenta()) return;
   try {
     const raw = await AsyncStorage.getItem(RECUERDO);
     const antes: Recuerdo = raw ? JSON.parse(raw) : {};
     // Quien ya tenía la app nativa antes de esto no es nuevo: avisaba con «uso-app-dia».
     if (!antes.primera && Platform.OS !== 'web' && (await AsyncStorage.getItem('uso-app-dia'))) antes.primera = '2026-12-10';
-    const { claves, recuerdo } = clavesDeApertura(today(), plataforma(), antes);
+    const { claves, recuerdo } = clavesDeApertura(today(), plataforma(), antes, version);
     if (!claves.length) return;
     await AsyncStorage.setItem(RECUERDO, JSON.stringify(recuerdo));
     pendientes.push(...claves);

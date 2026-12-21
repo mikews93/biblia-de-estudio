@@ -83,6 +83,8 @@ export type FalloApp = {
   pila: string | null;
   ruta: string | null;
   version: string | null;
+  /** En qué versiones salió y cuántas veces en cada una, la de la última vez primero (vacío en los fallos viejos). */
+  versiones?: { version: string; veces: number }[];
   fatal: boolean;
   veces: number;
   primera: string;

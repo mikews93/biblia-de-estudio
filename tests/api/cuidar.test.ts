@@ -244,6 +244,9 @@ describe.skipIf(!DB_URL || !HAS_DATA)('Señales y Cuidar Zarza', () => {
     expect(await estado()).toBe(true);
     await call()('errorApp', { ...aviso, version: '1.0.1 (4) · def5678' });
     expect(await estado()).toBe(false);
+    // Cuántas veces salió en cada versión, la más reciente primero, para ver si es de una versión en concreto.
+    const otra = ((await call()('cuidarErrores', {}, llave)).json.errores as Record<string, any>[]).find((e) => e.firma === f.firma)!;
+    expect(otra.versiones).toEqual([{ version: '1.0.1 (4) · def5678', veces: 1 }, { version: '1.0.0 (3) · abc1234', veces: 3 }]);
   });
   it('«Cómo va Zarza» cuenta cuentas y actividad sin contar a quien cuida', async () => {
     const correo = cuidadora.correo.replace('@', '+uso@');

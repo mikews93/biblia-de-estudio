@@ -48,6 +48,8 @@ create table if not exists errores_app (
   resuelto boolean not null default false
 );
 create index if not exists errores_app_ultima on errores_app (resuelto, ultima desc);
+-- Cuántas veces salió en cada versión (Mike, 2026-12-20: «saber si es por una versión en concreto»): { versión: veces }.
+alter table errores_app add column if not exists versiones jsonb not null default '{}'::jsonb;
 create table if not exists reportes_app (
   id bigserial primary key,
   texto text not null,
@@ -123,10 +125,13 @@ export function erroresActions({
       const firma = firmaDe(plataforma, mensaje, pila);
 
       const [fila] = await sql<{ nuevo: boolean }[]>`
-        insert into errores_app (firma, plataforma, origen, mensaje, pila, ruta, version, fatal)
-        values (${firma}, ${plataforma}, ${origen}, ${mensaje}, ${pila || null}, ${ruta || null}, ${version || null}, ${fatal})
+        insert into errores_app (firma, plataforma, origen, mensaje, pila, ruta, version, fatal, versiones)
+        values (${firma}, ${plataforma}, ${origen}, ${mensaje}, ${pila || null}, ${ruta || null}, ${version || null}, ${fatal},
+          ${version ? sql.json({ [version]: 1 }) : sql.json({})})
         on conflict (firma) do update set
           veces = errores_app.veces + 1,
+          versiones = case when excluded.version is null then errores_app.versiones else errores_app.versiones
+            || jsonb_build_object(excluded.version, coalesce((errores_app.versiones ->> excluded.version)::int, 0) + 1) end,
           ultima = now(),
           ruta = coalesce(excluded.ruta, errores_app.ruta),
           fatal = errores_app.fatal or excluded.fatal,
@@ -155,8 +160,10 @@ export function erroresActions({
       await cuidador(sql, request);
       const errores = await sql<Json[]>`
         select firma, plataforma, origen, mensaje, pila, ruta, version, fatal, veces,
-          primera::text, ultima::text, resuelto
+          primera::text, ultima::text, resuelto, versiones
         from errores_app order by resuelto, ultima desc limit 100`;
+      // Las versiones en que salió, la de la última vez primero y después de la que más a la que menos.
+      for (const e of errores) e.versiones = versionesDe(e.versiones, e.version);
       const reportes = await sql<Json[]>`
         select id::text, texto, contacto, plataforma, ruta, version, creado::text, resuelto
         from reportes_app order by resuelto, creado desc limit 100`;
@@ -234,6 +241,14 @@ export function erroresActions({
       return { ok: true };
     },
   };
+}
+
+/** { versión: veces } → [{ version, veces }], la de la última vez primero. Los fallos de antes no traen ninguna. */
+export function versionesDe(mapa: unknown, ultima: unknown): { version: string; veces: number }[] {
+  const lista = Object.entries(mapa && typeof mapa === 'object' ? (mapa as Record<string, unknown>) : {})
+    .filter((par): par is [string, number] => typeof par[1] === 'number')
+    .map(([version, veces]) => ({ version, veces }));
+  return lista.sort((a, b) => Number(b.version === ultima) - Number(a.version === ultima) || b.veces - a.veces);
 }
 
 type FilaFallo = {

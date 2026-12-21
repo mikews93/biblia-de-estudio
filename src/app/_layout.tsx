@@ -26,7 +26,9 @@ import TabBar from '@/components/TabBar';
 import { init as initDownloads } from '@/lib/descargas';
 import { instalarAvisosDeErrores, seguirRuta } from '@/lib/errores';
 import { instalarEscuchado } from '@/lib/escuchado';
-import { avisarAppAbierta, contarPantalla, enviarUso } from '@/lib/medir';
+import { avisarAppAbierta, contarPantalla, enviarUso, plataforma } from '@/lib/medir';
+import { claveDeVersion } from '@/lib/usoClaves';
+import { compilacion, numeroVersion } from '@/lib/version';
 import { fixedInTransition } from '@/lib/transition';
 import { usarRuta } from '@/lib/usoFunciones';
 import { t } from '@/lib/i18n';
@@ -100,8 +102,10 @@ function AppStack() {
 
   // Cada aparato avisa una vez al día que se abrió, sin decir quién; al irse, manda lo que juntó (src/lib/medir.ts).
   useEffect(() => {
-    avisarAppAbierta();
-    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? avisarAppAbierta() : enviarUso()));
+    const c = compilacion();
+    const version = claveDeVersion(plataforma(), numeroVersion(c), c.commit);
+    avisarAppAbierta(version);
+    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? avisarAppAbierta(version) : enviarUso()));
     const oculta = () => document.visibilityState === 'hidden' && enviarUso();
     if (Platform.OS === 'web') document.addEventListener('visibilitychange', oculta);
     return () => {
