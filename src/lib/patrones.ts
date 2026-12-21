@@ -499,6 +499,83 @@ export const HALLAZGOS: Hallazgo[] = [
     pregunta:
       "¿Por qué los padres de la Iglesia relacionaron el costado de Adán con el costado de Cristo en la cruz?",
   },
+  // ---- Pozos y bodas: la escena que se repite de Génesis a Juan 4 (pedido 2026-12-21, a partir de un reel que Mike
+  // pasó). Las citas de Agustín están comprobadas en padres-citas (Tratados sobre Juan 15; Comentario al Salmo 68 (69)).
+  {
+    id: "pozos-boda",
+    clase: "figura",
+    cifra: "3 pozos, 3 bodas",
+    titulo: "Rebeca, Raquel y Séfora… y Jesús junto al pozo de Jacob",
+    texto:
+      "Rebeca (Génesis 24), Raquel (Génesis 29) y Séfora (Éxodo 2) conocen a su esposo junto a un pozo, y la escena sigue los mismos pasos: un forastero, una mujer que viene por agua, ella corre a casa, una comida y una boda. En Juan 4, Jesús se sienta junto a la fuente de Jacob y le pide de beber a una samaritana, justo después de que Juan el Bautista lo llamara «el esposo» (Juan 3:29).",
+    grafica: {
+      tipo: "recorrido",
+      tema: "Junto al pozo",
+      paradas: [
+        { ref: "gen.24.11", nota: "El siervo de Abraham junto al pozo" },
+        { ref: "gen.24.67", nota: "Isaac toma a Rebeca, y la ama" },
+        { ref: "gen.29.10", nota: "Jacob quita la piedra por Raquel" },
+        { ref: "exo.2.21", nota: "Moisés recibe a Séfora" },
+        { ref: "jhn.3.29", nota: "El que tiene la esposa es el esposo" },
+        { ref: "jhn.4.7", nota: "Dame de beber" },
+        { ref: "rev.22.17", nota: "El Espíritu y la Esposa dicen: Ven" },
+      ],
+    },
+    citas: ["gen.24.11", "gen.29.10", "exo.2.16", "jhn.3.29", "jhn.4.6"],
+    notado: [
+      { quien: "Agustín de Hipona", donde: "Tratados sobre el Evangelio de Juan, 15" },
+      { quien: "Matthew Henry", donde: "Comentario a Juan 4" },
+      { quien: "Robert Alter", donde: "El arte de la narrativa bíblica (1981), «escena tipo»" },
+    ],
+    cita: {
+      texto:
+        "Y vino una mujer: figura de la Iglesia, todavía no justificada, pero que ya está por serlo. Viene sin saber, lo encuentra a él, y él trata con ella.",
+      quien: "Agustín de Hipona, Tratados sobre el Evangelio de Juan, 15",
+    },
+    lectura:
+      "Que el pozo anuncie una boda es un patrón del relato que han notado comentaristas antiguos y modernos; Juan no lo dice en voz alta. Lo que sí enseña el Nuevo Testamento es que Cristo es el esposo y la Iglesia su esposa (Juan 3:29; Efesios 5:25-32; Apocalipsis 19:7). Que Jesús sea «el séptimo» después de los seis hombres de la samaritana es una lectura posible, no algo que el texto afirme.",
+    capitulos: ["gen.24", "gen.29", "exo.2", "jhn.4"],
+    periodos: ["abraham", "isaac-jacob", "moises", "ministerio"],
+    pregunta:
+      "¿Por qué en la Biblia tantos conocen a su esposa junto a un pozo, y qué tiene que ver con Jesús y la samaritana?",
+  },
+  {
+    id: "hora-sexta",
+    clase: "patron",
+    cifra: "Jn 4:6 · Jn 19:14",
+    titulo: "«Como la hora de sexta»: junto al pozo y ante Pilato",
+    texto:
+      "Juan anota la hora en muy pocas escenas. «Como la hora de sexta» (en griego, las mismas palabras) aparece dos veces: cuando Jesús, cansado, se sienta junto al pozo y pide de beber (Juan 4:6-7), y cuando Pilato lo presenta a la multitud y lo entrega para ser crucificado (Juan 19:14-16). En la cruz, Jesús vuelve a tener sed: «Sed tengo» (Juan 19:28).",
+    grafica: {
+      tipo: "recorrido",
+      tema: "La misma sed",
+      paradas: [
+        { ref: "jhn.4.6", nota: "Cansado, como la hora de sexta" },
+        { ref: "jhn.4.7", nota: "Dame de beber" },
+        { ref: "jhn.4.14", nota: "El agua que yo le daré" },
+        { ref: "jhn.19.14", nota: "Como la hora de sexta: He aquí vuestro Rey" },
+        { ref: "jhn.19.28", nota: "Sed tengo" },
+        { ref: "jhn.19.34", nota: "Salió sangre y agua" },
+        { ref: "rev.22.17", nota: "El que tiene sed, venga" },
+      ],
+    },
+    citas: ["jhn.4.6", "jhn.19.14", "jhn.19.28"],
+    notado: [
+      { quien: "Agustín de Hipona", donde: "Comentario al Salmo 68 (69)" },
+      { quien: "Agustín de Hipona", donde: "Comentario al Salmo 61 (62)" },
+    ],
+    cita: {
+      texto:
+        "Su sed era cuando dijo a la mujer: “Dame de beber”; tenía sed de la fe de ella. Y desde la cruz, cuando decía “Sed tengo”, buscaba la fe de aquellos por quienes había dicho: “Padre, perdónalos”.",
+      quien: "Agustín de Hipona, Comentario al Salmo 68 (69)",
+    },
+    lectura:
+      "Juan anota la hora sin explicar por qué. Que el pozo y la cruz se respondan es una lectura de quienes estudian el texto; lo que Juan sí une es el agua viva que Jesús promete (4:14; 7:37-39) y su sed en la cruz, «para que la Escritura se cumpliese» (19:28). Marcos dice que lo crucificaron a la hora tercera (Marcos 15:25); ya Agustín explicó cómo encajan los dos relatos.",
+    capitulos: ["jhn.4", "jhn.19"],
+    periodos: ["ministerio", "pasion"],
+    pregunta:
+      "¿Por qué Juan anota «como la hora de sexta» junto al pozo y otra vez ante Pilato?",
+  },
   // ---- Versículos que se debatieron en los concilios (src/lib/herejias.ts).
   {
     id: "serpiente-bronce",
@@ -996,6 +1073,14 @@ export const hallazgosDelPeriodo = (periodo: string) =>
   HALLAZGOS.filter((h) => h.periodos.includes(periodo));
 export const hallazgosDe = (libro: string, capitulo: number) =>
   HALLAZGOS.filter((h) => h.capitulos.includes(`${libro}.${capitulo}`));
+/** El hallazgo que se ofrece hoy al final de un capítulo: si el capítulo tiene varios (Juan 4, Juan 19), se turnan
+ * un día cada uno, para que todos lleguen a verse. */
+export function hallazgoDelDia(libro: string, capitulo: number, hoy = new Date()) {
+  const lista = hallazgosDe(libro, capitulo);
+  if (!lista.length) return undefined;
+  const dia = Math.floor(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) / 86_400_000);
+  return lista[dia % lista.length];
+}
 
 // ---------------------------------------------------------------- Recorridos de Génesis a Apocalipsis
 

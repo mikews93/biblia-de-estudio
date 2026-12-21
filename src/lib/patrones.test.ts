@@ -5,6 +5,7 @@ import {
   type Numero,
   RECORRIDOS,
   cifrasDelTramo,
+  hallazgoDelDia,
   hallazgosDe,
   leerMarca,
   marca,
@@ -70,6 +71,15 @@ describe('hallazgos y recorridos', () => {
       }
     }
     expect(hallazgosDe('gen', 5).length).toBeGreaterThan(0);
+  });
+
+  it('los hallazgos de un mismo capítulo se turnan por día', () => {
+    const ids = hallazgosDe('jhn', 19).map((h) => h.id);
+    expect(ids).toEqual(expect.arrayContaining(['costado', 'hora-sexta']));
+    const vistos = new Set([0, 1, 2, 3].map((d) => hallazgoDelDia('jhn', 19, new Date(2026, 11, 21 + d))?.id));
+    expect(vistos.size).toBe(ids.length);
+    expect(hallazgoDelDia('gen', 50, new Date(2026, 11, 21))?.id).toBe('jose-vendido');
+    expect(hallazgoDelDia('rut', 1)).toBeUndefined();
   });
 
   it('los recorridos van de Génesis a Apocalipsis', () => {
