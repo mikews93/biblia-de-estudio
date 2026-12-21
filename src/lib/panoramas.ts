@@ -6,6 +6,9 @@
 // en la versión que la persona tiene elegida. Todo lo demás está escrito con palabras propias.
 // Fuentes de las fechas y autores: introducciones evangélicas (ISBE, Tyndale) y el propio texto bíblico.
 
+import { PANORAMAS_AT } from './panoramasAT';
+import { PANORAMAS_NT } from './panoramasNT';
+
 export type Idioma = 'he' | 'gr';
 
 export type Parte = {
@@ -45,7 +48,8 @@ export type Panorama = {
   nota: { titulo: string; texto: string };
 };
 
-export const PANORAMAS: Panorama[] = [
+/** Los primeros, de los carruseles; el resto de los 66 libros está en panoramasAT.ts y panoramasNT.ts. */
+const DE_CARRUSELES: Panorama[] = [
   {
     book: 'gen',
     lema: 'El libro de los comienzos: la creación, la caída y la promesa de una familia por la que Dios bendeciría al mundo.',
@@ -406,6 +410,8 @@ export const PANORAMAS: Panorama[] = [
     },
   },
 ];
+
+export const PANORAMAS: Panorama[] = [...DE_CARRUSELES, ...PANORAMAS_AT, ...PANORAMAS_NT];
 
 const POR_LIBRO = new Map(PANORAMAS.map((p) => [p.book, p]));
 

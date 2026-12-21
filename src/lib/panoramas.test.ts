@@ -34,3 +34,10 @@ describe('panoramas de los libros', () => {
     expect(panoramaHref('gen')).toBe('/panorama/genesis');
   });
 });
+
+describe('todos los libros', () => {
+  it('los 66 libros tienen su introducción', () => {
+    for (const b of Object.keys(BOOK_SLUGS)) expect(panoramaDe(b), b).toBeDefined();
+    expect(PANORAMAS.length).toBe(66);
+  });
+});
