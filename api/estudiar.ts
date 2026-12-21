@@ -1755,6 +1755,29 @@ function badRequest(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
 
+/** El primer devocional de un pasaje, sin preguntas ni nada más: el que se guarda para todos. */
+function esDevocionalGuardable(peek: unknown): boolean {
+  if (!peek || typeof peek !== 'object') return false;
+  const b = peek as Body;
+  const sinMensajes = !Array.isArray(b.messages) || b.messages.length === 0;
+  return (
+    b.enfoque === 'devocional' &&
+    sinMensajes &&
+    b.taller === undefined &&
+    b.herramienta === undefined &&
+    b.semana === undefined &&
+    b.word === undefined &&
+    b.frecuente === undefined &&
+    b.nueva === undefined &&
+    b.senales === undefined &&
+    b.senal === undefined &&
+    b.reanudar === undefined &&
+    b.detener === undefined &&
+    b.tema === undefined &&
+    b.video === undefined
+  );
+}
+
 export async function POST(request: Request) {
   // La historia de una palabra ya preparada se lee sin cuenta: se mira el pedido antes que la sesión.
   const peek: unknown = await request
@@ -1773,8 +1796,13 @@ export async function POST(request: Request) {
     if (typeof url !== 'string' || url.length > 300 || !validVideos([{ url }])) return badRequest('Enlace de video no válido');
     return Response.json(await datosVideo(url));
   }
-  const denied = await needsAccount(request);
-  if (denied) return denied;
+  // El devocional de un pasaje ya preparado se lee sin cuenta, como la historia de una palabra: es el mismo para todos
+  // (el de Hoy casi siempre lo está) y no gasta nada. Si hay que prepararlo, se pide la cuenta más abajo.
+  const devocionalGuardable = esDevocionalGuardable(peek);
+  if (!devocionalGuardable) {
+    const denied = await needsAccount(request);
+    if (denied) return denied;
+  }
   let body: Body;
   try {
     body = (await request.json()) as Body;
@@ -1897,6 +1925,11 @@ export async function POST(request: Request) {
         { type: 'done', firma: firmar(saved.texto, saved.fuentes) },
       ]);
     }
+  }
+
+  if (devocionalGuardable) {
+    const denied = await needsAccount(request);
+    if (denied) return denied;
   }
 
   // Lo que se guarda para todos se prepara una sola vez: si ya se está preparando (la persona cerró la app y volvió a

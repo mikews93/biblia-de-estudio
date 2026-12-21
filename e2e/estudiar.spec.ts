@@ -480,3 +480,47 @@ test('las citas de la IA se corrigen antes de enseñarlas: la que no dice eso y 
   await fuentes.getByRole('link', { name: 'Salmos 23:1, dice eso en la RV1909: leer en su capítulo' }).click();
   await expect(page).toHaveURL(/\/salmos\/23\/1/);
 });
+
+test('sin cuenta se hace el devocional ya preparado: se toca el versículo, se sigue con botones y se termina en cualquier pista', async ({
+  page,
+  request,
+  browser,
+}) => {
+  // Alguien con cuenta lo prepara primero (así queda guardado para todos, como el devocional de Hoy)
+  const ruta = '/devocional/romanos/8?v=28';
+  const otra = await browser.newPage();
+  await conSesion(otra, await cuentaNueva(request, 'Preparadora'));
+  await otra.goto(ruta);
+  await expect(otra.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
+  await otra.getByRole('button', { name: 'Estoy listo · Leer' }).click();
+  await otra.getByRole('button', { name: 'Ya lo leí · Meditar' }).click();
+  await expect(otra.getByText('PARA MEDITAR')).toBeVisible();
+  await otra.close();
+
+  // Sin cuenta: las preguntas salen igual, sin pedir entrar
+  await page.goto(ruta);
+  await expect(page.getByText('AQUIÉTATE · 1 MIN')).toBeVisible();
+  await page.getByRole('button', { name: 'Estoy listo · Leer' }).click();
+  await expect(page.getByText('LEE · 2 MIN')).toBeVisible();
+  await page.getByRole('button', { name: 'Ya lo leí · Meditar' }).click();
+  await expect(page.getByText('PARA MEDITAR')).toBeVisible();
+  await expect(page.getByText('Solo necesitas una cuenta gratuita', { exact: false })).toHaveCount(0);
+
+  // El versículo que te detuvo se toca; escribir es opcional
+  await page.getByTestId('devocional-detuvo-28').click();
+  await expect(page.getByRole('button', { name: /Escríbelo con tus palabras, si quieres: «/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Vive', exact: true }).click();
+  await page.getByRole('button', { name: 'Ora', exact: true }).click();
+
+  // En la primera pista ya se puede terminar
+  await expect(page.getByText('ORA · 3 MIN')).toBeVisible();
+  await page.getByTestId('devocional-terminar-aqui').click();
+  await expect(page.getByText('Quedó en tu diario. Solo tú lo ves.')).toBeVisible();
+});
+
+test('sin cuenta, si el devocional aún no está preparado, en «Medita» se pide la cuenta', async ({ page }) => {
+  await page.goto('/devocional/abdias/1?v=3');
+  await page.getByRole('button', { name: 'Estoy listo · Leer' }).click();
+  await page.getByRole('button', { name: 'Ya lo leí · Meditar' }).click();
+  await expect(page.getByText('Solo necesitas una cuenta gratuita', { exact: false })).toBeVisible();
+});
