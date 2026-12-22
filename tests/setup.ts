@@ -29,5 +29,9 @@ vi.mock('expo-speech', () => ({
 vi.mock('expo-audio', () => ({ createAudioPlayer: vi.fn(), setAudioModeAsync: vi.fn(async () => {}) }));
 vi.mock('expo-router', () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
 
+// Los estudios escritos de antemano (pipeline/estudios) no se sirven: las pruebas usan la IA simulada. La que los
+// prueba lo enciende (tests/api/estudiar.test.ts).
+process.env.SIN_ESTUDIOS_DE_ANTEMANO = '1';
+
 // Cada prueba empieza con el almacén vacío.
 beforeEach(() => storage.clear());

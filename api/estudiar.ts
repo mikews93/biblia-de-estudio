@@ -1079,9 +1079,11 @@ export const rutaEstudio = (modo: 'devocional' | 'profundo-detallado', libro: st
 /**
  * El estudio o devocional de un versículo o de un capítulo entero escrito de antemano en una sesión, sin la API (2026-12-22). No copia
  * versículos: los enseña con marcas ⟪Juan 3:16⟫, que la app llena con la versión de cada persona, así que uno solo
- * sirve para todas las versiones. Se guarda en estudios_ia como si lo hubiera escrito la IA.
+ * sirve para todas las versiones. Se guarda en estudios_ia como si lo hubiera escrito la IA. Las pruebas que miran lo
+ * que recibe y contesta la IA simulada lo apagan con SIN_ESTUDIOS_DE_ANTEMANO, para no depender de qué hay escrito.
  */
 async function estudioDeAntemano(request: Request, clave: string, ruta: string): Promise<Saved | null> {
+  if (process.env.SIN_ESTUDIOS_DE_ANTEMANO) return null;
   const estudio =
     (await load<Saved | null>(ruta, null)) ??
     (await fetch(new URL(`/data/${ruta}`, request.url), { signal: AbortSignal.timeout(8000) })
