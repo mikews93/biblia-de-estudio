@@ -1,6 +1,6 @@
 // La sección exacta de una obra que la IA citó (/lectura en la app): api/_lectura.ts con las obras de teología del
 // repositorio (pipeline/teologia/) y un diccionario de prueba.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -8,7 +8,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const data = mkdtempSync(path.join(tmpdir(), 'lectura-'));
 const dicc = mkdtempSync(path.join(tmpdir(), 'diccionario-'));
-process.env.TEOLOGIA_DIR = path.resolve(import.meta.dirname, '../pipeline/teologia');
+const teologia = mkdtempSync(path.join(tmpdir(), 'teologia-'));
+cpSync(path.resolve(import.meta.dirname, '../pipeline/teologia'), teologia, { recursive: true });
+mkdirSync(path.join(teologia, 'es/morison'), { recursive: true });
+writeFileSync(path.join(teologia, 'es/morison/1.json.gz'), gzipSync(JSON.stringify({ 21: 'La parte veintiuna.' })));
+process.env.TEOLOGIA_DIR = teologia;
 process.env.DATA_DIR = data;
 process.env.DICCIONARIO_DIR = dicc;
 
@@ -69,5 +73,14 @@ describe('enPartes', () => {
   it('no parte párrafos y agrupa hasta el máximo', () => {
     expect(lectura.enPartes(['a b', 'c d', 'e f'], 4)).toEqual(['a b\n\nc d', 'e f']);
     expect(lectura.enPartes(['uno dos tres cuatro cinco'], 2)).toEqual(['uno dos tres cuatro cinco']);
+  });
+});
+
+describe('traducidaDeAntemano', () => {
+  it('da la parte traducida en el repositorio y null si falta', async () => {
+    const { traducidaDeAntemano } = await import('../api/_teologia');
+    expect(await traducidaDeAntemano(req, 'morison', 21)).toBe('La parte veintiuna.');
+    expect(await traducidaDeAntemano(req, 'morison', 22)).toBeNull();
+    expect(await traducidaDeAntemano(req, 'morison', 0)).toBeNull();
   });
 });

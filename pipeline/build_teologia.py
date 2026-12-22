@@ -28,6 +28,8 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
+import traducciones_apologetica
+
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache" / "teologia"
@@ -1059,6 +1061,7 @@ def publicar():
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(OUT, dest)
+    traducciones_apologetica.publicar(dest)
     print(f"Teología copiada a {dest}")
 
 

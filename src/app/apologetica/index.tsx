@@ -85,7 +85,7 @@ export default function ApologeticaScreen() {
         <Text style={[styles.overline, { color: colors.warm }]}>{tr('Para leer en español')}</Text>
         <Text style={[styles.seccionTitulo, { color: colors.text, fontFamily: serif }]}>{tr('Los clásicos')}</Text>
         <Text style={[styles.seccionIntro, { color: colors.muted }]}>
-          {tr('Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre cada parte y quedan guardados para todos. También son fuentes de la IA de la app.')}
+          {tr('Libros de dominio público que defendieron la fe antes que nadie. Están traducidos con IA y pueden tener errores. También son fuentes de la IA de la app.')}
         </Text>
         <View style={[styles.grid, ancho && styles.gridAncho]}>
           {CLASICOS.map((c) => (
