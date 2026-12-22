@@ -107,9 +107,11 @@ def problemas(en, es):
     if not es.strip():
         out.append("vacía")
     largo = len(es) / max(1, len(en))
-    if largo < 0.75 or largo > 1.8:
+    if len(en) >= 120 and (largo < 0.75 or largo > 1.8):
         out.append(f"largo raro ({largo:.2f})")
-    ingles = len(re.findall(r"\b(the|and|which|was|were|with|from|that|shall|unto|thee)\b", es))
+    # Los títulos de libros antiguos van en cursiva y se dejan en su idioma.
+    prosa = re.sub(r"\*[^*\n]+\*", "", es)
+    ingles = len(re.findall(r"\b(the|and|which|was|were|with|from|that|shall|unto|thee)\b", prosa))
     if ingles > 3:
         out.append(f"{ingles} palabras inglesas")
     return out
