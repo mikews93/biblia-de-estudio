@@ -122,7 +122,6 @@ function Capitulo({ id, n }: { id: string; n: number }) {
           {(['96%', '90%', '93%', '84%', '58%'] as const).map((w) => (
             <View key={w} style={[styles.hueco, { backgroundColor: colors.border, width: w }]} />
           ))}
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Se traduce al español la primera vez que alguien la abre.')}</Text>
         </View>
       )}
       {st.cargando && !!vivo && <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start', marginTop: 4 }} />}

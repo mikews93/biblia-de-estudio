@@ -1579,7 +1579,7 @@ const pt: Record<string, string> = {
   "Leíste y entendiste el pasaje": "Você leu e entendeu a passagem",
   "Libro": "Livro",
   "Libros": "Livros",
-  "Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre cada parte y quedan guardados para todos. También son fuentes de la IA de la app.": "Livros de domínio público que defenderam a fé antes de todos. São traduzidos com IA na primeira vez que alguém abre cada parte e ficam guardados para todos. Também são fontes da IA do app.",
+  "Libros de dominio público que defendieron la fe antes que nadie. Están traducidos con IA y pueden tener errores. También son fuentes de la IA de la app.": "Livros de domínio público que defenderam a fé antes de todos. Foram traduzidos com IA e podem conter erros. Também são fontes da IA do app.",
   "Libros recomendados": "Livros recomendados",
   "Liderar el círculo": "Liderar o círculo",
   "Linaje": "Linhagem",

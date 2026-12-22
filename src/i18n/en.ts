@@ -1579,7 +1579,7 @@ const en: Record<string, string> = {
   "Leíste y entendiste el pasaje": "You read and understood the passage",
   "Libro": "Book",
   "Libros": "Books",
-  "Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre cada parte y quedan guardados para todos. También son fuentes de la IA de la app.": "Public-domain books that defended the faith before anyone else. They're translated with AI the first time someone opens each part and stay saved for everyone. They're also sources for the app's AI.",
+  "Libros de dominio público que defendieron la fe antes que nadie. Están traducidos con IA y pueden tener errores. También son fuentes de la IA de la app.": "Public-domain books that defended the faith before anyone else. They were translated with AI and may contain mistakes. They're also sources for the app's AI.",
   "Libros recomendados": "Recommended books",
   "Liderar el círculo": "Lead the circle",
   "Linaje": "Lineage",
