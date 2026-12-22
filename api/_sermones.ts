@@ -67,6 +67,34 @@ export async function sermonTexto(request: Request, id: string): Promise<SermonT
   return raw ? (JSON.parse(raw) as SermonTexto) : null;
 }
 
+/** Las partes traducidas de antemano (pipeline/traducciones_sermones.py), una por parte o null; [] si no hay. */
+export async function sermonEs(request: Request, id: string, n: number): Promise<(string | null)[]> {
+  let datos: Record<string, string> = {};
+  if ((await traducidosCache(request)).has(id)) {
+    try {
+      datos = JSON.parse((await archivo(request, `es/${id}.json.gz`)) ?? '{}') as Record<string, string>;
+    } catch (err) {
+      console.error('sermones: traducción de antemano', id, err);
+    }
+  }
+  return Array.from({ length: n }, (_, k) => datos[String(k)] ?? null);
+}
+
+let traducidos: Promise<Set<string>> | null = null;
+
+/** Los ids con partes traducidas de antemano (es/indice.json), una vez por instancia. */
+function traducidosCache(request: Request) {
+  traducidos ??= archivo(request, 'es/indice.json').then((raw) => {
+    try {
+      return new Set(JSON.parse(raw ?? '[]') as string[]);
+    } catch {
+      traducidos = null;
+      return new Set<string>();
+    }
+  });
+  return traducidos;
+}
+
 const marcado = ([tipo, t]: Bloque) => (tipo === 'h' ? `## ${t}` : tipo === 'c' ? `> ${t}` : t);
 
 /** El sermón en partes de unas 900 palabras, sin partir nunca un párrafo; cada una en texto con ## y >. */
