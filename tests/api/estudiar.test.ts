@@ -756,6 +756,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       JSON.parse(readFileSync(path.join(DATA_DIR, `estudios/c2-m2/${modo}/jhn/3/16.json`), 'utf8')) as { texto: string; fuentes: object[] };
     const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
     await sql`delete from estudios_ia where clave like '%:jhn:3:16:'`.catch(() => {});
+    delete process.env.SIN_ESTUDIOS_DE_ANTEMANO;
     const base = { book: 'jhn', chapter: 3, verse: 16 };
     const before = aiRequests.length;
     const devocional = leer('devocional');
@@ -769,6 +770,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     // El Modo Jóvenes tiene su propio lenguaje: ese sí lo prepara la IA
     await events(await ask({ ...base, enfoque: 'devocional', publico: 'jovenes' }));
     expect(aiRequests.length).toBe(before + 1);
+    process.env.SIN_ESTUDIOS_DE_ANTEMANO = '1';
+    await sql`delete from estudios_ia where clave like '%:jhn:3:16:'`;
     await sql.end();
   });
 
@@ -866,23 +869,23 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     expect(await bad({ book: 'jhn', chapter: 3, verse: 30, hasta: 40 }, 404)).toBe('Ese versículo no existe');
 
     const before = aiRequests.length;
-    await events(await ask({ book: 'jhn', chapter: 3, verse: 14, hasta: 16 }));
+    await events(await ask({ book: 'jhn', chapter: 3, verse: 16, hasta: 18 }));
     expect(aiRequests.length).toBe(before + 1);
     const sent = aiRequests.at(-1)!;
     const encargo = sent.messages[0].content.at(-1).text as string;
-    expect(encargo).toContain('Prepara un estudio detallado de Juan 3:14-16');
+    expect(encargo).toContain('Prepara un estudio detallado de Juan 3:16-18');
     expect(encargo).toContain('el pasaje');
     const docs = sent.messages[0].content.filter((b: { type: string }) => b.type === 'document');
     const griego = JSON.stringify(docs.find((d: { title: string }) => d.title.includes('Griego')));
-    expect(griego).toContain('3:14');
     expect(griego).toContain('3:16');
-    expect(griego).not.toContain('3:17 ');
-    expect(docs.some((d: { title: string }) => d.title === 'Referencias cruzadas de Juan 3:14-16 (OpenBible.info)')).toBe(true);
+    expect(griego).toContain('3:18');
+    expect(griego).not.toContain('3:19 ');
+    expect(docs.some((d: { title: string }) => d.title === 'Referencias cruzadas de Juan 3:16-18 (OpenBible.info)')).toBe(true);
 
     // Se guarda aparte del estudio de un solo versículo
-    await events(await ask({ book: 'jhn', chapter: 3, verse: 14, hasta: 16 }));
+    await events(await ask({ book: 'jhn', chapter: 3, verse: 16, hasta: 18 }));
     expect(aiRequests.length).toBe(before + 1);
-    await events(await ask({ book: 'jhn', chapter: 3, verse: 14 }));
+    await events(await ask({ book: 'jhn', chapter: 3, verse: 16 }));
     expect(aiRequests.length).toBe(before + 2);
   });
 
