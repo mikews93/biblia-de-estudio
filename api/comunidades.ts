@@ -55,7 +55,9 @@ import { diasDeReto, parseRetoId, seasonRun } from '../src/lib/temporadas';
 import { migrar } from './_esquema';
 import { HOY_SQL } from './_dia';
 import { esRobot } from '../src/lib/usoClaves';
-import { clavesDelLote, contarLote, contarUso, dentroDeApp, diaDelLote } from './_uso';
+import { clavesDelLote, contarUso, dentroDeApp, diaDelLote, guardarUso, juntarLote, juntarUso, usoPorGuardar } from './_uso';
+import { baseDespierta, latir, marcarBaseUsada, recordado } from './_sinBase';
+import { waitUntil } from './_seguir';
 
 const DATA_DIR = process.env.DATA_DIR ?? path.join(process.cwd(), 'dist', 'data');
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
@@ -448,6 +450,7 @@ let versionsCache: Promise<Version[]> | null = null;
 async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
+  marcarBaseUsada();
   ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA).catch((err) => {
     ready = null;
     throw err;
@@ -976,22 +979,6 @@ const GROUP_TYPES = ['iglesia', 'celula', 'familia', 'amigos'];
 type Handler = (ctx: { sql: Sql; body: Json; request: Request }) => Promise<Json>;
 
 const actions: Record<string, Handler> = {
-  /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién: api/_uso.ts. */
-  /** Sumas de uso de un aparato (src/lib/medir.ts), sin cuenta: api/_uso.ts. */
-  async usoLote({ sql, body, request }) {
-    // Un robot que ejecuta la app (Googlebot y otros) no es una persona: no se cuenta.
-    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
-    await contarLote(sql, diaDelLote(body.dia), clavesDelLote(body.claves));
-    return { ok: true };
-  },
-
-  async usoApp({ sql, body, request }) {
-    if (esRobot(request.headers.get('user-agent'))) return { ok: true };
-    const plataforma = body.plataforma === 'ios' ? 'ios' : 'android';
-    await contarUso(sql, `app:${plataforma}:abierta`);
-    return { ok: true };
-  },
-
   async registrarse({ sql, body }) {
     const nombre = text(body.nombre, MAX_NAME, 'tu nombre');
     // El correo y la contraseña son opcionales: sin ellos la cuenta vive solo en este dispositivo.
@@ -1857,30 +1844,6 @@ const actions: Record<string, Handler> = {
     return { voces };
   },
 
-  /**
-   * «Leyendo contigo ahora»: el capítulo abierto avisa cada minuto y medio con un número al azar de esa visita (sin
-   * cuenta ni aparato) y recibe cuántas otras visitas lo tienen abierto en los últimos 3 minutos.
-   */
-  async latido({ sql, body }) {
-    const libro = typeof body.libro === 'string' && /^[a-z0-9]{2,4}$/.test(body.libro) ? body.libro : null;
-    const capitulo = Number(body.capitulo);
-    const token = typeof body.token === 'string' && /^[a-z0-9]{8,32}$/.test(body.token) ? body.token : null;
-    if (!libro || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150 || !token) throw new Fail('Pedido no válido');
-    const clave = `${libro}.${capitulo}`;
-    if (body.salir === true) {
-      await sql`delete from presencia where clave = ${clave} and token = ${token}`;
-      return { otros: 0 };
-    }
-    await sql`
-      insert into presencia (clave, token, t) values (${clave}, ${token}, now())
-      on conflict (clave, token) do update set t = now()`;
-    // De vez en cuando se limpia lo viejo (uno de cada 20 latidos).
-    if (Math.random() < 0.05) await sql`delete from presencia where t < now() - interval '10 minutes'`;
-    const [{ otros }] = await sql<{ otros: number }[]>`
-      select count(*)::int as otros from presencia where clave = ${clave} and token <> ${token} and t > now() - interval '3 minutes'`;
-    return { otros };
-  },
-
   async videoZarza({ sql, body, request }) {
     const id = uuid(body.id);
     const [m] = await sql<{ id: string; tipo: string; urls: string[]; texto: string | null; formato: string }[]>`
@@ -2662,6 +2625,57 @@ async function leave(sql: Sql, groupId: string, userId: string) {
   await removePhoto(fotoSuelta);
 }
 
+/** Lo que se contesta sin despertar la base (api/_sinBase.ts). `base` la abre solo si de verdad hace falta. */
+type HandlerSinBase = (ctx: { base: () => Promise<Sql>; body: Json; request: Request }) => Promise<Json>;
+
+/** Una acción de siempre, con la base abierta al momento. */
+const conBase = (nombre: string): HandlerSinBase => async ({ base, body, request }) => actions[nombre]({ sql: await base(), body, request });
+
+/** Lo que ven todos igual, recordado: fresco unos minutos y, si la base duerme, hasta `maximo`. */
+const recordada =
+  (nombre: string, fresco: number, maximo: number, clave: (body: Json) => string = () => ''): HandlerSinBase =>
+  (ctx) => recordado(`${nombre}:${clave(ctx.body)}`, { fresco, maximo }, () => conBase(nombre)(ctx));
+
+const MIN = 60_000;
+
+const sinBase: Record<string, HandlerSinBase> = {
+  /** Sumas de uso de un aparato (src/lib/medir.ts), sin cuenta: se juntan y se guardan después (api/_uso.ts). */
+  async usoLote({ body, request }) {
+    // Un robot que ejecuta la app (Googlebot y otros) no es una persona: no se cuenta.
+    if (!esRobot(request.headers.get('user-agent'))) juntarLote(diaDelLote(body.dia), clavesDelLote(body.claves));
+    return { ok: true };
+  },
+
+  /** La app nativa avisa una vez al día que se abrió (src/lib/medir.ts), sin decir quién. */
+  async usoApp({ body, request }) {
+    if (!esRobot(request.headers.get('user-agent'))) juntarUso(`app:${body.plataforma === 'ios' ? 'ios' : 'android'}:abierta`);
+    return { ok: true };
+  },
+
+  /**
+   * «Leyendo contigo ahora»: el capítulo abierto avisa cada minuto y medio con un número al azar de esa visita (sin
+   * cuenta ni aparato) y recibe cuántas otras visitas lo tienen abierto en los últimos 3 minutos. Vive en memoria: antes
+   * cada latido escribía en la base y un solo lector la mantenía despierta toda la noche.
+   */
+  async latido({ body }) {
+    const libro = typeof body.libro === 'string' && /^[a-z0-9]{2,4}$/.test(body.libro) ? body.libro : null;
+    const capitulo = Number(body.capitulo);
+    const token = typeof body.token === 'string' && /^[a-z0-9]{8,32}$/.test(body.token) ? body.token : null;
+    if (!libro || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150 || !token) throw new Fail('Pedido no válido');
+    return { otros: latir(`${libro}.${capitulo}`, token, body.salir === true) };
+  },
+
+  // Números de toda la comunidad, iguales para todos: no cambian en unos minutos.
+  enPlanes: recordada('enPlanes', 15 * MIN, 6 * 60 * MIN),
+  planDescubrir: recordada('planDescubrir', 5 * MIN, 60 * MIN),
+  vocesDelPasaje: recordada('vocesDelPasaje', 10 * MIN, 60 * MIN, (b) => `${String(b.libro).slice(0, 8)}.${Number(b.capitulo) | 0}.${Number(b.versiculo) | 0}`),
+  /** Sin cuenta, Hoy en la comunidad son solo los números de todos; con cuenta trae lo de cada quien. */
+  async comunidadHoy(ctx) {
+    if (ctx.request.headers.get('authorization')) return conBase('comunidadHoy')(ctx);
+    return recordada('comunidadHoy', 10 * MIN, 60 * MIN)(ctx);
+  },
+};
+
 export async function POST(request: Request) {
   // Los avisos de Stripe (aportes en la web, api/_sembrar.ts) llegan aquí con ?stripe=1 y el cuerpo firmado tal cual.
   if (new URL(request.url).searchParams.has('stripe')) {
@@ -2678,12 +2692,17 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: 'JSON no válido' }, { status: 400 });
   }
-  const action = typeof body.accion === 'string' ? actions[body.accion] : undefined;
-  if (!action || !Object.hasOwn(actions, body.accion as string)) {
+  const accion = typeof body.accion === 'string' ? body.accion : '';
+  const ligera = Object.hasOwn(sinBase, accion) ? sinBase[accion] : undefined;
+  const action = Object.hasOwn(actions, accion) ? actions[accion] : undefined;
+  if (!ligera && !action) {
     return Response.json({ error: 'Acción no válida' }, { status: 400 });
   }
   try {
-    const result = await action({ sql: await db(), body, request });
+    const result = ligera ? await ligera({ base: db, body, request }) : await action!({ sql: await db(), body, request });
+    // Lo juntado de uso se guarda cuando la base ya está despierta, o cuando lleva demasiado esperando.
+    const uso = usoPorGuardar();
+    if (uso === 'ya' || (uso && baseDespierta())) waitUntil(db().then(guardarUso).catch(() => {}));
     return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     if (err instanceof Fail) return Response.json({ error: err.message }, { status: err.status });
