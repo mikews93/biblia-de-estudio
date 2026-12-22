@@ -1,7 +1,7 @@
 // Capturas del interlineal dentro del reto (no es una prueba): node e2e/capturas-reto-interlineal.mjs <carpeta>, con el
 // servidor de pruebas corriendo (npx tsx e2e/support/server.ts) y CHROMIUM con la ruta del navegador. Un reto de
-// Salmos 1 con una pregunta del hebreo: leer con el interlineal, la pregunta con «Ver Salmos 1 en hebreo», la hoja con
-// el versículo 2 marcado y la ficha de la palabra.
+// Salmos 1 con una pregunta del hebreo: el lector con la franja del reto, la píldora al bajar, «Ya lo leí» al final, la
+// pregunta con «Ver Salmos 1 en hebreo» y el lector en el versículo 2 con el interlineal.
 import { chromium, devices } from '@playwright/test';
 
 const BASE = 'http://localhost:8081';
@@ -67,25 +67,30 @@ for (const [pre, opciones] of [
   await p.goto(`${BASE}/r/${codigo}`);
   await p.getByTestId('reto-leer').first().waitFor({ timeout: 30_000 });
   await wait(800);
+  // Leer: el lector de siempre, con la franja del reto arriba y el interlineal puesto (hay una pregunta del hebreo).
   await p.getByTestId('reto-leer').first().click();
-  await p.getByTestId('reto-interlineal').waitFor({ timeout: 20_000 });
+  await p.getByTestId('reto-franja').waitFor({ timeout: 20_000 });
+  await wait(1500);
+  await shot(p, `${pre}-1-lector-con-franja`);
+  // Al bajar, la franja queda como píldora flotante.
+  const vp = p.viewportSize();
+  await p.mouse.move(vp.width / 2, vp.height / 2);
+  await p.mouse.wheel(0, 900);
+  await p.getByTestId('reto-volver-flota').waitFor({ timeout: 10_000 });
   await wait(900);
-  await shot(p, `${pre}-1-leer-interlineal`);
+  await shot(p, `${pre}-2-pildora-al-bajar`);
+  await p.getByTestId('reto-fin-lectura').scrollIntoViewIfNeeded();
+  await wait(900);
+  await shot(p, `${pre}-3-fin-ya-lo-lei`);
   await p.getByTestId('reto-leido').click();
-  await p.getByTestId('reto-ver-texto').waitFor();
-  await wait(700);
-  await shot(p, `${pre}-2-pregunta`);
+  await p.getByTestId('reto-ver-texto').waitFor({ timeout: 15_000 });
+  await wait(800);
+  await shot(p, `${pre}-4-pregunta`);
+  // Desde la pregunta: el lector en el versículo 2, con el interlineal.
   await p.getByTestId('reto-ver-texto').click();
-  await p.getByTestId('reto-pasaje').getByTestId('reto-interlineal').waitFor({ timeout: 20_000 });
-  await wait(900);
-  await shot(p, `${pre}-3-hoja-versiculo-2`);
-  // La palabra «yehgeh» del versículo 2: su ficha.
-  const palabra = p.getByTestId('reto-pasaje').getByLabel(/, medita$/).first();
-  if (await palabra.count()) {
-    await palabra.click();
-    await wait(1500);
-    await shot(p, `${pre}-4-ficha-palabra`);
-  } else console.log('sin la palabra yehgeh');
+  await p.getByTestId('reto-volver-flota').or(p.getByTestId('reto-franja')).first().waitFor({ timeout: 20_000 });
+  await wait(2000);
+  await shot(p, `${pre}-5-lector-versiculo-2`);
   await ctx.close();
 }
 await browser.close();

@@ -88,6 +88,7 @@ import {
   TalkIcon,
 } from '@/components/icons';
 import { abrirHilo } from '@/components/Promesas';
+import { FinReto, FranjaReto, PildoraReto } from '@/components/reto/RetoEnLector';
 import { hilosEn } from '@/lib/promesas';
 import { chrome, setChromeHidden, useAutoHide } from '@/lib/chrome';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -99,7 +100,13 @@ import { useVersionPodcast } from '@/lib/herramientas';
 
 import { t as tr } from '@/lib/i18n';
 export default function Reader() {
-  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string; abrir?: string }>();
+  const params = useLocalSearchParams<{ book: string; chapter: string; verse?: string; v?: string; estudiar?: string; comentario?: string; llegada?: string; abrir?: string; reto?: string; interlineal?: string }>();
+  // Desde un reto (?reto=CODIGO): la franja para volver a las preguntas; ?interlineal=1 si la pregunta es del original.
+  const retoCodigo = typeof params.reto === 'string' && params.reto ? params.reto : undefined;
+  const [interlinealPedido, setInterlinealPedido] = useState(params.interlineal === '1');
+  const [retoLejos, setRetoLejos] = useState(false);
+  // Alto de lo que va desde «Ya lo leí» hasta el final del capítulo.
+  const colaReto = useRef(0);
   const bookId = bookIdFromParam(params.book);
   const chapter = Number(params.chapter);
   const verseParam = params.verse ?? params.v; // ?v= es el formato antiguo
@@ -275,7 +282,7 @@ export default function Reader() {
   const listening = useAudioSelect((a) => a.open && a.kind === 'original' && a.book === bookId && a.chapter === chapter);
   const spokenVerse = useSpoken((w) => w?.verse ?? 0);
   const verseY = useRef<Record<number, number>>({});
-  const interlinearOn = settings.study || listening;
+  const interlinearOn = settings.study || interlinealPedido || listening;
 
   useEffect(() => {
     if (interlinearOn && book?.interlinear) getInterlinear(bookId, chapter).then(setInterlinear).catch(() => {});
@@ -727,8 +734,9 @@ export default function Reader() {
                 label: tr('Interlineal'),
                 hint: tr('Ver cada palabra en {original} debajo del texto, con su significado', { original: original(book).name }),
                 icon: (c: string) => <InterlinearIcon color={c} size={22} letter={original(book).icon} />,
-                onPress: () => update({ study: !settings.study }),
-                on: settings.study,
+                // Si lo puso un reto, apagarlo solo quita ese pedido; el ajuste de la persona no cambia.
+                onPress: () => (interlinealPedido ? setInterlinealPedido(false) : update({ study: !settings.study })),
+                on: settings.study || interlinealPedido,
               },
             ]
           : []),
@@ -968,8 +976,13 @@ export default function Reader() {
           revisarFin(contentOffset.y);
           setProgress(max > 0 ? Math.min(1, Math.max(0, contentOffset.y / max)) : 1);
           autoHide.onScroll(e);
+          if (retoCodigo) {
+            const lejos = contentOffset.y > 220 && contentOffset.y + layoutMeasurement.height < contentSize.height - colaReto.current + 60;
+            if (lejos !== retoLejos) setRetoLejos(lejos);
+          }
         }}
       >
+        {retoCodigo && <FranjaReto codigo={retoCodigo} colors={colors} />}
         {book && (
           <View style={styles.chapterHead}>
             <Text style={[styles.bookName, { color: colors.accent }]}>{book.name}</Text>
@@ -1194,11 +1207,27 @@ export default function Reader() {
         )}
         {/* Como en YouVersion: al terminar el texto, una píldora con el titular que abre el aviso completo. */}
         {verses && <CreditoCapitulo version={version} colors={colors} deLaApi={extras?.copyright} />}
-        {verses && book && (
-          <ChapterEnd book={book} chapter={chapter} colors={colors} alFinal={alFinal === `${bookId}/${chapter}`} />
+        {verses && retoCodigo && book ? (
+          // Se mide el alto de todo lo que va desde «Ya lo leí» hasta abajo (en la web onLayout solo avisa si cambia el
+          // tamaño, no la posición): con eso a la vista, la píldora sobra.
+          <View onLayout={(e) => (colaReto.current = e.nativeEvent.layout.height)}>
+            <FinReto codigo={retoCodigo} book={bookId} chapter={chapter} colors={colors} />
+            <ChapterEnd book={book} chapter={chapter} colors={colors} alFinal={alFinal === `${bookId}/${chapter}`} />
+          </View>
+        ) : (
+          verses && book && <ChapterEnd book={book} chapter={chapter} colors={colors} alFinal={alFinal === `${bookId}/${chapter}`} />
         )}
       </ScrollView>
       {hoja.capa}
+      {retoCodigo && retoLejos && selected === null && !arrastrando && (
+        // Encima de la píldora de capítulos; cuando esa se esconde al bajar, esta baja a su sitio y sigue a la vista.
+        <Animated.View
+          pointerEvents="box-none"
+          style={[styles.navWrap, { bottom: 84, transform: [{ translateY: chrome.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }]}
+        >
+          <PildoraReto codigo={retoCodigo} colors={colors} />
+        </Animated.View>
+      )}
 
       {/* Mientras se arrastra el dedo para elegir varios, la barra no tapa el texto: sale al soltar. */}
       {arrastrando ? null : selected !== null && book && verses ? (

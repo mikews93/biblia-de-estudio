@@ -18,7 +18,7 @@ import { type Book, type Word, getBooks, getChapter, getInterlinear } from '@/li
 import { original } from '@/lib/original';
 import { useCapitulo } from '@/lib/enVersion';
 import { leerCita } from '@/lib/eventos';
-import { markChapterRead, useProgress } from '@/lib/progress';
+import { useProgress } from '@/lib/progress';
 import { abiertaReto, enlaceReto, invitarAlReto, mensajeReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
 import {
   type ResultadoPregunta,
@@ -38,12 +38,12 @@ import {
   quedan,
 } from '@/lib/retoTexto';
 import { network } from '@/lib/social';
-import { verseHref } from '@/lib/routes';
-import { type Colors, serif, useColors, useSettings } from '@/lib/theme';
+import { chapterHref, verseHref } from '@/lib/routes';
+import { type Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
-type Paso = 'portada' | 'leer' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
+type Paso = 'portada' | 'pregunta' | 'versiculo' | 'abierta' | 'final' | 'repaso';
 type Verso = { cita: string; antes: string; despues: string; palabra: string };
 /** Lo que se lee antes de las preguntas: el capítulo entero o, si el reto es de unos versículos, solo esos. */
 type Lectura = { book: string; chapter: number; from: number | null; to: number | null; titulo: string };
@@ -143,21 +143,18 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {paso === 'portada' ? (
-        <Portada reto={reto} lectura={lectura} colors={colors} top={insets.top} onLeer={() => setPaso('leer')} onEmpezar={() => (setPaso('pregunta'), setI(0))} />
-      ) : paso === 'leer' && lectura ? (
-        <Leer
+        <Portada
+          reto={reto}
           lectura={lectura}
-          libro={libro}
-          conOriginal={pideOriginal}
           colors={colors}
           top={insets.top}
-          bottom={insets.bottom}
-          onVolver={() => setPaso('portada')}
-          onListo={() => {
-            if (lectura.from === null) void markChapterRead(lectura.book, lectura.chapter);
+          onLeer={() => {
+            // Se lee en el lector de siempre, con todas sus herramientas; al volver, las preguntas esperan aquí.
             setPaso('pregunta');
             setI(0);
+            if (lectura) leerEnLector(reto.codigo, lectura, pideOriginal);
           }}
+          onEmpezar={() => (setPaso('pregunta'), setI(0))}
         />
       ) : (
         <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
@@ -175,7 +172,6 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
               lectura={lectura}
               libro={libro}
               onCita={setCita}
-              onPasaje={setPasaje}
               onRespondida={(res) => {
                 const resultados = [...reto.yo.resultados];
                 resultados[i] = res;
@@ -367,7 +363,6 @@ function Pregunta({
   por,
   lectura,
   libro,
-  onPasaje,
 }: {
   reto: RetoVista;
   i: number;
@@ -375,7 +370,6 @@ function Pregunta({
   colors: Colors;
   lectura: Lectura | null;
   libro?: Book;
-  onPasaje: (p: Pasaje) => void;
   onCita: (cita: string) => void;
   onRespondida: (r: ResultadoPregunta) => void;
   onSiguiente: () => void;
@@ -407,11 +401,7 @@ function Pregunta({
   const marcar = versoDe(q.texto);
   const verTexto = () =>
     lectura &&
-    onPasaje({
-      ...lectura,
-      interlineal: delOriginal,
-      marcar: marcar !== null && (lectura.from === null || (marcar >= lectura.from && marcar <= (lectura.to ?? lectura.from))) ? marcar : null,
-    });
+    leerEnLector(reto.codigo, lectura, delOriginal, marcar !== null && (lectura.from === null || (marcar >= lectura.from && marcar <= (lectura.to ?? lectura.from))) ? marcar : null);
 
   return (
     <Appear style={{ gap: 14 }}>
@@ -875,55 +865,15 @@ function InterruptorInterlineal({ libro, value, onChange, pide }: { libro?: Book
   );
 }
 
-/** Leer el capítulo dentro del reto: sin salir a la Biblia y volver. Al terminar, las preguntas. */
-function Leer({
-  lectura,
-  libro,
-  conOriginal,
-  colors,
-  top,
-  bottom,
-  onVolver,
-  onListo,
-}: {
-  lectura: Lectura;
-  libro?: Book;
-  /** Alguna pregunta es sobre el hebreo o el griego: el interlineal empieza puesto. */
-  conOriginal: boolean;
-  colors: Colors;
-  top: number;
-  bottom: number;
-  onVolver: () => void;
-  onListo: () => void;
-}) {
-  const { settings } = useSettings();
-  const [interlineal, setInterlineal] = useState(conOriginal || settings.study);
-  return (
-    <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: top + 12, paddingBottom: bottom + 28 }]}>
-      <View style={styles.avance}>
-        <Pressable onPress={onVolver} accessibilityRole="button" accessibilityLabel={t('Volver')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <ChevronLeftIcon color={colors.text} size={20} />
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.kicker, { color: colors.warm }]}>{t('Antes de las preguntas')}</Text>
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{t('Léelo con calma. Las preguntas te esperan al final.')}</Text>
-        </View>
-      </View>
-      <Appear style={{ gap: 16 }}>
-        <Text style={[styles.titulo, { color: colors.text }]} accessibilityRole="header">
-          {lectura.titulo}
-        </Text>
-        <InterruptorInterlineal libro={libro} value={interlineal} onChange={setInterlineal} pide={conOriginal} />
-        <TextoLectura lectura={lectura} libro={libro} colors={colors} tamano={settings.fontSize} interlineal={interlineal} />
-      </Appear>
-      <View style={[styles.finLectura, { borderColor: colors.border }]}>
-        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
-          {lectura.from === null ? t('Al seguir, el capítulo cuenta como leído.') : t('Listo el pasaje.')}
-        </Text>
-        <Boton colors={colors} label={t('Ya lo leí · Ir a las preguntas')} icon={<ChevronRightIcon color={colors.background} size={18} />} onPress={onListo} testID="reto-leido" />
-      </View>
-    </ScrollView>
-  );
+/**
+ * Leer en el lector de siempre (interlineal, comentarios, estudio, audio), con la franja del reto para volver a las
+ * preguntas (src/components/reto/RetoEnLector.tsx). Con «interlineal», el lector lo abre puesto; con «verso», va a él.
+ */
+function leerEnLector(codigo: string, lectura: Lectura, interlineal: boolean, verso: number | null = null) {
+  const v = verso ?? lectura.from;
+  const ruta = v ? verseHref(lectura.book, lectura.chapter, v) : chapterHref(lectura.book, lectura.chapter);
+  const q = `?reto=${encodeURIComponent(codigo)}${interlineal ? '&interlineal=1' : ''}`;
+  navigate(() => router.push(`${ruta}${q}` as never), 'forward');
 }
 
 /**

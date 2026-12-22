@@ -3740,6 +3740,10 @@ const en: Record<string, string> = {
   "Toca una palabra para ver qué significa.": "Tap a word to see what it means.",
   "Hay preguntas sobre palabras en {original}: aquí ves cada una bajo el texto.": "Some questions ask about words in {original}: here you see each one under the text.",
   "Cada palabra en {original} bajo el texto. Tócala para ver qué significa.": "Each word in {original} under the text. Tap it to see what it means.",
+  "Estás en un reto": "You're in a challenge",
+  "Lee con todas las herramientas. Las preguntas te esperan.": "Read with every tool. The questions are waiting.",
+  "Volver a las preguntas": "Back to the questions",
+  "Listo el capítulo": "Chapter done",
 };
 
 export default en;
