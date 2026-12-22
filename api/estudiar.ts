@@ -1072,6 +1072,26 @@ async function saveStudy(clave: string, saved: Saved, modelo: string) {
   }
 }
 
+/** Dónde está un estudio escrito de antemano (pipeline/estudios.ts). Lleva las versiones de la clave: si cambian, deja de servirse. */
+export const rutaEstudio = (modo: 'devocional' | 'profundo-detallado', libro: string, capitulo: number, versiculo: number) =>
+  `estudios/${STUDY_VERSION}-${MARCAS}/${modo}/${libro}/${capitulo}/${versiculo}.json`;
+
+/**
+ * El estudio o devocional de un versículo escrito de antemano en una sesión, sin la API (2026-12-22). No copia
+ * versículos: los enseña con marcas ⟪Juan 3:16⟫, que la app llena con la versión de cada persona, así que uno solo
+ * sirve para todas las versiones. Se guarda en estudios_ia como si lo hubiera escrito la IA.
+ */
+async function estudioDeAntemano(request: Request, clave: string, ruta: string): Promise<Saved | null> {
+  const estudio =
+    (await load<Saved | null>(ruta, null)) ??
+    (await fetch(new URL(`/data/${ruta}`, request.url), { signal: AbortSignal.timeout(8000) })
+      .then((r) => (r.ok ? (r.json() as Promise<Saved>) : null))
+      .catch(() => null));
+  if (!estudio?.texto) return null;
+  await saveStudy(clave, estudio, 'de-antemano');
+  return estudio;
+}
+
 const ndjson = (events: object[]) =>
   new Response(events.map((e) => JSON.stringify(e) + '\n').join(''), {
     headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
@@ -1908,6 +1928,12 @@ export async function POST(request: Request) {
       : null;
   const clave = claveEs && conIdioma(claveEs, idioma);
 
+  // El devocional y el estudio profundo de un versículo, en español y para adultos, pueden estar escritos de antemano.
+  const antemano =
+    clave && idioma === 'es' && !frecuente && !jovenes && verse && !hasta && (devocional || detallado) && word === undefined
+      ? rutaEstudio(devocional ? 'devocional' : 'profundo-detallado', book.id, chapter, verse)
+      : null;
+
   if (body.senales !== undefined || body.senal !== undefined) {
     if (!clave || frecuente) return badRequest('Pedido no válido');
     return senalesPost(request, body, clave, book, chapter, verse);
@@ -1916,7 +1942,7 @@ export async function POST(request: Request) {
   if ((guardada || clave) && !body.nueva) {
     const guardado = guardada
       ? ((await savedTool(guardada, book.id, chapter)) ?? (podcast ? await guionDeAntemano(request, version.id, guardada, book.id, chapter) : null))
-      : await savedStudy(clave!);
+      : ((await savedStudy(clave!)) ?? (antemano ? await estudioDeAntemano(request, clave!, antemano) : null));
     const saved = guardado && guardada ? await podcastSinIngles(guardada, book.id, chapter, guardado) : guardado;
     if (saved) {
       return ndjson([
@@ -2504,6 +2530,30 @@ export async function encargoPodcast(request: Request, bookId: string, chapter: 
     clave: conVersion('podcast', version.id),
     system: SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM + PODCAST_SYSTEM,
     task: HERRAMIENTAS.podcast(book, chapter, hasOriginal && book.interlinear),
+    docs: docs.map((d) => ({
+      title: d.param.title ?? '',
+      blocks: (d.param.source as { content: { text: string }[] }).content.map((c, i) => ({ text: c.text, meta: d.metas[i] })),
+    })),
+  };
+}
+
+/**
+ * El encargo del devocional y del estudio profundo de un versículo, para escribirlos de antemano en una sesión, sin la
+ * API (pipeline/estudios.ts). Los dos salen de los mismos documentos. Se piden como para una versión con derechos: con
+ * marcas ⟪⟫ en vez de copiar versículos, para que sirvan en todas las versiones.
+ */
+export async function encargoEstudio(request: Request, bookId: string, chapter: number, verse: number) {
+  const books = await load<Book[]>('books.json');
+  const book = books.find((b) => b.id === bookId);
+  if (!book) throw new Error(`Libro desconocido: ${bookId}`);
+  const version = await lectura('nbla');
+  if (!version) throw new Error('Falta la versión con marcas');
+  const biblia = new Biblia(request, version, books);
+  const { docs, hasOriginal } = await buildSources(biblia, book, chapter, verse, undefined, true);
+  return {
+    system: SYSTEM + versionSystem(version, true) + TOOLS_SYSTEM,
+    devocional: DEVOCIONAL_SYSTEM.trim() + '\n\n' + devotionalTask(book, chapter, verse),
+    profundo: PROFUNDO_SYSTEM.trim() + '\n\n' + studyTask(book, chapter, verse, hasOriginal && book.interlinear),
     docs: docs.map((d) => ({
       title: d.param.title ?? '',
       blocks: (d.param.source as { content: { text: string }[] }).content.map((c, i) => ({ text: c.text, meta: d.metas[i] })),
