@@ -67,27 +67,64 @@ export const clavesDelLote = (claves: unknown): string[] =>
   Array.isArray(claves) ? [...new Set(claves.filter(claveDeUsoValida))].slice(0, MAX_LOTE) : [];
 
 /**
- * Un lote del aparato (src/lib/medir.ts): suma uno a cada clave en el día del aparato y lo pasa a Quilate (ADR 0009 de
- * Quilate), donde se ve junto a las trazas. Sin cuenta, sin aparato, sin dirección.
+ * Un lote del aparato (src/lib/medir.ts): se junta en la memoria de la instancia (cada clave suma uno en el día del
+ * aparato) y se pasa a Quilate (ADR 0009 de Quilate), donde se ve junto a las trazas. Sin cuenta, sin aparato, sin
+ * dirección. A la base va después con guardarUso, cuando ya está despierta por otra cosa o cuando lo juntado tiene
+ * GUARDAR_USO_CADA: así contar a quien entra sin cuenta no despierta Neon en cada visita (api/_sinBase.ts).
  */
-export async function contarLote(sql: Sql, dia: string, claves: string[]) {
+export function juntarLote(dia: string, claves: string[]) {
   if (!claves.length) return;
+  juntar(dia, claves);
+  // Cada video de Rvela (`medio:…`) se queda aquí: a Quilate solo van las sumas por clase.
+  const generales = claves.filter((c) => !c.startsWith('medio:'));
+  if (generales.length) waitUntil(aQuilate(dia, generales));
+}
+
+/** «La app nativa se abrió hoy», junto con lo demás (ver juntarLote). */
+export function juntarUso(clave: string, ahora = new Date()) {
+  if (claveValida(clave)) juntar(diaColombia(ahora), [clave]);
+}
+
+/** Cada cuánto, a lo más, lo juntado espera a que la base despierte sola antes de despertarla para guardarlo. */
+export const GUARDAR_USO_CADA = 20 * 60_000;
+
+const juntado = new Map<string, number>();
+let juntadoDesde = 0;
+
+function juntar(dia: string, claves: string[], ahora = Date.now()) {
+  if (!juntado.size) juntadoDesde = ahora;
+  for (const clave of claves) juntado.set(`${dia}|${clave}`, (juntado.get(`${dia}|${clave}`) ?? 0) + 1);
+}
+
+/** null si no hay nada por guardar; 'ya' si lo juntado lleva GUARDAR_USO_CADA esperando; si no, 'luego'. */
+export function usoPorGuardar(ahora = Date.now()): 'ya' | 'luego' | null {
+  if (!juntado.size) return null;
+  return ahora - juntadoDesde >= GUARDAR_USO_CADA ? 'ya' : 'luego';
+}
+
+/** Pasa a uso_diario lo juntado en esta instancia. Si falla, se queda para la próxima vez. */
+export async function guardarUso(sql: Sql) {
+  if (!juntado.size) return;
+  const filas = [...juntado].map(([k, n]) => {
+    const i = k.indexOf('|');
+    return { dia: k.slice(0, i), clave: k.slice(i + 1), n };
+  });
+  const desde = juntadoDesde;
+  juntado.clear();
   try {
     listo ??= migrar(sql, USO_SCHEMA).catch((err) => {
       listo = null;
       throw err;
     });
     await listo;
-    const filas = claves.map((clave) => ({ dia, clave, n: 1 }));
     await sql`
       insert into uso_diario ${sql(filas, 'dia', 'clave', 'n')}
-      on conflict (dia, clave) do update set n = uso_diario.n + 1`;
+      on conflict (dia, clave) do update set n = uso_diario.n + excluded.n`;
   } catch (err) {
     console.error('uso', err);
+    if (!juntado.size) juntadoDesde = desde;
+    for (const f of filas) juntado.set(`${f.dia}|${f.clave}`, (juntado.get(`${f.dia}|${f.clave}`) ?? 0) + f.n);
   }
-  // Cada video de Rvela (`medio:…`) se queda aquí: a Quilate solo van las sumas por clase.
-  const generales = claves.filter((c) => !c.startsWith('medio:'));
-  if (generales.length) waitUntil(aQuilate(dia, generales));
 }
 
 /** Manda las sumas a Quilate (`POST /v1/uso`). Sin QUILATE_URL/QUILATE_KEY no hace nada; si falla, no pasa nada. */
