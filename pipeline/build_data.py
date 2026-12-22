@@ -719,10 +719,12 @@ def main():
 
 
 def copy_guiones(out):
-    """Los guiones del pódcast escritos de antemano (pipeline/guiones_podcast.ts): la app los sirve sin la IA."""
-    src = ROOT / "guiones"
-    if src.is_dir():
-        shutil.copytree(src, out / "guiones", dirs_exist_ok=True)
+    """Los guiones del pódcast (pipeline/guiones_podcast.ts) y los estudios (pipeline/estudios.ts) escritos de
+    antemano: la app los sirve sin la IA."""
+    for carpeta in ("guiones", "estudios"):
+        src = ROOT / carpeta
+        if src.is_dir():
+            shutil.copytree(src, out / carpeta, dirs_exist_ok=True)
 
 
 def build_downloads(out, books):
