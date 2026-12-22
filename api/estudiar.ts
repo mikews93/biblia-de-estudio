@@ -1073,11 +1073,11 @@ async function saveStudy(clave: string, saved: Saved, modelo: string) {
 }
 
 /** Dónde está un estudio escrito de antemano (pipeline/estudios.ts). Lleva las versiones de la clave: si cambian, deja de servirse. */
-export const rutaEstudio = (modo: 'devocional' | 'profundo-detallado', libro: string, capitulo: number, versiculo: number) =>
-  `estudios/${STUDY_VERSION}-${MARCAS}/${modo}/${libro}/${capitulo}/${versiculo}.json`;
+export const rutaEstudio = (modo: 'devocional' | 'profundo-detallado', libro: string, capitulo: number, versiculo?: number) =>
+  `estudios/${STUDY_VERSION}-${MARCAS}/${modo}/${libro}/${capitulo}/${versiculo ?? 'capitulo'}.json`;
 
 /**
- * El estudio o devocional de un versículo escrito de antemano en una sesión, sin la API (2026-12-22). No copia
+ * El estudio o devocional de un versículo o de un capítulo entero escrito de antemano en una sesión, sin la API (2026-12-22). No copia
  * versículos: los enseña con marcas ⟪Juan 3:16⟫, que la app llena con la versión de cada persona, así que uno solo
  * sirve para todas las versiones. Se guarda en estudios_ia como si lo hubiera escrito la IA. Las pruebas que miran lo
  * que recibe y contesta la IA simulada lo apagan con SIN_ESTUDIOS_DE_ANTEMANO, para no depender de qué hay escrito.
@@ -1930,9 +1930,9 @@ export async function POST(request: Request) {
       : null;
   const clave = claveEs && conIdioma(claveEs, idioma);
 
-  // El devocional y el estudio profundo de un versículo, en español y para adultos, pueden estar escritos de antemano.
+  // El devocional y el estudio profundo de un versículo o un capítulo, en español y para adultos, pueden estar escritos de antemano.
   const antemano =
-    clave && idioma === 'es' && !frecuente && !jovenes && verse && !hasta && (devocional || detallado) && word === undefined
+    clave && idioma === 'es' && !frecuente && !jovenes && !hasta && (devocional || detallado) && word === undefined
       ? rutaEstudio(devocional ? 'devocional' : 'profundo-detallado', book.id, chapter, verse)
       : null;
 
@@ -2540,11 +2540,11 @@ export async function encargoPodcast(request: Request, bookId: string, chapter: 
 }
 
 /**
- * El encargo del devocional y del estudio profundo de un versículo, para escribirlos de antemano en una sesión, sin la
+ * El encargo del devocional y del estudio profundo de un versículo o de un capítulo, para escribirlos de antemano en una sesión, sin la
  * API (pipeline/estudios.ts). Los dos salen de los mismos documentos. Se piden como para una versión con derechos: con
  * marcas ⟪⟫ en vez de copiar versículos, para que sirvan en todas las versiones.
  */
-export async function encargoEstudio(request: Request, bookId: string, chapter: number, verse: number) {
+export async function encargoEstudio(request: Request, bookId: string, chapter: number, verse?: number) {
   const books = await load<Book[]>('books.json');
   const book = books.find((b) => b.id === bookId);
   if (!book) throw new Error(`Libro desconocido: ${bookId}`);
