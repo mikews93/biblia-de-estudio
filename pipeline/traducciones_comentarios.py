@@ -98,11 +98,14 @@ def pendientes(fuente, libros):
 
 def problemas(en, es):
     out = []
+    # Residuo del módulo de Calvino, no es texto suyo: la traducción lo omite y une la frase que partía.
+    residuos = en.count("{Bogus footnote}")
+    en = re.sub(r"(?m)^\s*\{Bogus footnote\}\s*$", "", en).strip()
     if sorted(MARCA.findall(en)) != sorted(MARCA.findall(es)):
         out.append("las marcas ⟦…⟧ no coinciden")
     pe = len([p for p in en.split("\n\n") if p.strip()])
     ps = len([p for p in es.split("\n\n") if p.strip()])
-    if pe != ps:
+    if not pe - residuos <= ps <= pe:
         out.append(f"párrafos {pe} → {ps}")
     if not es.strip():
         out.append("vacía")
