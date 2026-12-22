@@ -54,6 +54,7 @@ import {
   indice,
   partes as partesSermon,
   quien,
+  sermonEs,
   sermonTexto,
 } from './_sermones';
 import { entrada, etiqueta, tema } from './_diccionario';
@@ -623,7 +624,7 @@ async function sermonKey(request: Request, body: Record<string, unknown>) {
     fuente,
     libro: { ...libro, id: info.id },
     capitulo: 0,
-    seccion: { desde: 0, hasta: 0, titulo: '', partes },
+    seccion: { desde: 0, hasta: 0, titulo: '', partes, es: await sermonEs(request, info.id, partes.length) },
     parte,
     sermon: info,
   };
@@ -648,6 +649,14 @@ async function getSermon(request: Request, id: string) {
     select parte, texto, estado from comentarios_es
     where fuente = 'sermon' and libro = ${info.id} and capitulo = 0 and desde = 0 and texto is not null
     order by parte`;
+  // Lo traducido de antemano (pipeline/traducciones_sermones.py) va primero; la base completa lo que falte.
+  for (const [parte, texto] of (await sermonEs(request, info.id, partes.length)).entries()) {
+    if (!texto) continue;
+    const i = traducidas.findIndex((t) => t.parte === parte);
+    if (i >= 0) traducidas[i] = { parte, texto, estado: 'revisado' };
+    else traducidas.push({ parte, texto, estado: 'revisado' });
+  }
+  traducidas.sort((a, b) => a.parte - b.parte);
   const [titulo] = await sql<{ es: string }[]>`select es from sermones_titulos where id = ${info.id}`;
   return Response.json(
     { ...info, es: titulo?.es ?? info.es, cabecera: texto.cabecera, partes: partes.length, originales: partes, traducidas },
