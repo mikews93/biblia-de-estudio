@@ -3734,6 +3734,12 @@ const en: Record<string, string> = {
   "Según el diccionario de nombres bíblicos de Hitchcock (1869). Algunos significados antiguos son discutidos.": "From Hitchcock's Bible Names Dictionary (1869). Some older meanings are debated.",
   "Qué significa el nombre {nombre}": "What the name {nombre} means",
   "Qué significa {forma}": "What {forma} means",
+  "Ver {pasaje} en {original}": "See {pasaje} in {original}",
+  "Volver a leer {pasaje}": "Read {pasaje} again",
+  "Interlineal en {original}": "Interlinear in {original}",
+  "Toca una palabra para ver qué significa.": "Tap a word to see what it means.",
+  "Hay preguntas sobre palabras en {original}: aquí ves cada una bajo el texto.": "Some questions ask about words in {original}: here you see each one under the text.",
+  "Cada palabra en {original} bajo el texto. Tócala para ver qué significa.": "Each word in {original} under the text. Tap it to see what it means.",
 };
 
 export default en;

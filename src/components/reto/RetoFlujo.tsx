@@ -1,17 +1,21 @@
 import { router } from 'expo-router';
-import { Boton as DSBoton } from '@/components/ds/Boton';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { BotonIcono, Boton as DSBoton } from '@/components/ds/Boton';
+import { ComponentRef, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import Appear from '@/components/Appear';
 import AvisoDerechos from '@/components/AvisoDerechos';
-import { BooksIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, LockIcon, PeopleIcon, ShareIcon } from '@/components/icons';
+import { BooksIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, InterlinearIcon, LockIcon, PeopleIcon, ShareIcon } from '@/components/icons';
+import { FilaInterruptor } from '@/components/ds/Formas';
+import StudyVerse from '@/components/StudyVerse';
+import WordCard from '@/components/WordCard';
 import { Avatar } from '@/components/comunidad/ui';
 import { useAccount } from '@/lib/comunidad';
 import { lanzarConfeti } from '@/lib/confeti';
-import { type Book, getBooks, getChapter } from '@/lib/data';
+import { type Book, type Word, getBooks, getChapter, getInterlinear } from '@/lib/data';
+import { original } from '@/lib/original';
 import { useCapitulo } from '@/lib/enVersion';
 import { leerCita } from '@/lib/eventos';
 import { markChapterRead, useProgress } from '@/lib/progress';
@@ -43,6 +47,25 @@ type Paso = 'portada' | 'leer' | 'pregunta' | 'versiculo' | 'abierta' | 'final' 
 type Verso = { cita: string; antes: string; despues: string; palabra: string };
 /** Lo que se lee antes de las preguntas: el capítulo entero o, si el reto es de unos versículos, solo esos. */
 type Lectura = { book: string; chapter: number; from: number | null; to: number | null; titulo: string };
+/** Un pasaje en la hoja encima del reto: una cita, o la lectura del reto para mirarla mientras se responde. */
+type Pasaje = Lectura & {
+  /** Abrir con el interlineal puesto (la pregunta habla del hebreo o del griego). */
+  interlineal?: boolean;
+  /** El versículo del que habla la pregunta: se resalta y la hoja baja hasta él. */
+  marcar?: number | null;
+  /** Viene de una cita: se ofrece abrirla en la Biblia. */
+  cita?: boolean;
+};
+
+// Las preguntas que hablan de palabras en hebreo, arameo o griego necesitan el interlineal para responderse.
+const RE_ORIGINAL = /\b(hebre[oa]s?|griegos?|griegas?|arameos?|arameas?|original(es)?|transliteraci[oó]n)\b/i;
+const hablaDelOriginal = (texto: string) => RE_ORIGINAL.test(texto);
+/** «aparece en el versículo 2» → 2. */
+const versoDe = (texto: string) => {
+  const m = /vers[íi]culo\s+(\d+)/i.exec(texto);
+  return m ? Number(m[1]) : null;
+};
+const nombreOriginal = (libro: Book) => t(original(libro).name);
 const LETRAS = ['A', 'B', 'C', 'D'];
 
 /** Dónde retomar: lo que falta por responder. */
@@ -75,8 +98,15 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
   const [books, setBooks] = useState<Book[]>([]);
   const verso = useVerso(reto, books);
   const lectura = useMemo(() => lecturaDe(reto, books), [reto, books]);
-  // El pasaje de una cita que se abre sin salir del reto (tras responder o en el repaso).
-  const [cita, setCita] = useState<string | null>(null);
+  const libro = lectura ? books.find((b) => b.id === lectura.book) : undefined;
+  // ¿Alguna pregunta es sobre el hebreo o el griego? Entonces leer trae el interlineal puesto.
+  const pideOriginal = !!reto?.preguntas.some((q) => hablaDelOriginal(q.texto));
+  // El pasaje que se abre sin salir del reto: una cita (tras responder o en el repaso) o la lectura mientras se responde.
+  const [pasaje, setPasaje] = useState<Pasaje | null>(null);
+  const setCita = (cita: string) => {
+    const c = leerCita(cita, books);
+    if (c) setPasaje({ book: c.book, chapter: c.chapter, from: c.from ?? 1, to: c.to ?? c.from ?? 1, titulo: cita, cita: true });
+  };
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
@@ -117,6 +147,8 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
       ) : paso === 'leer' && lectura ? (
         <Leer
           lectura={lectura}
+          libro={libro}
+          conOriginal={pideOriginal}
           colors={colors}
           top={insets.top}
           bottom={insets.bottom}
@@ -140,7 +172,10 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
               i={i}
               por={por}
               colors={colors}
+              lectura={lectura}
+              libro={libro}
               onCita={setCita}
+              onPasaje={setPasaje}
               onRespondida={(res) => {
                 const resultados = [...reto.yo.resultados];
                 resultados[i] = res;
@@ -165,7 +200,7 @@ export default function RetoFlujo({ codigo, repaso = false, por }: { codigo: str
           {paso === 'final' && <Final reto={reto} colors={colors} onCambio={actualizar} />}
         </ScrollView>
       )}
-      <PasajeHoja cita={cita} books={books} colors={colors} onCerrar={() => setCita(null)} />
+      <PasajeHoja pasaje={pasaje} libro={pasaje ? books.find((b) => b.id === pasaje.book) : undefined} colors={colors} onCerrar={() => setPasaje(null)} />
     </View>
   );
 }
@@ -330,11 +365,17 @@ function Pregunta({
   onSiguiente,
   ultimaLabel,
   por,
+  lectura,
+  libro,
+  onPasaje,
 }: {
   reto: RetoVista;
   i: number;
   por?: string;
   colors: Colors;
+  lectura: Lectura | null;
+  libro?: Book;
+  onPasaje: (p: Pasaje) => void;
   onCita: (cita: string) => void;
   onRespondida: (r: ResultadoPregunta) => void;
   onSiguiente: () => void;
@@ -361,6 +402,16 @@ function Pregunta({
   };
   const cita = res?.cita ?? q.cita;
   const abrirCita = () => cita && onCita(cita);
+  // Mirar el texto sin salir de la pregunta; si pregunta por el hebreo o el griego, con el interlineal puesto.
+  const delOriginal = hablaDelOriginal(q.texto) && !!libro?.interlinear;
+  const marcar = versoDe(q.texto);
+  const verTexto = () =>
+    lectura &&
+    onPasaje({
+      ...lectura,
+      interlineal: delOriginal,
+      marcar: marcar !== null && (lectura.from === null || (marcar >= lectura.from && marcar <= (lectura.to ?? lectura.from))) ? marcar : null,
+    });
 
   return (
     <Appear style={{ gap: 14 }}>
@@ -368,6 +419,18 @@ function Pregunta({
       <Text style={[res ? styles.preguntaChica : styles.pregunta, { color: colors.text }]} accessibilityRole="header">
         {q.texto}
       </Text>
+      {!res && lectura && (
+        <DSBoton
+          colors={colors}
+          variante="contorno"
+          tamano="chico"
+          label={delOriginal && libro ? t('Ver {pasaje} en {original}', { pasaje: lectura.titulo, original: nombreOriginal(libro) }) : t('Volver a leer {pasaje}', { pasaje: lectura.titulo })}
+          iconoNodo={delOriginal && libro ? <InterlinearIcon color={colors.text} size={18} letter={original(libro).icon} /> : <BooksIcon color={colors.text} size={16} />}
+          onPress={verTexto}
+          style={{ alignSelf: 'flex-start' }}
+          testID="reto-ver-texto"
+        />
+      )}
       <View style={{ gap: res ? 8 : 10 }}>
         {q.opciones.map((o, n) => {
           const correcta = res && n === res.correcta;
@@ -688,18 +751,102 @@ function lecturaDe(reto: RetoVista | null, books: Book[]): Lectura | null {
   return { book: reto.libro, chapter: reto.capitulo, from: null, to: null, titulo: libro ? `${libro.name} ${reto.capitulo}` : (reto.pasaje ?? t('El capítulo')) };
 }
 
-/** Los versículos con su número pequeño, en la versión que la persona lee (o la RV1909 si no carga). */
-function TextoLectura({ lectura, colors, tamano }: { lectura: Pick<Lectura, 'book' | 'chapter' | 'from' | 'to'>; colors: Colors; tamano: number }) {
+/**
+ * Los versículos con su número pequeño, en la versión que la persona lee (o la RV1909 si no carga). Con «interlineal»,
+ * cada versículo lleva debajo el hebreo o el griego palabra por palabra, como en el lector, y tocar una palabra abre su
+ * ficha (significado, forma, dónde más aparece).
+ */
+function TextoLectura({
+  lectura,
+  libro,
+  colors,
+  tamano,
+  interlineal,
+  marcar,
+  onMarcado,
+}: {
+  lectura: Pick<Lectura, 'book' | 'chapter' | 'from' | 'to'>;
+  libro?: Book;
+  colors: Colors;
+  tamano: number;
+  interlineal?: boolean;
+  marcar?: number | null;
+  /** Dónde quedó el versículo marcado, para bajar hasta él. */
+  onMarcado?: (y: number) => void;
+}) {
   const capitulo = useCapitulo(lectura.book, lectura.chapter);
-  if (!capitulo) return <ActivityIndicator color={colors.accent} style={{ marginVertical: 24 }} />;
+  const conPalabras = !!interlineal && !!libro?.interlinear;
+  const [palabras, setPalabras] = useState<{ clave: string; p: Record<string, Word[]> } | null>(null);
+  const [palabra, setPalabra] = useState<{ verse: number; index: number } | null>(null);
+  // Dónde empiezan los versículos dentro del texto: el versículo marcado se mide desde ahí.
+  // Las dos medidas llegan en cualquier orden: se baja cuando están las dos.
+  const medidas = useRef<{ arriba?: number; verso?: number }>({});
+  const medir = (m: { arriba?: number; verso?: number }) => {
+    Object.assign(medidas.current, m);
+    const { arriba, verso } = medidas.current;
+    if (arriba !== undefined && verso !== undefined) onMarcado?.(arriba + verso);
+  };
+  const clave = `${lectura.book}.${lectura.chapter}`;
+  useEffect(() => {
+    if (!conPalabras || palabras?.clave === clave) return;
+    let vivo = true;
+    getInterlinear(lectura.book, lectura.chapter)
+      .then((p) => vivo && setPalabras({ clave, p }))
+      .catch(() => vivo && setPalabras({ clave, p: {} }));
+    return () => {
+      vivo = false;
+    };
+  }, [conPalabras, clave]); // eslint-disable-line react-hooks/exhaustive-deps
+  const deEste = palabras?.clave === clave ? palabras.p : null;
+  if (!capitulo || (conPalabras && !deEste)) return <ActivityIndicator color={colors.accent} style={{ marginVertical: 24 }} />;
   const { from, to } = lectura;
   const versos = from === null ? capitulo.verses : capitulo.verses.filter(([v]) => v >= from && v <= (to ?? from));
+  const elegida = palabra && deEste?.[String(palabra.verse)]?.[palabra.index];
+  if (conPalabras && libro && deEste)
+    return (
+      <View style={{ gap: 6 }} testID="reto-interlineal">
+        <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>
+          {capitulo.sigla} · {t('Interlineal en {original}', { original: nombreOriginal(libro) })}
+        </Text>
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>{t('Toca una palabra para ver qué significa.')}</Text>
+        <View onLayout={(e) => medir({ arriba: e.nativeEvent.layout.y })}>
+          {versos.map(([v, texto]) => (
+            <View key={v} onLayout={v === marcar && onMarcado ? (e) => medir({ verso: e.nativeEvent.layout.y }) : undefined}>
+              <StudyVerse
+                n={v}
+                text={texto}
+                words={deEste[String(v)]}
+                rtl={original(libro).rtl}
+                refCount={0}
+                selected={v === marcar}
+                fontSize={tamano}
+                fontFamily={serif}
+                colors={colors}
+                onSelect={() => {}}
+                onWord={(index) => setPalabra({ verse: v, index })}
+                onRefs={() => {}}
+              />
+            </View>
+          ))}
+        </View>
+        <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 6 }}>{original(libro).credit}</Text>
+        <AvisoDerechos version={capitulo.sigla} colors={colors} forma="corto" align="left" />
+        {elegida && palabra && (
+          <WordCard
+            word={elegida}
+            reference={`${libro.name} ${lectura.chapter}:${palabra.verse}`}
+            study={{ book: libro, chapter: lectura.chapter, verse: palabra.verse, index: palabra.index }}
+            onClose={() => setPalabra(null)}
+          />
+        )}
+      </View>
+    );
   return (
     <View style={{ gap: 14 }}>
       <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '600' }}>{capitulo.sigla}</Text>
       <Text style={{ color: colors.text, fontFamily: serif, fontSize: tamano, lineHeight: Math.round(tamano * 1.62) }} testID="reto-lectura-texto">
         {versos.map(([v, texto]) => (
-          <Text key={v}>
+          <Text key={v} style={v === marcar ? { backgroundColor: colors.highlight } : undefined}>
             <Text style={{ color: colors.muted, fontSize: Math.round(tamano * 0.62), fontFamily: undefined }}>{v} </Text>
             {texto}{' '}
           </Text>
@@ -710,9 +857,47 @@ function TextoLectura({ lectura, colors, tamano }: { lectura: Pick<Lectura, 'boo
   );
 }
 
+/** El interruptor del interlineal, solo si el libro lo tiene. */
+function InterruptorInterlineal({ libro, value, onChange, pide }: { libro?: Book; value: boolean; onChange: (v: boolean) => void; pide?: boolean }) {
+  if (!libro?.interlinear) return null;
+  const nombre = nombreOriginal(libro);
+  return (
+    <FilaInterruptor
+      titulo={t('Interlineal en {original}', { original: nombre })}
+      detalle={
+        pide
+          ? t('Hay preguntas sobre palabras en {original}: aquí ves cada una bajo el texto.', { original: nombre })
+          : t('Cada palabra en {original} bajo el texto. Tócala para ver qué significa.', { original: nombre })
+      }
+      value={value}
+      onValueChange={onChange}
+    />
+  );
+}
+
 /** Leer el capítulo dentro del reto: sin salir a la Biblia y volver. Al terminar, las preguntas. */
-function Leer({ lectura, colors, top, bottom, onVolver, onListo }: { lectura: Lectura; colors: Colors; top: number; bottom: number; onVolver: () => void; onListo: () => void }) {
+function Leer({
+  lectura,
+  libro,
+  conOriginal,
+  colors,
+  top,
+  bottom,
+  onVolver,
+  onListo,
+}: {
+  lectura: Lectura;
+  libro?: Book;
+  /** Alguna pregunta es sobre el hebreo o el griego: el interlineal empieza puesto. */
+  conOriginal: boolean;
+  colors: Colors;
+  top: number;
+  bottom: number;
+  onVolver: () => void;
+  onListo: () => void;
+}) {
   const { settings } = useSettings();
+  const [interlineal, setInterlineal] = useState(conOriginal || settings.study);
   return (
     <ScrollView contentContainerStyle={[styles.pagina, { paddingTop: top + 12, paddingBottom: bottom + 28 }]}>
       <View style={styles.avance}>
@@ -728,7 +913,8 @@ function Leer({ lectura, colors, top, bottom, onVolver, onListo }: { lectura: Le
         <Text style={[styles.titulo, { color: colors.text }]} accessibilityRole="header">
           {lectura.titulo}
         </Text>
-        <TextoLectura lectura={lectura} colors={colors} tamano={settings.fontSize} />
+        <InterruptorInterlineal libro={libro} value={interlineal} onChange={setInterlineal} pide={conOriginal} />
+        <TextoLectura lectura={lectura} libro={libro} colors={colors} tamano={settings.fontSize} interlineal={interlineal} />
       </Appear>
       <View style={[styles.finLectura, { borderColor: colors.border }]}>
         <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>
@@ -740,39 +926,55 @@ function Leer({ lectura, colors, top, bottom, onVolver, onListo }: { lectura: Le
   );
 }
 
-/** El pasaje de una cita, encima del reto: se lee y se vuelve a la pregunta sin perder el lugar. */
-function PasajeHoja({ cita, books, colors, onCerrar }: { cita: string | null; books: Book[]; colors: Colors; onCerrar: () => void }) {
+/**
+ * Un pasaje encima del reto: una cita, o la lectura del reto para mirarla mientras se responde (con el interlineal si la
+ * pregunta es sobre el hebreo o el griego). Se lee y se vuelve a la pregunta sin perder el lugar.
+ */
+function PasajeHoja({ pasaje, libro, colors, onCerrar }: { pasaje: Pasaje | null; libro?: Book; colors: Colors; onCerrar: () => void }) {
+  return (
+    <Modal visible={!!pasaje} transparent animationType="fade" onRequestClose={onCerrar}>
+      {pasaje && <HojaPasaje key={`${pasaje.titulo}.${pasaje.marcar ?? ''}`} pasaje={pasaje} libro={libro} colors={colors} onCerrar={onCerrar} />}
+    </Modal>
+  );
+}
+
+function HojaPasaje({ pasaje, libro, colors, onCerrar }: { pasaje: Pasaje; libro?: Book; colors: Colors; onCerrar: () => void }) {
   const { height } = useWindowDimensions();
-  const c = cita ? leerCita(cita, books) : null;
+  const [interlineal, setInterlineal] = useState(!!pasaje.interlineal);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const abrirEnBiblia = () => {
-    if (!c) return;
     onCerrar();
-    navigate(() => router.push(verseHref(c.book, c.chapter, c.from ?? 1) as never), 'forward');
+    navigate(() => router.push(verseHref(pasaje.book, pasaje.chapter, pasaje.from ?? 1) as never), 'forward');
   };
   return (
-    <Modal visible={!!c} transparent animationType="fade" onRequestClose={onCerrar}>
-      <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel={t('Cerrar')}>
-        <Pressable style={[styles.hoja, { backgroundColor: colors.background, maxHeight: height * 0.8 }]} onPress={() => {}} testID="reto-pasaje">
-          <View style={styles.filaEntre}>
-            <Text style={[styles.preguntaChica, { color: colors.text, flex: 1 }]} accessibilityRole="header">
-              {cita}
-            </Text>
-            <Pressable onPress={onCerrar} accessibilityRole="button" accessibilityLabel={t('Cerrar')} style={[styles.redondo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <CloseIcon color={colors.text} size={18} />
-            </Pressable>
-          </View>
-          {c && (
-            <ScrollView style={{ flexShrink: 1 }}>
-              <TextoLectura lectura={{ book: c.book, chapter: c.chapter, from: c.from ?? 1, to: c.to ?? c.from ?? 1 }} colors={colors} tamano={18} />
-            </ScrollView>
-          )}
-          <Boton colors={colors} label={t('Seguir con el reto')} onPress={onCerrar} />
-          <Pressable onPress={abrirEnBiblia} accessibilityRole="link" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 4 }}>
-            <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '600' }}>{t('Abrir el capítulo en la Biblia')}</Text>
-          </Pressable>
-        </Pressable>
+    <Pressable style={styles.fondo} onPress={onCerrar} accessibilityLabel={t('Cerrar')}>
+      <Pressable
+        style={[styles.hoja, { backgroundColor: colors.background, maxHeight: height * 0.86 }, interlineal && { maxWidth: ANCHO }]}
+        onPress={() => {}}
+        testID="reto-pasaje"
+      >
+        <View style={styles.filaEntre}>
+          <Text style={[styles.preguntaChica, { color: colors.text, flex: 1 }]} accessibilityRole="header">
+            {pasaje.titulo}
+          </Text>
+          <BotonIcono colors={colors} icono={CloseIcon} onPress={onCerrar} accessibilityLabel={t('Cerrar')} />
+        </View>
+        <InterruptorInterlineal libro={libro} value={interlineal} onChange={setInterlineal} />
+        <ScrollView ref={scroll} style={{ flexShrink: 1 }}>
+          <TextoLectura
+            lectura={pasaje}
+            libro={libro}
+            colors={colors}
+            tamano={18}
+            interlineal={interlineal}
+            marcar={pasaje.marcar}
+            onMarcado={(y) => scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: false })}
+          />
+        </ScrollView>
+        <Boton colors={colors} label={t('Seguir con el reto')} onPress={onCerrar} />
+        {pasaje.cita && <DSBoton colors={colors} variante="quieto" tamano="chico" rol="link" label={t('Abrir el capítulo en la Biblia')} onPress={abrirEnBiblia} style={{ alignSelf: 'center' }} />}
       </Pressable>
-    </Modal>
+    </Pressable>
   );
 }
 
