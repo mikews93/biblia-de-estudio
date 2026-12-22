@@ -751,6 +751,36 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
     await sql.end();
   });
 
+  it('el devocional y el estudio de un versículo escritos de antemano se sirven sin la IA, en cualquier versión', async () => {
+    const leer = (modo: string) =>
+      JSON.parse(readFileSync(path.join(DATA_DIR, `estudios/c2-m2/${modo}/jhn/3/16.json`), 'utf8')) as { texto: string; fuentes: object[] };
+    const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
+    await sql`delete from estudios_ia where clave like '%:jhn:3:16:'`.catch(() => {});
+    delete process.env.SIN_ESTUDIOS_DE_ANTEMANO;
+    const base = { book: 'jhn', chapter: 3, verse: 16 };
+    const before = aiRequests.length;
+    const devocional = leer('devocional');
+    const evs = await events(await ask({ ...base, enfoque: 'devocional', version: 'nbla' }));
+    expect(textOf(evs)).toBe(devocional.texto);
+    expect(evs.filter((e) => e.type === 'source')).toHaveLength(devocional.fuentes.length);
+    expect(textOf(await events(await ask({ ...base, version: 'pdt' })))).toBe(leer('profundo-detallado').texto);
+    expect(aiRequests.length).toBe(before);
+    const claves = await sql<{ clave: string }[]>`select clave from estudios_ia where clave like '%:jhn:3:16:' order by clave`;
+    expect(claves.map((c) => c.clave)).toEqual(['c2-m2:devocional:jhn:3:16:', 'c2-pdt:profundo-detallado:jhn:3:16:']);
+    // Y el estudio de un capítulo entero
+    const capitulo = JSON.parse(readFileSync(path.join(DATA_DIR, 'estudios/c2-m2/profundo-detallado/jhn/3/capitulo.json'), 'utf8')) as { texto: string };
+    await sql`delete from estudios_ia where clave = 'c2-pdt:profundo-detallado:jhn:3::'`;
+    expect(textOf(await events(await ask({ book: 'jhn', chapter: 3, version: 'pdt' })))).toBe(capitulo.texto);
+    expect(aiRequests.length).toBe(before);
+    await sql`delete from estudios_ia where clave = 'c2-pdt:profundo-detallado:jhn:3::'`;
+    // El Modo Jóvenes tiene su propio lenguaje: ese sí lo prepara la IA
+    await events(await ask({ ...base, enfoque: 'devocional', publico: 'jovenes' }));
+    expect(aiRequests.length).toBe(before + 1);
+    process.env.SIN_ESTUDIOS_DE_ANTEMANO = '1';
+    await sql`delete from estudios_ia where clave like '%:jhn:3:16:'`;
+    await sql.end();
+  });
+
   it('la historia de una palabra: pide cuenta para prepararla, cita los pasajes y luego se lee sin cuenta', async () => {
     const sql = postgres(DB_URL!, { max: 1, onnotice: () => {} });
     await sql`delete from herramientas_ia where libro = 'jesed'`.catch(() => {});

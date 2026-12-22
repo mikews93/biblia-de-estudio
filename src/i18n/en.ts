@@ -1579,7 +1579,7 @@ const en: Record<string, string> = {
   "Leíste y entendiste el pasaje": "You read and understood the passage",
   "Libro": "Book",
   "Libros": "Books",
-  "Libros de dominio público que defendieron la fe antes que nadie. Se traducen con IA la primera vez que alguien abre cada parte y quedan guardados para todos. También son fuentes de la IA de la app.": "Public-domain books that defended the faith before anyone else. They're translated with AI the first time someone opens each part and stay saved for everyone. They're also sources for the app's AI.",
+  "Libros de dominio público que defendieron la fe antes que nadie. Están traducidos con IA y pueden tener errores. También son fuentes de la IA de la app.": "Public-domain books that defended the faith before anyone else. They were translated with AI and may contain mistakes. They're also sources for the app's AI.",
   "Libros recomendados": "Recommended books",
   "Liderar el círculo": "Lead the circle",
   "Linaje": "Lineage",
@@ -3734,6 +3734,16 @@ const en: Record<string, string> = {
   "Según el diccionario de nombres bíblicos de Hitchcock (1869). Algunos significados antiguos son discutidos.": "From Hitchcock's Bible Names Dictionary (1869). Some older meanings are debated.",
   "Qué significa el nombre {nombre}": "What the name {nombre} means",
   "Qué significa {forma}": "What {forma} means",
+  "Ver {pasaje} en {original}": "See {pasaje} in {original}",
+  "Volver a leer {pasaje}": "Read {pasaje} again",
+  "Interlineal en {original}": "Interlinear in {original}",
+  "Toca una palabra para ver qué significa.": "Tap a word to see what it means.",
+  "Hay preguntas sobre palabras en {original}: aquí ves cada una bajo el texto.": "Some questions ask about words in {original}: here you see each one under the text.",
+  "Cada palabra en {original} bajo el texto. Tócala para ver qué significa.": "Each word in {original} under the text. Tap it to see what it means.",
+  "Estás en un reto": "You're in a challenge",
+  "Lee con todas las herramientas. Las preguntas te esperan.": "Read with every tool. The questions are waiting.",
+  "Volver a las preguntas": "Back to the questions",
+  "Listo el capítulo": "Chapter done",
 };
 
 export default en;

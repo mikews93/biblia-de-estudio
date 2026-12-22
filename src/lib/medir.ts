@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { apiAnonima, esCuidador, today } from './comunidad';
-import { type Plataforma, type Recuerdo, claveDeUsoValida, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
+import { type Plataforma, type Recuerdo, claveDeSistema, claveDeUsoValida, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
 
 type Datos = Record<string, string | number | boolean | null>;
 
@@ -111,8 +111,12 @@ export async function avisarAppAbierta(version?: string | null) {
     const antes: Recuerdo = raw ? JSON.parse(raw) : {};
     // Quien ya tenía la app nativa antes de esto no es nuevo: avisaba con «uso-app-dia».
     if (!antes.primera && Platform.OS !== 'web' && (await AsyncStorage.getItem('uso-app-dia'))) antes.primera = '2026-12-10';
-    const { claves, recuerdo } = clavesDeApertura(today(), plataforma(), antes, version);
+    const donde = plataforma();
+    const { claves, recuerdo } = clavesDeApertura(today(), donde, antes, version);
     if (!claves.length) return;
+    // En la web, también en qué aparato (iPhone, Android o computador), una vez al día como lo demás.
+    const sistema = typeof navigator !== 'undefined' ? claveDeSistema(donde, navigator.userAgent ?? '', navigator.maxTouchPoints ?? 0) : null;
+    if (sistema) claves.push(sistema);
     await AsyncStorage.setItem(RECUERDO, JSON.stringify(recuerdo));
     pendientes.push(...claves);
     await enviarUso();

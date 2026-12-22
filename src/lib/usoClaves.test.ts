@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { claveDeUsoValida, claveDeVersion, clavesDeApertura, esRobot, pantallaDeRuta } from './usoClaves';
+import { claveDeSistema, claveDeUsoValida, claveDeVersion, clavesDeApertura, esRobot, pantallaDeRuta, sistemaDe } from './usoClaves';
 
 describe('claves de uso', () => {
   it('saca la pantalla de la ruta', () => {
@@ -98,5 +98,28 @@ describe('embudos y abandonos para Quilate (ADR 0012)', () => {
     expect(claveDeUsoValida('paso:otro:1-abrir')).toBe(false);
     expect(claveDeUsoValida('paso:devocional')).toBe(false);
     expect(claveDeUsoValida('abandono:taller')).toBe(false);
+  });
+});
+
+describe('aparato de la web (iPhone sin App Store)', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+  const IPAD_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+
+  it('distingue iPhone, iPad que se presenta como Mac, Android y computador', () => {
+    expect(sistemaDe(IPHONE)).toBe('iphone');
+    expect(sistemaDe(IPAD_MAC, 5)).toBe('iphone');
+    expect(sistemaDe(IPAD_MAC, 0)).toBe('computador');
+    expect(sistemaDe(ANDROID)).toBe('android');
+  });
+
+  it('solo en la web y la PWA, y el servidor acepta la clave', () => {
+    expect(claveDeSistema('web', IPHONE)).toBe('app:sistema:web:iphone');
+    expect(claveDeSistema('pwa', IPHONE)).toBe('app:sistema:pwa:iphone');
+    expect(claveDeSistema('android', ANDROID)).toBeNull();
+    expect(claveDeUsoValida('app:sistema:pwa:iphone')).toBe(true);
+    expect(claveDeUsoValida('app:sistema:web:computador')).toBe(true);
+    expect(claveDeUsoValida('app:sistema:android:iphone')).toBe(false);
+    expect(claveDeUsoValida('app:sistema:web:mac')).toBe(false);
   });
 });

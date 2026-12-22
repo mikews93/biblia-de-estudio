@@ -27,6 +27,8 @@ process.env.GEMINI_API_KEY = 'clave-de-prueba';
 // Sin las publicaciones de Zarza (api/_zarza.ts), para que el muro de cada prueba empiece vacío; las capturas
 // de e2e/capturas-zarza-oficial.mjs arrancan el servidor con ZARZA_OFICIAL=1.
 process.env.ZARZA_OFICIAL ??= '0';
+// Sin los estudios escritos de antemano (pipeline/estudios): los contesta la IA simulada, sea cual sea el versículo del día.
+process.env.SIN_ESTUDIOS_DE_ANTEMANO ??= '1';
 process.env.DATABASE_URL ??= 'postgres://postgres:postgres@127.0.0.1:5432/biblia_e2e';
 process.env.DATA_DIR = path.join(DIST, 'data');
 // Los avisos push van al servicio simulado de este mismo servidor (mock-push.ts).

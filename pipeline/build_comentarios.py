@@ -289,6 +289,8 @@ def build(name, out, counts, kjv):
         start = 0 if testament == "ot" else 39
         entries.update(read_zcom(zf, base, testament,
                                  [(b[0], counts[start + i]) for i, b in enumerate(books)], entry_size))
+    # Barnes trae como introducción de un libro la última nota de un libro anterior: esa copia se salta.
+    notas = {osis for (_, _, v), (_, osis) in entries.items() if v}
     total = words = 0
     for i, b in enumerate(BOOKS):
         for ch, nverses in enumerate(counts[i], 1):
@@ -298,6 +300,8 @@ def build(name, out, counts, kjv):
                 if not entry:
                     continue
                 key, osis = entry
+                if v == 0 and osis in notas:
+                    continue
                 if key == prev:
                     sections[-1]["hasta"] = v
                     continue

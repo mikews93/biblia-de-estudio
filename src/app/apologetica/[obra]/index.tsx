@@ -93,8 +93,7 @@ export default function ObraScreen() {
         </Pressable>
       ) : null}
       <Text style={[styles.pie, { color: colors.muted }]}>
-        Obra de dominio público. La traducción la hace la IA de la app la primera vez que alguien abre cada parte; puede
-        tener errores.
+        Obra de dominio público. La traducción está hecha con IA y puede tener errores.
       </Text>
     </ScrollView>
   );

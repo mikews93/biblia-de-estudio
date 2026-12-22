@@ -132,6 +132,9 @@ def leer_personajes():
 
 # Decisiones de TIPNR que la app no muestra: la tribu de María (TIPNR la pone en Leví por Elisabet, Lucas 1:36)
 HIDE_TRIBE = {"G3137G"}
+# Tribus que TIPNR trae mal: a Mardoqueo lo pone en Judá, y Ester 2:5 dice que era «del linaje de Benjamín»
+# (TIPNR sí pone en Benjamín a su abuelo Simi)
+FIX_TRIBE = {"H4782H": "Benjamin"}
 
 PLACE_TYPES = {
     "settlement": "Ciudad o pueblo", "region": "Región", "mountain": "Monte", "mountain range": "Cordillera",
@@ -289,6 +292,8 @@ def role_of(desc, female):
 
 
 def tribe_of(field, ustrong):
+    if ustrong in FIX_TRIBE:
+        return f"Tribu de {TRIBES[FIX_TRIBE[ustrong]]}"
     field = field.strip().replace("(?)", "")
     if ustrong in HIDE_TRIBE or not field or field == ">":
         return None
