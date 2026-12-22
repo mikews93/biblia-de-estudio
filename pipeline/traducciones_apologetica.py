@@ -91,8 +91,8 @@ def problemas(en, es):
     out = []
     pe, ps = parrafos(en), parrafos(es)
     # Se quitan los números de página y encabezados repetidos del libro escaneado, y se unen los párrafos que el salto de
-    # página partió a mitad de frase: puede haber alguno menos.
-    cortos = sum(len(p.split()) <= 8 or not FIN_FRASE.search(p) for p in pe)
+    # página partió a mitad de frase, y se quita el aviso de Project Gutenberg: puede haber alguno menos.
+    cortos = sum(len(p.split()) <= 8 or not FIN_FRASE.search(p) or "Gutenberg" in p for p in pe)
     if not len(pe) - cortos <= len(ps) <= len(pe):
         out.append(f"párrafos {len(pe)} → {len(ps)}")
     largo = len(es) / max(1, len(en))
