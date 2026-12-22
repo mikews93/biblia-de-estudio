@@ -97,10 +97,30 @@ export function claveDeVersion(plataforma: Plataforma, numero: string, commit: s
 }
 const EDAD = new RegExp(`^app:edad:(${EDADES.join('|')}):(web|pwa|android|ios)$`);
 
+/**
+ * En qué aparato se abre la web (Mike, 2026-12-22: Zarza aún no está en la App Store, así que quien tiene iPhone la usa
+ * en Safari o la pone en la pantalla de inicio). Solo el tipo de aparato, nunca el modelo ni el navegador.
+ */
+export const SISTEMAS = ['iphone', 'android', 'computador'] as const;
+export type Sistema = (typeof SISTEMAS)[number];
+const SISTEMA = /^app:sistema:(web|pwa):(iphone|android|computador)$/;
+
+/** iPhone o iPad (también el iPad que se presenta como Mac, con pantalla táctil), Android o computador. */
+export function sistemaDe(userAgent: string, toques = 0): Sistema {
+  if (/iPhone|iPad|iPod/i.test(userAgent) || (/Macintosh/i.test(userAgent) && toques > 1)) return 'iphone';
+  if (/Android/i.test(userAgent)) return 'android';
+  return 'computador';
+}
+
+/** La clave del aparato de la web o la PWA; en la app nativa no hace falta (ya es android o ios). */
+export function claveDeSistema(plataforma: Plataforma, userAgent: string, toques = 0): string | null {
+  return plataforma === 'web' || plataforma === 'pwa' ? `app:sistema:${plataforma}:${sistemaDe(userAgent, toques)}` : null;
+}
+
 /** Si el servidor acepta la clave. */
 export function claveDeUsoValida(clave: unknown): clave is string {
   if (typeof clave !== 'string' || clave.length > 60) return false;
-  if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave) || VERSION.test(clave)) return true;
+  if (PERIODO.test(clave) || NUEVO.test(clave) || EDAD.test(clave) || VERSION.test(clave) || SISTEMA.test(clave)) return true;
   // Comunidad: qué pasa con cada clase de publicación, el embudo y cada video de Rvela (src/lib/comunidadClaves.ts).
   if (claveComunidadValida(clave)) return true;
   // Botones de adentro de cada pantalla (src/lib/toquesClaves.ts).
