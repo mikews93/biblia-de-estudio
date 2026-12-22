@@ -23,7 +23,7 @@ import { concordanceHref } from '@/lib/concordancia';
 import { Book, type Rara, getBooks, getPlaces, getRaras } from '@/lib/data';
 import { claveCerrada, elegirSugerencia, type Sugerencia } from '@/lib/finCapitulo';
 import { DEJO_CAPITULO, abiertaCapitulo, muroCapitulo, preguntaCapitulo } from '@/lib/muroTexto';
-import { hallazgosDe } from '@/lib/patrones';
+import { hallazgoDelDia, hallazgosDe } from '@/lib/patrones';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
 import { formatRef } from '@/lib/refs';
 import { questionFor, seasonTint } from '@/lib/retos';
@@ -324,7 +324,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             </View>
           </Tarjeta>
         )}
-        {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgosDe(book.id, chapter)[0]} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
+        {sugerencia === 'hallazgo' && <HallazgoFila h={hallazgoDelDia(book.id, chapter)!} colors={colors} onCerrar={() => cerrar('hallazgo')} />}
         {sugerencia === 'rara' && rara && (
           <Tarjeta colors={colors} over={t('Lo que casi nadie nota')} icono={<ConcordanceIcon color={colors.warm} size={18} />} onCerrar={() => cerrar('rara')} testID="casi-nadie-nota">
             <CasiNadieNota rara={rara} book={book} chapter={chapter} books={books} colors={colors} onVer={() => ir(raraHref(rara))} />
