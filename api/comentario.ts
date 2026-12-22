@@ -57,7 +57,7 @@ import {
   sermonTexto,
 } from './_sermones';
 import { entrada, etiqueta, tema } from './_diccionario';
-import { leerSeccion } from './_teologia';
+import { leerSeccion, traducidaDeAntemano } from './_teologia';
 import { leerLectura } from './_lectura';
 import { conClaude } from './_quilate';
 import { modeloPara, usuarioDe } from './_cuenta';
@@ -408,7 +408,7 @@ async function getHandler(request: Request) {
   if (q.ficha) return getFicha(q.ficha);
   if (q.sermon) return getSermon(request, q.sermon);
   if (q.objeto) return getObjeto(q.objeto);
-  if (q.apologetica) return getApologetica(q.apologetica, q.seccion);
+  if (q.apologetica) return getApologetica(request, q.apologetica, q.seccion);
   if (q.lectura) return getLectura(request, q.lectura, q.clave);
   const { fuente, libro, capitulo, secciones } = await chapter(request, q);
   const verse = Number(q.versiculo ?? 0);
@@ -795,16 +795,19 @@ async function translateObjeto(request: Request, id: unknown) {
   return translateGuardado(request, `obj:${o.id}`, TRANSLATE_OBJETO, `Entrada: ${o.t} (${o.tipo}).\n\nTraduce:\n\n${o.en}`, 'objeto');
 }
 
+/** Un texto traducido de antemano, con la misma forma que una traducción en vivo. */
+function yaTraducido(texto: string) {
+  const lines = [{ type: 'text', text: texto }, { type: 'done', estado: 'revisado' }];
+  return new Response(lines.map((l) => JSON.stringify(l) + '\n').join(''), {
+    headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
+  });
+}
+
 async function translateFicha(request: Request, id: unknown) {
   const ficha = await fichaSource(request, id);
   if (!ficha.en) throw new Fail('Esta ficha no tiene descripción');
   // Traducida de antemano (pipeline/traducciones_fichas.py): la app nueva ni llama, pero las versiones viejas sí.
-  if (ficha.es) {
-    const lines = [{ type: 'text', text: ficha.es }, { type: 'done', estado: 'revisado' }];
-    return new Response(lines.map((l) => JSON.stringify(l) + '\n').join(''), {
-      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', ...SIN_BUFFER },
-    });
-  }
+  if (ficha.es) return yaTraducido(ficha.es);
   const glosario = Object.entries(ficha.glosario ?? {})
     .map(([en, es]) => `${en} → ${es}`)
     .join('\n');
@@ -824,8 +827,10 @@ function apologeticaClave(obra: unknown, seccion: unknown) {
   return { obra, n, clave: `apo:${obra}:${n}` };
 }
 
-async function getApologetica(obra: string, seccion: unknown) {
-  const { clave } = apologeticaClave(obra, seccion);
+async function getApologetica(request: Request, obra: string, seccion: unknown) {
+  const { n, clave } = apologeticaClave(obra, seccion);
+  const antes = await traducidaDeAntemano(request, obra, n);
+  if (antes) return Response.json({ texto: antes, estado: 'revisado' }, { headers: { 'Cache-Control': 'no-store' } });
   const sql = await db();
   const [row] = await sql<{ texto: string; estado: string }[]>`
     select texto, estado from fichas_es where id = ${clave} and texto is not null`;
@@ -835,6 +840,8 @@ async function getApologetica(obra: string, seccion: unknown) {
 async function translateApologetica(request: Request, body: unknown) {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
   const { obra, n, clave } = apologeticaClave(b.obra, b.seccion);
+  const antes = await traducidaDeAntemano(request, obra, n);
+  if (antes) return yaTraducido(antes);
   const s = await leerSeccion(request, obra, n);
   if (!s) throw new Fail('Parte no encontrada', 404);
   const cabeza = `Obra: ${s.obra.autor}, ${s.obra.titulo} (${s.obra.año}). Capítulo: ${s.titulo}.`;
@@ -853,6 +860,7 @@ async function lecturaDe(request: Request, obra: unknown, clave: unknown) {
 
 async function getLectura(request: Request, obra: string, clave: unknown) {
   const l = await lecturaDe(request, obra, clave);
+  const antes = l.apologetica ? await traducidaDeAntemano(request, obra, Number(clave)) : null;
   const sql = await db();
   const filas = await sql<{ id: string; texto: string }[]>`
     select id, texto from fichas_es where id in ${sql(l.claves)} and texto is not null`;
@@ -865,7 +873,7 @@ async function getLectura(request: Request, obra: string, clave: unknown) {
       tradicion: l.tradicion ?? null,
       enlace: l.enlace ?? null,
       partes: l.partes.length,
-      traducidas: l.claves.map((k) => hechas.get(k) ?? null),
+      traducidas: l.claves.map((k) => antes ?? hechas.get(k) ?? null),
       anterior: l.anterior ?? null,
       siguiente: l.siguiente ?? null,
     },
@@ -878,6 +886,8 @@ async function translateLectura(request: Request, body: unknown) {
   const l = await lecturaDe(request, b.obra, b.clave);
   const parte = Number(b.parte ?? 0);
   if (!Number.isInteger(parte) || parte < 0 || parte >= l.partes.length) throw new Fail('Parte no válida');
+  const antes = l.apologetica ? await traducidaDeAntemano(request, l.obra, Number(b.clave)) : null;
+  if (antes) return yaTraducido(antes);
   const total = l.partes.length > 1 ? ` Parte ${parte + 1} de ${l.partes.length}.` : '';
   return translateGuardado(
     request,

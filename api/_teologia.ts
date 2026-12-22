@@ -146,6 +146,27 @@ export async function leerSeccion(request: Request, obraId: string, k: number): 
   return parrafos.length ? { obra: ix.obras[o], titulo: s[1], url: s[2], parrafos, parte: k } : null;
 }
 
+// Partes por archivo de traducción (SHARD_ES en pipeline/traducciones_apologetica.py)
+const SHARD_ES = 20;
+const traducidas = new Map<string, Promise<Record<string, string> | null>>();
+
+/**
+ * La parte «n» de un clásico de apologética en español, si se tradujo de antemano (pipeline/traducciones_apologetica.py),
+ * o null: entonces vale lo guardado en fichas_es o se traduce a pedido.
+ */
+export async function traducidaDeAntemano(request: Request, obraId: string, n: number): Promise<string | null> {
+  const rel = `es/${obraId}/${Math.floor(n / SHARD_ES)}.json.gz`;
+  let archivo = traducidas.get(rel);
+  if (!archivo) {
+    archivo = json<Record<string, string>>(request, rel).then((t) => {
+      if (!t) traducidas.delete(rel);
+      return t;
+    });
+    traducidas.set(rel, archivo);
+  }
+  return (await archivo)?.[String(n)] ?? null;
+}
+
 /** Cuántas secciones tiene una obra (para ir a la anterior y a la siguiente), o null si no existe. */
 export async function seccionesDeObra(request: Request, obraId: string): Promise<number | null> {
   const ix = await getIndice(request);
