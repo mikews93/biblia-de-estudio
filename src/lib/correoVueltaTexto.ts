@@ -70,12 +70,12 @@ export function primerNombre(nombre: string) {
   return n.length > 1 && n.length <= 30 ? n : '';
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // La paleta de la app: grafito, y ámbar solo en lo que se toca o se destaca.
-const C = { noche: '#1C1B19', grafito: '#2A2826', humo: '#CFC9C0', gris: '#625E58', borde: '#E7E2DA', papel: '#FBF7F0', ambar: '#E39B3B', ambarOscuro: '#94561A', fondo: '#ECE8E2' };
-const SERIF = "Georgia,'Times New Roman',serif";
-const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const C = { noche: '#1C1B19', grafito: '#2A2826', humo: '#CFC9C0', gris: '#625E58', borde: '#E7E2DA', papel: '#FBF7F0', ambar: '#E39B3B', ambarOscuro: '#94561A', fondo: '#ECE8E2' };
+export const SERIF = "Georgia,'Times New Roman',serif";
+export const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export function correoVuelta(d: DatosCorreo) {
   const n = primerNombre(d.nombre);
