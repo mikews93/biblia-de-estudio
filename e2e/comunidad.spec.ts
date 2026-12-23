@@ -108,7 +108,7 @@ test('dos amigos: enlace de amistad, aceptar, publicar, me gusta y comentarios',
   await expect(pa.getByText(texto)).toBeVisible();
   await expect(pa.getByText('1 Amén ›')).toBeVisible();
   await pa.getByRole('button', { name: /1 comentario/ }).click();
-  await expect(pa.getByText('¡Amén, Ana! Romanos 10:17')).toBeVisible();
+  await expect(pa.getByText('¡Amén, Ana! Romanos 10:17').filter({ visible: true })).toBeVisible();
   await expect(pa.getByText('Lo que te dijeron')).toBeVisible();
   await expect(pa.getByText('«Gracias por compartirlo»')).toBeVisible();
   await expect(pa.getByText('Beto Marcos', { exact: true }).last()).toBeVisible();
