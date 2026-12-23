@@ -25,7 +25,7 @@ import { proximoAviso, rachaToca, REVISAR_CADA, tareaToca } from '../src/lib/avi
 import { MOMENTOS } from '../src/lib/retoTexto';
 import { enRiesgo, FINAL_MAXIMO, FINAL_MINIMO, HORA_FINAL, rachaMessage, rachasDe, TIPOS_RACHA } from '../src/lib/rachaTexto';
 import { isExpoToken, PUSH_SCHEMA, sendMany, sendPush, Suscripcion, validEndpoint, vapid } from './_push';
-import { correoVueltaAutomatico } from './_correoVuelta';
+import { correoNavidadAutomatico, correoVueltaAutomatico } from './_correoVuelta';
 import { avisoSemana, esDomingo } from './_semana';
 import { avisoRepasoReto, avisoTareaReto, tareasConMomento } from './_retos';
 import { migrar } from './_esquema';
@@ -484,8 +484,14 @@ export async function GET(request: Request) {
  */
 async function correoDelDia() {
   try {
-    const r = await correoVueltaAutomatico(await db(), libros);
-    return Response.json(r ?? { enviados: 0, omitido: true }, { headers: { 'Cache-Control': 'no-store' } });
+    const sql = await db();
+    // El 25 de diciembre, antes, el saludo de Navidad (ese día y el 26 no sale el de regreso).
+    const navidad = await correoNavidadAutomatico(sql).catch((err) => {
+      console.error('correo de Navidad', err);
+      return { error: true };
+    });
+    const r = await correoVueltaAutomatico(sql, libros);
+    return Response.json({ ...(r ?? { enviados: 0, omitido: true }), ...(navidad ? { navidad } : {}) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     console.error('correo de regreso automático', err);
     return Response.json({ error: 'Algo falló en el servidor.' }, { status: 500 });

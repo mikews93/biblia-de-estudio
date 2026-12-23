@@ -12,6 +12,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 import type postgres from 'postgres';
 
+import { correoNavidad } from '../src/lib/correoNavidadTexto';
 import { correoVuelta, SITIO } from '../src/lib/correoVueltaTexto';
 import { chapterHref } from '../src/lib/routes';
 import { diaSql, HOY_SQL } from './_dia';
@@ -43,7 +44,23 @@ create table if not exists correos_vuelta (
   enviado timestamptz not null default now(),
   resend_id text
 );
-create index if not exists correos_vuelta_usuario on correos_vuelta (usuario_id, enviado);`;
+create index if not exists correos_vuelta_usuario on correos_vuelta (usuario_id, enviado);
+create table if not exists correos_especiales (
+  usuario_id uuid not null references usuarios on delete cascade,
+  clave text not null,
+  enviado timestamptz not null default now(),
+  resend_id text,
+  primary key (usuario_id, clave)
+);`;
+
+/**
+ * El correo de Navidad (src/lib/correoNavidadTexto.ts, Mike 2026-12-23): una vez a cada cuenta, el 25 de diciembre.
+ * Lo mandan los crons del correo de regreso (vercel.json): 15:05 UTC (10:05 a. m.) y, como Resend gratis deja 100
+ * correos al día (por día UTC), el resto a las 00:05 UTC del 26 (7:05 p. m. del 25 en Colombia).
+ */
+export const NAVIDAD = { clave: 'navidad-2026', dia: '2026-12-25' };
+/** Días en que no sale el correo de regreso, para no mandar dos correos ni pasar el tope de Resend. */
+const SIN_CORREO_VUELTA = new Set(['2026-12-25', '2026-12-26']);
 
 const SECRETO = () => process.env.AUTH_SECRET || process.env.FIRMA_SECRETO || 'zarza-firma-local';
 
@@ -130,6 +147,52 @@ async function enviarResend(correos: { to: string; subject: string; text: string
   return json.data ?? [];
 }
 
+type Destino = { id: string; nombre: string; correo: string };
+
+/** Quienes aún no reciben el correo de Navidad: todas las cuentas en español con correo y sin baja. */
+const pendientesNavidad = (sql: Sql, limite: number) => sql<Destino[]>`
+  select u.id, u.nombre, u.correo from usuarios u
+  where u.correo is not null and u.correo like '%@%' and not u.sin_correos and u.idioma = 'es'
+    and not exists (select 1 from correos_especiales c where c.usuario_id = u.id and c.clave = ${NAVIDAD.clave})
+  order by u.creado
+  limit ${limite}`;
+
+/**
+ * Envía el correo de Navidad a quienes falten, hasta MAX_POR_ENVIO por llamada. Cada persona se aparta en
+ * correos_especiales antes de enviar (on conflict: dos llamadas a la vez no repiten), y si Resend falla se suelta.
+ */
+export async function correoNavidadAutomatico(sql: Sql, horaDePrueba?: { hoy: string; hora: number }) {
+  if (!process.env.RESEND_API_KEY) return null;
+  const [ahora] = horaDePrueba
+    ? [horaDePrueba]
+    : await sql<{ hoy: string; hora: number }[]>`
+      select ${sql.unsafe(HOY_SQL)}::text as hoy, extract(hour from now() at time zone 'America/Bogota')::int as hora`;
+  if (ahora.hoy !== NAVIDAD.dia || ahora.hora < 9) return null;
+  const lista = await pendientesNavidad(sql, MAX_POR_ENVIO);
+  let enviados = 0;
+  for (let i = 0; i < lista.length; i += 50) {
+    const apartados = await sql<{ usuario_id: string }[]>`
+      insert into correos_especiales ${sql(lista.slice(i, i + 50).map((p) => ({ usuario_id: p.id, clave: NAVIDAD.clave })))}
+      on conflict do nothing returning usuario_id`;
+    const tanda = lista.slice(i, i + 50).filter((p) => apartados.some((a) => a.usuario_id === p.id));
+    if (!tanda.length) continue;
+    try {
+      const ids = await enviarResend(tanda.map((p) => ({ to: p.correo, baja: enlaceBaja(p.id), ...correoNavidad({ nombre: p.nombre, baja: enlaceBaja(p.id) }) })));
+      enviados += tanda.length;
+      for (const [j, r] of ids.entries()) {
+        if (r?.id) await sql`update correos_especiales set resend_id = ${r.id} where usuario_id = ${tanda[j].id} and clave = ${NAVIDAD.clave}`;
+      }
+    } catch (err) {
+      console.error('correo de Navidad', err);
+      await sql`delete from correos_especiales where clave = ${NAVIDAD.clave} and resend_id is null and usuario_id = any(${tanda.map((p) => p.id)}::uuid[])`;
+      break;
+    }
+  }
+  const faltan = (await pendientesNavidad(sql, 10000)).length;
+  console.warn(`correo de Navidad: ${enviados} enviados, faltan ${faltan}`);
+  return { enviados, faltan };
+}
+
 const hoyDe = async (sql: Sql) => (await sql<{ hoy: string }[]>`select ${sql.unsafe(HOY_SQL)}::text as hoy`)[0].hoy;
 
 type Libros = () => Promise<{ id: string; name: string }[]>;
@@ -166,6 +229,7 @@ export async function correoVueltaAutomatico(sql: Sql, libros: Libros, horaDePru
   const [ahora] = await sql<{ hoy: string; hora: number }[]>`
     select ${sql.unsafe(HOY_SQL)}::text as hoy, extract(hour from now() at time zone 'America/Bogota')::int as hora`;
   if ((horaDePrueba ?? ahora.hora) < HORA_AUTOMATICO) return null;
+  if (SIN_CORREO_VUELTA.has(ahora.hoy)) return null;
   // Una sola vez al día aunque haya dos rondas a la vez: quien gana la fila hace el envío.
   const [turno] = await sql`
     insert into ajustes (clave, valor) values ('correo_vuelta_dia', ${ahora.hoy})
@@ -236,6 +300,17 @@ export function correoVueltaActions(deps: {
         const c = await correoDe({ id: yo.id, nombre: mio?.nombre ?? '', libro: 'jhn', capitulo: 3 }, hoy, deps.books);
         await enviarResend([{ to: yo.correo, ...c, subject: `[Prueba] ${c.subject}`, baja: enlaceBaja(yo.id) }]).catch((err) => {
           console.error('correo de regreso (prueba)', err);
+          throw deps.fail('No se pudo enviar la prueba. Revisa la clave de Resend.', 502);
+        });
+        return { probado: yo.correo };
+      }
+
+      if (body.modo === 'probarNavidad') {
+        if (!yo.correo) throw deps.fail('Tu cuenta no tiene correo.');
+        const [mio] = await sql<{ nombre: string }[]>`select nombre from usuarios where id = ${yo.id}`;
+        const c = correoNavidad({ nombre: mio?.nombre ?? '', baja: enlaceBaja(yo.id) });
+        await enviarResend([{ to: yo.correo, ...c, subject: `[Prueba] ${c.subject}`, baja: enlaceBaja(yo.id) }]).catch((err) => {
+          console.error('correo de Navidad (prueba)', err);
           throw deps.fail('No se pudo enviar la prueba. Revisa la clave de Resend.', 502);
         });
         return { probado: yo.correo };
