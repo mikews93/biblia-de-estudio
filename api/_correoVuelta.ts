@@ -36,6 +36,16 @@ export const HORA_AUTOMATICO = 10;
 
 const REMITENTE = 'Zarza <soporte@zarzabiblia.com>';
 
+/** Los correos de un solo envío (Navidad): quién ya lo recibió. */
+const TABLA_ESPECIALES = `
+create table if not exists correos_especiales (
+  usuario_id uuid not null references usuarios on delete cascade,
+  clave text not null,
+  enviado timestamptz not null default now(),
+  resend_id text,
+  primary key (usuario_id, clave)
+);`;
+
 export const CORREO_VUELTA_SCHEMA = `
 alter table usuarios add column if not exists sin_correos boolean not null default false;
 alter table usuarios add column if not exists idioma text not null default 'es';
@@ -45,13 +55,8 @@ create table if not exists correos_vuelta (
   resend_id text
 );
 create index if not exists correos_vuelta_usuario on correos_vuelta (usuario_id, enviado);
-create table if not exists correos_especiales (
-  usuario_id uuid not null references usuarios on delete cascade,
-  clave text not null,
-  enviado timestamptz not null default now(),
-  resend_id text,
-  primary key (usuario_id, clave)
-);`;
+${TABLA_ESPECIALES}`;
+
 
 /**
  * El correo de Navidad (src/lib/correoNavidadTexto.ts, Mike 2026-12-23): una vez a cada cuenta, el 25 de diciembre.
@@ -168,6 +173,8 @@ export async function correoNavidadAutomatico(sql: Sql, horaDePrueba?: { hoy: st
     : await sql<{ hoy: string; hora: number }[]>`
       select ${sql.unsafe(HOY_SQL)}::text as hoy, extract(hour from now() at time zone 'America/Bogota')::int as hora`;
   if (ahora.hoy !== NAVIDAD.dia || ahora.hora < 9) return null;
+  // El cron no pasa por la migración de api/comunidades: la tabla se asegura aquí.
+  await sql.unsafe(TABLA_ESPECIALES);
   const lista = await pendientesNavidad(sql, MAX_POR_ENVIO);
   let enviados = 0;
   for (let i = 0; i < lista.length; i += 50) {
