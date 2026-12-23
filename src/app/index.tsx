@@ -33,6 +33,7 @@ import ParaTiHoy, { useDevocionalParaTi } from '@/components/ParaTi';
 import ComunidadHoyCard from '@/components/hoy/ComunidadHoy';
 import HoyEnZarza from '@/components/hoy/HoyEnZarza';
 import MiAnoHoy from '@/components/hoy/MiAnoHoy';
+import { NavidadHoy } from '@/components/hoy/NavidadHoy';
 import SigueDondeIbas, { FilaHoy, PlanFila, planQueToca } from '@/components/hoy/SigueDondeIbas';
 import { kickerReto, retarA, useRetosParaMi } from '@/components/reto/RetosCard';
 import { lineaPresencia } from '@/lib/retoTexto';
@@ -289,6 +290,9 @@ function Today() {
           )}
         </View>
       </Appear>
+
+      {/* El saludo de Navidad, del 24 al 26 de diciembre (src/lib/navidad.ts). */}
+      <NavidadHoy />
 
       {/* Lo delicado de «Para ti» (No estás solo, ¿Cómo sigues?) va en el camino, nunca escondido en el carrusel. */}
       {books.length > 0 && <ParaTiHoy books={books} comun={daily} colors={colors} parte="ayuda" />}

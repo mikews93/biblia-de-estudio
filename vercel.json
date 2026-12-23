@@ -6,6 +6,7 @@
   "ignoreCommand": "sh pipeline/vercel_ignorar.sh",
   "crons": [
     { "path": "/api/notificaciones?accion=correoVuelta", "schedule": "5 15 * * *" },
+    { "path": "/api/notificaciones?accion=correoVuelta", "schedule": "5 0 26 12 *" },
     { "path": "/api/podcast-grabado?vispera=1", "schedule": "0 23 * * *" },
     { "path": "/api/podcast-grabado?vispera=1", "schedule": "0 2 * * *" }
   ],
