@@ -79,6 +79,27 @@ def elegidos(carpeta):
     return ids
 
 
+# Orden para traducir todos: primero los que más se muestran o ya se abrieron, luego los
+# predicadores con pocos sermones, luego Spurgeon y Maclaren por libro (los más leídos antes).
+ABIERTOS = ROOT / "sermones" / "abiertos.json"
+POCOS = ["wesley", "whitefield", "edwards", "mcheyne", "ryle", "moody", "owen", "watson", "latimer", "luther"]
+LIBROS = ["jhn", "psa", "mat", "rom", "luk", "mrk", "act", "eph", "gen", "isa", "heb", "1co", "php", "gal",
+          "1jn", "col", "2co", "exo", "pro", "rev", "1pe", "jas"]
+
+
+def todos(carpeta):
+    indice = json.loads((Path(carpeta) / "indice.json").read_text())
+    ids = elegidos(carpeta)
+    if ABIERTOS.exists():
+        ids += json.loads(ABIERTOS.read_text())
+    rango = {a: k for k, a in enumerate(POCOS)}
+    ids += [s["id"] for s in sorted((s for s in indice if s["autor"] in rango), key=lambda s: (rango[s["autor"]], s["n"] or 0, s["id"]))]
+    libro = {b: k for k, b in enumerate(LIBROS)}
+    resto = [s for s in indice if s["autor"] not in rango]
+    ids += [s["id"] for s in sorted(resto, key=lambda s: (libro.get(s["libro"], len(LIBROS)), s["libro"], s["cap"] or 0, s["v"] or 0, s["id"]))]
+    return list(dict.fromkeys(ids))
+
+
 def leer(sid):
     p = DIR / f"{sid}.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
@@ -135,11 +156,11 @@ def problemas(en, es):
     return out
 
 
-def lote(carpeta, salida, tope):
+def lote(carpeta, salida, tope, lista=None, desde=0):
     indice = {s["id"]: s for s in json.loads((Path(carpeta) / "indice.json").read_text())}
     salida.mkdir(parents=True, exist_ok=True)
     lotes, w = [[]], 0
-    for sid in elegidos(carpeta):
+    for sid in (lista if lista is not None else elegidos(carpeta)):
         texto = texto_de(carpeta, sid)
         if not texto:
             print(f"  {sid}: no está")
@@ -159,7 +180,7 @@ def lote(carpeta, salida, tope):
         w += palabras
     hechos = [x for x in lotes if x]
     for k, ps in enumerate(hechos):
-        (salida / f"s{k:03d}.txt").write_text("".join(ps), encoding="utf-8")
+        (salida / (f"s{k + desde:04d}.txt" if desde else f"s{k:03d}.txt")).write_text("".join(ps), encoding="utf-8")
     print(f"{len(hechos)} lotes en {salida}")
 
 
@@ -194,9 +215,9 @@ def guardar(carpeta, archivos):
     return not malos
 
 
-def estado(carpeta):
+def estado(carpeta, lista=None):
     total = hechas = completos = 0
-    ids = elegidos(carpeta)
+    ids = lista if lista is not None else elegidos(carpeta)
     for sid in ids:
         texto = texto_de(carpeta, sid)
         if not texto:
@@ -224,8 +245,10 @@ if __name__ == "__main__":
     carpeta = opcion("--sermones", str(ROOT.parent / "public" / "sermones"))
     if cmd == "lote":
         tope = int(opcion("--palabras", "9000"))
-        lote(carpeta, Path(opcion("--salida", "/tmp/lotes")), tope)
+        desde = int(opcion("--desde", "0"))
+        lista = todos(carpeta) if "--todos" in a else None
+        lote(carpeta, Path(opcion("--salida", "/tmp/lotes")), tope, lista, desde)
     elif cmd == "guardar":
         sys.exit(0 if guardar(carpeta, a[1:]) else 1)
     else:
-        estado(carpeta)
+        estado(carpeta, todos(carpeta) if "--todos" in a else None)
