@@ -195,6 +195,29 @@ def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", " ", s)).replace(" ", " ").strip()
 
 
+# Lo que viene detrás de la última nota de un libro o de un tomo de Calvino y el módulo pega a esa nota
+CODA = re.compile(r"\W*(END OF (THE )?(FIRST |SECOND |FOUR LAST |NEW |COMMENTAR|EPISTLE|PROPHEC)|A TRANSLATION OF\b.{0,40}$"
+                  r"|PRELECTIONS OF JOHN CALVIN$|Calvin.s Preface to )", re.I)
+LIBRO = ("Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|[12] Samuel|[12] Kings|[12] Chronicles|Ezra"
+         "|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel"
+         "|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John"
+         "|Acts|Romans|[12] Corinthians|Galatians|Ephesians|Philippians|Colossians|[12] Thessalonians|[12] Timothy|Titus"
+         "|Philemon|Hebrews|James|[12] Peter|[123] John|Jude|Revelation")
+
+
+def drop_coda(paras):
+    """La última nota de un libro de Calvino arrastra lo que sigue en el tomo impreso: el índice de citas, la versión
+    bíblica de Calvino de ese u otro libro, o el argumento y los primeros versículos del libro siguiente (el de Judas
+    seguía con 1 Pedro). No comenta ese pasaje: se corta ahí."""
+    for i, p in enumerate(paras[1:], 1):
+        nxt = paras[i + 1].strip() if i + 1 < len(paras) else ""
+        if CODA.match(p) and len(p.split()) < 20:
+            return paras[:i]
+        if re.fullmatch(LIBRO, p.strip()) and re.fullmatch(r"[\d:\-–, ]+", nxt):
+            return paras[:i]
+    return paras
+
+
 def split_parts(paras):
     parts, current, words = [], [], 0
     for p in paras:
@@ -315,7 +338,7 @@ def build(name, out, counts, kjv):
                 if name == "mhc" and v:
                     paras = drop_scripture(paras, " ".join(kjv[i][ch - 1]))
                 if name == "calvin" and v:
-                    paras = drop_preface(paras, v)
+                    paras = drop_coda(drop_preface(paras, v))
                 if not paras:
                     continue
                 sections.append({"desde": v, "hasta": v, "titulo": titles[-1] if titles else "", "paras": paras})
