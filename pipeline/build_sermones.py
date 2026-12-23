@@ -412,6 +412,9 @@ def main():
         por_autor[s["autor"]] = por_autor.get(s["autor"], 0) + 1
     sin_es = sum(1 for s in indice if not s["es"])
     print(f"sermones: {len(indice)} {por_autor}; sin título en español: {sin_es}")
+    # Los más vistos, traducidos de antemano (pipeline/traducciones_sermones.py): /sermones/es/<id>.json.gz
+    import traducciones_sermones
+    traducciones_sermones.publicar(out)
 
 
 if __name__ == "__main__":
