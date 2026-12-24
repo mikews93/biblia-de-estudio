@@ -19,7 +19,7 @@ import { navigate } from '@/lib/transition';
 const CERRADA = 'navidad-cerrada';
 
 /**
- * La tarjeta de Navidad de Hoy (Mike, 2026-12-23: «¿en la app podemos poner un banner?»): del 24 al 26 de diciembre,
+ * La tarjeta de Navidad de Hoy (Mike, 2026-12-23: «¿en la app podemos poner un banner?»): el 24 y el 25 de diciembre,
  * debajo del buscador. Lucas 2:11 y una invitación a leer Lucas 2 o escucharlo como pódcast. La ✕ la cierra.
  *
  * Es la misma portada oscura del correo y del post de redes, en claro y en oscuro: la noche cálida de las pantallas

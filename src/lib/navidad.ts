@@ -1,6 +1,6 @@
 /**
  * El saludo de Navidad de Zarza (Mike, 2026-12-23: un post para redes, un correo y «un banner en la app»). La tarjeta
- * de Hoy sale del 24 al 26 de diciembre, en la fecha del aparato; el correo, el 25 (api/_correoEspecial.ts). Puro,
+ * de Hoy sale el 24 y el 25 de diciembre (el 26 ya va la de Año Nuevo, src/lib/anioNuevo.ts), en la fecha del aparato; el correo, el 25 (api/_correoEspecial.ts). Puro,
  * para probarlo sin React.
  */
 export const NAVIDAD = {
@@ -11,7 +11,7 @@ export const NAVIDAD = {
   capitulo: 2,
 } as const;
 
-/** El año de la Navidad si hoy toca enseñar la tarjeta (24, 25 o 26 de diciembre); si no, null. */
+/** El año de la Navidad si hoy toca enseñar la tarjeta (24 o 25 de diciembre); si no, null. */
 export function navidadEnHoy(hoy = new Date()): number | null {
-  return hoy.getMonth() === 11 && hoy.getDate() >= 24 && hoy.getDate() <= 26 ? hoy.getFullYear() : null;
+  return hoy.getMonth() === 11 && hoy.getDate() >= 24 && hoy.getDate() <= 25 ? hoy.getFullYear() : null;
 }
