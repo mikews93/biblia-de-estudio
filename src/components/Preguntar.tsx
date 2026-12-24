@@ -11,6 +11,8 @@ import Appear from '@/components/Appear';
 import Welcome from '@/components/comunidad/Welcome';
 import { ChevronRightIcon, SparkIcon } from '@/components/icons';
 import { Markdown } from '@/components/StudyText';
+import { NoEstasSolo } from '@/components/ParaTi';
+import { pideAyuda } from '@/lib/ayudaCrisis';
 import { NEEDS_ACCOUNT, useAccount } from '@/lib/comunidad';
 import {
   CATEGORIAS,
@@ -55,10 +57,14 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
   const investigando = !!estado?.working && !corto;
   const abrir = () => navigate(() => router.push(preguntarHref(texto) as never), 'forward');
 
+  // «No estás solo» va primero, también sin cuenta: se decide en el teléfono y no se manda a nadie (ayudaCrisis.ts).
+  const ayuda = pideAyuda(texto) || !!respuesta?.ayuda;
+
   if (!ready) return null;
   if (!c || estado?.error === NEEDS_ACCOUNT) {
     return (
       <Appear>
+        {ayuda && <NoEstasSolo colors={colors} />}
         <Welcome
           kind="ia"
           title={t('Pregúntale a la Biblia')}
@@ -71,6 +77,7 @@ export function PreguntaCard({ texto, colors }: { texto: string; colors: Colors 
 
   return (
     <Appear>
+      {ayuda && <NoEstasSolo colors={colors} />}
       <View
         style={[
           styles.card,

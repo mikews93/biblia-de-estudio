@@ -6,6 +6,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 import { askStudy, type Paso, type Source, type Turn } from './estudio';
+import { pideAyuda } from './ayudaCrisis';
 import { MAX_PREGUNTA, preparadaDe, sinAcentos } from './preguntarTexto';
 import { getSettings } from './theme';
 
@@ -48,12 +49,16 @@ class Conversacion {
     // Una respuesta que falló a medias se quita para volver a pedirla.
     if (turns.length && turns[turns.length - 1].role === 'assistant' && turns[turns.length - 1].cortada) turns = turns.slice(0, -1);
     if (siguiente) turns = [...turns, { role: 'user', text: siguiente }];
-    const pedido: Turn[] = [...turns, { role: 'assistant', text: '' }];
+    // «No estás solo» arriba de la respuesta: ya con la pregunta si tiene palabras de riesgo, o cuando la IA lo nota.
+    const preguntada = [...turns].reverse().find((t) => t.role === 'user')?.text ?? this.texto;
+    const pide = pideAyuda(preguntada);
+    const conAyuda = (ayuda?: boolean) => (pide || ayuda ? { ayuda: true as const } : {});
+    const pedido: Turn[] = [...turns, { role: 'assistant', text: '', ...conAyuda() }];
     this.poner({ turns: pedido, working: true, error: null });
     const controller = new AbortController();
     this.abort = controller;
-    const update = (text: string, sources: Source[], pasos: Paso[]) =>
-      this.poner({ turns: [...turns, { role: 'assistant', text, sources, pasos }] });
+    const update = (text: string, sources: Source[], pasos: Paso[], ayuda: boolean) =>
+      this.poner({ turns: [...turns, { role: 'assistant', text, sources, pasos, ...conAyuda(ayuda) }] });
     try {
       const hecha = await askStudy(
         {
@@ -67,7 +72,8 @@ class Conversacion {
       );
       // La firma del servidor deja compartirla con enlace.
       const ultima = this.estado.turns[this.estado.turns.length - 1];
-      if (hecha.firma && ultima?.role === 'assistant') this.poner({ turns: [...this.estado.turns.slice(0, -1), { ...ultima, firma: hecha.firma }] });
+      if ((hecha.firma || hecha.ayuda) && ultima?.role === 'assistant')
+        this.poner({ turns: [...this.estado.turns.slice(0, -1), { ...ultima, ...(hecha.firma && { firma: hecha.firma }), ...conAyuda(hecha.ayuda) }] });
       this.poner({ working: false });
     } catch (e) {
       if (controller.signal.aborted) return;

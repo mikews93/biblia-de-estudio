@@ -14,6 +14,7 @@ import Welcome from '@/components/comunidad/Welcome';
 import Investigacion from '@/components/Investigacion';
 import { NivelToggle, Preparadas, openRef, preguntarHref } from '@/components/Preguntar';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
+import { NoEstasSolo } from '@/components/ParaTi';
 import { NEEDS_ACCOUNT } from '@/lib/comunidad';
 import { esTope, type Source } from '@/lib/estudio';
 import { MAX_PREGUNTA, type Nivel, conversacion, separar, useConversacion } from '@/lib/preguntar';
@@ -108,6 +109,7 @@ export default function Preguntar() {
                     <Text style={[styles.bubbleText, { color: colors.text }]}>{texto}</Text>
                   </Appear>
                 )}
+                {t.ayuda && <NoEstasSolo colors={colors} />}
                 <Investigacion pasos={t.pasos ?? []} working={working && !cuerpo.trim()} colors={colors} />
                 {!!cuerpo.trim() && (
                   <Markdown text={cuerpo} colors={colors} ornate escribiendo={working} sources={t.sources} onCite={setPeek} onOpenRef={openRef} />

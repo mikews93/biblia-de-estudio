@@ -52,6 +52,7 @@ import { corregirRespuesta, sinIngles } from './_corregir';
 import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
 import { soloMarcasDadas } from '../src/lib/patrones';
 import { sinCitasRepetidas } from '../src/lib/corregirCitas';
+import { MARCA_AYUDA, quitarMarcaAyuda } from '../src/lib/ayudaCrisis';
 import { Span, enviarTrazas, quilate, textoDe } from './_quilate';
 import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
@@ -204,6 +205,11 @@ type EstudioPrevio = { cita: string; texto: string; preguntas: { pregunta: strin
 // de las preguntas que muchos hacen (src/lib/preguntasPreparadas.ts), cuya respuesta se guarda para todos.
 type Pregunta = { texto: string; nivel: 'sencillo' | 'fondo'; preparada?: string };
 
+// Cuando quien escribe parece estar en peligro, la app pone la tarjeta «No estás solo» arriba de la respuesta, solo en
+// su pantalla (src/lib/ayudaCrisis.ts). La IA lo avisa con la marca, también cuando la persona no usa las palabras de
+// la lista del teléfono. Nadie del equipo se entera: no se guarda ni se avisa a nadie.
+const CRISIS_REGLA = `Si en lo que la persona te escribe hay señales de que ella misma podría estar en peligro (piensa en morir o en hacerse daño, siente que no vale la pena seguir, alguien le hace daño o hay violencia en su casa), aunque no lo diga con esas palabras, empieza tu respuesta con la marca ${MARCA_AYUDA} sola en la primera línea: la app no la enseña y pone en su lugar las líneas de ayuda gratuitas de su país. Después, con calidez y en pocas frases, dile que no tiene que pasarlo sin ayuda, que hable hoy con alguien de confianza (su pastor, un familiar, un amigo) y que si está en peligro ahora llame a emergencias; no des números de teléfono, la app ya los muestra. No uses la marca por preguntas sobre la muerte, el suicidio o el sufrimiento en la Biblia ni por las de otra persona que no está en peligro: solo cuando la persona misma parece estarlo.`;
+
 const SYSTEM = `Eres el asistente de estudio de una app bíblica gratuita en español. Ayudas a entender el texto; no sustituyes la lectura de la persona ni predicas por ella.
 
 Fuentes: en cada conversación recibes documentos de la app: el capítulo en la versión con la que trabajas (la Reina-Valera 1909 si no se dice otra), el texto original palabra por palabra (hebreo y arameo del Antiguo Testamento, griego del Nuevo) con su análisis gramatical (STEPBible, Tyndale House), referencias cruzadas votadas por lectores (OpenBible.info) y lo que dicen del pasaje los comentarios bíblicos de la app, en su inglés original (las notas de estudio de Tyndale y comentaristas clásicos como Matthew Henry, Calvino o Spurgeon).
@@ -219,7 +225,8 @@ Reglas:
 - No uses ni presentes como interpretación cristiana las enseñanzas de grupos que niegan doctrinas centrales del cristianismo histórico, como la Trinidad o la divinidad de Cristo (por ejemplo, Testigos de Jehová o mormones).
 - Si la persona te escribe en otro idioma, respóndele en el suyo.
 - Escribe en español claro y cálido para alguien sin formación teológica: párrafos cortos, títulos con "## ", listas con "- " y **negritas** solo para palabras clave. Sin tablas.
-- En las preguntas de seguimiento responde a lo que se pregunta, con la misma regla de fuentes. Si la pregunta no tiene que ver con la Biblia o con el estudio, redirígela con amabilidad.`;
+- En las preguntas de seguimiento responde a lo que se pregunta, con la misma regla de fuentes. Si la pregunta no tiene que ver con la Biblia o con el estudio, redirígela con amabilidad.
+- ${CRISIS_REGLA}`;
 
 // Solo cuando la IA tiene herramientas (en las preguntas de seguimiento).
 const TOOLS_SYSTEM = `
@@ -361,7 +368,7 @@ La persona te hace una pregunta sobre la Biblia o la fe desde el buscador de la 
 - Antes de escribir «Cómo lo han entendido», consulta «biblioteca» con la idea de la pregunta en inglés, en la misma tanda que las otras herramientas para no hacer esperar: trae lo que nadie más trae. Para consuelo, dudas y para predicar un pasaje, los sermones clásicos; para costumbres, personas, grupos e historia (una boda judía, los fariseos), la ISBE, Edersheim y Josefo; para preguntas difíciles (de dónde salió la esposa de Caín, cómo se arrepiente Dios si no cambia), las teologías y los diccionarios; para lo que hacían los primeros cristianos, los padres de la Iglesia. Úsala junto a «comentarios», «teologia» o «diccionario», no en su lugar. Para un dato simple (cuántos libros tiene la Biblia, quién escribió una carta) no hace falta.
 - Responde a lo que se pregunta, con honestidad: si la Biblia no lo dice o no lo dice con claridad (fechas del fin, detalles del cielo), dilo así y explica lo que sí dice.
 - Eres una ayuda para entender, no un pastor ni la voz de Dios: nada de «Dios te dice…», no escribas oraciones para que la persona las rece ni sermones.
-- Si la pregunta es personal o delicada (un duelo, una culpa, una crisis en casa), responde con calidez y sin juzgar, y anima a hablarlo con alguien de confianza en su iglesia. Si menciona que quiere hacerse daño o que alguien le hace daño, deja la respuesta a un lado: dile con calidez que no tiene que pasarlo sin ayuda, que hable hoy con alguien de confianza y que si está en peligro llame a emergencias.
+- Si la pregunta es personal o delicada (un duelo, una culpa, una crisis en casa), responde con calidez y sin juzgar, y anima a hablarlo con alguien de confianza en su iglesia. Si la persona está en peligro, sigue la regla de la marca ${MARCA_AYUDA} de arriba y deja la respuesta a un lado.
 - No des consejo médico, legal ni financiero más allá de lo que dice el texto.`;
 
 const DEVOCIONAL_SYSTEM = `
@@ -2473,6 +2480,8 @@ function streamAnswer(
         if (final.stop_reason === 'refusal') {
           send({ type: 'error', message: 'No puedo ayudar con esta pregunta. Prueba a formularla de otra manera.' });
         } else {
+          // La marca de ayuda ya llegó a la app, que la quita al leerla (src/lib/ayudaCrisis.ts): no se guarda ni se firma.
+          texto = quitarMarcaAyuda(texto).texto;
           // Solo se guarda una respuesta completa
           if (final.stop_reason === 'end_turn' && texto.trim()) {
             // Las citas que no cuadran con la Biblia se corrigen antes de guardar; la persona recibe el texto nuevo.
