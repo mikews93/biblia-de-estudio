@@ -196,6 +196,29 @@ export async function corregirCitas(texto: string, o: Opciones): Promise<{ texto
   return { texto, cambios };
 }
 
+const PARES = ['«»', '“”', '""'] as const;
+const REPETIDAS = PARES.map(([a, c]) => new RegExp(`${a}([^${a}${c}\\n]{1,200})${c}(${a}?)(\\p{L}[^${a}${c}\\n⟦]{2,600}?)(${c}?)(?=⟦\\d+⟧)`, 'gu'),
+);
+
+/**
+ * Quita la cita corta que la IA repite pegada al versículo entero: «"fue hecho carne"Y el Verbo fue hecho carne…⟦1⟧»
+ * o «"fue hecho carne""Y el Verbo fue hecho carne…"⟦1⟧» quedan en «"Y el Verbo fue hecho carne…"⟦1⟧». Pasa con
+ * las citas de las fuentes: escribe sus palabras y luego copia el pasaje. Solo si van juntas, sin espacio, y el
+ * versículo, que empieza con una letra, contiene las palabras cortas.
+ */
+export function sinCitasRepetidas(texto: string): string {
+  return REPETIDAS.reduce(
+    (t, re, i) =>
+      t.replace(re, (todo, corto: string, abre2: string, largo: string, cierra2: string) => {
+        if (!abre2 !== !cierra2) return todo;
+        if (!normalizar(largo).includes(normalizar(corto)) || normalizar(largo) === normalizar(corto)) return todo;
+        const [abre, cierra] = PARES[i];
+        return `${abre}${largo.trim()}${cierra}`;
+      }),
+    texto,
+  );
+}
+
 /** Busca la frase en todos los capítulos dados (el servidor le pasa la RV1909 completa). La primera que coincide. */
 export async function buscarEnBiblia(
   frase: string,

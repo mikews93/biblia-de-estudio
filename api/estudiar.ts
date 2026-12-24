@@ -51,6 +51,7 @@ import {
 import { corregirRespuesta, sinIngles } from './_corregir';
 import { fuentesDetalladas, sermonesDelPasaje } from './_detalle';
 import { soloMarcasDadas } from '../src/lib/patrones';
+import { sinCitasRepetidas } from '../src/lib/corregirCitas';
 import { Span, enviarTrazas, quilate, textoDe } from './_quilate';
 import { guardarPregunta } from './_preguntas';
 import { marcar, SENALES_SCHEMA, senalesDe } from './_senales';
@@ -2477,7 +2478,8 @@ function streamAnswer(
             // Las citas que no cuadran con la Biblia se corrigen antes de guardar; la persona recibe el texto nuevo.
             const leer = lector ?? biblia;
             // Las gráficas solo con cifras de la app: se quitan las marcas que no dio una herramienta (src/lib/patrones.ts).
-            const conGraficas = soloMarcasDadas(texto, marcas, messages.map((m) => textoDe(m.content)).join('\n'));
+            // Y sin la cita corta que la IA repite pegada al versículo de una fuente (src/lib/corregirCitas.ts).
+            const conGraficas = sinCitasRepetidas(soloMarcasDadas(texto, marcas, messages.map((m) => textoDe(m.content)).join('\n')));
             // En otro idioma no se revisa: la revisión compara las citas con la RV1909 en español y traduce al español
             // lo que vea en inglés (api/_idioma.ts).
             const corregido = system.includes(EN_OTRO_IDIOMA)
