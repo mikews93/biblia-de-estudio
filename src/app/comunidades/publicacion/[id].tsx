@@ -5,8 +5,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import Post from '@/components/comunidad/Post';
 import { confirm } from '@/components/comunidad/confirm';
 import { usePausa } from '@/components/comunidad/Pausa';
-import { Avatar, Button, ErrorText, Field, SectionTitle, text, useAction } from '@/components/comunidad/ui';
-import { ago } from '@/lib/comunidad';
+import { Avatar, AvatarZarza, Button, ErrorText, Field, SectionTitle, SelloOficial, text, useAction } from '@/components/comunidad/ui';
+import { FilaInterruptor } from '@/components/ds';
+import { ago, refreshGroups, useAccount } from '@/lib/comunidad';
 import { Comentario, Publicacion, ReaccionRecibida, comment, deleteComment, getPost, reactionsOf } from '@/lib/social';
 import { useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -24,6 +25,14 @@ export default function PostScreen() {
   const { busy, error, run } = useAction();
   const { intentar, pausa } = usePausa();
   const jovenes = useSettings().settings.modo === 'jovenes';
+  // Quien cuida Zarza puede responder a nombre de la cuenta oficial en sus publicaciones.
+  const { cuidador } = useAccount();
+  const [comoZarza, setComoZarza] = useState(false);
+  const deZarza = !!post?.autorOficial;
+  useEffect(() => {
+    // La cuenta guardada no recuerda si es cuidadora: se pregunta solo al abrir una publicación de Zarza.
+    if (deZarza && !cuidador) refreshGroups().catch(() => {});
+  }, [deZarza, cuidador]);
 
   const load = useCallback(() => {
     getPost(id)
@@ -41,7 +50,7 @@ export default function PostScreen() {
   const send = () =>
     intentar(draft, () =>
       run(async () => {
-        await comment(id, draft);
+        await comment(id, draft, comoZarza && !!post?.autorOficial);
         setDraft('');
         load();
       }),
@@ -101,15 +110,29 @@ export default function PostScreen() {
       <View style={{ gap: 14 }}>
         {comments.map((c) => (
           <View key={c.id} style={styles.comment}>
-            <Pressable onPress={() => navigate(() => router.push(`/comunidades/persona/${c.autorId}`), 'forward')}>
-              <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={32} />
-            </Pressable>
-            <View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>{c.autor}</Text>
+            {c.autorOficial ? (
+              <AvatarZarza size={32} />
+            ) : (
+              <Pressable onPress={() => navigate(() => router.push(`/comunidades/persona/${c.autorId}`), 'forward')}>
+                <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={32} />
+              </Pressable>
+            )}
+            <View
+              style={[styles.bubble, { backgroundColor: colors.surface, borderColor: c.autorOficial ? colors.warm : colors.border }]}
+              testID={c.autorOficial ? 'comentario-zarza' : undefined}
+            >
+              {c.autorOficial ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>{t('Zarza')}</Text>
+                  <SelloOficial />
+                </View>
+              ) : (
+                <Text style={{ color: colors.text, fontWeight: '700' }}>{c.autor}</Text>
+              )}
               <Text style={[text.body, { color: colors.text }]}>{c.texto}</Text>
               <View style={styles.meta}>
                 <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(c.creado)}</Text>
-                {(c.mio || post.mia) && (
+                {(c.mio || post.mia || (cuidador && c.autorOficial)) && (
                   <Pressable onPress={() => remove(c)} hitSlop={8}>
                     <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '600' }}>{t('Borrar')}</Text>
                   </Pressable>
@@ -128,7 +151,15 @@ export default function PostScreen() {
           multiline
           maxLength={500}
         />
-        {pausa ?? <Button label={t('Comentar')} onPress={send} busy={busy} disabled={!draft.trim()} />}
+        {cuidador && post.autorOficial ? (
+          <FilaInterruptor
+            titulo={t('Responder como Zarza')}
+            detalle={t('Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.')}
+            value={comoZarza}
+            onValueChange={setComoZarza}
+          />
+        ) : null}
+        {pausa ?? <Button label={comoZarza && post.autorOficial ? t('Responder como Zarza') : t('Comentar')} onPress={send} busy={busy} disabled={!draft.trim()} />}
         <ErrorText>{error}</ErrorText>
       </View>
     </ScrollView>

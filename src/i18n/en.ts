@@ -3744,6 +3744,8 @@ const en: Record<string, string> = {
   "Lee con todas las herramientas. Las preguntas te esperan.": "Read with every tool. The questions are waiting.",
   "Volver a las preguntas": "Back to the questions",
   "Listo el capítulo": "Chapter done",
+  "Responder como Zarza": "Reply as Zarza",
+  "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Posts under the official account and lets everyone who already commented here know.",
 };
 
 export default en;
