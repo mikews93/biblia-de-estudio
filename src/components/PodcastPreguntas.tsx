@@ -14,6 +14,7 @@ import CompartirEstudio from '@/components/CompartirEstudio';
 import { ChevronRightIcon, CloseIcon, CommentIcon, ShareIcon, SparkIcon } from '@/components/icons';
 import Investigacion from '@/components/Investigacion';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
+import { NoEstasSolo } from '@/components/ParaTi';
 import { NeedsConnection } from '@/components/SinConexion';
 import { mainPlaying, pauseAudio, toggle } from '@/lib/audio';
 import { NEEDS_ACCOUNT } from '@/lib/comunidad';
@@ -271,6 +272,7 @@ function Hoja({
                   </Appear>
                 ) : (
                   <View key={i} style={{ marginTop: 6 }}>
+                    {turn.ayuda && <NoEstasSolo colors={colors} />}
                     {!!turn.pasos?.length && <Investigacion pasos={turn.pasos} working={!turn.text && enCurso} colors={colors} />}
                     {turn.text ? (
                       <Markdown text={turn.text} colors={colors} escribiendo={enCurso} sources={turn.sources} onCite={setPeek} onOpenRef={abrirCita} />

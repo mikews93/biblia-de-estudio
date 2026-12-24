@@ -7,6 +7,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
 import { askStudy, type Paso, type Source, type Turn } from './estudio';
+import { pideAyuda } from './ayudaCrisis';
 import { conversationKey, saveConversation, savedConversation } from './misPreguntas';
 import { type Line, SPEAKERS } from './podcast';
 import { versionPodcast } from './podcastVersion';
@@ -77,18 +78,22 @@ class Conversacion {
     const pregunta = texto?.trim() || pendiente?.text;
     if (!pregunta) return;
     const historia: Turn[] = [{ role: 'assistant', text: guionDe(lines) }, ...previas, { role: 'user', text: pregunta }];
-    this.poner({ turns: [...historia, { role: 'assistant', text: '' }], working: true, error: null });
+    // «No estás solo» arriba de la respuesta: ya con la pregunta si tiene palabras de riesgo, o cuando la IA lo nota.
+    const pide = pideAyuda(pregunta);
+    const conAyuda = (ayuda?: boolean) => (pide || ayuda ? { ayuda: true as const } : {});
+    this.poner({ turns: [...historia, { role: 'assistant', text: '', ...conAyuda() }], working: true, error: null });
     const controller = new AbortController();
     this.abort = controller;
     try {
       const r = await askStudy(
         { book: this.book, chapter: this.chapter, herramienta: 'podcast', messages: historia, version: this.version, ...(momento && { momento }) },
-        (text: string, sources: Source[], pasos: Paso[]) =>
-          !controller.signal.aborted && this.poner({ turns: [...historia, { role: 'assistant', text, sources, ...(pasos.length && { pasos }) }] }),
+        (text: string, sources: Source[], pasos: Paso[], ayuda: boolean) =>
+          !controller.signal.aborted &&
+          this.poner({ turns: [...historia, { role: 'assistant', text, sources, ...(pasos.length && { pasos }), ...conAyuda(ayuda) }] }),
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      const turns: Turn[] = [...historia, { role: 'assistant', ...r }];
+      const turns: Turn[] = [...historia, { role: 'assistant', ...r, ...conAyuda(r.ayuda) }];
       this.poner({ turns, working: false });
       saveConversation(clave(this.book, this.chapter, this.version), turns).catch(() => {});
     } catch (e) {
