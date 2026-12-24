@@ -3755,6 +3755,8 @@ const pt: Record<string, string> = {
   "Mis propósitos": "Meus propósitos",
   "Escribir mis propósitos": "Escrever meus propósitos",
   "Ya casi es {ano}": "Já é quase {ano}",
+  "Responder como Zarza": "Responder como Zarza",
+  "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Sai em nome da conta oficial e avisa quem já comentou aqui.",
 };
 
 export default pt;

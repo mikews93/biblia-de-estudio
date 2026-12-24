@@ -3755,6 +3755,8 @@ const en: Record<string, string> = {
   "Mis propósitos": "My goals",
   "Escribir mis propósitos": "Write my goals",
   "Ya casi es {ano}": "Almost {ano}",
+  "Responder como Zarza": "Reply as Zarza",
+  "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Posts under the official account and lets everyone who already commented here know.",
 };
 
 export default en;
