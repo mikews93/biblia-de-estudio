@@ -1,6 +1,7 @@
 // Cliente de /api/estudiar: pide el estudio de un pasaje o la respuesta a una pregunta y lo va recibiendo por partes.
 
 import { CABECERA_PROTOCOLO, PROTOCOLO, type TipoPaso } from './protocolo';
+import { quitarMarcaAyuda } from './ayudaCrisis';
 import { aRitmo } from './aRitmo';
 import { aiDenied, aiHeaders, sessionKey } from './comunidad';
 import { requireConnection } from './conexion';
@@ -28,6 +29,8 @@ export type Turn = {
   cortada?: boolean;
   /** La firma del servidor: con ella la respuesta se puede compartir con enlace (src/lib/compartirEstudio.ts). */
   firma?: string;
+  /** La IA notó que la persona podría estar en peligro: arriba de la respuesta sale «No estás solo» (ayudaCrisis.ts). */
+  ayuda?: true;
 };
 
 type Event =
@@ -235,6 +238,25 @@ async function leerConLimite<T>(reader: ReadableStreamDefaultReader<T>, ms: numb
  * que sigue en marcha (api/_preparando.ts).
  */
 export async function askStudy(
+  req: Request,
+  onUpdate: (text: string, sources: Source[], pasos: Paso[], ayuda: boolean) => void,
+  signal?: AbortSignal,
+  opciones: { compartida?: boolean } = {},
+): Promise<{ text: string; sources: Source[]; pasos?: Paso[]; firma?: string; ayuda?: true }> {
+  // La IA empieza con MARCA_AYUDA cuando nota que la persona está en peligro (src/lib/ayudaCrisis.ts): nunca se enseña,
+  // y una vez vista se queda aunque la corrección de citas devuelva el texto sin ella.
+  let ayuda = false;
+  const limpiar = (texto: string) => {
+    const r = quitarMarcaAyuda(texto);
+    ayuda ||= r.ayuda;
+    return r.texto;
+  };
+  const r = await askStudyCrudo(req, (text, sources, pasos) => onUpdate(limpiar(text), sources, pasos, ayuda), signal, opciones);
+  const text = limpiar(r.text);
+  return ayuda ? { ...r, text, ayuda: true } : { ...r, text };
+}
+
+async function askStudyCrudo(
   req: Request,
   onUpdate: (text: string, sources: Source[], pasos: Paso[]) => void,
   signal?: AbortSignal,

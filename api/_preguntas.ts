@@ -7,10 +7,13 @@
 //   personas distintas; no sirve para unir las preguntas de alguien entre capítulos (el error de AOL en 2006).
 // - Una pregunta solo se publicará si la hicieron al menos 5 personas distintas, reescrita y revisada.
 // - El Modo Jóvenes y el Espacio Niños nunca envían preguntas (lo decide la app y lo vuelve a mirar el servidor).
+// - Tampoco se guardan las de quienes cuidan Zarza (CUIDADORES) ni las que dicen que la persona podría estar en peligro.
 
 import { createHash } from 'node:crypto';
 import postgres from 'postgres';
 import { migrar } from './_esquema';
+import { esCuidador } from './_senales';
+import { pideAyuda } from '../src/lib/ayudaCrisis';
 
 const DB_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 // La sal separa los seudónimos de los ids de la base: sin ella, quien vea la tabla podría recalcularlos.
@@ -48,6 +51,8 @@ export function limpiarPregunta(texto: string): string | null {
 
 /** Guarda la pregunta limpia. Nunca falla hacia fuera: compartir es una ayuda, no un requisito. */
 export async function guardarPregunta(request: Request, libro: string, capitulo: number, versiculo: number | undefined, texto: string) {
+  // Lo de alguien que podría estar en peligro no se guarda nunca, ni sin nombre: es suyo (src/lib/ayudaCrisis.ts).
+  if (pideAyuda(texto)) return;
   const limpio = limpiarPregunta(texto);
   const key = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (!limpio || !key || !DB_URL) return;
@@ -59,8 +64,11 @@ export async function guardarPregunta(request: Request, libro: string, capitulo:
     });
     await ready;
     const hash = createHash('sha256').update(key).digest('hex');
-    const [s] = await sql<{ usuario_id: string }[]>`select usuario_id from sesiones where llave_hash = ${hash}`;
-    if (!s) return;
+    const [s] = await sql<{ usuario_id: string; correo: string | null }[]>`
+      select s.usuario_id, u.correo from sesiones s join usuarios u on u.id = s.usuario_id where s.llave_hash = ${hash}`;
+    // Las de quienes cuidan Zarza no se guardan: son pruebas suyas, no lo que pregunta la gente (y así el informe
+    // diario no las cuenta).
+    if (!s || esCuidador(s.correo)) return;
     const quien = createHash('sha256').update(`${SAL}:${s.usuario_id}:${libro}:${capitulo}`).digest('hex').slice(0, 24);
     await sql`
       insert into preguntas_anonimas (libro, capitulo, versiculo, texto, quien)

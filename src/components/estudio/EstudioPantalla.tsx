@@ -25,6 +25,7 @@ import Investigacion from "@/components/Investigacion";
 import SembrarTope from "@/components/SembrarTope";
 import { NeedsConnection } from "@/components/SinConexion";
 import { Markdown, Sources } from "@/components/StudyText";
+import { NoEstasSolo } from "@/components/ParaTi";
 import { NEEDS_ACCOUNT } from "@/lib/comunidad";
 import { NEEDS_CONNECTION } from "@/lib/conexion";
 import { useConversations } from "@/lib/conversaciones";
@@ -250,6 +251,7 @@ type Turn = {
   text: string;
   sources?: Source[];
   pasos?: unknown[];
+  ayuda?: true;
 };
 
 /**
@@ -502,6 +504,7 @@ function PreguntasHoja({
                 </Appear>
               ) : (
                 <View key={i}>
+                  {turn.ayuda && <NoEstasSolo colors={colors} />}
                   {!!turn.pasos?.length && (
                     <Investigacion
                       pasos={turn.pasos as never}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { Paso, Source, Turn } from './estudio';
+import { pideAyuda } from './ayudaCrisis';
 
 export type Conversation = { turns: Turn[]; busy: boolean; error: string | null };
 
@@ -23,9 +24,9 @@ export function paraGuardar(all: Partial<Record<string, Conversation>>): Record<
 type Ask<K> = (
   key: K,
   history: Turn[],
-  onUpdate: (text: string, sources: Source[], pasos: Paso[]) => void,
+  onUpdate: (text: string, sources: Source[], pasos: Paso[], ayuda?: boolean) => void,
   signal: AbortSignal,
-) => Promise<{ text: string; sources: Source[]; pasos?: Paso[] }>;
+) => Promise<{ text: string; sources: Source[]; pasos?: Paso[]; ayuda?: true }>;
 
 /**
  * Varias conversaciones con la IA a la vez, una por pestaña (Devocional y Profundo, Pregúntame y
@@ -53,18 +54,23 @@ export function useConversations<K extends string>(askFn: Ask<K>, onDone?: (key:
     const controller = new AbortController();
     controllers.current.set(key, controller);
     histories.current.set(key, history);
-    patch(key, () => ({ turns: [...history, { role: 'assistant', text: '', sources: [] }], busy: true, error: null }));
+    // Si la pregunta ya dice que la persona podría estar en peligro, «No estás solo» sale antes de que llegue nada; si
+    // no, sale cuando la IA lo nota (src/lib/ayudaCrisis.ts).
+    const ultima = history[history.length - 1];
+    const pide = ultima?.role === 'user' && pideAyuda(ultima.text);
+    const conAyuda = (ayuda?: boolean) => (pide || ayuda ? { ayuda: true as const } : {});
+    patch(key, () => ({ turns: [...history, { role: 'assistant', text: '', sources: [], ...conAyuda() }], busy: true, error: null }));
     try {
       const answer = await latest.current.ask(
         key,
         history,
-        (text, sources, pasos) =>
+        (text, sources, pasos, ayuda) =>
           !controller.signal.aborted &&
-          patch(key, () => ({ turns: [...history, { role: 'assistant', text, sources, ...(pasos.length && { pasos }) }] })),
+          patch(key, () => ({ turns: [...history, { role: 'assistant', text, sources, ...(pasos.length && { pasos }), ...conAyuda(ayuda) }] })),
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      const done: Turn[] = [...history, { role: 'assistant', ...answer }];
+      const done: Turn[] = [...history, { role: 'assistant', ...answer, ...conAyuda(answer.ayuda) }];
       patch(key, () => ({ turns: done }));
       latest.current.onDone?.(key, done);
     } catch (e) {
