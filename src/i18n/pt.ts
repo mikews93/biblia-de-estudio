@@ -3744,6 +3744,16 @@ const pt: Record<string, string> = {
   "Lee con todas las herramientas. Las preguntas te esperan.": "Leia com todas as ferramentas. As perguntas esperam você.",
   "Volver a las preguntas": "Voltar às perguntas",
   "Listo el capítulo": "Capítulo lido",
+  "Cerrar el saludo de Año Nuevo": "Fechar a saudação de Ano-Novo",
+  "Feliz {ano}": "Feliz {ano}",
+  "Feliz año nuevo": "Feliz Ano-Novo",
+  "He aquí que yo hago cosa nueva: presto saldrá a luz: ¿no la sabréis?": "Eis que faço uma coisa nova; agora sairá à luz; porventura não a sabereis?",
+  "Ya estás en «La Biblia en un año, juntos». Sigue un día a la vez y encomienda a Dios tus propósitos para {ano}.": "Você já está em «A Bíblia em um ano, juntos». Siga um dia de cada vez e entregue a Deus seus propósitos para {ano}.",
+  "Empieza {ano} leyendo toda la Biblia, juntos, desde el 1 de enero, y encomienda a Dios tus propósitos del año.": "Comece {ano} lendo a Bíblia toda, juntos, a partir de 1º de janeiro, e entregue a Deus seus propósitos do ano.",
+  "Seguir la Biblia en un año": "Continuar a Bíblia em um ano",
+  "Empezar la Biblia en un año": "Começar a Bíblia em um ano",
+  "Mis propósitos": "Meus propósitos",
+  "Escribir mis propósitos": "Escrever meus propósitos",
 };
 
 export default pt;
