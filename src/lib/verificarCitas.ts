@@ -46,7 +46,29 @@ export const normalizar = (t: string) =>
 
 // «Juan 3:16», «1 Corintios 13:4-7», «Cantar de los Cantares 2:4», «Jn 3:16». Lo confirma parseCita.
 const REF = /(?:\b([1-3])\s?)?([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s(?:de\s(?:los\s)?)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)\.?\s(\d{1,3}):(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?/g;
-const COMILLAS = /«([^«»\n]{8,400})»|“([^“”\n]{8,400})”|"([^"\n]{8,400})"/g;
+const COMILLAS = /«([^«»\n]{8,400})»|“([^“”\n]{8,400})”/g;
+
+type Entrecomillado = { ini: number; fin: number; frase: string };
+
+/**
+ * Las frases entre comillas de una línea. Las rectas (") no dicen cuál abre y cuál cierra, así que se emparejan en
+ * orden: la 1.ª con la 2.ª, la 3.ª con la 4.ª. Con una expresión regular, en «"Verbo" y "Palabra" son nombres del
+ * Hijo. Juan 1:1 dice "…"», las cortas no llegaban a 8 letras y la que cierra "Palabra" se tomaba como la que abre:
+ * lo citado era «son nombres del Hijo. Juan 1:1 dice», no cuadraba y la corrección borraba las dos oraciones.
+ */
+export function entrecomillados(linea: string): Entrecomillado[] {
+  const out: Entrecomillado[] = [];
+  for (const q of linea.matchAll(COMILLAS)) out.push({ ini: q.index!, fin: q.index! + q[0].length, frase: q[1] ?? q[2] });
+  // Las de dentro de «…» o “…” son parte de esa cita: no cuentan para emparejar las demás.
+  const rectas = [...linea.matchAll(/"/g)].map((m) => m.index!).filter((at) => !out.some((o) => at > o.ini && at < o.fin));
+  for (let i = 0; i + 1 < rectas.length; i += 2) {
+    const [ini, cierre] = [rectas[i], rectas[i + 1]];
+    const largo = cierre - ini - 1;
+    if (largo < 8 || largo > 400 || out.some((o) => ini < o.fin && cierre >= o.ini)) continue;
+    out.push({ ini, fin: cierre + 1, frase: linea.slice(ini + 1, cierre) });
+  }
+  return out.sort((a, b) => a.ini - b.ini);
+}
 const FUENTE = /⟦(\d+)⟧/g;
 /** Hasta dónde puede estar la cita de unas comillas (en caracteres de la misma línea). */
 const CERCA = 90;
@@ -102,11 +124,10 @@ export function buscarCitas(text: string, books: Libro[], sources: Source[] = []
     // Cada frase entre comillas va con la cita más cercana: la de justo después («…» (Juan 3:16) o «…» ⟦2⟧)
     // o la de antes («Juan 3:16 dice: «…»»).
     const usadas = new Set<Lugar>();
-    for (const q of linea.matchAll(COMILLAS)) {
-      const frase = (q[1] ?? q[2] ?? q[3]).trim();
+    for (const q of entrecomillados(linea)) {
+      const frase = q.frase.trim();
       if (normalizar(frase).split(' ').length < 3) continue; // «misericordia»: una palabra, no una cita
-      const ini = q.index!;
-      const fin = ini + q[0].length;
+      const { ini, fin } = q;
       const distancia = (l: Lugar) => (l.at >= fin ? l.at - fin : ini >= l.fin ? ini - l.fin : 0);
       const cerca = lugares.filter((l) => !usadas.has(l) && distancia(l) <= CERCA).sort((a, b) => distancia(a) - distancia(b))[0];
       if (!cerca) continue;
