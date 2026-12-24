@@ -12,7 +12,7 @@ import { navigate } from '@/lib/transition';
 import { confirm } from './confirm';
 import HojaAbajo from './HojaAbajo';
 import { usePausa } from './Pausa';
-import { Avatar } from './ui';
+import { Avatar, AvatarZarza, SelloOficial } from './ui';
 
 import { t } from '@/lib/i18n';
 /**
@@ -100,11 +100,22 @@ export default function ComentariosHoja({
             ) : null}
             {lista?.map((c) => (
               <View key={c.id} style={styles.comentario} testID="comentario-video">
-                <Pressable onPress={() => (onClose(), navigate(() => router.push(`/comunidades/persona/${c.autorId}` as never), 'forward'))}>
-                  <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={34} />
-                </Pressable>
+                {c.autorOficial ? (
+                  <AvatarZarza size={34} />
+                ) : (
+                  <Pressable onPress={() => (onClose(), navigate(() => router.push(`/comunidades/persona/${c.autorId}` as never), 'forward'))}>
+                    <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={34} />
+                  </Pressable>
+                )}
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{c.autor}</Text>
+                  {c.autorOficial ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{t('Zarza')}</Text>
+                      <SelloOficial />
+                    </View>
+                  ) : (
+                    <Text style={{ color: colors.muted, fontWeight: '700', fontSize: 13 }}>{c.autor}</Text>
+                  )}
                   <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>{c.texto}</Text>
                   <View style={{ flexDirection: 'row', gap: 14, marginTop: 2 }}>
                     <Text style={{ color: colors.muted, fontSize: 12 }}>{ago(c.creado)}</Text>

@@ -99,6 +99,8 @@ export type Comentario = {
   /** Racha devocional viva del autor: su foto brilla (components/comunidad/ui.tsx). */
   autorRacha?: number;
   autorServicio?: number;
+  /** Lo escribió la cuenta oficial Zarza (una respuesta de quien cuida la app). */
+  autorOficial?: boolean;
   mio: boolean;
 };
 export type PersonaBreve = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number };
@@ -156,8 +158,9 @@ export const like = (id: string, si: boolean, reaccion?: Reaccion, nota?: string
 /** Quién reaccionó a una publicación mía, con su línea si la dejó (solo quien publicó lo ve). */
 export type ReaccionRecibida = { id: string; nombre: string; foto: string | null; reaccion: Reaccion | 'megusta'; nota: string | null; creado: string };
 export const reactionsOf = (id: string) => api<{ reacciones: ReaccionRecibida[] }>('reacciones', { id }).then((r) => r.reacciones);
-export const comment = (id: string, texto: string) =>
-  api<{ id: string }>('comentar', { id, texto }).then((r) => (medirPublicacion('comentar', id), r));
+/** «comoZarza»: quien cuida la app responde a nombre de la cuenta oficial (solo en publicaciones de Zarza). */
+export const comment = (id: string, texto: string, comoZarza = false) =>
+  api<{ id: string }>('comentar', comoZarza ? { id, texto, comoZarza } : { id, texto }).then((r) => (medirPublicacion('comentar', id), r));
 export const deleteComment = (id: string) => api('borrarComentario', { id });
 export const report = (id: string) => api('reportar', { id });
 /** Las historias de 24 horas de mis amigos (y las mías), para empezar Deslizar. */
