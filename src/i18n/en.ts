@@ -3754,6 +3754,7 @@ const en: Record<string, string> = {
   "Empezar la Biblia en un año": "Start the Bible in a year",
   "Mis propósitos": "My goals",
   "Escribir mis propósitos": "Write my goals",
+  "Ya casi es {ano}": "Almost {ano}",
 };
 
 export default en;

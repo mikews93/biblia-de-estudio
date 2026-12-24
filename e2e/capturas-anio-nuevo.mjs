@@ -1,11 +1,12 @@
 // Capturas de la tarjeta de Año Nuevo en Hoy (no es una prueba): node e2e/capturas-anio-nuevo.mjs <carpeta>
-// Con el servidor de pruebas corriendo (npx tsx e2e/support/server.ts). Claro, oscuro y escritorio; el 31 de diciembre
+// Con el servidor de pruebas corriendo (npx tsx e2e/support/server.ts). Claro, oscuro y escritorio; el 26 y el 31 de diciembre
 // (sin plan ni propósitos) y el 3 de enero (ya en el plan y con propósitos escritos).
 import { chromium, devices } from '@playwright/test';
 
 const BASE = 'http://localhost:8081';
 const OUT = process.argv[2];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium' });
+const DIC26 = Date.parse('2026-12-26T14:00:00Z');
 const DIC31 = Date.parse('2026-12-31T14:00:00Z');
 const ENE3 = Date.parse('2027-01-03T14:00:00Z');
 
@@ -39,6 +40,7 @@ async function captura(nombre, { oscuro = false, escritorio = false, ahora = DIC
   await c.close();
 }
 
+await captura('m-0-26-dic', { ahora: DIC26 });
 await captura('m-1-31-dic', {});
 await captura('o-1-31-dic', { oscuro: true });
 await captura('d-1-31-dic', { escritorio: true });

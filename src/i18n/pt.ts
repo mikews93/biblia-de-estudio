@@ -3754,6 +3754,7 @@ const pt: Record<string, string> = {
   "Empezar la Biblia en un año": "Começar a Bíblia em um ano",
   "Mis propósitos": "Meus propósitos",
   "Escribir mis propósitos": "Escrever meus propósitos",
+  "Ya casi es {ano}": "Já é quase {ano}",
 };
 
 export default pt;

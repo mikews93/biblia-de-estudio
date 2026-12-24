@@ -7,7 +7,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Appear from '@/components/Appear';
 import { Boton, BotonIcono, Etiqueta, Tarjeta } from '@/components/ds';
 import { CloseIcon, OpenBookIcon } from '@/components/icons';
-import { ANIO_NUEVO, anioNuevoEnHoy, yaEmpezo } from '@/lib/anioNuevo';
+import { ANIO_NUEVO, anioNuevoEnHoy, momentoAnioNuevo } from '@/lib/anioNuevo';
 import { espacio, tipo } from '@/lib/diseno';
 import { t } from '@/lib/i18n';
 import { usePlans } from '@/lib/planes';
@@ -20,7 +20,7 @@ import { navigate } from '@/lib/transition';
 const CERRADA = 'anio-nuevo-cerrada';
 
 /**
- * La tarjeta de Año Nuevo de Hoy (Mike, 2026-12-24), del 30 de diciembre al 7 de enero, debajo del buscador, en el
+ * La tarjeta de Año Nuevo de Hoy (Mike, 2026-12-24), del 26 de diciembre al 7 de enero, debajo del buscador, en el
  * mismo lugar que la de Navidad (NavidadHoy). Desea feliz año, trae Isaías 43:19 e invita a dos cosas: empezar «La
  * Biblia en un año, juntos» (arranca el 1 de enero) y escribir los propósitos del año (/propositos). La ✕ la cierra.
  *
@@ -44,6 +44,9 @@ export function AnioNuevoHoy() {
 
   const enElPlan = plans.some((p) => p.id === `${ANIO_NUEVO.plan}-${año}` && !p.finished);
   const tienePropositos = propositos.some((p) => p.ano === año);
+  const momento = momentoAnioNuevo();
+  const saludo =
+    momento === 'vispera' ? t('Ya casi es {ano}', { ano: año }) : momento === 'empezado' ? t('Feliz {ano}', { ano: año }) : t('Feliz año nuevo');
   const cerrar = () => {
     tocar('hoy', 'anio-nuevo-cerrar');
     setCerrada(true);
@@ -68,7 +71,7 @@ export function AnioNuevoHoy() {
             <Etiqueta tono="calida">{`${año - 1}  →  ${año}`}</Etiqueta>
             <BotonIcono icono={CloseIcon} variante="nada" onPress={cerrar} accessibilityLabel={t('Cerrar el saludo de Año Nuevo')} style={styles.cerrar} />
           </View>
-          <Text style={[tipo.display, { color: noche.text }]}>{yaEmpezo() ? t('Feliz {ano}', { ano: año }) : t('Feliz año nuevo')}</Text>
+          <Text style={[tipo.display, { color: noche.text }]}>{saludo}</Text>
           <Text style={[tipo.versiculo, styles.versiculo]}>«{t(ANIO_NUEVO.versiculo)}»</Text>
           <Text style={[tipo.sobretitulo, { color: noche.warm }]}>
             {ANIO_NUEVO.cita} · {ANIO_NUEVO.version}

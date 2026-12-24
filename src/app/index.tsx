@@ -292,7 +292,7 @@ function Today() {
         </View>
       </Appear>
 
-      {/* El saludo de Navidad, del 24 al 26 de diciembre (src/lib/navidad.ts). */}
+      {/* El saludo de Navidad, el 24 y el 25 de diciembre (src/lib/navidad.ts). */}
       <NavidadHoy />
       {/* El saludo de Año Nuevo, del 30 de diciembre al 7 de enero (src/lib/anioNuevo.ts). */}
       <AnioNuevoHoy />
