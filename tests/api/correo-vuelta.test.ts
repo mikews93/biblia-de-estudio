@@ -26,6 +26,9 @@ beforeAll(async () => {
     return fetchReal(url, init);
   });
   ({ POST } = await import('../../api/comunidades'));
+  // Estas pruebas miden el candado del día, no las fechas sin correo (Navidad): corridas el 25 o el 26 de diciembre
+  // el correo se saltaba y fallaban (CI del 2026-12-25).
+  (await import('../../api/_correoVuelta')).SIN_CORREO_VUELTA.clear();
   call = client(POST, '2026-12-15');
   if (DB_URL) await ensureSchema(POST);
 });
