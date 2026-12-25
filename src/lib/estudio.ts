@@ -3,8 +3,8 @@
 import { CABECERA_PROTOCOLO, PROTOCOLO, type TipoPaso } from './protocolo';
 import { quitarMarcaAyuda } from './ayudaCrisis';
 import { aRitmo } from './aRitmo';
-import { aiDenied, aiHeaders, sessionKey } from './comunidad';
-import { requireConnection } from './conexion';
+import { NEEDS_ACCOUNT, aiDenied, aiHeaders, sessionKey } from './comunidad';
+import { NEEDS_CONNECTION, requireConnection } from './conexion';
 import { fetchPorPartes } from './porPartes';
 import { getSettings } from './theme';
 import { idiomaActual } from './i18n';
@@ -126,6 +126,17 @@ async function palabraHeaders(): Promise<Record<string, string>> {
  */
 export const TOPES = new Set<string>();
 export const esTope = (error: string | null | undefined) => !!error && TOPES.has(error);
+
+/**
+ * Por qué no salió el devocional. Antes todo contaba como «la IA falló», y el 22 y 23 de diciembre salieron 2 fallos
+ * por día sin ningún error en el servidor (Quilate): lo más probable, personas sin cuenta en un pasaje sin preparar.
+ */
+export function pasoDelFallo(error: string | null | undefined) {
+  if (error === NEEDS_ACCOUNT) return 'sin-cuenta';
+  if (error === NEEDS_CONNECTION) return 'sin-red';
+  if (esTope(error)) return 'tope';
+  return 'ia-fallo';
+}
 
 export const CORTADA = 'La respuesta se cortó antes de llegar. Inténtalo de nuevo.';
 // Al volver a la app, cada cuánto se pregunta por la respuesta que siguió en el servidor, y hasta cuándo (la función

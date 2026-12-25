@@ -29,7 +29,7 @@ import { resplandorNuevo } from '@/lib/resplandor';
 import Resplandor from '@/components/Resplandor';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RachaChip } from '@/components/Racha';
-import { Source } from '@/lib/estudio';
+import { Source, pasoDelFallo } from '@/lib/estudio';
 import { muroDevocional } from '@/lib/muroTexto';
 import { studyKeep, useKept } from '@/lib/recordado';
 import { Colors, isDark, serif, useColors } from '@/lib/theme';
@@ -47,6 +47,8 @@ type Props = {
   busy: boolean;
   /** Lo que se muestra si la IA no pudo responder (error, cuenta). */
   problem?: ReactNode;
+  /** El error de la IA tal cual, para contar aparte si faltó la cuenta, la conexión o el tope del día. */
+  error?: string | null;
   onOpen: (ref: string) => void;
   /** Al tocar un número ⟦n⟧ de una cita. */
   onCite?: (source: Source) => void;
@@ -75,6 +77,7 @@ const contar = (clave: string) => {
   void import('@/lib/medir').then((m) => m.contar(clave)).catch(() => {});
 };
 const contarPaso = (paso: string) => contar(`funcion:devocional-${paso}`);
+
 /** El paso del embudo de Quilate (src/lib/usoClaves.ts EMBUDOS): `paso:devocional:<n>-<paso>`. */
 const EMBUDO = ['1-aquietate', '2-lee', '3-medita', '4-vive', '5-ora'];
 const contarEmbudo = (i: number) => contar(`paso:devocional:${i < EMBUDO.length ? EMBUDO[i] : '6-amen'}`);
@@ -146,7 +149,7 @@ function MuroDelPasaje({ muro, palabra, marcado, colors }: { muro: string; palab
   );
 }
 
-export default function Devotional({ book, chapter, verse, text, sources, busy, problem, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version, pantalla }: Props) {
+export default function Devotional({ book, chapter, verse, text, sources, busy, problem, error, onOpen, onCite, onStep, hasta, keepKey, onSaved, after, version, pantalla }: Props) {
   const colors = useColors();
   // El paso y lo escrito sobreviven a seguir un enlace y volver atrás (src/lib/recordado.ts).
   const keep = keepKey ?? `${studyKeep(book.id, chapter, verse)}devocional.`;
@@ -289,8 +292,8 @@ export default function Devotional({ book, chapter, verse, text, sources, busy, 
     setStep(i);
   };
   useEffect(() => {
-    if (fallaIA) contarPaso('ia-fallo');
-  }, [fallaIA]);
+    if (fallaIA) contarPaso(pasoDelFallo(error));
+  }, [fallaIA, error]);
 
 
   const cuerpo = (

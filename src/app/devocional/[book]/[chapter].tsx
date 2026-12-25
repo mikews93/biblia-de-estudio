@@ -83,6 +83,7 @@ function Devocional() {
         version={est.aiVersion}
         busy={est.busy && est.turns.length <= 1}
         // Solo con un error de verdad: un elemento vacío contaba como fallo y escondía «Preparando las preguntas…».
+        error={est.turns.length <= 1 ? est.error : null}
         problem={est.turns.length <= 1 && est.error ? <Problema error={est.error} retry={est.retry} colors={colors} devocional /> : null}
         onOpen={abrirCita}
         after={
