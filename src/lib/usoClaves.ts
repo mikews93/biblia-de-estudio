@@ -36,8 +36,10 @@ export const ACCIONES = [
   'devocional-abrir', 'devocional-terminar',
   // Dónde se vio cada invitación a sembrar (y «Ahora no»), para saber cuál funciona.
   'sembrar-hoy', 'sembrar-podcast', 'sembrar-aviso', 'sembrar-ahora-no',
-  // Hasta qué paso llegan (src/components/Devotional.tsx): Aquiétate → Lee → Medita → Vive → Ora, y si la IA falló.
+  // Hasta qué paso llegan (src/components/Devotional.tsx): Aquiétate → Lee → Medita → Vive → Ora, y si la IA falló (o por qué no salió).
   'devocional-lee', 'devocional-medita', 'devocional-vive', 'devocional-ora', 'devocional-ia-fallo',
+  // Lo que no es un fallo de la IA: sin cuenta en un pasaje sin preparar, sin conexión o el tope del día.
+  'devocional-sin-cuenta', 'devocional-sin-red', 'devocional-tope',
   // El proceso entero, para la tasa de abandono de Quilate (`abandono:devocional`).
   'devocional',
   // Muros con candado (src/lib/muroTexto.ts): cuántos los ven, tocan, escriben y abren lo de los demás, por lugar.

@@ -158,6 +158,9 @@ const ACCION: Record<string, string> = {
   'devocional-vive': 'Devocional: pasó a Vive (4 de 5)',
   'devocional-ora': 'Devocional: pasó a Ora (5 de 5)',
   'devocional-ia-fallo': 'Devocional: la IA falló al meditar',
+  'devocional-sin-cuenta': 'Devocional: pidió cuenta (pasaje sin preparar)',
+  'devocional-sin-red': 'Devocional: sin conexión al meditar',
+  'devocional-tope': 'Devocional: llegó al tope del día',
   'devocional-terminar': 'Terminó el devocional',
 };
 

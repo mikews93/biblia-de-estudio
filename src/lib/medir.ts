@@ -51,6 +51,31 @@ function cuenta() {
   return /(^|\.)(zarzabiblia\.com|migueblanco\.com)$/.test(window.location.hostname);
 }
 
+// Un robot que ejecuta la app con un navegador normal (sin «HeadlessChrome» ni webdriver) se contaba como gente: el
+// 24 de diciembre salieron 57 computadores nuevos en la web cuando Vercel vio 4. Una persona toca, escribe, mueve el
+// ratón o la rueda; ese robot no. En la web (no en la instalada ni en la nativa) nada se manda hasta ese primer gesto.
+const GESTOS = ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'] as const;
+let persona: Promise<void> | null = null;
+
+/** Se cumple con el primer gesto de verdad de una persona. Fuera de la web del navegador, enseguida. */
+export function esperarPersona(): Promise<void> {
+  if (persona) return persona;
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || plataforma() !== 'web' || (window as { __medirSiempre?: boolean }).__medirSiempre) {
+    persona = Promise.resolve();
+    return persona;
+  }
+  persona = new Promise<void>((listo) => {
+    const al = (e: Event) => {
+      // Un evento creado por un programa (dispatchEvent) no es un gesto.
+      if (!e.isTrusted) return;
+      for (const g of GESTOS) window.removeEventListener(g, al, true);
+      listo();
+    };
+    for (const g of GESTOS) window.addEventListener(g, al, { capture: true, passive: true });
+  });
+  return persona;
+}
+
 let pendientes: string[] = [];
 let contadas: { dia: string; claves: string[] } | null = null;
 let reloj: ReturnType<typeof setTimeout> | null = null;
@@ -89,6 +114,8 @@ export async function contar(clave: string) {
 /** Manda lo juntado. Si no hay conexión, se queda para el próximo intento. */
 export async function enviarUso() {
   if (!pendientes.length) return;
+  await esperarPersona();
+  if (!pendientes.length) return;
   const lote = pendientes;
   pendientes = [];
   try {
@@ -104,9 +131,21 @@ export async function enviarUso() {
  * `version` es la clave de la versión que corre (usoClaves.claveDeVersion), que arma _layout: este archivo no importa
  * version.ts para no cargar expo-constants en las pruebas que lo usan.
  */
-export async function avisarAppAbierta(version?: string | null) {
+let abriendo: Promise<void> | null = null;
+
+export function avisarAppAbierta(version?: string | null): Promise<void> {
+  // Mientras espera el primer gesto puede volver a llamarse (al volver a la app): una sola vez, para no contar doble.
+  abriendo ??= abrir(version).finally(() => {
+    abriendo = null;
+  });
+  return abriendo;
+}
+
+async function abrir(version?: string | null) {
   if (!cuenta()) return;
   try {
+    // El recuerdo (primera vez, día, semana) se toca solo cuando hay una persona: un robot no gasta el «nuevo».
+    await esperarPersona();
     const raw = await AsyncStorage.getItem(RECUERDO);
     const antes: Recuerdo = raw ? JSON.parse(raw) : {};
     // Quien ya tenía la app nativa antes de esto no es nuevo: avisaba con «uso-app-dia».

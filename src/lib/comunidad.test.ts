@@ -143,6 +143,17 @@ describe('askStudy (cliente de /api/estudiar)', () => {
     expect(esTope('Hay muchas consultas')).toBe(false);
   });
 
+  it('el devocional cuenta aparte la cuenta, la conexión y el tope, y solo lo demás como fallo de la IA', async () => {
+    const { pasoDelFallo, TOPES } = await import('./estudio');
+    TOPES.add('Por hoy ya preparaste 10 estudios nuevos con IA.');
+    const { NEEDS_ACCOUNT } = await import('./comunidad');
+    const { NEEDS_CONNECTION } = await import('./conexion');
+    expect(pasoDelFallo(NEEDS_ACCOUNT)).toBe('sin-cuenta');
+    expect(pasoDelFallo(NEEDS_CONNECTION)).toBe('sin-red');
+    expect(pasoDelFallo('Por hoy ya preparaste 10 estudios nuevos con IA.')).toBe('tope');
+    expect(pasoDelFallo('Hay muchas consultas')).toBe('ia-fallo');
+  });
+
   it('un evento de error termina en excepción con su mensaje', async () => {
     await AsyncStorage.setItem('cuenta', JSON.stringify({ llave: 'k', usuario }));
     vi.stubGlobal('fetch', ndjson(['{"type":"text","text":"a"}\n{"type":"error","message":"Hay muchas consultas"}\n']));

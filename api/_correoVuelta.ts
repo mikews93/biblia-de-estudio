@@ -65,7 +65,7 @@ ${TABLA_ESPECIALES}`;
  */
 export const NAVIDAD = { clave: 'navidad-2026', dia: '2026-12-25' };
 /** Días en que no sale el correo de regreso, para no mandar dos correos ni pasar el tope de Resend. */
-const SIN_CORREO_VUELTA = new Set(['2026-12-25', '2026-12-26']);
+export const SIN_CORREO_VUELTA = new Set(['2026-12-25', '2026-12-26']);
 
 const SECRETO = () => process.env.AUTH_SECRET || process.env.FIRMA_SECRETO || 'zarza-firma-local';
 
