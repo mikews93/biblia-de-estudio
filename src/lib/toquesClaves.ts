@@ -19,7 +19,7 @@ export const TOQUES = {
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
     'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'ocultar-comunidad', 'reto', 'reto-retar',
-    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos', 'plan-hoy',
+    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos', 'plan-hoy', 'navidad-leer', 'navidad-escuchar', 'navidad-cerrar', 'anio-nuevo-plan', 'anio-nuevo-propositos', 'anio-nuevo-cerrar',
   ],
   /**
    * Seguir los planes (Mike, 2026-12-20: «que los terminen»): días del plan leídos, quién retoma tras 3 días o más,

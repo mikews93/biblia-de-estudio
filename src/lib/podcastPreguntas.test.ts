@@ -23,7 +23,7 @@ describe('preguntas durante el pódcast', () => {
 
   it('pregunta con el guion delante y lo que sonaba, y guarda la conversación solo en el dispositivo', async () => {
     const ask = vi.spyOn(estudio, 'askStudy').mockImplementation(async (_req, onUpdate) => {
-      onUpdate('Nacer de nuevo es…', [], []);
+      onUpdate('Nacer de nuevo es…', [], [], false);
       return { text: 'Nacer de nuevo es…', sources: [] };
     });
     const c = conversacionPodcast('jhn', 3);

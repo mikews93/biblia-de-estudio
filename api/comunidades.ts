@@ -1864,7 +1864,7 @@ const actions: Record<string, Handler> = {
     const post = await visiblePost(sql, user.id, body.id, jovenes);
     const comentarios = await sql`
       select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio",
-        c.usuario_id = ${user.id} as mio
+        u.oficial as "autorOficial", c.usuario_id = ${user.id} as mio
       from comentarios c join usuarios u on u.id = c.usuario_id join publicaciones p on p.id = c.publicacion_id
       where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)} and ${comentarioVisible(sql, user.id, jovenes)}
       order by c.creado limit 200`;
@@ -2005,6 +2005,27 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const post = await visiblePost(sql, user.id, body.id);
     const texto = text(body.texto, MAX_COMMENT, 'tu comentario');
+    // Quien cuida Zarza puede responder en las publicaciones de Zarza a nombre de la cuenta oficial (por ejemplo, para
+    // contestarle a alguien que comentó). Se avisa a quienes ya comentaron ahí, porque si no nunca se enterarían.
+    if (body.comoZarza === true) {
+      if (!esCuidador(user.correo)) throw new Fail('Solo quienes cuidan Zarza pueden responder como Zarza.', 403);
+      if ((post as Json).autorId !== ZARZA_ID) throw new Fail('Como Zarza solo se responde en publicaciones de Zarza.');
+      const [row] = await sql<{ id: string }[]>`
+        insert into comentarios (publicacion_id, usuario_id, texto, solo_amigos)
+        values (${post.id}, ${ZARZA_ID}, ${texto}, false) returning id`;
+      const quienes = await sql<{ id: string }[]>`
+        select distinct usuario_id as id from comentarios
+        where publicacion_id = ${post.id} and usuario_id <> ${ZARZA_ID} and usuario_id <> ${user.id}`;
+      for (const q of quienes) {
+        await notifyUser(sql, q.id, {
+          title: 'Zarza respondió donde comentaste',
+          body: texto.length > 140 ? `${texto.slice(0, 139)}…` : texto,
+          url: `/comunidades/publicacion/${post.id}`,
+          tag: `comentario-${post.id}`,
+        });
+      }
+      return { id: row.id };
+    }
     await revisarTexto(sql, texto, 'comentario', (m) => new Fail(m));
     await tooMany(sql, 'comentarios', user.id, COMMENTS_PER_HOUR);
     // En el Modo Jóvenes, lo que se comenta en una publicación de Zarza (abierta a todos) solo lo ven sus amigos.
@@ -2025,10 +2046,13 @@ const actions: Record<string, Handler> = {
 
   async borrarComentario({ sql, body, request }) {
     const user = await auth(sql, request);
-    // Cada quien borra sus comentarios, y quien publicó puede borrar los de su publicación.
+    // Cada quien borra sus comentarios, y quien publicó puede borrar los de su publicación. Quien cuida Zarza borra
+    // también lo que se escribió a nombre de Zarza.
+    const zarza = esCuidador(user.correo) ? ZARZA_ID : user.id;
     await sql`
       delete from comentarios c using publicaciones p
-      where c.id = ${uuid(body.id)} and p.id = c.publicacion_id and (c.usuario_id = ${user.id} or p.usuario_id = ${user.id})`;
+      where c.id = ${uuid(body.id)} and p.id = c.publicacion_id
+        and (c.usuario_id = ${user.id} or p.usuario_id = ${user.id} or c.usuario_id = ${zarza})`;
     return {};
   },
 

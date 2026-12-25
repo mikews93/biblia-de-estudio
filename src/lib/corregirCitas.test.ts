@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { BOOKS } from '../../tests/fixtures/books';
-import { buscarEnBiblia, corregirCitas } from './corregirCitas';
+import { buscarEnBiblia, corregirCitas, sinCitasRepetidas } from './corregirCitas';
 
 const leer = async (book: string, chapter: number, version = 'rv1909') =>
   JSON.parse(readFileSync(`public/data/text/${version}/${book}/${chapter}.json`, 'utf8'));
@@ -68,5 +68,46 @@ describe('comillas junto a una fuente', () => {
     });
     expect(r.texto).toBe(texto);
     expect(llamadas).toBe(0);
+  });
+});
+
+describe('comillas rectas', () => {
+  it('empareja las comillas rectas en orden y no borra las oraciones de alrededor', async () => {
+    // Antes, la comilla que cierra "Verbo" se tomaba como la que abre, lo citado era «son nombres… dice que Dios», no cuadraba y se borraban las oraciones.
+    const texto =
+      '"Hijo" y "Verbo" son nombres de Cristo. Juan 3:16 dice que Dios "ha dado á su Hijo unigénito" al mundo. Y lo envió para salvar.';
+    let llamadas = 0;
+    const r = await corregirCitas(texto, {
+      ...base,
+      reparar: async () => {
+        llamadas++;
+        return [];
+      },
+    });
+    expect(r).toEqual({ texto, cambios: [] });
+    expect(llamadas).toBe(0);
+  });
+
+  it('corrige la cita entre comillas rectas sin tocar las palabras cortas', async () => {
+    const { texto } = await corregirCitas('"Hijo" y "Verbo" son nombres de Cristo. Juan 3:16 dice "Porque no envió Dios á su Hijo al mundo".', base);
+    expect(texto).toBe('"Hijo" y "Verbo" son nombres de Cristo. Juan 3:17 dice "Porque no envió Dios á su Hijo al mundo".');
+  });
+});
+
+describe('sinCitasRepetidas', () => {
+  it('deja una sola cita cuando la IA repite la corta pegada al versículo', () => {
+    expect(sinCitasRepetidas('Dice que "amó Dios al mundo"De tal manera amó Dios al mundo⟦1⟧.')).toBe('Dice que "De tal manera amó Dios al mundo"⟦1⟧.');
+    expect(sinCitasRepetidas('Dice que "amó Dios al mundo""De tal manera amó Dios al mundo"⟦1⟧.')).toBe('Dice que "De tal manera amó Dios al mundo"⟦1⟧.');
+    expect(sinCitasRepetidas('Dice que «amó Dios al mundo»«De tal manera amó Dios al mundo»⟦2⟧.')).toBe('Dice que «De tal manera amó Dios al mundo»⟦2⟧.');
+  });
+
+  it('no toca citas normales', () => {
+    for (const t of [
+      'Dice que "amó Dios al mundo" y lo repite: De tal manera amó Dios al mundo⟦1⟧.',
+      'Dice que "amó Dios al mundo": De tal manera amó Dios al mundo⟦1⟧.',
+      '"Luz" y "Verbo"Otra cosa distinta⟦1⟧.',
+      'Dios «ha dado á su Hijo unigénito» (Juan 3:16).',
+    ])
+      expect(sinCitasRepetidas(t)).toBe(t);
   });
 });

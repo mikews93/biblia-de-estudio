@@ -3744,6 +3744,19 @@ const en: Record<string, string> = {
   "Lee con todas las herramientas. Las preguntas te esperan.": "Read with every tool. The questions are waiting.",
   "Volver a las preguntas": "Back to the questions",
   "Listo el capítulo": "Chapter done",
+  "Cerrar el saludo de Año Nuevo": "Close the New Year greeting",
+  "Feliz {ano}": "Happy {ano}",
+  "Feliz año nuevo": "Happy New Year",
+  "He aquí que yo hago cosa nueva: presto saldrá a luz: ¿no la sabréis?": "Behold, I will do a new thing; now it shall spring forth; shall ye not know it?",
+  "Ya estás en «La Biblia en un año, juntos». Sigue un día a la vez y encomienda a Dios tus propósitos para {ano}.": "You're already in “The Bible in a year, together”. Keep going one day at a time and commit your goals for {ano} to God.",
+  "Empieza {ano} leyendo toda la Biblia, juntos, desde el 1 de enero, y encomienda a Dios tus propósitos del año.": "Start {ano} reading the whole Bible together from January 1, and commit your goals for the year to God.",
+  "Seguir la Biblia en un año": "Continue the Bible in a year",
+  "Empezar la Biblia en un año": "Start the Bible in a year",
+  "Mis propósitos": "My goals",
+  "Escribir mis propósitos": "Write my goals",
+  "Ya casi es {ano}": "Almost {ano}",
+  "Responder como Zarza": "Reply as Zarza",
+  "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Posts under the official account and lets everyone who already commented here know.",
 };
 
 export default en;

@@ -49,6 +49,7 @@ import { hrefDeCita } from '@/lib/destinoFuente';
 import SembrarTope from '@/components/SembrarTope';
 import StudyBackground from '@/components/StudyBackground';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
+import { NoEstasSolo } from '@/components/ParaTi';
 import { useTecladoPanel } from '@/lib/teclado';
 
 import { t as tr } from '@/lib/i18n';
@@ -389,6 +390,7 @@ function Ventana({ book, chapter, verse: given, hasta: hastaDado, word, onClose,
           </Appear>
         ) : (
           <View key={i}>
+            {turn.ayuda && <NoEstasSolo colors={colors} />}
             {!!turn.pasos?.length && <Investigacion pasos={turn.pasos} working={!turn.text && busy && i === turns.length - 1} colors={colors} />}
             {turn.text ? (
               <Markdown text={turn.text} colors={colors} escribiendo={busy && i === turns.length - 1} sources={turn.sources} onCite={setPeek} onOpenRef={open} />
