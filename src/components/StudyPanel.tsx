@@ -532,6 +532,7 @@ function Ventana({ book, chapter, verse: given, hasta: hastaDado, word, onClose,
                   version={aiVersion}
                   busy={busy && turns.length <= 1}
                   problem={turns.length <= 1 ? problem : null}
+                  error={turns.length <= 1 ? error : null}
                   onOpen={open}
                   onCite={setPeek}
                   onStep={() => scroll.current?.scrollTo({ y: 0, animated: true })}
