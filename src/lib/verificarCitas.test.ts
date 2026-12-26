@@ -10,6 +10,17 @@ const nombre = (id: string) => BOOKS.find((b) => b.id === id)?.name ?? id;
 const revisar = (text: string, sources = []) => revisarCitas(buscarCitas(text, BOOKS, sources), capitulo, ['rv1909'], nombre);
 
 describe('buscarCitas', () => {
+  it('no toma como parte del libro la palabra de antes («En Deuteronomio 13:3»)', () => {
+    const [c] = buscarCitas('En Deuteronomio 13:3 el hebreo usa nasah.', BOOKS);
+    expect(c.texto).toBe('Deuteronomio 13:3');
+    expect(c.en?.[0].at).toBe(3);
+  });
+
+  it('no junta con la cita las comillas que dan el sentido de una palabra', () => {
+    const [c] = buscarCitas('En Deuteronomio 13:3 el verbo significa "probar" o "poner a prueba" a alguien.', BOOKS);
+    expect(c.frase).toBeUndefined();
+  });
+
   it('junta las comillas con la cita más cercana de la línea', () => {
     const c = buscarCitas('Jesús dice «de tal manera amó Dios al mundo» (Juan 3:16). Luego Romanos 8:28 lo confirma.', BOOKS);
     expect(c).toHaveLength(2);

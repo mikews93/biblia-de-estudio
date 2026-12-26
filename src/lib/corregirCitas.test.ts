@@ -111,3 +111,26 @@ describe('sinCitasRepetidas', () => {
       expect(sinCitasRepetidas(t)).toBe(t);
   });
 });
+
+describe('citas que estaban bien (Deuteronomio 13:3, 2026-12-25)', () => {
+  const buscar = (f: string) => buscarEnBiblia(f, BOOKS, (b, c) => leer(b, c));
+
+  it('no cambia la referencia por el sentido de una palabra entre comillas', async () => {
+    const texto =
+      'En Deuteronomio 13:3 el hebreo usa ***nasah***, que según el léxico significa "probar" o "poner a prueba": observar a alguien mientras actúa para conocerlo<a>⟦3⟧</a>. Es el primer sentido.';
+    let llamadas = 0;
+    const r = await corregirCitas(texto, { ...base, buscar, reparar: async () => (llamadas++, []) });
+    expect(r).toEqual({ texto, cambios: [] });
+    expect(llamadas).toBe(0);
+  });
+
+  it('no lleva a otro libro una frase corta que está en muchos versículos', async () => {
+    expect(await buscar('poner a prueba')).toBeNull();
+    expect(await buscar('Jehová es mi pastor; nada me faltará')).toMatchObject({ book: 'psa', chapter: 23, verse: 1 });
+  });
+
+  it('al cambiar una referencia deja la palabra de antes («En Juan…»)', async () => {
+    const { texto } = await corregirCitas('En Juan 3:16 dice «Porque no envió Dios á su Hijo al mundo».', base);
+    expect(texto).toBe('En Juan 3:17 dice «Porque no envió Dios á su Hijo al mundo».');
+  });
+});
