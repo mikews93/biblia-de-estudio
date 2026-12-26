@@ -32,10 +32,44 @@ export function fragmentosEnIngles(texto: string): string[] {
     const ingles = new Set(palabras.filter((p) => INGLES.has(p)));
     const espanol = palabras.filter((p) => ESPANOL.has(p) || /[áéíóúüñ]/.test(p)).length;
     const enIngles = palabras.filter((p) => INGLES.has(p)).length;
-    if (ingles.size < 2 || enIngles <= espanol) continue;
-    hallados.add(recortar(parte.trim()));
+    if (ingles.size >= 2 && enIngles > espanol) {
+      hallados.add(recortar(parte.trim()));
+      continue;
+    }
+    // Una frase inglesa metida en medio de una española («se hacía about the set of sun, or a little before or after»,
+    // Preguntar del 2026-12-24): el español de alrededor pesaba más y la frase se quedaba sin traducir.
+    for (const tramo of tramosSinEspanol(parte)) hallados.add(tramo);
   }
   return [...hallados].filter((f) => f && texto.includes(f));
+}
+
+/**
+ * Los tramos de una parte que no llevan ninguna palabra española y sí suenan a inglés: al menos 4 palabras, 3 o más
+ * gramaticales del inglés (2 distintas) y la mitad o más de todas. Así un título suelto («Treasury of Scripture
+ * Knowledge») no cuenta, pero una frase copiada de un comentario sí.
+ */
+function tramosSinEspanol(parte: string): string[] {
+  const palabras = [...parte.matchAll(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ']+/g)];
+  const tramos: string[] = [];
+  let desde = 0;
+  const cerrar = (hasta: number) => {
+    const grupo = palabras.slice(desde, hasta);
+    const bajas = grupo.map((m) => m[0].toLowerCase());
+    const ingles = bajas.filter((p) => INGLES.has(p));
+    if (grupo.length >= 4 && ingles.length >= 3 && new Set(ingles).size >= 2 && ingles.length * 2 >= grupo.length) {
+      const fin = grupo[grupo.length - 1];
+      tramos.push(parte.slice(grupo[0].index, (fin.index ?? 0) + fin[0].length).replace(/[,\s]+$/, ''));
+    }
+  };
+  palabras.forEach((m, i) => {
+    const p = m[0].toLowerCase();
+    if (ESPANOL.has(p) || /[áéíóúüñ]/.test(p)) {
+      cerrar(i);
+      desde = i + 1;
+    }
+  });
+  cerrar(palabras.length);
+  return tramos;
 }
 
 /**

@@ -17,7 +17,16 @@ describe('fragmentosEnIngles', () => {
     ]);
   });
 
+  it('encuentra la frase inglesa metida en medio de una española (Preguntar, última cena, 2026-12-24)', () => {
+    const texto =
+      'Una enciclopedia bíblica explica que la comida principal del día se hacía about the set of sun, or a little before or after⟦3⟧, es decir, más o menos a la puesta del sol, y que a esa hora se comía la Pascua.';
+    expect(fragmentosEnIngles(texto)).toEqual(['about the set of sun, or a little before or after']);
+  });
+
   it('no marca español con nombres o títulos en inglés', () => {
+    expect(
+      fragmentosEnIngles('Según la Treasury of Scripture Knowledge y el comentario de Matthew Henry, la cena fue de noche.'),
+    ).toEqual([]);
     expect(fragmentosEnIngles('El Treasury of Scripture Knowledge lo relaciona con Hebreos once, cinco.')).toEqual([]);
     expect(fragmentosEnIngles('TOMÁS: En hebreo dice «seará», un viento fuerte. O sea, es una tormenta.')).toEqual([]);
     expect(fragmentosEnIngles('ANA: Fue a Bet-El, a Jericó y al Jordán, y Eliseo no lo dejó ir solo.')).toEqual([]);
