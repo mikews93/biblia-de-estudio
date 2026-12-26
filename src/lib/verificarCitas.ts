@@ -51,6 +51,14 @@ const COMILLAS = /«([^«»\n]{8,400})»|“([^“”\n]{8,400})”/g;
 type Entrecomillado = { ini: number; fin: number; frase: string };
 
 /**
+ * Las comillas que dan el sentido de una palabra, no un versículo: «el hebreo usa *nasah*, que significa "probar" o
+ * "poner a prueba"». Comparadas con el versículo no cuadraban y la corrección buscó «poner a prueba» en toda la
+ * Biblia: cambió Deuteronomio 13:3 por 2 Corintios 8:8 (2026-12-25).
+ */
+const GLOSA = /(?:\bsignifica(?:n|ba)?|\bquiere decir|\btraduc(?:e|en|ido|ida|ción)|\bsentido de|\bequivale a|\bes decir|\bliteralmente)\b[^.!?\n]{0,40}$/i;
+export const esGlosa = (linea: string, ini: number) => GLOSA.test(linea.slice(Math.max(0, ini - 80), ini));
+
+/**
  * Las frases entre comillas de una línea. Las rectas (") no dicen cuál abre y cuál cierra, así que se emparejan en
  * orden: la 1.ª con la 2.ª, la 3.ª con la 4.ª. Con una expresión regular, en «"Verbo" y "Palabra" son nombres del
  * Hijo. Juan 1:1 dice "…"», las cortas no llegaban a 8 letras y la que cierra "Palabra" se tomaba como la que abre:
@@ -100,12 +108,16 @@ export function buscarCitas(text: string, books: Libro[], sources: Source[] = []
       let texto = m[0];
       let at = m.index!;
       let c = parseCita(texto, books);
-      // «Luego Romanos 8:28»: la primera palabra con mayúscula no era parte del libro
-      if (!c && !m[1] && m[2].includes(' ')) {
+      // «Luego Romanos 8:28» o «En Deuteronomio 13:3»: la primera palabra con mayúscula no era parte del libro. parseCita
+      // a veces la acepta igual; si sin ella sale el mismo libro, se deja fuera, para que una corrección no se la lleve.
+      if (!m[1] && m[2].includes(' ')) {
         const corte = texto.indexOf(' ') + 1;
-        texto = texto.slice(corte);
-        at += corte;
-        c = parseCita(texto, books);
+        const corta = parseCita(texto.slice(corte), books);
+        if (corta && (!c || corta.book === c.book)) {
+          texto = texto.slice(corte);
+          at += corte;
+          c = corta;
+        }
       }
       if (!c || c.verse === undefined) continue;
       const pasaje = { book: c.book, chapter: c.chapter, verse: c.verse, verseEnd: c.verseEnd ?? c.verse };
@@ -128,6 +140,7 @@ export function buscarCitas(text: string, books: Libro[], sources: Source[] = []
       const frase = q.frase.trim();
       if (normalizar(frase).split(' ').length < 3) continue; // «misericordia»: una palabra, no una cita
       const { ini, fin } = q;
+      if (esGlosa(linea, ini)) continue;
       const distancia = (l: Lugar) => (l.at >= fin ? l.at - fin : ini >= l.fin ? ini - l.fin : 0);
       const cerca = lugares.filter((l) => !usadas.has(l) && distancia(l) <= CERCA).sort((a, b) => distancia(a) - distancia(b))[0];
       if (!cerca) continue;

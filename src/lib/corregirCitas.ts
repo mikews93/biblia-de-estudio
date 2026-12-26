@@ -219,16 +219,21 @@ export function sinCitasRepetidas(texto: string): string {
   );
 }
 
+/** Las palabras que necesita una frase para buscarla en toda la Biblia y cambiar la cita a otro libro. */
+const MIN_PALABRAS_BIBLIA = 6;
+
 /** Busca la frase en todos los capítulos dados (el servidor le pasa la RV1909 completa). La primera que coincide. */
 export async function buscarEnBiblia(
   frase: string,
   books: Libro[],
   leer: (book: string, chapter: number) => Promise<Capitulo>,
 ): Promise<Pasaje | null> {
+  // Una frase corta («poner a prueba») está en muchos versículos: el primero que la tiene no es por fuerza el que se
+  // quería citar. Solo se busca en toda la Biblia una frase que la identifique.
+  const palabras = normalizar(frase).split(' ');
+  if (palabras.length < MIN_PALABRAS_BIBLIA) return null;
   // Un filtro rápido: el versículo tiene que tener la palabra más larga de la frase.
-  const clave = normalizar(frase)
-    .split(' ')
-    .sort((a, b) => b.length - a.length)[0];
+  const clave = [...palabras].sort((a, b) => b.length - a.length)[0];
   if (!clave || clave.length < 4) return null;
   let casi: Pasaje | null = null;
   for (const b of books) {
