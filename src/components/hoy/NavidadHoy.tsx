@@ -49,16 +49,21 @@ export function NavidadHoy() {
     <Appear delay={30}>
       <ColoresForzados colors={noche}>
         <Tarjeta elevada style={[styles.tarjeta, { backgroundColor: noche.background, borderColor: noche.border }]} testID="navidad-hoy">
-          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-            <Defs>
-              <RadialGradient id="navidad-luz" cx="50%" cy="0%" rx="80%" ry="70%" fx="50%" fy="0%">
-                <Stop offset="0" stopColor={noche.warm} stopOpacity={0.34} />
-                <Stop offset="0.5" stopColor={noche.warm} stopOpacity={0.08} />
-                <Stop offset="1" stopColor={noche.warm} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#navidad-luz)" />
-          </Svg>
+          {/* La luz va en una capa que llena la tarjeta y el dibujo se estira a ella (viewBox + «none», como CieloHoy): con
+              width/height en % el Svg nativo se quedaba con la medida de la primera pasada y la luz salía como un
+              rectángulo corto que no llegaba al borde (Mike, 2026-12-26). */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
+            <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <Defs>
+                <RadialGradient id="navidad-luz" cx="50%" cy="0%" rx="80%" ry="70%" fx="50%" fy="0%">
+                  <Stop offset="0" stopColor={noche.warm} stopOpacity={0.34} />
+                  <Stop offset="0.5" stopColor={noche.warm} stopOpacity={0.08} />
+                  <Stop offset="1" stopColor={noche.warm} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100" height="100" fill="url(#navidad-luz)" />
+            </Svg>
+          </View>
           <View style={styles.arriba}>
             <Text style={[tipo.sobretitulo, { color: noche.warm }]}>✦  {t('Navidad')}</Text>
             <BotonIcono icono={CloseIcon} variante="nada" onPress={cerrar} accessibilityLabel={t('Cerrar el saludo de Navidad')} style={styles.cerrar} />

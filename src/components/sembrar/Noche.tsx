@@ -30,16 +30,19 @@ export default function Noche({
   const cy = resplandor === 'arriba' ? '0%' : '30%';
   return (
     <View style={[styles.caja, style]} testID={testID}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
-        <Defs>
-          <RadialGradient id="noche-luz" cx={cx} cy={cy} r="75%">
-            <Stop offset="0" stopColor="#E07B2E" stopOpacity="0.32" />
-            <Stop offset="0.55" stopColor="#E07B2E" stopOpacity="0.06" />
-            <Stop offset="1" stopColor="#E07B2E" stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#noche-luz)" />
-      </Svg>
+      {/* En una capa sin relleno: un Svg con width «100%» en una caja con padding mide solo el contenido en nativo. */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
+          <Defs>
+            <RadialGradient id="noche-luz" cx={cx} cy={cy} r="75%">
+              <Stop offset="0" stopColor="#E07B2E" stopOpacity="0.32" />
+              <Stop offset="0.55" stopColor="#E07B2E" stopOpacity="0.06" />
+              <Stop offset="1" stopColor="#E07B2E" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#noche-luz)" />
+        </Svg>
+      </View>
       {children}
     </View>
   );
