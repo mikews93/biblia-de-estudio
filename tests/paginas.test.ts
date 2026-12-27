@@ -15,6 +15,26 @@ describe('páginas para buscadores', () => {
       expect(p?.titulo).toBe('¿Quién fue Abraham en la Biblia?');
     }
     expect(await paginaFicha(leer, 'h9999-nadie')).toBeNull();
+
+    const conFamilia = async (r: string) =>
+      r === '/data/fichas/f/h1732.json'
+        ? {
+            id: 'h1732',
+            nombre: 'David',
+            tipo: 'm',
+            tribu: 'Tribu de Judá',
+            familia: { padres: [{ id: 'h3448', nombre: 'Isaí' }], conyuges: [], hijos: [{ id: 'h8010', nombre: 'Salomón' }, { id: 'h0053', nombre: 'Absalón' }], hermanos: [] },
+          }
+        : r.endsWith('books.json')
+          ? []
+          : null;
+    const d = await paginaFicha(conFamilia, 'h1732-david');
+    expect(d?.cuerpo).toContain('<h2>La familia de David</h2>');
+    expect(d?.cuerpo).toContain('<a href="/ficha/h8010-salomon">Salomón</a>');
+    const preguntas = (d?.ld.find((x) => (x as { '@type': string })['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }).mainEntity;
+    expect(preguntas.map((q) => q.name)).toEqual(['¿Quiénes fueron los padres de David?', '¿Quiénes fueron los hijos de David?', '¿De qué tribu era David?']);
+    expect(preguntas[0].acceptedAnswer.text).toBe('Según la Biblia, David fue hijo de Isaí.');
+    expect(preguntas[2].acceptedAnswer.text).toBe('David era de la tribu de Judá.');
     expect(fichaHref({ id: 'h3078', nombre: 'Joaquín (Jeconías)' })).toBe('/ficha/h3078-joaquin');
     expect(fichaId('h3078-joaquin')).toBe('h3078');
   });

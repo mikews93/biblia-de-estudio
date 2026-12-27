@@ -401,7 +401,7 @@ type Ficha = {
   epoca?: string;
   rol?: string;
   tribu?: string;
-  familia?: Record<string, [string, string][]> | [string, string, string][];
+  familia?: Partial<Record<'padres' | 'hermanos' | 'conyuges' | 'hijos', { id: string; nombre: string; tipo?: string }[]>>;
   lugares?: { id: string; nombre: string }[];
   junto?: { id: string; nombre: string }[];
   lecciones?: Record<'virtudes' | 'caidas' | 'aprender', { t: string; ref: string; v: string }[]>;
@@ -444,6 +444,34 @@ export async function paginaFicha(leer: Leer, param: string): Promise<Pagina | n
   if (f.tribu) datos.push(`<li>Tribu: ${esc(f.tribu)}</li>`);
   if (f.menciones) datos.push(`<li>Se menciona en ${f.menciones} ${f.menciones === 1 ? 'versículo' : 'versículos'}</li>`);
   if (datos.length) cuerpo += `<ul>${datos.join('')}</ul>`;
+  // Familia en frases: es lo que más se pregunta de los personajes conocidos («padre de Abraham», «de qué tribu era
+  // David», «padres del rey David») y la app lo muestra en su pantalla, pero no estaba en esta página.
+  const fam = !lugar && f.familia && !Array.isArray(f.familia) ? f.familia : null;
+  const lista = (xs: { id: string; nombre: string }[], max = 12) =>
+    xs.slice(0, max).map((x) => `<a href="${esc(fichaHref(x))}">${esc(x.nombre)}</a>`).join(', ') + (xs.length > max ? ` y ${xs.length - max} más` : '');
+  const nombresDe = (xs: { nombre: string }[], max = 12) => {
+    const n = xs.slice(0, max).map((x) => x.nombre);
+    return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : (n[0] ?? '');
+  };
+  const familiaFaq: [string, string][] = [];
+  if (fam && (fam.padres?.length || fam.conyuges?.length || fam.hijos?.length || fam.hermanos?.length)) {
+    const filas: string[] = [];
+    if (fam.padres?.length) {
+      filas.push(`<li>${fam.padres.length > 1 ? 'Padres' : 'Padre o madre'}: ${lista(fam.padres)}</li>`);
+      familiaFaq.push([`¿Quiénes fueron los padres de ${f.nombre}?`, `Según la Biblia, ${f.nombre} fue hijo${f.tipo === 'f' ? 'a' : ''} de ${nombresDe(fam.padres)}.`]);
+    }
+    if (fam.conyuges?.length) {
+      filas.push(`<li>${fam.conyuges.length > 1 ? 'Esposas o esposos' : f.tipo === 'f' ? 'Esposo' : 'Esposa'}: ${lista(fam.conyuges)}</li>`);
+      familiaFaq.push([`¿Con quién se casó ${f.nombre}?`, `La Biblia nombra como ${f.tipo === 'f' ? 'esposo' : fam.conyuges.length > 1 ? 'esposas' : 'esposa'} de ${f.nombre} a ${nombresDe(fam.conyuges)}.`]);
+    }
+    if (fam.hijos?.length) {
+      filas.push(`<li>Hijos: ${lista(fam.hijos, 20)}</li>`);
+      familiaFaq.push([`¿Quiénes fueron los hijos de ${f.nombre}?`, `La Biblia nombra ${fam.hijos.length === 1 ? 'a un hijo' : `${fam.hijos.length} hijos`} de ${f.nombre}: ${nombresDe(fam.hijos, 20)}${fam.hijos.length > 20 ? ' y otros' : ''}.`]);
+    }
+    if (fam.hermanos?.length) filas.push(`<li>Hermanos: ${lista(fam.hermanos)}</li>`);
+    cuerpo += `<h2>La familia de ${esc(f.nombre)}</h2><ul>${filas.join('')}</ul>`;
+  }
+  if (!lugar && f.tribu && /^tribu de /i.test(f.tribu)) familiaFaq.push([`¿De qué tribu era ${f.nombre}?`, `${f.nombre} era de la ${f.tribu.charAt(0).toLowerCase()}${f.tribu.slice(1)}.`]);
   if (f.es) cuerpo += `<h2>${lugar ? 'Qué fue este lugar' : `${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${esc(f.nombre)}`}</h2>${markdown(ls, f.es)}`;
   const lecciones = f.lecciones;
   if (lecciones) {
@@ -491,6 +519,7 @@ export async function paginaFicha(leer: Leer, param: string): Promise<Pagina | n
   // Preguntas frecuentes: quién fue (y, con lecciones, qué virtudes tuvo, en qué falló y qué enseña su vida)
   const faq: [string, string][] = [];
   if (!lugar && (plano || f.breve)) faq.push([preguntaQuienFue(f), recorte(`${f.breve ? `${f.breve}. ` : ''}${plano}`, 600)]);
+  faq.push(...familiaFaq);
   if (lecciones?.virtudes?.length) faq.push([`¿Qué virtudes tuvo ${f.nombre}?`, lecciones.virtudes.map((l) => l.t).join(' ')]);
   if (lecciones?.caidas?.length) faq.push([`¿En qué falló ${f.nombre}?`, lecciones.caidas.map((l) => l.t).join(' ')]);
   if (lecciones?.aprender?.length) faq.push([`¿Qué nos enseña la vida de ${f.nombre}?`, lecciones.aprender.map((l) => l.t).join(' ')]);
