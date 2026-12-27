@@ -9,8 +9,8 @@ import { retratoUrl } from '@/components/Retrato';
 
 const BASE = process.env.EXPO_PUBLIC_DATA_URL?.replace(/\/data\/?$/, '') ?? (Platform.OS === 'web' ? '' : 'https://zarzabiblia.com');
 
-/** [nombre, descripción, tipo, crédito de la imagen de partida o null, licencia o null, 1 si tiene página en /objeto] */
-type Fila = [string, string, 'flora' | 'fauna' | 'realia', string | null, string | null, 0 | 1];
+/** [nombre, descripción, tipo, crédito de la imagen de partida o null, licencia o null, adónde lleva al tocarla o null] */
+type Fila = [string, string, 'flora' | 'fauna' | 'realia' | 'lugar', string | null, string | null, string | null];
 
 export type Acuarela = {
   id: string;
@@ -25,6 +25,8 @@ export type Acuarela = {
   /** Adónde lleva al tocarla: la página del objeto o la ficha del personaje. */
   href: string | null;
   retrato?: boolean;
+  /** Un lugar: pintado desde una foto de hoy, como pudo verse entonces. */
+  lugar?: boolean;
 };
 
 const indice = () => load<Record<string, Fila>>('acuarelas/indice.json', true).catch(() => ({}) as Record<string, Fila>);
@@ -44,13 +46,14 @@ export async function getAcuarela(id: string): Promise<Acuarela | null> {
   }
   const fila = (await indice())[id];
   if (!fila) return null;
-  const [nombre, descripcion, , credito, licencia, objeto] = fila;
-  return { id, nombre, descripcion, url: acuarelaUrl(id), proporcion: 4 / 3, credito, licencia, href: objeto ? `/objeto/${id}` : null };
+  const [nombre, descripcion, tipo, credito, licencia, href] = fila;
+  return { id, nombre, descripcion, url: acuarelaUrl(id), proporcion: 4 / 3, credito, licencia, href, lugar: tipo === 'lugar' };
 }
 
 /** El crédito que se enseña bajo la acuarela. */
 export function creditoAcuarela(a: Acuarela): string {
   if (a.retrato) return 'Retrato en acuarela de Zarza, según lo que dice la Biblia y su época';
   if (!a.credito) return 'Acuarela de Zarza, pintada desde lo que dice el texto';
+  if (a.lugar) return `Acuarela de Zarza: el lugar como pudo verse entonces, a partir de una foto de ${a.credito}${a.licencia ? ` (${a.licencia})` : ''}`;
   return `Acuarela de Zarza a partir de una imagen de ${a.credito}${a.licencia ? ` (${a.licencia})` : ''}`;
 }

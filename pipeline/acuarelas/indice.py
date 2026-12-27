@@ -2,7 +2,7 @@
 
 Lo llama build_data.py al final. Escribe en public/data:
   acuarelas/indice.json             {id: [nombre, descripción, tipo, crédito de la imagen de partida o null, licencia o
-                                    null, 1 si tiene página en /objeto]}
+                                    null, adónde lleva al tocarla o null]}
   acuarelas/cap/<libro>/<c>.json    [[id, [versículos]]]: las que salen en ese capítulo (las palabras de los manuales
                                     de UBS y los versículos de su imagen), las de menos versículos primero
 """
@@ -29,8 +29,8 @@ def main(out: Path):
         if oid not in pintadas:
             continue
         f = e.get('fuente') or {}
-        indice[oid] = [e['es'], e.get('desc') or '', e['tipo'], f.get('credito'), f.get('licencia'),
-                       1 if oid.split('-')[0] in ('flora', 'fauna', 'realia') else 0]
+        href = f'/ficha/{e["ficha"]}' if e.get('ficha') else f'/objeto/{oid}' if oid.split('-')[0] in ('flora', 'fauna', 'realia') else None
+        indice[oid] = [e['es'], e.get('desc') or '', e['tipo'], f.get('credito'), f.get('licencia'), href]
         for r in e.get('refs', []):
             b, c, v = r.split('.')
             por_cap[(b, int(c))][oid].add(int(v))

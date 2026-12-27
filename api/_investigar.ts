@@ -212,8 +212,8 @@ export async function fichasDe(
 
 // ---------------------------------------------------------------- Acuarelas (imágenes como cita)
 
-/** [nombre, descripción, tipo, crédito, licencia, 1 si tiene página] (pipeline/acuarelas/indice.py) */
-type AcuarelaRow = [string, string, string, string | null, string | null, number];
+/** [nombre, descripción, tipo, crédito, licencia, adónde lleva] (pipeline/acuarelas/indice.py) */
+type AcuarelaRow = [string, string, string, string | null, string | null, string | null];
 
 export const AVISO_IMAGENES =
   'Acuarelas de la app que puedes enseñar como una cita: si explicas una de estas cosas o personas, escribe su marca ⦅imagen:…⦆ tal cual, sola en una línea, justo después del párrafo que la explica (como mucho dos o tres por respuesta, y solo las que ayuden a ver lo que dices). La app la cambia por la imagen con su nombre y su crédito. No describas la imagen ni digas «en la imagen»: la persona ya la ve.';
@@ -551,7 +551,7 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: 'imagenes',
     description:
-      'Las acuarelas de la app que se pueden enseñar en la respuesta como una cita: plantas, animales, objetos, monedas, el templo y sus utensilios (de los manuales de las Sociedades Bíblicas Unidas) y los retratos de los personajes. Con un pasaje, las de ese pasaje; con «palabras», las que se llaman así. Devuelve cada una con su marca ⦅imagen:…⦆. Úsala cuando expliques algo que se entiende mejor viéndolo (el denario, el nardo, el candelero, un lirio, el arca).',
+      'Las acuarelas de la app que se pueden enseñar en la respuesta como una cita: plantas, animales, objetos, monedas, el templo y sus utensilios (de los manuales de las Sociedades Bíblicas Unidas), lugares (como pudieron verse entonces) y los retratos de los personajes. Con un pasaje, las de ese pasaje; con «palabras», las que se llaman así. Devuelve cada una con su marca ⦅imagen:…⦆. Úsala cuando expliques algo que se entiende mejor viéndolo (el denario, el nardo, el candelero, un lirio, el arca).',
     input_schema: {
       type: 'object',
       properties: {

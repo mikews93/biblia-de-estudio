@@ -36,11 +36,20 @@ DESDE_FOTO = (
     'part of the subject (museum labels, rulers, glass cases, signs, watermarks, people in modern clothes, captions, '
     'arrows). Subject: {nombre}.'
 )
+# Un lugar: la foto es de hoy; se pinta el paisaje como pudo verse en tiempos de la Biblia.
+DESDE_LUGAR = (
+    'Repaint the reference photo of this place as a watercolor landscape in this style, as it may have looked in Bible '
+    'times: keep the land, hills, water, ruins and the view of the photo, but leave out everything modern (buildings, '
+    'roads, cars, power lines, signs, fences, tourists, modern people) and any text. No people in the foreground. '
+    'Place: {nombre}.'
+)
 DESDE_TEXTO = 'Paint this subject from its description, faithfully: {nombre}. {texto}'
 
 
 def prompt(e):
     nombre = e['en']
+    if e.get('tipo') == 'lugar':
+        return f'{ESTILO}\n\n{DESDE_LUGAR.format(nombre=e["es"])}'
     if e.get('fuente'):
         return f'{ESTILO}\n\n{DESDE_FOTO.format(nombre=nombre)}'
     return f'{ESTILO}\n\n{DESDE_TEXTO.format(nombre=nombre, texto=e["texto"])}'

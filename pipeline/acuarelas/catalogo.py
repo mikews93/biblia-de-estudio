@@ -10,11 +10,13 @@ De dónde sale cada cosa:
   de /objeto/<id> (pipeline/build_fuentes_abiertas.py), con las imágenes de su colección (images/ubs-release.xml,
   CC BY-SA 4.0 salvo que el crédito de la imagen diga otra licencia). Cada imagen trae el título y la descripción en
   español y los versículos donde sale.
+- Los lugares de las fichas (public/data/fichas, de `npm run data`) que tienen foto libre de Wikimedia Commons
+  (OpenBible.info): se pintan como pudo verse en tiempos de la Biblia, sin lo moderno. Ids lugar-<id de la ficha>.
 - extras.json: lo que los manuales no ilustran (monedas, utensilios del templo…), con una foto libre de Wikimedia
   Commons cuando la hay y siempre con su descripción para pintarla desde el texto.
 
 Salida: catalogo.json, {id: {tipo, en, es, desc, fuente, refs, texto}}; generar.py lo pinta.
-Uso: python3 pipeline/acuarelas/catalogo.py
+Uso: python3 pipeline/acuarelas/catalogo.py   (después de `npm run data`, para los lugares)
 """
 import html
 import json
@@ -130,6 +132,30 @@ def elegir(imgs, en, oid):
     return sorted(imgs, key=lambda i: (not nombra(i), len(i['temas']) > 1 and i['temas'][0] != oid, i['coleccion'] not in REALES))[0]
 
 
+def lugares():
+    """Los lugares de las fichas con foto libre: {lugar-<id>: entrada}."""
+    out = {}
+    carpeta = AQUI.parent.parent / 'public' / 'data' / 'fichas' / 'f'
+    if not carpeta.is_dir():
+        print('Aviso: sin public/data/fichas (corre antes npm run data): el catálogo queda sin lugares')
+        return out
+    for f in sorted(carpeta.glob('*.json')):
+        d = json.loads(f.read_text(encoding='utf-8'))
+        foto = d.get('foto')
+        if d.get('tipo') != 'l' or not foto or SIN_PERMISO.search(foto.get('license', '')):
+            continue
+        refs = [f'{b}.{c}.{v}' for b, caps in d.get('citas', []) for c, vs in caps for v in vs]
+        nombre = d['nombre'].split(' (')[0]
+        out[f'lugar-{d["id"]}'] = {
+            'tipo': 'lugar', 'en': d.get('en', '').split('.')[0][:80] or nombre, 'es': nombre, 'desc': '',
+            'texto': (d.get('en') or '')[:600], 'refs': refs, 'ficha': d['id'],
+            'fuente': {'id': foto['page'].rsplit('/', 1)[-1], 'url': foto['img'], 'pagina': foto['page'],
+                       'credito': f'{foto.get("author") or "Wikimedia Commons"}, vía Wikimedia Commons',
+                       'licencia': foto['license'].replace('PD', 'Dominio público')},
+        }
+    return out
+
+
 def main():
     ffr = entradas_ffr()
     imgs = imagenes_ubs()
@@ -147,10 +173,11 @@ def main():
             'tipo': e['tipo'], 'en': e['en'], 'es': nombres.get(oid) or i['es'], 'desc': i['desc'], 'texto': e['texto'], 'refs': refs,
             'fuente': {k: i[k] for k in ('id', 'url', 'credito', 'licencia')},
         }
+    catalogo.update(lugares())
     extras = json.loads((AQUI / 'extras.json').read_text(encoding='utf-8'))
     for oid, e in extras.items():
         catalogo[oid] = {**e, 'es': nombres.get(oid) or e['es'], 'fuente': e.get('fuente')}
-    faltan = [k for k in catalogo if k not in nombres]
+    faltan = [k for k in catalogo if k not in nombres and not k.startswith('lugar-')]
     if faltan:
         print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')
     (AQUI / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
