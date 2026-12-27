@@ -12,6 +12,8 @@ const v = (l: Locator) => l.filter({ visible: true });
 
 const Y = nextSeason(planById('adviento')!)!.year;
 const DIA_3 = new Date(`${Y}-12-03T10:00:00`);
+/** «martes» en 2026, «miércoles» en 2027…: el día de la semana cambia con el año del próximo Adviento. */
+const SEMANA_DIA_1 = new Date(`${Y}-12-01T10:00:00`).toLocaleDateString('es', { weekday: 'long' });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(DIA_3);
@@ -60,7 +62,7 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
 
   // Los días anteriores esperan sin culpa; tocar uno en el calendario lo abre
   await expect(v(page.getByText('Se quedaron 2 días atrás. Está bien.'))).toBeVisible();
-  await v(page.getByRole('button', { name: /^Día 1, martes, 1 de diciembre, te espera$/ })).click();
+  await v(page.getByRole('button', { name: `Día 1, ${SEMANA_DIA_1}, 1 de diciembre, te espera`, exact: true })).click();
   await expect(v(page.getByText('La primera promesa'))).toBeVisible();
   await expect(v(page.getByRole('button', { name: 'Leer Génesis 3' }))).toBeVisible();
 

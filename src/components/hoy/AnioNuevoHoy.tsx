@@ -57,16 +57,21 @@ export function AnioNuevoHoy() {
     <Appear delay={30}>
       <ColoresForzados colors={noche}>
         <Tarjeta elevada style={[styles.tarjeta, { backgroundColor: noche.background, borderColor: noche.border }]} testID="anio-nuevo-hoy">
-          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-            <Defs>
-              <RadialGradient id="anio-nuevo-luz" cx="50%" cy="100%" rx="90%" ry="75%" fx="50%" fy="100%">
-                <Stop offset="0" stopColor={noche.warm} stopOpacity={0.36} />
-                <Stop offset="0.55" stopColor={noche.warm} stopOpacity={0.08} />
-                <Stop offset="1" stopColor={noche.warm} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#anio-nuevo-luz)" />
-          </Svg>
+          {/* La luz va en una capa que llena la tarjeta y el dibujo se estira a ella (viewBox + «none», como CieloHoy): con
+              width/height en % el Svg nativo se quedaba con la medida de la primera pasada y la luz salía como un
+              rectángulo corto que no llegaba al borde (Mike, 2026-12-26). */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
+            <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <Defs>
+                <RadialGradient id="anio-nuevo-luz" cx="50%" cy="100%" rx="90%" ry="75%" fx="50%" fy="100%">
+                  <Stop offset="0" stopColor={noche.warm} stopOpacity={0.36} />
+                  <Stop offset="0.55" stopColor={noche.warm} stopOpacity={0.08} />
+                  <Stop offset="1" stopColor={noche.warm} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100" height="100" fill="url(#anio-nuevo-luz)" />
+            </Svg>
+          </View>
           <View style={styles.arriba}>
             <Etiqueta tono="calida">{`${año - 1}  →  ${año}`}</Etiqueta>
             <BotonIcono icono={CloseIcon} variante="nada" onPress={cerrar} accessibilityLabel={t('Cerrar el saludo de Año Nuevo')} style={styles.cerrar} />
