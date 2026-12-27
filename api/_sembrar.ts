@@ -17,6 +17,7 @@ import { createHash, createHmac, createSign, timingSafeEqual } from 'node:crypto
 import type postgres from 'postgres';
 
 import { migrar } from './_esquema';
+import { premioDe } from './_premiosAnio';
 import { esCuidador } from './_senales';
 
 type Sql = ReturnType<typeof postgres>;
@@ -98,12 +99,19 @@ export async function sembradorMonto(sql: Sql, usuarioId: string): Promise<numbe
 /** Monto en USD de un producto de Play: sembrar_3, sembrar_mes_5… */
 export const montoPlay = (producto: string) => Number(/_(\d+)$/.exec(producto)?.[1] ?? 0);
 
-/** El tope del día para esta cuenta: el de todos, o el de su nivel de sembrador si su aporte está vigente. */
+/**
+ * El tope del día para esta cuenta: el de todos, el de su nivel de sembrador si su aporte está vigente, o el que regala
+ * La Biblia en un año por sus etapas (api/_premiosAnio.ts), el más alto.
+ */
 export async function topeCon(sql: Sql, usuarioId: string | null | undefined, base: number, cual: Tope) {
-  if (!usuarioId || !(await sembradorHasta(sql, usuarioId))) return base;
+  if (!usuarioId) return base;
+  const premio = await premioDe(sql, usuarioId);
+  let tope = Math.max(base, premio?.[cual] ?? 0);
+  if (!(await sembradorHasta(sql, usuarioId))) return tope;
   const monto = await sembradorMonto(sql, usuarioId);
   const nivel = NIVELES.find((n) => monto >= n.desde) ?? NIVELES[NIVELES.length - 1];
-  return Math.max(base, nivel[cual]);
+  tope = Math.max(tope, nivel[cual]);
+  return tope;
 }
 
 // El modelo de la IA según quién la pide (Mike, 2026-12-10): Opus para quien siembra y para quienes cuidan Zarza
@@ -121,6 +129,7 @@ export async function modeloDe(sql: Sql, usuarioId: string | null | undefined): 
   } catch (err) {
     console.error('modelo', err);
   }
+  if ((await premioDe(sql, usuarioId))?.modeloAlto) return MODELO_ALTO;
   return (await sembradorHasta(sql, usuarioId)) ? MODELO_ALTO : MODELO_BASE;
 }
 

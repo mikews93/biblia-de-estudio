@@ -63,6 +63,7 @@ import { type Book as LibroCompleto, Biblia, commentaryBlocks, fichasDe, load, R
 import { codificarMp3, codificarMp3Estereo, decodificarMp3, decodificarMp3Estereo } from './_mp3';
 import { mudas, reemplazar } from './podcast-grabado';
 import { esCuidador } from './_senales';
+import { usarDramatizadoExtra } from './_premiosAnio';
 import { MODELO_ALTO, modeloDe, topeCon } from './_sembrar';
 import { conClaude } from './_quilate';
 import { waitUntil } from './_seguir';
@@ -1855,7 +1856,8 @@ export async function POST(request: Request) {
     from drama_grabado where creado > now() - interval '1 day'`;
   // Quien siembra (api/_sembrar.ts) dramatiza más capítulos al día.
   const porCuenta = mias >= PER_ACCOUNT ? await topeCon(s, user, PER_ACCOUNT, 'dramatizado') : PER_ACCOUNT;
-  if (!cuida && mias >= porCuenta) {
+  // Quien va en La Biblia en un año gana dramatizados extra en algunas etapas (api/_premiosAnio.ts).
+  if (!cuida && mias >= porCuenta && !(user && (await usarDramatizadoExtra(s, user)))) {
     return json({ error: porCuenta === 1 ? 'Puedes dramatizar un capítulo al día. Vuelve mañana.' : `Puedes dramatizar hasta ${porCuenta} capítulos al día. Vuelve mañana.` }, 429);
   }
   if (!cuida && todas >= PER_DAY) {
