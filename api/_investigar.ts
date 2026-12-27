@@ -18,7 +18,7 @@ import { Section, sections } from './_comentarios';
 import { ISBE, OBRAS, TORREY, TYNDALE, buscarEntradas, buscarLD, buscarTema, buscarTyndale, etiqueta, partes, textoTyndale } from './_diccionario';
 import { AREAS, Area, buscarTeologia, lugar } from './_teologia';
 import { type FuenteBiblioteca, pedirBiblioteca } from './_bibliotecaCliente';
-import { type Edades, GRUPOS, type Grupo, type Numero, cifrasDelTramo, marca, porLibro, tablaEdades, terminaciones } from '../src/lib/patrones';
+import { type Edades, GRUPOS, type Grupo, type Numero, cifrasDelTramo, marca, marcaImagen, porLibro, tablaEdades, terminaciones } from '../src/lib/patrones';
 import { parseCita } from '../src/lib/cita';
 import { type CapituloRow, type FichaDatos, type IndiceRow, buscarNombre, citasDeFicha, datosDe, delTramo, enlaceFicha, momentoDe } from './_personajes';
 import { ACTIVAS, Fuente, comenta } from '../src/lib/comentarioFuentes';
@@ -208,6 +208,66 @@ export async function fichasDe(
     out.push({ title: `Momento histórico de ${c!.book.name} ${c!.chapter}: ${momento.periodo.titulo}`, source: `historia:${momento.periodo.id}`, blocks: momento.lineas.map((text) => ({ text, meta })) });
   }
   return out;
+}
+
+// ---------------------------------------------------------------- Acuarelas (imágenes como cita)
+
+/** [nombre, descripción, tipo, crédito, licencia, adónde lleva] (pipeline/acuarelas/indice.py) */
+type AcuarelaRow = [string, string, string, string | null, string | null, string | null, (string | null)?];
+
+export const AVISO_IMAGENES =
+  'Acuarelas de la app que puedes enseñar como una cita: si explicas una de estas cosas o personas, escribe su marca ⦅imagen:…⦆ tal cual, sola en una línea, justo después del párrafo que la explica (como mucho dos o tres por respuesta, y solo las que ayuden a ver lo que dices). La app la cambia por la imagen con su nombre y su crédito. No describas la imagen ni digas «en la imagen»: la persona ya la ve.';
+
+/** Las ids de todas las acuarelas y de los personajes con retrato: las marcas que la IA puede dejar en su respuesta. */
+export async function imagenesValidas(): Promise<Set<string>> {
+  const [acuarelas, fichas] = await Promise.all([
+    load<Record<string, AcuarelaRow>>('acuarelas/indice.json', {}),
+    load<(IndiceRow | [...IndiceRow, 1])[]>('fichas/indice.json', []),
+  ]);
+  return new Set([...Object.keys(acuarelas), ...fichas.filter((r) => r[6] === 1).map((r) => `retrato.${r[0]}`)]);
+}
+
+/**
+ * Las acuarelas de un pasaje (plantas, animales, objetos, monedas, el templo) y los retratos de sus personajes, cada una
+ * con su marca, para darlas a la IA como documento del estudio. Con «palabras», las que se llaman así en toda la app.
+ */
+export async function imagenesDe(
+  c: { book: Book; chapter: number; verse?: number; verseEnd?: number } | null,
+  palabras = '',
+  max = 8,
+): Promise<string[]> {
+  const indice = await load<Record<string, AcuarelaRow>>('acuarelas/indice.json', {});
+  const linea = (id: string, r: AcuarelaRow, vs?: number[]) =>
+    `${marcaImagen(id)} ${r[0]}${r[1] ? `: ${r[1]}` : ''}${r[6] ? ` [Nota de la lámina: ${r[6]}]` : ''}${vs?.length && c ? ` (${c.book.name} ${c.chapter}:${vs.slice(0, 4).join(', ')})` : ''}`;
+  const out: string[] = [];
+  if (palabras.trim()) {
+    const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const qs = palabras.split(/[,;]/).map((q) => fold(q).trim()).filter((q) => q.length > 2);
+    for (const [id, r] of Object.entries(indice)) {
+      const nombre = fold(r[0]);
+      if (qs.some((q) => nombre.includes(q) || q.includes(nombre.split(' (')[0]))) out.push(linea(id, r));
+    }
+    const fichas = await load<(IndiceRow | [...IndiceRow, 1])[]>('fichas/indice.json', []);
+    for (const q of qs) {
+      const hit = buscarNombre(fichas.filter((r) => r[6] === 1) as IndiceRow[], q);
+      if (hit) out.push(`${marcaImagen(`retrato.${hit[0]}`)} Retrato de ${hit[1].split(' (')[0]}`);
+    }
+    return [...new Set(out)].slice(0, max);
+  }
+  if (!c) return [];
+  const desde = c.verse;
+  const hasta = c.verseEnd ?? c.verse;
+  const dentro = (vs: number[]) => (desde ? vs.filter((v) => v >= desde && v <= (hasta ?? desde)) : vs);
+  const filas = await load<[string, number[]][]>(`acuarelas/cap/${c.book.id}/${c.chapter}.json`, []);
+  for (const [id, vs] of filas) {
+    const aqui = dentro(vs);
+    if (aqui.length && indice[id]) out.push(linea(id, indice[id], aqui));
+  }
+  const personas = await load<(CapituloRow | [...CapituloRow, 1])[]>(`fichas/cap/${c.book.id}/${c.chapter}.json`, []);
+  for (const r of Array.isArray(personas) ? personas : []) {
+    if (r[5] === 1 && dentro(r[3]).length) out.push(`${marcaImagen(`retrato.${r[0]}`)} Retrato de ${r[1].split(' (')[0]}`);
+  }
+  return out.slice(0, max);
 }
 
 // ---------------------------------------------------------------- Comentarios
@@ -489,6 +549,21 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
   },
   {
+    name: 'imagenes',
+    description:
+      'Las acuarelas de la app que se pueden enseñar en la respuesta como una cita: plantas, animales, objetos, monedas, el templo y sus utensilios (de los manuales de las Sociedades Bíblicas Unidas), lugares (como pudieron verse entonces) y los retratos de los personajes. Con un pasaje, las de ese pasaje; con «palabras», las que se llaman así. Devuelve cada una con su marca ⦅imagen:…⦆. Úsala cuando expliques algo que se entiende mejor viéndolo (el denario, el nardo, el candelero, un lirio, el arca).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        cita: { type: 'string', description: 'El pasaje, como «Marcos 12:41-44», o vacío.' },
+        palabras: { type: 'string', description: 'Nombres en español separados por comas, como en la RV1909 («denario, blanca, mostaza»), o vacío para las del pasaje.' },
+      },
+      required: ['cita', 'palabras'],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
     name: 'temas_biblicos',
     description:
       'Los índices por temas de Nave (1896) y de Torrey (1897), de dominio público: para un tema, sus aspectos en inglés y los pasajes de toda la Biblia que tratan cada uno, con el texto de una muestra. Sirve para responder «¿qué dice la Biblia sobre…?» reuniendo los pasajes de un tema (la oración, el perdón, la ansiedad, el matrimonio).',
@@ -632,6 +707,8 @@ export function pasoDe(name: string, input: Record<string, unknown>, biblia: Bib
       return { tipo: 'recorrido', texto: String(input.tema ?? '').slice(0, 60) };
     case 'biblioteca':
       return { tipo: 'biblioteca', texto: raw };
+    case 'imagenes':
+      return { tipo: 'imagenes', texto: String(input.palabras ?? '').trim().slice(0, 60) || where };
     case 'personajes_y_lugares':
       return { tipo: 'personajes', texto: typeof input.nombre === 'string' && input.nombre.trim() ? `${input.nombre.trim().slice(0, 40)} (${where})` : where };
     default:
@@ -742,6 +819,15 @@ export async function investigar(name: string, input: Record<string, unknown>, b
       if (!found.length) return { content: `No hay fichas${nombre ? ` de «${nombre}»` : ' de ese pasaje'}. Prueba con el nombre como en la RV1909, o usa el diccionario.`, results: [], paso };
       const rs = found.map((f) => result(f.title, f.source, f.blocks));
       return { content: [{ type: 'text', text: AVISO_FICHAS }, ...rs.map((r) => r.param)], results: rs.map((r) => r.metas), paso };
+    }
+
+    if (name === 'imagenes') {
+      const c = biblia.cita(String(input.cita ?? ''));
+      const palabras = String(input.palabras ?? '').slice(0, 120);
+      const lineas = await imagenesDe(c, palabras);
+      if (!lineas.length) return { content: 'No hay acuarelas de eso en la app. Sigue sin imagen.', results: [], paso };
+      const marcas = lineas.map((l) => l.split(' ')[0]);
+      return { content: `${AVISO_IMAGENES}\n\n${lineas.join('\n')}`, results: [], paso, marcas };
     }
 
     if (name === 'temas_biblicos') {

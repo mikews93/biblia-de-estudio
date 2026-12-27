@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import Appear from '@/components/Appear';
 import { Rich } from '@/components/Commentary';
+import ImagenCita from '@/components/ImagenCita';
 import { openRef } from '@/components/Preguntar';
 import { Book, formatRef, getBooks } from '@/lib/data';
 import { FUENTE_OBJETOS, Objeto, TIPO_OBJETO, getObjeto, getObjetoTexto, separarTitulo, traducirObjeto } from '@/lib/objetos';
@@ -87,7 +88,11 @@ function ObjetoView({ oid, glosa }: { oid: string; glosa?: string }) {
               )}
             </View>
           )}
+          {/* Su acuarela, si ya está pintada (pipeline/acuarelas) */}
           <View style={{ marginTop: 16 }}>
+            <ImagenCita id={oid} colors={colors} soloCredito />
+          </View>
+          <View style={{ marginTop: 4 }}>
             {cuerpo ? (
               <Rich text={cuerpo} books={books} colors={colors} onRef={openRef} />
             ) : error ? null : (

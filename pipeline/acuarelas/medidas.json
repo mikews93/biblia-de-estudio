@@ -1,0 +1,904 @@
+{
+ "_nota": "Construcciones, utensilios del culto, vestiduras sacerdotales, el arca de Noé y monedas: se pintan al pie de la letra, con las medidas, el material, el número de piezas y los pasajes. Sin personas. 'desc' es lo que la app muestra bajo la acuarela; 'texto' es lo que se le exige al modelo; 'revisar' es la lista para comprobar cada lámina contra su pasaje antes de publicarla (aprobar con generar.py --aprobar). 'foto': true deja la foto de los manuales como referencia (solo monedas: son fotos de monedas reales). Un codo ≈ 45 cm.",
+ "realia-4.1": {
+  "desc": "Madera de acacia cubierta de oro por dentro y por fuera, 2½ codos de largo, 1½ de ancho y 1½ de alto (unos 112 × 67 × 67 cm), con cornisa de oro, cuatro anillos de oro y dos varas cubiertas de oro. Encima, el propiciatorio de oro puro con dos querubines que se miran (Éx 25:10-22; 37:1-9).",
+  "texto": "The Ark of the Covenant exactly as Exodus 25:10-22 describes it. A rectangular chest of acacia wood overlaid with pure gold inside and out, so it looks entirely of gold. Proportions exactly 2.5 long : 1.5 wide : 1.5 high (5:3:3), a little longer than it is high, about 112 x 67 x 67 cm. A gold crown molding runs around the top edge. Four gold rings, one at each of its four lower corners (feet), two on each long side; two carrying poles of acacia overlaid with gold pass through the rings along both long sides and stay in them. The lid is the mercy seat: a FLAT slab of pure gold, exactly the length and width of the chest (not a roof, not peaked, not a box). On the lid, at its two ends, two cherubim of hammered gold made of one piece with the lid, kneeling or standing, facing each other across the lid, their faces turned down toward the lid, their wings spread out and up so that they overshadow the lid between them, wingtips reaching toward each other.  The cherubim are adult winged figures with human faces, standing upright (NOT kneeling, NOT praying, NOT children, NOT birds), one at each end of the lid, facing each other; their wings are stretched forward and upward over the lid so that the wingtips nearly meet above its centre, covering it like a canopy; their faces look down toward the lid. The four gold rings are small rings fixed at the lower corners, NOT wheels: the Ark has NO wheels and stands on its four short feet. The Ark stands alone on a plain floor of the tabernacle, in a three-quarter view from slightly above so the flat lid, both cherubim, the four rings and both poles are visible. No people, no light rays, no text.",
+  "refs": [
+   "exo.25.10",
+   "exo.25.11",
+   "exo.25.12",
+   "exo.25.13",
+   "exo.25.17",
+   "exo.25.18",
+   "exo.25.20",
+   "exo.37.1"
+  ],
+  "revisar": [
+   "todo de oro (madera cubierta)",
+   "proporción 5:3:3",
+   "cornisa de oro arriba",
+   "4 anillos abajo en las esquinas, 2 varas a lo largo de los lados largos",
+   "tapa plana del mismo largo y ancho",
+   "2 querubines en los extremos, se miran, rostros hacia la tapa, alas extendidas cubriéndola",
+   "sin personas ni letras"
+  ],
+  "fuente": {
+   "id": "File:L'Arche (Exodus 25 10) • invenit James Tissot • faciebat James Tissot • excudit Maurice de Brunoff apud Philip de Vere • praesentat Phillip Medhurst.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg/1280px-L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  },
+  "nota": "El texto no describe el rostro ni el cuerpo de los querubines del arca: solo que se miran, con la cara hacia el propiciatorio y las alas extendidas por encima (Éx 25:20). Esta lámina les da forma humana con alas; los querubines que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal."
+ },
+ "realia-4.1.1": {
+  "desc": "Plancha de oro puro de 2½ × 1½ codos que cubría el arca, con dos querubines de oro labrado, uno en cada extremo, que se miran con las alas extendidas por encima (Éx 25:17-22).",
+  "texto": "The mercy seat (atonement cover) of the Ark of the Covenant exactly as Exodus 25:17-22 describes it, seen closer. A FLAT slab of pure gold 2.5 cubits long and 1.5 cubits wide (5:3), resting as the lid on the gold-covered ark chest with its gold crown molding. At its two ends two cherubim of hammered gold, of one piece with the slab, facing each other, their faces turned down toward the slab, their wings spread out and up overshadowing the space between them, wingtips reaching toward each other.  The cherubim are adult winged figures with human faces, standing upright (NOT kneeling, NOT praying, NOT children, NOT birds), one at each end of the lid, facing each other; their wings are stretched forward and upward over the lid so that the wingtips nearly meet above its centre, covering it like a canopy; their faces look down toward the lid. The space between the cherubim above the slab is empty (no figure, no light, no flame). Three-quarter view from slightly above. No people, no text.",
+  "refs": [
+   "exo.25.17",
+   "exo.25.18",
+   "exo.25.19",
+   "exo.25.20",
+   "exo.25.21",
+   "exo.25.22",
+   "lev.16.14"
+  ],
+  "revisar": [
+   "plancha plana de oro, 5:3",
+   "2 querubines de una pieza con la tapa, en los extremos",
+   "se miran, rostros hacia la tapa",
+   "alas extendidas cubriendo la tapa",
+   "nada entre ellos",
+   "sin personas ni letras"
+  ],
+  "fuente": {
+   "id": "File:L'Arche (Exodus 25 10) • invenit James Tissot • faciebat James Tissot • excudit Maurice de Brunoff apud Philip de Vere • praesentat Phillip Medhurst.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg/1280px-L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  },
+  "nota": "El texto no describe el rostro ni el cuerpo de los querubines del arca: solo que se miran, con la cara hacia el propiciatorio y las alas extendidas por encima (Éx 25:20). Esta lámina les da forma humana con alas; los querubines que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal."
+ },
+ "realia-4.1.2": {
+  "desc": "En el Lugar Santísimo del templo de Salomón, dos querubines de madera de olivo cubiertos de oro, de 10 codos de alto; cada ala medía 5 codos, y sus alas extendidas iban de pared a pared y se tocaban en el centro, sobre el arca (1 R 6:23-28; 2 Cr 3:10-13).",
+  "texto": "The two great cherubim of the Most Holy Place in Solomon's Temple as 1 Kings 6:23-28 and 2 Chronicles 3:10-13 describe them. A cube-shaped inner room, 20 x 20 x 20 cubits, its walls lined with cedar and overlaid with gold, carved with cherubim, palm trees and open flowers. Two cherubim of olive wood overlaid with gold, each 10 cubits tall (half the room's height), standing on their feet side by side, both the same size and shape. Each cherub has EXACTLY TWO wings in total, both stretched out horizontally (NO second pair of wings, NO wings folded or crossed down over the body or legs: the body below the wings is plainly visible, clothed in a simple robe), each wing 5 cubits long, spread out HORIZONTALLY to the sides in a straight line (not raised up behind them); their outstretched wings span the whole width of the room: the outer wing of one touches the right wall, the outer wing of the other touches the left wall, and their inner wings touch each other in the middle of the room. Their faces look toward the doorway of the room, which is behind the viewer: we see the room from its doorway, and the back wall in front of us is SOLID, with NO door, opening or window (the Most Holy Place had no other entrance). Beneath their inner wings, small by comparison, stands the gold Ark of the Covenant with its carrying poles. Solemn winged figures, not birds, not baby angels. Warm dim light coming from behind the viewer. No people, no text. The four wings together form one straight horizontal line touching the left wall, meeting in the middle, and touching the right wall. The cherubim carved on the walls are small flat low reliefs of adult winged figures in profile (NOT chubby baby angels, NOT cupids), without halos. No halos anywhere. The tip of the left cherub's outer wing physically TOUCHES the left wall and the tip of the right cherub's outer wing TOUCHES the right wall: no gap at all between wingtips and walls; the room is exactly as wide as the four wings together.",
+  "refs": [
+   "1ki.6.23",
+   "1ki.6.24",
+   "1ki.6.25",
+   "1ki.6.26",
+   "1ki.6.27",
+   "1ki.6.28",
+   "2ch.3.10",
+   "2ch.3.13"
+  ],
+  "revisar": [
+   "sala cúbica dorada con tallas de querubines, palmeras y flores",
+   "2 querubines de pie, iguales, de la mitad de alto de la sala",
+   "alas de pared a pared, tocándose en el centro",
+   "rostros hacia la entrada",
+   "el arca debajo, pequeña",
+   "sin personas ni letras"
+  ],
+  "guia": "guias/realia-4.1.2.png",
+  "nota": "El texto da su tamaño (10 codos de alto), sus alas de 5 codos que van de pared a pared y se tocan en el centro, y que estaban de pie mirando hacia la sala (1 R 6:23-28; 2 Cr 3:10-13), pero no describe su rostro ni su cuerpo. Esta lámina les da forma humana con alas, como a los querubines del arca; los que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal.",
+  "estilo": "public/acuarelas/realia-4.1.webp"
+ },
+ "realia-4.2.1": {
+  "desc": "Un altar de tierra o de piedras sin labrar, porque Dios mandó no tocarlas con herramienta, y sin gradas para subir (Éx 20:24-26; Dt 27:5-6).",
+  "texto": "A simple altar of the patriarchs and of Israel as Exodus 20:24-26 commands: a squat square heap of whole, UNCUT field stones of different natural shapes, no tool marks, no mortar, no carved or squared stones, no steps or stairs leading up to it, standing in open hill country with a small fire and smoke on top. No people, no text.",
+  "refs": [
+   "exo.20.24",
+   "exo.20.25",
+   "exo.20.26",
+   "deu.27.5",
+   "deu.27.6",
+   "jos.8.31"
+  ],
+  "revisar": [
+   "piedras enteras sin labrar ni argamasa",
+   "sin gradas",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.2.1.1": {
+  "desc": "Las cuatro esquinas del altar terminaban en cuernos, hechos de una pieza con el altar; sobre ellos se ponía la sangre de la expiación y en ellos se refugiaba el perseguido (Éx 27:2; Lv 4:7; 1 R 1:50).",
+  "texto": "The horns of the altar as Exodus 27:2 describes: a square altar seen up close from a three-quarter view, each of its four top corners rising into a short upward-pointing horn made of one piece with the altar (not attached animal horns, not decorations). Show the bronze-covered altar of burnt offering of the tabernacle with its four horns clearly, a little dark blood smeared on one horn (Leviticus 4:7), embers glowing on top. No people, no text.",
+  "refs": [
+   "exo.27.2",
+   "exo.29.12",
+   "lev.4.7",
+   "1ki.1.50",
+   "1ki.2.28"
+  ],
+  "revisar": [
+   "4 cuernos, uno en cada esquina",
+   "de una pieza con el altar",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.2.2": {
+  "desc": "Altar del holocausto: madera de acacia cubierta de bronce, cuadrado de 5 × 5 codos y 3 de alto (unos 2,25 × 2,25 × 1,35 m), hueco, con cuatro cuernos, un enrejado de bronce a media altura, cuatro anillos y dos varas cubiertas de bronce (Éx 27:1-8).",
+  "texto": "The bronze altar of burnt offering of the tabernacle exactly as Exodus 27:1-8 describes: a hollow box of acacia boards overlaid with bronze (so it looks of bronze, warm brown-gold metal), SQUARE in plan, 5 cubits by 5 cubits and 3 cubits high (proportion 5:5:3, wider than it is tall, about 2.25 x 2.25 x 1.35 m). A horn rises from each of its four top corners, of one piece with it. A bronze grating of network sits under the ledge, reaching halfway down the altar, visible as a band of bronze mesh around the middle; four bronze rings at the four corners of the grating; two carrying poles of acacia overlaid with bronze through the rings on two opposite sides. Fire and smoke rise from the top. Beside it on the ground its bronze utensils: pots for the ashes, shovels, basins, forks and firepans. It stands in the linen-curtained courtyard of the tabernacle. Three-quarter view from slightly above. No steps (Exodus 20:26). No people, no text.",
+  "refs": [
+   "exo.27.1",
+   "exo.27.2",
+   "exo.27.3",
+   "exo.27.4",
+   "exo.27.5",
+   "exo.27.6",
+   "exo.27.7",
+   "exo.27.8",
+   "exo.38.1"
+  ],
+  "revisar": [
+   "de bronce",
+   "cuadrado, más ancho que alto (5:5:3)",
+   "4 cuernos",
+   "enrejado a media altura con 4 anillos",
+   "2 varas",
+   "utensilios de bronce",
+   "sin gradas, sin personas ni letras"
+  ]
+ },
+ "realia-4.2.2.1": {
+  "desc": "Un enrejado de bronce en forma de red, con cuatro anillos de bronce en sus esquinas, puesto bajo la cornisa del altar hasta la mitad de su altura (Éx 27:4-5; 38:4).",
+  "texto": "The bronze grating of the tabernacle altar as Exodus 27:4-5 describes, seen close: a grating of bronze network (a mesh of crossed bronze bars) fitted around the bronze-covered altar under its ledge, reaching halfway down the altar's height, with a bronze ring at each of its four corners and a carrying pole of acacia overlaid with bronze through the rings. The altar is square, 5:5:3, with a horn at each top corner. No people, no text.",
+  "refs": [
+   "exo.27.4",
+   "exo.27.5",
+   "exo.35.16",
+   "exo.38.4",
+   "exo.38.5"
+  ],
+  "revisar": [
+   "red de bronce a media altura",
+   "anillos en las 4 esquinas",
+   "altar cuadrado con cuernos",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.2.3": {
+  "desc": "El altar de bronce del templo de Salomón medía 20 codos de largo, 20 de ancho y 10 de alto (unos 9 × 9 × 4,5 m) (2 Cr 4:1).",
+  "texto": "The great bronze altar of Solomon's Temple as 2 Chronicles 4:1 describes: a massive square altar of bronze, 20 cubits long, 20 cubits wide and 10 cubits high (proportion 2:2:1, about 9 x 9 x 4.5 m, as tall as a two-storey house), with a clearly visible upward-pointing horn at each of its four top corners, standing in the stone-paved inner court before the temple's porch with its two bronze pillars. Fire and a column of smoke on top. Show its huge scale against the temple front. No people, no text. Its width (20 cubits) is THE SAME as the whole width of the temple's front: the altar is as wide as the entire temple facade behind it and half as tall as the house, a massive block much larger than the porch doorway.",
+  "refs": [
+   "2ch.4.1",
+   "1ki.8.64",
+   "2ch.7.7"
+  ],
+  "revisar": [
+   "de bronce",
+   "cuadrado, el doble de ancho que de alto (2:2:1)",
+   "enorme junto al pórtico",
+   "cuernos",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.2.4": {
+  "desc": "Altar del incienso: madera de acacia cubierta de oro puro, cuadrado de 1 × 1 codo y 2 de alto (unos 45 × 45 × 90 cm), con cuatro cuernos, cornisa de oro y dos anillos de oro bajo la cornisa para las varas; estaba delante del velo (Éx 30:1-10).",
+  "texto": "The altar of incense exactly as Exodus 30:1-10 describes: a small altar of acacia wood overlaid with pure gold (looks entirely of gold), SQUARE in plan, 1 cubit by 1 cubit and 2 cubits high (twice as tall as it is wide, about 45 x 45 x 90 cm). A horn at each of the four top corners, of one piece with it. A gold crown molding around the top. Two gold rings under the molding on two opposite sides, with two poles of acacia overlaid with gold through them. A thin column of fragrant smoke rises from the top. It stands in the Holy Place right before the great veil of blue, purple and scarlet woven with cherubim. Three-quarter view. No people, no text.",
+  "refs": [
+   "exo.30.1",
+   "exo.30.2",
+   "exo.30.3",
+   "exo.30.4",
+   "exo.30.5",
+   "exo.30.6",
+   "exo.37.25"
+  ],
+  "revisar": [
+   "de oro",
+   "cuadrado y el doble de alto que de ancho (1:1:2)",
+   "4 cuernos",
+   "cornisa de oro",
+   "2 anillos y 2 varas",
+   "delante del velo",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.3.2": {
+  "desc": "Mar de bronce fundido: redondo, de 10 codos de borde a borde, 5 de alto y 30 de circunferencia, del grueso de un palmo, con el borde como una flor de lirio y dos hileras de calabazas; descansaba sobre doce bueyes, tres hacia cada punto cardinal (1 R 7:23-26).",
+  "texto": "The bronze Sea of Solomon's Temple exactly as 1 Kings 7:23-26 describes: a huge ROUND basin of cast bronze, 10 cubits from brim to brim and 5 cubits high (twice as wide as it is tall, about 4.5 m across and 2.25 m high), a handbreadth thick. Its brim is curved outward like the lip of a cup, like a lily blossom. Two rows of small cast gourds run around it below the brim. It rests on the backs of exactly TWELVE cast bronze oxen standing in four groups of three: three facing north, three west, three south, three east, their hindquarters toward the center under the basin, their heads outward. It stands in the stone-paved temple court, water inside. Three-quarter view from slightly above so the oxen in all four directions can be counted. No people, no text. Each group of three oxen stands side by side, all three facing the same direction, straight outward, so that the four groups point north, west, south and east like the arms of a cross.",
+  "refs": [
+   "1ki.7.23",
+   "1ki.7.24",
+   "1ki.7.25",
+   "1ki.7.26",
+   "2ch.4.2",
+   "2ch.4.6"
+  ],
+  "revisar": [
+   "redondo, el doble de ancho que de alto",
+   "borde como copa o lirio",
+   "2 hileras de calabazas",
+   "12 bueyes en 4 grupos de 3, cabezas hacia afuera",
+   "sin personas ni letras"
+  ],
+  "nota": "Su capacidad: 1 Reyes 7:26 dice que cabían 2.000 batos y 2 Crónicas 4:5 dice 3.000. Unos lo explican por la forma (de taza o con el fondo más ancho) y otros por lo que se llenaba de ordinario frente a lo que cabía."
+ },
+ "realia-4.3.3": {
+  "desc": "Diez basas de bronce con ruedas, cada una de 4 codos de largo, 4 de ancho y 3 de alto, con tableros de leones, bueyes y querubines y cuatro ruedas como de carro; sobre cada una, una fuente de bronce de 4 codos (1 R 7:27-39).",
+  "texto": "One of the ten bronze stands of Solomon's Temple exactly as 1 Kings 7:27-38 describes: a square bronze cart, 4 cubits long, 4 cubits wide and 3 cubits high (4:4:3), its sides made of flat panels set between frames; the panels are decorated with lions, oxen and cherubim in relief, with wreaths hanging below them. It runs on four bronze wheels with bronze axles, made like chariot wheels (with spokes, rims and hubs), under the corners. On top, a round collar holds a large bronze laver (basin) about 4 cubits across. Three-quarter view in the stone temple court, another identical stand behind it. No people, no text.",
+  "refs": [
+   "1ki.7.27",
+   "1ki.7.28",
+   "1ki.7.29",
+   "1ki.7.30",
+   "1ki.7.33",
+   "1ki.7.36",
+   "1ki.7.38"
+  ],
+  "revisar": [
+   "de bronce, cuadrada, 4:4:3",
+   "tableros con leones, bueyes y querubines",
+   "4 ruedas de carro",
+   "fuente redonda encima",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.3.4": {
+  "desc": "Candelero de oro puro labrado a martillo, de una sola pieza (un talento de oro): una caña central con seis brazos, tres a cada lado; cada brazo con tres copas en forma de flor de almendro, con su manzana y su flor, y la caña con cuatro; siete lámparas arriba (Éx 25:31-40; 37:17-24).",
+  "texto": "The golden lampstand (menorah) of the tabernacle exactly as Exodus 25:31-40 describes: hammered from ONE piece of pure gold. A central upright shaft with SIX branches coming out of its sides, THREE on each side, symmetrical, all seven tips reaching the same height. Each of the six branches carries exactly THREE cups, spaced along the branch from the shaft to the lamp, large enough to count, shaped like ALMOND BLOSSOMS, each cup with a round knob (bud) and an open flower; the central shaft carries FOUR such almond-blossom cups. Under each of the three pairs of branches there is a knob where the pair leaves the shaft. On the seven tips stand seven small oil lamps with small flames, facing forward. A simple round base (do NOT give it an octagonal or stepped base with reliefs or animals). Beside it on a small cloth, its gold tongs and gold trays. It stands alone in the dim Holy Place against a woven curtain. Front view, slightly from above, so every branch, cup and knob can be counted. No people, no text. In total: 3 cups on each of the 6 branches (18) plus 4 on the shaft = 22 almond-blossom cups.",
+  "refs": [
+   "exo.25.31",
+   "exo.25.32",
+   "exo.25.33",
+   "exo.25.34",
+   "exo.25.35",
+   "exo.25.37",
+   "exo.25.38",
+   "exo.25.39",
+   "exo.37.17"
+  ],
+  "revisar": [
+   "oro, de una pieza",
+   "caña central + 6 brazos (3 y 3), puntas a la misma altura",
+   "3 copas de flor de almendro por brazo, 4 en la caña",
+   "manzana bajo cada par de brazos",
+   "7 lámparas",
+   "sin base octogonal con relieves",
+   "despabiladeras y platillos de oro",
+   "sin personas ni letras"
+  ],
+  "guia": "guias/realia-4.3.4.png"
+ },
+ "realia-4.3.5": {
+  "desc": "Mesa de madera de acacia cubierta de oro puro, de 2 codos de largo, 1 de ancho y 1½ de alto (unos 90 × 45 × 67 cm), con cornisa y moldura de un palmo, cuatro anillos de oro junto a las patas y dos varas; sobre ella, los doce panes en dos hileras de seis (Éx 25:23-30; Lv 24:5-9).",
+  "texto": "The table of the bread of the Presence exactly as Exodus 25:23-30 describes: a table of acacia wood overlaid with pure gold (looks entirely of gold), 2 cubits long, 1 cubit wide and 1.5 cubits high (proportion 4:2:3: twice as long as it is wide, and taller than it is wide, about 90 x 45 x 67 cm), on four legs. A gold crown molding around the top, and a rim a handbreadth wide around it with its own gold molding. Four gold rings at the four corners near the legs, with two poles of acacia overlaid with gold through them. On the table exactly TWELVE flat round loaves in TWO stacks (rows) of SIX (Leviticus 24:5-6), with a little pure frankincense on each stack, and its gold dishes, pans, pitchers and bowls. It stands in the dim Holy Place. Three-quarter view from slightly above. Plain curtains with no letters or signs. No people, no text.",
+  "refs": [
+   "exo.25.23",
+   "exo.25.24",
+   "exo.25.25",
+   "exo.25.26",
+   "exo.25.29",
+   "exo.25.30",
+   "lev.24.5",
+   "lev.24.6",
+   "lev.24.7"
+  ],
+  "revisar": [
+   "de oro",
+   "proporción 4:2:3 (más larga que ancha, más alta que ancha)",
+   "cornisa y moldura",
+   "4 anillos y 2 varas",
+   "12 panes en 2 pilas de 6, incienso encima",
+   "vasos de oro",
+   "sin letras en la cortina, sin personas"
+  ]
+ },
+ "realia-4.3.5.1": {
+  "desc": "Doce panes, uno por cada tribu, hechos cada uno con dos décimas de efa de flor de harina, puestos en dos hileras de seis sobre la mesa de oro, con incienso puro sobre cada hilera; se renovaban cada sábado (Lv 24:5-9).",
+  "texto": "The bread of the Presence exactly as Leviticus 24:5-9 describes, seen close: on the gold table of the tabernacle (gold crown molding, gold rim), exactly TWELVE flat round loaves of fine flour arranged in TWO stacks (rows) of SIX loaves each, side by side, with a small gold dish of pure white frankincense on top of each stack. Gold pitchers and bowls beside them. Count clearly: two stacks, exactly six loaves in each stack, no more and no fewer, twelve loaves in all. The table is twice as long as it is wide. Dim warm light of the Holy Place. No people, no text, no letters anywhere.",
+  "refs": [
+   "lev.24.5",
+   "lev.24.6",
+   "lev.24.7",
+   "lev.24.8",
+   "lev.24.9",
+   "exo.25.30"
+  ],
+  "revisar": [
+   "12 panes",
+   "2 pilas de 6",
+   "incienso sobre cada pila",
+   "mesa de oro",
+   "sin personas ni letras"
+  ],
+  "guia": "guias/realia-4.3.5.1.png"
+ },
+ "realia-4.3.6": {
+  "desc": "En el templo que vio Ezequiel, ocho mesas de piedra labrada para degollar los sacrificios, de 1½ codos de largo, 1½ de ancho y 1 de alto, con garfios de un palmo alrededor (Ez 40:39-43).",
+  "texto": "The tables for slaughtering the sacrifices as Ezekiel 40:39-43 describes: low square tables of dressed (squared) stone, 1.5 cubits long, 1.5 cubits wide and 1 cubit high (wider than tall), with metal hooks a handbreadth long fastened all around their edges, standing in a row beside a stone gateway of the temple court; bronze knives laid on one table. No people, no animals being killed, no text.",
+  "refs": [
+   "eze.40.39",
+   "eze.40.40",
+   "eze.40.41",
+   "eze.40.42",
+   "eze.40.43"
+  ],
+  "revisar": [
+   "piedra labrada, cuadradas, más anchas que altas",
+   "garfios alrededor",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.1": {
+  "desc": "Calderos para recoger la ceniza del altar, de bronce, como todos los utensilios del altar del holocausto (Éx 27:3; 38:3).",
+  "texto": "The bronze pots for removing the ashes of the altar of burnt offering (Exodus 27:3): wide, deep cooking pots of hammered bronze with two handles, one full of grey ashes, set on the ground of the tabernacle courtyard beside the bronze, horned altar. No people, no text.",
+  "refs": [
+   "exo.27.3",
+   "exo.38.3",
+   "1ki.7.45"
+  ],
+  "revisar": [
+   "de bronce",
+   "junto al altar de bronce",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.2": {
+  "desc": "Garfios de bronce del altar; en Siló el criado del sacerdote metía en la olla un garfio de tres dientes (Éx 27:3; 1 S 2:13-14).",
+  "texto": "The bronze flesh-hooks of the altar (Exodus 27:3; 1 Samuel 2:13): long-handled bronze forks with THREE curved teeth, laid beside a bronze cooking pot near the bronze altar of the tabernacle courtyard. No people, no text.",
+  "refs": [
+   "exo.27.3",
+   "exo.38.3",
+   "1sa.2.13",
+   "1sa.2.14",
+   "1ch.28.17"
+  ],
+  "revisar": [
+   "de bronce",
+   "3 dientes",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.3": {
+  "desc": "Despabiladeras de oro puro para las lámparas del candelero, con sus platillos también de oro (Éx 25:38; 37:23).",
+  "texto": "The tongs (wick trimmers) of the golden lampstand (Exodus 25:38): small tongs of pure gold and small gold trays for the trimmed wicks, laid on a linen cloth on the floor of the dim Holy Place. Only the round gold foot of the lampstand is visible at the edge of the picture (do not draw the whole lampstand). No people, no text.",
+  "refs": [
+   "exo.25.38",
+   "exo.37.23",
+   "1ki.7.49",
+   "2ch.4.21"
+  ],
+  "revisar": [
+   "de oro",
+   "con sus platillos",
+   "sin el candelero entero",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.4": {
+  "desc": "Tazones de bronce donde se recogía la sangre de los sacrificios para rociarla sobre el altar (Éx 27:3; 24:6).",
+  "texto": "The bronze basins (sprinkling bowls) of the altar of burnt offering (Exodus 27:3; 24:6): round, deep bowls of hammered bronze without handles, one holding dark red blood, set on the stone ground beside the bronze horned altar of the tabernacle courtyard. No people, no text.",
+  "refs": [
+   "exo.27.3",
+   "exo.24.6",
+   "exo.38.3",
+   "num.7.13",
+   "zec.14.20"
+  ],
+  "revisar": [
+   "de bronce",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.5": {
+  "desc": "Braseros de bronce para llevar las brasas del altar; los de Coré se martillaron en planchas para cubrir el altar (Éx 27:3; Nm 16:38-39).",
+  "texto": "The bronze firepans of the altar (Exodus 27:3): shallow pans of bronze with a long handle, one holding glowing coals taken from the altar, set beside the bronze horned altar of the tabernacle courtyard. No people, no text.",
+  "refs": [
+   "exo.27.3",
+   "exo.38.3",
+   "num.16.6",
+   "num.16.38",
+   "num.16.39"
+  ],
+  "revisar": [
+   "de bronce",
+   "con brasas",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.6": {
+  "desc": "Paletas de bronce para sacar la ceniza del altar del holocausto (Éx 27:3; 38:3).",
+  "texto": "The bronze shovels of the altar of burnt offering (Exodus 27:3): broad bronze shovels with wooden-length handles for clearing ashes, leaning against the bronze horned altar of the tabernacle courtyard, a bronze pot of ashes beside them. No people, no text.",
+  "refs": [
+   "exo.27.3",
+   "exo.38.3",
+   "1ki.7.40",
+   "jer.52.18"
+  ],
+  "revisar": [
+   "de bronce",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.7": {
+  "desc": "En el Día de la Expiación el sumo sacerdote tomaba un incensario lleno de brasas del altar y dos puñados de incienso aromático molido, y entraba tras el velo (Lv 16:12-13; He 9:4).",
+  "texto": "The golden censer of the Day of Atonement (Leviticus 16:12-13): a gold firepan with a handle, full of glowing coals, with fragrant ground incense smoking on them, set down on the floor of the Holy Place before the great veil of blue, purple and scarlet woven with cherubim. No people, no hands, no text.",
+  "refs": [
+   "lev.16.12",
+   "lev.16.13",
+   "num.16.17",
+   "heb.9.4",
+   "rev.8.3"
+  ],
+  "revisar": [
+   "de oro, con brasas e incienso",
+   "delante del velo",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.7.1": {
+  "desc": "El incienso santo se hacía con partes iguales de estacte, uña aromática, gálbano e incienso puro, salado, puro y santo; no se podía hacer para uso propio (Éx 30:34-38).",
+  "texto": "The holy incense as Exodus 30:34-38 describes: four small piles of its ingredients in equal amounts on a gold tray: stacte (amber drops of resin), onycha (small dark shell-like flakes), galbanum (brownish gum resin) and pure frankincense (pale white-yellow resin tears), next to a stone mortar with the finely ground blended incense and a small dish of salt, a thin curl of fragrant smoke rising. No people, no text.",
+  "refs": [
+   "exo.30.34",
+   "exo.30.35",
+   "exo.30.36",
+   "exo.30.37",
+   "exo.30.38"
+  ],
+  "revisar": [
+   "4 ingredientes en partes iguales",
+   "sal",
+   "molido",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.4.10": {
+  "desc": "Jarros y tazones de oro puro de la mesa de los panes, para derramar las libaciones (Éx 25:29; 37:16).",
+  "texto": "The libation pitchers of the table of the bread of the Presence (Exodus 25:29): elegant pitchers and bowls of pure gold standing on the gold-covered table, next to the twelve loaves in two stacks of six, in the dim Holy Place. No people, no text.",
+  "refs": [
+   "exo.25.29",
+   "exo.37.16",
+   "num.4.7",
+   "num.28.7"
+  ],
+  "revisar": [
+   "de oro",
+   "sobre la mesa de los panes (12 en 2 pilas de 6)",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.5.1": {
+  "desc": "Calzoncillos de lino para cubrir la desnudez de los sacerdotes, desde la cintura hasta los muslos (Éx 28:42-43).",
+  "texto": "The linen undergarments of the priests as Exodus 28:42-43 describes: simple white linen breeches reaching from the waist to the thighs, neatly folded on a stone bench beside a folded white linen tunic, inside the tabernacle courtyard. No people, no text.",
+  "refs": [
+   "exo.28.42",
+   "exo.28.43",
+   "exo.39.28",
+   "lev.16.4"
+  ],
+  "revisar": [
+   "lino blanco, de la cintura a los muslos",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.5.2": {
+  "desc": "Túnica de lino fino tejida a cuadros (en labor de tejido) para el sumo sacerdote y sus hijos (Éx 28:39-40).",
+  "texto": "The priestly tunic as Exodus 28:39-40 describes: a long, ankle-length tunic of fine white linen with sleeves, woven in a fine checkered (diamond) weave pattern, white on white, laid out on a wooden stand with its embroidered sash of blue, purple and scarlet beside it, in the tabernacle. No person wearing it, no text.",
+  "refs": [
+   "exo.28.39",
+   "exo.28.40",
+   "exo.39.27",
+   "lev.8.13"
+  ],
+  "revisar": [
+   "lino blanco tejido a cuadros",
+   "hasta los tobillos",
+   "faja",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.5.3.1": {
+  "desc": "En el borde del manto del efod, todo de azul, se alternaban campanillas de oro y granadas de azul, púrpura y carmesí, para que se oyera su sonido cuando el sumo sacerdote entraba (Éx 28:31-35).",
+  "texto": "The hem of the high priest's robe as Exodus 28:31-35 describes, seen close: the robe is entirely BLUE; around its hem hang, ALTERNATING one by one, small bells of gold and pomegranates made of blue, purple and scarlet yarn (a gold bell, a pomegranate, a gold bell, a pomegranate). The robe laid out on a wooden stand in the tabernacle. No person wearing it, no text.",
+  "refs": [
+   "exo.28.33",
+   "exo.28.34",
+   "exo.28.35",
+   "exo.39.25",
+   "exo.39.26"
+  ],
+  "revisar": [
+   "manto todo azul",
+   "campanillas de oro y granadas alternadas",
+   "granadas azul, púrpura y carmesí",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-4.5.4": {
+  "desc": "El efod del sumo sacerdote se tejía de oro, azul, púrpura, carmesí y lino torcido, con dos hombreras y en cada una una piedra de ónice engastada en oro con seis nombres de las tribus, y un cinto del mismo tejido (Éx 28:6-14).",
+  "texto": "The ephod of the high priest as Exodus 28:6-14 describes, displayed on a wooden stand: an apron-like vestment skillfully woven of gold thread, blue, purple and scarlet yarn and fine twined linen, with two shoulder pieces; on each shoulder an onyx stone set in a gold filigree setting, engraved with small marks (do not draw readable letters); a woven waistband of the same materials. Two twisted gold chains hang from the shoulder settings. Over a blue robe. No person wearing it, no readable text.",
+  "refs": [
+   "exo.28.6",
+   "exo.28.7",
+   "exo.28.8",
+   "exo.28.9",
+   "exo.28.11",
+   "exo.28.12",
+   "exo.28.14"
+  ],
+  "revisar": [
+   "tejido de oro, azul, púrpura, carmesí y lino",
+   "2 hombreras con ónice en oro",
+   "cinto",
+   "cadenillas de oro",
+   "sin personas ni letras legibles"
+  ]
+ },
+ "realia-4.5.5": {
+  "desc": "Pectoral del juicio: cuadrado de un palmo por lado, doblado, del mismo tejido que el efod, con doce piedras en cuatro hileras de tres engastadas en oro, cada una con el nombre de una tribu (Éx 28:15-30).",
+  "texto": "The breastpiece of judgment of the high priest exactly as Exodus 28:15-30 describes: a SQUARE pouch a span by a span (about 22 cm each side), doubled, woven of gold, blue, purple and scarlet yarn and fine twined linen. On it TWELVE gemstones in FOUR rows of THREE, each in a gold filigree setting: first row carnelian (red), topaz (yellow-green), emerald-like green stone; second row turquoise, sapphire (blue), diamond-like clear stone; third row jacinth (orange), agate (banded), amethyst (purple); fourth row beryl (pale green-gold), onyx (black and white), jasper (red-brown). Each stone engraved with small marks (do not draw readable letters). Gold rings at its corners, twisted gold chains going up to the shoulders, and blue cords below tying it to the ephod. Shown laid flat on the woven ephod on a wooden stand. No person wearing it, no readable text.",
+  "refs": [
+   "exo.28.15",
+   "exo.28.16",
+   "exo.28.17",
+   "exo.28.18",
+   "exo.28.19",
+   "exo.28.20",
+   "exo.28.21",
+   "exo.28.29"
+  ],
+  "revisar": [
+   "cuadrado",
+   "12 piedras en 4 hileras de 3, de colores distintos, engastadas en oro",
+   "cadenillas de oro y cordón azul",
+   "sin personas ni letras legibles"
+  ]
+ },
+ "realia-3.14.1.6": {
+  "desc": "El velo se tejía de azul, púrpura, carmesí y lino torcido, con querubines bordados, colgado con ganchos de oro de cuatro columnas de acacia cubiertas de oro sobre basas de plata; separaba el Lugar Santo del Santísimo (Éx 26:31-33).",
+  "texto": "The veil of the tabernacle exactly as Exodus 26:31-33 describes: a great curtain woven of blue, purple and scarlet yarn and fine twined white linen, with stylised winged cherubim skillfully woven into the fabric as a pattern (flat woven figures, not painted angels in robes), hanging by gold hooks from exactly FOUR pillars (no more) of acacia wood overlaid with gold, each pillar standing on a SILVER base. In front of it, in the Holy Place, the small gold altar of incense with a thin line of smoke. Front view. No people, no text.",
+  "refs": [
+   "exo.26.31",
+   "exo.26.32",
+   "exo.26.33",
+   "exo.36.35",
+   "exo.36.36",
+   "mat.27.51",
+   "heb.10.20"
+  ],
+  "revisar": [
+   "azul, púrpura, carmesí y lino",
+   "querubines tejidos",
+   "4 columnas de oro sobre basas de plata, ganchos de oro",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2": {
+  "desc": "El atrio medía 100 × 50 codos, cercado con cortinas de lino de 5 codos de alto sobre 60 columnas con basas de bronce, y la puerta al oriente, de 20 codos; dentro, el altar de bronce, la fuente y el tabernáculo, de 30 codos de largo, 10 de ancho y 10 de alto, cubierto con pieles (Éx 26-27).",
+  "texto": "The tabernacle and its courtyard exactly as Exodus 26-27 describe, seen from above at an angle from the east, in the desert with tents of Israel in the far distance. The courtyard is a RECTANGLE twice as long as it is wide (100 x 50 cubits), enclosed by white linen hangings 5 cubits high (low, about chest-to-head height of a man) hung on bronze-based posts with silver hooks and bands, about one post every 5 cubits. On the short EAST side, centred, a gate 20 cubits wide with a screen of blue, purple and scarlet. Inside, in a straight line from the gate: the square bronze altar with horns and smoke, then the round bronze laver, then the tent itself in the western half: a long box-like tent 30 cubits long, 10 wide and 10 high (3:1:1), its entrance facing east with a colorful screen on five gold pillars, its roof and sides covered with dark goatskin-colored coverings and an outer layer of reddish ram skins and leather, draping down the sides. Pillar of cloud above. No people close up. ABSOLUTELY no written labels, numbers, measurements or dimension lines anywhere in the painting.",
+  "refs": [
+   "exo.26.1",
+   "exo.26.15",
+   "exo.26.36",
+   "exo.27.9",
+   "exo.27.12",
+   "exo.27.16",
+   "exo.27.18",
+   "exo.40.33"
+  ],
+  "revisar": [
+   "atrio rectangular 2:1 con lino blanco bajo",
+   "puerta al oriente de colores, centrada",
+   "altar, fuente y tienda en línea",
+   "tienda 3:1:1, entrada al oriente, cubierta de pieles",
+   "sin personas en primer plano ni letras"
+  ]
+ },
+ "realia-3.15.2.3.1": {
+  "desc": "Las tablas del tabernáculo eran de acacia cubierta de oro, de 10 codos de alto y 1½ de ancho, cada una con dos espigas en dos basas de plata, unidas por barras de acacia cubiertas de oro que pasaban por anillos de oro; la barra del medio corría de un extremo al otro (Éx 26:15-29).",
+  "texto": "The frames (boards) of the tabernacle exactly as Exodus 26:15-29 describe, seen as the structure stands with its coverings pulled back on one side: tall upright SOLID boards (planks) of acacia wood overlaid with gold (not open lattice, no cross rungs), each 10 cubits high and 1.5 cubits wide (tall and narrow, about 4.5 m x 67 cm), standing edge to edge, touching, to form one continuous solid golden wall. Each frame has two tenons at the bottom set into TWO heavy SILVER bases (sockets) on the ground. Horizontal bars of acacia overlaid with gold run along the outside through gold rings on the frames; the middle bar runs the whole length from end to end. Desert light. No people, no text. There is NO gap between the boards: each board touches the next along its full height.",
+  "refs": [
+   "exo.26.15",
+   "exo.26.16",
+   "exo.26.17",
+   "exo.26.19",
+   "exo.26.26",
+   "exo.26.28",
+   "exo.26.29"
+  ],
+  "revisar": [
+   "tablas sólidas de oro, altas y angostas, juntas formando una pared",
+   "2 basas de plata por tabla",
+   "barras por anillos de oro, la del medio de extremo a extremo",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.4": {
+  "desc": "Anillos de oro fundido por donde pasaban las varas del arca, la mesa y los altares, y las barras de las tablas del tabernáculo (Éx 25:12-15; 26:29).",
+  "texto": "The gold rings of the tabernacle furniture (Exodus 25:12-15): close view of the lower corner of the gold-covered Ark of the Covenant, where a cast gold ring is fixed to its foot and a gold-covered acacia pole passes through it. No people, no text.",
+  "refs": [
+   "exo.25.12",
+   "exo.25.14",
+   "exo.25.15",
+   "exo.25.26",
+   "exo.26.29",
+   "exo.27.4"
+  ],
+  "revisar": [
+   "anillo de oro en la esquina de abajo con la vara",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.6.1": {
+  "desc": "Diez cortinas de lino torcido, azul, púrpura y carmesí con querubines, cada una de 28 codos de largo y 4 de ancho, unidas en dos grupos de cinco con cincuenta lazadas azules y cincuenta broches de oro (Éx 26:1-6).",
+  "texto": "The inner linen curtains of the tabernacle exactly as Exodus 26:1-6 describe: long curtains of fine twined white linen woven with blue, purple and scarlet yarn and with cherubim worked into them, seen from inside the tent as a ceiling and draping over the gold frames. Two great sets of curtains meet in a line where FIFTY loops of blue yarn on one edge are joined to fifty loops on the other by FIFTY gold clasps. Dim warm light. No people, no text.",
+  "refs": [
+   "exo.26.1",
+   "exo.26.2",
+   "exo.26.3",
+   "exo.26.4",
+   "exo.26.5",
+   "exo.26.6"
+  ],
+  "revisar": [
+   "lino con azul, púrpura y carmesí",
+   "querubines",
+   "lazadas azules unidas con broches de oro",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.6.4": {
+  "desc": "Sobre las cortinas de lino iban once cortinas de pelo de cabra (30 × 4 codos), y encima una cubierta de pieles de carnero teñidas de rojo y otra de pieles finas (Éx 26:7-14).",
+  "texto": "The outer coverings of the tabernacle tent exactly as Exodus 26:7-14 describe, seen from outside at the back corner: the long box-like tent covered by layers: dark goat-hair cloth curtains hanging down the sides, over them a covering of ram skins dyed red, and on top an outer covering of fine leather skins; a corner of the inner colorful linen curtain with cherubim just visible beneath. Tent pegs and cords hold the coverings. Desert light. No people, no text.",
+  "refs": [
+   "exo.26.7",
+   "exo.26.8",
+   "exo.26.12",
+   "exo.26.14",
+   "exo.36.14",
+   "exo.36.19"
+  ],
+  "revisar": [
+   "pelo de cabra oscuro",
+   "pieles de carnero rojas",
+   "pieles finas encima",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.7": {
+  "desc": "Las columnas del atrio tenían basas de bronce y ganchos, molduras y capiteles cubiertos de plata; de ellas colgaban las cortinas de lino de 5 codos de alto (Éx 27:10-18; 38:17).",
+  "texto": "The posts of the tabernacle courtyard exactly as Exodus 27:10-18 and 38:17 describe: a row of wooden posts, each standing on a BRONZE base, with SILVER hooks and silver bands and their tops overlaid with silver; white linen hangings 5 cubits high hang from the hooks, held by cords and bronze tent pegs. Desert light. No people, no text.",
+  "refs": [
+   "exo.27.10",
+   "exo.27.11",
+   "exo.27.17",
+   "exo.27.19",
+   "exo.38.17",
+   "exo.38.20"
+  ],
+  "revisar": [
+   "basas de bronce",
+   "ganchos, molduras y capiteles de plata",
+   "cortinas de lino blanco",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.8": {
+  "desc": "La entrada de la tienda se cubría con una cortina bordada de azul, púrpura, carmesí y lino torcido, colgada de cinco columnas de acacia cubiertas de oro, con ganchos de oro y cinco basas de bronce (Éx 26:36-37).",
+  "texto": "The entrance screen of the tabernacle tent exactly as Exodus 26:36-37 describes: an embroidered curtain of blue, purple and scarlet yarn and fine twined linen (embroidered patterns, no cherubim), hanging by gold hooks from FIVE pillars of acacia overlaid with gold, each on a BRONZE base, at the east front of the tent; the bronze laver in front of it. Front view. No people, no text.",
+  "refs": [
+   "exo.26.36",
+   "exo.26.37",
+   "exo.36.37",
+   "exo.36.38"
+  ],
+  "revisar": [
+   "cortina bordada de colores",
+   "5 columnas de oro con basas de bronce",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-3.15.2.3.9": {
+  "desc": "El atrio se cercaba con cortinas de lino torcido de 5 codos de alto: 100 codos al norte y al sur, 50 al occidente, y al oriente la puerta de 20 codos (Éx 27:9-18).",
+  "texto": "The perimeter curtain of the tabernacle courtyard exactly as Exodus 27:9-18 describes: a long, low wall of white fine twined linen 5 cubits high stretched along bronze-based posts with silver hooks, running far into the distance; at one corner it turns; beyond it the top of the tent with its skin coverings and a column of smoke from the altar. Desert light. No people, no text.",
+  "refs": [
+   "exo.27.9",
+   "exo.27.11",
+   "exo.27.12",
+   "exo.27.18",
+   "exo.38.9"
+  ],
+  "revisar": [
+   "lino blanco bajo y largo",
+   "postes con basas de bronce y ganchos de plata",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-8.1.3": {
+  "desc": "Arca de madera de gofer calafateada con brea por dentro y por fuera, de 300 codos de largo, 50 de ancho y 30 de alto (unos 135 × 22 × 13,5 m: seis veces más larga que ancha), con tres pisos, una puerta al costado y una abertura de un codo bajo el techo (Gn 6:14-16).",
+  "texto": "Noah's ark as Genesis 6:14-16 describes, in the form of a great wooden SHIP: a long, flat-bottomed wooden hull with a raised, slightly pointed bow and a tall stern fin, like a large ancient seagoing barge, keeping exactly the proportions 300 long : 50 wide : 30 high (six times as long as it is wide, ten times as long as it is high), built of gopher wood planks and coated with dark pitch inside and out. A pitched roof on top, with an opening one cubit high running along just under the roof. ONE large door in its SIDE. Three decks inside, shown by three faint lines along the hull. Resting on dry ground in a wide plain under a stormy sky, animals in pairs small in the distance. No people close up, no text.",
+  "refs": [
+   "gen.6.14",
+   "gen.6.15",
+   "gen.6.16",
+   "gen.7.16",
+   "gen.8.4"
+  ],
+  "revisar": [
+   "casco de barco de madera, fondo plano, proa levantada",
+   "proporción 300:50:30",
+   "brea oscura",
+   "una puerta al costado",
+   "abertura bajo el techo",
+   "3 pisos",
+   "sin personas ni letras"
+  ],
+  "fuente": {
+   "id": "File:Ark Encounter exterior.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ark_Encounter_exterior.jpg/1280px-Ark_Encounter_exterior.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ark_Encounter_exterior.jpg",
+   "credito": "Acdixon, vía Wikimedia Commons",
+   "licencia": "CC0"
+  },
+  "nota": "El texto da las medidas (300 × 50 × 30 codos), los tres pisos, la puerta al costado y una abertura arriba (Gn 6:14-16), pero no la forma del casco. La palabra hebrea tevah significa «caja», y muchos la dibujan como un cajón; esta lámina sigue las reconstrucciones con forma de barco, que respetan las mismas medidas."
+ },
+ "templo-salomon": {
+  "desc": "La casa medía 60 codos de largo, 20 de ancho y 30 de alto (unos 27 × 9 × 13,5 m), de piedra labrada y cedro, con un pórtico de 20 codos de ancho al frente, cámaras de tres pisos alrededor y las dos columnas de bronce Jaquín y Boaz, de 18 codos, con capiteles de lirio y granadas. En el atrio, el altar de bronce de 20 × 20 × 10 codos y el mar sobre doce bueyes (1 R 6-7; 2 Cr 3-4).",
+  "texto": "Solomon's Temple exactly as 1 Kings 6-7 and 2 Chronicles 3-4 describe, seen from the inner court at an angle from the southeast, in morning light, on Mount Moriah. The house: a long rectangular building of large finished limestone blocks, 60 cubits long, 20 wide and 30 high (proportion 6:2:3: three times as long as it is wide, a little taller than it is wide), its long axis east-west, its entrance facing EAST. In front, a porch as wide as the house (20 cubits) and 10 cubits deep, at least as tall as the house, its large open doorway framed by stone. Along the two long sides and the back, a LOW block of side chambers in THREE storeys of 5 cubits each (15 cubits in all, half the height of the house), leaning against the walls; seen from outside it is ONE smooth, unbroken wall of finished stone with ABSOLUTELY NO windows, NO slits, NO openings and NO horizontal steps or ledges on it, only a flat roof line. Its only entrance is a single plain doorway on the RIGHT (south) side of the house (1 Kings 6:8). Above that low block, the upper part of the main house wall rises plain, and ONLY there, in a single row high under the roof (clerestory), are a few small narrow window slits, framed and latticed, narrow on the outside (1 Kings 6:4). Nowhere else on the building is there any window. The porch is OPEN at the front: its two side walls project forward from the house like short wing walls (antae), and the porch's flat roof and its heavy stone lintel beam span across the whole open front from one side wall to the other. The two BRONZE pillars Jachin (south, left as you face the temple) and Boaz (north, right) stand IN that open front of the porch (1 Kings 7:21), between the two side walls, on the porch floor at the top of the steps, and they visibly CARRY the lintel beam and the porch roof on their capitals, the way the columns do in the excavated temples of Tell Tayinat and Ain Dara: the beam rests on top of the two capitals. Behind them, in the shade of the porch, is the tall double doorway of the house. The pillars are part of the facade, NOT standing out in the courtyard. Each is 18 cubits tall with a LARGE bronze capital of 5 cubits shaped like an open lily bowl, wrapped in a network of chains with two rows of bronze pomegranates. In the court of hewn stone: the great square bronze altar 20 x 20 x 10 cubits with horns and smoke, east of the porch; the round bronze Sea at the southeast corner, raised high on TWELVE bronze oxen standing under its rim (1 Kings 7:25): FOUR separate groups of exactly THREE oxen standing side by side, one group under each quarter of the basin, facing north, west, south and east, their hind parts toward the center; a clear gap of open space between one group and the next so the four trios read at a glance, and the Sea's round basin sits on their backs; ten bronze stands with lavers on wheels, five on the south side of the house and five on the north. A wall of three courses of hewn stone and a course of cedar beams encloses the court. Cedar and gold glimpsed through the open doors. No people close up, no text.",
+  "refs": [
+   "1ki.6.2",
+   "1ki.6.3",
+   "1ki.6.5",
+   "1ki.6.6",
+   "1ki.6.36",
+   "1ki.7.15",
+   "1ki.7.21",
+   "1ki.7.23",
+   "2ch.3.1",
+   "2ch.4.1"
+  ],
+  "revisar": [
+   "piedra labrada, casa 6:2:3, entrada al oriente",
+   "pórtico tan ancho como la casa",
+   "altar de bronce enorme (2:2:1)",
+   "sin personas en primer plano ni letras",
+   "capiteles de lirio con redes y granadas (no egipcios)",
+   "cámaras laterales: muro exterior liso, sin ventanas ni escalones; una sola puerta, al sur",
+   "ventanas estrechas solo en el muro alto de la casa, sobre las cámaras (clerestorio)",
+   "mar: 4 grupos de 3 bueyes separados, uno por punto cardinal, ancas adentro",
+   "10 basas, 5 a cada lado",
+   "Jaquín y Boaz en la boca del pórtico, entre sus muros laterales, SOSTENIENDO el dintel y el techo del pórtico"
+  ],
+  "fuente": {
+   "id": "File:Model of Solomon's Temple - 04.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Model_of_Solomon%27s_Temple_-_04.jpg/1280px-Model_of_Solomon%27s_Temple_-_04.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Model_of_Solomon%27s_Temple_-_04.jpg",
+   "credito": "SalemOptix, vía Wikimedia Commons",
+   "licencia": "CC0"
+  },
+  "nota": "Las columnas Jaquín y Boaz se pintaron dentro de la entrada del pórtico, sosteniendo su techo, como en los templos de la misma época hallados en Tell Tayinat y Ain Dara. El texto dice que se erigieron «en el pórtico» (1 R 7:21) y «delante de la casa» (2 Cr 3:15-17), sin decir si sostenían algo; otros estudiosos las ven como columnas sueltas, a cada lado de la entrada."
+ },
+ "templo-herodes": {
+  "desc": "El templo que conoció Jesús, como lo describen Josefo y la Misná: el santuario de piedra blanca y oro, de 100 codos de alto y de ancho al frente, con la vid de oro en la entrada, sobre el gran atrio de los gentiles rodeado de pórticos, con la Fortaleza Antonia en la esquina noroeste.",
+  "texto": "Herod's Temple in Jerusalem in the time of Jesus, as Josephus (Antiquities 15.11, War 5.5) and the Mishnah (Middot) describe, seen from the Mount of Olives to the east in morning light. A huge rectangular platform enclosed by massive retaining walls of large finely dressed stones with flat margins; colonnaded porticoes run along all its edges, the tall basilica-like Royal Stoa along the south side and Solomon's Porch along the east side. In the middle, on higher ground, the inner courts with their walls and gates, the bronze Nicanor gate on the east; the sanctuary itself rises tall above them: its front a broad square facade, as tall as it is wide (100 by 100 cubits), narrower behind, of white stone covered with plates of gold that shine in the sun, gilded spikes on the roof, an open entrance with a golden vine above the doorway. Before it the great square altar of unhewn stones with a ramp on its south side and smoke rising. The Antonia fortress with four towers at the northwest corner of the platform. The walled city with houses around, the Kidron valley below. No people close up, no text.",
+  "refs": [
+   "joh.2.20",
+   "mar.13.1",
+   "joh.10.23",
+   "luk.21.5"
+  ],
+  "revisar": [
+   "plataforma enorme con pórticos alrededor (pórtico real al sur)",
+   "santuario blanco y oro, fachada cuadrada más ancha que el cuerpo",
+   "altar de piedra con rampa",
+   "Antonia al noroeste",
+   "sin personas en primer plano ni letras"
+  ]
+ },
+ "realia-3.14.1": {
+  "desc": "El templo que conoció Jesús, como lo describen Josefo y la Misná: el santuario de piedra blanca y oro sobre el gran atrio de los gentiles rodeado de pórticos.",
+  "texto": "Herod's Temple in Jerusalem in the time of Jesus, as Josephus and the Mishnah (Middot) describe, seen from inside the Court of the Gentiles: the sanctuary rises behind the inner court walls, its front a broad square facade, as tall as it is wide, of white stone covered with plates of gold that shine in the sun, an open entrance with a golden vine above the doorway; before it, in the priests' court, the great altar of unhewn stones with a ramp and smoke rising; a stone balustrade (soreg) separates the outer court; long colonnaded porticoes around the vast stone-paved court. Morning light. No people close up, no text.",
+  "refs": [
+   "joh.2.20",
+   "mar.13.1",
+   "luk.21.5"
+  ],
+  "revisar": [
+   "santuario blanco y oro, fachada cuadrada",
+   "altar de piedra con rampa",
+   "pórticos y balaustrada",
+   "sin personas en primer plano ni letras"
+  ]
+ },
+ "realia-3.14.1.2": {
+  "desc": "En el templo había largos pórticos de columnas; Jesús enseñaba en el pórtico de Salomón, en el lado oriental (Jn 10:23; Hch 3:11).",
+  "texto": "Solomon's Porch of Herod's Temple (John 10:23): a long covered colonnade with a DOUBLE row of tall stone columns and a flat cedar-beamed roof, running along the east edge of the stone-paved Court of the Gentiles; through the columns the Mount of Olives across the valley; the white and gold sanctuary glimpsed to one side. Morning light. No people close up, no text.",
+  "refs": [
+   "joh.10.23",
+   "act.3.11",
+   "act.5.12"
+  ],
+  "revisar": [
+   "doble hilera de columnas, techo de cedro",
+   "lado oriental, monte de los Olivos al fondo",
+   "sin personas en primer plano ni letras"
+  ]
+ },
+ "realia-3.14.1.4": {
+  "desc": "En el atrio de las mujeres estaban las arcas de las ofrendas, donde la viuda echó dos blancas; la Misná cuenta trece, con boca en forma de trompeta (Mr 12:41-44; Shekalim 6:5).",
+  "texto": "The temple treasury offering chests of Herod's Temple (Mark 12:41-44) as the Mishnah (Shekalim 6:5) describes: a row of wooden chests standing against a stone wall in the Court of the Women, each topped by a bronze mouth shaped like an upturned trumpet (narrow at the top, widening downward); two tiny bronze coins lie on the stone edge of one. Colonnade behind. No people, no text.",
+  "refs": [
+   "mar.12.41",
+   "mar.12.42",
+   "mar.12.43",
+   "luk.21.1",
+   "joh.8.20"
+  ],
+  "revisar": [
+   "arcas con boca de trompeta de bronce",
+   "atrio de piedra",
+   "sin personas ni letras"
+  ]
+ },
+ "realia-1.8.6": {
+  "desc": "La caña de medir del varón que vio Ezequiel medía seis codos largos, de un codo y un palmo cada uno, y llevaba también un cordel de lino (Ez 40:3-5).",
+  "texto": "The measuring reed of Ezekiel 40:3-5: a straight measuring rod of reed, six long cubits long (about 3.1 m), marked at equal intervals by small notches, lying beside a coiled linen measuring cord, on the stone threshold of a great gateway. No people, no text, no numbers.",
+  "refs": [
+   "eze.40.3",
+   "eze.40.5",
+   "rev.11.1",
+   "rev.21.15",
+   "zec.2.1"
+  ],
+  "revisar": [
+   "caña recta con marcas",
+   "cordel de lino",
+   "sin personas ni números"
+  ]
+ },
+ "realia-11.6.2.5": {
+  "foto": true,
+  "desc": "Moneda romana de plata, de unos 19 mm y 3,8 g, el jornal de un día (Mt 20:2); el de Tiberio llevaba su cabeza laureada y su título, la «imagen e inscripción» de Mateo 22:20.",
+  "texto": "A silver denarius of the emperor Tiberius, the 'tribute penny' of Matthew 22:19-21, painted faithfully from the reference: obverse with the laureate head of Tiberius facing right, the legend around the rim shown only as faint worn marks (no readable or mirrored letters); beside it the reverse with a seated woman holding a long scepter and a branch. Small silver coins (about 19 mm), slightly worn, on a plain warm background. No hands, no modern text.",
+  "refs": [
+   "mat.22.19",
+   "mat.22.20",
+   "mat.22.21",
+   "mat.20.2",
+   "mar.12.15"
+  ],
+  "revisar": [
+   "plata",
+   "cabeza laureada mirando a la derecha",
+   "sin letras reflejadas (la leyenda solo como marcas gastadas)",
+   "reverso con mujer sentada",
+   "sin manos ni letras modernas"
+  ]
+ },
+ "realia-11.2.1": {
+  "desc": "Siclo de plata de Tiro, unos 14 g, la moneda del impuesto del templo en tiempos de Jesús (Mt 17:24-27): con la cabeza de Melcart a un lado y un águila sobre la proa de un barco al otro.",
+  "texto": "A silver shekel of Tyre, the coin of the temple tax in Jesus' time (Matthew 17:24-27): two views side by side: obverse with the laureate bearded head of the god Melqart facing right; reverse with an eagle standing on the prow of a ship with a palm branch beside it, the legend around the rim shown only as faint worn marks (no readable or mirrored letters). Thick silver coins about 25 mm, slightly worn, on a plain warm background. No hands, no modern text.",
+  "refs": [
+   "mat.17.24",
+   "mat.17.27",
+   "mat.26.15",
+   "exo.30.13"
+  ],
+  "revisar": [
+   "plata",
+   "cabeza de Melcart a la derecha",
+   "águila sobre proa con palma",
+   "sin letras reflejadas",
+   "sin manos"
+  ]
+ },
+ "realia-11.6.2.3": {
+  "desc": "La moneda más pequeña, de bronce, de unos 13 mm y 1 g; la viuda echó dos en el arca de las ofrendas (Mr 12:42). Muchas eran de Alejandro Janeo: un ancla a un lado y una estrella al otro.",
+  "texto": "Two lepta (the widow's mites, Mark 12:42): two tiny worn bronze coins of Alexander Jannaeus, about 13 mm each, one showing an anchor, the other an eight-rayed star within a circle, irregular edges, dark green-brown patina, side by side on a plain warm background. No hands, no text.",
+  "refs": [
+   "mar.12.42",
+   "luk.21.2",
+   "luk.12.59"
+  ],
+  "revisar": [
+   "2 monedas diminutas de bronce",
+   "ancla y estrella de 8 rayos",
+   "sin manos ni letras"
+  ]
+ }
+}

@@ -11,6 +11,7 @@ import {
   marca,
   porLibro,
   soloMarcasDadas,
+  leerImagen,
   terminaciones,
 } from '@/lib/patrones';
 
@@ -84,5 +85,20 @@ describe('hallazgos y recorridos', () => {
 
   it('los recorridos van de Génesis a Apocalipsis', () => {
     for (const r of RECORRIDOS) expect(r.paradas.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('imágenes como cita', () => {
+  it('lee la marca de una acuarela', () => {
+    expect(leerImagen('⦅imagen:realia-11.6.2.5⦆')).toBe('realia-11.6.2.5');
+    expect(leerImagen(' ⦅imagen:retrato.h1732-david⦆ ')).toBe('retrato.h1732-david');
+    expect(leerImagen('⦅imagen:Denario⦆')).toBeNull();
+    expect(leerImagen('⦅numero:40⦆')).toBeNull();
+  });
+
+  it('deja solo las acuarelas que existen, sin repetir y como mucho tres', () => {
+    const hay = new Set(['a-1', 'a-2', 'a-3', 'a-4']);
+    const texto = ['Uno', '⦅imagen:a-1⦆', 'Dos', '⦅imagen:inventada⦆', '⦅imagen:a-1⦆', '⦅imagen:a-2⦆', '⦅imagen:a-3⦆', '⦅imagen:a-4⦆'].join('\n\n');
+    expect(soloMarcasDadas(texto, new Set(), '', hay)).toBe(['Uno', '⦅imagen:a-1⦆', 'Dos', '⦅imagen:a-2⦆', '⦅imagen:a-3⦆'].join('\n\n'));
   });
 });

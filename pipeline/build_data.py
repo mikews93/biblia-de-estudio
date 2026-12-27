@@ -757,3 +757,6 @@ if __name__ == "__main__":
     fichas.main()
     import descubrir  # cifras y edades de toda la Biblia para «Descubrir», comprobadas contra el texto
     descubrir.main()
+    sys.path.insert(0, str(ROOT / "acuarelas"))
+    import indice as acuarelas  # plantas, animales, objetos, monedas y el templo en acuarela, para los estudios
+    acuarelas.main(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "public" / "data")

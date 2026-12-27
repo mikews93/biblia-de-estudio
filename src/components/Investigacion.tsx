@@ -13,6 +13,7 @@ import {
   ConcordanceIcon,
   DictionaryIcon,
   GlobeIcon,
+  ImageIcon,
   type IconProps,
   LecternIcon,
   LinkIcon,
@@ -41,6 +42,7 @@ const TIPOS: Record<Paso['tipo'], { icon: ((p: IconProps) => ReactNode) | string
   edades: { icon: ChartIcon, haciendo: 'Contando las edades que da el texto:', hecho: 'Contó las edades:' },
   numeros: { icon: ChartIcon, haciendo: 'Contando las cifras de toda la Biblia:', hecho: 'Contó las cifras:' },
   recorrido: { icon: RouteIcon, haciendo: 'Siguiendo el tema por toda la Biblia:', hecho: 'Recorrido:' },
+  imagenes: { icon: ImageIcon, haciendo: 'Buscando acuarelas para mostrar:', hecho: 'Acuarelas:' },
 };
 
 /**
