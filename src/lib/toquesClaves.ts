@@ -25,7 +25,7 @@ export const TOQUES = {
    * Seguir los planes (Mike, 2026-12-20: «que los terminen»): días del plan leídos, quién retoma tras 3 días o más,
    * «Seguir desde hoy» en un reto atrasado, cuándo dijo que leería y si pidió el aviso a esa hora.
    */
-  plan: ['leyo-dia', 'retomo', 'seguir-desde-hoy', 'ponerme-al-dia', 'momento', 'avisame', 'aviso-hora'],
+  plan: ['leyo-dia', 'retomo', 'seguir-desde-hoy', 'ponerme-al-dia', 'momento', 'avisame', 'aviso-hora', 'reto-dia', 'reto-dia-ver'],
   /** «Encomienda tu año» (/propositos): si escriben, si tocan comienzos, si lo entregan y si vuelven a decir cómo va. */
   propositos: ['gracias', 'agregar', 'entregar', 'estado'],
   /** Cómo se busca: una cita, la búsqueda rápida, con IA o una pregunta; si se toca un resultado o no salió nada. */

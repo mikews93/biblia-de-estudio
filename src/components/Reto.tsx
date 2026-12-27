@@ -31,12 +31,14 @@ import {
 import { CELEBRATIONS, CalendarCell, Tint, calendarWeeks, focusDay, retoProgress, seasonTint } from '@/lib/retos';
 import { chapterHref } from '@/lib/routes';
 import { origenCompartir } from '@/lib/sitio';
+import { PLAN_RETO_DIA } from '@/lib/retoDelDia';
 import { diasDeReto, nextSeason, parseRetoId, seasonRun } from '@/lib/temporadas';
 import { Colors, serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { tocar } from '@/lib/toques';
 
 import MomentoPlan from '@/components/MomentoPlan';
+import RetoDelDia from '@/components/reto/RetoDelDia';
 import { Boton, FilaBotones } from '@/components/ds';
 import { t } from '@/lib/i18n';
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -562,6 +564,7 @@ function DayCard({
   const [b, c] = plan.readings[lecturas.find((r) => !plan.done[r]) ?? lecturas[0]];
   const label = readingsLabel(plan, lecturas, books);
   const done = state === 'hecho';
+  const anio = parseRetoId(plan.id)?.year;
   const changed = draft.trim() !== saved;
 
   const store = async () => {
@@ -610,6 +613,9 @@ function DayCard({
           style={{ marginTop: 6 }}
         />
       )}
+
+      {/* Mike (2026-12-27): al terminar cada día, preguntas con el formato de los retos (src/lib/retoDelDia.ts). */}
+      {def.id === PLAN_RETO_DIA && done && anio && <RetoDelDia anio={anio} dia={index} colors={colors} acento={tint.accent} compacta />}
 
       {def.questions?.[index] && (
         <View style={[styles.think, { borderColor: colors.border }]}>

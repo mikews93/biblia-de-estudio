@@ -2507,6 +2507,7 @@ Object.assign(
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
     codigoDe: friendCode,
+    libros: books,
   }),
 );
 // «Muros con candado» (api/_muros.ts): un toque y una línea que abre lo de los demás, con o sin cuenta.
