@@ -49,7 +49,7 @@ import MomentoPlan from '@/components/MomentoPlan';
 import { Boton, Etiqueta, Tarjeta, TituloSeccion, espacio, radio, sombras, tipo } from '@/components/ds';
 import { t } from '@/lib/i18n';
 export default function PlanScreen() {
-  const { id, dia, revision } = useLocalSearchParams<{ id: string; dia?: string; revision?: string }>();
+  const { id, dia, revision, de } = useLocalSearchParams<{ id: string; dia?: string; revision?: string; de?: string }>();
   const colors = useColors();
   const plans = usePlans();
   usePlanesPropios();
@@ -105,7 +105,7 @@ export default function PlanScreen() {
     return (
       <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: '' }} />
-        <Reto def={def} books={books} focus={dia ? Number(dia) - 1 : undefined} />
+        <Reto def={def} books={books} focus={dia ? Number(dia) - 1 : undefined} de={de} />
       </ScrollView>
     );
   }

@@ -57,6 +57,8 @@ export type ResumenGrupo = {
   tipo: TipoGrupo;
   /** La foto del grupo, si quien lo administra puso una. */
   foto?: string | null;
+  /** Un grupo abierto de La Biblia en un año (api/_juntosAnio.ts): 'todos' o 'jovenes'. */
+  abierto?: string | null;
   miembros: number;
   leyeronHoy: number;
   lectura: Lectura | null;
@@ -72,6 +74,7 @@ export type Grupo = {
   nombre: string;
   tipo: TipoGrupo;
   foto?: string | null;
+  abierto?: string | null;
   codigo: string;
   plan: Plan;
   lectura: Lectura | null;

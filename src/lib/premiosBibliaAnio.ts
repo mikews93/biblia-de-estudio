@@ -19,6 +19,9 @@ export const NIVELES_PREMIO: { sello: string; nivel: NivelPremio }[] = [
 /** Los sellos que dan un dramatizado extra (para usar cuando se quiera, además del de cada día). */
 export const SELLOS_CON_DRAMATIZADO = ['anio-estrellas', 'anio-tierra', 'anio-david', 'anio-antiguo', 'anio-evangelios', 'anio-iglesia'];
 
+/** Leer en grupo también regala (src/lib/juntosAnio.ts): un dramatizado al llegar a 30 días en que leyó todo el grupo. */
+export const SELLOS_JUNTOS_CON_DRAMATIZADO = ['juntos-anio-30'];
+
 /** Días que vale un tramo de topes desde que se gana su sello. */
 export const DIAS_PREMIO = 365;
 
@@ -50,6 +53,7 @@ export const PROMESA: { dibujo: string; titulo: string; texto: string }[] = [
   { dibujo: 'luz', titulo: '12 sellos de la historia', texto: 'De «Sea la luz» al Alfa y la Omega, uno por cada etapa.' },
   { dibujo: 'arpa', titulo: `${SELLOS_CON_DRAMATIZADO.length} dramatizados de regalo`, texto: 'Con Abraham, la tierra prometida, David, los evangelios y más.' },
   { dibujo: 'tablas', titulo: 'Más preguntas y estudios con la IA', texto: `Desde la Ley, ${ley.preguntas} preguntas al día; en la mitad, ${mitad.preguntas}.` },
+  { dibujo: 'amigos', titulo: 'Léela acompañado', texto: 'Invita a otros a empezar donde vas: por cada uno que lea, un dramatizado más (hasta 3).' },
   { dibujo: 'camino', titulo: 'Un aro en tu foto', texto: 'Se enciende con cada sello y se cierra al terminar.' },
   { dibujo: 'alfaomega', titulo: 'Tu certificado', texto: 'Y un año con lo mejor de Zarza al llegar a Apocalipsis.' },
 ];
@@ -66,7 +70,8 @@ export function nivelPremio(ganados: Record<string, string>, hoy = new Date()): 
 }
 
 /** Cuántos dramatizados extra se han ganado. */
-export const dramatizadosGanados = (ganados: Record<string, string>) => SELLOS_CON_DRAMATIZADO.filter((s) => ganados[s]).length;
+export const dramatizadosGanados = (ganados: Record<string, string>) =>
+  [...SELLOS_CON_DRAMATIZADO, ...SELLOS_JUNTOS_CON_DRAMATIZADO].filter((s) => ganados[s]).length;
 
 /** Cuántos sellos del camino lleva (para el aro de la foto, de 0 a 12). */
 export const sellosDelCamino = (ganados: Record<string, string>) => Object.keys(ganados).filter((id) => id.startsWith('anio-')).length;

@@ -42,6 +42,7 @@ import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { RETOS_SCHEMA, retosActions } from './_retos';
+import { JUNTOS_SCHEMA, juntosActions } from './_juntosAnio';
 import { MUROS_SCHEMA, murosActions } from './_muros';
 import { MODERACION_SCHEMA, revisarTexto } from './_moderar';
 import { PLANES_SCHEMA, planesActions } from './_planes';
@@ -454,7 +455,7 @@ async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
   marcarBaseUsada();
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA + JUNTOS_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -764,6 +765,7 @@ type GroupRow = {
   plan_reto: string | null;
   plan_propio?: string | null;
   foto?: string | null;
+  abierto?: string | null;
 };
 
 const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, ...(g.plan_propio ? { propio: g.plan_propio } : {}) });
@@ -772,10 +774,10 @@ async function summary(sql: Sql, g: GroupRow, today: string) {
   const reading = await todaysReading(planOf(g), today);
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from miembros where grupo_id = ${g.id}`;
   const read = await readToday(sql, g.id, reading, today);
-  return { id: g.id, nombre: g.nombre, tipo: g.tipo, foto: g.foto ?? null, miembros: n, leyeronHoy: read.size, lectura: reading };
+  return { id: g.id, nombre: g.nombre, tipo: g.tipo, foto: g.foto ?? null, abierto: g.abierto ?? null, miembros: n, leyeronHoy: read.size, lectura: reading };
 }
 
-const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio, g.foto';
+const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio, g.foto, g.abierto';
 
 async function getGroup(sql: Sql, id: string) {
   const [g] = await sql.unsafe<GroupRow[]>(`select ${GROUP_COLUMNS} from grupos g where g.id = $1`, [id]);
@@ -1317,6 +1319,7 @@ const actions: Record<string, Handler> = {
         nombre: g.nombre,
         tipo: g.tipo,
         foto: g.foto ?? null,
+        abierto: g.abierto ?? null,
         codigo: g.codigo,
         plan: planOf(g),
         lectura: reading,
@@ -2526,6 +2529,26 @@ Object.assign(
     libros: books,
   }),
 );
+// «La Biblia en un año» acompañados (api/_juntosAnio.ts): empezar donde va quien invita, grupos abiertos, recordar.
+Object.assign(
+  actions,
+  juntosActions({
+    auth,
+    fail: (message, status) => new Fail(message, status),
+    codigoDe: friendCode,
+    crearGrupo: (sql, campos) =>
+      insertGroupWithCode(sql, { ...campos, plan_libro: null, plan_inicio: null, plan_por_dia: 1, plan_propio: null }),
+    lecturaDeGrupo: async (sql, user, grupo, hoy) => {
+      const { id } = await membership(sql, user as User, grupo);
+      const g = await getGroup(sql, id);
+      const reading = await todaysReading(planOf(g), hoy);
+      const leyeron = await readToday(sql, id, reading, hoy);
+      const activa = reading?.estado === 'activo' && reading.capitulos.length > 0;
+      const lectura = activa && reading ? `${reading.nombre} ${reading.capitulos.length > 1 ? `${reading.capitulos[0]}–${reading.capitulos[reading.capitulos.length - 1]}` : reading.capitulos[0]}` : null;
+      return { id, nombre: g.nombre, lectura, activa, leyeron };
+    },
+  }),
+);
 // «Muros con candado» (api/_muros.ts): un toque y una línea que abre lo de los demás, con o sin cuenta.
 Object.assign(
   actions,
@@ -2656,7 +2679,8 @@ async function leave(sql: Sql, groupId: string, userId: string) {
       const [g] = await tx<{ foto: string | null }[]>`delete from grupos where id = ${groupId} returning foto`;
       fotoSuelta = g?.foto ?? null;
     }
-    else if (left.admins === 0) {
+    // En un grupo abierto (api/_juntosAnio.ts) nadie administra, ni siquiera cuando alguien sale
+    else if (left.admins === 0 && !(await tx`select 1 from grupos where id = ${groupId} and abierto is not null`).length) {
       await tx`
         update miembros set rol = 'admin' where grupo_id = ${groupId} and usuario_id =
           (select usuario_id from miembros where grupo_id = ${groupId} order by unido limit 1)`;

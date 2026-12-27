@@ -23,7 +23,8 @@ import { huellasDeRacha, useRacha } from '@/lib/racha';
 import { useAvisoRacha } from '@/lib/rachaAviso';
 import { calcularRacha, fechaLocal } from '@/lib/rachaTexto';
 import { celebrado, huellasDe, iniciar, porCelebrar, semanasConMeta, useSellos, type Sello as SelloDef } from '@/lib/sellos';
-import { REGALO } from '@/lib/premiosBibliaAnio';
+import { REGALO as REGALO_CAMINO } from '@/lib/premiosBibliaAnio';
+import { REGALO_JUNTOS } from '@/lib/sellosJuntosAnio';
 import { PLAN_BIBLIA_ANIO, huellasBibliaAnio, useCaminoPropio } from '@/lib/sellosBibliaAnio';
 import { useServicio } from '@/lib/servicioUso';
 import { diasDeReto } from '@/lib/temporadas';
@@ -35,6 +36,9 @@ import { useTranquila } from '@/lib/tranquila';
 import { t as tr } from '@/lib/i18n';
 /** Cuánto se queda a la vista (ms). */
 const DURA = 7000;
+
+/** Lo que regala cada sello del año (el camino y leer acompañados), para decirlo al ganarlo. */
+const REGALO: Record<string, string> = { ...REGALO_CAMINO, ...REGALO_JUNTOS };
 
 /** Pantallas donde no se interrumpe: se proyectan o se siguen en grupo, o la ayuda en caso de abuso. */
 export const SIN_FIESTA = [/^\/vivo\/./, /\/proyectar$/, /\/presentar$/, /^\/evento\//, /^\/pareja\/ayuda/];
