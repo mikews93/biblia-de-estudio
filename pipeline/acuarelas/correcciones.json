@@ -58,5 +58,17 @@
  "lugar-h8471": {
   "corregir": "Correction: paint the PLACE, not an object: Tahpanhes (Tell Defenneh) in the eastern Nile Delta, a low mound with the massive mud-brick fortress of the Egyptian frontier, flat green fields and palms along a branch of the Nile, as in Jeremiah's time. NO vase or amphora.",
   "sin_foto": true
+ },
+ "lugar-h1035g": {
+  "corregir": "Correction: Bethlehem as a village of ancient Judea: stone houses on hills with terraces of olive trees and vines, wheat fields and shepherds with flocks below. NO churches, NO crosses, NO bell towers, nothing later than biblical times.",
+  "sin_foto": true
+ },
+ "lugar-g0490g": {
+  "corregir": "Correction: Antioch on the Orontes in Roman times: a large city beside the Orontes river at the foot of Mount Silpius, a long colonnaded street and city walls. NO churches, NO rose windows, NO crosses.",
+  "sin_foto": true
+ },
+ "lugar-g0960": {
+  "corregir": "Correction: Berea (Veria) in Macedonia in the first century: a Hellenistic-Roman town on the slope of Mount Bermion with streams, overlooking the Macedonian plain. NO mosaics, NO icons, NO saints, NO churches or crosses.",
+  "sin_foto": true
  }
 }

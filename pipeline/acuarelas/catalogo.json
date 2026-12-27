@@ -22362,7 +22362,9 @@
    "gal.2.11"
   ],
   "ficha": "g0490g",
-  "fuente": {
+  "fuente": null,
+  "corregir": "Correction: Antioch on the Orontes in Roman times: a large city beside the Orontes river at the foot of Mount Silpius, a long colonnaded street and city walls. NO churches, NO rose windows, NO crosses.",
+  "fuente_descartada": {
    "id": "File:Antioch_Saint_Pierre_Church_Front.JPG",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Antioch_Saint_Pierre_Church_Front.JPG/960px-Antioch_Saint_Pierre_Church_Front.JPG",
    "pagina": "https://commons.wikimedia.org/wiki/File:Antioch_Saint_Pierre_Church_Front.JPG",
@@ -22542,7 +22544,9 @@
    "act.20.4"
   ],
   "ficha": "g0960",
-  "fuente": {
+  "fuente": null,
+  "corregir": "Correction: Berea (Veria) in Macedonia in the first century: a Hellenistic-Roman town on the slope of Mount Bermion with streams, overlooking the Macedonian plain. NO mosaics, NO icons, NO saints, NO churches or crosses.",
+  "fuente_descartada": {
    "id": "File:Beroia_St_Paul%27s_Altar.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Beroia_St_Paul%27s_Altar.jpg/960px-Beroia_St_Paul%27s_Altar.jpg",
    "pagina": "https://commons.wikimedia.org/wiki/File:Beroia_St_Paul%27s_Altar.jpg",
@@ -24656,7 +24660,9 @@
    "jhn.7.42"
   ],
   "ficha": "h1035g",
-  "fuente": {
+  "fuente": null,
+  "corregir": "Correction: Bethlehem as a village of ancient Judea: stone houses on hills with terraces of olive trees and vines, wheat fields and shepherds with flocks below. NO churches, NO crosses, NO bell towers, nothing later than biblical times.",
+  "fuente_descartada": {
    "id": "File:Church_of_the_Nativity_(Bethlehem,_2008).jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Church_of_the_Nativity_%28Bethlehem%2C_2008%29.jpg/960px-Church_of_the_Nativity_%28Bethlehem%2C_2008%29.jpg",
    "pagina": "https://commons.wikimedia.org/wiki/File:Church_of_the_Nativity_(Bethlehem,_2008).jpg",
