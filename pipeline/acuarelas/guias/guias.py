@@ -60,18 +60,23 @@ def panes():
 
 
 def querubines():
-    # Lugar Santísimo de 20 codos: cada ala de 5 codos; las cuatro alas en línea de pared a pared (1 R 6:27).
-    out = ['<rect width="800" height="600" fill="#e8cf8f"/>']
-    out.append('<path d="M0,0 L120,90 L120,520 L0,600Z" fill="#d8b55e"/><path d="M800,0 L680,90 L680,520 L800,600Z" fill="#d8b55e"/>')
-    out.append('<rect x="120" y="90" width="560" height="430" fill="#e2c46f"/><path d="M0,600 L120,520 L680,520 L800,600Z" fill="#c9a24a"/>')
-    for cx in (260, 540):  # dos querubines de 10 codos, mitad de la altura
-        out.append(f'<rect x="{cx - 22}" y="300" width="44" height="220" rx="16" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
-        out.append(f'<circle cx="{cx}" cy="280" r="24" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
-        for lado in (-1, 1):
-            x2 = cx + lado * 140
-            out.append(f'<path d="M{cx},{320} L{x2},{306} L{x2},{336} L{cx},{350}Z" fill="#e7c252" stroke="{OSC}" stroke-width="2"/>')
-    out.append(f'<rect x="355" y="455" width="90" height="55" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
-    out.append(f'<line x1="330" y1="495" x2="470" y2="495" stroke="{OSC}" stroke-width="5"/>')
+    # Corte de frente del Lugar Santísimo (20 × 20 codos; 1 codo = 25 px): dos querubines de 10 codos, cada ala de 5
+    # codos; las cuatro alas en una sola línea de pared a pared, tocándose en el centro (1 R 6:23-27).
+    out = ['<rect width="800" height="600" fill="#f3ead8"/>']
+    x0, y0, lado = 150, 50, 500
+    out.append(f'<rect x="{x0}" y="{y0}" width="{lado}" height="{lado}" fill="#e2c46f" stroke="{OSC}" stroke-width="6"/>')
+    for x in (x0 + 40, x0 + lado - 40):  # palmeras talladas en la pared (1 R 6:29)
+        out.append(f'<line x1="{x}" y1="{y0 + 60}" x2="{x}" y2="{y0 + 160}" stroke="#b8963c" stroke-width="5"/>')
+    piso = y0 + lado
+    alto = lado // 2
+    for cx in (x0 + lado // 4, x0 + 3 * lado // 4):
+        out.append(f'<rect x="{cx - 20}" y="{piso - alto + 40}" width="40" height="{alto - 40}" rx="14" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        out.append(f'<circle cx="{cx}" cy="{piso - alto + 22}" r="22" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        y = piso - alto + 60
+        for lado_ala in (-1, 1):
+            x2 = cx + lado_ala * lado // 4
+            out.append(f'<path d="M{cx},{y} L{x2},{y - 12} L{x2},{y + 14} L{cx},{y + 30}Z" fill="#e7c252" stroke="{OSC}" stroke-width="2"/>')
+    out.append(f'<rect x="{x0 + lado // 2 - 45}" y="{piso - 50}" width="90" height="50" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
     return out
 
 
