@@ -25,6 +25,8 @@ import { navigate } from '@/lib/transition';
 
 import { t } from '@/lib/i18n';
 import { planJuntos } from '@/lib/planesJuntos';
+import { RecordarLectura } from '@/components/reto/Acompanados';
+import { Aviso } from '@/components/ds';
 type Tab = 'notas' | 'oracion' | 'reunion';
 const TABS: Tab[] = ['notas', 'oracion', 'reunion'];
 
@@ -166,7 +168,7 @@ export default function GroupScreen() {
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 0.6 }}>
-            {tipoLabel(group.tipo).toUpperCase()}
+            {group.abierto ? t('ABIERTO · LA BIBLIA EN UN AÑO') : tipoLabel(group.tipo).toUpperCase()}
           </Text>
           <Text style={[text.title, { color: colors.text }]}>{group.nombre}</Text>
           {group.soyAdmin && (
@@ -179,6 +181,12 @@ export default function GroupScreen() {
         </View>
       </View>
       <ErrorText>{photoAction.error}</ErrorText>
+
+      {group.abierto && (
+        <Aviso titulo={t('Gente que no se conoce, leyendo junta')} style={{ marginTop: 20 }}>
+          {t('Leen aquí personas que también hacen La Biblia en un año, aunque no se conozcan. Cuida tus datos: no compartas tu teléfono ni tu dirección. Si alguien no respeta, puedes bloquearlo o salir cuando quieras.')}
+        </Aviso>
+      )}
 
       {nuevo && (
         <View style={{ marginTop: 20 }}>
@@ -226,7 +234,7 @@ export default function GroupScreen() {
         <View style={styles.members}>
           {group.miembros.map((m) => (
             <View key={m.id} style={styles.member}>
-              <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} filled={m.leyoHoy} />
+              <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} camino={m.camino} filled={m.leyoHoy} />
               <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }} numberOfLines={1}>
                 {m.soyYo ? t('Tú') : m.nombre.split(' ')[0]}
               </Text>
@@ -240,6 +248,9 @@ export default function GroupScreen() {
               ? t('Hoy leyeron todos.')
               : t('{readCount} de {length} ya leyeron hoy.', { readCount, length: group.miembros.length })}
         </Text>
+        {reading?.estado === 'activo' && group.miembros.length > 1 && (
+          <RecordarLectura grupo={group.id} faltan={group.miembros.length - readCount} style={{ marginTop: 8 }} />
+        )}
       </Card>
 
       {/* La lectura en vivo de la reunión: entrar si ya empezó, o empezarla */}
@@ -331,7 +342,7 @@ export default function GroupScreen() {
             accessibilityLabel={t('Ver el perfil de {nombre}', { nombre: m.nombre })}
             style={({ pressed }) => [styles.personLink, pressed && { opacity: 0.7 }]}
           >
-            <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} size={32} />
+            <Avatar name={m.nombre} foto={m.foto} racha={m.racha} servicio={m.servicio} camino={m.camino} size={32} />
             <Text style={{ color: colors.text, flex: 1 }}>
               {m.nombre}
               {m.soyYo ? ' (tú)' : ''}

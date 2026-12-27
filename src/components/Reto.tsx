@@ -40,6 +40,10 @@ import { tocar } from '@/lib/toques';
 import MomentoPlan from '@/components/MomentoPlan';
 import RetoDelDia from '@/components/reto/RetoDelDia';
 import HitosCamino, { type Hito } from '@/components/reto/HitosCamino';
+import { PremiosDelPlan } from '@/components/reto/PremiosDelPlan';
+import Acompanados from '@/components/reto/Acompanados';
+import InvitadoAlPlan from '@/components/reto/InvitadoAlPlan';
+import { REGALO } from '@/lib/premiosBibliaAnio';
 import { useSellos, type Dibujo } from '@/lib/sellos';
 import { HITOS_HISTORIA, PLAN_BIBLIA_ANIO, hitoAlcanzado } from '@/lib/sellosBibliaAnio';
 import { Boton, FilaBotones } from '@/components/ds';
@@ -69,7 +73,7 @@ const range = (from: string, to: string) => {
 };
 
 /** Pantalla de un reto de temporada: el calendario del año cristiano, la pregunta de cada día, los hitos y la compañía. */
-export default function Reto({ def, books, focus }: { def: PlanDef; books: Book[]; focus?: number }) {
+export default function Reto({ def, books, focus, de }: { def: PlanDef; books: Book[]; focus?: number; de?: string }) {
   const colors = useColors();
   const tint = seasonTint(def.season!, colors);
   const plans = usePlans();
@@ -86,7 +90,17 @@ export default function Reto({ def, books, focus }: { def: PlanDef; books: Book[
 
   return (
     <>
+      {/* Llegó con el enlace de alguien (src/lib/juntosAnio.ts): empezar donde va esa persona y leer en su grupo */}
+      {de && def.id === PLAN_BIBLIA_ANIO && (
+        <InvitadoAlPlan def={def} books={books} de={de} planId={mine?.id ?? `${def.id}-${run.year}`} unido={!!mine} tint={tint} colors={colors} />
+      )}
       <Hero def={def} tint={tint} colors={colors} run={run} plan={mine} today={today} books={books} />
+      {/* Al inicio del plan se cuenta lo que regala el camino (src/lib/premiosBibliaAnio.ts); después lo dice cada etapa */}
+      {def.id === PLAN_BIBLIA_ANIO && (!mine || Object.keys(mine.done).length === 0) && (
+        <View style={{ marginTop: 16 }}>
+          <PremiosDelPlan tint={tint} colors={colors} titulo={mine ? 'Lo que ganas en el camino' : 'Léela entera y gana en el camino'} />
+        </View>
+      )}
       {mine ? (
         <Joined def={def} plan={mine} books={books} tint={tint} colors={colors} dates={run.dates} focus={focus} />
       ) : (
@@ -317,6 +331,7 @@ function Joined({
         versiculo: sello.versiculo,
         // El día en que se completó ese día del plan; si no se sabe, el día en que se ganó el sello
         fecha: fechasHechas[dia - 1] ?? sellos.ganados[sello.id]?.fecha,
+        regalo: REGALO[sello.id],
       }))
     : progress.marks.map((m) => ({
         at: m.at,
@@ -394,7 +409,26 @@ function Joined({
       </Appear>
 
       <SectionTitle>{esBibliaAnio ? t('El camino de la historia') : t('Hitos')}</SectionTitle>
-      <HitosCamino hitos={hitos} hechos={progress.done} unidad={esBibliaAnio ? 'día' : 'lectura'} tint={tint} colors={colors} conSellos={esBibliaAnio} />
+      <HitosCamino
+        hitos={hitos}
+        hechos={progress.done}
+        unidad={esBibliaAnio ? 'día' : 'lectura'}
+        tint={tint}
+        colors={colors}
+        conSellos={esBibliaAnio}
+        alTerminar={
+          esBibliaAnio ? (
+            <Boton
+              label="Ver mi certificado"
+              rol="link"
+              tamano="grande"
+              onPress={() => router.push('/certificado' as never)}
+              style={{ marginTop: 8 }}
+              testID="ver-certificado"
+            />
+          ) : undefined
+        }
+      />
 
       <View style={styles.stats}>
         <Stat value={daysRead} label={daysRead === 1 ? 'día con la Palabra' : 'días con la Palabra'} tint={tint} colors={colors} />
@@ -402,8 +436,12 @@ function Joined({
         <Stat value={markCount} label={markCount === 1 ? 'versículo resaltado' : 'versículos resaltados'} tint={tint} colors={colors} />
       </View>
 
-      <SectionTitle>{t('En compañía')}</SectionTitle>
-      <Company def={def} plan={plan} together={together} tint={tint} colors={colors} />
+      <SectionTitle>{def.id === PLAN_BIBLIA_ANIO ? t('Léela acompañado') : t('En compañía')}</SectionTitle>
+      {def.id === PLAN_BIBLIA_ANIO ? (
+        <Acompanados plan={plan} defId={def.id} tint={tint} colors={colors} />
+      ) : (
+        <Company def={def} plan={plan} together={together} tint={tint} colors={colors} />
+      )}
 
       <Button label={plan.finished ? t('Quitar de mis planes') : t('Dejar este reto')} kind="quiet" onPress={leave} style={{ marginTop: 28 }} />
     </>

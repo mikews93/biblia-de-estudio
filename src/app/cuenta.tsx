@@ -16,6 +16,7 @@ import { useRacha } from '@/lib/racha';
 import { MAX_APODO, MAX_BIO, MAX_PLACE, pickPhoto, removePhoto, saveProfile } from '@/lib/perfil';
 import { desconectar, entrarCon, NOMBRE, Proveedor, proveedoresDisponibles, useViajePendiente } from '@/lib/proveedores';
 import { useServicio } from '@/lib/servicioUso';
+import { useCaminoPropio } from '@/lib/sellosBibliaAnio';
 import { HAY_SOSTENER } from '@/lib/sostener';
 import { ETAPAS, type Etapa } from '@/lib/circulo';
 import { cambiarEtapa } from '@/lib/circuloApi';
@@ -32,6 +33,7 @@ export default function AccountScreen() {
   const { modo } = useSettings().settings;
   const etapaAction = useAction();
   const servicio = useServicio();
+  const camino = useCaminoPropio();
   const version = compilacion();
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
@@ -315,7 +317,7 @@ export default function AccountScreen() {
                   accessibilityLabel={usuario.foto ? t('Cambiar la foto') : t('Poner una foto')}
                   style={[styles.photo, { borderColor: colors.surface, backgroundColor: colors.surface }]}
                 >
-                  <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={104} filled />
+                  <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} camino={camino} size={104} filled />
                   {photoAction.busy && (
                     <View style={[styles.photoBusy, { backgroundColor: 'rgba(0,0,0,0.35)' }]}>
                       <ActivityIndicator color="#fff" />

@@ -84,7 +84,7 @@ export default function CercaDeTi({ cerca, onCambio }: { cerca: Cerca; onCambio:
                 accessibilityLabel={`${a.nombre} leyó ${capitulosDe(a.libroNombre, a.capitulos)}`}
                 testID="cerca-leyo"
               >
-                <Avatar name={a.nombre} foto={a.foto} racha={a.racha} servicio={a.servicio} size={46} />
+                <Avatar name={a.nombre} foto={a.foto} racha={a.racha} servicio={a.servicio} camino={a.camino} size={46} />
                 <Text style={{ color: colors.text, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
                   {a.nombre.split(' ')[0]}
                 </Text>

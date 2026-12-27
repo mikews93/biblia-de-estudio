@@ -3,7 +3,7 @@
 // que falta y su arco, y lo que viene espera en línea punteada. En La Biblia en un año cada hito es una etapa de la
 // historia con su sello (src/lib/sellosBibliaAnio.ts); en los demás retos, el primer paso, la semana, la mitad y el final.
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import Sello from '@/components/Sello';
@@ -23,6 +23,8 @@ export type Hito = {
   versiculo?: SelloDef['versiculo'];
   /** Fecha en que se ganó el sello («AAAA-MM-DD»), si se sabe. */
   fecha?: string;
+  /** Lo que regala esta etapa (src/lib/premiosBibliaAnio.ts). */
+  regalo?: string;
 };
 
 /** Cuántos de los que vienen se ven sin abrir el camino entero. */
@@ -40,6 +42,7 @@ export default function HitosCamino({
   tint,
   colors,
   conSellos,
+  alTerminar,
 }: {
   hitos: Hito[];
   /** Días (o lecturas) hechos. */
@@ -50,6 +53,8 @@ export default function HitosCamino({
   colors: Colors;
   /** Los hitos son sellos de «Mis sellos»: se puede ir a verlos. */
   conSellos?: boolean;
+  /** Lo que se ofrece al terminar, bajo el sello final (el certificado). */
+  alTerminar?: ReactNode;
 }) {
   const [todo, setTodo] = useState(false);
   const ganados = hitos.filter((h) => hechos >= h.at).length;
@@ -99,6 +104,7 @@ export default function HitosCamino({
               <Text style={[tipo.nota, { color: colors.muted, fontStyle: 'normal' }]}>{meta.versiculo.ref}</Text>
             </Text>
           )}
+          {alTerminar}
         </Aparecer>
       )}
 
@@ -159,6 +165,15 @@ export default function HitosCamino({
                     «{h.versiculo.texto}» <Text style={[tipo.nota, { color: colors.muted, fontStyle: 'normal' }]}>{h.versiculo.ref}</Text>
                   </Text>
                 )}
+                {h.regalo && (!ganado || i === ultimo) && (
+                  <Text
+                    style={[tipo.nota, styles.regalo, { color: ganado || esSiguiente ? tint.accent : colors.muted }]}
+                    numberOfLines={ganado || esSiguiente ? undefined : 2}
+                  >
+                    {ganado ? 'Ganaste: ' : 'Regalo: '}
+                    <Text style={{ color: ganado || esSiguiente ? colors.text : colors.muted, fontWeight: '500' }}>{h.regalo}</Text>
+                  </Text>
+                )}
                 {esSiguiente && (
                   <>
                     <Text style={[tipo.nota, { color: colors.text }]}>
@@ -193,6 +208,7 @@ export default function HitosCamino({
 }
 
 const styles = StyleSheet.create({
+  regalo: { fontWeight: '700' },
   tarjeta: { paddingHorizontal: espacio.s, paddingVertical: espacio.m, gap: 0 },
   cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingHorizontal: espacio.xs, marginBottom: espacio.s },
   puntos: { flexDirection: 'row', gap: 3, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 140 },

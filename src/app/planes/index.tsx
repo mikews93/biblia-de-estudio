@@ -4,6 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, ChevronRightIcon, CompassIcon, PeopleIcon, PencilIcon, PlusIcon } from '@/components/icons';
 import PlanCard, { shortDate } from '@/components/PlanCard';
+import { PremiosLinea } from '@/components/reto/PremiosDelPlan';
+import { PLAN_BIBLIA_ANIO } from '@/lib/sellosBibliaAnio';
 import PlanIcon from '@/components/PlanIcon';
 import PortadaPlan, { tienePortada } from '@/components/PortadaPlan';
 import { SectionTitle, text } from '@/components/comunidad/ui';
@@ -273,6 +275,11 @@ function RetoTile({
         {largoDeReto(def)} días · {range(season.start, season.end)}
       </Text>
       <Text style={{ color: tint.accent, fontSize: 13, fontWeight: '700', marginTop: 10 }}>{when}</Text>
+      {def.id === PLAN_BIBLIA_ANIO && !joined && (
+        <View style={{ marginTop: 10 }}>
+          <PremiosLinea tint={{ ...tint, soft: colors.surface }} colors={colors} texto="Sellos, dramatizados de regalo y un certificado al final" apilada />
+        </View>
+      )}
     </Pressable>
   );
 }

@@ -50,6 +50,8 @@ export type Tipo =
   | 'escrito' // un mensaje del Taller dado por terminado (va a «Mis sermones»)
   | 'guiar' // una vez guiando a otros: un evento publicado, una lectura en vivo creada o una ocasión predicada
   | 'anio-dia' // un día completo de La Biblia en un año («biblia-anio-2027.17»), src/lib/sellosBibliaAnio.ts
+  | 'invitado-anio' // alguien que invitaste a La Biblia en un año y ya lleva una semana (su id), src/lib/sellosJuntosAnio.ts
+  | 'juntos-anio' // un día en que todo tu grupo del plan leyó («<grupo>.<fecha>»)
   | 'sembrar'; // un aporte a Zarza vigente en la cuenta (src/lib/comunidad.ts, refreshGroups)
 
 const DE_ESTUDIO: Tipo[] = ['palabra', 'historia', 'original', 'lugar', 'persona', 'viaje', 'promesa', 'diferencia'];

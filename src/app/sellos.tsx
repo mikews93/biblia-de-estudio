@@ -23,6 +23,7 @@ import {
 import '@/lib/jovenes';
 import '@/lib/ninos';
 import '@/lib/sellosBibliaAnio';
+import '@/lib/sellosJuntosAnio';
 import { Colors, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
