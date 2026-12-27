@@ -24266,9 +24266,9 @@
   ],
   "ficha": "h0804g",
   "fuente": {
-   "id": "File:Ashurbanipal_II_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Ashurbanipal_II_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/960px-Ashurbanipal_II_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_II_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "id": "File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/1280px-Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
    "credito": "Osama Shukir Muhammed Amin FRCP(Glasg), vía Wikimedia Commons",
    "licencia": "CC BY-SA 4.0"
   }
@@ -28550,9 +28550,9 @@
   ],
   "ficha": "h5210",
   "fuente": {
-   "id": "File:Ashurbanipal_II_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Ashurbanipal_II_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/960px-Ashurbanipal_II_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_II_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "id": "File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/1280px-Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
    "credito": "Osama Shukir Muhammed Amin FRCP(Glasg), vía Wikimedia Commons",
    "licencia": "CC BY-SA 4.0"
   }
@@ -30098,7 +30098,9 @@
    "ezk.30.18"
   ],
   "ficha": "h8471",
-  "fuente": {
+  "fuente": null,
+  "corregir": "Correction: paint the PLACE, not an object: Tahpanhes (Tell Defenneh) in the eastern Nile Delta, a low mound with the massive mud-brick fortress of the Egyptian frontier, flat green fields and palms along a branch of the Nile, as in Jeremiah's time. NO vase or amphora.",
+  "fuente_descartada": {
    "id": "File:Klazomenian_black_figure_amphora_-_Petrie_Group_-_sphinx_-_four_women_-_London_BM_1888-0208-71a_-_01.jpg",
    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Klazomenian_black_figure_amphora_-_Petrie_Group_-_sphinx_-_four_women_-_London_BM_1888-0208-71a_-_01.jpg/960px-Klazomenian_black_figure_amphora_-_Petrie_Group_-_sphinx_-_four_women_-_London_BM_1888-0208-71a_-_01.jpg",
    "pagina": "https://commons.wikimedia.org/wiki/File:Klazomenian_black_figure_amphora_-_Petrie_Group_-_sphinx_-_four_women_-_London_BM_1888-0208-71a_-_01.jpg",

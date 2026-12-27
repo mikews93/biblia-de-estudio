@@ -36,5 +36,27 @@
  "realia-5.7": {
   "corregir": "Correction: a low ancient table about 30 cm high (or a mat) with bread, olives, figs and a clay bowl, on a floor of beaten earth; if any people appear, they sit or recline on the floor in plain ancient tunics and mantles. NO modern clothes, NO skullcaps, NO printed scarves, NO chairs.",
   "sin_foto": true
+ },
+ "lugar-h0804g": {
+  "fuente": {
+   "id": "File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/1280px-Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "credito": "Osama Shukir Muhammed Amin FRCP(Glasg), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  }
+ },
+ "lugar-h5210": {
+  "fuente": {
+   "id": "File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg/1280px-Ashurbanipal_in_a_chariot%2C_wall_relief%2C_7th_century_BC%2C_from_Nineveh%2C_the_British_Museum.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ashurbanipal_in_a_chariot,_wall_relief,_7th_century_BC,_from_Nineveh,_the_British_Museum.jpg",
+   "credito": "Osama Shukir Muhammed Amin FRCP(Glasg), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  }
+ },
+ "lugar-h8471": {
+  "corregir": "Correction: paint the PLACE, not an object: Tahpanhes (Tell Defenneh) in the eastern Nile Delta, a low mound with the massive mud-brick fortress of the Egyptian frontier, flat green fields and palms along a branch of the Nile, as in Jeremiah's time. NO vase or amphora.",
+  "sin_foto": true
  }
 }
