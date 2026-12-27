@@ -16850,7 +16850,13 @@
    "1ch.16.6",
    "2ch.35.3"
   ],
-  "fuente": null,
+  "fuente": {
+   "id": "File:L'Arche (Exodus 25 10) • invenit James Tissot • faciebat James Tissot • excudit Maurice de Brunoff apud Philip de Vere • praesentat Phillip Medhurst.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg/1280px-L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  },
   "precisa": true,
   "revisar": [
    "todo de oro (madera cubierta)",
@@ -30276,7 +30282,13 @@
    "2ch.3.1",
    "2ch.4.1"
   ],
-  "fuente": null,
+  "fuente": {
+   "id": "File:Model of Solomon's Temple - 04.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Model_of_Solomon%27s_Temple_-_04.jpg/1280px-Model_of_Solomon%27s_Temple_-_04.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Model_of_Solomon%27s_Temple_-_04.jpg",
+   "credito": "SalemOptix, vía Wikimedia Commons",
+   "licencia": "CC0"
+  },
   "precisa": true,
   "revisar": [
    "piedra labrada, casa 6:2:3, entrada al oriente",
@@ -30358,7 +30370,13 @@
    "heb.9.5",
    "rom.3.25"
   ],
-  "fuente": null,
+  "fuente": {
+   "id": "File:L'Arche (Exodus 25 10) • invenit James Tissot • faciebat James Tissot • excudit Maurice de Brunoff apud Philip de Vere • praesentat Phillip Medhurst.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg/1280px-L%27Arche_%28Exodus_25_10%29_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
+   "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
+   "licencia": "CC BY-SA 4.0"
+  },
   "precisa": true,
   "revisar": [
    "plancha plana de oro, 5:3",
