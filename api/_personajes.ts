@@ -3,6 +3,7 @@
 // el momento histórico del capítulo (src/lib/historia.ts). Mike (2026-11-07): la Biblia usa mucho de dónde viene cada
 // persona, cuán grande o pequeño era su pueblo y su entorno; la app ya tiene esa información y la IA debe usarla.
 
+import { fichaHref } from '../src/lib/fichaRuta';
 import { type Evento, type Periodo, eventosDe, periodoDe, rango } from '../src/lib/historia';
 
 type Tipo = 'm' | 'f' | 'g' | 'l';
@@ -146,5 +147,4 @@ export function buscarNombre(indice: IndiceRow[], nombre: string): IndiceRow | u
 export { conCitas as citasDeFicha };
 
 /** El enlace público a la ficha en la app, como fichaHref de src/lib/fichas.ts. */
-export const enlaceFicha = (f: { id: string; nombre: string }) =>
-  `https://zarzabiblia.com/ficha/${f.id}-${fold(f.nombre.split(' (')[0]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+export const enlaceFicha = (f: { id: string; nombre: string }) => `https://zarzabiblia.com${fichaHref(f)}`;

@@ -11,6 +11,7 @@
 // compilación no crece y la función no lleva archivos propios.
 
 import { ETIQUETA, type EstudioCompartido, descripcion, textoPlano } from '../src/lib/estudioCompartidoTexto';
+import { fichaHref, fichaId } from '../src/lib/fichaRuta';
 import { BOOK_SLUGS, bookIdFromParam } from '../src/lib/routes';
 import { grafias } from './_grafias';
 
@@ -234,7 +235,7 @@ export async function paginaVersiculo(leer: Leer, libroParam: string, c: number,
   const sitios = (lugares ?? []).filter((l) => l.verses?.includes(v));
   if (personas.length || articulos.length || sitios.length) {
     cuerpo += '<h2>Personas, lugares y temas</h2><ul>';
-    cuerpo += personas.map((f) => `<li><a href="/ficha/${esc(f[0])}">${esc(f[1])}</a> (${f[2] === 'l' ? 'lugar' : 'persona'})</li>`).join('');
+    cuerpo += personas.map((f) => `<li><a href="${esc(fichaHref({ id: f[0], nombre: f[1] }))}">${esc(f[1])}</a> (${f[2] === 'l' ? 'lugar' : 'persona'})</li>`).join('');
     cuerpo += articulos.map((a) => `<li><a href="/diccionario/${esc(a[0])}">${esc(a[1])}</a> (diccionario bíblico)</li>`).join('');
     if (sitios.length) cuerpo += `<li><a href="/mapa/${BOOK_SLUGS[b] ?? b}/${c}">Mapa de ${esc(nombre)} ${c}</a>: ${sitios.map((l) => esc(l.name)).join(', ')}</li>`;
     cuerpo += '</ul>';
@@ -413,13 +414,16 @@ const LECCIONES_TITULO = { virtudes: 'Virtudes', caidas: 'Caídas y consecuencia
 /** «¿Quién fue David en la Biblia?» */
 const preguntaQuienFue = (f: Ficha) => `¿${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${f.nombre} en la Biblia?`;
 
-export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null> {
+/** param: «h1732-david» (la dirección que enlaza la app) o «h1732». La canónica lleva el nombre: api/pagina.ts lleva
+ *  ahí con 301 cualquier otra forma, para que Google junte en una sola página lo que enlazan la app y las demás. */
+export async function paginaFicha(leer: Leer, param: string): Promise<Pagina | null> {
+  const id = fichaId(param);
   if (!/^[a-z]\d{4}[a-z]?$/.test(id)) return null;
   const ls = await libros(leer);
   const f = (await leer(`/data/fichas/f/${id}.json`)) as Ficha | null;
   if (!f) return null;
   const lugar = f.tipo === 'l';
-  const ruta = `/ficha/${id}`;
+  const ruta = fichaHref({ id, nombre: f.nombre });
   const persona = f.tipo === 'm' || f.tipo === 'f';
   let cuerpo = lugar
     ? `<p><small>Lugar de la Biblia</small></p><h1>${esc(f.nombre)}</h1>`
@@ -478,7 +482,7 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   const relacionados = [...(f.junto ?? []).slice(0, 12), ...(f.lugares ?? []).slice(0, 8)];
   if (relacionados.length) {
     cuerpo += `<h2>${lugar ? 'Relacionado' : 'Personas y lugares relacionados'}</h2><p>`;
-    cuerpo += relacionados.map((r) => `<a href="/ficha/${esc(r.id)}">${esc(r.nombre)}</a>`).join(', ');
+    cuerpo += relacionados.map((r) => `<a href="${esc(fichaHref(r))}">${esc(r.nombre)}</a>`).join(', ');
     cuerpo += '</p>';
   }
   cuerpo += `<p><small>Datos de STEPBible TIPNR (CC BY 4.0), Theographic y OpenBible.info. Descripción traducida por Zarza.</small></p>`;
