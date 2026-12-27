@@ -81,7 +81,9 @@
    "el arca debajo, pequeña",
    "sin personas ni letras"
   ],
-  "guia": "guias/realia-4.1.2.png"
+  "guia": "guias/realia-4.1.2.png",
+  "nota": "El texto da su tamaño (10 codos de alto), sus alas de 5 codos que van de pared a pared y se tocan en el centro, y que estaban de pie mirando hacia la sala (1 R 6:23-28; 2 Cr 3:10-13), pero no describe su rostro ni su cuerpo. Esta lámina les da forma humana con alas, como a los querubines del arca; los que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal.",
+  "estilo": "public/acuarelas/realia-4.1.webp"
  },
  "realia-4.2.1": {
   "desc": "Un altar de tierra o de piedras sin labrar, porque Dios mandó no tocarlas con herramienta, y sin gradas para subir (Éx 20:24-26; Dt 27:5-6).",
