@@ -1,0 +1,87 @@
+"""Dibujos guía de lo que el modelo no cuenta bien (copas del candelero, panes, alas de los querubines).
+
+Son esquemas propios, exactos según el texto, que generar.py pasa como imagen de partida (image_input) para que el
+modelo los vuelva a pintar en acuarela sin cambiar el número de piezas. Uso: python3 guias.py (deja los .svg aquí) y node png.mjs (los pasa a .png).
+"""
+import math
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+ORO = '#c9a13b'
+OSC = '#7a5a12'
+
+
+def flor(x, y, s=1.0):
+    """Copa en forma de flor de almendro con su manzana (botón) debajo: Éx 25:33."""
+    return (
+        f'<circle cx="{x}" cy="{y + 16 * s}" r="{8 * s}" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>'
+        f'<path d="M{x - 13 * s},{y - 12 * s} Q{x - 10 * s},{y + 6 * s} {x},{y + 8 * s} Q{x + 10 * s},{y + 6 * s} {x + 13 * s},{y - 12 * s} '
+        f'Q{x + 6 * s},{y - 4 * s} {x},{y - 14 * s} Q{x - 6 * s},{y - 4 * s} {x - 13 * s},{y - 12 * s}Z" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>'
+    )
+
+
+def candelero():
+    cx, top = 400, 140
+    out = [f'<rect width="800" height="600" fill="#f3ead8"/>']
+    radios = [90, 180, 270]
+    for r in radios:  # brazos en semicírculo, las puntas a la misma altura
+        out.append(f'<path d="M{cx - r},{top} A{r},{r} 0 0 0 {cx + r},{top}" fill="none" stroke="{ORO}" stroke-width="12"/>')
+    out.append(f'<rect x="{cx - 7}" y="{top}" width="14" height="{560 - top}" fill="{ORO}"/>')
+    out.append(f'<ellipse cx="{cx}" cy="562" rx="90" ry="18" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+    for r in radios:  # una manzana debajo de cada par de brazos (Éx 25:35)
+        out.append(f'<circle cx="{cx}" cy="{top + r}" r="12" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        for lado in (-1, 1):  # tres copas por brazo (Éx 25:33)
+            for ang in (22, 45, 68):
+                a = math.radians(ang)
+                out.append(flor(cx + lado * r * math.sin(a), top + r * math.cos(a) - 18, 0.9))
+    for y in (top + 45, top + 135, top + 225, top + 330):  # cuatro copas en la caña (Éx 25:34)
+        out.append(flor(cx, y, 0.9))
+    for x in [cx - r for r in radios[::-1]] + [cx] + [cx + r for r in radios]:  # siete lámparas (Éx 25:37)
+        out.append(f'<path d="M{x - 18},{top - 4} L{x + 18},{top - 4} L{x + 24},{top - 16} L{x - 24},{top - 16}Z" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        out.append(f'<path d="M{x},{top - 42} Q{x + 8},{top - 26} {x},{top - 18} Q{x - 8},{top - 26} {x},{top - 42}Z" fill="#f2b33d"/>')
+    return out
+
+
+def panes():
+    out = ['<rect width="800" height="600" fill="#efe3c8"/>']
+    # mesa de 2 × 1 codos y 1½ de alto, vista de tres cuartos
+    for x, y in ((135, 300), (555, 300)):  # patas de atrás, detrás del tablero
+        out.append(f'<rect x="{x - 8}" y="{y}" width="16" height="170" fill="#a8812a" stroke="{OSC}" stroke-width="2"/>')
+    out.append(f'<path d="M120,300 L560,300 L680,380 L240,380Z" fill="{ORO}" stroke="{OSC}" stroke-width="3"/>')
+    out.append(f'<path d="M240,380 L680,380 L680,398 L240,398Z" fill="#b38a2c" stroke="{OSC}" stroke-width="2"/>')
+    for x, y in ((250, 398), (670, 398)):
+        out.append(f'<rect x="{x - 8}" y="{y}" width="16" height="170" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+    for x0 in (290, 470):  # dos hileras de seis (Lv 24:6)
+        for i in range(6):
+            y = 330 - i * 22
+            out.append(f'<ellipse cx="{x0}" cy="{y}" rx="70" ry="20" fill="#d9b483" stroke="#8a5d2b" stroke-width="2"/>')
+        out.append(f'<ellipse cx="{x0}" cy="{330 - 6 * 22 + 6}" rx="22" ry="8" fill="#ffffff" stroke="#999" stroke-width="1"/>')
+    return out
+
+
+def querubines():
+    # Lugar Santísimo de 20 codos: cada ala de 5 codos; las cuatro alas en línea de pared a pared (1 R 6:27).
+    out = ['<rect width="800" height="600" fill="#e8cf8f"/>']
+    out.append('<path d="M0,0 L120,90 L120,520 L0,600Z" fill="#d8b55e"/><path d="M800,0 L680,90 L680,520 L800,600Z" fill="#d8b55e"/>')
+    out.append('<rect x="120" y="90" width="560" height="430" fill="#e2c46f"/><path d="M0,600 L120,520 L680,520 L800,600Z" fill="#c9a24a"/>')
+    for cx in (260, 540):  # dos querubines de 10 codos, mitad de la altura
+        out.append(f'<rect x="{cx - 22}" y="300" width="44" height="220" rx="16" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        out.append(f'<circle cx="{cx}" cy="280" r="24" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+        for lado in (-1, 1):
+            x2 = cx + lado * 140
+            out.append(f'<path d="M{cx},{320} L{x2},{306} L{x2},{336} L{cx},{350}Z" fill="#e7c252" stroke="{OSC}" stroke-width="2"/>')
+    out.append(f'<rect x="355" y="455" width="90" height="55" fill="{ORO}" stroke="{OSC}" stroke-width="2"/>')
+    out.append(f'<line x1="330" y1="495" x2="470" y2="495" stroke="{OSC}" stroke-width="5"/>')
+    return out
+
+
+def main():
+    dibujos = {'realia-4.3.4': candelero(), 'realia-4.3.5.1': panes(), 'realia-4.1.2': querubines()}
+    for id_, partes in dibujos.items():
+        svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">{"".join(partes)}</svg>'
+        (AQUI / f'{id_}.svg').write_text(svg, encoding='utf-8')
+        print(f'✓ {id_}.svg')
+
+
+if __name__ == '__main__':
+    main()

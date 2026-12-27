@@ -15681,7 +15681,7 @@
   "en": "Frames, boards",
   "es": "Tablas del tabernáculo",
   "desc": "Las tablas del tabernáculo eran de acacia cubierta de oro, de 10 codos de alto y 1½ de ancho, cada una con dos espigas en dos basas de plata, unidas por barras de acacia cubiertas de oro que pasaban por anillos de oro; la barra del medio corría de un extremo al otro (Éx 26:15-29).",
-  "texto": "The frames (boards) of the tabernacle exactly as Exodus 26:15-29 describe, seen as the structure stands with its coverings pulled back on one side: tall upright SOLID boards (planks) of acacia wood overlaid with gold (not open lattice, no cross rungs), each 10 cubits high and 1.5 cubits wide (tall and narrow, about 4.5 m x 67 cm), standing edge to edge, touching, to form one continuous solid golden wall. Each frame has two tenons at the bottom set into TWO heavy SILVER bases (sockets) on the ground. Horizontal bars of acacia overlaid with gold run along the outside through gold rings on the frames; the middle bar runs the whole length from end to end. Desert light. No people, no text.",
+  "texto": "The frames (boards) of the tabernacle exactly as Exodus 26:15-29 describe, seen as the structure stands with its coverings pulled back on one side: tall upright SOLID boards (planks) of acacia wood overlaid with gold (not open lattice, no cross rungs), each 10 cubits high and 1.5 cubits wide (tall and narrow, about 4.5 m x 67 cm), standing edge to edge, touching, to form one continuous solid golden wall. Each frame has two tenons at the bottom set into TWO heavy SILVER bases (sockets) on the ground. Horizontal bars of acacia overlaid with gold run along the outside through gold rings on the frames; the middle bar runs the whole length from end to end. Desert light. No people, no text. There is NO gap between the boards: each board touches the next along its full height.",
   "refs": [
    "exo.26.15",
    "exo.26.16",
@@ -16946,7 +16946,8 @@
    "rostros hacia la entrada",
    "el arca debajo, pequeña",
    "sin personas ni letras"
-  ]
+  ],
+  "guia": "guias/realia-4.1.2.png"
  },
  "realia-4.2.1": {
   "tipo": "realia",
@@ -17596,7 +17597,7 @@
   "en": "Temple altar",
   "es": "El altar del templo",
   "desc": "El altar de bronce del templo de Salomón medía 20 codos de largo, 20 de ancho y 10 de alto (unos 9 × 9 × 4,5 m) (2 Cr 4:1).",
-  "texto": "The great bronze altar of Solomon's Temple as 2 Chronicles 4:1 describes: a massive square altar of bronze, 20 cubits long, 20 cubits wide and 10 cubits high (proportion 2:2:1, about 9 x 9 x 4.5 m, as tall as a two-storey house), with a clearly visible upward-pointing horn at each of its four top corners, standing in the stone-paved inner court before the temple's porch with its two bronze pillars. Fire and a column of smoke on top. Show its huge scale against the temple front. No people, no text. The altar is much wider and taller than the porch door: the bronze pillars of the porch look slender beside it.",
+  "texto": "The great bronze altar of Solomon's Temple as 2 Chronicles 4:1 describes: a massive square altar of bronze, 20 cubits long, 20 cubits wide and 10 cubits high (proportion 2:2:1, about 9 x 9 x 4.5 m, as tall as a two-storey house), with a clearly visible upward-pointing horn at each of its four top corners, standing in the stone-paved inner court before the temple's porch with its two bronze pillars. Fire and a column of smoke on top. Show its huge scale against the temple front. No people, no text. Its width (20 cubits) is THE SAME as the whole width of the temple's front: the altar is as wide as the entire temple facade behind it and half as tall as the house, a massive block much larger than the porch doorway.",
   "refs": [
    "2ch.4.1",
    "1ki.8.64",
@@ -18069,7 +18070,8 @@
    "sin base octogonal con relieves",
    "despabiladeras y platillos de oro",
    "sin personas ni letras"
-  ]
+  ],
+  "guia": "guias/realia-4.3.4.png"
  },
  "realia-4.3.5": {
   "tipo": "realia",
@@ -21616,8 +21618,8 @@
   "tipo": "realia",
   "en": "Ark, ship",
   "es": "El arca de Noé",
-  "desc": "Arca de madera de gofer calafateada con brea por dentro y por fuera, de 300 codos de largo, 50 de ancho y 30 de alto (unos 135 × 22 × 13,5 m), con tres pisos, una puerta al costado y una abertura de un codo bajo el techo (Gn 6:14-16).",
-  "texto": "Noah's ark exactly as Genesis 6:14-16 describes: a huge, long, BOX-SHAPED vessel of wood (not a pointed boat with a curved bow), its proportions exactly 300 long : 50 wide : 30 high (six times as long as it is wide, ten times as long as it is high), coated with dark pitch inside and out. A roof on top, with an opening one cubit high running along just under the roof. ONE large door in its SIDE. Three decks inside, shown by three faint lines along the hull. Resting on dry ground in a wide plain under a stormy sky, animals in pairs small in the distance. No people close up, no text.",
+  "desc": "Arca de madera de gofer calafateada con brea por dentro y por fuera, de 300 codos de largo, 50 de ancho y 30 de alto (unos 135 × 22 × 13,5 m: seis veces más larga que ancha), con tres pisos, una puerta al costado y una abertura de un codo bajo el techo (Gn 6:14-16).",
+  "texto": "Noah's ark as Genesis 6:14-16 describes, in the form of a great wooden SHIP: a long, flat-bottomed wooden hull with a raised, slightly pointed bow and a tall stern fin, like a large ancient seagoing barge, keeping exactly the proportions 300 long : 50 wide : 30 high (six times as long as it is wide, ten times as long as it is high), built of gopher wood planks and coated with dark pitch inside and out. A pitched roof on top, with an opening one cubit high running along just under the roof. ONE large door in its SIDE. Three decks inside, shown by three faint lines along the hull. Resting on dry ground in a wide plain under a stormy sky, animals in pairs small in the distance. No people close up, no text.",
   "refs": [
    "gen.6.14",
    "gen.6.15",
@@ -21651,7 +21653,7 @@
   "fuente": null,
   "precisa": true,
   "revisar": [
-   "forma de caja larga, no de barco con proa",
+   "casco de barco de madera, fondo plano, proa levantada",
    "proporción 300:50:30",
    "brea oscura",
    "una puerta al costado",
@@ -30255,7 +30257,7 @@
   "en": "Solomon's Temple",
   "es": "El templo de Salomón",
   "desc": "La casa medía 60 codos de largo, 20 de ancho y 30 de alto (unos 27 × 9 × 13,5 m), de piedra labrada y cedro, con un pórtico de 20 codos de ancho al frente, cámaras de tres pisos alrededor y las dos columnas de bronce Jaquín y Boaz, de 18 codos, con capiteles de lirio y granadas. En el atrio, el altar de bronce de 20 × 20 × 10 codos y el mar sobre doce bueyes (1 R 6-7; 2 Cr 3-4).",
-  "texto": "Solomon's Temple exactly as 1 Kings 6-7 and 2 Chronicles 3-4 describe, seen from the inner court at an angle from the southeast, in morning light, on Mount Moriah. The house: a long rectangular building of large finished limestone blocks, 60 cubits long, 20 wide and 30 high (proportion 6:2:3: three times as long as it is wide, a little taller than it is wide), its long axis east-west, its entrance facing EAST. In front, a porch as wide as the house (20 cubits) and 10 cubits deep, at least as tall as the house, its large open doorway framed by stone. Along the two long sides and the back, side chambers in THREE storeys leaning against the walls, lower than the main house, each storey a little wider than the one below (NO rows of windows: only a few narrow framed openings high on the main walls, above the roofs of the side chambers, 1 Kings 6:4). In front of the porch stand two FREE-STANDING BRONZE pillars, Jachin (south) and Boaz (north), each 18 cubits tall with a LARGE bronze capital of 5 cubits (more than a quarter of the pillar's height) shaped like a lily bowl, wrapped in a network of chains with two rows of bronze pomegranates; they hold up nothing. In the court of hewn stone: the great square bronze altar 20 x 20 x 10 cubits with horns and smoke, east of the porch; the round bronze Sea resting on twelve bronze oxen at the southeast corner; bronze stands with lavers on wheels on both sides. A wall of three courses of hewn stone and a course of cedar beams encloses the court. Cedar and gold glimpsed through the open doors. No people close up, no text.",
+  "texto": "Solomon's Temple exactly as 1 Kings 6-7 and 2 Chronicles 3-4 describe, seen from the inner court at an angle from the southeast, in morning light, on Mount Moriah. The house: a long rectangular building of large finished limestone blocks, 60 cubits long, 20 wide and 30 high (proportion 6:2:3: three times as long as it is wide, a little taller than it is wide), its long axis east-west, its entrance facing EAST. In front, a porch as wide as the house (20 cubits) and 10 cubits deep, at least as tall as the house, its large open doorway framed by stone. Along the two long sides and the back, side chambers in THREE storeys leaning against the walls, lower than the main house, each storey a little wider than the one below, their outer walls PLAIN solid stone with NO windows at all (NO rows of windows: only a few narrow framed openings high on the main walls, above the roofs of the side chambers, 1 Kings 6:4). In front of the porch stand two FREE-STANDING BRONZE pillars, Jachin (south) and Boaz (north), each 18 cubits tall with a LARGE bronze capital of 5 cubits (more than a quarter of the pillar's height) shaped like a lily bowl, wrapped in a network of chains with two rows of bronze pomegranates; they hold up nothing. In the court of hewn stone: the great square bronze altar 20 x 20 x 10 cubits with horns and smoke, east of the porch; the round bronze Sea resting on twelve bronze oxen at the southeast corner; bronze stands with lavers on wheels on both sides. A wall of three courses of hewn stone and a course of cedar beams encloses the court. Cedar and gold glimpsed through the open doors. No people close up, no text.",
   "refs": [
    "1ki.6.2",
    "1ki.6.3",
@@ -30330,7 +30332,8 @@
    "incienso sobre cada pila",
    "mesa de oro",
    "sin personas ni letras"
-  ]
+  ],
+  "guia": "guias/realia-4.3.5.1.png"
  },
  "realia-4.1.1": {
   "tipo": "realia",

@@ -60,12 +60,22 @@ PRECISO = (
 )
 
 
+# Un esquema propio y exacto (guias/) que el modelo repinta sin cambiar el número ni la forma de las piezas.
+GUIA = (
+    'The reference image is an exact schematic drawing of the subject. Keep EXACTLY the number, arrangement, shapes and '
+    'proportions of every part shown in it (count them: do not add or remove any); turn it into a natural, '
+    'three-dimensional watercolor painting in this style, with depth, light and texture.'
+)
+# Los esquemas se sirven desde GitHub (el repositorio es público) para pasarlos como URL al modelo.
+GUIAS_URL = 'https://raw.githubusercontent.com/mikews93/biblia-de-estudio/{rama}/pipeline/acuarelas/{ruta}'
+
+
 def prompt(e):
     nombre = e['en']
     if e.get('tipo') == 'lugar':
         return f'{ESTILO}\n\n{DESDE_LUGAR.format(nombre=e["es"])}'
     if e.get('precisa'):
-        extra = f'\n\n{DESDE_FOTO.format(nombre=nombre)}' if e.get('fuente') else ''
+        extra = f'\n\n{GUIA}' if e.get('guia') else f'\n\n{DESDE_FOTO.format(nombre=nombre)}' if e.get('fuente') else ''
         return f'{ESTILO}{extra}\n\n{PRECISO.format(nombre=nombre, texto=e["texto"])}'
     if e.get('fuente'):
         return f'{ESTILO}\n\n{DESDE_FOTO.format(nombre=nombre)}'
@@ -74,7 +84,10 @@ def prompt(e):
 
 def pedir(e):
     entrada = {'aspect_ratio': '4:3'}
-    if e.get('fuente'):
+    if e.get('guia'):
+        import os
+        entrada['image_input'] = [GUIAS_URL.format(rama=os.environ.get('GUIAS_RAMA', 'dev'), ruta=e['guia'])]
+    elif e.get('fuente'):
         entrada['image_input'] = [e['fuente']['url']]
     return ilus.pedir(MODELO, prompt(e), entrada)
 

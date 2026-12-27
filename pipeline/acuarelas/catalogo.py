@@ -186,8 +186,10 @@ def main():
         e = catalogo[oid]
         catalogo[oid] = {
             **e, 'desc': m['desc'], 'texto': m['texto'], 'refs': list(dict.fromkeys(m['refs'] + e['refs'])),
-            'fuente': e['fuente'] if m.get('foto') else None, 'precisa': True, 'revisar': m['revisar'],
+            'fuente': m.get('fuente') or (e['fuente'] if m.get('foto') else None), 'precisa': True, 'revisar': m['revisar'],
         }
+        if m.get('guia'):
+            catalogo[oid]['guia'] = m['guia']
     faltan = [k for k in catalogo if k not in nombres and not k.startswith('lugar-')]
     if faltan:
         print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')
