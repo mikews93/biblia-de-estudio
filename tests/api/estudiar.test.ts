@@ -21,6 +21,18 @@ function sermonesDe(libro: string, cap: number) {
   }
 }
 
+/** ¿Hay acuarelas o retratos de ese capítulo en los datos compilados (api/_investigar.ts, imagenesDe)? */
+function acuarelasDe(libro: string, cap: number) {
+  const leer = (ruta: string) => {
+    try {
+      return JSON.parse(readFileSync(path.join(DATA_DIR, ruta), 'utf8')) as unknown[][];
+    } catch {
+      return [];
+    }
+  };
+  return leer(`acuarelas/cap/${libro}/${cap}.json`).length > 0 || leer(`fichas/cap/${libro}/${cap}.json`).some((r) => r[5] === 1);
+}
+
 type Event = { type: string; text?: string; n?: number; label?: string; ref?: string; url?: string; nota?: string; message?: string };
 
 let estudiar: Post;
@@ -213,6 +225,8 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/estudiar con cuenta', () => {
       'Notas de estudio abiertas de Tyndale, Tyndale House Publishers (2022) · comentario sobre Juan 3',
       'Comentario de toda la Biblia, Matthew Henry (1706-1721) · comentario sobre Juan 3',
       'Personas, lugares y momento histórico de Juan 3 (fichas y línea de tiempo de la app; descripciones en inglés)',
+      // Las acuarelas del pasaje (api/_investigar.ts), solo si el índice compilado trae alguna de Juan 3
+      ...(acuarelasDe('jhn', 3) ? ['Acuarelas de la app para Juan 3 (para enseñar como cita; no se citan con ⟦n⟧)'] : []),
       // El estudio profundo detallado (api/_detalle.ts): diccionario Tyndale, léxico UBS y Treasury
       ...(FUENTES.diccionario ? ['Diccionario bíblico Tyndale (moderno, evangélico, en español): artículos sobre Juan 3'] : []),
       ...(FUENTES.lexico ? ['Diccionario de las Sociedades Bíblicas Unidas (en español): las palabras del original de Juan 3'] : []),
