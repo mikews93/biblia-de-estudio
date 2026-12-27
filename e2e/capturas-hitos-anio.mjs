@@ -59,7 +59,7 @@ async function nuevo({ tema, desktop, dias, fecha }) {
     localStorage.setItem('cuenta', cu);
     localStorage.setItem('deslizar-guia', '1');
     localStorage.setItem('bienvenida-vista', '1');
-  }, [JSON.stringify({ plans: [plan(dias)] }), JSON.stringify(await nuevaCuenta())]);
+  }, [JSON.stringify({ plans: dias < 0 ? [] : [plan(dias)] }), JSON.stringify(await nuevaCuenta())]);
   return p;
 }
 
@@ -91,10 +91,33 @@ for (const [tema, desktop, pre] of [
 ]) {
   let p = await nuevo({ tema, desktop, dias: 0, fecha: '2026-12-30T09:00:00' });
   await camino(p, `${pre}-1-al-empezar`);
+  await p.goto(`${BASE}/planes/biblia-anio`);
+  await p.getByTestId('premios-del-plan').waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.getByTestId('premios-del-plan').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/${pre}-9-inicio-regalos.png` });
+  await p.context().close();
+  // Sin unirse: la invitación del plan y la tarjeta en Planes
+  p = await nuevo({ tema, desktop, dias: -1, fecha: '2026-12-30T09:00:00' });
+  await p.goto(`${BASE}/planes`);
+  await p.getByTestId('premios-linea').first().waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.getByTestId('premios-linea').first().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/${pre}-11-planes-reto.png` });
+  await p.goto(`${BASE}/`);
+  await p.getByTestId('anio-nuevo-hoy').waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.getByTestId('premios-linea').first().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/${pre}-10-hoy-anio-nuevo.png` });
   await p.context().close();
 
   p = await nuevo({ tema, desktop, dias: 20, fecha: '2027-01-28T20:00:00' });
   await camino(p, `${pre}-2-dia-20`);
+  await p.goto(`${BASE}/planes`);
+  await p.getByTestId('plan-proximo-regalo').first().waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.getByTestId('plan-proximo-regalo').first().scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/${pre}-12-tarjeta-plan.png` });
   await p.goto(`${BASE}/cuenta`);
   await p.getByTestId('aro-del-camino').first().waitFor({ timeout: 30000 });
   await cerrar(p);

@@ -40,6 +40,7 @@ import { tocar } from '@/lib/toques';
 import MomentoPlan from '@/components/MomentoPlan';
 import RetoDelDia from '@/components/reto/RetoDelDia';
 import HitosCamino, { type Hito } from '@/components/reto/HitosCamino';
+import { PremiosDelPlan } from '@/components/reto/PremiosDelPlan';
 import { REGALO } from '@/lib/premiosBibliaAnio';
 import { useSellos, type Dibujo } from '@/lib/sellos';
 import { HITOS_HISTORIA, PLAN_BIBLIA_ANIO, hitoAlcanzado } from '@/lib/sellosBibliaAnio';
@@ -88,6 +89,12 @@ export default function Reto({ def, books, focus }: { def: PlanDef; books: Book[
   return (
     <>
       <Hero def={def} tint={tint} colors={colors} run={run} plan={mine} today={today} books={books} />
+      {/* Al inicio del plan se cuenta lo que regala el camino (src/lib/premiosBibliaAnio.ts); después lo dice cada etapa */}
+      {def.id === PLAN_BIBLIA_ANIO && (!mine || Object.keys(mine.done).length === 0) && (
+        <View style={{ marginTop: 16 }}>
+          <PremiosDelPlan tint={tint} colors={colors} titulo={mine ? 'Lo que ganas en el camino' : 'Léela entera y gana en el camino'} />
+        </View>
+      )}
       {mine ? (
         <Joined def={def} plan={mine} books={books} tint={tint} colors={colors} dates={run.dates} focus={focus} />
       ) : (

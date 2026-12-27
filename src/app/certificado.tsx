@@ -2,7 +2,7 @@
 // (src/lib/certificado.ts): la app lo enseña tal cual y la web lo pasa a PNG; en el teléfono se captura la vista.
 import { Stack, router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { ComponentRef, useRef, useState } from 'react';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
@@ -11,6 +11,7 @@ import { Aparecer, Boton, Campo, Vacio, espacio, radio, tipo } from '@/component
 import { ShareIcon } from '@/components/icons';
 import { CERTIFICADO, certificadoSvg } from '@/lib/certificado';
 import { useAccount } from '@/lib/comunidad';
+import { lanzarConfeti } from '@/lib/confeti';
 import { loadSvg } from '@/lib/compartir';
 import { useSellos } from '@/lib/sellos';
 import { HITOS_HISTORIA, PLAN_BIBLIA_ANIO } from '@/lib/sellosBibliaAnio';
@@ -28,6 +29,12 @@ export default function Certificado() {
   const [busy, setBusy] = useState(false);
   const [nota, setNota] = useState<string | null>(null);
   const vista = useRef<ComponentRef<typeof View>>(null);
+
+  // Abrirlo es la fiesta del final: fuegos una vez al llegar
+  const conFiesta = !!ganado;
+  useEffect(() => {
+    if (conFiesta) lanzarConfeti('fuegos');
+  }, [conFiesta]);
 
   const quien = nombre ?? usuario?.nombre ?? '';
   const svg = certificadoSvg({ nombre: quien, fecha: ganado?.fecha ?? '', dias: HITOS_HISTORIA[HITOS_HISTORIA.length - 1].dia });
