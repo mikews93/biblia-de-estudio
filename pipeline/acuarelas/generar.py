@@ -40,7 +40,7 @@ DESDE_FOTO = (
     'Repaint the reference image as a watercolor painting in this style. Keep the subject faithful to the reference: '
     'the same shape, proportions, parts, colors and details, so it can be recognised. Leave out anything modern or not '
     'part of the subject (museum labels, rulers, glass cases, signs, watermarks, people in modern clothes, captions, '
-    'arrows). Subject: {nombre}.'
+    'arrows, coins, collars, modern hardware such as door handles or knobs, modern breeds). Subject: {nombre}.'
 )
 # Un lugar: la foto es de hoy; se pinta el paisaje como pudo verse en tiempos de la Biblia.
 DESDE_LUGAR = (
@@ -76,6 +76,11 @@ GUIAS_URL = 'https://raw.githubusercontent.com/mikews93/biblia-de-estudio/{rama}
 
 
 def prompt(e):
+    base = _prompt(e)
+    return f"{base}\n\n{e['corregir']}" if e.get('corregir') else base
+
+
+def _prompt(e):
     nombre = e['en']
     if e.get('tipo') == 'lugar':
         return f'{ESTILO}\n\n{DESDE_LUGAR.format(nombre=e["es"])}'
