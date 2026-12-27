@@ -213,7 +213,7 @@ export async function fichasDe(
 // ---------------------------------------------------------------- Acuarelas (imágenes como cita)
 
 /** [nombre, descripción, tipo, crédito, licencia, adónde lleva] (pipeline/acuarelas/indice.py) */
-type AcuarelaRow = [string, string, string, string | null, string | null, string | null];
+type AcuarelaRow = [string, string, string, string | null, string | null, string | null, (string | null)?];
 
 export const AVISO_IMAGENES =
   'Acuarelas de la app que puedes enseñar como una cita: si explicas una de estas cosas o personas, escribe su marca ⦅imagen:…⦆ tal cual, sola en una línea, justo después del párrafo que la explica (como mucho dos o tres por respuesta, y solo las que ayuden a ver lo que dices). La app la cambia por la imagen con su nombre y su crédito. No describas la imagen ni digas «en la imagen»: la persona ya la ve.';
@@ -238,7 +238,7 @@ export async function imagenesDe(
 ): Promise<string[]> {
   const indice = await load<Record<string, AcuarelaRow>>('acuarelas/indice.json', {});
   const linea = (id: string, r: AcuarelaRow, vs?: number[]) =>
-    `${marcaImagen(id)} ${r[0]}${r[1] ? `: ${r[1]}` : ''}${vs?.length && c ? ` (${c.book.name} ${c.chapter}:${vs.slice(0, 4).join(', ')})` : ''}`;
+    `${marcaImagen(id)} ${r[0]}${r[1] ? `: ${r[1]}` : ''}${r[6] ? ` [Nota de la lámina: ${r[6]}]` : ''}${vs?.length && c ? ` (${c.book.name} ${c.chapter}:${vs.slice(0, 4).join(', ')})` : ''}`;
   const out: string[] = [];
   if (palabras.trim()) {
     const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

@@ -9,8 +9,9 @@ import { retratoUrl } from '@/components/Retrato';
 
 const BASE = process.env.EXPO_PUBLIC_DATA_URL?.replace(/\/data\/?$/, '') ?? (Platform.OS === 'web' ? '' : 'https://zarzabiblia.com');
 
-/** [nombre, descripción, tipo, crédito de la imagen de partida o null, licencia o null, adónde lleva al tocarla o null] */
-type Fila = [string, string, 'flora' | 'fauna' | 'realia' | 'lugar', string | null, string | null, string | null];
+/** [nombre, descripción, tipo, crédito de la imagen de partida o null, licencia o null, adónde lleva al tocarla o null,
+ * nota al pie o null] */
+type Fila = [string, string, 'flora' | 'fauna' | 'realia' | 'lugar', string | null, string | null, string | null, (string | null)?];
 
 export type Acuarela = {
   id: string;
@@ -25,6 +26,8 @@ export type Acuarela = {
   /** Adónde lleva al tocarla: la página del objeto o la ficha del personaje. */
   href: string | null;
   retrato?: boolean;
+  /** Nota al pie cuando el texto admite más de una lectura (Mike 2026-12-27): qué se pintó y qué otra lectura hay. */
+  nota?: string | null;
   /** Un lugar: pintado desde una foto de hoy, como pudo verse entonces. */
   lugar?: boolean;
 };
@@ -46,8 +49,8 @@ export async function getAcuarela(id: string): Promise<Acuarela | null> {
   }
   const fila = (await indice())[id];
   if (!fila) return null;
-  const [nombre, descripcion, tipo, credito, licencia, href] = fila;
-  return { id, nombre, descripcion, url: acuarelaUrl(id), proporcion: 4 / 3, credito, licencia, href, lugar: tipo === 'lugar' };
+  const [nombre, descripcion, tipo, credito, licencia, href, nota] = fila;
+  return { id, nombre, descripcion, url: acuarelaUrl(id), proporcion: 4 / 3, credito, licencia, href, nota: nota ?? null, lugar: tipo === 'lugar' };
 }
 
 /** El crédito que se enseña bajo la acuarela. */

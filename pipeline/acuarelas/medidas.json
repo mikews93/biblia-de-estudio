@@ -28,7 +28,8 @@
    "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
    "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
    "licencia": "CC BY-SA 4.0"
-  }
+  },
+  "nota": "El texto no describe el rostro ni el cuerpo de los querubines del arca: solo que se miran, con la cara hacia el propiciatorio y las alas extendidas por encima (Éx 25:20). Esta lámina les da forma humana con alas; los querubines que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal."
  },
  "realia-4.1.1": {
   "desc": "Plancha de oro puro de 2½ × 1½ codos que cubría el arca, con dos querubines de oro labrado, uno en cada extremo, que se miran con las alas extendidas por encima (Éx 25:17-22).",
@@ -56,7 +57,8 @@
    "pagina": "https://commons.wikimedia.org/wiki/File:L%27Arche_(Exodus_25_10)_%E2%80%A2_invenit_James_Tissot_%E2%80%A2_faciebat_James_Tissot_%E2%80%A2_excudit_Maurice_de_Brunoff_apud_Philip_de_Vere_%E2%80%A2_praesentat_Phillip_Medhurst.jpg",
    "credito": "James Tissot (escaneo de Phillip Medhurst), vía Wikimedia Commons",
    "licencia": "CC BY-SA 4.0"
-  }
+  },
+  "nota": "El texto no describe el rostro ni el cuerpo de los querubines del arca: solo que se miran, con la cara hacia el propiciatorio y las alas extendidas por encima (Éx 25:20). Esta lámina les da forma humana con alas; los querubines que ve Ezequiel tienen cuatro caras y cuatro alas (Ez 1:5-11; 10:14), y otros los reconstruyen así o como figuras aladas de cuerpo animal."
  },
  "realia-4.1.2": {
   "desc": "En el Lugar Santísimo del templo de Salomón, dos querubines de madera de olivo cubiertos de oro, de 10 codos de alto; cada ala medía 5 codos, y sus alas extendidas iban de pared a pared y se tocaban en el centro, sobre el arca (1 R 6:23-28; 2 Cr 3:10-13).",
@@ -210,7 +212,8 @@
    "2 hileras de calabazas",
    "12 bueyes en 4 grupos de 3, cabezas hacia afuera",
    "sin personas ni letras"
-  ]
+  ],
+  "nota": "Su capacidad: 1 Reyes 7:26 dice que cabían 2.000 batos y 2 Crónicas 4:5 dice 3.000. Unos lo explican por la forma (de taza o con el fondo más ancho) y otros por lo que se llenaba de ordinario frente a lo que cabía."
  },
  "realia-4.3.3": {
   "desc": "Diez basas de bronce con ruedas, cada una de 4 codos de largo, 4 de ancho y 3 de alto, con tableros de leones, bueyes y querubines y cuatro ruedas como de carro; sobre cada una, una fuente de bronce de 4 codos (1 R 7:27-39).",
@@ -729,7 +732,8 @@
    "pagina": "https://commons.wikimedia.org/wiki/File:Ark_Encounter_exterior.jpg",
    "credito": "Acdixon, vía Wikimedia Commons",
    "licencia": "CC0"
-  }
+  },
+  "nota": "El texto da las medidas (300 × 50 × 30 codos), los tres pisos, la puerta al costado y una abertura arriba (Gn 6:14-16), pero no la forma del casco. La palabra hebrea tevah significa «caja», y muchos la dibujan como un cajón; esta lámina sigue las reconstrucciones con forma de barco, que respetan las mismas medidas."
  },
  "templo-salomon": {
   "desc": "La casa medía 60 codos de largo, 20 de ancho y 30 de alto (unos 27 × 9 × 13,5 m), de piedra labrada y cedro, con un pórtico de 20 codos de ancho al frente, cámaras de tres pisos alrededor y las dos columnas de bronce Jaquín y Boaz, de 18 codos, con capiteles de lirio y granadas. En el atrio, el altar de bronce de 20 × 20 × 10 codos y el mar sobre doce bueyes (1 R 6-7; 2 Cr 3-4).",
@@ -764,7 +768,8 @@
    "pagina": "https://commons.wikimedia.org/wiki/File:Model_of_Solomon%27s_Temple_-_04.jpg",
    "credito": "SalemOptix, vía Wikimedia Commons",
    "licencia": "CC0"
-  }
+  },
+  "nota": "Las columnas Jaquín y Boaz se pintaron dentro de la entrada del pórtico, sosteniendo su techo, como en los templos de la misma época hallados en Tell Tayinat y Ain Dara. El texto dice que se erigieron «en el pórtico» (1 R 7:21) y «delante de la casa» (2 Cr 3:15-17), sin decir si sostenían algo; otros estudiosos las ven como columnas sueltas, a cada lado de la entrada."
  },
  "templo-herodes": {
   "desc": "El templo que conoció Jesús, como lo describen Josefo y la Misná: el santuario de piedra blanca y oro, de 100 codos de alto y de ancho al frente, con la vid de oro en la entrada, sobre el gran atrio de los gentiles rodeado de pórticos, con la Fortaleza Antonia en la esquina noroeste.",

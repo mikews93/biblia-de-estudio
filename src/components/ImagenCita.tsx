@@ -68,6 +68,11 @@ export default function ImagenCita({
           </View>
         )}
         {!!a.descripcion && <Text style={[tipo.nota, { color: colors.text, marginTop: soloCredito ? 0 : espacio.xxs }]}>{a.descripcion}</Text>}
+        {!!a.nota && (
+          <Text style={[styles.nota, { color: colors.muted, borderLeftColor: colors.border }]} testID={`imagen-cita-nota-${id}`}>
+            {t('Nota: {nota}', { nota: a.nota })}
+          </Text>
+        )}
         <Text style={[styles.credito, { color: colors.muted }]}>{creditoAcuarela(a)}</Text>
       </View>
     </Tarjeta>
@@ -78,5 +83,6 @@ const styles = StyleSheet.create({
   marco: { marginTop: espacio.xxs, marginBottom: espacio.s, borderRadius: radio.campo, maxWidth: 560, width: '100%', alignSelf: 'center' },
   pie: { paddingHorizontal: espacio.m, paddingTop: espacio.s, paddingBottom: espacio.s },
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
+  nota: { fontSize: 12, lineHeight: 17, fontStyle: 'italic', marginTop: espacio.xs, paddingLeft: espacio.xs, borderLeftWidth: 2 },
   credito: { fontSize: 11, lineHeight: 15, marginTop: espacio.xs },
 });

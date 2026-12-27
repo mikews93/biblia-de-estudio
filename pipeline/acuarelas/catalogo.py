@@ -190,6 +190,8 @@ def main():
         }
         if m.get('guia'):
             catalogo[oid]['guia'] = m['guia']
+        if m.get('nota'):
+            catalogo[oid]['nota'] = m['nota']
     faltan = [k for k in catalogo if k not in nombres and not k.startswith('lugar-')]
     if faltan:
         print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')
