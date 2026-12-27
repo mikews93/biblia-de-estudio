@@ -50,7 +50,7 @@ test('unirse al reto de Adviento, leer lo de hoy, responder la pregunta y celebr
   await expect(v(page.getByText('1 de 25'))).toBeVisible();
   await expect(v(page.getByText(/Leído el 3 de diciembre/))).toBeVisible();
   await expect(v(page.getByText('Primer paso', { exact: true })).first()).toBeVisible();
-  await expect(v(page.getByLabel('Primer paso, alcanzado'))).toBeVisible();
+  await expect(v(page.getByLabel(/^Primer paso\. 1 lectura\. Ganado/))).toBeVisible();
 
   // Responder la pregunta: se guarda en el dispositivo y sigue ahí al recargar
   await v(page.getByLabel('Tu respuesta')).fill('Que Dios cumple sus promesas aunque tarden.');
