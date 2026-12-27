@@ -104,16 +104,7 @@ const sinAcentos = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 
-/** /ficha/h1732-david */
-export function fichaHref(f: { id: string; nombre: string }) {
-  const slug = sinAcentos(f.nombre.split(' (')[0])
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `/ficha/${f.id}-${slug}`;
-}
-
-/** «h1732-david» -> «h1732» */
-export const fichaId = (param: string) => param.split('-')[0].toLowerCase();
+export { fichaHref, fichaId } from './fichaRuta';
 
 /** Personas y lugares cuyo nombre (o uno de sus otros nombres) empieza o contiene lo buscado; los más nombrados primero. */
 export function buscarFichas(indice: IndiceRow[], q: string, max = 8): IndiceRow[] {

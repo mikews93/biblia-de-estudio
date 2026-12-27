@@ -32,6 +32,12 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", n).strip("-")
 
 
+def ficha_ruta(fid, nombre):
+    """/ficha/h1732-david: la dirección canónica de una ficha, la misma regla que src/lib/fichaRuta.ts."""
+    s = slug(nombre.split(" (")[0])
+    return f"/ficha/{fid}-{s}" if s else f"/ficha/{fid}"
+
+
 def page(shell, *, title, description, url, body, extra=""):
     head = (
         f"<title>{html.escape(title)}</title>\n"
@@ -151,7 +157,7 @@ def personajes_page(shell, dist, site, data):
     def item(r, preguntar):
         nombre = r[1].split(" (")[0]
         texto = f"¿Quién fue {nombre}?" if preguntar else nombre
-        return f'<li><a href="/ficha/{r[0]}">{html.escape(texto)}</a> {html.escape(r[3])}</li>'
+        return f'<li><a href="{ficha_ruta(r[0], r[1])}">{html.escape(texto)}</a> {html.escape(r[3])}</li>'
 
     body = (
         "<h1>Personajes de la Biblia: quién fue quién</h1>"
@@ -169,7 +175,7 @@ def personajes_page(shell, dist, site, data):
             "mainEntity": {
                 "@type": "ItemList",
                 "itemListElement": [
-                    {"@type": "ListItem", "position": i + 1, "url": f"{site}/ficha/{r[0]}", "name": r[1]}
+                    {"@type": "ListItem", "position": i + 1, "url": site + ficha_ruta(r[0], r[1]), "name": r[1]}
                     for i, r in enumerate(con)
                 ],
             },
@@ -189,7 +195,7 @@ def personajes_page(shell, dist, site, data):
              url=url, body=body, extra=extra),
         encoding="utf-8",
     )
-    return [(f"{site}/ficha/{r[0]}", r[1].split(" (")[0]) for r in con]
+    return [(site + ficha_ruta(r[0], r[1]), r[1].split(" (")[0]) for r in con]
 
 
 def sitemaps(dist, site, data, books, names, principales):
@@ -214,7 +220,10 @@ def sitemaps(dist, site, data, books, names, principales):
         for f in sorted((data / "concordance").glob("*.json"))
         if json.loads(f.read_text(encoding="utf-8")).get("uses")
     ]
-    grupos["fichas"] = [f"{site}/ficha/{f.stem}" for f in sorted((data / "fichas" / "f").glob("*.json"))]
+    grupos["fichas"] = [
+        site + ficha_ruta(f.stem, json.loads(f.read_text(encoding="utf-8"))["nombre"])
+        for f in sorted((data / "fichas" / "f").glob("*.json"))
+    ]
     indice = data / "diccionario-es" / "indice.json"
     grupos["diccionario"] = (
         [f"{site}/diccionario/{a[0]}" for a in json.loads(indice.read_text(encoding="utf-8"))] if indice.exists() else []
@@ -329,7 +338,7 @@ def main():
         f"- Palabras griegas y hebreas: {site}/concordancia/<Strong> (por ejemplo {site}/concordancia/G0026, ἀγάπη): "
         "significado, cómo se traduce y todos los versículos\n"
         f"- Personajes de la Biblia, quién fue quién: {site}/personajes\n"
-        f"- Personas y lugares de la Biblia: {site}/ficha/<id> (por ejemplo {site}/ficha/h1732, David): quién fue, su "
+        f"- Personas y lugares de la Biblia: {site}/ficha/<id>-<nombre> (por ejemplo {site}/ficha/h1732-david): quién fue, su "
         "familia, dónde aparece y, en los principales, sus virtudes, sus caídas y qué enseña su vida con versículos\n"
         f"- Diccionario bíblico en español: {site}/diccionario/<id>\n"
         f"- Lugares de cada capítulo con coordenadas: {site}/mapa/<libro>/<capítulo> (por ejemplo {site}/mapa/hechos/13)\n"
