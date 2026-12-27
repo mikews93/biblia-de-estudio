@@ -16,12 +16,16 @@ import { useOraciones } from '@/lib/oraciones';
 import { diasCon, useActividad, type Registro } from '@/lib/actividad';
 import { reportarRacha, reportarServicio, useAccount } from '@/lib/comunidad';
 import { useDiario, type Entrada } from '@/lib/diario';
+import { usePlans } from '@/lib/planes';
+import { CRONOLOGICO_POR_DIA } from '@/lib/planCronologico';
 import { useProgress } from '@/lib/progress';
 import { huellasDeRacha, useRacha } from '@/lib/racha';
 import { useAvisoRacha } from '@/lib/rachaAviso';
 import { calcularRacha, fechaLocal } from '@/lib/rachaTexto';
 import { celebrado, huellasDe, iniciar, porCelebrar, semanasConMeta, useSellos, type Sello as SelloDef } from '@/lib/sellos';
+import { PLAN_BIBLIA_ANIO, huellasBibliaAnio } from '@/lib/sellosBibliaAnio';
 import { useServicio } from '@/lib/servicioUso';
+import { diasDeReto } from '@/lib/temporadas';
 import { leerAlmacen } from '@/lib/sincronia';
 import { serif, useColors } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -170,6 +174,12 @@ function useHuellasGuardadas() {
   const { semanas } = useSemanas();
   const registro = useActividad();
   const diario = useDiario();
+  const planes = usePlans();
+  // Los días leídos de La Biblia en un año: cada etapa de la historia es un sello (src/lib/sellosBibliaAnio.ts).
+  useEffect(() => {
+    const dias = diasDeReto({ spec: [], porDia: CRONOLOGICO_POR_DIA });
+    for (const p of planes) if (p.def === PLAN_BIBLIA_ANIO) huellasBibliaAnio(p, dias).catch(() => {});
+  }, [planes]);
   useEffect(() => {
     let vivo = true;
     (async () => {

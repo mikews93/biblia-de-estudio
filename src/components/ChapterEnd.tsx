@@ -13,6 +13,7 @@ import InvitacionApp from '@/components/InvitacionApp';
 import InvitacionAvisos from '@/components/InvitacionAvisos';
 import { invitacionAqui } from '@/components/InvitarApp';
 import MuroCandado from '@/components/MuroCandado';
+import RetoDelDia from '@/components/reto/RetoDelDia';
 import SermonesCapitulo from '@/components/SermonesCapitulo';
 import { Boton } from '@/components/ds/Boton';
 import { CardsIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, ConcordanceIcon, InviteIcon, LecternIcon, PinIcon } from '@/components/icons';
@@ -26,7 +27,9 @@ import { DEJO_CAPITULO, abiertaCapitulo, muroCapitulo, preguntaCapitulo } from '
 import { hallazgoDelDia, hallazgosDe } from '@/lib/patrones';
 import { planDef, plansWaitingFor, todayKey, usePlans } from '@/lib/planes';
 import { formatRef } from '@/lib/refs';
+import { PLAN_RETO_DIA } from '@/lib/retoDelDia';
 import { questionFor, seasonTint } from '@/lib/retos';
+import { diasDeReto, parseRetoId } from '@/lib/temporadas';
 import { WEEKLY_GOAL, markChapterRead, useProgress, weekDays } from '@/lib/progress';
 import { pedirResenaSiToca } from '@/lib/resena';
 import { BOOK_SLUGS, chapterHref } from '@/lib/routes';
@@ -125,6 +128,21 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
         .find(Boolean)
     : undefined;
 
+  // Las preguntas del día de La Biblia en un año: al final del capítulo que completa la lectura de ese día.
+  const diaReto = done
+    ? myPlans
+        .map((p) => {
+          const def = p.def === PLAN_RETO_DIA ? planDef(p.def, books) : undefined;
+          const anio = parseRetoId(p.id)?.year;
+          const i = p.readings.findIndex(([b, c]) => b === book.id && c === chapter);
+          if (!def || !anio || i === -1) return null;
+          const todos = diasDeReto(def);
+          const dia = todos.findIndex((d) => d.includes(i));
+          return todos[dia]?.every((r) => p.done[r] !== undefined) ? { anio, dia } : null;
+        })
+        .find(Boolean)
+    : undefined;
+
   // Invitar a los avisos al terminar el capítulo. Una vez enseñada en este capítulo se queda (con su «Listo» al
   // activarlos) hasta cambiar de capítulo o decir «Ahora no».
   const avisos = useAvisos();
@@ -142,7 +160,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
     cerradas && datos.clave === clave
       ? elegirSugerencia(
           {
-            reto: !!reto,
+            reto: !!reto || !!diaReto,
             app: !!app,
             avisos: conAvisos,
             pregunta: done,
@@ -304,6 +322,7 @@ export default function ChapterEnd({ book, chapter, colors, alFinal }: Props) {
             </Pressable>
           </View>
         )}
+        {sugerencia === 'reto' && !reto && diaReto && <RetoDelDia anio={diaReto.anio} dia={diaReto.dia} colors={colors} />}
         {sugerencia === 'app' && app && (
           <InvitacionApp colors={colors} donde={app} ruta={rutaCapitulo} libro={book.name} capitulo={chapter} onCerrar={() => cerrar('app')} />
         )}

@@ -1,10 +1,45 @@
 import { describe, expect, it } from 'vitest';
 
-import { armar, comentarioDel, markdown, strongDe } from '../api/_paginas';
+import { armar, comentarioDel, markdown, paginaFicha, strongDe } from '../api/_paginas';
+import { fichaHref, fichaId } from '../src/lib/fichaRuta';
 
 const ls = [{ id: 'jhn', name: 'Juan', abbr: 'Jn', chapters: 21, testament: 'NT' }] as never;
 
 describe('páginas para buscadores', () => {
+  it('la ficha se sirve con o sin nombre en la dirección y su canónica es la que enlaza la app', async () => {
+    const leer = async (r: string) =>
+      r === '/data/fichas/f/h0085.json' ? { id: 'h0085', nombre: 'Abraham', tipo: 'm', breve: 'Hijo de Taré' } : r.endsWith('books.json') ? [] : null;
+    for (const param of ['h0085', 'h0085-abraham', 'h0085-otro']) {
+      const p = await paginaFicha(leer, param);
+      expect(p?.ruta).toBe('/ficha/h0085-abraham');
+      expect(p?.titulo).toBe('¿Quién fue Abraham en la Biblia?');
+    }
+    expect(await paginaFicha(leer, 'h9999-nadie')).toBeNull();
+
+    const conFamilia = async (r: string) =>
+      r === '/data/fichas/f/h1732.json'
+        ? {
+            id: 'h1732',
+            nombre: 'David',
+            tipo: 'm',
+            tribu: 'Tribu de Judá',
+            familia: { padres: [{ id: 'h3448', nombre: 'Isaí' }], conyuges: [], hijos: [{ id: 'h8010', nombre: 'Salomón' }, { id: 'h0053', nombre: 'Absalón' }], hermanos: [] },
+          }
+        : r.endsWith('books.json')
+          ? []
+          : null;
+    const d = await paginaFicha(conFamilia, 'h1732-david');
+    expect(d?.cuerpo).toContain('<h2>La familia de David</h2>');
+    expect(d?.cuerpo).toContain('<a href="/ficha/h8010-salomon">Salomón</a>');
+    const preguntas = (d?.ld.find((x) => (x as { '@type': string })['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }).mainEntity;
+    expect(preguntas.map((q) => q.name)).toEqual(['¿Quiénes fueron los padres de David?', '¿Quiénes fueron los hijos de David?', '¿De qué tribu era David?']);
+    expect(preguntas[0].acceptedAnswer.text).toBe('Según la Biblia, David fue hijo de Isaí.');
+    expect(preguntas[2].acceptedAnswer.text).toBe('David era de la tribu de Judá.');
+    expect(fichaHref({ id: 'h3078', nombre: 'Joaquín (Jeconías)' })).toBe('/ficha/h3078-joaquin');
+    expect(fichaId('h3078-joaquin')).toBe('h3078');
+  });
+
+
   it('lee los números de Strong como los escribe la app o la persona', () => {
     expect(strongDe('g26')).toBe('G0026');
     expect(strongDe('G3004G')).toBe('G3004G');

@@ -16,6 +16,7 @@ const KICKER: Record<RetoBreve['tipo'], string> = {
   semana: 'Reto de la semana',
   mensaje: 'Reto del mensaje',
   grupo: 'Reto de tu grupo',
+  dia: 'La Biblia en un año',
 };
 
 // El repaso del capítulo de la semana se pide una sola vez por aparato y sesión, aunque se monten dos tarjetas.

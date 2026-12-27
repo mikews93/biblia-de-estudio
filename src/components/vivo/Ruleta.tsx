@@ -29,9 +29,22 @@ function sector(r: number, i: number) {
 
 /**
  * La ruleta. `giro` cuenta las vueltas: cuando cambia, gira (unas vueltas y frena en `casilla`) y al terminar
- * avisa con `onParada`. Al abrir la sala a mitad de juego se queda en la casilla, sin girar.
+ * avisa con `onParada`. Al abrir la sala a mitad de juego se queda en la casilla, sin girar. `sinPuntos` (el reto del
+ * día, donde nadie compite): cada casilla dice su nivel con puntos de dificultad en vez de los puntos del juego.
  */
-export function Rueda({ casilla, giro, size = 230, onParada }: { casilla: number | null; giro: number; size?: number; onParada?: () => void }) {
+export function Rueda({
+  casilla,
+  giro,
+  size = 230,
+  onParada,
+  sinPuntos,
+}: {
+  casilla: number | null;
+  giro: number;
+  size?: number;
+  onParada?: () => void;
+  sinPuntos?: boolean;
+}) {
   const colors = useColors();
   const dark = isDark(colors);
   const destino = (c: number | null) => (c === null ? 0 : -(c * ANGULO + ANGULO / 2));
@@ -88,7 +101,7 @@ export function Rueda({ casilla, giro, size = 230, onParada }: { casilla: number
                   textAnchor="middle"
                   transform={`rotate(${(i + 0.5) * ANGULO} ${tx} ${ty})`}
                 >
-                  {c.puntos}
+                  {sinPuntos ? '•'.repeat(c.nivel) : c.puntos}
                 </SvgText>
               </G>
             );
@@ -124,7 +137,7 @@ export function Leyenda() {
 }
 
 /** La casilla en que cayó: categoría, nivel y puntos, arriba de la pregunta. */
-export function CasillaPill({ casilla }: { casilla: number }) {
+export function CasillaPill({ casilla, sinPuntos }: { casilla: number; sinPuntos?: boolean }) {
   const colors = useColors();
   const dark = isDark(colors);
   const c = RULETA[casilla];
@@ -136,7 +149,7 @@ export function CasillaPill({ casilla }: { casilla: number }) {
       <Text style={{ color: dark ? '#FFFFFF' : tono.ink, fontWeight: '800', fontSize: 13 }}>
         {nombre} · {NIVELES[c.nivel - 1]}
       </Text>
-      <Text style={{ color: dark ? '#FFFFFF' : tono.ink, fontFamily: serif, fontWeight: '700', fontSize: 16 }}>{c.puntos} pts</Text>
+      {!sinPuntos && <Text style={{ color: dark ? '#FFFFFF' : tono.ink, fontFamily: serif, fontWeight: '700', fontSize: 16 }}>{c.puntos} pts</Text>}
     </View>
   );
 }

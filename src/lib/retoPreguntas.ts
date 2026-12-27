@@ -6,6 +6,7 @@ import { askStudy } from './estudio';
 import { type Book } from './data';
 import { type Evento, contenidoDe, participanteId, repasoDelMensaje } from './eventos';
 import type { PreguntaRepaso } from './repaso';
+import type { FuenteDia, HerramientaDia } from './retoDelDia';
 import type { ComoVa, Momento, ResultadoPregunta, RetoBreve, RetoVista } from './retoTexto';
 import { origenCompartir } from './sitio';
 import { type Mensaje, tituloDe } from './taller';
@@ -68,7 +69,12 @@ export const enlaceRetoCorto = (codigo: string) => enlaceReto(codigo).replace(/^
 
 /** El mensaje para retar a alguien (WhatsApp, etc.). `preguntas` cuenta también la abierta. */
 export function mensajeReto(r: { titulo: string; tipo: string; pasaje: string | null; preguntas: number }, url: string) {
-  const que = r.tipo === 'semana' ? `el reto de la semana en Zarza${r.pasaje ? ` (${r.pasaje})` : ''}` : `este reto en Zarza: «${r.titulo}»`;
+  const que =
+    r.tipo === 'semana'
+      ? `el reto de la semana en Zarza${r.pasaje ? ` (${r.pasaje})` : ''}`
+      : r.tipo === 'dia'
+        ? `las preguntas de hoy de La Biblia en un año en Zarza${r.pasaje ? ` (${r.pasaje})` : ''}`
+        : `este reto en Zarza: «${r.titulo}»`;
   return `Te reto a hacer ${que}. Son ${r.preguntas} preguntas y al final vemos lo que respondió todo el mundo. ¿Lo hacemos? ${url}`;
 }
 
@@ -86,3 +92,45 @@ export const tituloReto = (m: Mensaje, books: Book[]) => tituloDe(m, books);
 /** El repaso de un capítulo que la IA prepara una vez para todos (lo usan el reto de la semana y los de grupo). */
 export const prepararRepasoCapitulo = (libro: string, capitulo: number) =>
   askStudy({ book: libro, chapter: capitulo, herramienta: 'repaso', messages: [] }, () => {}, undefined, { compartida: true });
+
+/** Un juego del estudio en grupo de un capítulo («¿Quién lo dijo?», «Dos verdades y una mentira»), una vez para todos. */
+export const prepararHerramientaCapitulo = (libro: string, capitulo: number, herramienta: HerramientaDia) =>
+  askStudy({ book: libro, chapter: capitulo, herramienta, messages: [] }, () => {}, undefined, { compartida: true });
+
+type RespuestaDia = { codigo?: string; pendientes?: FuenteDia[] };
+export const buscarRetoDelDia = (anio: number, dia: number, sinJuego = false) =>
+  api<RespuestaDia>('retoDelDia', { anio, dia, ...(sinJuego && { sinJuego }) });
+
+// Lo que ya se está preparando en este aparato, para no pedirlo dos veces si se montan dos tarjetas.
+const preparandoDia = new Map<string, Promise<string | null>>();
+
+/**
+ * El código del reto de un día de La Biblia en un año (`dia` desde 0). Si a algún capítulo le faltan las preguntas y
+ * hay cuenta, se las pide a la IA (una vez para todos) y lo arma; sin cuenta, null hasta que alguien lo haya armado.
+ * Si el juego no sale, el reto se arma sin la pregunta especial.
+ */
+export function asegurarRetoDelDia(anio: number, dia: number, conCuenta: boolean): Promise<string | null> {
+  const clave = `${anio}-${dia}-${conCuenta}`;
+  const ya = preparandoDia.get(clave);
+  if (ya) return ya;
+  const p = (async () => {
+    const r = await buscarRetoDelDia(anio, dia);
+    if (r.codigo) return r.codigo;
+    if (!conCuenta || !r.pendientes?.length) return null;
+    let sinJuego = false;
+    for (const f of r.pendientes) {
+      try {
+        await prepararHerramientaCapitulo(f.libro, f.capitulo, f.herramienta);
+      } catch (e) {
+        if (f.herramienta === 'repaso') throw e;
+        sinJuego = true;
+      }
+    }
+    const otra = await buscarRetoDelDia(anio, dia, sinJuego);
+    return otra.codigo ?? null;
+  })();
+  preparandoDia.set(clave, p);
+  // Si falló, otro intento podrá volver a pedirlo.
+  p.catch(() => preparandoDia.delete(clave));
+  return p;
+}

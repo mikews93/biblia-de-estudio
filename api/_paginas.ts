@@ -11,6 +11,7 @@
 // compilación no crece y la función no lleva archivos propios.
 
 import { ETIQUETA, type EstudioCompartido, descripcion, textoPlano } from '../src/lib/estudioCompartidoTexto';
+import { fichaHref, fichaId } from '../src/lib/fichaRuta';
 import { BOOK_SLUGS, bookIdFromParam } from '../src/lib/routes';
 import { grafias } from './_grafias';
 
@@ -234,7 +235,7 @@ export async function paginaVersiculo(leer: Leer, libroParam: string, c: number,
   const sitios = (lugares ?? []).filter((l) => l.verses?.includes(v));
   if (personas.length || articulos.length || sitios.length) {
     cuerpo += '<h2>Personas, lugares y temas</h2><ul>';
-    cuerpo += personas.map((f) => `<li><a href="/ficha/${esc(f[0])}">${esc(f[1])}</a> (${f[2] === 'l' ? 'lugar' : 'persona'})</li>`).join('');
+    cuerpo += personas.map((f) => `<li><a href="${esc(fichaHref({ id: f[0], nombre: f[1] }))}">${esc(f[1])}</a> (${f[2] === 'l' ? 'lugar' : 'persona'})</li>`).join('');
     cuerpo += articulos.map((a) => `<li><a href="/diccionario/${esc(a[0])}">${esc(a[1])}</a> (diccionario bíblico)</li>`).join('');
     if (sitios.length) cuerpo += `<li><a href="/mapa/${BOOK_SLUGS[b] ?? b}/${c}">Mapa de ${esc(nombre)} ${c}</a>: ${sitios.map((l) => esc(l.name)).join(', ')}</li>`;
     cuerpo += '</ul>';
@@ -400,7 +401,7 @@ type Ficha = {
   epoca?: string;
   rol?: string;
   tribu?: string;
-  familia?: Record<string, [string, string][]> | [string, string, string][];
+  familia?: Partial<Record<'padres' | 'hermanos' | 'conyuges' | 'hijos', { id: string; nombre: string; tipo?: string }[]>>;
   lugares?: { id: string; nombre: string }[];
   junto?: { id: string; nombre: string }[];
   lecciones?: Record<'virtudes' | 'caidas' | 'aprender', { t: string; ref: string; v: string }[]>;
@@ -413,13 +414,16 @@ const LECCIONES_TITULO = { virtudes: 'Virtudes', caidas: 'Caídas y consecuencia
 /** «¿Quién fue David en la Biblia?» */
 const preguntaQuienFue = (f: Ficha) => `¿${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${f.nombre} en la Biblia?`;
 
-export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null> {
+/** param: «h1732-david» (la dirección que enlaza la app) o «h1732». La canónica lleva el nombre: api/pagina.ts lleva
+ *  ahí con 301 cualquier otra forma, para que Google junte en una sola página lo que enlazan la app y las demás. */
+export async function paginaFicha(leer: Leer, param: string): Promise<Pagina | null> {
+  const id = fichaId(param);
   if (!/^[a-z]\d{4}[a-z]?$/.test(id)) return null;
   const ls = await libros(leer);
   const f = (await leer(`/data/fichas/f/${id}.json`)) as Ficha | null;
   if (!f) return null;
   const lugar = f.tipo === 'l';
-  const ruta = `/ficha/${id}`;
+  const ruta = fichaHref({ id, nombre: f.nombre });
   const persona = f.tipo === 'm' || f.tipo === 'f';
   let cuerpo = lugar
     ? `<p><small>Lugar de la Biblia</small></p><h1>${esc(f.nombre)}</h1>`
@@ -440,6 +444,34 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   if (f.tribu) datos.push(`<li>Tribu: ${esc(f.tribu)}</li>`);
   if (f.menciones) datos.push(`<li>Se menciona en ${f.menciones} ${f.menciones === 1 ? 'versículo' : 'versículos'}</li>`);
   if (datos.length) cuerpo += `<ul>${datos.join('')}</ul>`;
+  // Familia en frases: es lo que más se pregunta de los personajes conocidos («padre de Abraham», «de qué tribu era
+  // David», «padres del rey David») y la app lo muestra en su pantalla, pero no estaba en esta página.
+  const fam = !lugar && f.familia && !Array.isArray(f.familia) ? f.familia : null;
+  const lista = (xs: { id: string; nombre: string }[], max = 12) =>
+    xs.slice(0, max).map((x) => `<a href="${esc(fichaHref(x))}">${esc(x.nombre)}</a>`).join(', ') + (xs.length > max ? ` y ${xs.length - max} más` : '');
+  const nombresDe = (xs: { nombre: string }[], max = 12) => {
+    const n = xs.slice(0, max).map((x) => x.nombre);
+    return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : (n[0] ?? '');
+  };
+  const familiaFaq: [string, string][] = [];
+  if (fam && (fam.padres?.length || fam.conyuges?.length || fam.hijos?.length || fam.hermanos?.length)) {
+    const filas: string[] = [];
+    if (fam.padres?.length) {
+      filas.push(`<li>${fam.padres.length > 1 ? 'Padres' : 'Padre o madre'}: ${lista(fam.padres)}</li>`);
+      familiaFaq.push([`¿Quiénes fueron los padres de ${f.nombre}?`, `Según la Biblia, ${f.nombre} fue hijo${f.tipo === 'f' ? 'a' : ''} de ${nombresDe(fam.padres)}.`]);
+    }
+    if (fam.conyuges?.length) {
+      filas.push(`<li>${fam.conyuges.length > 1 ? 'Esposas o esposos' : f.tipo === 'f' ? 'Esposo' : 'Esposa'}: ${lista(fam.conyuges)}</li>`);
+      familiaFaq.push([`¿Con quién se casó ${f.nombre}?`, `La Biblia nombra como ${f.tipo === 'f' ? 'esposo' : fam.conyuges.length > 1 ? 'esposas' : 'esposa'} de ${f.nombre} a ${nombresDe(fam.conyuges)}.`]);
+    }
+    if (fam.hijos?.length) {
+      filas.push(`<li>Hijos: ${lista(fam.hijos, 20)}</li>`);
+      familiaFaq.push([`¿Quiénes fueron los hijos de ${f.nombre}?`, `La Biblia nombra ${fam.hijos.length === 1 ? 'a un hijo' : `${fam.hijos.length} hijos`} de ${f.nombre}: ${nombresDe(fam.hijos, 20)}${fam.hijos.length > 20 ? ' y otros' : ''}.`]);
+    }
+    if (fam.hermanos?.length) filas.push(`<li>Hermanos: ${lista(fam.hermanos)}</li>`);
+    cuerpo += `<h2>La familia de ${esc(f.nombre)}</h2><ul>${filas.join('')}</ul>`;
+  }
+  if (!lugar && f.tribu && /^tribu de /i.test(f.tribu)) familiaFaq.push([`¿De qué tribu era ${f.nombre}?`, `${f.nombre} era de la ${f.tribu.charAt(0).toLowerCase()}${f.tribu.slice(1)}.`]);
   if (f.es) cuerpo += `<h2>${lugar ? 'Qué fue este lugar' : `${f.tipo === 'g' ? 'Quiénes fueron' : 'Quién fue'} ${esc(f.nombre)}`}</h2>${markdown(ls, f.es)}`;
   const lecciones = f.lecciones;
   if (lecciones) {
@@ -478,7 +510,7 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   const relacionados = [...(f.junto ?? []).slice(0, 12), ...(f.lugares ?? []).slice(0, 8)];
   if (relacionados.length) {
     cuerpo += `<h2>${lugar ? 'Relacionado' : 'Personas y lugares relacionados'}</h2><p>`;
-    cuerpo += relacionados.map((r) => `<a href="/ficha/${esc(r.id)}">${esc(r.nombre)}</a>`).join(', ');
+    cuerpo += relacionados.map((r) => `<a href="${esc(fichaHref(r))}">${esc(r.nombre)}</a>`).join(', ');
     cuerpo += '</p>';
   }
   cuerpo += `<p><small>Datos de STEPBible TIPNR (CC BY 4.0), Theographic y OpenBible.info. Descripción traducida por Zarza.</small></p>`;
@@ -487,6 +519,7 @@ export async function paginaFicha(leer: Leer, id: string): Promise<Pagina | null
   // Preguntas frecuentes: quién fue (y, con lecciones, qué virtudes tuvo, en qué falló y qué enseña su vida)
   const faq: [string, string][] = [];
   if (!lugar && (plano || f.breve)) faq.push([preguntaQuienFue(f), recorte(`${f.breve ? `${f.breve}. ` : ''}${plano}`, 600)]);
+  faq.push(...familiaFaq);
   if (lecciones?.virtudes?.length) faq.push([`¿Qué virtudes tuvo ${f.nombre}?`, lecciones.virtudes.map((l) => l.t).join(' ')]);
   if (lecciones?.caidas?.length) faq.push([`¿En qué falló ${f.nombre}?`, lecciones.caidas.map((l) => l.t).join(' ')]);
   if (lecciones?.aprender?.length) faq.push([`¿Qué nos enseña la vida de ${f.nombre}?`, lecciones.aprender.map((l) => l.t).join(' ')]);
