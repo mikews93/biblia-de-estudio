@@ -8,6 +8,9 @@
 // - «semana»: el de Zarza, un capítulo por semana. Lo crea el primer pedido de la semana con el repaso que la IA ya
 //   preparó para ese capítulo (herramientas_ia, api/estudiar.ts). Si aún no está, la app con cuenta lo pide y vuelve.
 // - «grupo»: alguien del grupo lo crea sobre un capítulo, con ese mismo repaso.
+// - «dia»: el de cada día de «La Biblia en un año, juntos» (src/lib/retoDelDia.ts). Lo crea el primero que termina la
+//   lectura de ese día, con el repaso y un juego de sus capítulos; si falta alguno, la app con cuenta lo pide y vuelve.
+//   No sale en las tarjetas de retos ni manda el repaso de mitad de semana: se llega a él desde el plan.
 //
 // Se puede hacer sin cuenta (con el id del teléfono de los eventos, src/lib/eventos.ts participanteId). Crear, ver
 // «Cómo va» y ocultar respuestas piden cuenta.
@@ -43,6 +46,19 @@ import {
   sinRespuesta,
   tareaDe,
 } from '../src/lib/retoTexto';
+import {
+  type FuenteDia,
+  abiertaDelDia,
+  anioValido,
+  armarPreguntasDia,
+  capitulosDelDia,
+  codigoRetoDia,
+  diaValido,
+  fuentesDelDia,
+  hastaRetoDia,
+  pasajeDelDia,
+  tituloRetoDia,
+} from '../src/lib/retoDelDia';
 import { notifyUser, type Aviso } from './_push';
 import { revisarTexto } from './_moderar';
 
@@ -111,6 +127,8 @@ type Helpers = {
   fail: (message: string, status?: number) => Error;
   /** El código de amistad de una cuenta (se crea la primera vez): va en el enlace del reto que comparte. */
   codigoDe: (sql: Sql, userId: string) => Promise<string>;
+  /** Los libros (books.json), para el nombre del pasaje del reto del día. */
+  libros?: () => Promise<{ id: string; name: string }[]>;
 };
 
 type Fila = {
@@ -160,16 +178,49 @@ function quienDe(yo: Yo | null, body: Json, fail: Helpers['fail']) {
   return `p:${p}`;
 }
 
-/** El repaso que la IA ya preparó para un capítulo (api/estudiar.ts), o null si aún no está. */
-async function repasoGuardado(sql: Sql, libro: string, capitulo: number) {
+/** El repaso (o un juego) que la IA ya preparó para un capítulo (api/estudiar.ts), o null si aún no está. */
+async function repasoGuardado(sql: Sql, libro: string, capitulo: number, herramienta = 'repaso', minimo = 3) {
   try {
     const [row] = await sql<{ texto: string }[]>`
-      select texto from herramientas_ia where herramienta = 'repaso' and libro = ${libro} and capitulo = ${capitulo}`;
+      select texto from herramientas_ia where herramienta = ${herramienta} and libro = ${libro} and capitulo = ${capitulo}`;
     const qs = row ? parseRepaso(row.texto).filter((q) => q.correcta >= 0 && q.opciones.length >= 2) : [];
-    return qs.length >= 3 ? qs.slice(0, 6) : null;
+    return qs.length >= minimo ? qs.slice(0, 6) : null;
   } catch {
     return null; // la tabla la crea api/estudiar.ts: en una base nueva puede no estar
   }
+}
+
+/**
+ * El reto de un día de La Biblia en un año: lo crea el primer pedido con el repaso y el juego que la IA ya preparó.
+ * Si falta alguno, dice cuáles (la app con cuenta los pide y vuelve). Con `sinJuego`, se arma sin la pregunta especial
+ * (si la IA no pudo preparar el juego, el día no se queda sin preguntas).
+ */
+async function asegurarDia(
+  sql: Sql,
+  anio: number,
+  dia: number,
+  libros: Helpers['libros'],
+  sinJuego: boolean,
+): Promise<{ codigo: string } | { pendientes: FuenteDia[] }> {
+  const codigo = codigoRetoDia(anio, dia);
+  const [ya] = await sql<{ codigo: string }[]>`select codigo from retos where codigo = ${codigo}`;
+  if (ya) return ya;
+  const fuentes = fuentesDelDia(dia);
+  const listas = await Promise.all(fuentes.map((f) => repasoGuardado(sql, f.libro, f.capitulo, f.herramienta, f.herramienta === 'repaso' ? 3 : 1)));
+  const pendientes = fuentes.filter((f, i) => !listas[i] && !(sinJuego && f.herramienta !== 'repaso'));
+  if (pendientes.length) return { pendientes };
+  const nombres = new Map((libros ? await libros().catch(() => []) : []).map((b) => [b.id, b.name]));
+  const nombre = (id: string) => nombres.get(id) ?? id;
+  const repasos = fuentes.flatMap((f, i) => (f.herramienta === 'repaso' ? [listas[i] ?? []] : []));
+  const juego = listas[fuentes.findIndex((f) => f.herramienta !== 'repaso')] ?? null;
+  const qs = armarPreguntasDia(dia, repasos, juego, nombre);
+  const [libro, capitulo] = capitulosDelDia(dia)[0];
+  await sql`
+    insert into retos (codigo, tipo, titulo, pasaje, libro, capitulo, preguntas, abierta, tarea, de, hasta)
+    values (${codigo}, 'dia', ${tituloRetoDia(dia)}, ${pasajeDelDia(dia, nombre)}, ${libro}, ${capitulo}, ${sql.json(qs as never)},
+      ${abiertaDelDia(dia)}, null, 'Zarza', ${hastaRetoDia(anio)})
+    on conflict (codigo) do nothing`;
+  return { codigo };
 }
 
 /** El reto de esta semana: lo crea el primer pedido. Si el repaso del capítulo no está, dice cuál falta. */
@@ -429,11 +480,11 @@ export async function avisoRepasoReto(sql: Sql, userId: string): Promise<Aviso |
       update reto_respuestas x set repasado = true
       from retos r
       where x.reto = r.codigo and x.usuario_id = ${userId} and not x.repasado and x.terminado is not null
-        and x.terminado <= now() - interval '2 days' and now() < r.hasta
+        and x.terminado <= now() - interval '2 days' and now() < r.hasta and r.tipo <> 'dia'
         and x.ctid = (
           select y.ctid from reto_respuestas y join retos z on z.codigo = y.reto
           where y.usuario_id = ${userId} and not y.repasado and y.terminado is not null
-            and y.terminado <= now() - interval '2 days' and now() < z.hasta
+            and y.terminado <= now() - interval '2 days' and now() < z.hasta and z.tipo <> 'dia'
           order by y.terminado desc limit 1)
       returning r.codigo as reto, r.titulo, r.tipo`;
     if (!t) return null;
@@ -448,8 +499,17 @@ export async function avisoRepasoReto(sql: Sql, userId: string): Promise<Aviso |
   }
 }
 
-export function retosActions({ auth, quien: quienEs, fail, codigoDe }: Helpers) {
+export function retosActions({ auth, quien: quienEs, fail, codigoDe, libros }: Helpers) {
   return {
+    /**
+     * El reto de un día de La Biblia en un año ({ anio, dia } desde 0): su código, o los capítulos que aún no tienen
+     * preguntas. Sin cuenta también: solo lo busca o lo arma con lo que ya está.
+     */
+    async retoDelDia({ sql, body }: Ctx) {
+      if (!anioValido(body.anio) || !diaValido(body.dia)) throw fail('Ese día no existe', 400);
+      return asegurarDia(sql, body.anio, body.dia, libros, body.sinJuego === true);
+    },
+
     /** Un reto: lo que ve la persona según su avance. Sin cuenta, con el id del teléfono. */
     async retoVer({ sql, body, request }: Ctx) {
       const yo = await quienEs(sql, request);
@@ -465,7 +525,7 @@ export function retosActions({ auth, quien: quienEs, fail, codigoDe }: Helpers) 
       const hoy = typeof body.hoy === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.hoy) ? body.hoy : new Date().toISOString().slice(0, 10);
       const semana = await asegurarSemana(sql, hoy);
       const filas = await sql<Fila[]>`
-        select * from retos r where r.hasta > now() and (
+        select * from retos r where r.hasta > now() and r.tipo <> 'dia' and (
           ${'codigo' in semana ? sql`r.codigo = ${semana.codigo} or` : sql``}
           exists (select 1 from reto_respuestas x where x.reto = r.codigo and x.quien = ${q})
           ${

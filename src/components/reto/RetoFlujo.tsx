@@ -20,6 +20,9 @@ import { useCapitulo } from '@/lib/enVersion';
 import { leerCita } from '@/lib/eventos';
 import { useProgress } from '@/lib/progress';
 import { abiertaReto, enlaceReto, invitarAlReto, mensajeReto, responderReto, sumarseReto, verReto } from '@/lib/retoPreguntas';
+import { NOMBRE_JUEGO } from '@/lib/retoDelDia';
+import { RULETA } from '@/lib/repaso';
+import { CasillaPill, Leyenda, Rueda } from '@/components/vivo/Ruleta';
 import {
   type ResultadoPregunta,
   type RetoVista,
@@ -78,7 +81,15 @@ function pasoDe(r: RetoVista): { paso: Paso; i: number } {
 }
 
 const kicker = (r: RetoVista) =>
-  r.tipo === 'semana' ? 'Reto de la semana · Zarza' : r.tipo === 'grupo' ? `Reto de ${r.de}` : `Reto del mensaje · ${r.de}`;
+  r.tipo === 'dia'
+    ? r.titulo
+    : r.tipo === 'semana'
+      ? 'Reto de la semana · Zarza'
+      : r.tipo === 'grupo'
+        ? `Reto de ${r.de}`
+        : `Reto del mensaje · ${r.de}`;
+/** Los de toda la comunidad (el de la semana y el de cada día de La Biblia en un año) y los de un grupo o una iglesia. */
+const deLaComunidad = (r: RetoVista) => r.tipo === 'semana' || r.tipo === 'dia';
 
 function salir() {
   navigate(() => (router.canGoBack() ? router.back() : router.replace('/comunidades')), 'back');
@@ -256,7 +267,10 @@ function Portada({
       ? `Del mensaje${reto.pasaje && reto.pasaje !== reto.titulo ? ` sobre ${reto.pasaje}` : ''}. Repasa lo que escuchaste y mira cómo respondió tu iglesia.`
       : reto.tipo === 'semana'
         ? t('Cada semana, un capítulo para repasar con toda la comunidad de Zarza. Esta semana, {pasaje}.', { pasaje: reto.pasaje })
-        : `${reto.pasaje ?? t('El capítulo')} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
+        : reto.tipo === 'dia'
+          ? t('La lectura de este día, repasada con todos los que leen la Biblia en un año en Zarza. Cada día trae una pregunta de juego distinta.')
+          : `${reto.pasaje ?? t('El capítulo')} con tu grupo. Repasen juntos y vean qué respondió cada uno.`;
+  const especial = reto.preguntas.find((q) => q.juego)?.juego;
   const filas: { icono: ReactNode; titulo: string; detalle: string }[] = [
     ...(lectura && !reto.terminado
       ? [
@@ -270,7 +284,11 @@ function Portada({
     {
       icono: <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{reto.preguntas.length}</Text>,
       titulo: t('Preguntas de opción múltiple.'),
-      detalle: t('Después de cada una ves la respuesta, el versículo y qué eligieron los demás.'),
+      detalle: especial
+        ? t('Una de ellas es de «{juego}». Después de cada una ves la respuesta, el versículo y qué eligieron los demás.', {
+            juego: t(NOMBRE_JUEGO[especial].kicker),
+          })
+        : t('Después de cada una ves la respuesta, el versículo y qué eligieron los demás.'),
     },
     {
       icono: <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>1</Text>,
@@ -300,7 +318,7 @@ function Portada({
           ) : null}
           <Text style={[styles.kicker, { color: colors.warm }]}>{kicker(reto)}</Text>
           <Text style={[styles.tituloGrande, { color: colors.text }]} accessibilityRole="header">
-            {reto.titulo}
+            {reto.tipo === 'dia' && reto.pasaje ? reto.pasaje : reto.titulo}
           </Text>
           <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 24 }}>{descripcion}</Text>
         </View>
@@ -381,6 +399,10 @@ function Pregunta({
   const [error, setError] = useState<string | null>(null);
   const pct = useMemo(() => porcentajes(res?.votos ?? null), [res]);
   const ultima = i + 1 >= reto.preguntas.length;
+  // La ruleta del reto del día: se gira primero y la pregunta aparece cuando para (la casilla es la de todos ese día).
+  const casilla = q.juego === 'ruleta' ? RULETA.findIndex((c) => c.categoria === q.categoria && c.nivel === q.nivel) : -1;
+  const [giro, setGiro] = useState(0);
+  const [parada, setParada] = useState(false);
 
   const elegir = async (n: number) => {
     if (res || enviando !== null) return;
@@ -403,9 +425,37 @@ function Pregunta({
     lectura &&
     leerEnLector(reto.codigo, lectura, delOriginal, marcar !== null && (lectura.from === null || (marcar >= lectura.from && marcar <= (lectura.to ?? lectura.from))) ? marcar : null);
 
+  if (casilla >= 0 && !res && !parada)
+    return (
+      <Appear style={{ gap: 14 }}>
+        <Text style={[styles.kicker, { color: colors.warm }]}>{`Pregunta ${i + 1} · ${t(NOMBRE_JUEGO.ruleta.kicker)}`}</Text>
+        <Text style={[styles.pregunta, { color: colors.text }]} accessibilityRole="header">
+          {t('Gira la ruleta')}
+        </Text>
+        <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22 }}>
+          {t('Ella elige qué clase de pregunta te toca: lo que dice el texto, qué significa, el tema o para la vida. Los puntos dicen qué tan difícil es.')}
+        </Text>
+        <Rueda casilla={giro ? casilla : null} giro={giro} sinPuntos onParada={() => setParada(true)} />
+        <Leyenda />
+        <DSBoton
+          colors={colors}
+          label={giro ? t('Girando…') : t('Girar la ruleta')}
+          ocupado={giro > 0}
+          onPress={() => setGiro(1)}
+          testID="reto-girar"
+        />
+      </Appear>
+    );
+
   return (
     <Appear style={{ gap: 14 }}>
-      {!res && <Text style={[styles.kicker, { color: colors.warm }]}>Pregunta {i + 1}</Text>}
+      {casilla >= 0 && <CasillaPill casilla={casilla} sinPuntos />}
+      {!res && (
+        <Text style={[styles.kicker, { color: colors.warm }]}>
+          {q.juego ? `Pregunta ${i + 1} · ${t(NOMBRE_JUEGO[q.juego].kicker)}` : `Pregunta ${i + 1}`}
+        </Text>
+      )}
+      {!res && q.juego && <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: -6 }}>{t(NOMBRE_JUEGO[q.juego].ayuda)}</Text>}
       <Text style={[res ? styles.preguntaChica : styles.pregunta, { color: colors.text }]} accessibilityRole="header">
         {q.texto}
       </Text>
@@ -658,7 +708,7 @@ function Final({ reto, colors, onCambio }: { reto: RetoVista; colors: Colors; on
 
       <View style={[styles.muro, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-muro">
         <Text style={{ color: colors.text, fontSize: 15, fontWeight: '700' }}>
-          {reto.tipo === 'semana' ? 'Lo que respondió la comunidad' : reto.tipo === 'grupo' ? 'Lo que respondió tu grupo' : 'Lo que respondió tu iglesia'}
+          {deLaComunidad(reto) ? 'Lo que respondió la comunidad' : reto.tipo === 'grupo' ? 'Lo que respondió tu grupo' : 'Lo que respondió tu iglesia'}
         </Text>
         {mia && (
           <View style={[styles.respuesta, { borderColor: colors.border }]}>
@@ -731,6 +781,9 @@ const compartirReto = async (reto: RetoVista) => {
  */
 function lecturaDe(reto: RetoVista | null, books: Book[]): Lectura | null {
   if (!reto) return null;
+  // El día de La Biblia en un año son varios capítulos («Génesis 12–15»): se lee desde el primero.
+  if (reto.tipo === 'dia' && reto.libro && reto.capitulo)
+    return { book: reto.libro, chapter: reto.capitulo, from: null, to: null, titulo: reto.pasaje ?? `${reto.libro} ${reto.capitulo}` };
   const c = reto.pasaje && books.length ? leerCita(reto.pasaje, books) : null;
   if (c) {
     const desde = /:\d/.test(reto.pasaje ?? '') ? (c.from ?? null) : null;
@@ -1111,7 +1164,7 @@ function Repaso({ reto, verso, colors, onCita, onVer }: { reto: RetoVista; verso
 function MetaIglesia({ reto, colors }: { reto: RetoVista; colors: Colors }) {
   const m = metaColectiva(reto.presencia.total);
   if (!m) return null;
-  const quien = reto.tipo === 'semana' ? 'La comunidad' : reto.tipo === 'grupo' ? 'El grupo' : 'La iglesia';
+  const quien = deLaComunidad(reto) ? 'La comunidad' : reto.tipo === 'grupo' ? 'El grupo' : 'La iglesia';
   return (
     <View style={[styles.meta, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="reto-meta">
       <View style={styles.filaEntre}>

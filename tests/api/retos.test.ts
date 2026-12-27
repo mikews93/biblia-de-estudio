@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { capitulosDelDia, codigoRetoDia, fuentesDelDia } from '../../src/lib/retoDelDia';
 import { retoSemana } from '../../src/lib/retoTexto';
 import { client, DB_URL, ensureSchema, Post, prepareEnv, unique } from './helpers';
 
@@ -134,6 +135,53 @@ describe.skipIf(!DB_URL)('retos de preguntas', () => {
     await call('retoAbierta', { codigo: s.codigo, texto: 'Gracias', anonima: false }, ana.llave);
     const vb = await call('retoVer', { codigo: s.codigo }, beto.llave);
     expect(vb.json.reto.presencia.amigos).toContain(ana.nombre.split(' ')[0]);
+  });
+
+  it('el reto de cada día de La Biblia en un año: sale del repaso y de un juego, igual para todos y fuera de las tarjetas', async () => {
+    await sql`create table if not exists herramientas_ia (herramienta text not null, libro text not null, capitulo int not null,
+      texto text not null, fuentes jsonb not null, modelo text, creado timestamptz not null default now(), primary key (herramienta, libro, capitulo))`;
+    const anio = 2090;
+    const dia = 0;
+    const codigo = codigoRetoDia(anio, dia);
+    await sql`delete from retos where codigo = ${codigo}`;
+    const fuentes = fuentesDelDia(dia);
+    for (const f of fuentes) await sql`delete from herramientas_ia where herramienta = ${f.herramienta} and libro = ${f.libro} and capitulo = ${f.capitulo}`;
+
+    expect((await call('retoDelDia', { anio, dia: 9999 })).status).toBe(400);
+    const falta = await call('retoDelDia', { anio, dia });
+    expect(falta.json.pendientes).toEqual(fuentes);
+
+    // El juego del día 0 es la ruleta: preguntas con su casilla.
+    const RULETA = `C: tema\nN: 2\nP: ¿Qué enseña el capítulo?\nA) Uno\nB) Dos\nC) Tres\nD) Cuatro\nR: C\nV: Génesis 3:15`;
+    for (const f of fuentes)
+      await sql`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes)
+        values (${f.herramienta}, ${f.libro}, ${f.capitulo}, ${f.herramienta === 'repaso' ? REPASO : RULETA}, '[]')`;
+    const listo = await call('retoDelDia', { anio, dia });
+    expect(listo.json).toEqual({ codigo });
+    const t = randomUUID();
+    const ver = await call('retoVer', { codigo, participante: t });
+    expect(ver.json.reto).toMatchObject({ tipo: 'dia', de: 'Zarza', tarea: null, titulo: 'La Biblia en un año · Día 1' });
+    // Con los datos de la app, el nombre del libro (sin ellos, su id).
+    expect(ver.json.reto.pasaje).toMatch(/^(Génesis|gen) 1–5$/);
+    const [l0, c0] = capitulosDelDia(dia)[0];
+    expect(ver.json.reto).toMatchObject({ libro: l0, capitulo: c0 });
+    const preguntas = ver.json.reto.preguntas as { juego?: string; categoria?: string; nivel?: number }[];
+    expect(preguntas).toHaveLength(6);
+    expect(preguntas.filter((p) => p.juego)).toEqual([expect.objectContaining({ juego: 'ruleta', categoria: 'tema', nivel: 2 })]);
+
+    // Lo empiezo y no sale en mis tarjetas de retos (se llega desde el plan).
+    await call('retoResponder', { codigo, participante: t, pregunta: 0, opcion: 1 });
+    const mios = await call('retosParaMi', { participante: t });
+    expect(mios.json.retos.map((r: { codigo: string }) => r.codigo)).not.toContain(codigo);
+
+    // Si la IA no pudo con el juego, se arma sin él.
+    const otro = codigoRetoDia(anio, 1);
+    await sql`delete from retos where codigo = ${otro}`;
+    for (const f of fuentesDelDia(1)) await sql`delete from herramientas_ia where herramienta = ${f.herramienta} and libro = ${f.libro} and capitulo = ${f.capitulo}`;
+    for (const f of fuentesDelDia(1).filter((x) => x.herramienta === 'repaso'))
+      await sql`insert into herramientas_ia (herramienta, libro, capitulo, texto, fuentes) values ('repaso', ${f.libro}, ${f.capitulo}, ${REPASO}, '[]')`;
+    expect((await call('retoDelDia', { anio, dia: 1 })).json.pendientes).toHaveLength(1);
+    expect((await call('retoDelDia', { anio, dia: 1, sinJuego: true })).json).toEqual({ codigo: otro });
   });
 
   it('el reto de un grupo avisa al grupo y aparece en sus retos', async () => {
