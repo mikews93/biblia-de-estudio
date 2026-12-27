@@ -11,7 +11,7 @@
  * que la app sabe recibir, se sube PROTOCOLO y el servidor adapta lo que manda a las apps de antes (mira PASOS_DESDE).
  * Las apps que no mandan la cabecera son de antes del 2026-12-20: protocolo 1.
  */
-export const PROTOCOLO = 2;
+export const PROTOCOLO = 3;
 export const CABECERA_PROTOCOLO = 'X-Zarza-Protocolo';
 
 /** El protocolo que dice entender quien pide; 1 si no lo dice. */
@@ -35,7 +35,8 @@ export type TipoPaso =
   | 'biblioteca'
   | 'edades'
   | 'numeros'
-  | 'recorrido';
+  | 'recorrido'
+  | 'imagenes';
 
 /**
  * Desde qué protocolo entiende la app cada paso de investigación, y cómo se le cuenta a una app anterior: el paso más
@@ -57,6 +58,8 @@ export const PASOS_DESDE: Record<TipoPaso, { desde: number; antes?: TipoPaso }> 
   edades: { desde: 2, antes: 'buscar' },
   numeros: { desde: 2, antes: 'buscar' },
   recorrido: { desde: 2, antes: 'temas' },
+  // 3 (2026-12-27): las acuarelas que la IA enseña como cita (⦅imagen:…⦆; las apps de antes no las dibujan)
+  imagenes: { desde: 3, antes: 'diccionario' },
 };
 
 /** El paso tal como lo entiende una app con ese protocolo. */

@@ -133,6 +133,9 @@ def elegir(imgs, en, oid):
 def main():
     ffr = entradas_ffr()
     imgs = imagenes_ubs()
+    # Los nombres en español (nombres.json, como los llama la RV1909 cuando se puede): el título de la imagen de UBS a
+    # veces es de otra cosa (el denario traía «Tiberio»).
+    nombres = json.loads((AQUI / 'nombres.json').read_text(encoding='utf-8'))
     catalogo = {}
     for oid, e in ffr.items():
         suyas = [i for i in imgs if oid in i['temas']]
@@ -141,12 +144,15 @@ def main():
         i = elegir(suyas, e['en'], oid)
         refs = list(dict.fromkeys(e['refs'] + [r for s in suyas for r in s['refs']]))
         catalogo[oid] = {
-            'tipo': e['tipo'], 'en': e['en'], 'es': i['es'], 'desc': i['desc'], 'texto': e['texto'], 'refs': refs,
+            'tipo': e['tipo'], 'en': e['en'], 'es': nombres.get(oid) or i['es'], 'desc': i['desc'], 'texto': e['texto'], 'refs': refs,
             'fuente': {k: i[k] for k in ('id', 'url', 'credito', 'licencia')},
         }
     extras = json.loads((AQUI / 'extras.json').read_text(encoding='utf-8'))
     for oid, e in extras.items():
-        catalogo[oid] = {**e, 'fuente': e.get('fuente')}
+        catalogo[oid] = {**e, 'es': nombres.get(oid) or e['es'], 'fuente': e.get('fuente')}
+    faltan = [k for k in catalogo if k not in nombres]
+    if faltan:
+        print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')
     (AQUI / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     por_tipo = {}
     for e in catalogo.values():

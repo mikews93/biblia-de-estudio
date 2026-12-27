@@ -112,19 +112,42 @@ export function leerMarca(linea: string): Grafica | null {
   return null;
 }
 
+// ---------------------------------------------------------------- Imágenes como cita
+
+/** Una acuarela de la app (pipeline/acuarelas) en su propia línea: ⦅imagen:flora-2.8⦆. La app la enseña como una cita,
+ * con su nombre y su crédito (components/ImagenCita.tsx). */
+export const MARCA_IMAGEN = /^⦅imagen:([a-z0-9][a-z0-9.-]{2,60})⦆$/;
+
+export const marcaImagen = (id: string) => `⦅imagen:${id}⦆`;
+
+/** El id de la acuarela de una marca, o null. */
+export function leerImagen(linea: string): string | null {
+  return linea.trim().match(MARCA_IMAGEN)?.[1] ?? null;
+}
+
 /** Quita del texto de la IA las marcas que no dio una herramienta en esta respuesta ni estaban ya en la conversación:
- * así ninguna gráfica sale de cifras inventadas. */
+ * así ninguna gráfica sale de cifras inventadas. Las de imagen se quedan si la acuarela existe («imagenes»), y como
+ * mucho tres por respuesta. */
 export function soloMarcasDadas(
   texto: string,
   dadas: Set<string>,
   antes: string,
+  imagenes?: Set<string>,
 ): string {
   if (!texto.includes("⦅")) return texto;
+  const vistas = new Set<string>();
   return texto
-    .replace(/⦅[^⦆\n]*⦆/g, (m) =>
-      leerMarca(m) && (dadas.has(m) || antes.includes(m)) ? m : "",
-    )
-    .replace(/\n{3,}/g, "\n\n");
+    .replace(/⦅[^⦆\n]*⦆/g, (m) => {
+      const img = leerImagen(m);
+      if (img) {
+        if (!(imagenes?.has(img) || dadas.has(m)) || vistas.has(img) || vistas.size >= 3) return "";
+        vistas.add(img);
+        return m;
+      }
+      return leerMarca(m) && (dadas.has(m) || antes.includes(m)) ? m : "";
+    })
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/\n{2,}$/, "");
 }
 
 // ---------------------------------------------------------------- Series para las gráficas

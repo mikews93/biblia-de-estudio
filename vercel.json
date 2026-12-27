@@ -12,7 +12,7 @@
   ],
   "functions": {
     "api/estudiar.ts": {
-      "includeFiles": "dist/data/{books.json,versions.json,text/rv1909/**,interlinear/**,xrefs/**,concordance/**,palabras/**,fichas/indice.json,fichas/cap/**,fichas/f/**,descubrir/**}",
+      "includeFiles": "dist/data/{books.json,versions.json,text/rv1909/**,interlinear/**,xrefs/**,concordance/**,palabras/**,fichas/indice.json,fichas/cap/**,fichas/f/**,descubrir/**,acuarelas/**}",
       "maxDuration": 300,
       "excludeFiles": "dist/**"
     },
