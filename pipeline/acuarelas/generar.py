@@ -83,15 +83,36 @@ def prompt(e):
 
 
 def imagen(url):
-    # Wikimedia responde 403 a Cloudflare (pide un User-Agent propio): la bajamos aquí y va como data URI.
-    if 'wikimedia.org' not in url:
-        return url
+    # La bajamos aquí y va como data URI: Wikimedia responde 403 a Cloudflare, el banco de fotos le da 413 con las
+    # imágenes grandes y a veces 502. Reducida a 1280 px en JPEG cabe siempre.
     import base64
+    import io
+    import time
     import urllib.request
+    from PIL import Image
+    # El banco de fotos sirve el original en /0x0/ y da 413 o 502 con las grandes; /1200x1200/ es su versión reducida.
+    url = url.replace('cloudfront.net/0x0/', 'cloudfront.net/1200x1200/')
     pedido = urllib.request.Request(url, headers={'User-Agent': 'biblia-de-estudio-acuarelas/1.0'})
-    with urllib.request.urlopen(pedido, timeout=60) as r:
-        tipo = r.headers.get_content_type()
-        return f'data:{tipo};base64,{base64.b64encode(r.read()).decode()}'
+    for intento in range(3):
+        try:
+            with urllib.request.urlopen(pedido, timeout=60) as r:
+                crudo = r.read()
+            break
+        except OSError:
+            if intento == 2:
+                raise
+            time.sleep(5 * (intento + 1))
+    foto = Image.open(io.BytesIO(crudo))
+    if foto.mode in ('RGBA', 'LA', 'P'):
+        fondo = Image.new('RGB', foto.size, 'white')
+        foto = foto.convert('RGBA')
+        fondo.paste(foto, mask=foto.split()[-1])
+        foto = fondo
+    foto = foto.convert('RGB')
+    foto.thumbnail((1280, 1280))
+    salida = io.BytesIO()
+    foto.save(salida, 'JPEG', quality=88)
+    return f'data:image/jpeg;base64,{base64.b64encode(salida.getvalue()).decode()}'
 
 
 def pedir(e):
