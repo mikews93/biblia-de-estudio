@@ -82,13 +82,25 @@ def prompt(e):
     return f'{ESTILO}\n\n{DESDE_TEXTO.format(nombre=nombre, texto=e["texto"])}'
 
 
+def imagen(url):
+    # Wikimedia responde 403 a Cloudflare (pide un User-Agent propio): la bajamos aquí y va como data URI.
+    if 'wikimedia.org' not in url:
+        return url
+    import base64
+    import urllib.request
+    pedido = urllib.request.Request(url, headers={'User-Agent': 'biblia-de-estudio-acuarelas/1.0'})
+    with urllib.request.urlopen(pedido, timeout=60) as r:
+        tipo = r.headers.get_content_type()
+        return f'data:{tipo};base64,{base64.b64encode(r.read()).decode()}'
+
+
 def pedir(e):
     entrada = {'aspect_ratio': '4:3'}
     if e.get('guia'):
         import os
         entrada['image_input'] = [GUIAS_URL.format(rama=os.environ.get('GUIAS_RAMA', 'dev'), ruta=e['guia'])]
     elif e.get('fuente'):
-        entrada['image_input'] = [e['fuente']['url']]
+        entrada['image_input'] = [imagen(e['fuente']['url'])]
     return ilus.pedir(MODELO, prompt(e), entrada)
 
 

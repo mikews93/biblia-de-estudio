@@ -21650,7 +21650,13 @@
    "heb.11.7",
    "1pe.3.20"
   ],
-  "fuente": null,
+  "fuente": {
+   "id": "File:Ark Encounter exterior.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ark_Encounter_exterior.jpg/1280px-Ark_Encounter_exterior.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ark_Encounter_exterior.jpg",
+   "credito": "Acdixon, vía Wikimedia Commons",
+   "licencia": "CC0"
+  },
   "precisa": true,
   "revisar": [
    "casco de barco de madera, fondo plano, proa levantada",

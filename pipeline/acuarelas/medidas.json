@@ -708,7 +708,14 @@
    "abertura bajo el techo",
    "3 pisos",
    "sin personas ni letras"
-  ]
+  ],
+  "fuente": {
+   "id": "File:Ark Encounter exterior.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ark_Encounter_exterior.jpg/1280px-Ark_Encounter_exterior.jpg",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Ark_Encounter_exterior.jpg",
+   "credito": "Acdixon, vía Wikimedia Commons",
+   "licencia": "CC0"
+  }
  },
  "templo-salomon": {
   "desc": "La casa medía 60 codos de largo, 20 de ancho y 30 de alto (unos 27 × 9 × 13,5 m), de piedra labrada y cedro, con un pórtico de 20 codos de ancho al frente, cámaras de tres pisos alrededor y las dos columnas de bronce Jaquín y Boaz, de 18 codos, con capiteles de lirio y granadas. En el atrio, el altar de bronce de 20 × 20 × 10 codos y el mar sobre doce bueyes (1 R 6-7; 2 Cr 3-4).",
