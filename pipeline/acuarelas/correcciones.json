@@ -1,0 +1,40 @@
+{
+ "_nota": "Correcciones tras revisar las láminas una por una (Mike 2026-12-27: extra cuidadosos). catalogo.py las aplica al final. «corregir» se agrega al final del prompt (generar.py); «sin_foto»: la foto de referencia era el problema (gato de raza, bisonte americano, objetos o gente modernos) y la lámina se pinta desde el texto, sin su crédito; los demás campos reemplazan a los del catálogo.",
+ "fauna-2.9": {
+  "corregir": "Correction: paint a common cat of the ancient Near East, a short-haired striped tabby or plain brownish cat like the African wild cat, with NO collar or any accessory. NOT a Siamese or other modern breed.",
+  "sin_foto": true
+ },
+ "fauna-2.34": {
+  "corregir": "Correction: this is the AUROCHS (Bos primigenius), the extinct wild ox: a huge, powerful bull, black or very dark brown with a pale stripe along the back, long forward-curving horns, standing in open country. NOT an American bison, NOT a water buffalo, NO hump.",
+  "sin_foto": true,
+  "es": "Toro salvaje (uro)",
+  "desc": "El uro (Bos primigenius), el toro salvaje que vivía en tierras de la Biblia y hoy está extinguido",
+  "texto": "It was most probably the aurochs (Bos primigenius): an enormous wild bull, black or dark brown, with long horns curving forward, hunted by Assyrian kings and now extinct. Since the beginning of the twentieth century re’em has been translated as “wild ox” in English versions, following the original suggestion made by Canon Tristram in the previous century. However, there are problems connected with this rendering. The usual justifications for this translation are a) that the Akkadian equivalent word rimu refers to the wild ox or Aurochs Bos primigenius, which was frequently hunted by Akkadian kings and b) that wild ox or aurochs fits the description of the wild untameable animal referred to in the Bible. Both of these arguments have weaknesses from a zoological point of view and the linguistic argument is also debatable. Firstly, the aurochs hunted by the Akkadian kings was an animal found in high rainfall areas with forests. In historical times it was found only in the wooded areas of central and southeastern Europe Armenia (including the southern coastla",
+  "nota": "La palabra hebrea re'em (Nm 23:22; Job 39:9-10; Sal 92:10) se ha traducido como «búfalo», «unicornio» o «toro salvaje». Lo más probable es que fuera el uro, un toro salvaje enorme de cuernos largos, hoy extinguido, que aparece en relieves asirios."
+ },
+ "realia-1.2.3": {
+  "corregir": "Correction: show only the stone feeding troughs and the rows of stone pillars of the stables of Megiddo. NO horse, NO wire sculpture or outline drawing of an animal."
+ },
+ "realia-1.11.2": {
+  "corregir": "Correction: the anvil carries NO numbers, letters, dates or inscriptions of any kind."
+ },
+ "realia-3.1.2.4": {
+  "corregir": "Correction: show an ancient wooden door of planks held by cross battens, turning on pivot hinges (a post at the edge set in stone sockets), set in a stone doorway with its wooden doorposts. NO modern paneled door, NO door handle, knob, lock or metal hinges.",
+  "sin_foto": true
+ },
+ "realia-3.8": {
+  "corregir": "Correction: an ancient well with a round curb of rough stones, a clay water jar and a rope; at most one woman in an ancient tunic and head covering drawing water with a jar. NO wooden buckets with staves, NO modern or nineteenth-century clothes.",
+  "sin_foto": true
+ },
+ "realia-3.16": {
+  "corregir": "Correction: show only the watchman's booth of leafy branches in a vineyard, empty or with a man in a plain ancient tunic. NO waistcoat, NO baggy Ottoman trousers, NO modern clothes."
+ },
+ "realia-5.3": {
+  "corregir": "Correction: an ancient lantern: a cylinder of fired clay or of pierced metal with an opening in one side, holding a small clay oil lamp whose flame glows inside. NO glass, NO modern metal frame or handle ring.",
+  "sin_foto": true
+ },
+ "realia-5.7": {
+  "corregir": "Correction: a low ancient table about 30 cm high (or a mat) with bread, olives, figs and a clay bowl, on a floor of beaten earth; if any people appear, they sit or recline on the floor in plain ancient tunics and mantles. NO modern clothes, NO skullcaps, NO printed scarves, NO chairs.",
+  "sin_foto": true
+ }
+}

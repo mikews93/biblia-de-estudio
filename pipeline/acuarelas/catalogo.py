@@ -190,8 +190,20 @@ def main():
         }
         if m.get('guia'):
             catalogo[oid]['guia'] = m['guia']
-        if m.get('nota'):
-            catalogo[oid]['nota'] = m['nota']
+        for campo in ('nota', 'estilo'):
+            if m.get(campo):
+                catalogo[oid][campo] = m[campo]
+    # Lo que se corrigió al revisar las láminas una por una (correcciones.json): el prompt extra, las fotos descartadas
+    # y los nombres o textos que estaban mal (el bisonte americano que era el uro).
+    correcciones = json.loads((AQUI / 'correcciones.json').read_text(encoding='utf-8'))
+    for oid, c in correcciones.items():
+        if oid.startswith('_') or oid not in catalogo:
+            continue
+        e = {**catalogo[oid], **{k: v for k, v in c.items() if k != 'sin_foto'}}
+        if c.get('sin_foto') and e.get('fuente'):
+            e['fuente_descartada'] = e['fuente']
+            e['fuente'] = None
+        catalogo[oid] = e
     faltan = [k for k in catalogo if k not in nombres and not k.startswith('lugar-')]
     if faltan:
         print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')

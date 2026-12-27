@@ -3874,6 +3874,7 @@
   "refs": [
    "ezk.5.17"
   ],
+  "fuente": null,
   "corregir": "Correction: paint a common cat of the ancient Near East, a short-haired striped tabby or plain brownish cat like the African wild cat, with NO collar or any accessory. NOT a Siamese or other modern breed.",
   "fuente_descartada": {
    "id": "WEB-0117_cat",
@@ -6740,14 +6741,15 @@
    "psa.92.11",
    "isa.34.7"
   ],
+  "fuente": null,
   "corregir": "Correction: this is the AUROCHS (Bos primigenius), the extinct wild ox: a huge, powerful bull, black or very dark brown with a pale stripe along the back, long forward-curving horns, standing in open country. NOT an American bison, NOT a water buffalo, NO hump.",
+  "nota": "La palabra hebrea re'em (Nm 23:22; Job 39:9-10; Sal 92:10) se ha traducido como «búfalo», «unicornio» o «toro salvaje». Lo más probable es que fuera el uro, un toro salvaje enorme de cuernos largos, hoy extinguido, que aparece en relieves asirios.",
   "fuente_descartada": {
    "id": "WEB-0073_bison",
    "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0073_bison.jpg",
    "credito": "katsrcool from Edmond, OK, USA (Majestic Bison), CC BY 2.0, via Wikimedia Commons",
    "licencia": "CC BY 2.0"
-  },
-  "nota": "La palabra hebrea re'em (Nm 23:22; Job 39:9-10; Sal 92:10) se ha traducido como «búfalo», «unicornio» o «toro salvaje». Lo más probable es que fuera el uro, un toro salvaje enorme de cuernos largos, hoy extinguido, que aparece en relieves asirios."
+  }
  },
  "fauna-2.35": {
   "tipo": "fauna",
@@ -13453,6 +13455,7 @@
    "ezk.45.19",
    "ezk.46.2"
   ],
+  "fuente": null,
   "corregir": "Correction: show an ancient wooden door of planks held by cross battens, turning on pivot hinges (a post at the edge set in stone sockets), set in a stone doorway with its wooden doorposts. NO modern paneled door, NO door handle, knob, lock or metal hinges.",
   "fuente_descartada": {
    "id": "OAI-0030_threshold_sp",
@@ -13972,6 +13975,7 @@
    "jhn.4.11",
    "jhn.4.12"
   ],
+  "fuente": null,
   "corregir": "Correction: an ancient well with a round curb of rough stones, a clay water jar and a rope; at most one woman in an ancient tunic and head covering drawing water with a jar. NO wooden buckets with staves, NO modern or nineteenth-century clothes.",
   "fuente_descartada": {
    "id": "WEB-0938_water_drawing",
@@ -19872,6 +19876,7 @@
   "refs": [
    "jhn.18.3"
   ],
+  "fuente": null,
   "corregir": "Correction: an ancient lantern: a cylinder of fired clay or of pierced metal with an opening in one side, holding a small clay oil lamp whose flame glows inside. NO glass, NO modern metal frame or handle ring.",
   "fuente_descartada": {
    "id": "WEB-0473_lantern",
@@ -20020,6 +20025,7 @@
    "rom.11.9",
    "1co.10.21"
   ],
+  "fuente": null,
   "corregir": "Correction: a low ancient table about 30 cm high (or a mat) with bread, olives, figs and a clay bowl, on a floor of beaten earth; if any people appear, they sit or recline on the floor in plain ancient tunics and mantles. NO modern clothes, NO skullcaps, NO printed scarves, NO chairs.",
   "fuente_descartada": {
    "id": "WEB-0476_meal",
