@@ -36,6 +36,16 @@ const plan = (dias) => ({
   ...(dias === porDia.length ? { finished: '2027-12-31' } : {}),
 });
 
+// Una cuenta nueva por contexto (los sellos se sincronizan con la cuenta) para ver la foto con el aro del camino y el
+// nombre en el certificado.
+const nuevaCuenta = async () => (
+  await fetch(`${BASE}/api/comunidades`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accion: 'registrarse', nombre: 'Mike Blanco', correo: `capturas-${Date.now()}@prueba.test`, clave: 'clave-segura-1' }),
+  })
+).json();
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 async function nuevo({ tema, desktop, dias, fecha }) {
   const scheme = { colorScheme: tema === 'oscuro' ? 'dark' : 'light', locale: 'es-CO' };
@@ -44,19 +54,30 @@ async function nuevo({ tema, desktop, dias, fecha }) {
   );
   const p = await ctx.newPage();
   await p.clock.install({ time: new Date(fecha) });
-  await p.addInitScript((planes) => {
+  await p.addInitScript(([planes, cu]) => {
     localStorage.setItem('planes', planes);
+    localStorage.setItem('cuenta', cu);
     localStorage.setItem('deslizar-guia', '1');
     localStorage.setItem('bienvenida-vista', '1');
-  }, JSON.stringify({ plans: [plan(dias)] }));
+  }, [JSON.stringify({ plans: [plan(dias)] }), JSON.stringify(await nuevaCuenta())]);
   return p;
+}
+
+/** Cierra las tarjetas de sello nuevo que van bajando (una por sello ganado) para que no tapen la captura. */
+async function cerrar(p) {
+  for (let i = 0; i < 16; i++) {
+    await wait(i ? 900 : 1600);
+    const x = p.getByTestId('celebracion').getByLabel('Cerrar');
+    if (!(await x.isVisible().catch(() => false))) return;
+    await x.click().catch(() => {});
+  }
 }
 
 async function camino(p, nombre) {
   await p.goto(`${BASE}/planes/biblia-anio`);
   const titulo = p.getByText('El camino de la historia', { exact: true });
   await titulo.waitFor({ timeout: 30000 });
-  await wait(2500); // la tarjeta del sello nuevo baja y se va
+  await cerrar(p);
   await titulo.scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, -80));
   await wait(800);
@@ -74,8 +95,15 @@ for (const [tema, desktop, pre] of [
 
   p = await nuevo({ tema, desktop, dias: 20, fecha: '2027-01-28T20:00:00' });
   await camino(p, `${pre}-2-dia-20`);
+  await p.goto(`${BASE}/cuenta`);
+  await p.getByTestId('aro-del-camino').first().waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.screenshot({ path: `${OUT}/${pre}-6-foto-dia-20.png` });
+  await p.goto(`${BASE}/planes/biblia-anio`);
+  await p.getByText('El camino de la historia', { exact: true }).waitFor({ timeout: 30000 });
+  await cerrar(p);
   if (!desktop) {
-    await p.getByText(/Ver el camino entero/).click();
+    await p.getByText(/Ver el camino entero/).click({ timeout: 10000 });
     await wait(900);
     await p.screenshot({ path: `${OUT}/${pre}-3-camino-entero.png`, fullPage: false });
   }
@@ -84,8 +112,16 @@ for (const [tema, desktop, pre] of [
   p = await nuevo({ tema, desktop, dias: porDia.length, fecha: '2027-12-31T20:00:00' });
   await camino(p, `${pre}-4-terminado`);
   await p.goto(`${BASE}/sellos?sello=anio-completa`);
-  await wait(3000);
+  await cerrar(p);
   await p.screenshot({ path: `${OUT}/${pre}-5-sello-final.png` });
+  await p.goto(`${BASE}/certificado`);
+  await p.getByTestId('certificado').waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.screenshot({ path: `${OUT}/${pre}-7-certificado.png` });
+  await p.goto(`${BASE}/cuenta`);
+  await p.getByTestId('aro-del-camino').first().waitFor({ timeout: 30000 });
+  await cerrar(p);
+  await p.screenshot({ path: `${OUT}/${pre}-8-foto-terminado.png` });
   await p.context().close();
 }
 await browser.close();
