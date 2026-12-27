@@ -10322,9 +10322,14 @@
   "tipo": "realia",
   "en": "Measuring rod, measuring line",
   "es": "Caña y cordel de medir",
-  "desc": "Los agrimensores miden una parcela de tierra utilizando cuerdas con nudos atados a intervalos regulares (facsímil, pintado por Charles K. Wilkinson; tumba de Menna, original ca. 1400-1352 a. C.)",
-  "texto": "The measuring rod/line was an instrument used for measuring length. It could be a reed, stick, or rope. ——— The equivalent for “measuring rod” may be simply “measuring stick” or “stick with which to count the distance.” H01202101300012: The declaration of judgment in this verse was given before the capture and exile of Judah but after the defeat of the northern kingdom with its capital in Samaria. The “measuring line” is used as a device to indicate that the sins of the southern kingdom with its capital in Jerusalem are just as bad as those of the northern kingdom with its capital Samaria. Some common-language translations choose to drop the image of the “measuring line” in favor of a direct statement of the essence of the judgment; for example, the first half of this verse in CEV reads “Jerusalem is as sinful as Ahab and the people of Samaria were” (see 1.8.5 Plumb line<REALIA:1.8.5>). ",
+  "desc": "La caña de medir del varón que vio Ezequiel medía seis codos largos, de un codo y un palmo cada uno, y llevaba también un cordel de lino (Ez 40:3-5).",
+  "texto": "The measuring reed of Ezekiel 40:3-5: a straight measuring rod of reed, six long cubits long (about 3.1 m), marked at equal intervals by small notches, lying beside a coiled linen measuring cord, on the stone threshold of a great gateway. No people, no text, no numbers.",
   "refs": [
+   "eze.40.3",
+   "eze.40.5",
+   "rev.11.1",
+   "rev.21.15",
+   "zec.2.1",
    "2sa.8.2",
    "1ki.7.15",
    "1ki.7.23",
@@ -10347,12 +10352,13 @@
    "zec.1.16",
    "zec.2.5"
   ],
-  "fuente": {
-   "id": "WEB-0360_measuring_line",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0360_measuring_line.jpg",
-   "credito": "Metropolitan Museum of Art, Public domain",
-   "licencia": "Dominio público"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "caña recta con marcas",
+   "cordel de lino",
+   "sin personas ni números"
+  ]
  },
  "realia-1.9.1": {
   "tipo": "realia",
@@ -15066,9 +15072,12 @@
   "tipo": "realia",
   "en": "Jewish Temple",
   "es": "El templo de Jerusalén",
-  "desc": "La concepción de un artista del templo de Ezequiel",
-  "texto": "The Temple was the building in Jerusalem in which God was regarded as dwelling and where he was worshiped. From the time it was first built by Solomon, it was the center of worship for the Jewish people. In Jewish history three temples were constructed, all of them quite different from the others. The first Temple, built by Solomon, was destroyed in 587/586 B.C. A new, more modest Temple was built about seventy years later by Zerubbabel and lasted until almost the time of the New Testament, when it was rebuilt by Herod the Great. This third structure was only completed about 63 A.D. and was destroyed by the Roman army seven years later. ——— There are, in fact, four different Jewish temples in the Bible: those built by Solomon, Zerubbabel, and Herod the Great, and the vision of an ideal Temple in the last chapters of Ezekiel. While the same word should be used for all of them, it will be ",
+  "desc": "El templo que conoció Jesús, como lo describen Josefo y la Misná: el santuario de piedra blanca y oro sobre el gran atrio de los gentiles rodeado de pórticos.",
+  "texto": "Herod's Temple in Jerusalem in the time of Jesus, as Josephus and the Mishnah (Middot) describe, seen from inside the Court of the Gentiles: the sanctuary rises behind the inner court walls, its front a broad square facade, as tall as it is wide, of white stone covered with plates of gold that shine in the sun, an open entrance with a golden vine above the doorway; before it, in the priests' court, the great altar of unhewn stones with a ramp and smoke rising; a stone balustrade (soreg) separates the outer court; long colonnaded porticoes around the vast stone-paved court. Morning light. No people close up, no text.",
   "refs": [
+   "joh.2.20",
+   "mar.13.1",
+   "luk.21.5",
    "ezk.40.5",
    "ezk.40.7",
    "ezk.40.8",
@@ -15133,7 +15142,6 @@
    "luk.19.45",
    "luk.19.47",
    "luk.20.1",
-   "luk.21.5",
    "luk.21.37",
    "luk.21.38",
    "luk.22.52",
@@ -15176,20 +15184,25 @@
    "act.26.21",
    "1co.9.13"
   ],
-  "fuente": {
-   "id": "UBS-0019_temple_ezekiel",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/UBS/UBS-0019_temple_ezekiel.jpg",
-   "credito": "Deutsche Bibelgesellschaft, Stuttgart by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "santuario blanco y oro, fachada cuadrada",
+   "altar de piedra con rampa",
+   "pórticos y balaustrada",
+   "sin personas en primer plano ni letras"
+  ]
  },
  "realia-3.14.1.2": {
   "tipo": "realia",
   "en": "Colonnade, porch, covered walkway, stoa, portico",
   "es": "Pórtico",
-  "desc": "Maqueta de pasarela cubierta que rodea el templo de Herodes.",
-  "texto": "The porch was a covered colonnade, open normally on one side, where people could stand, sit, or walk, protected from the weather and the heat of the sun. It consisted of two parallel rows of columns that supported a roof. ——— In many parts of the world the closest equivalent for the Greek word stoa would be a verandah, an extensive type of porch. Such a porch may be rendered “long outside room” or “room made with pillars and open.” All of the above references except G04300500200030 are to “Solomon’s Porch,” which was probably located along the eastern edge of the Court of the Gentiles in the Temple complex.",
+  "desc": "En el templo había largos pórticos de columnas; Jesús enseñaba en el pórtico de Salomón, en el lado oriental (Jn 10:23; Hch 3:11).",
+  "texto": "Solomon's Porch of Herod's Temple (John 10:23): a long covered colonnade with a DOUBLE row of tall stone columns and a flat cedar-beamed roof, running along the east edge of the stone-paved Court of the Gentiles; through the columns the Mount of Olives across the valley; the white and gold sanctuary glimpsed to one side. Morning light. No people close up, no text.",
   "refs": [
+   "joh.10.23",
+   "act.3.11",
+   "act.5.12",
    "hag.1.2",
    "hag.1.4",
    "hag.1.8",
@@ -15330,44 +15343,55 @@
    "rev.16.17",
    "rev.21.22"
   ],
-  "fuente": {
-   "id": "PTZ-0074_temple_herod_covered_walkway",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/PRITZ/PTZ-0074_temple_herod_covered_walkway.jpg",
-   "credito": "Ray Pritz by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "doble hilera de columnas, techo de cedro",
+   "lado oriental, monte de los Olivos al fondo",
+   "sin personas en primer plano ni letras"
+  ]
  },
  "realia-3.14.1.4": {
   "tipo": "realia",
   "en": "Treasury, strongroom",
   "es": "Tesoro del templo",
-  "desc": "",
-  "texto": "The treasury was a place for storing valuables belonging to a king or other national authorities. The Temple in Jerusalem had its own treasury. There was no standard size or structure of a treasury. ——— The Hebrew word ’aron in H01201200901000 H01201201000012 and H01402400800014 H01402401000032 H01402401100016 refers to a large collection box. According to H01201200901000, a hole was cut in its “door.” This would refer to one surface of the box, presumably its top. People could bring their donations (not coins, which were not yet invented) and insert them into the box through the hole. The donations could then be removed by opening or removing the top. In some passages the Hebrew word ’otsar refers to treasure (for example, H01202401300014 H01401200900022), while in other places it indicates the place where treasure was stored, that is, a treasury (for example, H01202001300018 H014032027",
+  "desc": "En el atrio de las mujeres estaban las arcas de las ofrendas, donde la viuda echó dos blancas; la Misná cuenta trece, con boca en forma de trompeta (Mr 12:41-44; Shekalim 6:5).",
+  "texto": "The temple treasury offering chests of Herod's Temple (Mark 12:41-44) as the Mishnah (Shekalim 6:5) describes: a row of wooden chests standing against a stone wall in the Court of the Women, each topped by a bronze mouth shaped like an upturned trumpet (narrow at the top, widening downward); two tiny bronze coins lie on the stone edge of one. Colonnade behind. No people, no text.",
   "refs": [
+   "mar.12.41",
+   "mar.12.42",
+   "mar.12.43",
+   "luk.21.1",
+   "joh.8.20",
    "mat.4.5",
    "luk.4.9"
   ],
-  "fuente": {
-   "id": "PTZ-0075_pinnacle_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/PRITZ/PTZ-0075_pinnacle_sp.jpg",
-   "credito": "Ray Pritz by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "arcas con boca de trompeta de bronce",
+   "atrio de piedra",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.14.1.6": {
   "tipo": "realia",
   "en": "Curtain, veil, drape",
   "es": "El velo",
-  "desc": "",
-  "texto": "The veil was a hanging cloth that covered the entrance to a room or served as a divider between two parts of a room. In the Tabernacle and in the Temple, it hung in front of the Most Holy Place and divided the Most Holy Place from the Holy Place, standing directly in front of the Covenant Box. Some scholars say the veil did not hang but was draped over the top of the enclosure in which the Covenant Box stood, forming a kind of pavilion. The veil was woven of three colors of wool and one of linen and was decorated with figures of winged creatures. It was a heavy cloth (post-biblical Jewish tradition saying it was as thick as the width of a man’s hand). ——— In addition to shielding the Most Holy Place from view, the veil served the same purpose for the Covenant Box when it was being moved. When the Tabernacle was dismantled, the veil was lowered from the front (or above) directly onto the ",
+  "desc": "El velo se tejía de azul, púrpura, carmesí y lino torcido, con querubines bordados, colgado con ganchos de oro de cuatro columnas de acacia cubiertas de oro sobre basas de plata; separaba el Lugar Santo del Santísimo (Éx 26:31-33).",
+  "texto": "The veil of the tabernacle exactly as Exodus 26:31-33 describes: a great curtain woven of blue, purple and scarlet yarn and fine twined white linen, with cherubim skillfully worked into the weave, hanging by gold hooks from FOUR pillars of acacia wood overlaid with gold, each pillar standing on a SILVER base. In front of it, in the Holy Place, the small gold altar of incense with a thin line of smoke. Front view. No people, no text.",
   "refs": [
    "exo.26.31",
+   "exo.26.32",
    "exo.26.33",
+   "exo.36.35",
+   "exo.36.36",
+   "mat.27.51",
+   "heb.10.20",
    "exo.26.35",
    "exo.27.21",
    "exo.30.6",
    "exo.35.12",
-   "exo.36.35",
    "exo.38.27",
    "exo.39.34",
    "exo.40.3",
@@ -15384,19 +15408,19 @@
    "num.4.5",
    "num.18.7",
    "2ch.3.14",
-   "mat.27.51",
    "mrk.15.38",
    "luk.23.45",
    "heb.6.19",
-   "heb.9.3",
-   "heb.10.20"
+   "heb.9.3"
   ],
-  "fuente": {
-   "id": "OAI-0033_tabernacle_veil_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0033_tabernacle_veil_sp.jpg",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "azul, púrpura, carmesí y lino",
+   "querubines tejidos",
+   "4 columnas de oro sobre basas de plata, ganchos de oro",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.14.2": {
   "tipo": "realia",
@@ -15457,11 +15481,18 @@
   "tipo": "realia",
   "en": "Tabernacle",
   "es": "El tabernáculo",
-  "desc": "El tabernáculo móvil del desierto con atrio exterior (modelo del Parque Timnah)",
-  "texto": "The Tabernacle was a relatively large tent with a surrounding enclosed courtyard, used as a central place of worship by the Israelites prior to the building of the Temple. ——— The Hebrew and Greek terms listed above can change in meaning depending on the context. The translator should pay careful attention to the context, which will generally indicate what meaning is in view. For example, the Hebrew word mishkan may be used to indicate the entire Tabernacle complex (H00202500800008) or the Tabernacle proper, that is, the tent in the courtyard which contained the Holy Place and the Most Holy Place (H00202600100008). Similarly, the Hebrew word miqdash sometimes means the Holy Place (H00302000300054), sometimes the Most Holy Place (H00301603300008), and sometimes the whole Tabernacle complex (H00202500800008). The Hebrew word ’ohel, which means “tent” (see 3.2 Tent<REALIA:3.2>), can indicat",
+  "desc": "El atrio medía 100 × 50 codos, cercado con cortinas de lino de 5 codos de alto sobre 60 columnas con basas de bronce, y la puerta al oriente, de 20 codos; dentro, el altar de bronce, la fuente y el tabernáculo, de 30 codos de largo, 10 de ancho y 10 de alto, cubierto con pieles (Éx 26-27).",
+  "texto": "The tabernacle and its courtyard exactly as Exodus 26-27 describe, seen from above at an angle from the east, in the desert with tents of Israel in the far distance. The courtyard is a RECTANGLE twice as long as it is wide (100 x 50 cubits), enclosed by white linen hangings 5 cubits high (low, about chest-to-head height of a man) hung on bronze-based posts with silver hooks and bands, about one post every 5 cubits. On the short EAST side, centred, a gate 20 cubits wide with a screen of blue, purple and scarlet. Inside, in a straight line from the gate: the square bronze altar with horns and smoke, then the round bronze laver, then the tent itself in the western half: a long box-like tent 30 cubits long, 10 wide and 10 high (3:1:1), its entrance facing east with a colorful screen on five gold pillars, its roof and sides covered with dark goatskin-colored coverings and an outer layer of reddish ram skins and leather, draping down the sides. Pillar of cloud above. No people close up, no text.",
   "refs": [
-   "exo.25.9",
    "exo.26.1",
+   "exo.26.15",
+   "exo.26.36",
+   "exo.27.9",
+   "exo.27.12",
+   "exo.27.16",
+   "exo.27.18",
+   "exo.40.33",
+   "exo.25.9",
    "exo.28.29",
    "exo.28.35",
    "exo.28.43",
@@ -15635,34 +15666,37 @@
    "2ch.5.5",
    "2ch.24.6"
   ],
-  "fuente": {
-   "id": "WEB-0427_tabernacle",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0427_tabernacle.jpg",
-   "credito": "Ruk7, CC BY-SA 3.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 3.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "atrio rectangular 2:1 con lino blanco bajo",
+   "puerta al oriente de colores, centrada",
+   "altar, fuente y tienda en línea",
+   "tienda 3:1:1, entrada al oriente, cubierta de pieles",
+   "sin personas en primer plano ni letras"
+  ]
  },
  "realia-3.15.2.3.1": {
   "tipo": "realia",
   "en": "Frames, boards",
   "es": "Tablas del tabernáculo",
-  "desc": "",
-  "texto": "These parts of the Tabernacle have traditionally been understood as solid pieces of wood. It is more likely—and commonly accepted now—that they were wooden frames as described above. Each frame was 5 meters (16.5 feet) high and 75 centimeters (30 inches) wide. There were twenty such frames along the north and south sides of the Tabernacle and six along the back (west) side plus two corner frames, bringing the total on the back to eight (H00202602501000). ——— Most reconstructions of the Tabernacle show walls made of solid pieces of wood. Some scholars have even thought these walls were as much as 50 centimeters (20 inches) thick. This seems unlikely, however, in light of the difficulties of (1) finding such large pieces of wood and (2) transporting their weight. A suggestion that is now generally accepted is that the Hebrew word qeresh indicates a kind of “frame” made of wood. The outer d",
+  "desc": "Las tablas del tabernáculo eran de acacia cubierta de oro, de 10 codos de alto y 1½ de ancho, cada una con dos espigas en dos basas de plata, unidas por barras de acacia cubiertas de oro que pasaban por anillos de oro; la barra del medio corría de un extremo al otro (Éx 26:15-29).",
+  "texto": "The frames (boards) of the tabernacle exactly as Exodus 26:15-29 describe, seen as the structure stands with its coverings pulled back on one side: tall upright frames of acacia wood overlaid with gold, each 10 cubits high and 1.5 cubits wide (tall and narrow, about 4.5 m x 67 cm), standing side by side to form a long wall. Each frame has two tenons at the bottom set into TWO heavy SILVER bases (sockets) on the ground. Horizontal bars of acacia overlaid with gold run along the outside through gold rings on the frames; the middle bar runs the whole length from end to end. Desert light. No people, no text.",
   "refs": [
    "exo.26.15",
    "exo.26.16",
    "exo.26.17",
-   "exo.26.18",
    "exo.26.19",
+   "exo.26.26",
+   "exo.26.28",
+   "exo.26.29",
+   "exo.26.18",
    "exo.26.20",
    "exo.26.21",
    "exo.26.22",
    "exo.26.23",
    "exo.26.25",
-   "exo.26.26",
    "exo.26.27",
-   "exo.26.28",
-   "exo.26.29",
    "exo.35.11",
    "exo.36.20",
    "exo.36.21",
@@ -15683,25 +15717,32 @@
    "num.3.36",
    "num.4.31"
   ],
-  "fuente": {
-   "id": "UBS-0021_tabernacle_frame_and_base_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/UBS/UBS-0021_tabernacle_frame_and_base_sp.png",
-   "credito": "Howard Hatton in The Bible Translator © United Bible Societies 1991; Ray Pritz",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "tablas de oro, altas y angostas",
+   "2 basas de plata por tabla",
+   "barras por anillos de oro, la del medio de extremo a extremo",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.4": {
   "tipo": "realia",
   "en": "Ring",
   "es": "Anillos",
-  "desc": "Postes sostenidos por anillos en las paredes del tabernáculo",
-  "texto": "The frame walls of the Tabernacle were held together by a system of horizontal poles that were placed through rings attached to the individual frames. These rings were made of gold. ——— H00202602400030: “At the first ring” (RSV) is literally “unto the one [or, first] ring.” It may also be rendered “into a single ring” (NIV, REB; similarly Durham). NJPSV has “inside one ring.” Nothing has been mentioned earlier in the text about rings for the framework, but H00202602900018 mentions gold rings that are evidently to be placed along the individual frames for holding the crossbars. “The first ring” may therefore be the one at “the top.” In verse 24 GNT and CEV, for some reason, omit any reference to the “ring.” This may be because referring to the ring here doesn’t appear to make sense. However, if this is a ring for a crossbar (see verse 29), we may translate 26.24b as “and [or, but] joined ",
+  "desc": "Anillos de oro fundido por donde pasaban las varas del arca, la mesa y los altares, y las barras de las tablas del tabernáculo (Éx 25:12-15; 26:29).",
+  "texto": "The gold rings of the tabernacle furniture (Exodus 25:12-15): close view of the lower corner of the gold-covered Ark of the Covenant, where a cast gold ring is fixed to its foot and a gold-covered acacia pole passes through it. No people, no text.",
   "refs": [
+   "exo.25.12",
+   "exo.25.14",
+   "exo.25.15",
+   "exo.25.26",
+   "exo.26.29",
+   "exo.27.4",
    "exo.26.24",
    "exo.26.26",
    "exo.26.27",
    "exo.26.28",
-   "exo.26.29",
    "exo.35.11",
    "exo.36.29",
    "exo.36.31",
@@ -15713,19 +15754,19 @@
    "num.3.36",
    "num.4.31"
   ],
-  "fuente": {
-   "id": "WEB-0429_tabernacle_ring",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0429_tabernacle_ring.jpg",
-   "credito": "Mboesch, CC BY-SA 4.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "anillo de oro en la esquina de abajo con la vara",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.6.1": {
   "tipo": "realia",
   "en": "Linen cloth strips",
   "es": "Cortinas de lino",
-  "desc": "Detalle de los postes del tabernáculo móvil y revestimiento de tiras de lino (Parque Timnah)",
-  "texto": "Ten broad cloth strips were joined together to form a large kind of tent-cloth or tarp that was draped over the top, sides, and back of the Tabernacle. The size of the individual cloth strips is given in the Exodus references above. They were made of linen (see 1.5.3.7 Linen<REALIA:1.5.3.7>) and were decorated with figures of cherubim (see 4.1.2 Winged creatures, cherubim<REALIA:4.1.2>). Five such pieces were sewn together, forming one large cloth. The two cloths formed in this way were then joined to each other in the middle by a system of hooks and eyes (or, clasps and loops), making the whole into one large cloth. The reason for dividing the total cloth into two parts was probably to make it easier to transport. ——— The Hebrew word yri‘ah always refers to tent fabric or material used in making tents. Tents were usually made from goats’ hair (see 3.2 Tent<REALIA:3.2>), but according to",
+  "desc": "Diez cortinas de lino torcido, azul, púrpura y carmesí con querubines, cada una de 28 codos de largo y 4 de ancho, unidas en dos grupos de cinco con cincuenta lazadas azules y cincuenta broches de oro (Éx 26:1-6).",
+  "texto": "The inner linen curtains of the tabernacle exactly as Exodus 26:1-6 describe: long curtains of fine twined white linen woven with blue, purple and scarlet yarn and with cherubim worked into them, seen from inside the tent as a ceiling and draping over the gold frames. Two great sets of curtains meet in a line where FIFTY loops of blue yarn on one edge are joined to fifty loops on the other by FIFTY gold clasps. Dim warm light. No people, no text.",
   "refs": [
    "exo.26.1",
    "exo.26.2",
@@ -15751,22 +15792,29 @@
    "exo.36.17",
    "num.4.25"
   ],
-  "fuente": {
-   "id": "WEB-0430_tabernacle_covering",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0430_tabernacle_covering.jpg",
-   "credito": "Ori229, CC BY-SA 3.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 3.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "lino con azul, púrpura y carmesí",
+   "querubines",
+   "lazadas azules unidas con broches de oro",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.6.4": {
   "tipo": "realia",
   "en": "Outer coverings for the Tabernacle",
   "es": "Cubiertas del tabernáculo",
-  "desc": "",
-  "texto": "Above the two inner layers that covered the Tabernacle there were two more layers. They are mentioned only briefly and not really described. We are not sure if they only covered the top of the Tabernacle or hung down to the ground on the sides like the goat hair cloth. These two covers were made of two different animal skins. The first layer was made of rams’ skins dyed red (or, tanned rams’ skins; see 1.13 Leather<REALIA:1.13>). The second layer was made of the skin of a sea mammal. ——— H00202601400006: The name of the mammal from which the outermost cover was made presents a difficulty for the translator. Translations include the skins of the “badger” (KJV), “seal,” and “dugong” (REB), or the somewhat more inclusive “sea cow” (NIV), “dolphin” (NJPSV), “porpoise” (NEB), and “goat” (RSV). Most of these possibilities indicate a skin that was rare and thus very special. Perhaps for this re",
+  "desc": "Sobre las cortinas de lino iban once cortinas de pelo de cabra (30 × 4 codos), y encima una cubierta de pieles de carnero teñidas de rojo y otra de pieles finas (Éx 26:7-14).",
+  "texto": "The outer coverings of the tabernacle tent exactly as Exodus 26:7-14 describe, seen from outside at the back corner: the long box-like tent covered by layers: dark goat-hair cloth curtains hanging down the sides, over them a covering of ram skins dyed red, and on top an outer covering of fine leather skins; a corner of the inner colorful linen curtain with cherubim just visible beneath. Tent pegs and cords hold the coverings. Desert light. No people, no text.",
   "refs": [
-   "gen.8.13",
+   "exo.26.7",
+   "exo.26.8",
+   "exo.26.12",
    "exo.26.14",
+   "exo.36.14",
+   "exo.36.19",
+   "gen.8.13",
    "exo.27.21",
    "exo.28.43",
    "exo.29.4",
@@ -15785,7 +15833,6 @@
    "exo.33.7",
    "exo.35.11",
    "exo.35.21",
-   "exo.36.19",
    "exo.38.8",
    "exo.38.30",
    "exo.39.32",
@@ -15921,30 +15968,35 @@
    "2ch.5.5",
    "2ch.24.6"
   ],
-  "fuente": {
-   "id": "BOT-0023_tabernacle_outertent_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/BOOT/BOT-0023_tabernacle_outertent_sp.jpg",
-   "credito": "Elbert Boot © United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "pelo de cabra oscuro",
+   "pieles de carnero rojas",
+   "pieles finas encima",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.7": {
   "tipo": "realia",
   "en": "Posts from which curtains were hung in and around the Tabernacle",
   "es": "Columnas del atrio",
-  "desc": "Postes en la entrada del tabernáculo (Parque Timnah)",
-  "texto": "The Holy Place was divided from the Most Holy Place by means of a hanging curtain (see 3.14.1.6 Curtain, veil, drape<REALIA:3.14.1.6>). The curtain was hung from four vertical posts or poles that stood in silver stands. At the top of the curtain there were four rings or clasps. Each of these rings was fitted over a hook at the top of each of the poles in order to hang the curtain. The poles were overlaid with gold, and the hooks were made of gold. The same construction was used for the hanging of the curtain that covered the entrance of the Tabernacle and for the curtains that made the outer wall of the courtyard. ——— The posts from which the veil and the entrance curtain were hung were made of acacia wood (H00202603200012 H00202603700014). The text does not state the material from which the posts of the courtyard perimeter were made, but they were presumably also of wood. Where a langua",
+  "desc": "Las columnas del atrio tenían basas de bronce y ganchos, molduras y capiteles cubiertos de plata; de ellas colgaban las cortinas de lino de 5 codos de alto (Éx 27:10-18; 38:17).",
+  "texto": "The posts of the tabernacle courtyard exactly as Exodus 27:10-18 and 38:17 describe: a row of wooden posts, each standing on a BRONZE base, with SILVER hooks and silver bands and their tops overlaid with silver; white linen hangings 5 cubits high hang from the hooks, held by cords and bronze tent pegs. Desert light. No people, no text.",
   "refs": [
+   "exo.27.10",
+   "exo.27.11",
+   "exo.27.17",
+   "exo.27.19",
+   "exo.38.17",
+   "exo.38.20",
    "exo.26.32",
    "exo.26.36",
    "exo.26.37",
-   "exo.27.10",
-   "exo.27.11",
    "exo.27.12",
    "exo.27.14",
    "exo.27.15",
    "exo.27.16",
-   "exo.27.17",
    "exo.35.11",
    "exo.35.12",
    "exo.35.15",
@@ -15957,7 +16009,6 @@
    "exo.38.12",
    "exo.38.14",
    "exo.38.15",
-   "exo.38.17",
    "exo.38.18",
    "exo.38.19",
    "exo.38.28",
@@ -15983,23 +16034,27 @@
    "num.4.32",
    "ezk.42.6"
   ],
-  "fuente": {
-   "id": "WEB-0433_tabernacle_entrance",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0433_tabernacle_entrance.jpg",
-   "credito": "Mboesch, CC BY-SA 4.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "basas de bronce",
+   "ganchos, molduras y capiteles de plata",
+   "cortinas de lino blanco",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.8": {
   "tipo": "realia",
   "en": "Screen, entrance curtain",
   "es": "Cortina de la entrada",
-  "desc": "",
-  "texto": "The screen was a large hanging curtain that was suspended from five posts. It served as a kind of door to the Tabernacle, almost like a tent flap. Its purpose was to block from public view the activities that went on inside the Tabernacle. See the description at 3.15.2.3.7 Posts from which curtains were hung in and around the Tabernacle<REALIA:3.15.2.3.7>. ——— The Hebrew word masak is used for the hanging at the entrance to the Holy Place and also for the curtain that hung at the entrance to the outer courtyard of the Tabernacle complex.",
+  "desc": "La entrada de la tienda se cubría con una cortina bordada de azul, púrpura, carmesí y lino torcido, colgada de cinco columnas de acacia cubiertas de oro, con ganchos de oro y cinco basas de bronce (Éx 26:36-37).",
+  "texto": "The entrance screen of the tabernacle tent exactly as Exodus 26:36-37 describes: an embroidered curtain of blue, purple and scarlet yarn and fine twined linen (embroidered patterns, no cherubim), hanging by gold hooks from FIVE pillars of acacia overlaid with gold, each on a BRONZE base, at the east front of the tent; the bronze laver in front of it. Front view. No people, no text.",
   "refs": [
-   "exo.26.32",
    "exo.26.36",
    "exo.26.37",
+   "exo.36.37",
+   "exo.36.38",
+   "exo.26.32",
    "exo.27.10",
    "exo.27.11",
    "exo.27.12",
@@ -16012,8 +16067,6 @@
    "exo.35.15",
    "exo.35.17",
    "exo.36.36",
-   "exo.36.37",
-   "exo.36.38",
    "exo.38.10",
    "exo.38.11",
    "exo.38.12",
@@ -16086,20 +16139,26 @@
    "ezk.40.49",
    "ezk.42.6"
   ],
-  "fuente": {
-   "id": "BOT-0024_posts_entrycurtain_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/BOOT/BOT-0024_posts_entrycurtain_sp.jpg",
-   "credito": "Elbert Boot © United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "cortina bordada de colores",
+   "5 columnas de oro con basas de bronce",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.15.2.3.9": {
   "tipo": "realia",
   "en": "Hangings, perimeter curtain",
   "es": "Cortinas del atrio",
-  "desc": "",
-  "texto": "The system of posts with rings at the top (as described in 3.15.2.3.7 above) was also used to suspend curtains or hangings that formed the perimeter of the Tabernacle courtyard. The hangings were made of linen (see 1.5.3.7 Linen<REALIA:1.5.3.7>). Their dimensions are given in H00202700901000-H00202701901000 and H00203800901000-H00203802001000. ——— The Hebrew word for “hangings” in H00202700900022 is different from the word for “curtains” in H00202600100014 (see 3.15.2.3.6.1 Linen cloth strips<REALIA:3.15.2.3.6.1>) and may suggest a different kind of weaving. Many English translations have “hangings” (RSV, REB), one has “draperies,” and both GNT and CEV say “curtains.” In many languages this will be rendered “large pieces of [linen] cloth.”",
+  "desc": "El atrio se cercaba con cortinas de lino torcido de 5 codos de alto: 100 codos al norte y al sur, 50 al occidente, y al oriente la puerta de 20 codos (Éx 27:9-18).",
+  "texto": "The perimeter curtain of the tabernacle courtyard exactly as Exodus 27:9-18 describes: a long, low wall of white fine twined linen 5 cubits high stretched along bronze-based posts with silver hooks, running far into the distance; at one corner it turns; beyond it the top of the tent with its skin coverings and a column of smoke from the altar. Desert light. No people, no text.",
   "refs": [
+   "exo.27.9",
+   "exo.27.11",
+   "exo.27.12",
+   "exo.27.18",
+   "exo.38.9",
    "exo.27.21",
    "exo.28.43",
    "exo.29.4",
@@ -16246,12 +16305,13 @@
    "2ch.5.5",
    "2ch.24.6"
   ],
-  "fuente": {
-   "id": "OAI-0034_tabernacle_perimeter_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0034_tabernacle_perimeter_sp.jpg",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "lino blanco bajo y largo",
+   "postes con basas de bronce y ganchos de plata",
+   "sin personas ni letras"
+  ]
  },
  "realia-3.16": {
   "tipo": "realia",
@@ -16610,10 +16670,17 @@
   "tipo": "realia",
   "en": "Covenant Box, Ark of the Covenant",
   "es": "El arca del pacto",
-  "desc": "Caja de pacto",
-  "texto": "The instructions for making the Covenant Box are found in H00202501100030, and its construction is described in H00203700000000. It was a rectangular box, about 125 centimeters (49 inches) long, 75 centimeters (30 inches) wide, and 75 centimeters (30 inches) high. It was made of acacia wood and was overlaid with gold. It had a raised gold rim or molding around it for decoration. Evidently it stood on four legs on its corners. A gold ring was attached to each of the four feet. Through these rings were inserted two poles for carrying the Box. (In the illustration below, the rings and poles should be at the bottom, nearer to the foot of the Box; see the illustration above.) The poles were also of acacia wood overlaid with gold. Their length or circumference is not given. Inserting the poles through the rings made it possible to lift and move the Box without actually touching it. The Box had",
+  "desc": "Madera de acacia cubierta de oro por dentro y por fuera, 2½ codos de largo, 1½ de ancho y 1½ de alto (unos 112 × 67 × 67 cm), con cornisa de oro, cuatro anillos de oro y dos varas cubiertas de oro. Encima, el propiciatorio de oro puro con dos querubines que se miran (Éx 25:10-22; 37:1-9).",
+  "texto": "The Ark of the Covenant exactly as Exodus 25:10-22 describes it. A rectangular chest of acacia wood overlaid with pure gold inside and out, so it looks entirely of gold. Proportions exactly 2.5 long : 1.5 wide : 1.5 high (5:3:3), a little longer than it is high, about 112 x 67 x 67 cm. A gold crown molding runs around the top edge. Four gold rings, one at each of its four lower corners (feet), two on each long side; two carrying poles of acacia overlaid with gold pass through the rings along both long sides and stay in them. The lid is the mercy seat: a FLAT slab of pure gold, exactly the length and width of the chest (not a roof, not peaked, not a box). On the lid, at its two ends, two cherubim of hammered gold made of one piece with the lid, kneeling or standing, facing each other across the lid, their faces turned down toward the lid, their wings spread out and up so that they overshadow the lid between them, wingtips reaching toward each other. The cherubim are solemn winged figures, not birds and not baby angels. The Ark stands alone on a plain floor of the tabernacle, in a three-quarter view from slightly above so the flat lid, both cherubim, the four rings and both poles are visible. No people, no light rays, no text.",
   "refs": [
    "exo.25.10",
+   "exo.25.11",
+   "exo.25.12",
+   "exo.25.13",
+   "exo.25.17",
+   "exo.25.18",
+   "exo.25.20",
+   "exo.37.1",
    "exo.25.14",
    "exo.25.15",
    "exo.25.16",
@@ -16625,7 +16692,6 @@
    "exo.30.26",
    "exo.31.7",
    "exo.35.12",
-   "exo.37.1",
    "exo.37.5",
    "exo.39.35",
    "exo.40.3",
@@ -16784,20 +16850,33 @@
    "1ch.16.6",
    "2ch.35.3"
   ],
-  "fuente": {
-   "id": "WEB-0440_convenant_box",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0440_convenant_box.jpg",
-   "credito": "Fernando Shoiti Schatzmann from Suzano, Brasil, CC BY 2.0, via Wikimedia Commons",
-   "licencia": "CC BY 2.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "todo de oro (madera cubierta)",
+   "proporción 5:3:3",
+   "cornisa de oro arriba",
+   "4 anillos abajo en las esquinas, 2 varas a lo largo de los lados largos",
+   "tapa plana del mismo largo y ancho",
+   "2 querubines en los extremos, se miran, rostros hacia la tapa, alas extendidas cubriéndola",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.1.2": {
   "tipo": "realia",
   "en": "Winged creatures, cherubim",
   "es": "Querubines",
-  "desc": "Placa de marfil de Nimrud con una esfinge con cabeza de carnero (asiria, sirofenicia, siglos VIII-VII a. C.)",
-  "texto": "The cherub is mentioned over ninety times in Scripture and seems to be a composite being. (Some of the references are to the creatures themselves, but the places listed above refer to physical representations of those creatures.) The only consistent information given to describe cherubim (the Hebrew plural of kruv) is that they had wings. In some places they have one face, in others four faces. Sometimes they are said to have two legs, at other times four legs. Three-dimensional statues of them were part of the atonement lid that covered the Covenant Box (see 4.1.1 Mercy seat, atonement cover, atonement lid<REALIA:4.1.1> and the illustration at 4.1 Covenant Box, Ark of the Covenant<REALIA:4.1>). These figures faced each other from either end of the lid, and their wings arched up to meet over the middle of the lid, providing a kind of protecting cover over the Box. Much larger three-dimen",
+  "desc": "En el Lugar Santísimo del templo de Salomón, dos querubines de madera de olivo cubiertos de oro, de 10 codos de alto; cada ala medía 5 codos, y sus alas extendidas iban de pared a pared y se tocaban en el centro, sobre el arca (1 R 6:23-28; 2 Cr 3:10-13).",
+  "texto": "The two great cherubim of the Most Holy Place in Solomon's Temple as 1 Kings 6:23-28 and 2 Chronicles 3:10-13 describe them. A cube-shaped inner room, 20 x 20 x 20 cubits, its walls lined with cedar and overlaid with gold, carved with cherubim, palm trees and open flowers. Two cherubim of olive wood overlaid with gold, each 10 cubits tall (half the room's height), standing on their feet side by side, both the same size and shape. Each has two wings of 5 cubits; their outstretched wings span the whole width of the room: the outer wing of one touches the right wall, the outer wing of the other touches the left wall, and their inner wings touch each other in the middle of the room. Their faces look toward the doorway of the room (toward the viewer). Beneath their inner wings, small by comparison, stands the gold Ark of the Covenant with its carrying poles. Solemn winged figures, not birds, not baby angels. Warm dim light from the doorway. No people, no text.",
   "refs": [
+   "1ki.6.23",
+   "1ki.6.24",
+   "1ki.6.25",
+   "1ki.6.26",
+   "1ki.6.27",
+   "1ki.6.28",
+   "2ch.3.10",
+   "2ch.3.13",
    "gen.3.24",
    "exo.25.18",
    "exo.25.19",
@@ -16814,12 +16893,6 @@
    "1sa.4.4",
    "2sa.6.2",
    "2sa.22.11",
-   "1ki.6.23",
-   "1ki.6.24",
-   "1ki.6.25",
-   "1ki.6.26",
-   "1ki.6.27",
-   "1ki.6.28",
    "1ki.6.29",
    "1ki.6.32",
    "1ki.6.35",
@@ -16831,10 +16904,8 @@
    "1ch.13.6",
    "1ch.28.18",
    "2ch.3.7",
-   "2ch.3.10",
    "2ch.3.11",
    "2ch.3.12",
-   "2ch.3.13",
    "2ch.3.14",
    "2ch.5.7",
    "2ch.5.8",
@@ -16866,22 +16937,31 @@
    "ezk.41.25",
    "heb.9.5"
   ],
-  "fuente": {
-   "id": "WEB-0442_cherub",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0442_cherub.jpg",
-   "credito": "I, Sailko, CC BY-SA 3.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 3.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "sala cúbica dorada con tallas de querubines, palmeras y flores",
+   "2 querubines de pie, iguales, de la mitad de alto de la sala",
+   "alas de pared a pared, tocándose en el centro",
+   "rostros hacia la entrada",
+   "el arca debajo, pequeña",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.2.1": {
   "tipo": "realia",
   "en": "Stone altar",
   "es": "Altar de piedra",
-  "desc": "Altar plano hecho de piedras sin tallar",
-  "texto": "In Old Testament times, especially before the Tabernacle or the Temple was made, stone altars were built in the open air for the purpose of making sacrifices. The altars were made from large stones, piled together to form a platform. The sacrifices were of sheep or goats, or of offerings of grain. The stones used to make Israelite altars were not to be cut or shaped with iron tools (H00202002501000; H00502700501000). ——— Some languages may distinguish between natural stone and blocks that are the result of cutting and shaping. Where the stones of the altar are mentioned, translators should choose a word for natural stones. If sacrificing animals is something that is done in the receptor-language culture, then consider whether there is some cultural equivalent for an altar. A number of modern cultures have elevated structures for sacrificing animals or for offering gifts to a deity. Somet",
+  "desc": "Un altar de tierra o de piedras sin labrar, porque Dios mandó no tocarlas con herramienta, y sin gradas para subir (Éx 20:24-26; Dt 27:5-6).",
+  "texto": "A simple altar of the patriarchs and of Israel as Exodus 20:24-26 commands: a squat square heap of whole, UNCUT field stones of different natural shapes, no tool marks, no mortar, no carved or squared stones, no steps or stairs leading up to it, standing in open hill country with a small fire and smoke on top. No people, no text.",
   "refs": [
-   "gen.8.20",
+   "exo.20.24",
    "exo.20.25",
+   "exo.20.26",
+   "deu.27.5",
+   "deu.27.6",
+   "jos.8.31",
+   "gen.8.20",
    "act.17.23",
    "gen.12.7",
    "gen.12.8",
@@ -16894,8 +16974,6 @@
    "gen.35.3",
    "gen.35.7",
    "exo.17.15",
-   "exo.20.24",
-   "exo.20.26",
    "exo.21.14",
    "exo.24.4",
    "exo.24.6",
@@ -16909,11 +16987,8 @@
    "num.23.30",
    "deu.7.5",
    "deu.12.3",
-   "deu.27.5",
-   "deu.27.6",
    "deu.33.10",
    "jos.8.30",
-   "jos.8.31",
    "jos.9.27",
    "jos.22.10",
    "jos.22.11",
@@ -16993,20 +17068,26 @@
    "amo.3.14",
    "jas.2.21"
   ],
-  "fuente": {
-   "id": "PTZ-0078_altar_flat_uncut_stones",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/PRITZ/PTZ-0078_altar_flat_uncut_stones.jpg",
-   "credito": "Ray Pritz by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "piedras enteras sin labrar ni argamasa",
+   "sin gradas",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.2.1.1": {
   "tipo": "realia",
   "en": "Horns of the altar",
   "es": "Los cuernos del altar",
-  "desc": "",
-  "texto": "Altar horns were projections from the four upper corners of an altar, shaped like the horn of a sacrificial animal. Some scholars maintain that the horns were intended to represent the animals sacrificed, but others feel that they originally functioned as points on which cooking utensils rested. In Israelite law the horns of the altar were also a place of refuge where a person who had accidentally killed someone could be safe from an avenging relative of the one who had been killed. ——— Even though the Hebrew word qeren and the Greek word keras are the same terms used to refer to the horns of animals (cattle or oxen, for example), it is not necessary to retain this image in translation. In some languages this may be the natural thing to do, but in others it will probably be better to use a word like “projections” (GNT), “knobs” (Mft), or “protruding corners.” Some may find it useful to e",
+  "desc": "Las cuatro esquinas del altar terminaban en cuernos, hechos de una pieza con el altar; sobre ellos se ponía la sangre de la expiación y en ellos se refugiaba el perseguido (Éx 27:2; Lv 4:7; 1 R 1:50).",
+  "texto": "The horns of the altar as Exodus 27:2 describes: a square altar seen up close from a three-quarter view, each of its four top corners rising into a short upward-pointing horn made of one piece with the altar (not attached animal horns, not decorations). Show the bronze-covered altar of burnt offering of the tabernacle with its four horns clearly, a little dark blood smeared on one horn (Leviticus 4:7), embers glowing on top. No people, no text.",
   "refs": [
+   "exo.27.2",
+   "exo.29.12",
+   "lev.4.7",
+   "1ki.1.50",
+   "1ki.2.28",
    "gen.4.4",
    "gen.8.20",
    "gen.22.2",
@@ -17040,7 +17121,6 @@
    "lev.1.14",
    "lev.1.17",
    "lev.3.5",
-   "lev.4.7",
    "lev.4.10",
    "lev.4.18",
    "lev.4.24",
@@ -17324,23 +17404,30 @@
    "rev.14.18",
    "rev.16.7"
   ],
-  "fuente": {
-   "id": "BOT-0021_altar_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/BOOT/BOT-0021_altar_sp.jpg",
-   "credito": "Elbert Boot © United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "4 cuernos, uno en cada esquina",
+   "de una pieza con el altar",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.2.2": {
   "tipo": "realia",
   "en": "Tabernacle altar",
   "es": "El altar del tabernáculo",
-  "desc": "El altar del tabernáculo móvil (modelo Timnah Park)",
-  "texto": "The Tabernacle altar was made of acacia wood overlaid, perhaps inside and out, with bronze. It measured five cubits (2.5 meters; 8.3 feet) on a side and stood three cubits (1.5 meters; 5 feet) high. Around its top was a kind of ledge or rim (karkov in Hebrew), the purpose of which is not given. The altar was hollow. ——— See 4.2 Altars<REALIA:4.2> and 4.2.1 Stone altar<REALIA:4.2.1> above. Rim, ledge: The Hebrew word karkov is found only in H00202700500014 and H00203800400010, and its meaning is unclear. Some scholars think of it as a decorative “rim” (GNT) around the altar that could also support the weight of the altar when lifted by the rings on the grating (H00202700400028; see 4.2.3 Temple altar<REALIA:4.2.3> for an illustration of a rim). Others imagine that it may have been a “ledge” (RSV) wide enough for the officiating priests to stand on, but this is unlikely since the altar its",
+  "desc": "Altar del holocausto: madera de acacia cubierta de bronce, cuadrado de 5 × 5 codos y 3 de alto (unos 2,25 × 2,25 × 1,35 m), hueco, con cuatro cuernos, un enrejado de bronce a media altura, cuatro anillos y dos varas cubiertas de bronce (Éx 27:1-8).",
+  "texto": "The bronze altar of burnt offering of the tabernacle exactly as Exodus 27:1-8 describes: a hollow box of acacia boards overlaid with bronze (so it looks of bronze, warm brown-gold metal), SQUARE in plan, 5 cubits by 5 cubits and 3 cubits high (proportion 5:5:3, wider than it is tall, about 2.25 x 2.25 x 1.35 m). A horn rises from each of its four top corners, of one piece with it. A bronze grating of network sits under the ledge, reaching halfway down the altar, visible as a band of bronze mesh around the middle; four bronze rings at the four corners of the grating; two carrying poles of acacia overlaid with bronze through the rings on two opposite sides. Fire and smoke rise from the top. Beside it on the ground its bronze utensils: pots for the ashes, shovels, basins, forks and firepans. It stands in the linen-curtained courtyard of the tabernacle. Three-quarter view from slightly above. No steps (Exodus 20:26). No people, no text.",
   "refs": [
    "exo.27.1",
+   "exo.27.2",
+   "exo.27.3",
+   "exo.27.4",
    "exo.27.5",
    "exo.27.6",
+   "exo.27.7",
+   "exo.27.8",
+   "exo.38.1",
    "exo.28.43",
    "exo.29.12",
    "exo.29.13",
@@ -17358,7 +17445,6 @@
    "exo.30.28",
    "exo.31.9",
    "exo.35.16",
-   "exo.38.1",
    "exo.38.3",
    "exo.38.4",
    "exo.38.7",
@@ -17469,45 +17555,55 @@
    "1sa.2.33",
    "mal.2.13"
   ],
-  "fuente": {
-   "id": "WEB-0444_tabernacle_altar",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0444_tabernacle_altar.jpg",
-   "credito": "Ori229, CC BY-SA 3.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 3.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "cuadrado, más ancho que alto (5:5:3)",
+   "4 cuernos",
+   "enrejado a media altura con 4 anillos",
+   "2 varas",
+   "utensilios de bronce",
+   "sin gradas, sin personas ni letras"
+  ]
  },
  "realia-4.2.2.1": {
   "tipo": "realia",
   "en": "Grating, mesh",
   "es": "Enrejado del altar",
-  "desc": "",
-  "texto": "The grating of the Tabernacle altar was similar to a spider’s web with a fine meshwork, except that it was made of bronze. Its purpose is not explained, but it was probably intended to hold the burning coals and allow the ashes and grease to fall through to the ground, as well as to allow for a draft of air to pass through from underneath. Both were necessary for a hot fire. On the four upper corners of the grating were attached bronze rings. Poles were inserted through these rings for transporting the altar. ——— The Hebrew word for grating (mikbar) is related to the word for “sieve” in H03000900900038. The Hebrew phrase that describes it in H00202700400008 is ma‘aseh resheth, which is literally “net-work.” The exact position and function of this mesh are disputed. Some scholars have suggested that it was simply wrapped around the bottom half of the altar as a decoration, perhaps also se",
+  "desc": "Un enrejado de bronce en forma de red, con cuatro anillos de bronce en sus esquinas, puesto bajo la cornisa del altar hasta la mitad de su altura (Éx 27:4-5; 38:4).",
+  "texto": "The bronze grating of the tabernacle altar as Exodus 27:4-5 describes, seen close: a grating of bronze network (a mesh of crossed bronze bars) fitted around the bronze-covered altar under its ledge, reaching halfway down the altar's height, with a bronze ring at each of its four corners and a carrying pole of acacia overlaid with bronze through the rings. The altar is square, 5:5:3, with a horn at each top corner. No people, no text.",
   "refs": [
    "exo.27.4",
+   "exo.27.5",
    "exo.35.16",
    "exo.38.4",
    "exo.38.5",
    "exo.38.30",
    "exo.39.39"
   ],
-  "fuente": {
-   "id": "WEB-0445_grating_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0445_grating_sp.png",
-   "credito": "Don Ellens, The Tabernacle of Israel, Harris, Jones 1888, Public domain",
-   "licencia": "Dominio público"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "red de bronce a media altura",
+   "anillos en las 4 esquinas",
+   "altar cuadrado con cuernos",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.2.3": {
   "tipo": "realia",
   "en": "Temple altar",
   "es": "El altar del templo",
-  "desc": "",
-  "texto": "Inside the Temple courtyard in Jerusalem there was a large, boxlike structure, made of bronze, which had a grate or grid in it. It stood outside the Holy Place. The priests kept a fire there all the time, for burning the animals that people brought to sacrifice to God. According to H01400400101000, this altar was made by Solomon and was 10 meters (33 feet) square and 5 meters (16.5 feet) high. The priests actually stood on top of this large altar, working at one of several fires maintained there. Access to the altar was by a large ramp (larger than the one in the illustration below). This altar may have been constructed in steps or platforms or terraces. Such an altar, with three levels, is mentioned and described in H02604301301000-H02604301701000. The base would have had the dimensions given above, while the total height was 5 meters. The height of each level is not known. ——— See the ",
+  "desc": "El altar de bronce del templo de Salomón medía 20 codos de largo, 20 de ancho y 10 de alto (unos 9 × 9 × 4,5 m) (2 Cr 4:1).",
+  "texto": "The great bronze altar of Solomon's Temple as 2 Chronicles 4:1 describes: a massive square altar of bronze, 20 cubits long, 20 cubits wide and 10 cubits high (proportion 2:2:1, about 9 x 9 x 4.5 m, as tall as a two-storey house), with a horn at each top corner, standing in the stone-paved inner court before the temple's porch with its two bronze pillars. Fire and a column of smoke on top. Show its huge scale against the temple front. No people, no text.",
   "refs": [
+   "2ch.4.1",
+   "1ki.8.64",
+   "2ch.7.7",
    "1ki.8.22",
    "1ki.8.31",
    "1ki.8.54",
-   "1ki.8.64",
    "1ki.9.25",
    "1ki.10.5",
    "1ki.12.32",
@@ -17564,12 +17660,10 @@
    "2ch.1.5",
    "2ch.1.6",
    "2ch.2.3",
-   "2ch.4.1",
    "2ch.4.6",
    "2ch.5.12",
    "2ch.6.12",
    "2ch.6.22",
-   "2ch.7.7",
    "2ch.7.9",
    "2ch.8.12",
    "2ch.13.11",
@@ -17705,27 +17799,35 @@
    "mal.1.10",
    "mal.2.13"
   ],
-  "fuente": {
-   "id": "OAI-0036_altar_temple_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0036_altar_temple_sp.jpg",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "cuadrado, el doble de ancho que de alto (2:2:1)",
+   "enorme junto al pórtico",
+   "cuernos",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.2.4": {
   "tipo": "realia",
   "en": "Incense altar",
   "es": "El altar del incienso",
-  "desc": "Sumo sacerdote en el altar del incienso en el templo",
-  "texto": "The incense altar was a boxlike table, made of wood. It was completely covered over with beaten gold. This was a relatively small altar, about one meter (40 inches) high and 50 centimeters (20 inches) square. According to H00203001001000, this altar also had “horns” (see 4.2.1.1 Horns of the altar<REALIA:4.2.1.1>). It stood inside the Holy Place in the Tabernacle and in the Temple in Jerusalem, and a priest burned incense (see 4.4.7.1 Incense, frankincense<REALIA:4.4.7.1>) on it daily and prayed. ——— “Incense altar” may be rendered in some languages as “place where incense is burned in worship of God.” Translators must avoid a rendering that would imply that the altar was made of incense. Alternative models are “table/place/brazier/hearth where people burned incense to God” or “… where people burned oil that smelled sweet to God.” If there is any comparable kind of table or charcoal stov",
+  "desc": "Altar del incienso: madera de acacia cubierta de oro puro, cuadrado de 1 × 1 codo y 2 de alto (unos 45 × 45 × 90 cm), con cuatro cuernos, cornisa de oro y dos anillos de oro bajo la cornisa para las varas; estaba delante del velo (Éx 30:1-10).",
+  "texto": "The altar of incense exactly as Exodus 30:1-10 describes: a small altar of acacia wood overlaid with pure gold (looks entirely of gold), SQUARE in plan, 1 cubit by 1 cubit and 2 cubits high (twice as tall as it is wide, about 45 x 45 x 90 cm). A horn at each of the four top corners, of one piece with it. A gold crown molding around the top. Two gold rings under the molding on two opposite sides, with two poles of acacia overlaid with gold through them. A thin column of fragrant smoke rises from the top. It stands in the Holy Place right before the great veil of blue, purple and scarlet woven with cherubim. Three-quarter view. No people, no text.",
   "refs": [
    "exo.30.1",
+   "exo.30.2",
+   "exo.30.3",
+   "exo.30.4",
+   "exo.30.5",
+   "exo.30.6",
+   "exo.37.25",
    "exo.30.7",
    "exo.30.8",
    "exo.30.27",
    "exo.31.8",
    "exo.35.15",
-   "exo.37.25",
    "exo.39.38",
    "exo.40.5",
    "exo.40.27",
@@ -17762,53 +17864,69 @@
    "rev.14.18",
    "rev.16.7"
   ],
-  "fuente": {
-   "id": "PTZ-0080_high_priest_incense_altar",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/PRITZ/PTZ-0080_high_priest_incense_altar.jpg",
-   "credito": "Ray Pritz by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de oro",
+   "cuadrado y el doble de alto que de ancho (1:1:2)",
+   "4 cuernos",
+   "cornisa de oro",
+   "2 anillos y 2 varas",
+   "delante del velo",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.3.2": {
   "tipo": "realia",
   "en": "Temple: Sea, tank",
   "es": "El mar de bronce",
-  "desc": "Dibujo artístico del mar de bronce.",
-  "texto": "The Sea was a very large tank or pool for holding water. It was made of bronze and was 2.5 meters (8 feet) deep, 5 meters (16.5 feet) in diameter, and about 15 meters (49 feet) in circumference at its rim. Its sides were almost 8 centimeters (about 3 inches) thick. When empty, it would have weighed 25-30 tons or more. The two places where it is described differ on the amount of water it could hold; H01100702601000 indicates 38,000 liters (10,000 gallons), while H01400400501000 has 57,000 liters (15,000 gallons). It is not clear from the texts whether the Sea was shaped like a bowl (hemisphere) or a cylinder standing on end. According to H01100702401000 and H01400400301000, around its outer edge were two rows of bronze gourds (NRSV “panels”; NCV “plants”) as decoration. The “legs” of the Sea were 12 oxen, also made of bronze, in four sets of three each. They faced outward, and the Sea res",
+  "desc": "Mar de bronce fundido: redondo, de 10 codos de borde a borde, 5 de alto y 30 de circunferencia, del grueso de un palmo, con el borde como una flor de lirio y dos hileras de calabazas; descansaba sobre doce bueyes, tres hacia cada punto cardinal (1 R 7:23-26).",
+  "texto": "The bronze Sea of Solomon's Temple exactly as 1 Kings 7:23-26 describes: a huge ROUND basin of cast bronze, 10 cubits from brim to brim and 5 cubits high (twice as wide as it is tall, about 4.5 m across and 2.25 m high), a handbreadth thick. Its brim is curved outward like the lip of a cup, like a lily blossom. Two rows of small cast gourds run around it below the brim. It rests on the backs of TWELVE cast bronze oxen standing in four groups of three: three facing north, three west, three south, three east, their hindquarters toward the center under the basin, their heads outward. It stands in the stone-paved temple court, water inside. Three-quarter view from slightly above so the oxen in all four directions can be counted. No people, no text.",
   "refs": [
    "1ki.7.23",
    "1ki.7.24",
    "1ki.7.25",
+   "1ki.7.26",
+   "2ch.4.2",
+   "2ch.4.6",
    "1ki.7.39",
    "1ki.7.44",
    "2ki.16.17",
    "2ki.25.13",
    "2ki.25.16",
    "1ch.18.8",
-   "2ch.4.2",
    "2ch.4.3",
    "2ch.4.4",
-   "2ch.4.6",
    "2ch.4.10",
    "2ch.4.15",
    "jer.27.19",
    "jer.52.17",
    "jer.52.20"
   ],
-  "fuente": {
-   "id": "UBS-0026_bronze_sea",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/UBS/UBS-0026_bronze_sea.jpg",
-   "credito": "Deutsche Bibelgesellschaft, Stuttgart by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "redondo, el doble de ancho que de alto",
+   "borde como copa o lirio",
+   "2 hileras de calabazas",
+   "12 bueyes en 4 grupos de 3, cabezas hacia afuera",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.3.3": {
   "tipo": "realia",
   "en": "Temple: Movable stand, cart, stand, base",
   "es": "Basas de bronce del templo",
-  "desc": "Soporte móvil para la fuente (lavabo)",
-  "texto": "A detailed description of the movable stand is given in H01100702701000-H01100703901000. It was a box about 2 meters (6.5 feet) long, 2 meters (6.5 feet) wide, and 1.5 meters (5 feet) deep. The sides were bronze panels decorated with figures of various animals. The box stood on four wheels connected to axles on its four corners. The wheels were about 65 centimeters (25 inches) in diameter. On the upper corners of the box were four handles. Thus it was a kind of large decorated pushcart. The top of the box was left open, and lining the top part of its inside was a round strip or sleeve in which sat a round container, also made of bronze. This container may have been shaped like a bowl or basin, or it may have been more like a cone, tapering down almost to a point. According to H01400400601000, the container held water for washing the parts of the animals that were to be burned as sacrific",
+  "desc": "Diez basas de bronce con ruedas, cada una de 4 codos de largo, 4 de ancho y 3 de alto, con tableros de leones, bueyes y querubines y cuatro ruedas como de carro; sobre cada una, una fuente de bronce de 4 codos (1 R 7:27-39).",
+  "texto": "One of the ten bronze stands of Solomon's Temple exactly as 1 Kings 7:27-38 describes: a square bronze cart, 4 cubits long, 4 cubits wide and 3 cubits high (4:4:3), its sides made of flat panels set between frames; the panels are decorated with lions, oxen and cherubim in relief, with wreaths hanging below them. It runs on four bronze wheels with bronze axles, made like chariot wheels (with spokes, rims and hubs), under the corners. On top, a round collar holds a large bronze laver (basin) about 4 cubits across. Three-quarter view in the stone temple court, another identical stand behind it. No people, no text.",
   "refs": [
+   "1ki.7.27",
+   "1ki.7.28",
+   "1ki.7.29",
+   "1ki.7.30",
+   "1ki.7.33",
+   "1ki.7.36",
+   "1ki.7.38",
    "exo.30.18",
    "exo.30.28",
    "exo.31.9",
@@ -17819,14 +17937,10 @@
    "exo.40.11",
    "exo.40.30",
    "lev.8.11",
-   "1ki.7.27",
-   "1ki.7.28",
-   "1ki.7.30",
    "1ki.7.32",
    "1ki.7.34",
    "1ki.7.35",
    "1ki.7.37",
-   "1ki.7.38",
    "1ki.7.39",
    "1ki.7.40",
    "1ki.7.43",
@@ -17839,30 +17953,36 @@
    "jer.52.17",
    "jer.52.20"
   ],
-  "fuente": {
-   "id": "UBS-0027_laver_stand",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/UBS/UBS-0027_laver_stand.jpg",
-   "credito": "Deutsche Bibelgesellschaft, Stuttgart by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce, cuadrada, 4:4:3",
+   "tableros con leones, bueyes y querubines",
+   "4 ruedas de carro",
+   "fuente redonda encima",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.3.4": {
   "tipo": "realia",
   "en": "Lampstand, menorah",
   "es": "El candelero (menorá)",
-  "desc": "",
-  "texto": "The construction of the lampstand in the Tabernacle is discussed in H00202503101000-H00202504001000; H00203701701000-H00203702401000; H00302400101000-H00302400401000. It was shaped from a single block of gold and consisted of five distinct parts. These parts were the base, the shafts (or stems), and the flowerlike cups with buds and petals. The lampstand had a central shaft, which stood on a base and out of which projected six arms, making a total of seven branches. A lamp that burned oil stood on the top of each of these branches. Only one lampstand was prescribed for the Tabernacle. However, when Solomon built and furnished the Temple, he is said (H01100704901000; H01400400701000) to have included ten lampstands. No explanation is given in the text for the increase to ten. Solomon also furnished the Temple with ten tables and ten washbasins, where only one of each was called for in the",
+  "desc": "Candelero de oro puro labrado a martillo, de una sola pieza (un talento de oro): una caña central con seis brazos, tres a cada lado; cada brazo con tres copas en forma de flor de almendro, con su manzana y su flor, y la caña con cuatro; siete lámparas arriba (Éx 25:31-40; 37:17-24).",
+  "texto": "The golden lampstand (menorah) of the tabernacle exactly as Exodus 25:31-40 describes: hammered from ONE piece of pure gold. A central upright shaft with SIX branches coming out of its sides, THREE on each side, symmetrical, all seven tips reaching the same height. Each of the six branches carries THREE cups shaped like ALMOND BLOSSOMS, each cup with a round knob (bud) and an open flower; the central shaft carries FOUR such almond-blossom cups. Under each of the three pairs of branches there is a knob where the pair leaves the shaft. On the seven tips stand seven small oil lamps with small flames, facing forward. A simple round base (do NOT give it an octagonal or stepped base with reliefs or animals). Beside it on a small cloth, its gold tongs and gold trays. It stands alone in the dim Holy Place against a woven curtain. Front view, slightly from above, so every branch, cup and knob can be counted. No people, no text.",
   "refs": [
    "exo.25.31",
    "exo.25.32",
    "exo.25.33",
    "exo.25.34",
    "exo.25.35",
+   "exo.25.37",
+   "exo.25.38",
+   "exo.25.39",
+   "exo.37.17",
    "exo.26.35",
    "exo.30.27",
    "exo.31.8",
    "exo.35.14",
-   "exo.37.17",
    "exo.37.18",
    "exo.37.19",
    "exo.37.20",
@@ -17938,24 +18058,37 @@
    "luk.8.16",
    "luk.11.33"
   ],
-  "fuente": {
-   "id": "OAI-0008_levite_lampstand",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0008_levite_lampstand.png",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "oro, de una pieza",
+   "caña central + 6 brazos (3 y 3), puntas a la misma altura",
+   "3 copas de flor de almendro por brazo, 4 en la caña",
+   "manzana bajo cada par de brazos",
+   "7 lámparas",
+   "sin base octogonal con relieves",
+   "despabiladeras y platillos de oro",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.3.5": {
   "tipo": "realia",
   "en": "Table for consecrated bread",
   "es": "La mesa de los panes",
-  "desc": "Mesa con hogazas del pan de la proposición, o 'pan de la presencia' (Parque Timnah)",
-  "texto": "The construction of this table is described in H00202502301000-H00202502801000. The table was made of acacia wood and overlaid with gold. It was about one meter (40 inches) long, 50 centimeters (20 inches) wide, and 75 centimeters (30 inches) high. The instructions for Tabernacle furniture specify only one table for the showbread. When Solomon built the Temple, he increased the number of tables to ten, like he did with the lampstands and the washbasins. Since the instructions given to Moses on Mount Sinai were for one of each of these items, it is possible that there was only one official table with the others as a kind of decoration. In any case, the word shulchan is used for all of them, and the same word that was used in H00202500000000 should be used to translate both the singular and the plural occurrences of the word in H01400400000000. In H01302801600014 there is reference to “sil",
+  "desc": "Mesa de madera de acacia cubierta de oro puro, de 2 codos de largo, 1 de ancho y 1½ de alto (unos 90 × 45 × 67 cm), con cornisa y moldura de un palmo, cuatro anillos de oro junto a las patas y dos varas; sobre ella, los doce panes en dos hileras de seis (Éx 25:23-30; Lv 24:5-9).",
+  "texto": "The table of the bread of the Presence exactly as Exodus 25:23-30 describes: a table of acacia wood overlaid with pure gold (looks entirely of gold), 2 cubits long, 1 cubit wide and 1.5 cubits high (proportion 4:2:3: twice as long as it is wide, and taller than it is wide, about 90 x 45 x 67 cm), on four legs. A gold crown molding around the top, and a rim a handbreadth wide around it with its own gold molding. Four gold rings at the four corners near the legs, with two poles of acacia overlaid with gold through them. On the table exactly TWELVE flat round loaves in TWO stacks (rows) of SIX (Leviticus 24:5-6), with a little pure frankincense on each stack, and its gold dishes, pans, pitchers and bowls. It stands in the dim Holy Place. Three-quarter view from slightly above. Plain curtains with no letters or signs. No people, no text.",
   "refs": [
    "exo.25.23",
+   "exo.25.24",
+   "exo.25.25",
+   "exo.25.26",
+   "exo.25.29",
+   "exo.25.30",
+   "lev.24.5",
+   "lev.24.6",
+   "lev.24.7",
    "exo.25.27",
    "exo.25.28",
-   "exo.25.30",
    "exo.26.35",
    "exo.30.27",
    "exo.31.8",
@@ -17968,7 +18101,6 @@
    "exo.40.4",
    "exo.40.22",
    "exo.40.24",
-   "lev.24.6",
    "num.3.31",
    "num.4.7",
    "1ki.7.48",
@@ -17979,20 +18111,30 @@
    "luk.6.4",
    "heb.9.2"
   ],
-  "fuente": {
-   "id": "WEB-0448_showbread",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0448_showbread.jpg",
-   "credito": "Mboesch, CC BY-SA 4.0, via Wikimedia Commons",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de oro",
+   "proporción 4:2:3 (más larga que ancha, más alta que ancha)",
+   "cornisa y moldura",
+   "4 anillos y 2 varas",
+   "12 panes en 2 pilas de 6, incienso encima",
+   "vasos de oro",
+   "sin letras en la cortina, sin personas"
+  ]
  },
  "realia-4.3.6": {
   "tipo": "realia",
   "en": "Tables for preparing sacrificial victims",
   "es": "Mesas para los sacrificios",
-  "desc": "Posiblemente una mesa para preparar sacrificios para el altar.",
-  "texto": "Inside and outside the vestibule of the north gate of Ezekiel’s Temple, there were a number of tables made of hewn stone. They served several purposes in the slaughter and preparation of the sacrificial victims. They were to stand at a height of 50 centimeters (20 inches), and their tops were square, 75 by 75 centimeters (30 by 30 inches). We are not told if they had legs or stood on a single pedestal. On some of the tables were kept the implements used in the slaughter, skinning, and gutting of the victims. ——— Unlike furniture that was prescribed for the Tabernacle, these tables do not seem to be mobile. One problem in understanding H02604003900014 H02604004000034 H02604004100004 H02604004200006 H02604004300030 has to do with the number of tables. Most translations understand that there were eight tables altogether, four inside the vestibule and four outside (GNT “41 Altogether there w",
+  "desc": "En el templo que vio Ezequiel, ocho mesas de piedra labrada para degollar los sacrificios, de 1½ codos de largo, 1½ de ancho y 1 de alto, con garfios de un palmo alrededor (Ez 40:39-43).",
+  "texto": "The tables for slaughtering the sacrifices as Ezekiel 40:39-43 describes: low square tables of dressed (squared) stone, 1.5 cubits long, 1.5 cubits wide and 1 cubit high (wider than tall), with metal hooks a handbreadth long fastened all around their edges, standing in a row beside a stone gateway of the temple court; bronze knives laid on one table. No people, no animals being killed, no text.",
   "refs": [
+   "eze.40.39",
+   "eze.40.40",
+   "eze.40.41",
+   "eze.40.42",
+   "eze.40.43",
    "exo.25.23",
    "exo.25.27",
    "exo.25.28",
@@ -18029,24 +18171,25 @@
    "mal.1.7",
    "mal.1.12"
   ],
-  "fuente": {
-   "id": "WEB-0449_sacrifice_table",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0449_sacrifice_table.jpg",
-   "credito": "Gary Todd, Israel Museum, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "piedra labrada, cuadradas, más anchas que altas",
+   "garfios alrededor",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.1": {
   "tipo": "realia",
   "en": "Pan, pot, pail",
   "es": "Calderos y ollas",
-  "desc": "Caldero de bronce con mango oscilante (etrusco, ca. 550 a. C.)",
-  "texto": "The pot was a bronze container used to collect the ashes and animal remains that were on the altar after the sacrificial victim had been burned. The same implement could serve, in another context, as a simple, fairly large cooking pot (see 5.12 Cooking pot, kettle<REALIA:5.12>). ——— See the comments at 4.4 Tabernacle and Temple implements<REALIA:4.4> above. H02405201800008 H02405201900032 mentions sir two times as an object carried off to Babylon. It is not clear if two different items are referred to by the same name or if one item has been listed twice. Almost all translations consulted include the same word twice. H03801402000034 H03801402100008 speaks of a time when even common things will be put to holy use. The sir in verse 20 is the Temple implement described here, while the sir in verse 21 is the everyday pot in every home in Judah, which will one day be put into service like a T",
+  "desc": "Calderos para recoger la ceniza del altar, de bronce, como todos los utensilios del altar del holocausto (Éx 27:3; 38:3).",
+  "texto": "The bronze pots for removing the ashes of the altar of burnt offering (Exodus 27:3): wide, deep cooking pots of hammered bronze with two handles, one full of grey ashes, set on the ground of the tabernacle courtyard beside the bronze, horned altar. No people, no text.",
   "refs": [
-   "exo.16.3",
    "exo.27.3",
    "exo.38.3",
    "1ki.7.45",
+   "exo.16.3",
    "2ki.4.38",
    "2ki.4.39",
    "2ki.4.40",
@@ -18072,64 +18215,73 @@
    "zec.14.20",
    "zec.14.21"
   ],
-  "fuente": {
-   "id": "WEB-0450_pot",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0450_pot.jpg",
-   "credito": "Metropolitan Museum of Art, CC0, MMA",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "junto al altar de bronce",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.2": {
   "tipo": "realia",
   "en": "Fork",
   "es": "Garfios",
-  "desc": "Horquilla de aleación de cobre, finales del III y principios del II milenio a. C., Asia central",
-  "texto": "The fork was used in the Tabernacle and Temple to turn sacrificial victims on the altar or to remove them. Its exact form is unknown, but it may have resembled a hook or a kind of two-pronged fork. ——— For the Hebrew word mizlgoth, some translations (RSV, REB) have “forks,” while GNT says “hooks.” However, a more descriptive expression is recommended, such as “meat forks” (NIV, CEV, FRCL). The Hebrew word mazleg for fork used to describe the actions of the sons of Eli in H00900201300046 H00900201400044 differs slightly from the word mizlgoth. It is reasonable to assume that they used something ready at hand, probably the same fork used at the altar. Translators are advised to use the same word. In many languages the word used for both of these will be the same as the word for a common fork, used as an item of table cutlery.",
+  "desc": "Garfios de bronce del altar; en Siló el criado del sacerdote metía en la olla un garfio de tres dientes (Éx 27:3; 1 S 2:13-14).",
+  "texto": "The bronze flesh-hooks of the altar (Exodus 27:3; 1 Samuel 2:13): long-handled bronze forks with THREE curved teeth, laid beside a bronze cooking pot near the bronze altar of the tabernacle courtyard. No people, no text.",
   "refs": [
    "exo.27.3",
    "exo.38.3",
-   "num.4.14",
    "1sa.2.13",
    "1sa.2.14",
    "1ch.28.17",
+   "num.4.14",
    "2ch.4.16"
   ],
-  "fuente": {
-   "id": "WEB-0451_fork",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0451_fork.jpg",
-   "credito": "Metropolitan Museum of Art, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "3 dientes",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.3": {
   "tipo": "realia",
   "en": "Tongs",
   "es": "Despabiladeras",
-  "desc": "Tenazas",
-  "texto": "A pair of tongs was a metal tool that was U-shaped. The user held the tool near its closed end; by squeezing its two arms together, it was possible to pick up hot coals or other objects. Tongs may be thought of as a large version of the tweezers often used today for plucking hairs or removing thorns or splinters. ——— The Hebrew word melqachayim always refers to an implement used by the priests. Except for H02300600600026, where no material is specified, they were all made of gold, and they were used in connection with the lamps of the Tabernacle and Temple. Some commentators understand the word melqachayim in these passages to refer to a smaller set of tongs used to adjust or remove the wicks in the lamps (see 4.3.4.1 Snuffer, wick trimmer<REALIA:4.3.4.1> and 5.1 Oil lamp and wick<REALIA:5.1>). So in this context it would be a kind of “pincers” or large tweezers. The Hebrew word ma’atsad",
+  "desc": "Despabiladeras de oro puro para las lámparas del candelero, con sus platillos también de oro (Éx 25:38; 37:23).",
+  "texto": "The tongs (wick trimmers) of the golden lampstand (Exodus 25:38): small tongs of pure gold, with small gold trays for the trimmed wicks, laid on a cloth at the foot of the seven-branched golden lampstand in the dim Holy Place, one of its oil lamps burning above. No people, no text.",
   "refs": [
    "exo.25.38",
    "exo.37.23",
-   "num.4.9",
    "1ki.7.49",
    "2ch.4.21",
+   "num.4.9",
    "isa.6.6",
    "isa.44.12"
   ],
-  "fuente": {
-   "id": "WEB-0452_tongs",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0452_tongs.jpg",
-   "credito": "Gary Todd, Israel Museum, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de oro",
+   "con sus platillos",
+   "junto al candelero",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.4": {
   "tipo": "realia",
   "en": "Basin, bowl",
   "es": "Tazones",
-  "desc": "Cuenco de bronce (Grecia, siglos II-I a. C.)",
-  "texto": "The basin was a concave dish used in Israelite worship for a variety of purposes, such as holding blood to be sprinkled or holding parts of sacrificial animals. It was probably shaped like a large bowl or perhaps like a pan or pitcher with a handle. For the most part, the basins mentioned in the Bible were made of gold or silver, although some in daily use were made of bronze (see H00202700301000 and H00203800301000). ——— The function of this basin was to hold liquids. It could be used to catch the blood of sacrificial victims but also to hold water for washing off the blood on the altar. Implements into which liquids can be poured are universally known. The size of the container chosen should not be too large or too small. The Hebrew word ’agartal appears only in H01500100900008. The exact shape of the dishes referred to by this word is not in focus but rather that they were large and v",
+  "desc": "Tazones de bronce donde se recogía la sangre de los sacrificios para rociarla sobre el altar (Éx 27:3; 24:6).",
+  "texto": "The bronze basins (sprinkling bowls) of the altar of burnt offering (Exodus 27:3; 24:6): round, deep bowls of hammered bronze without handles, one holding dark red blood, set on the stone ground beside the bronze horned altar of the tabernacle courtyard. No people, no text.",
   "refs": [
+   "exo.27.3",
+   "exo.24.6",
+   "exo.38.3",
+   "num.7.13",
+   "zec.14.20",
    "lev.6.21",
    "ezk.24.11",
    "mat.26.23",
@@ -18148,23 +18300,27 @@
    "rev.17.1",
    "rev.21.9"
   ],
-  "fuente": {
-   "id": "WEB-0453_basin",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0453_basin.jpg",
-   "credito": "Metropolitan Museum of Art, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.5": {
   "tipo": "realia",
   "en": "Small shovel, firepan",
   "es": "Braseros (incensarios)",
-  "desc": "Un brasero de bronce o una pala de incienso (romana, finales del siglo I-principios del II d.C.)",
-  "texto": "The firepan was used to move or turn coals on the altar and to carry them to the altar of incense for other purposes (see 4.2.4 Incense altar<REALIA:4.2.4>). ——— It has been suggested that the Hebrew word machtah also designated a special container for holding the holy fire while the altar was being cleaned or when the Tabernacle was being moved. This would make it a kind of “fire receptacle.” Translators may also express this as “container for carrying away the hot ashes.” In some of the references listed above, the word machtah is associated with the burning of incense (H00301000100018 H00401600600010 H00401601700008 H00401601800008). Where a specific word for “censer” exists, it may be used in these passages, although care should be taken that the word does not suggest a modern censer. A more general word for “firepan” is also acceptable, since it seems that in most of the references ",
+  "desc": "Braseros de bronce para llevar las brasas del altar; los de Coré se martillaron en planchas para cubrir el altar (Éx 27:3; Nm 16:38-39).",
+  "texto": "The bronze firepans of the altar (Exodus 27:3): shallow pans of bronze with a long handle, one holding glowing coals taken from the altar, set beside the bronze horned altar of the tabernacle courtyard. No people, no text.",
   "refs": [
+   "exo.27.3",
+   "exo.38.3",
+   "num.16.6",
+   "num.16.38",
+   "num.16.39",
    "exo.19.22",
    "exo.25.38",
-   "exo.27.3",
    "exo.29.30",
    "exo.30.1",
    "exo.30.7",
@@ -18176,7 +18332,6 @@
    "exo.35.19",
    "exo.37.23",
    "exo.37.25",
-   "exo.38.3",
    "exo.39.38",
    "exo.39.41",
    "exo.40.5",
@@ -18187,7 +18342,6 @@
    "lev.16.12",
    "num.4.9",
    "num.4.14",
-   "num.16.6",
    "num.16.17",
    "num.16.18",
    "num.17.2",
@@ -18217,54 +18371,58 @@
    "rev.8.5",
    "rev.9.13"
   ],
-  "fuente": {
-   "id": "WEB-0454_firepan",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0454_firepan.jpg",
-   "credito": "Metropolitan Museum of Art, CC0, MMA",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "con brasas",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.6": {
   "tipo": "realia",
   "en": "Large shovel, scraper",
   "es": "Paletas",
-  "desc": "Palas grandes para retirar la basura del altar",
-  "texto": "The scraper was used to remove the refuse from the altar after a victim had been burned. It may have resembled a kind of shovel, with which the ashes could be lifted, or a kind of rake or hoe, with which they could be scraped into the bronze pot (see 4.4.1 Pan, pot, pail<REALIA:4.4.1>).",
+  "desc": "Paletas de bronce para sacar la ceniza del altar del holocausto (Éx 27:3; 38:3).",
+  "texto": "The bronze shovels of the altar of burnt offering (Exodus 27:3): broad bronze shovels with wooden-length handles for clearing ashes, leaning against the bronze horned altar of the tabernacle courtyard, a bronze pot of ashes beside them. No people, no text.",
   "refs": [
    "exo.27.3",
    "exo.38.3",
-   "num.4.14",
    "1ki.7.40",
+   "jer.52.18",
+   "num.4.14",
    "1ki.7.45",
    "2ki.25.14",
    "2ch.4.11",
-   "2ch.4.16",
-   "jer.52.18"
+   "2ch.4.16"
   ],
-  "fuente": {
-   "id": "WEB-0455_shovel",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0455_shovel.jpg",
-   "credito": "Gary Todd, Israel Museum, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de bronce",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.7": {
   "tipo": "realia",
   "en": "Censer",
   "es": "Incensario",
-  "desc": "",
-  "texto": "The censer was a small bowl or pan in which incense was burned. It was usually made of metal. It had a handle so that the priest could hold it and carry it to the altar. ——— Coals, usually from the altar, were placed into the bowl or flat pan. On top of these coals was sprinkled a small amount of incense, which gave off a pleasant smell when it was burned by the coals. ——— Some cultures will be familiar with burning incense in religious ceremonies, and there may be a special word for the instrument in which this is done. However, translators should be careful not to choose a word that is associated only with the rites of cultic or non-Christian worship. It may be necessary to expand the expression by saying “small pan for burning sweet-smelling perfume.” See also 4.2.4 Incense altar<REALIA:4.2.4> and 4.4.5 Small shovel, firepan<REALIA:4.4.5>.",
+  "desc": "En el Día de la Expiación el sumo sacerdote tomaba un incensario lleno de brasas del altar y dos puñados de incienso aromático molido, y entraba tras el velo (Lv 16:12-13; He 9:4).",
+  "texto": "The golden censer of the Day of Atonement (Leviticus 16:12-13): a gold firepan with a handle, full of glowing coals, with fragrant ground incense smoking on them, set down on the floor of the Holy Place before the great veil of blue, purple and scarlet woven with cherubim. No people, no hands, no text.",
   "refs": [
+   "lev.16.12",
+   "lev.16.13",
+   "num.16.17",
+   "heb.9.4",
+   "rev.8.3",
    "exo.25.38",
    "exo.27.3",
    "exo.37.23",
    "exo.38.3",
    "lev.10.1",
-   "lev.16.12",
    "num.4.9",
    "num.4.14",
    "num.16.6",
-   "num.16.17",
    "num.16.18",
    "num.17.2",
    "num.17.3",
@@ -18276,31 +18434,34 @@
    "2ch.26.19",
    "jer.52.19",
    "ezk.8.11",
-   "rev.8.3",
    "rev.8.5"
   ],
-  "fuente": {
-   "id": "PTZ-0081_censer_firepan",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/PRITZ/PTZ-0081_censer_firepan.jpg",
-   "credito": "Ray Pritz by United Bible Societies",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de oro, con brasas e incienso",
+   "delante del velo",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.7.1": {
   "tipo": "realia",
   "en": "Incense, frankincense",
   "es": "Incienso",
-  "desc": "Incienso en un soporte",
-  "texto": "Incense was any aromatic substance (usually a resin) burned for its pleasing aroma. ——— Since some form of incense is very widely known, there is normally no difficulty involved in finding some term to designate “incense.” However, it is always possible to employ a descriptive phrase, for example, “a substance which gives off a sweet-smelling smoke” or “… a good smelling smoke.” In the Bible the burning of incense occurs only in the context of religious worship, including both Israelite worship and pagan worship. The Hebrew word lvonah refers to “frankincense”; the Greek word libanos is derived from lvonah. “Frankincense” would always be a correct translation for these two words. Where no specific word for frankincense exists, a general word for “incense” will usually be acceptable. One exception is H00203003400032, where frankincense is just one of several ingredients of the “incense” t",
+  "desc": "El incienso santo se hacía con partes iguales de estacte, uña aromática, gálbano e incienso puro, salado, puro y santo; no se podía hacer para uso propio (Éx 30:34-38).",
+  "texto": "The holy incense as Exodus 30:34-38 describes: four small piles of its ingredients in equal amounts on a gold tray: stacte (amber drops of resin), onycha (small dark shell-like flakes), galbanum (brownish gum resin) and pure frankincense (pale white-yellow resin tears), next to a stone mortar with the finely ground blended incense and a small dish of salt, a thin curl of fragrant smoke rising. No people, no text.",
   "refs": [
+   "exo.30.34",
+   "exo.30.35",
+   "exo.30.36",
+   "exo.30.37",
+   "exo.30.38",
    "exo.25.6",
    "exo.30.1",
    "exo.30.7",
    "exo.30.8",
    "exo.30.9",
    "exo.30.27",
-   "exo.30.35",
-   "exo.30.37",
    "exo.31.8",
    "exo.31.11",
    "exo.35.8",
@@ -18357,37 +18518,39 @@
    "rev.8.4",
    "rev.18.13"
   ],
-  "fuente": {
-   "id": "WEB-0456_incense_altar",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0456_incense_altar.jpg",
-   "credito": "Gary Todd, Israel Museum, CC0, via Wikimedia Commons",
-   "licencia": "CC0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "4 ingredientes en partes iguales",
+   "sal",
+   "molido",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.4.10": {
   "tipo": "realia",
   "en": "Jar for the wine offering, libation vessel",
   "es": "Jarro de la libación",
-  "desc": "Una figura de cerámica con una jarra de libaciones.",
-  "texto": "The libation in the Tabernacle and Temple was the pouring out of wine as an offering to God. Two vessels were involved in this operation. From the first vessel the wine was poured into the second one. Both vessels were placed on the table for consecrated bread (see 4.3.5 Table for consecrated bread<REALIA:4.3.5>) and are only mentioned in connection with that table. The first container was a kind of jar or pitcher (qaswah in Hebrew), and the second one was a small bowl (mnaqith in Hebrew). Both objects were made of gold. ——— H00202502900018 H00203701600034 H00400400700044: In these passages the Hebrew words mnaqith and qaswah occur together with a verb that normally carries the meaning of “pouring out as a drink offering.” According to Jewish tradition, an alternate rendering of this word would define the two objects as part of a frame for covering and protecting the bread of God’s prese",
+  "desc": "Jarros y tazones de oro puro de la mesa de los panes, para derramar las libaciones (Éx 25:29; 37:16).",
+  "texto": "The libation pitchers of the table of the bread of the Presence (Exodus 25:29): elegant pitchers and bowls of pure gold standing on the gold-covered table, next to the twelve loaves in two stacks of six, in the dim Holy Place. No people, no text.",
   "refs": [
-   "gen.35.14",
    "exo.25.29",
+   "exo.37.16",
+   "num.4.7",
+   "num.28.7",
+   "gen.35.14",
    "exo.29.40",
    "exo.29.41",
    "exo.30.9",
-   "exo.37.16",
    "lev.23.13",
    "lev.23.18",
    "lev.23.37",
-   "num.4.7",
    "num.6.15",
    "num.6.17",
    "num.15.5",
    "num.15.7",
    "num.15.10",
    "num.15.24",
-   "num.28.7",
    "num.28.8",
    "num.28.9",
    "num.28.10",
@@ -18435,40 +18598,46 @@
    "jol.1.13",
    "jol.2.14"
   ],
-  "fuente": {
-   "id": "WEB-0457_libation",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0457_libation.jpg",
-   "credito": "Mary Harrsch from Springfield, Oregon, USA, CC BY 2.0, via Wikimedia Commons",
-   "licencia": "CC BY 2.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "de oro",
+   "sobre la mesa de los panes (12 en 2 pilas de 6)",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.5.1": {
   "tipo": "realia",
   "en": "Undergarment, breeches, shorts",
   "es": "Calzoncillos de lino",
-  "desc": "La ropa interior del sumo sacerdote",
-  "texto": "The shorts were an undergarment for the lower body. The references above indicate that it was made of linen (see 1.5.3.7 Linen<REALIA:1.5.3.7>). While this garment was in common use, it is mentioned only in reference to the High Priest and his fellow priests. It was to be worn next to their skin, under their priestly garments. ——— The closest natural equivalent for “shorts” in the receptor language should be used. Some languages differentiate between undergarments worn by men and those worn by women. In all of the references listed above, a word for men’s undergarments should be chosen.",
+  "desc": "Calzoncillos de lino para cubrir la desnudez de los sacerdotes, desde la cintura hasta los muslos (Éx 28:42-43).",
+  "texto": "The linen undergarments of the priests as Exodus 28:42-43 describes: simple white linen breeches reaching from the waist to the thighs, neatly folded on a stone bench beside a folded white linen tunic, inside the tabernacle courtyard. No people, no text.",
   "refs": [
    "exo.28.42",
+   "exo.28.43",
    "exo.39.28",
-   "lev.6.3",
    "lev.16.4",
+   "lev.6.3",
    "ezk.44.18"
   ],
-  "fuente": {
-   "id": "WEB-0458_shorts",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0458_shorts.jpg",
-   "credito": "Ben P L, CC BY 2.0, via Wikimedia Commons",
-   "licencia": "CC BY 2.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "lino blanco, de la cintura a los muslos",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.5.2": {
   "tipo": "realia",
   "en": "Tunic, shirt",
   "es": "Túnica",
-  "desc": "",
-  "texto": "The tunic was another undergarment worn by the High Priest and his fellow priests. It went over the shorts, but from the waist up it was next to the skin, and over top of it went the robe. It was a kind of shirt and probably had long sleeves and reached nearly to the ankles. It was woven of linen. It was probably pulled over the head and was held in place by a sash wound around the waist. See also 6.3 Shirt, tunic<REALIA:6.3>. ——— In ordinary usage the Hebrew word kutoneth refers to an everyday article of clothing worn by men and women alike and was probably a sort of “shirt.” The RSV rendering “coat” (H00202800400026) is misleading since this piece of clothing was not an outer garment but one worn underneath other clothing and next to the body. Kutoneth has often been translated “tunic” (NIV, NEB, NAB, NJB). “Shirt” (GNT, CEV) will be the closest equivalent in many languages. According ",
+  "desc": "Túnica de lino fino tejida a cuadros (en labor de tejido) para el sumo sacerdote y sus hijos (Éx 28:39-40).",
+  "texto": "The priestly tunic as Exodus 28:39-40 describes: a long, ankle-length tunic of fine white linen with sleeves, woven in a fine checkered (diamond) weave pattern, white on white, laid out on a wooden stand with its embroidered sash of blue, purple and scarlet beside it, in the tabernacle. No person wearing it, no text.",
   "refs": [
+   "exo.28.39",
+   "exo.28.40",
+   "exo.39.27",
+   "lev.8.13",
    "ezr.6.9",
    "ezr.6.16",
    "ezr.6.18",
@@ -18478,43 +18647,53 @@
    "ezr.7.21",
    "ezr.7.24"
   ],
-  "fuente": {
-   "id": "OAI-0039_priest_tunic",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0039_priest_tunic.jpg",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "lino blanco tejido a cuadros",
+   "hasta los tobillos",
+   "faja",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.5.3.1": {
   "tipo": "realia",
   "en": "Jinglet, bell",
   "es": "Campanillas",
-  "desc": "Campanas y cascabeles en las vestiduras del sumo sacerdote.",
-  "texto": "Jinglets were small platelets of metal. Their exact size and shape are not known. They were sewn to the hem of the High Priest’s robe (see 4.5.3 Robe<REALIA:4.5.3>). As he walked or moved, they knocked together making a jingling or tinkling sound. ——— Bells as we know them today, with a bell shape containing a ringing clapper, were not known at the time of Exodus and are probably not intended. Nevertheless, almost all the modern translations consulted render the Hebrew word pa‘amon as “bells” (for example, RSV and NIV). Where a word for jingling platelets exists and is commonly understood, it should be used. Otherwise translators may use “bells,” since they have the same function and are not very different in form. Where “bells” are not known, it will be necessary to find some sort of ornamentation, made of pieces of metal (perhaps coins) or even shells, which makes a sound when the clot",
+  "desc": "En el borde del manto del efod, todo de azul, se alternaban campanillas de oro y granadas de azul, púrpura y carmesí, para que se oyera su sonido cuando el sumo sacerdote entraba (Éx 28:31-35).",
+  "texto": "The hem of the high priest's robe as Exodus 28:31-35 describes, seen close: the robe is entirely BLUE; around its hem hang, ALTERNATING one by one, small bells of gold and pomegranates made of blue, purple and scarlet yarn (a gold bell, a pomegranate, a gold bell, a pomegranate). The robe laid out on a wooden stand in the tabernacle. No person wearing it, no text.",
   "refs": [
    "exo.28.33",
    "exo.28.34",
+   "exo.28.35",
    "exo.39.25",
    "exo.39.26"
   ],
-  "fuente": {
-   "id": "WEB-0460_bell",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0460_bell.jpg",
-   "credito": "Ben P L, CC BY 2.0, via Wikimedia Commons",
-   "licencia": "CC BY 2.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "manto todo azul",
+   "campanillas de oro y granadas alternadas",
+   "granadas azul, púrpura y carmesí",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.5.4": {
   "tipo": "realia",
   "en": "Ephod",
   "es": "El efod",
-  "desc": "",
-  "texto": "The ephod of the High Priest was a kind of apron or vest with shoulder straps and a belt. The belt was an integral part of the ephod; it was wrapped around the waist and tied either in the front or the back (see also the discussion below). The top of the ephod was at about the bottom of the ribcage. According to a tradition preserved by Josephus (Antiquities III 7, 5), the ephod had a length of one cubit (about 50 centimeters or 20 inches). This would mean that it extended approximately to the middle of the upper leg. The dimensions of the ephod are not given in Scripture. In order to gain a better picture of the structure of this ephod, it is helpful to consider it together with the breastpiece (see 4.5.5 Sacred pocket, breastpiece<REALIA:4.5.5>). According to one interpretation, the shoulder straps of the ephod were attached in the back and in the front of the ephod, and the breastpiec",
+  "desc": "El efod del sumo sacerdote se tejía de oro, azul, púrpura, carmesí y lino torcido, con dos hombreras y en cada una una piedra de ónice engastada en oro con seis nombres de las tribus, y un cinto del mismo tejido (Éx 28:6-14).",
+  "texto": "The ephod of the high priest as Exodus 28:6-14 describes, displayed on a wooden stand: an apron-like vestment skillfully woven of gold thread, blue, purple and scarlet yarn and fine twined linen, with two shoulder pieces; on each shoulder an onyx stone set in a gold filigree setting, engraved with small marks (do not draw readable letters); a woven waistband of the same materials. Two twisted gold chains hang from the shoulder settings. Over a blue robe. No person wearing it, no readable text.",
   "refs": [
+   "exo.28.6",
+   "exo.28.7",
+   "exo.28.8",
+   "exo.28.9",
+   "exo.28.11",
+   "exo.28.12",
+   "exo.28.14",
    "exo.25.7",
    "exo.28.4",
-   "exo.28.6",
-   "exo.28.12",
    "exo.28.15",
    "exo.28.25",
    "exo.28.26",
@@ -18609,12 +18788,15 @@
    "heb.9.25",
    "heb.13.11"
   ],
-  "fuente": {
-   "id": "OAI-0040_highpriest_clothing_sp",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/OPEN-AI/OAI-0040_highpriest_clothing_sp.jpg",
-   "credito": "Image generated by ChatGPT using OpenAI technology",
-   "licencia": "CC BY-SA 4.0"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "tejido de oro, azul, púrpura, carmesí y lino",
+   "2 hombreras con ónice en oro",
+   "cinto",
+   "cadenillas de oro",
+   "sin personas ni letras legibles"
+  ]
  },
  "realia-4.6": {
   "tipo": "realia",
@@ -21434,12 +21616,14 @@
   "tipo": "realia",
   "en": "Ark, ship",
   "es": "El arca de Noé",
-  "desc": "Arca de Noé - Concepción del artista",
-  "texto": "The ark was the vessel built by Noah. Its dimensions and materials are described in H00100601401000 H00100601501000 H00100601601000, which gives it a length of 135-150 meters (443-492 feet), a width of 22.5-25 meters (74-82 feet), and a height of 13.5-15 meters (44-49 feet). The ark was made of wood and had three decks or levels and a roof. Each deck was divided into rooms or compartments. Except for an entrance door in its side and one window (both of unspecified size), the ark was closed in all around and would have resembled a large wooden box. ——— The central meaning of both the Hebrew word tevah and the Greek word kibōtos is “box” or “chest.” These words were apparently applied to Noah’s vessel in view of the type of construction and the fact that it resembled more a barge than a seagoing vessel. However, in view of the size of Noah’s ark, it is probably best in most languages to sp",
+  "desc": "Arca de madera de gofer calafateada con brea por dentro y por fuera, de 300 codos de largo, 50 de ancho y 30 de alto (unos 135 × 22 × 13,5 m), con tres pisos, una puerta al costado y una abertura de un codo bajo el techo (Gn 6:14-16).",
+  "texto": "Noah's ark exactly as Genesis 6:14-16 describes: a huge, long, BOX-SHAPED vessel of wood (not a pointed boat with a curved bow), its proportions exactly 300 long : 50 wide : 30 high (six times as long as it is wide, ten times as long as it is high), coated with dark pitch inside and out. A roof on top, with an opening one cubit high running along just under the roof. ONE large door in its SIDE. Three decks inside, shown by three faint lines along the hull. Resting on dry ground in a wide plain under a stormy sky, animals in pairs small in the distance. No people close up, no text.",
   "refs": [
    "gen.6.14",
    "gen.6.15",
    "gen.6.16",
+   "gen.7.16",
+   "gen.8.4",
    "gen.6.18",
    "gen.6.19",
    "gen.7.1",
@@ -21451,7 +21635,6 @@
    "gen.7.18",
    "gen.7.23",
    "gen.8.1",
-   "gen.8.4",
    "gen.8.6",
    "gen.8.9",
    "gen.8.10",
@@ -21465,12 +21648,17 @@
    "heb.11.7",
    "1pe.3.20"
   ],
-  "fuente": {
-   "id": "WEB-0520_ark_noah",
-   "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/WEB/WEB-0520_ark_noah.png",
-   "credito": "Don Ellens, The Tabernacle of Israel, Harris, Jones 1888, Public domain",
-   "licencia": "Dominio público"
-  }
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "forma de caja larga, no de barco con proa",
+   "proporción 300:50:30",
+   "brea oscura",
+   "una puerta al costado",
+   "abertura bajo el techo",
+   "3 pisos",
+   "sin personas ni letras"
+  ]
  },
  "realia-8.1.6": {
   "tipo": "realia",
@@ -21937,15 +22125,18 @@
   "tipo": "realia",
   "en": "Denarius",
   "es": "Denario",
-  "desc": "La cabeza del emperador Tiberio sobre un denario.",
-  "texto": "Because of the recent rapid inflation in the world and the considerable loss of buying power of coinage metals such as gold, silver and copper in comparison to ancient times, a number of translators have attempted in some measure to relate coinage to buying power, or perhaps better, to earning power. Thus, rather than translating “denarius” by some specific amount in a modern currency, it may be equated to a day’s wage. For example, in G04100603700030 the literal expression “two hundred denarii” (RSV) is sometimes rendered “the equivalent of 200 days’ wages” or even “eight months of a laborer’s wages.” This will be a good solution in most cases with a couple of exceptions: (1) There are some passages where converting to work days will be unwieldy; for example, in G04001802800030 the debt of the second servant is equivalent to about four months’ wages, which is a figure that people can gr",
+  "desc": "Moneda romana de plata, de unos 19 mm y 3,8 g, el jornal de un día (Mt 20:2); el de Tiberio llevaba su cabeza laureada y su título, la «imagen e inscripción» de Mateo 22:20.",
+  "texto": "A silver denarius of the emperor Tiberius, the 'tribute penny' of Matthew 22:19-21, painted faithfully from the reference: obverse with the laureate head of Tiberius facing right, the legend around the rim shown only as faint worn marks (no readable or mirrored letters); beside it the reverse with a seated woman holding a long scepter and a branch. Small silver coins (about 19 mm), slightly worn, on a plain warm background. No hands, no modern text.",
   "refs": [
-   "mat.18.28",
+   "mat.22.19",
+   "mat.22.20",
+   "mat.22.21",
    "mat.20.2",
+   "mar.12.15",
+   "mat.18.28",
    "mat.20.9",
    "mat.20.10",
    "mat.20.13",
-   "mat.22.19",
    "mrk.6.37",
    "mrk.12.15",
    "mrk.14.5",
@@ -21962,7 +22153,15 @@
    "url": "https://d18g7qbkwqqlmo.cloudfront.net/0x0/UBS/UBS-0001_denarius.jpg",
    "credito": "Kwo-Wei Peng by United Bible Societies",
    "licencia": "CC BY-SA 4.0"
-  }
+  },
+  "precisa": true,
+  "revisar": [
+   "plata",
+   "cabeza laureada mirando a la derecha",
+   "sin letras reflejadas (la leyenda solo como marcas gastadas)",
+   "reverso con mujer sentada",
+   "sin manos ni letras modernas"
+  ]
  },
  "realia-11.6.2.7": {
   "tipo": "realia",
@@ -29986,28 +30185,44 @@
   "tipo": "realia",
   "en": "Tyrian shekel",
   "es": "Siclo",
-  "desc": "Moneda de plata de Tiro, la que pedía el templo para el tributo; treinta piezas de plata como estas pagaron a Judas.",
-  "texto": "A thick silver coin from Tyre (1st century BC to AD 66), about 14 grams. Obverse: laureate head of the god Melqart facing right. Reverse: an eagle standing on the prow of a ship, palm branch at its shoulder. Paint both faces of the coin side by side, worn silver with soft shadows, as a museum study.",
+  "desc": "Siclo de plata de Tiro, unos 14 g, la moneda del impuesto del templo en tiempos de Jesús (Mt 17:24-27): con la cabeza de Melcart a un lado y un águila sobre la proa de un barco al otro.",
+  "texto": "A silver shekel of Tyre, the coin of the temple tax in Jesus' time (Matthew 17:24-27): two views side by side: obverse with the laureate bearded head of the god Melqart facing right; reverse with an eagle standing on the prow of a ship with a palm branch beside it, the legend around the rim shown only as faint worn marks (no readable or mirrored letters). Thick silver coins about 25 mm, slightly worn, on a plain warm background. No hands, no modern text.",
   "refs": [
+   "mat.17.24",
    "mat.17.27",
    "mat.26.15",
-   "mat.27.3",
-   "exo.30.13"
+   "exo.30.13",
+   "mat.27.3"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "plata",
+   "cabeza de Melcart a la derecha",
+   "águila sobre proa con palma",
+   "sin letras reflejadas",
+   "sin manos"
+  ]
  },
  "realia-11.6.2.3": {
   "tipo": "realia",
   "en": "Lepton (widow's mite)",
   "es": "Blanca (leptón)",
-  "desc": "La moneda más pequeña de Judea, de bronce. La viuda echó dos en el arca del templo.",
-  "texto": "A tiny, crude bronze coin of Judea under Alexander Jannaeus (about 103-76 BC), only about 1.5 cm across, irregular edge. Obverse: an eight-rayed star within a circle. Reverse: an anchor. Paint two of them together on a plain surface, dark green-brown bronze patina, small and humble.",
+  "desc": "La moneda más pequeña, de bronce, de unos 13 mm y 1 g; la viuda echó dos en el arca de las ofrendas (Mr 12:42). Muchas eran de Alejandro Janeo: un ancla a un lado y una estrella al otro.",
+  "texto": "Two lepta (the widow's mites, Mark 12:42): two tiny worn bronze coins of Alexander Jannaeus, about 13 mm each, one showing an anchor, the other an eight-rayed star within a circle, irregular edges, dark green-brown patina, side by side on a plain warm background. No hands, no text.",
   "refs": [
-   "mrk.12.42",
+   "mar.12.42",
    "luk.21.2",
-   "luk.12.59"
+   "luk.12.59",
+   "mrk.12.42"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "2 monedas diminutas de bronce",
+   "ancla y estrella de 8 rayos",
+   "sin manos ni letras"
+  ]
  },
  "realia-11.6.2.6": {
   "tipo": "realia",
@@ -30039,65 +30254,136 @@
   "tipo": "realia",
   "en": "Solomon's Temple",
   "es": "El templo de Salomón",
-  "desc": "Cómo pudo ser el primer templo de Jerusalén según 1 Reyes 6 y 7: el pórtico con las columnas Jaquín y Boaz, el santuario y el altar de bronce en el atrio.",
-  "texto": "The First Temple in Jerusalem as described in 1 Kings 6-7: a long rectangular stone building of cut limestone with cedar, a tall porch in front flanked by two free-standing bronze pillars with lily capitals (Jachin and Boaz), side chambers in three storeys along the walls, in a walled courtyard with a large bronze altar and the great bronze basin on twelve oxen. View from the courtyard in morning light, on a hilltop.",
+  "desc": "La casa medía 60 codos de largo, 20 de ancho y 30 de alto (unos 27 × 9 × 13,5 m), de piedra labrada y cedro, con un pórtico de 20 codos de ancho al frente, cámaras de tres pisos alrededor y las dos columnas de bronce Jaquín y Boaz, de 18 codos, con capiteles de lirio y granadas. En el atrio, el altar de bronce de 20 × 20 × 10 codos y el mar sobre doce bueyes (1 R 6-7; 2 Cr 3-4).",
+  "texto": "Solomon's Temple exactly as 1 Kings 6-7 and 2 Chronicles 3-4 describe, seen from the inner court at an angle from the southeast, in morning light, on Mount Moriah. The house: a long rectangular building of large finished limestone blocks, 60 cubits long, 20 wide and 30 high (proportion 6:2:3: three times as long as it is wide, a little taller than it is wide), its long axis east-west, its entrance facing EAST. In front, a porch as wide as the house (20 cubits) and 10 cubits deep. Along the two long sides and the back, side chambers in THREE storeys leaning against the walls, lower than the main house, each storey a little wider than the one below (no modern windows: only a few narrow recessed openings high on the main walls). In front of the porch stand two FREE-STANDING BRONZE pillars, Jachin (south) and Boaz (north), each 18 cubits tall with a bronze capital of 5 cubits shaped like a lily, wrapped in a network of chains with two rows of bronze pomegranates; they hold up nothing. In the court of hewn stone: the great square bronze altar 20 x 20 x 10 cubits with horns and smoke, east of the porch; the round bronze Sea resting on twelve bronze oxen at the southeast corner; bronze stands with lavers on wheels on both sides. A wall of three courses of hewn stone and a course of cedar beams encloses the court. Cedar and gold glimpsed through the open doors. No people close up, no text.",
   "refs": [
    "1ki.6.2",
+   "1ki.6.3",
+   "1ki.6.5",
+   "1ki.6.6",
+   "1ki.6.36",
+   "1ki.7.15",
    "1ki.7.21",
-   "2ch.3.1"
+   "1ki.7.23",
+   "2ch.3.1",
+   "2ch.4.1"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "piedra labrada, casa 6:2:3, entrada al oriente",
+   "pórtico tan ancho como la casa",
+   "cámaras de 3 pisos a los lados y atrás",
+   "sin ventanas modernas",
+   "2 columnas de BRONCE sueltas, capiteles de lirio con redes y granadas (no egipcios)",
+   "altar de bronce enorme (2:2:1)",
+   "mar sobre 12 bueyes",
+   "basas con ruedas",
+   "sin personas en primer plano ni letras"
+  ]
  },
  "templo-herodes": {
   "tipo": "realia",
   "en": "Herod's Temple",
   "es": "El templo en tiempos de Jesús",
-  "desc": "El templo que amplió Herodes, con sus grandes atrios y pórticos, sobre el monte del templo de Jerusalén.",
-  "texto": "The Second Temple in Jerusalem as enlarged by Herod the Great in the 1st century: a tall white-and-gold sanctuary rising above walled inner courts, surrounded by a vast paved platform with long colonnaded porticoes (Solomon's Porch, the Royal Stoa) and massive retaining walls of large cut stones. Seen from the Mount of Olives across the valley.",
+  "desc": "El templo que conoció Jesús, como lo describen Josefo y la Misná: el santuario de piedra blanca y oro, de 100 codos de alto y de ancho al frente, con la vid de oro en la entrada, sobre el gran atrio de los gentiles rodeado de pórticos, con la Fortaleza Antonia en la esquina noroeste.",
+  "texto": "Herod's Temple in Jerusalem in the time of Jesus, as Josephus (Antiquities 15.11, War 5.5) and the Mishnah (Middot) describe, seen from the Mount of Olives to the east in morning light. A huge rectangular platform enclosed by massive retaining walls of large finely dressed stones with flat margins; colonnaded porticoes run along all its edges, the tall basilica-like Royal Stoa along the south side and Solomon's Porch along the east side. In the middle, on higher ground, the inner courts with their walls and gates, the bronze Nicanor gate on the east; the sanctuary itself rises tall above them: its front a broad square facade, as tall as it is wide (100 by 100 cubits), narrower behind, of white stone covered with plates of gold that shine in the sun, gilded spikes on the roof, an open entrance with a golden vine above the doorway. Before it the great square altar of unhewn stones with a ramp on its south side and smoke rising. The Antonia fortress with four towers at the northwest corner of the platform. The walled city with houses around, the Kidron valley below. No people close up, no text.",
   "refs": [
+   "joh.2.20",
+   "mar.13.1",
+   "joh.10.23",
+   "luk.21.5",
    "jhn.2.20",
-   "mrk.13.1",
-   "luk.21.5"
+   "mrk.13.1"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "plataforma enorme con pórticos alrededor (pórtico real al sur)",
+   "santuario blanco y oro, fachada cuadrada más ancha que el cuerpo",
+   "altar de piedra con rampa",
+   "Antonia al noroeste",
+   "sin personas en primer plano ni letras"
+  ]
  },
  "realia-4.3.5.1": {
   "tipo": "realia",
   "en": "Table of showbread",
   "es": "Los panes de la proposición",
-  "desc": "Mesa de madera de acacia cubierta de oro con doce panes, en el lugar santo (Éxodo 25:23-30; Levítico 24:5-9).",
-  "texto": "The table of the bread of the presence from Exodus 25:23-30: a low table of acacia wood overlaid with gold, with a gold rim and moulding, rings and carrying poles, and on it twelve flat round loaves in two stacks of six, with small gold dishes and a pitcher. Inside a dim tent sanctuary lit by lamps.",
+  "desc": "Doce panes, uno por cada tribu, hechos cada uno con dos décimas de efa de flor de harina, puestos en dos hileras de seis sobre la mesa de oro, con incienso puro sobre cada hilera; se renovaban cada sábado (Lv 24:5-9).",
+  "texto": "The bread of the Presence exactly as Leviticus 24:5-9 describes, seen close: on the gold table of the tabernacle (gold crown molding, gold rim), exactly TWELVE flat round loaves of fine flour arranged in TWO stacks (rows) of SIX loaves each, side by side, with a small gold dish of pure white frankincense on top of each stack. Gold pitchers and bowls beside them. Count clearly: two stacks, six loaves in each. Dim warm light of the Holy Place. No people, no text, no letters anywhere.",
   "refs": [
-   "exo.25.23",
    "lev.24.5",
+   "lev.24.6",
+   "lev.24.7",
+   "lev.24.8",
+   "lev.24.9",
+   "exo.25.30",
+   "exo.25.23",
    "heb.9.2"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "12 panes",
+   "2 pilas de 6",
+   "incienso sobre cada pila",
+   "mesa de oro",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.1.1": {
   "tipo": "realia",
   "en": "Mercy seat",
   "es": "El propiciatorio",
-  "desc": "La tapa de oro del arca del pacto, con dos querubines que la cubrían con sus alas (Éxodo 25:17-22).",
-  "texto": "The mercy seat, the solid gold lid of the ark of the covenant from Exodus 25:17-22: two golden cherubim facing each other at the two ends, their wings stretched forward and upward, overshadowing the cover. Close view, soft golden light, reverent.",
+  "desc": "Plancha de oro puro de 2½ × 1½ codos que cubría el arca, con dos querubines de oro labrado, uno en cada extremo, que se miran con las alas extendidas por encima (Éx 25:17-22).",
+  "texto": "The mercy seat (atonement cover) of the Ark of the Covenant exactly as Exodus 25:17-22 describes it, seen closer. A FLAT slab of pure gold 2.5 cubits long and 1.5 cubits wide (5:3), resting as the lid on the gold-covered ark chest with its gold crown molding. At its two ends two cherubim of hammered gold, of one piece with the slab, facing each other, their faces turned down toward the slab, their wings spread out and up overshadowing the space between them, wingtips reaching toward each other. Solemn winged figures, not birds, not baby angels. The space between the cherubim above the slab is empty (no figure, no light, no flame). Three-quarter view from slightly above. No people, no text.",
   "refs": [
    "exo.25.17",
+   "exo.25.18",
+   "exo.25.19",
+   "exo.25.20",
+   "exo.25.21",
+   "exo.25.22",
    "lev.16.14",
    "heb.9.5",
    "rom.3.25"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "plancha plana de oro, 5:3",
+   "2 querubines de una pieza con la tapa, en los extremos",
+   "se miran, rostros hacia la tapa",
+   "alas extendidas cubriendo la tapa",
+   "nada entre ellos",
+   "sin personas ni letras"
+  ]
  },
  "realia-4.5.5": {
   "tipo": "realia",
   "en": "High priest's breastpiece",
   "es": "El pectoral del sumo sacerdote",
-  "desc": "Pieza de tela bordada con doce piedras preciosas, una por cada tribu de Israel (Éxodo 28:15-21).",
-  "texto": "The breastpiece of judgment of the high priest from Exodus 28:15-21: a square of woven linen in gold, blue, purple and scarlet, a span on each side, set with twelve different precious stones in four rows of three, each in a gold setting, with gold chains and rings at the corners. Shown on its own, no lettering on the stones.",
+  "desc": "Pectoral del juicio: cuadrado de un palmo por lado, doblado, del mismo tejido que el efod, con doce piedras en cuatro hileras de tres engastadas en oro, cada una con el nombre de una tribu (Éx 28:15-30).",
+  "texto": "The breastpiece of judgment of the high priest exactly as Exodus 28:15-30 describes: a SQUARE pouch a span by a span (about 22 cm each side), doubled, woven of gold, blue, purple and scarlet yarn and fine twined linen. On it TWELVE gemstones in FOUR rows of THREE, each in a gold filigree setting: first row carnelian (red), topaz (yellow-green), emerald-like green stone; second row turquoise, sapphire (blue), diamond-like clear stone; third row jacinth (orange), agate (banded), amethyst (purple); fourth row beryl (pale green-gold), onyx (black and white), jasper (red-brown). Each stone engraved with small marks (do not draw readable letters). Gold rings at its corners, twisted gold chains going up to the shoulders, and blue cords below tying it to the ephod. Shown laid flat on the woven ephod on a wooden stand. No person wearing it, no readable text.",
   "refs": [
    "exo.28.15",
+   "exo.28.16",
+   "exo.28.17",
+   "exo.28.18",
+   "exo.28.19",
+   "exo.28.20",
+   "exo.28.21",
+   "exo.28.29",
    "exo.39.8"
   ],
-  "fuente": null
+  "fuente": null,
+  "precisa": true,
+  "revisar": [
+   "cuadrado",
+   "12 piedras en 4 hileras de 3, de colores distintos, engastadas en oro",
+   "cadenillas de oro y cordón azul",
+   "sin personas ni letras legibles"
+  ]
  }
 }

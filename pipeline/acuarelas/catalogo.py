@@ -177,6 +177,17 @@ def main():
     extras = json.loads((AQUI / 'extras.json').read_text(encoding='utf-8'))
     for oid, e in extras.items():
         catalogo[oid] = {**e, 'es': nombres.get(oid) or e['es'], 'fuente': e.get('fuente')}
+    # Construcciones, utensilios del culto, vestiduras, el arca de Noé y monedas: al pie de la letra (medidas.json).
+    # Se pintan desde el texto (las fotos de los manuales son a menudo maquetas modernas) salvo las monedas.
+    medidas = json.loads((AQUI / 'medidas.json').read_text(encoding='utf-8'))
+    for oid, m in medidas.items():
+        if oid.startswith('_') or oid not in catalogo:
+            continue
+        e = catalogo[oid]
+        catalogo[oid] = {
+            **e, 'desc': m['desc'], 'texto': m['texto'], 'refs': list(dict.fromkeys(m['refs'] + e['refs'])),
+            'fuente': e['fuente'] if m.get('foto') else None, 'precisa': True, 'revisar': m['revisar'],
+        }
     faltan = [k for k in catalogo if k not in nombres and not k.startswith('lugar-')]
     if faltan:
         print(f'Aviso: sin nombre en español en nombres.json: {", ".join(faltan)}')

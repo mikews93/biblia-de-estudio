@@ -5,7 +5,13 @@ forma del objeto, la planta o el animal; sin ella, la pinta desde lo que dice el
 (720 px de ancho, 4:3) y su miniatura en mini/ (320 px). No vuelve a pedir las que ya existen.
 
 Necesita CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_AI_API_TOKEN (corre en el Mac de Mike: la VM no llega a Cloudflare).
+Las «precisas» (medidas.json: construcciones, utensilios del culto, vestiduras, monedas) se pintan al pie de la letra
+del pasaje y siempre van primero a candidatas/: solo pasan a public/ cuando alguien revisa la lámina contra su lista
+«revisar» y la aprueba con --aprobar.
+
 Uso: python3 generar.py [--probar] [id ...]   (--probar deja las muestras en candidatas/ en vez de public/)
+     python3 generar.py --precisas             (pinta en candidatas/ las precisas que faltan)
+     python3 generar.py --aprobar id ...       (pasa esas candidatas revisadas a public/acuarelas)
 """
 import json
 import sys
@@ -44,12 +50,23 @@ DESDE_LUGAR = (
     'Place: {nombre}.'
 )
 DESDE_TEXTO = 'Paint this subject from its description, faithfully: {nombre}. {texto}'
+# Lo que la Biblia describe con medidas: cada número, material y pieza cuenta (Mike: «muchas veces llevan mensajes en su
+# construcción y en sus medidas»).
+PRECISO = (
+    'This is an object described in the Bible with exact measurements. Paint it EXACTLY as the description says: keep '
+    'every stated proportion, count, material and color; draw the stated number of each part so it can be counted; add '
+    'nothing the description does not mention and no decoration from later traditions or other cultures. Show it alone, '
+    'with no people, in the view named in the description. Subject: {nombre}. {texto}'
+)
 
 
 def prompt(e):
     nombre = e['en']
     if e.get('tipo') == 'lugar':
         return f'{ESTILO}\n\n{DESDE_LUGAR.format(nombre=e["es"])}'
+    if e.get('precisa'):
+        extra = f'\n\n{DESDE_FOTO.format(nombre=nombre)}' if e.get('fuente') else ''
+        return f'{ESTILO}{extra}\n\n{PRECISO.format(nombre=nombre, texto=e["texto"])}'
     if e.get('fuente'):
         return f'{ESTILO}\n\n{DESDE_FOTO.format(nombre=nombre)}'
     return f'{ESTILO}\n\n{DESDE_TEXTO.format(nombre=nombre, texto=e["texto"])}'
@@ -69,19 +86,37 @@ def mini(src: Path):
     img.save(src.parent / 'mini' / src.name, 'WEBP', quality=78, method=6)
 
 
+def aprobar(ids):
+    ACUARELAS.mkdir(parents=True, exist_ok=True)
+    for id_ in ids:
+        src = CANDIDATAS / f'{id_}.webp'
+        if not src.exists():
+            sys.exit(f'No hay candidata para {id_}')
+        destino = ACUARELAS / f'{id_}.webp'
+        destino.write_bytes(src.read_bytes())
+        mini(destino)
+        print(f'✓ aprobada {id_}')
+
+
 def main():
+    args = sys.argv[1:]
+    if '--aprobar' in args:
+        return aprobar([a for a in args if not a.startswith('--')])
     if not ilus.CUENTA or not ilus.TOKEN:
         sys.exit('Faltan CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_AI_API_TOKEN')
     catalogo = json.loads((AQUI / 'catalogo.json').read_text(encoding='utf-8'))
-    args = sys.argv[1:]
     probar = '--probar' in args
     ids = [a for a in args if not a.startswith('--')] or list(catalogo)
-    carpeta = CANDIDATAS if probar else ACUARELAS
-    carpeta.mkdir(parents=True, exist_ok=True)
+    if '--precisas' in args:
+        ids = [i for i in ids if catalogo[i].get('precisa')]
+    CANDIDATAS.mkdir(parents=True, exist_ok=True)
+    ACUARELAS.mkdir(parents=True, exist_ok=True)
     fallos = 0
     for id_ in ids:
+        # Las precisas nunca van directo a public/: esperan su revisión en candidatas/.
+        carpeta = CANDIDATAS if probar or catalogo[id_].get('precisa') else ACUARELAS
         destino = carpeta / f'{id_}.webp'
-        if destino.exists():
+        if destino.exists() or (ACUARELAS / f'{id_}.webp').exists():
             continue
         try:
             ilus.webp(pedir(catalogo[id_]), destino)
