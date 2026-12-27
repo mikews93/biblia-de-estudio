@@ -49,6 +49,7 @@ export type Tipo =
   | 'profundo' // un estudio profundo de un pasaje («2026-10-25|jhn.3.16»), uno por pasaje y día
   | 'escrito' // un mensaje del Taller dado por terminado (va a «Mis sermones»)
   | 'guiar' // una vez guiando a otros: un evento publicado, una lectura en vivo creada o una ocasión predicada
+  | 'anio-dia' // un día completo de La Biblia en un año («biblia-anio-2027.17»), src/lib/sellosBibliaAnio.ts
   | 'sembrar'; // un aporte a Zarza vigente en la cuenta (src/lib/comunidad.ts, refreshGroups)
 
 const DE_ESTUDIO: Tipo[] = ['palabra', 'historia', 'original', 'lugar', 'persona', 'viaje', 'promesa', 'diferencia'];
@@ -117,7 +118,17 @@ export type Dibujo =
   | 'cayado'
   | 'estrella'
   // El Círculo de sembradores (/sostener)
-  | 'gavilla';
+  | 'gavilla'
+  // La Biblia en un año: las etapas de la historia (src/lib/sellosBibliaAnio.ts)
+  | 'luz'
+  | 'estrellas'
+  | 'mar'
+  | 'tablas'
+  | 'racimo'
+  | 'arpa'
+  | 'tumba'
+  | 'barco'
+  | 'alfaomega';
 
 export type Sello = {
   id: string;

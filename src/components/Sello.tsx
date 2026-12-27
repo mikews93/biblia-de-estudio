@@ -407,6 +407,92 @@ export function SelloIcono({ dibujo, color }: { dibujo: Dibujo; color: string })
           <Path d="M13.6 11.8c1.5-.4 2.4-2.4 1.9-4.6-1.7 1.1-2.4 3-1.9 4.6z" />
         </>
       );
+    // ——— La Biblia en un año: las etapas de la historia ———
+    case 'luz': // sea la luz: un punto que se abre en rayos sobre el horizonte
+      return (
+        <>
+          <Circle cx={12} cy={14} r={2.6} fill={color} />
+          <Path d="M12 4.5v3.2M5.3 7.3l2.2 2.2M18.7 7.3l-2.2 2.2M3 14h3M18 14h3" />
+          <Path d="M3.5 19h17" />
+        </>
+      );
+    case 'estrellas': // cuenta las estrellas: una grande y otras pequeñas
+      return (
+        <>
+          <Path d="M10 4.5l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z" />
+          <Circle cx={18.5} cy={5.5} r={0.9} fill={color} />
+          <Circle cx={17.5} cy={14} r={0.9} fill={color} />
+          <Circle cx={6} cy={18.5} r={0.9} fill={color} />
+          <Circle cx={13} cy={19.5} r={0.9} fill={color} />
+          <Circle cx={20} cy={10} r={0.7} fill={color} />
+        </>
+      );
+    case 'mar': // las aguas como muro a un lado y al otro, y el camino seco en medio
+      return (
+        <>
+          <Path d="M3.5 20V8.5c1.3-1 2.7-1 4 0V20" />
+          <Path d="M16.5 20V8.5c1.3-1 2.7-1 4 0V20" />
+          <Path d="M3.5 12c1.3-1 2.7-1 4 0M16.5 12c1.3-1 2.7-1 4 0" />
+          <Path d="M10.2 20l1.3-8M13.8 20l-1.3-8" />
+        </>
+      );
+    case 'tablas': // las dos tablas de la Ley
+      return (
+        <>
+          <Path d="M3.5 20.5V8a3.5 3.5 0 0 1 7.5 0v12.5z" />
+          <Path d="M13 20.5V8a3.5 3.5 0 0 1 7.5 0v12.5z" />
+          <Path d="M5.5 10.5h3.5M5.5 13.5h3.5M5.5 16.5h3.5M15 10.5h3.5M15 13.5h3.5M15 16.5h3.5" />
+        </>
+      );
+    case 'racimo': // el racimo de la tierra que fluye leche y miel
+      return (
+        <>
+          <Path d="M12 3.5v3M12 5c1.5-1.5 3.5-1.6 5-.6" />
+          <Circle cx={9.5} cy={9} r={2} />
+          <Circle cx={14.5} cy={9} r={2} />
+          <Circle cx={12} cy={12.5} r={2} />
+          <Circle cx={7.5} cy={12.5} r={2} />
+          <Circle cx={16.5} cy={12.5} r={2} />
+          <Circle cx={9.8} cy={16.2} r={2} />
+          <Circle cx={14.2} cy={16.2} r={2} />
+          <Circle cx={12} cy={19.6} r={1.6} />
+        </>
+      );
+    case 'arpa': // el arpa de David
+      return (
+        <>
+          <Path d="M6 20.5V4.5c4 .3 7 2.6 8.5 6.2 1 2.4 2.6 3.9 4.5 4.5L6 20.5z" />
+          <Path d="M9 19.3V6.2M12 18.1V8.3M15 16.8v-3.6" />
+          <Path d="M4.5 20.5h3" />
+        </>
+      );
+    case 'tumba': // la tumba vacía y la piedra removida
+      return (
+        <>
+          <Path d="M2.5 20.5h19" />
+          <Path d="M4 20.5V14a6 6 0 0 1 12 0v6.5" />
+          <Path d="M7.5 20.5V15a2.5 2.5 0 0 1 5 0v5.5" />
+          <Circle cx={18.5} cy={17.5} r={3} />
+          <Path d="M18.5 4v4M16.5 6h4" />
+        </>
+      );
+    case 'barco': // el barco de Pablo rumbo a Roma
+      return (
+        <>
+          <Path d="M3.5 15h17l-2.5 4h-12z" />
+          <Path d="M12 15V3.5" />
+          <Path d="M12 4.5c3 1.6 4.8 4.3 5 8H12" />
+          <Path d="M12 6.5c-2.2 1.2-3.6 3.2-4 6H12" />
+          <Path d="M3 21.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0" />
+        </>
+      );
+    case 'alfaomega': // Alfa y Omega, principio y fin
+      return (
+        <>
+          <Path d="M3 18.5 7 6.5l4 12M4.4 14.3h5.2" />
+          <Path d="M13 18.5h2.5v-1.3a4.6 4.6 0 1 1 3 0v1.3H21" />
+        </>
+      );
     default:
       return <Rect x={6} y={6} width={12} height={12} rx={3} />;
   }

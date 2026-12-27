@@ -39,8 +39,22 @@ import { tocar } from '@/lib/toques';
 
 import MomentoPlan from '@/components/MomentoPlan';
 import RetoDelDia from '@/components/reto/RetoDelDia';
+import HitosCamino, { type Hito } from '@/components/reto/HitosCamino';
+import { useSellos, type Dibujo } from '@/lib/sellos';
+import { HITOS_HISTORIA, PLAN_BIBLIA_ANIO, hitoAlcanzado } from '@/lib/sellosBibliaAnio';
 import { Boton, FilaBotones } from '@/components/ds';
 import { t } from '@/lib/i18n';
+/** Un reto terminado de ese año sigue a la vista hasta el fin de enero del año siguiente. */
+const reciente = (año: number, hoy: string) => Number(hoy.slice(0, 4)) - año <= (hoy.slice(5, 7) === '01' ? 1 : 0);
+
+/** El dibujo de cada hito de los retos de temporada. */
+const DIBUJO_HITO: Record<string, Dibujo> = {
+  'Primer paso': 'chispa',
+  'Una semana en camino': 'pisadas',
+  'Mitad del camino': 'camino',
+  'Reto completo': 'corona',
+};
+
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 const monthShort = (d: string) => parseDate(d).toLocaleDateString('es', { month: 'short' }).replace('.', '');
@@ -60,13 +74,15 @@ export default function Reto({ def, books, focus }: { def: PlanDef; books: Book[
   const tint = seasonTint(def.season!, colors);
   const plans = usePlans();
   const upcoming = nextSeason(def)!;
+  const today = todayKey();
   // El reto al que ya se unió la persona (aunque sea de una edición anterior sin terminar), o la próxima edición
   const mine =
     plans.find((p) => p.def === def.id && !p.finished && parseRetoId(p.id)?.year === upcoming.year) ??
     plans.find((p) => p.def === def.id && !p.finished) ??
-    plans.find((p) => p.id === `${def.id}-${upcoming.year}`);
+    plans.find((p) => p.id === `${def.id}-${upcoming.year}`) ??
+    // Quien lo terminó sigue viendo su camino completo ese año y hasta el fin de enero del siguiente
+    plans.find((p) => p.def === def.id && p.finished && reciente(parseRetoId(p.id)?.year ?? 0, today));
   const run = mine ? seasonRun(def, parseRetoId(mine.id)!.year) : upcoming;
-  const today = todayKey();
 
   return (
     <>
@@ -282,7 +298,41 @@ function Joined({
   const markCount = Object.keys(marks).filter((k) => chapters.has(k.slice(0, k.lastIndexOf('.') + 1))).length;
   const daysRead = new Set(Object.values(plan.done)).size;
   const together = (grupos ?? []).filter((g) => g.lectura?.reto === plan.id);
-  const celebration = progress.celebrate ? CELEBRATIONS[progress.celebrate] : null;
+  const sellos = useSellos();
+  // En La Biblia en un año cada hito es una etapa de la historia con su sello; en los demás, los hitos de siempre.
+  const esBibliaAnio = def.id === PLAN_BIBLIA_ANIO;
+  const fechasHechas = esBibliaAnio
+    ? dias
+        .map((caps) => (caps.every((c) => plan.done[c]) ? caps.map((c) => plan.done[c]).sort().at(-1)! : null))
+        .filter((f): f is string => !!f)
+        .sort()
+    : [];
+  const hitos: Hito[] = esBibliaAnio
+    ? HITOS_HISTORIA.map(({ dia, lugar, sello }) => ({
+        at: dia,
+        lugar,
+        titulo: sello.titulo,
+        dibujo: sello.dibujo,
+        logro: sello.logro,
+        versiculo: sello.versiculo,
+        // El día en que se completó ese día del plan; si no se sabe, el día en que se ganó el sello
+        fecha: fechasHechas[dia - 1] ?? sellos.ganados[sello.id]?.fecha,
+      }))
+    : progress.marks.map((m) => ({
+        at: m.at,
+        titulo: m.label,
+        lugar: m.at === 1 ? '1 lectura' : `${m.at} lecturas`,
+        dibujo: DIBUJO_HITO[m.label] ?? 'chispa',
+        logro: CELEBRATIONS[m.label]?.text.split('.')[0],
+        versiculo: CELEBRATIONS[m.label] && { ref: CELEBRATIONS[m.label].ref, texto: CELEBRATIONS[m.label].verse, book: '', chapter: 0, verse: 0 },
+      }));
+  const hitoHoy = esBibliaAnio ? hitoAlcanzado(progress.done) : null;
+  const celebrate = esBibliaAnio ? (hitoHoy?.sello.titulo ?? null) : progress.celebrate;
+  const celebration = hitoHoy
+    ? { text: hitoHoy.sello.logro, verse: hitoHoy.sello.versiculo.texto, ref: hitoHoy.sello.versiculo.ref }
+    : progress.celebrate
+      ? CELEBRATIONS[progress.celebrate]
+      : null;
 
   const leave = async () => {
     if (await confirm(t('¿Dejar este reto?'), t('Se borrará tu avance y tus respuestas del reto. Tus notas y capítulos leídos se quedan.'), t('Dejar')))
@@ -295,7 +345,7 @@ function Joined({
         <Appear delay={20}>
           <View style={[styles.celebrate, { backgroundColor: tint.accent }]}>
             <IconText icon={StarIcon} color={tint.soft} size={13}>
-              <Text style={[styles.kicker, { color: tint.soft }]}>{progress.celebrate}</Text>
+              <Text style={[styles.kicker, { color: tint.soft }]}>{celebrate}</Text>
             </IconText>
             <Text style={{ color: tint.soft, fontSize: 16, lineHeight: 23, marginTop: 6 }}>{celebration.text}</Text>
             <Text style={{ color: tint.soft, fontFamily: serif, fontSize: 17, lineHeight: 25, marginTop: 10, fontStyle: 'italic' }}>
@@ -343,25 +393,8 @@ function Joined({
         />
       </Appear>
 
-      <SectionTitle>{t('Hitos')}</SectionTitle>
-      <View style={styles.marks}>
-        {progress.marks.map((m) => (
-          <View
-            key={m.at}
-            style={[
-              styles.mark,
-              { borderColor: m.reached ? tint.accent : colors.border, backgroundColor: m.reached ? tint.soft : colors.surface },
-            ]}
-            accessibilityLabel={`${m.label}${m.reached ? ', alcanzado' : ''}`}
-          >
-            <StarIcon color={m.reached ? tint.accent : colors.muted} size={20} filled={m.reached} />
-            <Text style={{ color: m.reached ? colors.text : colors.muted, fontWeight: '600', fontSize: 13, textAlign: 'center' }}>
-              {m.label}
-            </Text>
-            <Text style={{ color: colors.muted, fontSize: 11 }}>{m.at === 1 ? '1 lectura' : `${m.at} lecturas`}</Text>
-          </View>
-        ))}
-      </View>
+      <SectionTitle>{esBibliaAnio ? t('El camino de la historia') : t('Hitos')}</SectionTitle>
+      <HitosCamino hitos={hitos} hechos={progress.done} unidad={esBibliaAnio ? 'día' : 'lectura'} tint={tint} colors={colors} conSellos={esBibliaAnio} />
 
       <View style={styles.stats}>
         <Stat value={daysRead} label={daysRead === 1 ? 'día con la Palabra' : 'días con la Palabra'} tint={tint} colors={colors} />
@@ -776,8 +809,6 @@ const styles = StyleSheet.create({
   question: { fontFamily: serif, fontSize: 18, lineHeight: 27, marginTop: 6 },
   saveRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, minHeight: 36 },
   save: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
-  marks: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  mark: { flexGrow: 1, flexBasis: '22%', minWidth: 120, borderRadius: 16, borderWidth: 1, padding: 12, alignItems: 'center', gap: 3 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center' },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
