@@ -66,7 +66,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       const yo = await call('yo', {}, ana.llave);
       expect(yo.status).toBe(200);
       expect(yo.json).toEqual({
-        usuario: { id: ana.id, nombre: ana.nombre, correo: null, foto: null, bio: null, iglesia: null, ciudad: null, apodo: null, conClave: false, cuentas: [], racha: 0, etapa: null, servicio: 0 },
+        usuario: { id: ana.id, nombre: ana.nombre, correo: null, foto: null, bio: null, iglesia: null, ciudad: null, apodo: null, conClave: false, cuentas: [], racha: 0, etapa: null, servicio: 0, camino: 0 },
         grupos: [],
         iglesia: null,
         cuidador: false,
@@ -167,7 +167,7 @@ describe.skipIf(!DB_URL || !HAS_DATA)('/api/comunidades con Postgres', () => {
       expect((await call('pedirAmistad', { codigo }, ana.llave)).json.error).toBe('Ese es tu propio código');
 
       let red = (await call('amigos', {}, ana.llave)).json;
-      expect(red.recibidas).toEqual([{ id: beto.id, nombre: beto.nombre, foto: null, racha: 0, servicio: 0 }]);
+      expect(red.recibidas).toEqual([{ id: beto.id, nombre: beto.nombre, foto: null, racha: 0, servicio: 0, camino: 0 }]);
       expect((await call('persona', { usuario: ana.id }, beto.llave)).json.persona.relacion).toBe('enviada');
 
       expect((await call('responderAmistad', { usuario: beto.id }, ana.llave)).json.relacion).toBe('amigos');

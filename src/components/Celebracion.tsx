@@ -14,7 +14,7 @@ import { CloseIcon } from './icons';
 import { hechos, DIAS, useSemanas } from '@/lib/semanas';
 import { useOraciones } from '@/lib/oraciones';
 import { diasCon, useActividad, type Registro } from '@/lib/actividad';
-import { reportarRacha, reportarServicio, useAccount } from '@/lib/comunidad';
+import { reportarCamino, reportarRacha, reportarServicio, useAccount } from '@/lib/comunidad';
 import { useDiario, type Entrada } from '@/lib/diario';
 import { usePlans } from '@/lib/planes';
 import { CRONOLOGICO_POR_DIA } from '@/lib/planCronologico';
@@ -23,7 +23,8 @@ import { huellasDeRacha, useRacha } from '@/lib/racha';
 import { useAvisoRacha } from '@/lib/rachaAviso';
 import { calcularRacha, fechaLocal } from '@/lib/rachaTexto';
 import { celebrado, huellasDe, iniciar, porCelebrar, semanasConMeta, useSellos, type Sello as SelloDef } from '@/lib/sellos';
-import { PLAN_BIBLIA_ANIO, huellasBibliaAnio } from '@/lib/sellosBibliaAnio';
+import { REGALO } from '@/lib/premiosBibliaAnio';
+import { PLAN_BIBLIA_ANIO, huellasBibliaAnio, useCaminoPropio } from '@/lib/sellosBibliaAnio';
 import { useServicio } from '@/lib/servicioUso';
 import { diasDeReto } from '@/lib/temporadas';
 import { leerAlmacen } from '@/lib/sincronia';
@@ -62,6 +63,10 @@ function Fiesta() {
   useEffect(() => {
     if (usuario) reportarServicio(servicio.total);
   }, [usuario, servicio.total]);
+  const camino = useCaminoPropio();
+  useEffect(() => {
+    if (usuario && camino) reportarCamino(camino);
+  }, [usuario, camino]);
 
   const pendiente = porCelebrar(estado);
   const quieto = SIN_FIESTA.some((r) => r.test(pathname));
@@ -122,7 +127,7 @@ function Fiesta() {
         onPress={() => cerrar(sello.id, true)}
         style={({ pressed }) => [styles.tarjeta, { backgroundColor: colors.surface, borderColor: colors.warm }, pressed && styles.pressed]}
         accessibilityRole="button"
-        accessibilityLabel={tr('Nuevo sello: {titulo}. {logro} Ver mis sellos', { titulo: sello.titulo, logro: sello.logro })}
+        accessibilityLabel={`${tr('Nuevo sello: {titulo}. {logro} Ver mis sellos', { titulo: sello.titulo, logro: sello.logro })}${REGALO[sello.id] ? ` ${REGALO[sello.id]}.` : ''}`}
       >
         <View style={styles.medalla}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.centro, { opacity: giro }]}>
@@ -140,6 +145,11 @@ function Fiesta() {
           <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 18 }} numberOfLines={2}>
             {sello.logro} <Text style={{ fontStyle: 'italic' }}>{sello.versiculo.ref}</Text>
           </Text>
+          {REGALO[sello.id] && (
+            <Text style={{ color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600', marginTop: 2 }} numberOfLines={2}>
+              {tr('Ganaste: {regalo}', { regalo: REGALO[sello.id] })}
+            </Text>
+          )}
         </View>
         <Pressable onPress={() => cerrar(sello.id)} hitSlop={10} style={styles.cerrar} accessibilityRole="button" accessibilityLabel={tr('Cerrar')}>
           <CloseIcon color={colors.muted} size={18} />

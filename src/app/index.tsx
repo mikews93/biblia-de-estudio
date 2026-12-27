@@ -57,6 +57,7 @@ import { PLANS, dateKey, nextSeason, usePlans, useWords } from '@/lib/planes';
 import { WEEKLY_GOAL, useProgress, weekDays } from '@/lib/progress';
 import { useRacha } from '@/lib/racha';
 import { useServicio } from '@/lib/servicioUso';
+import { useCaminoPropio } from '@/lib/sellosBibliaAnio';
 import { RachaChip } from '@/components/Racha';
 import { seasonTint } from '@/lib/retos';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
@@ -104,6 +105,7 @@ function Today() {
   const progress = useProgress();
   const racha = useRacha();
   const servicio = useServicio();
+  const camino = useCaminoPropio();
   const plans = usePlans();
   const words = useWords();
   const due = dueCards(useCards()).length;
@@ -248,7 +250,7 @@ function Today() {
             accessibilityRole="button"
             accessibilityLabel={nube ? `Tu perfil · ${nube}` : t('Tu perfil')}
           >
-            {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} size={38} /> : <PersonIcon color={colors.text} />}
+            {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} camino={settings.tranquila ? 0 : camino} size={38} /> : <PersonIcon color={colors.text} />}
             <NubeEstado />
           </Pressable>
         </View>

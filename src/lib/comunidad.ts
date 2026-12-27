@@ -66,7 +66,7 @@ export type ResumenGrupo = {
   avisos?: boolean;
 };
 export type Plan = { libro: string | null; inicio: string | null; porDia: number; reto?: string | null; propio?: string | null };
-export type Miembro = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number; rol: 'admin' | 'miembro'; leyoHoy: boolean; soyYo: boolean };
+export type Miembro = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number; camino?: number; rol: 'admin' | 'miembro'; leyoHoy: boolean; soyYo: boolean };
 export type Grupo = {
   id: string;
   nombre: string;
@@ -410,6 +410,19 @@ export async function reportarServicio(total: number) {
   await api('servicio', { total }).catch(() => {
     servicioEnviado = -1;
   });
+}
+
+let caminoEnviado = -1;
+/**
+ * Pone al día el aro del camino de La Biblia en un año en la foto. El servidor cuenta los sellos que ya llegaron con la
+ * sincronización, así que se espera un rato a que suban; si todavía cuenta menos, se vuelve a pedir la próxima vez.
+ */
+export async function reportarCamino(sellos: number) {
+  if (sellos === caminoEnviado || !(await sessionKey())) return;
+  caminoEnviado = sellos;
+  await new Promise((r) => setTimeout(r, 20_000));
+  const res = (await api('camino', {}).catch(() => null)) as { camino?: number } | null;
+  if ((res?.camino ?? -1) < sellos) caminoEnviado = -1;
 }
 
 export function useAccount() {

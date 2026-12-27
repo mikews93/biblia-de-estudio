@@ -18,6 +18,7 @@ import { cuantasSinVer, paraDeslizar } from '@/lib/deslizar';
 import { useVistas } from '@/lib/deslizarVistas';
 import { medirPublicacion, pasoEmbudo } from '@/lib/medirComunidad';
 import { useServicio } from '@/lib/servicioUso';
+import { useCaminoPropio } from '@/lib/sellosBibliaAnio';
 import { useAccount } from '@/lib/comunidad';
 import { useOnline } from '@/lib/conexion';
 import { Audiencia, Publicacion, type Red, askFriend, historias, network, wall } from '@/lib/social';
@@ -45,6 +46,7 @@ export default function Comunidad() {
   const { ready, usuario } = useAccount();
   const racha = useRacha();
   const servicio = useServicio();
+  const camino = useCaminoPropio();
   const online = useOnline();
   // En el Modo Jóvenes solo se ve lo de los amigos y los grupos: nada de desconocidos.
   const jovenes = useSettings().settings.modo === 'jovenes';
@@ -170,7 +172,7 @@ export default function Comunidad() {
           headerRight: () =>
             usuario ? (
               <Pressable onPress={() => go('/cuenta')} hitSlop={8} style={{ marginRight: 16 }} accessibilityLabel={t('Tu cuenta')}>
-                <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={30} />
+                <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} camino={camino} size={30} />
               </Pressable>
             ) : null,
         }}
@@ -325,7 +327,7 @@ export default function Comunidad() {
           <Text style={[styles.seccion, { color: colors.text }]}>{t('Lo que comparten')}</Text>
           <Pressable onPress={() => go('/comunidades/publicar')} accessibilityRole="button">
             <Card style={styles.composer}>
-              <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} size={36} filled />
+              <Avatar name={usuario.nombre} foto={usuario.foto} racha={racha.actual} servicio={servicio.total} camino={camino} size={36} filled />
               <Text style={{ color: colors.muted, flex: 1, fontSize: 15 }}>{t('Comparte algo o pregúntales a tus amigos…')}</Text>
             </Card>
           </Pressable>

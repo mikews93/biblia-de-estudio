@@ -492,7 +492,7 @@ const Pantalla = memo(function Pantalla({
           </View>
         ) : (
         <Pressable onPress={() => go(`/comunidades/persona/${post.autorId}`)} style={styles.autor} accessibilityRole="link">
-          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={40} filled />
+          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} camino={post.autorCamino} size={40} filled />
           <View style={{ flex: 1 }}>
             <Text style={[{ color: fondo.text, fontWeight: '700', fontSize: 15 }, sombra]} numberOfLines={1}>
               {post.autor} <Text style={{ color: fondo.muted, fontWeight: '500' }}>{QUE[post.tipo]}</Text>

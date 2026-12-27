@@ -5,7 +5,7 @@
 //
 // Se ganan por días leídos del plan (cualquier día, en el orden que sea: lo atrasado también cuenta), con una huella
 // «anio-dia:<plan>.<día>» por día completo. Las deja useHuellasGuardadas (src/components/Celebracion.tsx).
-import { definirSellos, huellasDe, type Dibujo, type Sello } from './sellos';
+import { definirSellos, huellasDe, type Dibujo, type Sello, useSellos } from './sellos';
 
 export const PLAN_BIBLIA_ANIO = 'biblia-anio';
 export const FAMILIA_BIBLIA_ANIO = 'biblia-anio';
@@ -96,4 +96,10 @@ export function huellasBibliaAnio(plan: { id: string; done: Record<number, strin
     'anio-dia',
     diasCompletos(plan.done, dias).map((i) => `${plan.id}.${i}`),
   );
+}
+
+/** Cuántos sellos del camino lleva quien usa la app (0 a 12): el aro de su foto. */
+export function useCaminoPropio() {
+  const s = useSellos();
+  return Object.keys(s.ganados).filter((id) => id.startsWith('anio-')).length;
 }

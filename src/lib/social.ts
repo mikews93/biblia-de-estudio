@@ -57,6 +57,7 @@ export type Publicacion = {
   /** Racha devocional viva del autor: su foto brilla (components/comunidad/ui.tsx). */
   autorRacha?: number;
   autorServicio?: number;
+  autorCamino?: number;
   mia: boolean;
   meGusta: number;
   yoMeGusta: boolean;
@@ -99,11 +100,12 @@ export type Comentario = {
   /** Racha devocional viva del autor: su foto brilla (components/comunidad/ui.tsx). */
   autorRacha?: number;
   autorServicio?: number;
+  autorCamino?: number;
   /** Lo escribió la cuenta oficial Zarza (una respuesta de quien cuida la app). */
   autorOficial?: boolean;
   mio: boolean;
 };
-export type PersonaBreve = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number };
+export type PersonaBreve = { id: string; nombre: string; foto: string | null; racha?: number; servicio?: number; camino?: number };
 export type Red = {
   codigo: string;
   compartirLecturas: boolean;
