@@ -113,6 +113,28 @@ export function sombras(colors: Colors) {
   };
 }
 
+/**
+ * La hoja del Taller (2026-12-28, «manuscrito»): una página de papel sobre piedra, con la letra serif de lo escrito.
+ * En los temas oscuros el papel es la superficie de siempre.
+ */
+export function papel(colors: Colors) {
+  const oscuro = isDark(colors);
+  return {
+    /** Detrás de la página. */
+    fondo: oscuro ? colors.background : '#F3F0EA',
+    /** La página. */
+    pagina: oscuro ? colors.surface : '#FFFEFB',
+    /** Lo que se escribe, en serif. */
+    letra: { fontFamily: serif, fontSize: 18, lineHeight: 29 },
+    /** La línea al lado de un versículo. */
+    linea: colors.warm,
+    sombra: { boxShadow: oscuro ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 2px rgba(28,27,25,0.06), 0 12px 32px rgba(28,27,25,0.07)' },
+    /** La barra flotante: grafito en claro, superficie alta en oscuro. */
+    barra: oscuro ? '#2C2B29' : '#23211E',
+    sobreBarra: '#F3F0EA',
+  };
+}
+
 /** Las sombras del tema claro, para lo que no tiene los colores a mano. */
 export const sombra = {
   flota: { boxShadow: '0 2px 6px rgba(28,27,25,0.08), 0 16px 40px rgba(28,27,25,0.10)' },

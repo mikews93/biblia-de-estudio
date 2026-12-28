@@ -176,6 +176,12 @@ export const PlusIcon = (p: Props) => (
   </Line>
 );
 
+export const MinusIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M5 12h14" />
+  </Line>
+);
+
 /** Más en un cuadrado: «Añadir a pantalla de inicio». */
 export const PlusSquareIcon = (p: Props) => (
   <Line {...p}>
@@ -736,5 +742,28 @@ export const ShuffleIcon = (p: Props) => (
     <Path d="M13.2 8.4c.9-.9 1.9-1.4 3.3-1.4H20" />
     <Path d="M17.5 4.5 20 7l-2.5 2.5" />
     <Path d="M17.5 12 20 14.5 17.5 17" />
+  </Line>
+);
+
+/** Un punto del mensaje en la hoja del Taller: un título con su línea. */
+export const PuntoIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M5 6h10M5 11h14M5 16h14M5 20h9" />
+  </Line>
+);
+
+/** Un versículo en la hoja: comillas. */
+export const VersoIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M6 17c-1.6-1-2.2-2.6-2-4.6C4.3 9.6 6 8 8.5 7.5M14.5 17c-1.6-1-2.2-2.6-2-4.6.3-2.8 2-4.4 4.5-4.9" />
+    <Path d="M6.5 13.5a2 2 0 1 0 0-.1M15 13.5a2 2 0 1 0 0-.1" />
+  </Line>
+);
+
+/** Una nota solo para quien prepara. */
+export const NotaIcon = (p: Props) => (
+  <Line {...p}>
+    <Path d="M5 4h10l4 4v12H5z" />
+    <Path d="M15 4v4h4M8.5 12.5h7M8.5 16h5" />
   </Line>
 );

@@ -1,353 +1,156 @@
-// El Taller: preparar reflexiones, encuentros y sermones con la IA como acompañante (pregunta, sugiere,
-// revisa), dinámicas, modo presentar y envío de la guía al grupo. Lo preparado se guarda en el dispositivo.
+// El Taller: una hoja libre para escribir reflexiones, encuentros y sermones, con puntos, versículos y notas,
+// la IA al lado (Pregunta, Insertar) y el bosquejo, presentar y el documento armados desde lo escrito.
+// Lo preparado se guarda en el dispositivo.
 
 import type { Page } from '@playwright/test';
 
 import { conSesion, cuentaNueva, expect, modoProfundo, peticionesIA, test } from './support/fixtures';
 
 const marca = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-const acompanante = (page: Page) => page.getByRole('dialog').filter({ hasText: 'ACOMPAÑANTE' });
-const paso = (page: Page, nombre: string) => page.getByRole('tab', { name: nombre });
-
-/** En la hoja «¿Desde qué pasaje?», escribe la cita y empieza el mensaje con ella. */
-async function empezarCon(page: Page, cita: string) {
-  const buscar = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await buscar.fill(cita);
-  await buscar.press('Enter');
-  await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
-}
-
 /** Espera a que el Taller se haya guardado en el dispositivo con `texto` dentro. */
 const guardado = (page: Page, texto: string) =>
   expect.poll(() => page.evaluate(() => localStorage.getItem('taller') ?? '')).toContain(texto);
 
-test('prepara una reflexión desde cero con preguntas y sugerencias de la IA y se conserva', async ({ page, request }) => {
+/** El panel Pregunta: en el teléfono se abre con el botón de la barra; en el computador está a la derecha. */
+async function abrirPregunta(page: Page) {
+  const boton = page.getByTestId('hoja-pregunta');
+  if (await boton.isVisible()) await boton.click();
+  return page.getByPlaceholder('Pregunta sobre el pasaje o tu mensaje').filter({ visible: true });
+}
+
+test('una hoja en blanco: se escribe libre con puntos, versículo y nota, se conserva y el bosquejo sale de los puntos', async ({ page }) => {
   const m = marca();
-  await conSesion(page, await cuentaNueva(request, 'Reflexiva'));
   await page.goto('/taller');
-  await page.getByRole('button', { name: /Reflexión ·/ }).click();
-  // El mensaje no nace hasta elegir el pasaje: tocar el tipo y cerrar no deja borradores vacíos
-  await expect(page.getByText('¿Desde qué pasaje?')).toBeVisible();
-  await expect(page.getByText('Lo que venías leyendo').or(page.getByText('Alrededor del versículo de hoy')).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Cerrar' }).last().click();
-  await expect(page).toHaveURL(/\/taller$/);
-  await expect(page.getByText('Borradores', { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await page.getByRole('button', { name: /Reflexión ·/ }).click();
-
-  // Elige el pasaje escribiéndolo de forma abreviada; empieza en la idea central, con la ayuda de la IA arriba
-  await empezarCon(page, 'jn 3:16');
-  await expect(page.getByText('¿No sabes por dónde empezar?')).toBeVisible();
-  await paso(page, '1 Pasaje').click();
-  const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await expect(pasaje).toHaveValue('Juan 3:16');
-  await expect(page.getByText(/Porque de tal manera amó Dios al mundo/)).toBeVisible();
-  await page.getByPlaceholder('Cómo lo llamarás').fill(`Amor que da ${m}`);
-  await page.getByPlaceholder(/Lo que ves en el texto/).fill(`Observo ${m}: Dios da a su Hijo`);
-
-  // Pregúntame: la IA solo hace preguntas sobre el paso de observar
-  await page.getByRole('button', { name: 'Pregúntame' }).click();
-  const ia = acompanante(page);
-  await expect(ia.getByText('Juan 3:16', { exact: true })).toBeVisible();
-  await expect(ia.getByText('Preguntas del Taller simuladas:')).toBeVisible();
-  await expect(ia.getByText('FUENTES')).toBeVisible();
-  const [preguntas] = await peticionesIA(request, `Observo ${m}`);
-  expect(JSON.stringify(preguntas.system)).toContain('Reglas del Taller');
-  const encargo = JSON.stringify(preguntas.messages[0].content);
-  expect(encargo).toContain('Estoy preparando una reflexión breve (5 a 10 minutos) sobre Juan 3:16');
-  expect(encargo).toContain('Ahora estoy en el paso de observar el pasaje');
-  expect(encargo).toContain('Hazme de 3 a 5 preguntas');
-
-  // Cambia a Sugiéreme dentro del acompañante
-  await ia.getByRole('tab', { name: 'Sugiéreme' }).click();
-  await expect(ia.getByText('Sugerencia simulada del Taller: Dios ama y da.')).toBeVisible();
-  const sugerir = (await peticionesIA(request, `Observo ${m}`)).find((r) =>
-    JSON.stringify(r.messages[0].content).includes('Propón tres formulaciones'),
-  );
-  expect(sugerir).toBeTruthy();
-
-  // Volver a Pregúntame no lo pide otra vez: cada pestaña guarda lo suyo
-  await ia.getByRole('tab', { name: 'Pregúntame' }).click();
-  await expect(ia.getByText('Preguntas del Taller simuladas:')).toBeVisible();
-  await ia.getByRole('tab', { name: 'Sugiéreme' }).click();
-  await expect(ia.getByText('Sugerencia simulada del Taller: Dios ama y da.')).toBeVisible();
-  const pedidos = await peticionesIA(request, `Observo ${m}`);
-  expect(pedidos.filter((r) => JSON.stringify(r.messages[0].content).includes('Hazme de 3 a 5 preguntas'))).toHaveLength(1);
-  expect(pedidos.filter((r) => JSON.stringify(r.messages[0].content).includes('Propón tres formulaciones'))).toHaveLength(1);
-
-  // Lleva sugerencias a los campos con un toque, sin escribirlas: la idea central y la necesidad
-  await ia.getByRole('button', { name: 'Usar como idea central' }).click();
-  await expect(ia.getByText('En la idea central')).toBeVisible();
-  await ia.getByRole('button', { name: 'Añadir a «La necesidad»' }).click();
-  await expect(ia.getByText('En «La necesidad»')).toBeVisible();
-  // Una sin campo propio se elige de la lista, y se puede deshacer
-  await ia.getByRole('button', { name: 'Añadir a…' }).click();
-  await ia.getByLabel('Elegir campo').getByRole('button', { name: 'La gracia' }).click();
-  await expect(ia.getByText('En «La gracia»')).toBeVisible();
-  await guardado(page, 'Sugerencia simulada del Taller');
-  await ia.getByRole('button', { name: 'Deshacer' }).first().click();
-  await expect(ia.getByText('En «La gracia»')).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('taller') ?? '')).not.toContain('Sugerencia simulada del Taller');
-
-  // Responde al acompañante: la conversación sigue con el turno anterior
-  const respuesta = `Me quedo con la segunda ${m}`;
-  await ia.getByPlaceholder('Responde o pregunta algo más').fill(respuesta);
-  await ia.getByLabel('Enviar').click();
-  await expect(ia.getByText(`Respuesta simulada a «${respuesta}».`)).toBeVisible();
-  const [seguimiento] = await peticionesIA(request, respuesta);
-  expect(seguimiento.messages.map((x) => x.role)).toEqual(['user', 'assistant', 'user']);
-  await ia.getByLabel('Cerrar').last().click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-
-  // Idea central con sus palabras: lo que llevó desde la IA ya está en los campos
-  await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
-  await expect(page.getByPlaceholder('Por ejemplo, el amor del Padre')).toHaveValue('El amor de Dios');
-  await expect(page.getByPlaceholder('Lo que compartimos con los primeros lectores')).toHaveValue(/Necesidad simulada: sentirnos lejos de Dios/);
-  await page.getByPlaceholder('Por ejemplo, el amor del Padre').fill('El amor de Dios');
-  await page.getByPlaceholder('…sale a buscarnos antes de que lleguemos').fill(`da a su Hijo ${m}`);
-  await expect(page.getByText(`El amor de Dios: da a su Hijo ${m}`)).toBeVisible();
-
-  // Bosquejo: escribe en la primera parte del devocional
-  await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
-  await expect(page.getByLabel('Título de la parte').first()).toHaveValue('El versículo');
-  await page.getByPlaceholder('Escríbelo con tus palabras').first().fill(`Leemos Juan 3:16 juntos ${m}`);
-  await guardado(page, `Leemos Juan 3:16 juntos ${m}`);
-
-  // Si la app se cierra, al volver sigue en el mismo paso y con todo lo escrito
-  await page.reload();
-  await expect(page.getByText(`Amor que da ${m}`).first()).toBeVisible();
-  await expect(page.getByPlaceholder('Escríbelo con tus palabras').first()).toHaveValue(`Leemos Juan 3:16 juntos ${m}`);
-  await paso(page, '2 Idea central').click();
-  await expect(page.getByPlaceholder('…sale a buscarnos antes de que lleguemos')).toHaveValue(`da a su Hijo ${m}`);
-  await paso(page, '1 Pasaje').click();
-  await expect(page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea')).toHaveValue('Juan 3:16');
-
-  // Y la conversación con el Acompañante también: no se vuelve a pedir ni se repite la pregunta
-  const pedidosAntes = (await peticionesIA(request, `Observo ${m}`)).length;
-  await page.getByRole('button', { name: 'Sugiéreme' }).click();
-  await expect(ia.getByText(`Respuesta simulada a «${respuesta}».`)).toBeVisible();
-  await expect(ia.getByText(respuesta, { exact: true })).toHaveCount(1);
-  await expect(ia.getByText('Sugerencia simulada del Taller: Dios ama y da.')).toBeVisible();
-  expect(await peticionesIA(request, `Observo ${m}`)).toHaveLength(pedidosAntes);
-  await ia.getByLabel('Cerrar').last().click();
-
-  // Y aparece en «Borradores» del Taller
-  await page.goto('/taller');
-  await expect(page.getByText('Borradores', { exact: true })).toBeVisible();
-  await page.getByText(`Amor que da ${m}`).click();
+  await expect(page.getByText('EMPEZAR', { exact: true })).toBeVisible();
+  // Tocar «En blanco» abre la hoja al instante, sin pedir nada antes
+  await page.getByTestId('empezar-blanco').click();
   await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
-  await expect(page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea')).toHaveValue('Juan 3:16');
+  await page.getByLabel('Título del mensaje').fill(`El Padre que corre ${m}`);
+  await page.getByLabel('Texto', { exact: true }).first().fill(`Todos hemos querido volver a casa ${m}.`);
+
+  // El pasaje se elige tocando la línea de arriba
+  await page.getByText(/ELEGIR PASAJE/).click();
+  const buscar = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
+  await buscar.fill('lc 15:20');
+  await buscar.press('Enter');
+  await expect(page.getByText(/LUCAS 15:20/i).filter({ visible: true }).first()).toBeVisible();
+
+  // Punto y nota desde la barra
+  await page.getByTestId('hoja-punto').click();
+  await page.getByLabel('Punto 1').fill(`Nos alejamos ${m}`);
+  await page.getByTestId('hoja-nota').click();
+  await page.getByLabel('Nota para ti').fill(`Nota solo mía ${m}`);
+  // Versículo: trae el texto con su cita
+  await page.getByTestId('hoja-versiculo').click();
+  const verso = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea').filter({ visible: true });
+  await verso.fill('Romanos 5:8');
+  await verso.press('Enter');
+  await expect(page.locator('textarea[aria-label="Versículo"], input[aria-label="Versículo"]').filter({ visible: true }).last()).toHaveValue(/Dios encarece su caridad/);
+  await page.getByTestId('hoja-punto').click();
+  await page.getByLabel('Punto 2').fill(`El Padre corre ${m}`);
+  await guardado(page, `El Padre corre ${m}`);
+
+  // Al volver a abrir, la hoja sigue igual
+  await page.reload();
+  await expect(page.getByLabel('Título del mensaje')).toHaveValue(`El Padre que corre ${m}`);
+  await expect(page.getByLabel('Punto 2')).toHaveValue(`El Padre corre ${m}`);
+  await expect(page.getByLabel('Nota para ti')).toHaveValue(`Nota solo mía ${m}`);
+  // Por dentro, los puntos se vuelven las partes de siempre (para presentar, el documento y el evento)
+  const [guardadoMensaje] = JSON.parse(await page.evaluate(() => localStorage.getItem('taller') ?? '[]'));
+  expect(guardadoMensaje.secciones.map((s: { titulo: string }) => s.titulo)).toEqual(['Introducción', `Nos alejamos ${m}`, `El Padre corre ${m}`]);
+  expect(guardadoMensaje.secciones[1].texto).toContain(`[Nota solo mía ${m}]`);
+
+  // El bosquejo sale de los puntos
+  await page.getByTestId('abrir-bosquejo').filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/bosquejo$/);
+  await expect(page.getByText(`Nos alejamos ${m}`).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(`El Padre corre ${m}`).filter({ visible: true }).first()).toBeVisible();
+
+  // Presentar: una parte a la vez
+  await page.getByText('Presentar', { exact: true }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/presentar$/);
+  await page.getByText('Siguiente', { exact: true }).filter({ visible: true }).click();
+  await expect(page.getByText(/1 DE 3/).filter({ visible: true })).toBeVisible();
+  await page.goBack();
+
+  // Darlo por terminado: queda como predicado y abre el documento, sin la nota
+  await page.getByTestId('terminar').click();
+  await expect(page).toHaveURL(/\/documento/);
+  const doc = page.getByLabel(`Documento: El Padre que corre ${m}`).filter({ visible: true });
+  await expect(doc.getByText(`Todos hemos querido volver a casa ${m}.`)).toBeVisible();
+  await expect(doc.getByText(`Nota solo mía ${m}`)).toHaveCount(0);
+
+  // En el Taller aparece entre los predicados
+  await page.goto('/taller');
+  await page.getByRole('radio', { name: 'Predicados' }).click();
+  await expect(page.getByLabel(`Predicado: El Padre que corre ${m}`)).toBeVisible();
+  await page.getByRole('radio', { name: 'Borradores' }).click();
+  await expect(page.getByLabel(`Predicado: El Padre que corre ${m}`)).toHaveCount(0);
 });
 
-test('prepara un sermón desde el lector, lo revisa con la IA, lo presenta y lo borra', async ({ page, request }) => {
+test('un mensaje del Taller de antes se abre convertido en hoja, con sus partes como puntos', async ({ page }) => {
+  const m = marca();
+  const now = new Date().toISOString();
+  await page.addInitScript((value) => {
+    if (!window.localStorage.getItem('taller')) window.localStorage.setItem('taller', value);
+  }, JSON.stringify([
+    {
+      id: `viejo${m}`,
+      tipo: 'sermon',
+      plantilla: 'expositivo',
+      pasaje: { book: 'luk', chapter: 15, from: 11, to: 32 },
+      titulo: `Mensaje de antes ${m}`,
+      observacion: `Lo que observé ${m}`,
+      tema: '',
+      complemento: '',
+      necesidad: '',
+      gracia: '',
+      secciones: [
+        { id: 's1', titulo: 'Introducción: la necesidad', ayuda: '', texto: `Empiezo así ${m}`, minutos: 5 },
+        { id: 's2', titulo: `Se fue lejos ${m}`, ayuda: '', texto: 'Pidió la herencia.', claves: '', minutos: 10 },
+      ],
+      revision: [],
+      seguimiento: '',
+      minutos: 30,
+      creado: now,
+      actualizado: now,
+    },
+  ]));
+  await page.goto(`/taller/viejo${m}`);
+  await expect(page.getByLabel('Título del mensaje')).toHaveValue(`Mensaje de antes ${m}`);
+  await expect(page.getByLabel('Punto 1')).toHaveValue(`Se fue lejos ${m}`);
+  await expect(page.getByLabel('Nota para ti')).toHaveValue(`Lo que observé ${m}`);
+  await expect(page.getByLabel('Texto', { exact: true }).first()).toHaveValue(`Empiezo así ${m}`);
+});
+
+test('el lector lleva un versículo a una hoja, se le pregunta a la IA y la respuesta se inserta en la hoja', async ({ page, request }) => {
   const m = marca();
   await conSesion(page, await cuentaNueva(request, 'Predicador'));
   await page.goto('/juan/3/16?abrir=1');
-  await page.getByRole('button', { name: 'Preparar', exact: true }).click();
-
+  await page.getByRole('button', { name: 'A una hoja', exact: true }).click();
   await expect(page).toHaveURL(/\/taller\?libro=jhn&capitulo=3&versiculo=16/);
-  await expect(page.getByText(/Preparar con Juan 3:16/)).toBeVisible();
-  await page.getByRole('button', { name: /Sermón ·/ }).click();
-
-  // Con el pasaje ya elegido empieza en la idea central
-  await expect(page.getByPlaceholder('Por ejemplo, el amor del Padre')).toBeVisible();
-  await expect(page.getByText('Juan 3:16', { exact: true }).filter({ visible: true })).toBeVisible();
-  await page.getByPlaceholder('Por ejemplo, el amor del Padre').fill(`La entrega de Dios ${m}`);
-  await page.getByPlaceholder('…sale a buscarnos antes de que lleguemos').fill('nos da vida eterna');
-
-  // Bosquejo expositivo; al cambiar de estructura se conserva lo escrito
-  await paso(page, '3 Bosquejo').click();
-  await expect(page.getByLabel('Título de la parte').first()).toHaveValue('Introducción: la necesidad');
-  await page.getByPlaceholder('Escríbelo con tus palabras').first().fill(`Todos buscamos amor ${m}`);
-  page.once('dialog', (d) => d.accept());
-  await page.getByRole('radio', { name: 'Narrativa en cinco movimientos' }).click();
-  await expect(page.getByLabel('Título de la parte').first()).toHaveValue('Desequilibrio');
-  await expect(page.getByPlaceholder('Escríbelo con tus palabras').first()).toHaveValue(`Todos buscamos amor ${m}`);
-
-  // Revisión: la lista propia y la IA que revisa sin reescribir
-  await paso(page, '4 Revisar').click();
-  await page.getByRole('checkbox', { name: '¿Puedo decir la idea central en una frase?' }).click();
-  await expect(page.getByText(/\(1 de 9\)/)).toBeVisible();
-  await page.getByRole('button', { name: 'Revisa mi borrador' }).first().click();
-  const ia = acompanante(page);
-  await expect(ia.getByText('Revisión simulada: la idea sale del texto.')).toBeVisible();
-  const [revision] = await peticionesIA(request, `La entrega de Dios ${m}`);
-  const encargo = JSON.stringify(revision.messages[0].content);
-  expect(encargo).toContain('Estoy preparando un sermón (20 a 45 minutos) sobre Juan 3:16');
-  expect(encargo).toContain('con la estructura «Narrativa en cinco movimientos»');
-  expect(encargo).toContain('que cada punto tenga explicación, ilustración y aplicación');
-  expect(encargo).toContain(`Todos buscamos amor ${m}`);
-  await ia.getByLabel('Cerrar').last().click();
-
-  // Presentar: portada con la idea central, una parte a la vez y el pasaje a un toque
-  await paso(page, '6 Presentar').click();
-  await page.getByRole('button', { name: 'Presentar', exact: true }).click();
-  await expect(page).toHaveURL(/\/presentar$/);
-  await expect(page.getByText(`La entrega de Dios ${m}: nos da vida eterna`)).toBeVisible();
-  await page.getByText('Siguiente', { exact: true }).filter({ visible: true }).click();
-  await expect(page.getByText('1 DE 5')).toBeVisible();
-  await expect(page.getByText('Desequilibrio')).toBeVisible();
-  await expect(page.getByText(`Todos buscamos amor ${m}`)).toBeVisible();
-  await page.getByText('Siguiente', { exact: true }).filter({ visible: true }).click();
-  await expect(page.getByText('2 DE 5')).toBeVisible();
-  await expect(page.getByText('Análisis', { exact: true })).toBeVisible();
-  await page.getByText('Pasaje', { exact: true }).filter({ visible: true }).click();
-  const texto = page.getByRole('dialog').getByText(/de tal manera amó Dios al mundo/);
-  await expect(page.getByText('Juan 3:16 · RV1909')).toBeVisible();
-  await texto.click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByText('Anterior', { exact: true }).filter({ visible: true }).click();
-  await expect(page.getByText('1 DE 5')).toBeVisible();
-  await page.getByLabel('Salir de presentar').click();
+  await expect(page.getByText('Llevar a una hoja')).toBeVisible();
+  await page.getByTestId('llevar-nueva').click();
   await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
+  // La hoja nace con el versículo y su cita
+  await expect(page.locator('textarea[aria-label="Versículo"], input[aria-label="Versículo"]').first()).toHaveValue(/de tal manera amó Dios al mundo/);
+  await page.getByLabel('Título del mensaje').fill(`Amor que da ${m}`);
 
-  // Borrar lo quita del Taller
-  await paso(page, '6 Presentar').click();
-  page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Borrar' }).click();
-  await expect(page).toHaveURL(/\/taller$/);
-  await expect(page.getByRole('button', { name: /Sermón ·/ })).toBeVisible();
-  await expect(page.getByText('Borradores', { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await guardado(page, '[]');
-});
+  // Pregunta: la IA contesta con fuentes, sin salir de la hoja
+  const caja = await abrirPregunta(page);
+  const pregunta = `¿Qué significa unigénito? ${m}`;
+  await caja.fill(pregunta);
+  await caja.press('Enter');
+  await expect(page.getByText(/Respuesta simulada de la hoja/).filter({ visible: true })).toBeVisible();
+  const [pedido] = await peticionesIA(request, pregunta);
+  expect(JSON.stringify(pedido.system)).toContain('hoja libre del Taller');
+  expect(JSON.stringify(pedido.messages[0].content)).toContain('Juan 3:16');
 
-test('el borrador se vuelve documento con puntos para hablar y anuncios, se termina y queda en Mis sermones para repetirlo', async ({ page }) => {
-  const m = marca();
-  await page.goto('/taller');
-  await page.getByRole('button', { name: /Sermón ·/ }).click();
-  await empezarCon(page, 'Lucas 15:11-32');
-  await paso(page, '1 Pasaje').click();
-  const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await page.getByPlaceholder('Cómo lo llamarás').fill(`El Padre que corre ${m}`);
-  await paso(page, '2 Idea central').click();
-  await page.getByPlaceholder('Por ejemplo, el amor del Padre').fill('El amor del Padre');
-  await page.getByPlaceholder('…sale a buscarnos antes de que lleguemos').fill('sale a buscarnos');
-
-  await paso(page, '3 Bosquejo').click();
-  const borradores = page.getByPlaceholder('Escríbelo con tus palabras');
-  await borradores.nth(0).fill('Todos hemos querido volver a casa.');
-  await borradores.nth(1).fill('El hijo pide la herencia y se va.');
-  await page.getByPlaceholder(/Lo concreto que no quieres olvidar/).nth(1).fill('Pedir la herencia era desearle la muerte\nLejos de casa');
-  await borradores.nth(4).fill('Vuelve: él ya está corriendo.');
-
-  // El documento junta lo escrito y dice lo que falta
-  await paso(page, '5 Documento').click();
-  await expect(page.getByText('ANTES DE TERMINAR')).toBeVisible();
-  await expect(page.getByText('Escribir 2 partes que siguen vacías')).toBeVisible();
-  await page.getByPlaceholder(/Célula el jueves a las 7/).fill(`Célula el jueves ${m}\nBautismos el domingo`);
-  const hoja = page.getByLabel(`Documento: El Padre que corre ${m}`).filter({ visible: true });
-  await expect(hoja.getByText('El amor del Padre: sale a buscarnos')).toBeVisible();
-  await expect(hoja.getByText('INTRODUCCIÓN · 5 min')).toBeVisible();
-  await expect(hoja.getByText('Pedir la herencia era desearle la muerte')).toBeVisible();
-  await expect(hoja.getByText(`Célula el jueves ${m}`)).toBeVisible();
-  await guardado(page, `Célula el jueves ${m}`);
-
-  // Se termina: pasa a Mis sermones y se abre el documento
-  await page.getByRole('button', { name: 'Terminar y guardar en Mis sermones' }).click();
-  await expect(page).toHaveURL(/\/documento\?desde=editor$/);
-  await expect(page.getByText('EN MIS SERMONES', { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Imprimir o guardar en PDF' })).toBeVisible();
-
-  // Se anota una vez que se predicó
-  await page.getByRole('button', { name: 'Anotar una vez que lo prediqué' }).click();
-  await page.getByPlaceholder('2026-10-25').fill('2026-10-25');
-  await page.getByPlaceholder('Iglesia, célula, retiro…').fill('Iglesia central');
-  await page.getByRole('button', { name: 'Anotar', exact: true }).click();
-  await expect(page.getByText('Iglesia central')).toBeVisible();
-
-  // En el Taller ya no es borrador sino sermón, con la vez que se predicó; sigue ahí al volver a abrir
-  await page.goto('/taller');
-  await expect(page.getByText('Mis sermones', { exact: true })).toBeVisible();
-  await expect(page.getByText('Borradores', { exact: true })).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByText(/Predicado una vez · la última el 25 de octubre de 2026, Iglesia central/)).toBeVisible();
-  await page.getByText(`El Padre que corre ${m}`).click();
-  await expect(page).toHaveURL(/\/documento$/);
-
-  // Adaptarlo para otra ocasión hace un borrador nuevo y deja el sermón como estaba
-  await page.getByRole('button', { name: 'Adaptarlo para otra ocasión' }).click();
-  await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
-  await page.goto('/taller');
-  await expect(page.getByText('Borradores', { exact: true })).toBeVisible();
-  await expect(page.getByText(`El Padre que corre ${m} (copia)`)).toBeVisible();
-  await expect(page.getByText('Mis sermones', { exact: true })).toBeVisible();
-
-  // Un sermón terminado se puede borrar desde su documento, con confirmación
-  await page.getByText(`El Padre que corre ${m}`, { exact: true }).click();
-  page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Borrar este sermón' }).click();
-  await expect(page).toHaveURL(/\/taller$/);
-  await expect(page.getByText('Mis sermones', { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await expect(page.getByText(`El Padre que corre ${m} (copia)`).filter({ visible: true })).toBeVisible();
-});
-
-test('Revisa propone correcciones a lo escrito, se aplican con vista de cambios y todo sigue al cerrar la app', async ({ page, request }) => {
-  const m = marca();
-  await conSesion(page, await cuentaNueva(request, 'Correctora'));
-  await page.goto('/taller');
-  await page.getByRole('button', { name: /Reflexión ·/ }).click();
-  await empezarCon(page, 'Nehemías 4:14');
-  await paso(page, '1 Pasaje').click();
-  const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await expect(pasaje).toHaveValue('Nehemías 4:14');
-  const observacion = `Nehemías pone guardia asta terminar el muro ${m}`;
-  await page.getByPlaceholder(/Lo que ves en el texto/).fill(observacion);
-
-  await paso(page, '4 Revisar').click();
-  await page.getByRole('button', { name: 'Revisa mi borrador' }).first().click();
-  const ia = acompanante(page);
-  await expect(ia.getByText('Revisión simulada: la idea sale del texto.')).toBeVisible();
-
-  // Las correcciones se piden aparte, con cada campo y su id, y se ven marcadas antes de aplicarlas
-  await ia.getByRole('button', { name: 'Proponer correcciones' }).click();
-  await expect(ia.getByText('CORRECCIONES A TU TEXTO')).toBeVisible();
-  await expect(ia.getByText('OBSERVAR', { exact: true })).toBeVisible();
-  await expect(ia.getByText('Falta la «h»: «hasta» es la preposición.')).toBeVisible();
-  await expect(ia.getByRole('radio', { name: 'Aceptar' })).toBeChecked();
-  const corregir = (await peticionesIA(request, m)).find((r) => JSON.stringify(r.messages[0].content).includes('propón correcciones puntuales'))!;
-  const encargo = JSON.stringify(corregir.messages[0].content);
-  expect(encargo).toContain('[observacion] Observar:');
-  expect(encargo).toContain('Esta fue tu revisión de lo que llevo');
-  expect(encargo).toContain('Corrige lo que escribí, no lo escribas por mí');
-
-  // Descartarla deja el botón sin nada que aplicar; aceptarla y aplicarla cambia el borrador, con deshacer
-  await ia.getByRole('radio', { name: 'Descartar' }).click();
-  await expect(ia.getByRole('button', { name: 'Ninguna corrección elegida' })).toBeDisabled();
-  await ia.getByRole('radio', { name: 'Aceptar' }).click();
-  await ia.getByRole('button', { name: 'Aplicar 1 corrección' }).click();
-  await expect(ia.getByText('Se aplicó 1 corrección a tu borrador')).toBeVisible();
-  await expect(ia.getByText('Aplicada')).toBeVisible();
-  await guardado(page, `guardia hasta terminar el muro ${m}`);
-  await ia.getByRole('button', { name: 'Deshacer' }).click();
-  await guardado(page, observacion);
-  await expect(ia.getByRole('button', { name: 'Aplicar 1 corrección' })).toBeVisible();
-  await ia.getByRole('button', { name: 'Aplicar 1 corrección' }).click();
-  await guardado(page, `guardia hasta terminar el muro ${m}`);
-
-  // Si la app se cierra, al volver el Acompañante sigue abierto con la revisión y las correcciones, sin pedirlas otra vez
-  const pedidos = (await peticionesIA(request, m)).length;
-  await page.reload();
-  await expect(ia.getByText('Revisión simulada: la idea sale del texto.')).toBeVisible();
-  await expect(ia.getByText('Falta la «h»: «hasta» es la preposición.')).toBeVisible();
-  await expect(ia.getByText('Aplicada')).toBeVisible();
-  expect(await peticionesIA(request, m)).toHaveLength(pedidos);
-  await ia.getByLabel('Cerrar').last().click();
-  await expect(page.getByText('4 Revisar').filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: '¿Puedo decir la idea central en una frase?' })).toBeVisible();
-});
-
-test('el catálogo de dinámicas se filtra por momento y muestra los pasos', async ({ page }) => {
-  await page.goto('/taller');
-  await page.getByText('Ver las 23 dinámicas para grupos ›').click();
-  await expect(page).toHaveURL(/\/taller\/dinamicas$/);
-  await expect(page.getByText('Dos verdades y un deseo')).toBeVisible();
-
-  await page.getByRole('radio', { name: 'Para aplicar y orar' }).click();
-  await expect(page.getByText('Dos verdades y un deseo')).toHaveCount(0);
-  const silla = page.getByRole('button', { name: /^Silla vacía/ });
-  await expect(page.getByText('Miren la silla vacía (o el espacio libre en el círculo): representa a quien todavía no está.')).toHaveCount(0);
-  await silla.click();
-  await expect(page.getByText('Miren la silla vacía (o el espacio libre en el círculo): representa a quien todavía no está.')).toBeVisible();
-  await expect(page.getByText('Idea de: Dinámica popular')).toBeVisible();
+  // Insertar en la hoja: lo dicho queda como texto, la pregunta como pregunta para el grupo y la fuente al final
+  await page.getByTestId('hoja-insertar').filter({ visible: true }).first().click();
+  if (await page.getByLabel('Cerrar').last().isVisible()) await page.getByLabel('Cerrar').last().click();
+  await guardado(page, 'el padre corre hacia el hijo antes de que');
+  await guardado(page, '¿Qué te dice que el padre corra?');
 });
 
 test('prepara un encuentro con una dinámica y envía la hoja al grupo sin las notas del líder', async ({ page, request }) => {
@@ -363,17 +166,19 @@ test('prepara un encuentro con una dinámica y envía la hoja al grupo sin las n
 
   await conSesion(page, cuenta);
   await page.goto('/taller');
-  await page.getByRole('button', { name: /Encuentro de grupo ·/ }).click();
-  await empezarCon(page, 'Juan 3:1-16');
-  await paso(page, '1 Pasaje').click();
-  const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await expect(pasaje).toHaveValue('Juan 3:1-16');
-  await page.getByPlaceholder('Cómo lo llamarás').fill(`Encuentro ${m}`);
+  await page.getByTestId('empezar-encuentro').click();
+  await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
+  await page.getByLabel('Título del mensaje').fill(`Encuentro ${m}`);
+  // Trae puntos ya armados para un encuentro, con preguntas para el grupo
+  await expect(page.getByLabel('Punto 1')).toHaveValue('Conectar');
+  await page.getByLabel('Pregunta para el grupo').first().fill(`¿Qué recuerdas de la semana? ${m}`);
+  await page.getByLabel('Pregunta para el grupo').first().click();
+  await page.getByTestId('hoja-nota').click();
+  await page.getByLabel('Nota para ti').fill(`Nota secreta del líder ${m}`);
 
-  // Bosquejo DBS: añade una dinámica a «Mirar atrás», que no trae ninguna
-  await paso(page, '3 Bosquejo').click();
-  await expect(page.getByLabel('Título de la parte').nth(1)).toHaveValue('Mirar atrás');
-  await page.getByRole('button', { name: '+ Añadir dinámica' }).first().click();
+  // Traer → Dinámica del catálogo
+  await page.getByTestId('hoja-traer').click();
+  await page.getByText('Dinámica', { exact: true }).click();
   const picker = page.getByRole('dialog').filter({ hasText: 'Elegir dinámica' });
   await picker
     .locator('div')
@@ -382,46 +187,48 @@ test('prepara un encuentro con una dinámica y envía la hoja al grupo sin las n
     .last()
     .getByRole('button', { name: 'Usar esta' })
     .click();
-  await expect(picker).toHaveCount(0);
-  await expect(page.getByText('La palabra original', { exact: true })).toBeVisible();
+  await expect(page.getByText('La palabra original', { exact: true }).first()).toBeVisible();
+  await guardado(page, 'palabra-original');
 
-  await page.getByPlaceholder('Preguntas o instrucciones que verá el grupo').nth(1).fill(`¿Qué recuerdas de la semana? ${m}`);
-  await page.getByPlaceholder('Solo las ves tú').nth(1).fill(`Nota secreta del líder ${m}`);
-
-  // Sugiéreme en un encuentro propone dinámicas del catálogo de la app
-  await page.getByRole('button', { name: 'Sugiéreme' }).click();
-  await expect(acompanante(page).getByText('Sugerencia simulada del Taller: Dios ama y da.')).toBeVisible();
-  const [sugerencia] = await peticionesIA(request, `¿Qué recuerdas de la semana? ${m}`);
-  const encargo = JSON.stringify(sugerencia.messages[0].content);
-  expect(encargo).toContain('un encuentro de grupo pequeño (60 a 90 minutos) sobre Juan 3:1-16');
-  expect(encargo).toContain('Usa solo dinámicas de este catálogo');
-  expect(encargo).toContain('Mirar atrás (dinámica: palabra-original)');
-  await acompanante(page).getByLabel('Cerrar').last().click();
-
-  // La hoja para el grupo lleva la dinámica y lo del grupo, no las notas del líder
-  await paso(page, '6 Presentar').click();
-  await expect(page.getByText('Dinámica: La palabra original')).toBeVisible();
-  await expect(page.getByText(`¿Qué recuerdas de la semana? ${m}`)).toBeVisible();
-  await expect(page.getByText(`Nota secreta del líder ${m}`)).toHaveCount(0);
-
+  // La hoja para el grupo lleva la dinámica y la pregunta, no las notas del líder
+  await page.getByTestId('abrir-bosquejo').filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/bosquejo$/);
+  const visible = (t: string) => page.getByText(t).filter({ visible: true });
+  await expect(visible('Dinámica: La palabra original').first()).toBeVisible();
+  await expect(visible(`¿Qué recuerdas de la semana? ${m}`).first()).toBeVisible();
+  await expect(visible(`Nota secreta del líder ${m}`)).toHaveCount(0);
   await page.getByRole('radio', { name: grupo }).click();
   await page.getByRole('button', { name: 'Enviar a mi grupo' }).click();
   await expect(page.getByText('Enviado. El grupo lo verá en la pestaña «Reunión».')).toBeVisible();
 
-  // En el grupo, pestaña Reunión
   await page.goto(`/grupos/${grupoId}`);
   await page.getByRole('tab', { name: 'Reunión' }).click();
   await expect(page.getByText(`Encuentro ${m}`)).toBeVisible();
-  await expect(page.getByText('Dinámica: La palabra original')).toBeVisible();
   await expect(page.getByText(`¿Qué recuerdas de la semana? ${m}`)).toBeVisible();
   await expect(page.getByText(`Nota secreta del líder ${m}`)).toHaveCount(0);
+});
+
+
+test('el catálogo de dinámicas se filtra por momento y muestra los pasos', async ({ page }) => {
+  await page.goto('/taller');
+  await page.getByText('Dinámicas para grupos', { exact: true }).click();
+  await expect(page).toHaveURL(/\/taller\/dinamicas$/);
+  await expect(page.getByText('Dos verdades y un deseo')).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Para aplicar y orar' }).click();
+  await expect(page.getByText('Dos verdades y un deseo')).toHaveCount(0);
+  const silla = page.getByRole('button', { name: /^Silla vacía/ });
+  await expect(page.getByText('Miren la silla vacía (o el espacio libre en el círculo): representa a quien todavía no está.')).toHaveCount(0);
+  await silla.click();
+  await expect(page.getByText('Miren la silla vacía (o el espacio libre en el círculo): representa a quien todavía no está.')).toBeVisible();
+  await expect(page.getByText('Idea de: Dinámica popular')).toBeVisible();
 });
 
 test('desde un tema: la IA busca pasajes y fuentes, arma la maqueta y el mensaje queda listo para escribir', async ({ page, request }) => {
   const m = marca();
   await conSesion(page, await cuentaNueva(request, 'Temática'));
   await page.goto('/taller');
-  await page.getByRole('link', { name: /Solo la maqueta/ }).click();
+  await page.getByText('Desde un tema', { exact: true }).click();
   await expect(page).toHaveURL(/\/taller\/tema$/);
   await expect(page.getByText('¿De qué quieres hablar?')).toBeVisible();
 
@@ -478,23 +285,20 @@ test('desde un tema: la IA busca pasajes y fuentes, arma la maqueta y el mensaje
   // El borrador del tema se borra al crear el mensaje
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('taller-ia') ?? '{}').tema)).toBeUndefined();
 
-  // En el bosquejo cada parte trae su pregunta guía y su pasaje de apoyo
-  await paso(page, '3 Bosquejo').click();
-  await expect(page.getByText('¿Por qué Pablo pone «con hacimiento de gracias» junto a la petición?')).toBeVisible();
-  await expect(page.getByText('PASAJE DE APOYO').first()).toBeVisible();
-  await expect(page.getByText('Filipenses 4:6-7', { exact: false }).first()).toBeVisible();
-
-  // El acompañante sabe lo que quería tratar
-  await page.getByRole('button', { name: 'Pregúntame' }).click();
-  await expect(acompanante(page).getByText('Preguntas del Taller simuladas:')).toBeVisible();
-  const preguntas = (await peticionesIA(request, situacion)).find((r) => JSON.stringify(r.messages[0].content).includes('Hazme de 3 a 5 preguntas'))!;
-  expect(JSON.stringify(preguntas.messages[0].content)).toContain('Empecé por esto que quiero tratar');
+  // La hoja trae los puntos de la maqueta, y Pregunta sabe lo que quería tratar
+  await expect(page.getByLabel('Punto 1')).toHaveValue('Orar en vez de afanarse');
+  const caja = await abrirPregunta(page);
+  await caja.fill(`¿Cómo lo aplico? ${situacion}`);
+  await caja.press('Enter');
+  await expect(page.getByText(/Respuesta simulada de la hoja/).filter({ visible: true })).toBeVisible();
+  const pregunta = (await peticionesIA(request, situacion)).find((r) => JSON.stringify(r.messages[0].content).includes('Mi pregunta mientras escribo'))!;
+  expect(JSON.stringify(pregunta.messages[0].content)).toContain('Empecé por esto que quiero tratar');
 });
 
 test('preparar un mensaje: investiga, marca lo que sirve, da la dirección y la IA escribe el borrador que se cambia hablando', async ({ page, request }) => {
   await conSesion(page, await cuentaNueva(request, 'Preparar'));
   await page.goto('/taller');
-  await page.getByRole('button', { name: /Preparar un mensaje/ }).click();
+  await page.getByTestId('empezar-ia').click();
   await expect(page).toHaveURL(/\/taller\/preparar$/);
 
   const investigar = page.getByRole('button', { name: 'Investigar esto' });

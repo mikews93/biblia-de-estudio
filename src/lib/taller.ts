@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
 import type { Book } from './data';
+import { type Bloque, hojaASecciones, hojaInicial, seccionesAHoja } from './hoja';
 import { huella } from './sellos';
 import { cambio, registrar } from './sincronia';
 import { alCerrarLaApp, borrarTallerIa } from './tallerIa';
@@ -83,6 +84,11 @@ export type Mensaje = {
   reto?: string;
   /** El repaso hablado para practicar el mensaje (modo «practicar»), y con qué versión del texto se hizo. */
   practicar?: { texto: string; huella: string };
+  /**
+   * La hoja libre donde se escribe (src/lib/hoja.ts). Las secciones salen de ella. Sin hoja (mensajes de antes, o si otra
+   * pantalla cambió las secciones) se arma desde las secciones al abrirlo.
+   */
+  hoja?: Bloque[];
 };
 
 type SeccionBase = { titulo: string; ayuda: string; minutos: number; dinamica?: string };
@@ -346,7 +352,7 @@ registrar<Mensaje[]>({
   hora: (v) => Date.parse((v as Mensaje).actualizado) || undefined,
 });
 
-export async function crearMensaje(tipo: Tipo, pasaje: Pasaje | null = null, titulo = ''): Promise<string> {
+export async function crearMensaje(tipo: Tipo, pasaje: Pasaje | null = null, titulo = '', hoja?: Bloque[]): Promise<string> {
   await load();
   const p = PLANTILLAS.find((x) => x.tipo === tipo)!;
   const now = new Date().toISOString();
@@ -361,15 +367,44 @@ export async function crearMensaje(tipo: Tipo, pasaje: Pasaje | null = null, tit
     complemento: '',
     necesidad: '',
     gracia: '',
-    secciones: fromTemplate(p),
+    secciones: hoja ? hojaASecciones(hoja, [], tipo).secciones : fromTemplate(p),
     revision: [],
     seguimiento: '',
     minutos: tipoInfo(tipo).minutos,
     creado: now,
     actualizado: now,
+    ...(hoja && { hoja }),
   };
   commit([m, ...state]);
   return m.id;
+}
+
+/** Las formas de empezar una hoja desde el inicio del Taller. */
+export type Forma = 'blanco' | 'sermon' | 'encuentro';
+const TIPO_DE_FORMA: Record<Forma, Tipo> = { blanco: 'reflexion', sermon: 'sermon', encuentro: 'encuentro' };
+
+/** Una hoja nueva: en blanco, con los tres puntos de un sermón o con las partes de un encuentro. */
+export function crearHoja(forma: Forma, pasaje: Pasaje | null = null, titulo = '', antes: Bloque[] = []) {
+  tocar('taller', `nuevo-${TIPO_DE_FORMA[forma]}`);
+  return crearMensaje(TIPO_DE_FORMA[forma], pasaje, titulo, [...antes, ...hojaInicial(forma)]);
+}
+
+/** La hoja del mensaje: la guardada, o la que sale de sus secciones si es de antes. */
+export const hojaDe = (m: Mensaje): Bloque[] => m.hoja ?? seccionesAHoja(m);
+
+/** Guarda lo escrito en la hoja y arma de ella las secciones y los anuncios. */
+export function actualizarHoja(id: string, hoja: Bloque[]) {
+  const m = state.find((x) => x.id === id);
+  if (!m) return;
+  const { secciones, anuncios } = hojaASecciones(hoja, m.secciones, m.tipo);
+  if (hoja.some((b) => b.tipo !== 'punto' && b.texto.trim())) tocar('taller', 'escribio');
+  guardarCambio(id, {
+    hoja,
+    secciones,
+    anuncios: anuncios || undefined,
+    // Lo que era «observación» ya está en la hoja como nota.
+    ...(m.observacion && !m.hoja && { observacion: '' }),
+  });
 }
 
 /**
@@ -412,6 +447,9 @@ export function actualizarMensaje(id: string, patch: Partial<Mensaje>) {
 
 /** Cambia el mensaje sin contarlo como trabajo de la persona (lo que arma la app sola, como copiar un sermón). */
 function guardarCambio(id: string, patch: Partial<Mensaje>) {
+  // Si otra pantalla cambia las secciones (el borrador de la IA, una dinámica, el evento), la hoja se vuelve a armar
+  // desde ellas al abrirla.
+  if (patch.secciones && !('hoja' in patch)) patch = { ...patch, hoja: undefined };
   commit(state.map((m) => (m.id === id ? { ...m, ...patch, actualizado: new Date().toISOString() } : m)));
 }
 
@@ -419,6 +457,13 @@ export function actualizarSeccion(id: string, seccion: string, patch: Partial<Se
   const m = state.find((x) => x.id === id);
   if (!m) return;
   actualizarMensaje(id, { secciones: m.secciones.map((s) => (s.id === seccion ? { ...s, ...patch } : s)) });
+}
+
+/** Cambia lo que la hoja no muestra de una sección (sus minutos, quién la guía) sin volver a armar la hoja. */
+export function ajustarSeccion(id: string, seccion: string, patch: Pick<Partial<Seccion>, 'minutos' | 'responsable'>) {
+  const m = state.find((x) => x.id === id);
+  if (!m) return;
+  guardarCambio(id, { secciones: m.secciones.map((s) => (s.id === seccion ? { ...s, ...patch } : s)), hoja: m.hoja });
 }
 
 export function borrarMensaje(id: string) {
@@ -467,6 +512,7 @@ export async function duplicarMensaje(id: string): Promise<string | null> {
     id: uid(),
     titulo: m.titulo ? `${m.titulo} (copia)` : '',
     secciones: m.secciones.map((s) => ({ ...s, id: uid() })),
+    hoja: undefined,
     revision: [],
     seguimiento: '',
     evento: undefined,
@@ -568,7 +614,7 @@ export function pasajeLabel(p: Pasaje | null, books: Book[]) {
   if (!p) return '';
   const name = books.find((b) => b.id === p.book)?.name ?? p.book;
   if (!p.from) return `${name} ${p.chapter}`;
-  return `${name} ${p.chapter}:${p.from}${p.to ? `-${p.to}` : ''}`;
+  return `${name} ${p.chapter}:${p.from}${p.to && p.to !== p.from ? `-${p.to}` : ''}`;
 }
 
 /** Los anuncios del mensaje, uno por línea y sin viñetas. Al presentar van como la última parte, «Anuncios». */

@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   Aparecer,
   Aviso,
+  BarraFlotante,
   Boton,
   BotonIcono,
   Brasas,
@@ -34,7 +35,7 @@ import {
   Semilla,
 } from '@/components/ds';
 import { useDobleToque } from '@/components/comunidad/AmenQueSalta';
-import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
+import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, NotaIcon, PlusIcon, PrayIcon, PuntoIcon, SearchIcon, ShareIcon, SparkIcon, VersoIcon } from '@/components/icons';
 import { CloseIcon } from '@/components/audioIcons';
 import { t } from '@/lib/i18n';
 import { ColoresForzados, type Colors, historia, serif, themeSwatches, useColors } from '@/lib/theme';
@@ -229,6 +230,19 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           <BotonIcono icono={CommentIcon} variante="suave" accessibilityLabel="Preguntas" insignia={2} onPress={nada} />
           <BotonIcono icono={HeartIcon} variante="nada" accessibilityLabel="Me gusta" onPress={nada} />
         </FilaBotones>
+        <TituloSeccion>Barra flotante</TituloSeccion>
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: espacio.s }}>
+          Herramientas que flotan sobre lo que se escribe (la hoja del Taller), con la acción de la IA aparte en ámbar. Una por pantalla.
+        </Text>
+        <BarraFlotante
+          herramientas={[
+            { icono: PuntoIcon, label: 'Punto', onPress: nada },
+            { icono: VersoIcon, label: 'Versículo', onPress: nada },
+            { icono: NotaIcon, label: 'Nota', onPress: nada },
+            { icono: PlusIcon, label: 'Traer', onPress: nada },
+          ]}
+          principal={{ icono: SparkIcon, label: 'Pregunta', onPress: nada }}
+        />
         <Regla
           si="Un verbo claro en la etiqueta («Guardar», «Empezar el plan»). «Ahora no» siempre al mismo tamaño que el sí, para que decir no sea fácil."
           no="Dibujar un botón propio con Pressable y un color de fondo, o dos botones llenos juntos."

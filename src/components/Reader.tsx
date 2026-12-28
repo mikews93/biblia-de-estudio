@@ -888,7 +888,8 @@ export default function Reader() {
           },
           {
             key: 'preparar',
-            label: tr('Preparar'),
+            // A una hoja del Taller, nueva o de las que ya escribe (2026-12-28).
+            label: tr('A una hoja'),
             icon: (c: string) => <LecternIcon color={c} size={21} />,
             onPress: () =>
               navigate(

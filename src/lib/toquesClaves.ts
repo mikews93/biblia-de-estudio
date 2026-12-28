@@ -46,6 +46,9 @@ export const TOQUES = {
     'pasaje', 'escribio', 'ia', 'terminar',
     // Arranque nuevo (2026-12-28): con qué pasaje empezó, si se fue a la IA sin pasaje y la ayuda de la idea central.
     'elegir-sugerido', 'elegir-buscado', 'comenzar-preparar', 'idea-ayuda',
+    // La hoja libre (2026-12-28): cómo empieza y qué usa mientras escribe.
+    'empezar-blanco', 'empezar-ia', 'empezar-sermon', 'empezar-encuentro', 'empezar-pasaje', 'llevar-hoja',
+    'hoja-punto', 'hoja-versiculo', 'hoja-nota', 'hoja-traer', 'hoja-pregunta', 'hoja-insertar', 'hoja-copiar', 'hoja-bosquejo',
     'p-contar', 'p-investigar', 'p-investigado', 'p-direccion', 'p-escribir', 'p-borrador', 'p-guardar', 'p-error',
   ],
 } as const;

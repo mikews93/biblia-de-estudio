@@ -228,6 +228,7 @@ function AppStack() {
           <Stack.Screen name="taller/dinamicas" options={{ title: t('Dinámicas') }} />
           <Stack.Screen name="taller/[id]/index" options={{ title: '' }} />
           <Stack.Screen name="taller/[id]/presentar" options={{ headerShown: false }} />
+          <Stack.Screen name="taller/[id]/bosquejo" options={{ title: t('Bosquejo') }} />
           <Stack.Screen name="taller/[id]/documento" options={{ title: t('Documento') }} />
           <Stack.Screen name="semana/index" options={{ title: t('Del sermón a tu semana') }} />
           <Stack.Screen name="semana/nueva" options={{ title: t('Del sermón a tu semana') }} />
