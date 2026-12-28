@@ -3,8 +3,9 @@
 // siempre (cita o idea) y, para quien tiene un tema y no un pasaje, «Preparar un mensaje» con la IA.
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Tarjeta } from '@/components/ds';
 import { ChevronRightIcon, SparkIcon } from '@/components/icons';
 import BuscarPasaje from '@/components/taller/BuscarPasaje';
 import { Sheet } from '@/components/vivo/piezas';
@@ -32,28 +33,23 @@ export default function Comenzar({ tipo, books, onElegir, onClose }: Props) {
           {tr('Todo sale del texto. Elige uno para empezar; lo puedes cambiar después.')}
         </Text>
         {books.length > 0 && (
-          <View style={[styles.grupo, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            {lista.map((s, i) => (
-              <Pressable
+          <View style={{ gap: 8 }}>
+            {lista.map((s) => (
+              <Tarjeta
                 key={`${s.pasaje.book}-${s.pasaje.chapter}-${s.pasaje.from ?? ''}`}
                 onPress={() => {
                   tocar('taller', 'elegir-sugerido');
                   onElegir(s.pasaje);
                 }}
-                accessibilityRole="button"
-                accessibilityHint={tr('Empieza el mensaje con este pasaje')}
-                style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-                  styles.fila,
-                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-                  (pressed || hovered) && { backgroundColor: colors.accentSoft },
-                ]}
+                accessibilityLabel={`${pasajeLabel(s.pasaje, books)}. ${tr(s.motivo)}`}
+                style={styles.fila}
               >
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontFamily: serif, fontSize: 18, fontWeight: '700' }}>{pasajeLabel(s.pasaje, books)}</Text>
                   <Text style={{ color: colors.muted, fontSize: 13, marginTop: 1 }}>{tr(s.motivo)}</Text>
                 </View>
                 <ChevronRightIcon color={colors.accent} size={18} />
-              </Pressable>
+              </Tarjeta>
             ))}
           </View>
         )}
@@ -68,14 +64,15 @@ export default function Comenzar({ tipo, books, onElegir, onClose }: Props) {
           }}
         />
 
-        <Pressable
+        <Tarjeta
+          suave
           onPress={() => {
             tocar('taller', 'comenzar-preparar');
             onClose();
             navigate(() => router.push('/taller/preparar'), 'forward');
           }}
-          accessibilityRole="link"
-          style={({ pressed }) => [styles.preparar, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.8 }]}
+          accessibilityLabel={tr('¿Tienes un tema y no el pasaje?')}
+          style={styles.preparar}
         >
           <SparkIcon color={colors.accent} size={18} />
           <View style={{ flex: 1 }}>
@@ -85,14 +82,13 @@ export default function Comenzar({ tipo, books, onElegir, onClose }: Props) {
             </Text>
           </View>
           <ChevronRightIcon color={colors.accent} size={18} />
-        </Pressable>
+        </Tarjeta>
       </ScrollView>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  grupo: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-  preparar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, borderWidth: 1, padding: 14, marginTop: 20 },
+  preparar: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginTop: 20 },
 });
