@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, Field, SectionTitle, text } from '@/components/comunidad/ui';
 import { type IconProps, ChevronRightIcon, CopyIcon, LampIcon, LecternIcon, MicIcon, PeopleIcon, PlusIcon, TrashIcon } from '@/components/icons';
 import ComoPresentar from '@/components/taller/ComoPresentar';
+import Comenzar from '@/components/taller/Comenzar';
 import Deslizable from '@/components/taller/Deslizable';
 import OpcionesMensaje, { type Opcion, PELIGRO } from '@/components/taller/OpcionesMensaje';
 import { ago } from '@/lib/comunidad';
@@ -104,10 +105,18 @@ export default function TallerScreen() {
         }
       : null;
 
-  const crear = async (tipo: Tipo) => {
-    tocar('taller', `nuevo-${tipo}`);
-    const id = await crearMensaje(tipo, pasaje);
+  // Con pasaje (desde el lector) el mensaje nace al tocar el tipo; sin él, primero se elige el pasaje (Comenzar):
+  // el «+» ya no deja borradores vacíos (Mike, 2026-12-28).
+  const [comenzar, setComenzar] = useState<Tipo | null>(null);
+  const empezar = async (tipo: Tipo, p: Pasaje) => {
+    setComenzar(null);
+    const id = await crearMensaje(tipo, p);
     navigate(() => router.replace(`/taller/${id}`), 'forward');
+  };
+  const crear = (tipo: Tipo) => {
+    tocar('taller', `nuevo-${tipo}`);
+    if (pasaje) empezar(tipo, pasaje);
+    else setComenzar(tipo);
   };
 
   return (
@@ -142,6 +151,7 @@ export default function TallerScreen() {
                 <MicIcon color={colors.surface} size={22} />
               </View>
               <View style={{ flex: 1 }}>
+                <Text style={[styles.recomendado, { color: colors.accent }]}>{tr('LO MÁS FÁCIL')}</Text>
                 <Text style={[styles.temaTitle, { color: colors.text }]}>{tr('Preparar un mensaje')}</Text>
                 <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
                   {tr('Ora y cuenta lo que Dios te puso. La IA investiga con comentarios, diccionario, teologías y predicaciones, y te escribe un borrador para revisar y practicar.')}
@@ -164,7 +174,7 @@ export default function TallerScreen() {
           </>
         )}
 
-        <SectionTitle>{tr('Preparar')}</SectionTitle>
+        <SectionTitle>{pasaje ? tr('Preparar') : tr('O ármalo tú, paso a paso')}</SectionTitle>
         <View style={{ gap: 10 }}>
           {TIPOS.map((t) => (
             <Pressable
@@ -295,6 +305,7 @@ export default function TallerScreen() {
         {ready && terminados.length + borradores.length > 0 && <EnlaceExportar texto={tr('Guardar todos tus mensajes en un documento')} />}
         {opciones && <OpcionesMensaje m={opciones} books={books} onElegir={(o) => elegir(opciones, o)} onClose={() => setOpciones(null)} />}
         {presentar && <ComoPresentar m={presentar} books={books} onClose={() => setPresentar(null)} />}
+        {comenzar && <Comenzar tipo={comenzar} books={books} onElegir={(p) => empezar(comenzar, p)} onClose={() => setComenzar(null)} />}
       </ScrollView>
       {borrado && <AvisoBorrado {...borrado} onFin={() => setBorrado(null)} />}
     </View>
@@ -378,6 +389,7 @@ const styles = StyleSheet.create({
   tema: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1.5, padding: 16, marginTop: 20 },
   temaMic: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   temaTitle: { fontFamily: serif, fontSize: 20, fontWeight: '700' },
+  recomendado: { fontSize: 10.5, fontWeight: '800', letterSpacing: 1, marginBottom: 2 },
   banner: { borderRadius: 12, padding: 14, marginTop: 16 },
   type: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

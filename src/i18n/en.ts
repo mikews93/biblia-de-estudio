@@ -3757,6 +3757,19 @@ const en: Record<string, string> = {
   "Ya casi es {ano}": "Almost {ano}",
   "Responder como Zarza": "Reply as Zarza",
   "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Posts under the official account and lets everyone who already commented here know.",
+  "¿Desde qué pasaje?": "Which passage?",
+  "Todo sale del texto. Elige uno para empezar; lo puedes cambiar después.": "Everything comes from the text. Pick one to start; you can change it later.",
+  "Empieza el mensaje con este pasaje": "Starts the message with this passage",
+  "Lo que venías leyendo": "What you were reading",
+  "Alrededor del versículo de hoy": "Around today's verse",
+  "Da para una idea clara": "Good for one clear idea",
+  "¿Tienes un tema y no el pasaje?": "Have a topic but not the passage?",
+  "Cuéntaselo a la IA: busca los pasajes y te escribe un borrador para revisar.": "Tell the AI: it finds the passages and writes you a draft to review.",
+  "O ármalo tú, paso a paso": "Or build it yourself, step by step",
+  "LO MÁS FÁCIL": "EASIEST",
+  "¿No sabes por dónde empezar?": "Not sure where to start?",
+  "La IA lee el pasaje contigo y te propone ideas centrales que salen del texto. Tú eliges y las dices con tus palabras.": "The AI reads the passage with you and suggests central ideas from the text. You choose and put them in your own words.",
+  "Sugiéreme ideas": "Suggest ideas",
 };
 
 export default en;

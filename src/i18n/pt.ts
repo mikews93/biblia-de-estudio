@@ -3757,6 +3757,19 @@ const pt: Record<string, string> = {
   "Ya casi es {ano}": "Já é quase {ano}",
   "Responder como Zarza": "Responder como Zarza",
   "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Sai em nome da conta oficial e avisa quem já comentou aqui.",
+  "¿Desde qué pasaje?": "De qual passagem?",
+  "Todo sale del texto. Elige uno para empezar; lo puedes cambiar después.": "Tudo sai do texto. Escolha um para começar; você pode mudar depois.",
+  "Empieza el mensaje con este pasaje": "Começa a mensagem com esta passagem",
+  "Lo que venías leyendo": "O que você vinha lendo",
+  "Alrededor del versículo de hoy": "Em torno do versículo de hoje",
+  "Da para una idea clara": "Rende uma ideia clara",
+  "¿Tienes un tema y no el pasaje?": "Tem um tema, mas não a passagem?",
+  "Cuéntaselo a la IA: busca los pasajes y te escribe un borrador para revisar.": "Conte para a IA: ela busca as passagens e escreve um rascunho para você revisar.",
+  "O ármalo tú, paso a paso": "Ou monte você mesmo, passo a passo",
+  "LO MÁS FÁCIL": "O MAIS FÁCIL",
+  "¿No sabes por dónde empezar?": "Não sabe por onde começar?",
+  "La IA lee el pasaje contigo y te propone ideas centrales que salen del texto. Tú eliges y las dices con tus palabras.": "A IA lê a passagem com você e propõe ideias centrais que saem do texto. Você escolhe e diz com suas palavras.",
+  "Sugiéreme ideas": "Sugira ideias",
 };
 
 export default pt;

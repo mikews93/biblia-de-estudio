@@ -9,6 +9,14 @@ const marca = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 const acompanante = (page: Page) => page.getByRole('dialog').filter({ hasText: 'ACOMPAÑANTE' });
 const paso = (page: Page, nombre: string) => page.getByRole('tab', { name: nombre });
 
+/** En la hoja «¿Desde qué pasaje?», escribe la cita y empieza el mensaje con ella. */
+async function empezarCon(page: Page, cita: string) {
+  const buscar = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
+  await buscar.fill(cita);
+  await buscar.press('Enter');
+  await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
+}
+
 /** Espera a que el Taller se haya guardado en el dispositivo con `texto` dentro. */
 const guardado = (page: Page, texto: string) =>
   expect.poll(() => page.evaluate(() => localStorage.getItem('taller') ?? '')).toContain(texto);
@@ -18,13 +26,19 @@ test('prepara una reflexión desde cero con preguntas y sugerencias de la IA y s
   await conSesion(page, await cuentaNueva(request, 'Reflexiva'));
   await page.goto('/taller');
   await page.getByRole('button', { name: /Reflexión ·/ }).click();
-  await expect(page).toHaveURL(/\/taller\/[a-z0-9]+$/);
-  await expect(page.getByText('Elige un pasaje para que la IA te acompañe.')).toBeVisible();
+  // El mensaje no nace hasta elegir el pasaje: tocar el tipo y cerrar no deja borradores vacíos
+  await expect(page.getByText('¿Desde qué pasaje?')).toBeVisible();
+  await expect(page.getByText('Lo que venías leyendo').or(page.getByText('Alrededor del versículo de hoy')).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).last().click();
+  await expect(page).toHaveURL(/\/taller$/);
+  await expect(page.getByText('Borradores', { exact: true }).filter({ visible: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /Reflexión ·/ }).click();
 
-  // Elige el pasaje escribiéndolo de forma abreviada
+  // Elige el pasaje escribiéndolo de forma abreviada; empieza en la idea central, con la ayuda de la IA arriba
+  await empezarCon(page, 'jn 3:16');
+  await expect(page.getByText('¿No sabes por dónde empezar?')).toBeVisible();
+  await paso(page, '1 Pasaje').click();
   const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await pasaje.fill('jn 3:16');
-  await pasaje.press('Enter');
   await expect(pasaje).toHaveValue('Juan 3:16');
   await expect(page.getByText(/Porque de tal manera amó Dios al mundo/)).toBeVisible();
   await page.getByPlaceholder('Cómo lo llamarás').fill(`Amor que da ${m}`);
@@ -200,9 +214,9 @@ test('el borrador se vuelve documento con puntos para hablar y anuncios, se term
   const m = marca();
   await page.goto('/taller');
   await page.getByRole('button', { name: /Sermón ·/ }).click();
+  await empezarCon(page, 'Lucas 15:11-32');
+  await paso(page, '1 Pasaje').click();
   const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await pasaje.fill('Lucas 15:11-32');
-  await pasaje.press('Enter');
   await page.getByPlaceholder('Cómo lo llamarás').fill(`El Padre que corre ${m}`);
   await paso(page, '2 Idea central').click();
   await page.getByPlaceholder('Por ejemplo, el amor del Padre').fill('El amor del Padre');
@@ -271,9 +285,9 @@ test('Revisa propone correcciones a lo escrito, se aplican con vista de cambios 
   await conSesion(page, await cuentaNueva(request, 'Correctora'));
   await page.goto('/taller');
   await page.getByRole('button', { name: /Reflexión ·/ }).click();
+  await empezarCon(page, 'Nehemías 4:14');
+  await paso(page, '1 Pasaje').click();
   const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await pasaje.fill('Nehemías 4:14');
-  await pasaje.press('Enter');
   await expect(pasaje).toHaveValue('Nehemías 4:14');
   const observacion = `Nehemías pone guardia asta terminar el muro ${m}`;
   await page.getByPlaceholder(/Lo que ves en el texto/).fill(observacion);
@@ -350,9 +364,9 @@ test('prepara un encuentro con una dinámica y envía la hoja al grupo sin las n
   await conSesion(page, cuenta);
   await page.goto('/taller');
   await page.getByRole('button', { name: /Encuentro de grupo ·/ }).click();
+  await empezarCon(page, 'Juan 3:1-16');
+  await paso(page, '1 Pasaje').click();
   const pasaje = page.getByLabel('Pasaje: escribe una cita, unas palabras o una idea');
-  await pasaje.fill('Juan 3:1-16');
-  await pasaje.press('Enter');
   await expect(pasaje).toHaveValue('Juan 3:1-16');
   await page.getByPlaceholder('Cómo lo llamarás').fill(`Encuentro ${m}`);
 

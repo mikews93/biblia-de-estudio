@@ -44,6 +44,8 @@ export const TOQUES = {
     'preparar', 'maqueta', 'nuevo-reflexion', 'nuevo-encuentro', 'nuevo-sermon', 'abrir',
     'paso-pasaje', 'paso-idea', 'paso-bosquejo', 'paso-revisar', 'paso-documento', 'paso-compartir',
     'pasaje', 'escribio', 'ia', 'terminar',
+    // Arranque nuevo (2026-12-28): con qué pasaje empezó, si se fue a la IA sin pasaje y la ayuda de la idea central.
+    'elegir-sugerido', 'elegir-buscado', 'comenzar-preparar', 'idea-ayuda',
     'p-contar', 'p-investigar', 'p-investigado', 'p-direccion', 'p-escribir', 'p-borrador', 'p-guardar', 'p-error',
   ],
 } as const;

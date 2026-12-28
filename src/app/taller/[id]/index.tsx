@@ -178,7 +178,7 @@ export default function MensajeScreen() {
         )}
 
         {step === 'pasaje' && <PasajeStep m={m} books={books} set={set} />}
-        {step === 'idea' && <IdeaStep m={m} set={set} />}
+        {step === 'idea' && <IdeaStep m={m} set={set} onAsk={askAI} />}
         {step === 'bosquejo' && <BosquejoStep m={m} mensajes={mensajes} set={set} books={books} />}
         {step === 'revisar' && <RevisarStep m={m} set={set} onReview={() => askAI('revisar')} />}
         {step === 'documento' && <DocumentoStep m={m} set={set} books={books} />}
@@ -302,14 +302,46 @@ function PasajeStep({ m, books, set }: StepProps & { books: Book[] }) {
   );
 }
 
-function IdeaStep({ m, set }: StepProps) {
+function IdeaStep({ m, set, onAsk }: StepProps & { onAsk: (modo: Modo) => void }) {
   const colors = useColors();
   const idea = ideaCentral(m);
+  // Del 18 al 28 de diciembre, 7 de 24 mensajes se quedaron aquí con pasaje y sin una letra: la ayuda va arriba,
+  // no al final de la página (Mike, 2026-12-28).
+  const vacio = !m.tema.trim() && !m.complemento.trim();
   return (
     <View style={{ marginTop: 16, gap: 14 }}>
       <Text style={[text.body, { color: colors.muted }]}>
         {tr('Un mensaje edifica cuando tiene una sola idea que sale del texto. Si no cabe en una frase, todavía no está clara.')}
       </Text>
+      {vacio && m.pasaje && (
+        <View style={[styles.ayudaIdea, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
+          <IconText icon={SparkIcon} color={colors.accent} size={14}>
+            <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('¿No sabes por dónde empezar?')}</Text>
+          </IconText>
+          <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginTop: 4 }}>
+            {tr('La IA lee el pasaje contigo y te propone ideas centrales que salen del texto. Tú eliges y las dices con tus palabras.')}
+          </Text>
+          <View style={styles.aiRow}>
+            <Button
+              label={tr('Sugiéreme ideas')}
+              onPress={() => {
+                tocar('taller', 'idea-ayuda');
+                onAsk('sugerir');
+              }}
+              style={{ flex: 1 }}
+            />
+            <Button
+              label={tr('Pregúntame')}
+              kind="outline"
+              onPress={() => {
+                tocar('taller', 'idea-ayuda');
+                onAsk('preguntar');
+              }}
+              style={{ flex: 1 }}
+            />
+          </View>
+        </View>
+      )}
       <Field label={tr('Tema: ¿de qué habla el pasaje?')} value={m.tema} onChangeText={(tema) => set({ tema })} placeholder={tr('Por ejemplo, el amor del Padre')} />
       <Field
         label={tr('Complemento: ¿qué dice de eso?')}
@@ -770,6 +802,7 @@ function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
 }
 
 const styles = StyleSheet.create({
+  ayudaIdea: { borderRadius: 14, borderWidth: 1, padding: 14 },
   apoyo: { borderLeftWidth: 3, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 10 },
   situacion: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 14 },
   steps: { borderBottomWidth: StyleSheet.hairlineWidth },
