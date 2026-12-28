@@ -3757,6 +3757,11 @@ const pt: Record<string, string> = {
   "Ya casi es {ano}": "Já é quase {ano}",
   "Responder como Zarza": "Responder como Zarza",
   "Sale a nombre de la cuenta oficial y les avisa a quienes ya comentaron aquí.": "Sai em nome da conta oficial e avisa quem já comentou aqui.",
+  "En su versículo": "No seu versículo",
+  "Escuchar cómo se pronuncia": "Ouvir como se pronuncia",
+  "Escuchar el versículo en {idioma}": "Ouvir o versículo em {idioma}",
+  "Lectura en {idioma} de {lector}": "Leitura em {idioma} de {lector}",
+  "No se pudo cargar la grabación. Revisa la conexión.": "Não foi possível carregar a gravação. Verifique a conexão.",
 };
 
 export default pt;
