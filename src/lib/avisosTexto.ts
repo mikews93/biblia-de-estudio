@@ -39,7 +39,15 @@ export type EstadoAvisos = {
   habitual?: number;
   /** Último día (fecha local) en que se abrió Zarza en este aparato. Las apps viejas no lo mandan. */
   abierta?: string;
+  /** Cómo usa la persona Zarza (src/lib/tipoPersona.ts): cambia qué avisos le llegan. Sin él, los de siempre. */
+  persona?: PersonaAviso;
+  /** Quien predica o enseña: el mensaje que está preparando en el Taller (el último sin terminar) y su último cambio. */
+  mensaje?: { titulo: string; url: string; actualizado: string };
 };
+
+/** Las formas de usar Zarza que cambian los avisos (las de src/lib/tipoPersona.ts, sin «todo»). */
+export type PersonaAviso = 'leer' | 'estudiar' | 'predicar' | 'guiar';
+export const PERSONAS_AVISO: PersonaAviso[] = ['leer', 'estudiar', 'predicar', 'guiar'];
 
 export type Preferencias = { lectura: boolean; tarjetas: boolean; reto: boolean };
 
@@ -115,18 +123,77 @@ const TITULOS_LECTURA = ['Tu lectura de hoy', 'Un rato con la Palabra', '¿Segui
 export type TipoDiario = 'lectura' | 'dato' | 'podcast' | 'palabra';
 export const ROTACION: TipoDiario[] = ['lectura', 'dato', 'podcast', 'lectura', 'palabra', 'dato'];
 
-export function tipoDiario(hoy: string, conLectura: boolean): TipoDiario {
+/**
+ * La rotación según cómo usa cada quien Zarza: quien estudia recibe más palabras del original; quien solo lee, más
+ * pódcast para escuchar el capítulo. Mismo largo que ROTACION, así el día de la semana cae igual.
+ */
+export const ROTACION_PERSONA: Partial<Record<PersonaAviso, TipoDiario[]>> = {
+  leer: ['lectura', 'dato', 'podcast', 'lectura', 'podcast', 'dato'],
+  estudiar: ['lectura', 'palabra', 'podcast', 'lectura', 'palabra', 'dato'],
+};
+
+export function tipoDiario(hoy: string, conLectura: boolean, persona?: PersonaAviso): TipoDiario {
   const n = numeroDia(hoy);
-  const t = ROTACION[((n % ROTACION.length) + ROTACION.length) % ROTACION.length];
+  const rot = (persona && ROTACION_PERSONA[persona]) || ROTACION;
+  const t = rot[((n % rot.length) + rot.length) % rot.length];
   return t === 'podcast' && !conLectura ? 'palabra' : t;
 }
 
 /** Qué aviso abrió la app, para contarlo (src/lib/toquesClaves.ts): el dato del día, el de vuelta, o cualquier otro. */
-export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan' | 'despertador' | 'abrir' {
+export function botonDeAviso(url: string): 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan' | 'mensaje' | 'grupo' | 'despertador' | 'abrir' {
   if (url.startsWith('/despertar')) return 'despertador';
-  const m = /[?&]aviso=(dato|vuelta|podcast|palabra|plan)\b/.exec(url);
-  return m ? (m[1] as 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan') : 'abrir';
+  const m = /[?&]aviso=(dato|vuelta|podcast|palabra|plan|mensaje|grupo)\b/.exec(url);
+  return m ? (m[1] as 'dato' | 'vuelta' | 'podcast' | 'palabra' | 'plan' | 'mensaje' | 'grupo') : 'abrir';
 }
+
+/** Día de la semana de una fecha «AAAA-MM-DD» (0 = domingo). */
+export const diaSemana = (fecha: string) => new Date(`${fecha}T12:00:00Z`).getUTCDay();
+
+/** El miércoles, a quien predica sin un mensaje en marcha: tiempo de sobra antes del domingo. */
+export const DIA_PREPARAR = 3;
+/** El lunes, a quien guía un grupo: la semana empieza y el encuentro está por venir. */
+export const DIA_GRUPO = 1;
+/** Un mensaje a medias se recuerda cada 3 días sin tocarlo, y se deja de recordar a las 3 semanas: no es una deuda. */
+export const CADA_MENSAJE = 3;
+export const HASTA_MENSAJE = 21;
+
+/**
+ * El recordatorio de quien predica o enseña (src/lib/tipoPersona.ts): el mensaje a medias, o el miércoles, preparar
+ * el próximo. Null si hoy no toca.
+ */
+export function avisoMensaje(estado: EstadoAvisos, hoy: string): Aviso | null {
+  const m = estado.mensaje;
+  if (m) {
+    const dias = diasEntre(m.actualizado, hoy);
+    if (dias < CADA_MENSAJE || dias > HASTA_MENSAJE || dias % CADA_MENSAJE !== 0) return null;
+    return {
+      title: `Tu mensaje: ${m.titulo}`,
+      body: 'Lo dejaste guardado tal cual. ¿Le das otra vuelta? Unos minutos y avanzas.',
+      url: conAviso(m.url, 'mensaje'),
+      tag: 'diario',
+    };
+  }
+  if (diaSemana(hoy) !== DIA_PREPARAR) return null;
+  return {
+    title: '¿Qué vas a compartir esta semana?',
+    body: 'Empieza tu mensaje desde un pasaje o un tema. La IA te ayuda con el borrador; el mensaje es tuyo.',
+    url: conAviso('/taller', 'mensaje'),
+    tag: 'diario',
+  };
+}
+
+/** El lunes, a quien guía un grupo o una célula: preparar el encuentro de la semana. */
+export function avisoGrupo(hoy: string): Aviso | null {
+  if (diaSemana(hoy) !== DIA_GRUPO) return null;
+  return {
+    title: 'Tu grupo se reúne esta semana',
+    body: 'Arma un reto de preguntas del pasaje o léanlo juntos en vivo. Sin puntajes públicos.',
+    url: conAviso('/reto/nuevo', 'grupo'),
+    tag: 'diario',
+  };
+}
+
+const conAviso = (url: string, cual: string) => `${url}${url.includes('?') ? '&' : '?'}aviso=${cual}`;
 
 /** Añade «aviso=plan» a una dirección, para contar cuántos abren la app desde el aviso del plan. */
 const conAvisoPlan = (url: string) => `${url}${url.includes('?') ? '&' : '?'}aviso=plan`;
@@ -161,6 +228,16 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
       tag: 'diario',
     };
   }
+  // Quien predica o guía un grupo: su recordatorio propio, los días que toca, antes que la lectura (que sí sale los
+  // demás días). Solo en español: el texto no se traduce todavía.
+  if (prefs.lectura && conContenido && estado.persona === 'predicar') {
+    const a = avisoMensaje(estado, hoy);
+    if (a) return a;
+  }
+  if (prefs.lectura && conContenido && estado.persona === 'guiar') {
+    const a = avisoGrupo(hoy);
+    if (a) return a;
+  }
   // El plan que la persona eligió: cada día su lectura, con el número de día (avanzar se nota). Sin rotar.
   if (prefs.lectura && estado.plan && estado.plan.hecho !== hoy) {
     const p = estado.plan;
@@ -169,7 +246,7 @@ export function dailyMessage(estado: EstadoAvisos, prefs: Preferencias, hoy: str
   }
   if (prefs.lectura && estado.leido !== hoy) {
     // Con las apps nuevas (que dicen cuándo se abrió Zarza), el aviso va rotando; con tarjetas, siempre el de lectura.
-    const tipo = conContenido && estado.abierta && !cards ? tipoDiario(hoy, !!estado.lectura) : 'lectura';
+    const tipo = conContenido && estado.abierta && !cards ? tipoDiario(hoy, !!estado.lectura, estado.persona) : 'lectura';
     if (tipo === 'dato') return avisoDato(hoy, estado.lectura);
     if (tipo === 'podcast' && estado.lectura) return avisoPodcast(estado.lectura);
     if (tipo === 'palabra') return avisoPalabra(hoy);

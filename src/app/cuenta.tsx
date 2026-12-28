@@ -13,6 +13,8 @@ import { BellIcon, CameraIcon, ChevronDownIcon, ChevronRightIcon, ChevronUpIcon,
 import { deleteAccount, protectAccount, signOut, updateUser, useAccount } from '@/lib/comunidad';
 import { firstName, greeting } from '@/lib/daily';
 import { useRacha } from '@/lib/racha';
+import { ICONO_TIPO } from '@/components/ElegirTipo';
+import { infoTipo } from '@/lib/tipoPersona';
 import { MAX_APODO, MAX_BIO, MAX_PLACE, pickPhoto, removePhoto, saveProfile } from '@/lib/perfil';
 import { desconectar, entrarCon, NOMBRE, Proveedor, proveedoresDisponibles, useViajePendiente } from '@/lib/proveedores';
 import { useServicio } from '@/lib/servicioUso';
@@ -30,7 +32,7 @@ export default function AccountScreen() {
   const colors = useColors();
   const { ready, usuario, iglesia: anfitriona, cuidador } = useAccount();
   const racha = useRacha();
-  const { modo } = useSettings().settings;
+  const { modo, persona = 'todo' } = useSettings().settings;
   const etapaAction = useAction();
   const servicio = useServicio();
   const camino = useCaminoPropio();
@@ -260,6 +262,15 @@ export default function AccountScreen() {
 
       <Appear delay={160}>
         <Lista colors={colors} titulo={t('Tu Zarza')}>
+          {modo === 'general' && (
+            <Fila
+              colors={colors}
+              Icon={ICONO_TIPO[persona]}
+              titulo={t('Zarza para ti')}
+              detalle={persona === 'todo' ? t('Acomódala a cómo la usas: leer, estudiar, predicar o guiar') : t('Para {uso}', { uso: t(infoTipo(persona).corto) })}
+              onPress={() => go('/para-ti')}
+            />
+          )}
           <Fila colors={colors} Icon={BellIcon} titulo={t('Notificaciones')} detalle={t('Recordatorio diario y avisos de tus amigos')} onPress={() => go('/notificaciones')} />
           <Fila
             colors={colors}

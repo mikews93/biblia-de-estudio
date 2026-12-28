@@ -19,7 +19,7 @@ export const TOQUES = {
   hoy: [
     'buscar', 'dictar', 'devocional', 'versiculo', 'compartir', 'seguir-leyendo', 'para-ti', 'semana', 'plan', 'repaso',
     'sellos', 'palabra', 'acceso', 'notificaciones', 'perfil', 'comunidad', 'responder-zarza', 'ocultar-comunidad', 'reto', 'reto-retar',
-    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos', 'plan-hoy', 'navidad-leer', 'navidad-escuchar', 'navidad-cerrar', 'anio-nuevo-plan', 'anio-nuevo-propositos', 'anio-nuevo-cerrar',
+    'mi-ano', 'orando', 'orar-minuto', 'dios-respondio', 'propositos', 'plan-hoy', 'navidad-leer', 'navidad-escuchar', 'navidad-cerrar', 'anio-nuevo-plan', 'anio-nuevo-propositos', 'anio-nuevo-cerrar', 'tipo', 'mensaje', 'grupo',
   ],
   /**
    * Seguir los planes (Mike, 2026-12-20: «que los terminen»): días del plan leídos, quién retoma tras 3 días o más,
@@ -33,9 +33,14 @@ export const TOQUES = {
   /** El estudio con IA: con qué enfoque se abre y si después se pregunta algo más. */
   estudio: ['profundo', 'devocional', 'palabra', 'pregunta', 'fuente', 'repaso-ver', 'repaso-bien', 'repaso-costo'],
   /** Abrir la app tocando un aviso (push, racha o despertador). */
-  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra', 'plan'],
+  aviso: ['abrir', 'racha', 'despertador', 'dato', 'vuelta', 'podcast', 'palabra', 'plan', 'mensaje', 'grupo'],
   /** La bienvenida del primer día: dónde se queda la gente. */
   bienvenida: ['ver', 'meta', 'letra', 'saltar', 'terminar'],
+  /**
+   * Cómo usa cada quien Zarza (src/lib/tipoPersona.ts, Mike 2026-12-28): lo que eligió en la bienvenida o en «Zarza para
+   * ti», para saber cuántos predican y cuántos solo leen.
+   */
+  persona: ['todo', 'leer', 'estudiar', 'predicar', 'guiar'],
   /**
    * El Taller, paso a paso (Mike, 2026-12-17: «ver qué los detiene»): por dónde entra la gente, hasta qué paso llega
    * y si escribe algo. «p-» es «Preparar un mensaje» con la IA, que solo guarda un mensaje al final del borrador.

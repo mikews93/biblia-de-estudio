@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import postgres from 'postgres';
 
-import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
+import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, PERSONAS_AVISO, type PersonaAviso, validZone } from '../src/lib/avisosTexto';
 import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../src/lib/despertarTexto';
 import { proximoAviso, rachaToca, REVISAR_CADA, tareaToca } from '../src/lib/avisosAgenda';
 import { MOMENTOS } from '../src/lib/retoTexto';
@@ -197,6 +197,11 @@ export function cleanEstado(raw: unknown): EstadoAvisos {
   }
   if (isMinute(r.habitual)) out.habitual = r.habitual;
   if (isDate(r.abierta)) out.abierta = r.abierta;
+  if (PERSONAS_AVISO.includes(r.persona as PersonaAviso)) out.persona = r.persona as PersonaAviso;
+  const mensaje = (r.mensaje ?? null) as Json | null;
+  const mt = mensaje && str(mensaje.titulo, 60);
+  const mu = mensaje && path(mensaje.url);
+  if (mensaje && mt && mu && isDate(mensaje.actualizado)) out.mensaje = { titulo: mt, url: mu, actualizado: mensaje.actualizado };
   return out;
 }
 

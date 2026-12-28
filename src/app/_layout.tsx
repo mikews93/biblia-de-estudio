@@ -218,6 +218,7 @@ function AppStack() {
           <Stack.Screen name="iglesia/[codigo]" options={{ title: t('Iglesia anfitriona') }} />
           <Stack.Screen name="cuidar" options={{ title: t('Cuidar Zarza') }} />
           <Stack.Screen name="modo" options={{ title: '' }} />
+          <Stack.Screen name="para-ti" options={{ title: '' }} />
           <Stack.Screen name="jovenes/index" options={{ title: t('Misiones') }} />
           <Stack.Screen name="jovenes/[ruta]/index" options={{ title: '' }} />
           <Stack.Screen name="jovenes/[ruta]/[mision]" options={{ title: '' }} />

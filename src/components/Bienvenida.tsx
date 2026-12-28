@@ -5,21 +5,16 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import Appear from '@/components/Appear';
 import { Button } from '@/components/comunidad/ui';
-import { BooksIcon, CheckIcon, ContrastIcon, FlameIcon, HeartIcon, type IconProps, LecternIcon, MoonIcon, PeopleIcon, PlansIcon, SparkIcon, SunIcon } from '@/components/icons';
-import { METAS, type Meta, SOBRE_VERSION, bienvenidaVista, ordenBienvenida } from '@/lib/bienvenida';
+import ElegirTipo from '@/components/ElegirTipo';
+import { Eleccion } from '@/components/ds';
+import { BooksIcon, ContrastIcon, FlameIcon, type IconProps, MoonIcon, SunIcon } from '@/components/icons';
+import { SOBRE_VERSION, bienvenidaVista, ordenBienvenida } from '@/lib/bienvenida';
+import { infoTipo, type TipoPersona } from '@/lib/tipoPersona';
 import { type Version, getVersions } from '@/lib/data';
 import { type ThemeName, isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 
 import { t as tr } from '@/lib/i18n';
-const ICONO_META: Record<Meta, (p: IconProps) => React.ReactNode> = {
-  leer: PlansIcon,
-  estudiar: SparkIcon,
-  ensenar: LecternIcon,
-  grupo: PeopleIcon,
-  orar: HeartIcon,
-};
-
 const TEMAS: { value: ThemeName; label: string; icon: (p: IconProps) => React.ReactNode }[] = [
   { value: 'auto', label: 'Como el teléfono', icon: ContrastIcon },
   { value: 'claro', label: 'Claro', icon: SunIcon },
@@ -30,7 +25,8 @@ const TEMAS: { value: ThemeName; label: string; icon: (p: IconProps) => React.Re
 const PASOS = 3;
 
 /**
- * La bienvenida de la primera vez (src/lib/bienvenida.ts): 1) la versión, 2) qué quieres hacer, 3) la letra y el tema,
+ * La bienvenida de la primera vez (src/lib/bienvenida.ts): 1) la versión, 2) cómo vas a usar Zarza (acomoda la app,
+ * src/lib/tipoPersona.ts), 3) la letra y el tema,
  * con una vista previa. Todo se puede cambiar después y cada paso se puede saltar.
  */
 export default function Bienvenida({ onDone }: { onDone: () => void }) {
@@ -38,7 +34,12 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
   const { settings, update } = useSettings();
   const [paso, setPaso] = useState(0);
   const [versiones, setVersiones] = useState<Version[]>([]);
-  const [meta, setMeta] = useState<Meta | null>(null);
+  const [tipo, setTipo] = useState<TipoPersona | null>(null);
+  const elegirTipo = (p: TipoPersona) => {
+    setTipo(p);
+    update({ persona: p });
+    tocar('persona', p);
+  };
 
   useEffect(() => {
     getVersions()
@@ -55,7 +56,7 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
     tocar('bienvenida', ir ? 'terminar' : 'saltar');
     bienvenidaVista();
     onDone();
-    const destino = ir && meta ? METAS.find((m) => m.value === meta)?.href : null;
+    const destino = ir && tipo && tipo !== 'todo' ? infoTipo(tipo).href : null;
     if (destino) navigate(() => router.push(destino as never), 'forward');
   };
   const siguiente = () => (paso < PASOS - 1 ? setPaso(paso + 1) : terminar(true));
@@ -91,9 +92,9 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
               </Appear>
               <Appear delay={60} style={styles.opciones}>
                 {lista.map((v) => (
-                  <Opcion
+                  <Eleccion
                     key={v.id}
-                    on={settings.version === v.id}
+                    elegido={settings.version === v.id}
                     onPress={() => update({ version: v.id })}
                     titulo={v.name}
                     sigla={v.abbr}
@@ -108,14 +109,14 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
             <>
               <Appear style={{ gap: 8 }}>
                 <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-                  {tr('¿Qué te gustaría hacer?')}
+                  {tr('¿Cómo vas a usar Zarza?')}
                 </Text>
-                <Text style={[styles.lead, { color: colors.muted }]}>{tr('Te llevamos ahí al terminar. Lo demás está en «Todo en Zarza», desde Hoy.')}</Text>
+                <Text style={[styles.lead, { color: colors.muted }]}>
+                  {tr('Acomodamos Hoy y la barra de abajo para ti. Nada se pierde, y lo cambias cuando quieras en «Zarza para ti».')}
+                </Text>
               </Appear>
-              <Appear delay={60} style={styles.opciones}>
-                {METAS.map((m) => (
-                  <Opcion key={m.value} on={meta === m.value} onPress={() => setMeta(meta === m.value ? null : m.value)} titulo={m.titulo} detalle={m.detalle} icon={ICONO_META[m.value]} />
-                ))}
+              <Appear delay={60}>
+                <ElegirTipo valor={tipo} onChange={elegirTipo} />
               </Appear>
             </>
           )}
@@ -185,59 +186,11 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
         <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }}>
           <View style={styles.pie}>
             {paso > 0 ? <Button label={tr('Atrás')} kind="quiet" onPress={() => setPaso(paso - 1)} /> : <View />}
-            <Button label={paso < PASOS - 1 ? tr('Seguir') : meta ? tr('Empezar') : tr('Ir a Hoy')} onPress={siguiente} />
+            <Button label={paso < PASOS - 1 ? tr('Seguir') : tipo && tipo !== 'todo' ? tr('Empezar') : tr('Ir a Hoy')} onPress={siguiente} />
           </View>
         </View>
       </View>
     </Modal>
-  );
-}
-
-function Opcion({
-  on,
-  onPress,
-  titulo,
-  sigla,
-  detalle,
-  icon: Icon,
-}: {
-  on: boolean;
-  onPress: () => void;
-  titulo: string;
-  sigla?: string;
-  detalle: string;
-  icon?: (p: IconProps) => React.ReactNode;
-}) {
-  const colors = useColors();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      aria-selected={on}
-      accessibilityLabel={`${titulo}. ${detalle}`}
-      style={({ pressed }) => [
-        styles.opcion,
-        { backgroundColor: colors.surface, borderColor: on ? colors.accent : colors.border, borderWidth: on ? 1.5 : StyleSheet.hairlineWidth },
-        pressed && { transform: [{ scale: 0.985 }] },
-      ]}
-    >
-      {Icon ? (
-        <View style={[styles.opcionIcono, { backgroundColor: colors.accentSoft }]}>
-          <Icon color={colors.accent} size={20} />
-        </View>
-      ) : (
-        <View style={[styles.sigla, { backgroundColor: on ? colors.accent : colors.accentSoft }]}>
-          <Text style={{ color: on ? colors.background : colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 }}>{sigla}</Text>
-        </View>
-      )}
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.opcionTitulo, { color: colors.text }]}>{titulo}</Text>
-        <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 18, marginTop: 2 }}>{detalle}</Text>
-      </View>
-      <View style={[styles.check, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accent : 'transparent' }]}>
-        {on && <CheckIcon color={colors.background} size={14} />}
-      </View>
-    </Pressable>
   );
 }
 
@@ -254,11 +207,6 @@ const styles = StyleSheet.create({
   tagline: { fontFamily: serif, fontStyle: 'italic', fontSize: 17 },
   lead: { fontSize: 16, lineHeight: 23, textAlign: 'center' },
   opciones: { gap: 10 },
-  opcion: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14 },
-  opcionIcono: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  sigla: { minWidth: 52, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  opcionTitulo: { fontSize: 16, fontWeight: '700' },
-  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   nota: { fontSize: 13.5, lineHeight: 19, textAlign: 'center' },
   preview: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 20, gap: 8 },
   sombra: { boxShadow: '0 1px 2px rgba(60, 40, 20, 0.05), 0 6px 20px rgba(60, 40, 20, 0.05)' } as never,

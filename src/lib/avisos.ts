@@ -14,7 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { EstadoAvisos, HORA_POR_DEFECTO, Silencio, SILENCIO_POR_DEFECTO } from './avisosTexto';
+import { EstadoAvisos, HORA_POR_DEFECTO, PERSONAS_AVISO, type PersonaAviso, Silencio, SILENCIO_POR_DEFECTO } from './avisosTexto';
 import { HORA_FINAL, type EstadoRacha, type TipoRacha } from './rachaTexto';
 import { DESPERTADOR_POR_DEFECTO, Despertador } from './despertarTexto';
 import { sessionKey } from './comunidad';
@@ -489,8 +489,11 @@ export function buildEstado(input: {
   today: string;
   rachas?: EstadoRacha[];
   habitual?: number | null;
+  /** Cómo usa Zarza la persona (src/lib/tipoPersona.ts) y, si predica, el mensaje que prepara. */
+  persona?: string;
+  mensaje?: { titulo: string; url: string; actualizado: string };
 }): EstadoAvisos {
-  const { plans, cards, days, books, last, today, rachas, habitual } = input;
+  const { plans, cards, days, books, last, today, rachas, habitual, persona, mensaje } = input;
   const name = (id: string) => books.find((b) => b.id === id)?.name ?? id;
   // Hoy se abrió Zarza: con eso el servidor sabe cuándo alguien lleva días sin volver (src/lib/avisosTexto.ts).
   const estado: EstadoAvisos = { abierta: today };
@@ -504,6 +507,8 @@ export function buildEstado(input: {
     if (devocional) estado.racha = { dias: devocional.dias, vence: devocional.vence };
   }
   if (habitual != null) estado.habitual = habitual;
+  if (PERSONAS_AVISO.includes(persona as PersonaAviso)) estado.persona = persona as PersonaAviso;
+  if (persona === 'predicar' && mensaje) estado.mensaje = mensaje;
 
   const active = plans.filter((p) => !p.finished);
   for (const p of active) {

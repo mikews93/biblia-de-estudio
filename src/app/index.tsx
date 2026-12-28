@@ -26,6 +26,8 @@ import {
   PrayIcon,
   type IconProps,
   RepeatIcon,
+  PeopleIcon,
+  LiveIcon,
 } from '@/components/icons';
 import { avisoHoy, usePropositos } from '@/lib/propositos';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
@@ -69,6 +71,9 @@ import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { catalogo } from '@/lib/todo';
 import { ordenar, useUso } from '@/lib/usoFunciones';
+import { infoTipo, ordenHoy } from '@/lib/tipoPersona';
+import { esTerminado, tituloDe, tipoInfo, useTaller } from '@/lib/taller';
+import { ICONO_TIPO } from '@/components/ElegirTipo';
 import { compilacion, etiqueta } from '@/lib/version';
 import { voiceSupported } from '@/lib/voz';
 
@@ -111,6 +116,10 @@ function Today() {
   const due = dueCards(useCards()).length;
   const orando = oracionDeHoy(useOraciones());
   const semana = semanaActiva(useSemanas().semanas);
+  // Quien predica o enseña (src/lib/tipoPersona.ts) ve arriba el mensaje que está preparando.
+  const persona = settings.persona ?? 'todo';
+  const { mensajes } = useTaller();
+  const preparando = persona === 'predicar' ? [...mensajes].filter((m) => !esTerminado(m)).sort((a, b) => b.actualizado.localeCompare(a.actualizado))[0] : undefined;
   const [books, setBooks] = useState<Book[]>([]);
   const last = useLastRead();
   const nube = useEstadoNube();
@@ -161,8 +170,10 @@ function Today() {
           .flatMap((g) => g.funciones)
           .filter((f) => !(f.soloAdultos && settings.modo === 'jovenes') && !(f.soloWeb && Platform.OS !== 'web')),
         uso,
+        undefined,
+        settings.persona,
       ),
-    [continueTo, uso, settings.modo],
+    [continueTo, uso, settings.modo, settings.persona],
   );
   // Los planes que aún no empiezan (un reto de temporada) aparecen tres semanas antes
   const soon = dateKey(new Date(Date.now() + 21 * 86_400_000));
@@ -203,6 +214,23 @@ function Today() {
                 else navigate(() => router.push(f.href as never), 'forward');
               }}
               todo={() => navigate(() => router.push('/todo' as never), 'forward')}
+            />
+          </Appear>
+
+          {/* «Zarza para ti»: cómo usa la app cada quien, a un toque de cambiarlo (src/lib/tipoPersona.ts). */}
+          <Appear delay={180}>
+            <Boton
+              variante="quieto"
+              tamano="chico"
+              icono={ICONO_TIPO[persona]}
+              label={persona === 'todo' ? t('Acomoda Zarza a cómo la usas') : t('Zarza para {uso} · Cambiar', { uso: t(infoTipo(persona).corto) })}
+              onPress={() => {
+                tocar('hoy', 'tipo');
+                navigate(() => router.push('/para-ti' as never), 'forward');
+              }}
+              rol="link"
+              style={{ alignSelf: 'center' }}
+              testID="hoy-para-ti"
             />
           </Appear>
     </>
@@ -412,6 +440,47 @@ function Today() {
                   destacada={!planHoy}
                 />
               )}
+              {persona === 'predicar' && (
+                <FilaHoy
+                  key="mensaje"
+                  colors={colors}
+                  icono={<LecternIcon color={colors.text} size={22} />}
+                  kicker={preparando ? t('Tu mensaje en preparación') : t('Para tu próximo mensaje')}
+                  titulo={preparando ? tituloDe(preparando, books) : t('Prepara un mensaje')}
+                  detalle={preparando ? t(tipoInfo(preparando.tipo).nombre) : t('Desde un pasaje o un tema; la IA te ayuda con el borrador.')}
+                  onPress={() => {
+                    tocar('hoy', 'mensaje');
+                    navigate(() => router.push((preparando ? `/taller/${preparando.id}` : '/taller') as never), 'forward');
+                  }}
+                  label={preparando ? t('Sigue preparando {titulo}', { titulo: tituloDe(preparando, books) }) : t('Prepara un mensaje')}
+                  testID="hoy-mensaje"
+                />
+              )}
+              {persona === 'guiar' && (
+                <FilaHoy
+                  key="grupo"
+                  colors={colors}
+                  icono={<PeopleIcon color={colors.text} size={22} />}
+                  kicker={t('Para tu grupo')}
+                  titulo={t('Prepara el encuentro de esta semana')}
+                  detalle={t('Un reto de preguntas del pasaje, sin puntajes públicos')}
+                  onPress={() => {
+                    tocar('hoy', 'grupo');
+                    navigate(() => router.push('/reto/nuevo' as never), 'forward');
+                  }}
+                  accion={{
+                    label: t('Leer en vivo'),
+                    icono: <LiveIcon color={colors.text} size={14} />,
+                    testID: 'hoy-grupo-vivo',
+                    onPress: () => {
+                      tocar('hoy', 'grupo');
+                      navigate(() => router.push('/vivo' as never), 'forward');
+                    },
+                  }}
+                  label={t('Prepara el encuentro de esta semana para tu grupo')}
+                  testID="hoy-grupo"
+                />
+              )}
               {propositosAviso && (
                 <FilaHoy
                   key="propositos"
@@ -543,12 +612,15 @@ function Today() {
 
         <View style={ancho ? styles.derecha : styles.pila}>
           <HoyEnZarza colors={colors} columna={ancho}>
-            <MiAnoHoy key="mi-ano" />
-            {books.length > 0 && <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" />}
-            <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} />
-            {upcoming && upcomingTint && <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} />}
-            <PalabraSemana key="palabra" colors={colors} />
-            {books.length > 0 && <SermonDelDia key="sermon" books={books} colors={colors} />}
+            {/* El orden depende de cómo usa Zarza cada quien (src/lib/tipoPersona.ts). */}
+            {ordenHoy(persona, [
+              { key: 'mi-ano', el: <MiAnoHoy key="mi-ano" /> },
+              { key: 'para-ti', el: books.length > 0 ? <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" /> : null },
+              { key: 'comunidad', el: <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} /> },
+              { key: 'reto', el: upcoming && upcomingTint ? <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} /> : null },
+              { key: 'palabra', el: <PalabraSemana key="palabra" colors={colors} /> },
+              { key: 'sermon', el: books.length > 0 ? <SermonDelDia key="sermon" books={books} colors={colors} /> : null },
+            ]).map((x) => x.el)}
           </HoyEnZarza>
 
           {!ancho && abajo}

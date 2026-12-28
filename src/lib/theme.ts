@@ -4,6 +4,7 @@ import { Platform, useColorScheme } from 'react-native';
 
 import { BIBLIA_POR_IDIOMA, idiomaDelDispositivo } from './idiomaDispositivo';
 import { PARA_TI_INICIAL, type AjustesParaTi } from './paraTi';
+import type { TipoPersona } from './tipoPersona';
 import { cambio, registrar } from './sincronia';
 
 // Los colores de texto cumplen el contraste AA (4,5:1) sobre el fondo, las tarjetas y los fondos suaves de cada tema.
@@ -151,11 +152,13 @@ export type Settings = {
   sonidoAlAbrir: boolean;
   /** Idioma de la app y de la IA: el del dispositivo («auto») o uno elegido (src/lib/i18n.ts). */
   idioma: 'auto' | 'es' | 'en' | 'pt';
+  /** Cómo usa la persona Zarza (src/lib/tipoPersona.ts): acomoda las pestañas, los accesos y Hoy. «todo», la de siempre. */
+  persona: TipoPersona;
 };
 
 export type Modo = 'general' | 'jovenes' | 'ninos';
 
-const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false, sonidoAlAbrir: true, idioma: 'auto' };
+const DEFAULTS: Settings = { theme: 'auto', fontSize: 19, font: 'serif', layout: 'parrafo', study: false, version: 'rv1909', enfoque: 'devocional', comparar: [], modo: 'general', compartirPreguntas: true, paraTi: PARA_TI_INICIAL, pantallaEncendida: true, tranquila: false, sonidoAlAbrir: true, idioma: 'auto', persona: 'todo' };
 const KEY = 'ajustes';
 
 type Ctx = { settings: Settings; update: (patch: Partial<Settings>) => void };

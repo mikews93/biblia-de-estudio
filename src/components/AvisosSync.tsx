@@ -9,12 +9,13 @@ import { buildEstado, cuentaCambio, revisar, sincronizar, useAvisos } from '@/li
 import { botonDeAviso } from '@/lib/avisosTexto';
 import { useAccount } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
-import { todayKey, usePlans } from '@/lib/planes';
+import { dateKey, todayKey, usePlans } from '@/lib/planes';
+import { esTerminado, tituloDe, useTaller } from '@/lib/taller';
 import { useProgress } from '@/lib/progress';
 import { useRachas } from '@/lib/racha';
 import { rachaParaAvisos, TIPOS_RACHA } from '@/lib/rachaTexto';
 import { useCards } from '@/lib/tarjetas';
-import { getLastRead } from '@/lib/theme';
+import { getLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { useTranquila } from '@/lib/tranquila';
 
@@ -38,6 +39,11 @@ export default function AvisosSync() {
   const habitual = prefs.habitual ? r.habitual : null;
   const rachaJson = JSON.stringify([rachas, habitual]);
   const { llave, ready } = useAccount();
+  // Cómo usa Zarza la persona (src/lib/tipoPersona.ts) y, si predica, el mensaje a medias: cambian sus avisos.
+  const persona = useSettings().settings.persona;
+  const { mensajes } = useTaller();
+  const aMedias = persona === 'predicar' ? [...mensajes].filter((m) => !esTerminado(m)).sort((a, b) => b.actualizado.localeCompare(a.actualizado))[0] : undefined;
+  const mensajeJson = aMedias ? JSON.stringify([aMedias.id, aMedias.titulo, aMedias.pasaje, aMedias.actualizado.slice(0, 10)]) : '';
   const [books, setBooks] = useState<Book[]>([]);
   const account = useRef<string | null | undefined>(undefined);
   // El día de hoy, que se vuelve a mirar al volver a la app: así el servidor sabe que hoy se abrió Zarza.
@@ -57,13 +63,14 @@ export default function AvisosSync() {
     if (!endpoint || !books.length) return;
     let alive = true;
     getLastRead().then((last) => {
-      if (alive) sincronizar(buildEstado({ plans, cards, days: progress.days, books, last, today: hoy, rachas, habitual }));
+      const mensaje = aMedias ? { titulo: tituloDe(aMedias, books).slice(0, 60), url: `/taller/${aMedias.id}`, actualizado: dateKey(new Date(aMedias.actualizado)) } : undefined;
+      if (alive) sincronizar(buildEstado({ plans, cards, days: progress.days, books, last, today: hoy, rachas, habitual, persona, mensaje }));
     });
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endpoint, books, plans, cards, progress, rachaJson, hoy]);
+  }, [endpoint, books, plans, cards, progress, rachaJson, hoy, persona, mensajeJson]);
 
   useEffect(() => {
     if (!ready) return;

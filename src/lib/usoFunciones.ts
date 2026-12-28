@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 
+import { ACCESOS_TIPO, type TipoPersona, tallerEnPestanas } from './tipoPersona';
 import { type Funcion, catalogo } from './todo';
 
 // Los accesos de Hoy se ordenan solos según lo que la persona más usa. Se cuenta solo en su dispositivo (nunca se
@@ -24,7 +25,16 @@ export const EN_OTRO_LUGAR = new Set([
   'sostener', // tiene su invitación propia en Hoy
   'mis-temas',
   'modo',
+  'para-ti', // el enlace «Zarza para …» de Hoy
 ]);
+
+/** Lo que tiene su lugar fijo para esta persona: sin el Taller abajo, el Taller puede ser un acceso; quien guía un grupo ve los grupos. */
+export function enOtroLugar(tipo?: TipoPersona): Set<string> {
+  const fuera = new Set(EN_OTRO_LUGAR);
+  if (!tallerEnPestanas(tipo)) fuera.delete('taller');
+  if (tipo === 'guiar') fuera.delete('grupos');
+  return fuera;
+}
 
 /**
  * El orden de siempre, para quien aún no ha usado nada: el primero va en grande. Sale del uso real de 11-18 dic 2026
@@ -72,13 +82,16 @@ export function sumar(uso: Uso, id: string, ahora = Date.now()): Uso {
  * Las funciones para los accesos, de la más usada a la menos. Las del orden de siempre llevan una pizca de puntos
  * (menos de uno) para que basten dos o tres usos de otra cosa para subirla, y para desempatar entre sí.
  */
-export function ordenar(funciones: Funcion[], uso: Uso, ahora = Date.now()): Funcion[] {
+export function ordenar(funciones: Funcion[], uso: Uso, ahora = Date.now(), tipo?: TipoPersona): Funcion[] {
+  // Cada forma de usar Zarza trae su propio orden de siempre (src/lib/tipoPersona.ts); el uso lo sigue acomodando.
+  const orden = (tipo && ACCESOS_TIPO[tipo]) || POR_DEFECTO;
+  const fuera = enOtroLugar(tipo);
   const base = (id: string) => {
-    const i = POR_DEFECTO.indexOf(id);
-    return i < 0 ? 0 : (POR_DEFECTO.length - i) / (POR_DEFECTO.length + 1);
+    const i = orden.indexOf(id);
+    return i < 0 ? 0 : (orden.length - i) / (orden.length + 1);
   };
   return funciones
-    .filter((f) => !EN_OTRO_LUGAR.has(f.id))
+    .filter((f) => !fuera.has(f.id))
     .map((f) => ({ f, s: puntos(uso[f.id], ahora) + base(f.id) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)

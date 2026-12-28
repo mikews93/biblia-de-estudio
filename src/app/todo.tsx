@@ -15,6 +15,7 @@ import { type Book, getBooks } from '@/lib/data';
 import { catalogo, filtrar, type Funcion } from '@/lib/todo';
 import { isDark, serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
+import { tallerEnPestanas } from '@/lib/tipoPersona';
 
 
 import { t } from '@/lib/i18n';
@@ -40,10 +41,10 @@ export default function Todo() {
     // Comunidad sí sale en Juntos, como tarjeta con su acuarela (src/components/todo/Juntos.tsx).
     if (!q.trim())
       return todos
-        .map((g) => ({ ...g, funciones: g.funciones.filter((f) => !EN_SU_BOTON.has(f.id) || (g.id === 'juntos' && f.id === 'comunidad')) }))
+        .map((g) => ({ ...g, funciones: g.funciones.filter((f) => !EN_SU_BOTON.has(f.id) || (g.id === 'juntos' && f.id === 'comunidad') || (f.id === 'taller' && !tallerEnPestanas(settings.persona))) }))
         .filter((g) => g.funciones.length);
     return filtrar(todos, q);
-  }, [last, q, settings.modo]);
+  }, [last, q, settings.modo, settings.persona]);
 
   const [books, setBooks] = useState<Book[]>([]);
   const [estudio, setEstudio] = useState(false);
