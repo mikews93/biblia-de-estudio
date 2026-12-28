@@ -21,7 +21,7 @@ export function limpiarRuta(path: string): string | null {
 export const PANTALLAS = [
   'acerca', 'apologetica', 'buscar', 'certificado', 'circulo', 'comunidades', 'concordancia', 'conexiones', 'correos', 'cuenta', 'desde-adan', 'descargas', 'despertador', 'devocional', 'diseno',
   'diario', 'diccionario', 'e', 'entrar', 'estudio', 'eventos', 'exportar', 'fuentes', 'genealogia', 'gracias', 'grupos', 'guardados', 'herejias', 'historia', 'hombres', 'iglesia',
-  'instalar', 'invitar', 'jovenes', 'lectura', 'libros', 'mi-ano', 'mis-temas', 'propositos', 'modo', 'ninos', 'notas', 'notificaciones',
+  'instalar', 'invitar', 'jovenes', 'lectura', 'libros', 'mi-ano', 'mis-temas', 'propositos', 'modo', 'ninos', 'para-ti', 'notas', 'notificaciones',
   'objeto', 'ocasiones', 'p', 'palabras', 'panorama', 'pareja', 'personajes', 'planes', 'preguntar', 'privacidad', 'profundo', 'promesas', 'recibidos', 'recorridos',
   'registro', 'recuperar', 'repaso', 'sellos', 'semana', 'sermones', 'sostener', 'taller', 'terminos', 'todo', 'video', 'vivo', 'vuelta',
 ] as const;
