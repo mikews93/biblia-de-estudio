@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { IconText } from '@/components/comunidad/ui';
 import { ChevronRightIcon, ConcordanceIcon, SparkIcon, WordJourneyIcon } from '@/components/icons';
 import LexicoUBS from '@/components/LexicoUBS';
+import Pronunciacion from '@/components/Pronunciacion';
 import StudyPanel from '@/components/StudyPanel';
 import { type Summary, concordanceHref, normalizeStrong, summarize } from '@/lib/concordancia';
 import { Book, Word, getBooks, getConcordance } from '@/lib/data';
@@ -52,6 +53,7 @@ export default function WordCard({ word, reference, study, onClose }: Props) {
           <Text style={[styles.greek, { color: colors.greek, writingDirection: HEBREW.test(greek) ? 'rtl' : 'ltr' }]}>{greek}</Text>
           <Text style={[styles.translit, { color: colors.muted }]}>{translit}</Text>
           <Text style={[styles.gloss, { color: colors.accent }]}>«{es || en}»</Text>
+          {study && <Pronunciacion book={study.book.id} chapter={study.chapter} verse={study.verse} index={study.index} />}
 
           <View style={[styles.rule, { backgroundColor: colors.border }]} />
 
