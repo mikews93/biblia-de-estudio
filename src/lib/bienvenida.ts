@@ -59,10 +59,10 @@ export const ordenBienvenida = <T extends { id: string }>(versiones: T[]) => {
   return [...versiones].sort((a, b) => pos(a.id) - pos(b.id));
 };
 
-/** En las pruebas automáticas (Playwright) no sale, salvo que la URL lleve ?bienvenida=1. */
-function enPruebas() {
+/** En las pruebas automáticas (Playwright) no sale, salvo que la URL lo pida (?bienvenida=1, ?guia=1). */
+function enPruebas(pedir = 'bienvenida') {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false;
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('bienvenida') === '1') return false;
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get(pedir) === '1') return false;
   return navigator.webdriver === true;
 }
 
@@ -78,4 +78,24 @@ export async function debeVerBienvenida(conCuenta: boolean) {
 
 export function bienvenidaVista() {
   AsyncStorage.setItem(VISTA, new Date().toISOString()).catch(() => {});
+}
+
+/**
+ * El recorrido guiado de «Zarza para ti» (Mike, 2026-12-28: «un guided tour para mostrarlo cuando se libere»): sale una
+ * vez a quien ya usaba Zarza, en Hoy, para enseñarle el chevron de la foto donde se elige cómo la usa. Quien llega
+ * nuevo ya lo eligió en la bienvenida y no lo ve. Quien ya eligió algo (en otro teléfono) tampoco.
+ */
+const GUIA_PERSONA = 'guia:persona';
+
+export async function debeVerGuiaPersona(yaEligio: boolean) {
+  if (yaEligio || enPruebas('guia')) return false;
+  try {
+    return !(await AsyncStorage.getItem(GUIA_PERSONA));
+  } catch {
+    return false;
+  }
+}
+
+export function guiaPersonaVista() {
+  AsyncStorage.setItem(GUIA_PERSONA, new Date().toISOString()).catch(() => {});
 }

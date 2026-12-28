@@ -3,7 +3,8 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Boton } from '@/components/ds/Boton';
+import { Boton, PildoraMenu, Recorrido, medirObjetivo, useObjetivo, type Caja } from '@/components/ds';
+import MenuPerfil from '@/components/MenuPerfil';
 
 import Appear from '@/components/Appear';
 import Bienvenida from '@/components/Bienvenida';
@@ -49,7 +50,7 @@ import { Avatar } from '@/components/comunidad/ui';
 import { InvitacionCuenta, NubeEstado, useEstadoNube } from '@/components/Sincronia';
 import StudyPanel from '@/components/StudyPanel';
 import VerseImage from '@/components/VerseImage';
-import { debeVerBienvenida } from '@/lib/bienvenida';
+import { debeVerBienvenida, debeVerGuiaPersona, guiaPersonaVista } from '@/lib/bienvenida';
 import { useAccount } from '@/lib/comunidad';
 import { Book, Version, getBooks, getChapter, getVersions } from '@/lib/data';
 import { cerrarInvitacion, soporte, useAvisos } from '@/lib/avisos';
@@ -71,9 +72,8 @@ import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { catalogo } from '@/lib/todo';
 import { ordenar, useUso } from '@/lib/usoFunciones';
-import { infoTipo, ordenHoy } from '@/lib/tipoPersona';
+import { ordenHoy } from '@/lib/tipoPersona';
 import { esTerminado, tituloDe, tipoInfo, useTaller } from '@/lib/taller';
-import { ICONO_TIPO } from '@/components/ElegirTipo';
 import { compilacion, etiqueta } from '@/lib/version';
 import { voiceSupported } from '@/lib/voz';
 
@@ -86,23 +86,40 @@ export default function Hoy() {
   const { settings } = useSettings();
   const { ready, llave } = useAccount();
   const [bienvenida, setBienvenida] = useState(false);
-  // La primera vez que se abre Zarza (sin nada leído ni cuenta) sale la bienvenida de tres pasos.
+  const [guia, setGuia] = useState(false);
+  const yaEligio = (settings.persona ?? 'todo') !== 'todo';
+  // La primera vez que se abre Zarza (sin nada leído ni cuenta) sale la bienvenida de tres pasos. A quien ya la usaba,
+  // una vez, el recorrido que le enseña dónde elegir cómo la usa (el chevron de la foto).
   useEffect(() => {
-    if (ready && settings.modo === 'general') debeVerBienvenida(!!llave).then(setBienvenida);
+    if (!ready || settings.modo !== 'general') return;
+    debeVerBienvenida(!!llave).then((b) => {
+      setBienvenida(b);
+      if (!b) debeVerGuiaPersona(yaEligio).then(setGuia);
+    });
+    // yaEligio solo cuenta al abrir: elegir durante el recorrido no lo corta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, llave, settings.modo]);
   if (settings.modo === 'jovenes') return <HoyJovenes />;
   if (settings.modo === 'ninos') return <HoyNinos />;
   return (
     <>
-      <Today />
+      <Today
+        guia={guia}
+        finGuia={() => {
+          setGuia(false);
+          guiaPersonaVista();
+        }}
+      />
       {bienvenida && <Bienvenida onDone={() => setBienvenida(false)} />}
     </>
   );
 }
 
 /** Inicio para todos: seguir leyendo, el versículo del día, la semana y accesos. */
-function Today() {
+function Today({ guia, finGuia }: { guia: boolean; finGuia: () => void }) {
   const version = compilacion();
+  const [menu, setMenu] = useState<{ caja: Caja | null } | null>(null);
+  const objetivoPerfil = useObjetivo('perfil');
   const colors = useColors();
   const { usuario } = useAccount();
   const saludo = greetingName(usuario);
@@ -217,22 +234,6 @@ function Today() {
             />
           </Appear>
 
-          {/* «Zarza para ti»: cómo usa la app cada quien, a un toque de cambiarlo (src/lib/tipoPersona.ts). */}
-          <Appear delay={180}>
-            <Boton
-              variante="quieto"
-              tamano="chico"
-              icono={ICONO_TIPO[persona]}
-              label={persona === 'todo' ? t('Acomoda Zarza a cómo la usas') : t('Zarza para {uso} · Cambiar', { uso: t(infoTipo(persona).corto) })}
-              onPress={() => {
-                tocar('hoy', 'tipo');
-                navigate(() => router.push('/para-ti' as never), 'forward');
-              }}
-              rol="link"
-              style={{ alignSelf: 'center' }}
-              testID="hoy-para-ti"
-            />
-          </Appear>
     </>
   );
 
@@ -269,18 +270,22 @@ function Today() {
               <BellIcon color={colors.text} size={20} />
             </Pressable>
           )}
-          <Pressable
-            onPress={() => {
-              tocar('hoy', 'perfil');
-              navigate(() => router.push('/cuenta'), 'forward');
+          {/* La foto con su chevron: tu perfil y cómo usas Zarza (src/components/MenuPerfil.tsx). */}
+          <PildoraMenu
+            abierto={!!menu}
+            onPress={(caja) => {
+              tocar('hoy', 'tipo');
+              setMenu({ caja });
             }}
-            style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={nube ? `Tu perfil · ${nube}` : t('Tu perfil')}
+            viewRef={objetivoPerfil}
+            accessibilityLabel={nube ? `${t('Tu perfil y cómo usas Zarza')} · ${nube}` : t('Tu perfil y cómo usas Zarza')}
+            testID="hoy-perfil"
           >
-            {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} camino={settings.tranquila ? 0 : camino} size={38} /> : <PersonIcon color={colors.text} />}
-            <NubeEstado />
-          </Pressable>
+            <View>
+              {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} camino={settings.tranquila ? 0 : camino} size={38} /> : <View style={styles.sinFoto}><PersonIcon color={colors.text} /></View>}
+              <NubeEstado />
+            </View>
+          </PildoraMenu>
         </View>
         <SemanaTira week={week} dias={daysThisWeek} colors={colors} />
       </Appear>
@@ -663,6 +668,31 @@ function Today() {
           onClose={() => setSharing(false)}
         />
       )}
+      {menu && <MenuPerfil caja={menu.caja} onClose={() => setMenu(null)} />}
+      {guia && !menu && (
+        <Recorrido
+          sobretitulo={t('Nuevo en Zarza')}
+          pasos={[
+            {
+              objetivo: 'perfil',
+              titulo: t('Zarza se acomoda a ti'),
+              texto: t('Toca tu foto para elegir cómo usas Zarza: leer cada día, estudiar a fondo, predicar o guiar un grupo.'),
+            },
+            {
+              objetivo: 'pestanas',
+              titulo: t('Lo tuyo, a la mano'),
+              texto: t('Según lo que elijas cambian estas pestañas, tus accesos, lo primero de Hoy y los avisos. Nada se pierde: todo sigue en «Todo en Zarza».'),
+            },
+          ]}
+          final={t('Elegir ahora')}
+          onSaltar={finGuia}
+          onFinal={() => {
+            finGuia();
+            tocar('hoy', 'guia');
+            medirObjetivo('perfil').then((caja) => setMenu({ caja }));
+          }}
+        />
+      )}
     </ScrollView>
   );
 }
@@ -896,6 +926,7 @@ const styles = StyleSheet.create({
   retoSigno: { fontSize: 22, fontWeight: '700' },
   fuera: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sinFoto: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   bell: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   invite: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   inviteIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

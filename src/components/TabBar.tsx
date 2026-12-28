@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useObjetivo } from '@/components/ds';
 import { HeartIcon, HomeIcon, LecternIcon, OpenBookIcon, PeopleIcon, PlansIcon, StarIcon } from '@/components/icons';
 import { chrome, setChromeHidden } from '@/lib/chrome';
 import { chapterHref, enLector } from '@/lib/routes';
@@ -56,6 +57,8 @@ export default function TabBar() {
   const active = current(path);
   const [height, setHeight] = useState(0);
   const teclado = useTecladoAbierto();
+  // El recorrido de «Zarza para ti» ilumina la barra (src/components/ds/Guia.tsx).
+  const objetivo = useObjetivo('pestanas');
 
   // Las barras ocultas al leer vuelven en cuanto se cambia de pantalla.
   useEffect(() => setChromeHidden(false), [path]);
@@ -101,6 +104,7 @@ export default function TabBar() {
       ]}
     >
       <Animated.View
+        ref={objetivo}
         onLayout={(e) => {
           const h = e.nativeEvent.layout.height;
           if (h > 0 && Math.abs(h - height) > 0.5) setHeight(h);

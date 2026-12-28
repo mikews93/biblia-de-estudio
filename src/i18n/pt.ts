@@ -3799,6 +3799,20 @@ const pt: Record<string, string> = {
   "Prepara el encuentro de esta semana para tu grupo": "Prepare o encontro desta semana para seu grupo",
   "Acomódala a cómo la usas: leer, estudiar, predicar o guiar": "Ajuste ao seu jeito: ler, estudar, pregar ou liderar",
   "Para {uso}": "Para {uso}",
+  "Tu perfil y cómo usas Zarza": "Seu perfil e como você usa o Zarza",
+  "Nuevo en Zarza": "Novo no Zarza",
+  "Zarza se acomoda a ti": "O Zarza se ajusta a você",
+  "Toca tu foto para elegir cómo usas Zarza: leer cada día, estudiar a fondo, predicar o guiar un grupo.": "Toque sua foto para escolher como usa o Zarza: ler todo dia, estudar a fundo, pregar ou liderar um grupo.",
+  "Lo tuyo, a la mano": "O que é seu, à mão",
+  "Según lo que elijas cambian estas pestañas, tus accesos, lo primero de Hoy y los avisos. Nada se pierde: todo sigue en «Todo en Zarza».": "Conforme sua escolha mudam estas abas, seus atalhos, o topo de Hoje e os avisos. Nada se perde: tudo continua em «Tudo no Zarza».",
+  "Elegir ahora": "Escolher agora",
+  "Paso {n} de {total}": "Passo {n} de {total}",
+  "Ver tu perfil y tus ajustes": "Ver seu perfil e ajustes",
+  "Entra o crea tu cuenta": "Entre ou crie sua conta",
+  "Usas Zarza para": "Você usa o Zarza para",
+  "Ver qué cambia en cada una": "Ver o que muda em cada uma",
+  "Elige una y acomodamos Hoy, la barra de abajo y los avisos para ti. Nada se pierde: lo cambias cuando quieras tocando tu foto.": "Escolha uma e ajustamos Hoje, a barra de baixo e os avisos para você. Nada se perde: mude quando quiser tocando sua foto.",
+  "Así será tu Zarza": "Assim será seu Zarza",
 };
 
 export default pt;

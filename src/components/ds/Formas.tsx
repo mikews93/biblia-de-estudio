@@ -375,11 +375,14 @@ export function Eleccion({
   sigla,
   icono: Icono,
   elegido,
+  compacta,
   onPress,
   testID,
 }: {
   titulo: string;
   detalle?: string;
+  /** Más baja y sin borde, para listas dentro de un menú (la foto de perfil en Hoy). */
+  compacta?: boolean;
   /** En vez de ícono, unas letras (la sigla de una versión). */
   sigla?: string;
   icono?: (p: IconProps) => ReactNode;
@@ -401,13 +404,15 @@ export function Eleccion({
       testID={testID}
       style={[
         styles.eleccion,
-        { backgroundColor: colors.surface, borderColor: elegido ? colors.accent : colors.border, borderWidth: elegido ? 1.5 : StyleSheet.hairlineWidth },
+        compacta
+          ? [styles.eleccionCompacta, { backgroundColor: elegido ? colors.accentSoft : 'transparent' }]
+          : { backgroundColor: colors.surface, borderColor: elegido ? colors.accent : colors.border, borderWidth: elegido ? 1.5 : StyleSheet.hairlineWidth },
         { transform: [{ scale: escala }] },
       ]}
     >
       {Icono ? (
-        <View style={[styles.eleccionIcono, { backgroundColor: elegido ? colors.warmSoft : colors.accentSoft }]}>
-          <Icono color={elegido ? colors.warm : colors.accent} size={20} />
+        <View style={[styles.eleccionIcono, compacta && styles.eleccionIconoCompacto, { backgroundColor: elegido ? colors.warmSoft : colors.accentSoft }]}>
+          <Icono color={elegido ? colors.warm : colors.accent} size={compacta ? 17 : 20} />
         </View>
       ) : sigla ? (
         <View style={[styles.eleccionSigla, { backgroundColor: elegido ? colors.accent : colors.accentSoft }]}>
@@ -415,7 +420,7 @@ export function Eleccion({
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
-        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{titulo}</Text>
+        <Text style={{ color: colors.text, fontSize: compacta ? 15 : 16, fontWeight: '700' }}>{titulo}</Text>
         {!!detalle && <Text style={[tipo.nota, { color: colors.muted, marginTop: 2 }]}>{detalle}</Text>}
       </View>
       <View style={[styles.eleccionCheck, { borderColor: elegido ? colors.accent : colors.border, backgroundColor: elegido ? colors.accent : 'transparent' }]}>
@@ -616,6 +621,8 @@ const styles = StyleSheet.create({
   bolita: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' },
   filaEnlace: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.s, paddingHorizontal: espacio.m },
   eleccion: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radio.campo + 2, paddingHorizontal: espacio.m, paddingVertical: 14 },
+  eleccionCompacta: { gap: espacio.s, paddingHorizontal: espacio.s, paddingVertical: espacio.xs, borderRadius: radio.campo },
+  eleccionIconoCompacto: { width: 34, height: 34, borderRadius: 11 },
   eleccionIcono: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   eleccionSigla: { minWidth: 52, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   eleccionCheck: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

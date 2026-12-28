@@ -5,10 +5,10 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import Appear from '@/components/Appear';
 import { Button } from '@/components/comunidad/ui';
-import ElegirTipo from '@/components/ElegirTipo';
-import { Eleccion } from '@/components/ds';
+import ElegirTipo, { ICONO_TIPO } from '@/components/ElegirTipo';
+import { Aparecer, Eleccion, espacio, radio, tipo as tipo_ } from '@/components/ds';
 import { BooksIcon, ContrastIcon, FlameIcon, type IconProps, MoonIcon, SunIcon } from '@/components/icons';
-import { SOBRE_VERSION, bienvenidaVista, ordenBienvenida } from '@/lib/bienvenida';
+import { SOBRE_VERSION, bienvenidaVista, guiaPersonaVista, ordenBienvenida } from '@/lib/bienvenida';
 import { infoTipo, type TipoPersona } from '@/lib/tipoPersona';
 import { type Version, getVersions } from '@/lib/data';
 import { type ThemeName, isDark, serif, useColors, useSettings } from '@/lib/theme';
@@ -55,6 +55,7 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
   const terminar = (ir: boolean) => {
     tocar('bienvenida', ir ? 'terminar' : 'saltar');
     bienvenidaVista();
+    guiaPersonaVista();
     onDone();
     const destino = ir && tipo && tipo !== 'todo' ? infoTipo(tipo).href : null;
     if (destino) navigate(() => router.push(destino as never), 'forward');
@@ -107,17 +108,32 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
 
           {paso === 1 && (
             <>
-              <Appear style={{ gap: 8 }}>
+              <Appear style={{ gap: 8, alignItems: 'center' }}>
+                <Text style={[tipo_.sobretitulo, { color: colors.warm }]}>{tr('Zarza para ti')}</Text>
                 <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
                   {tr('¿Cómo vas a usar Zarza?')}
                 </Text>
                 <Text style={[styles.lead, { color: colors.muted }]}>
-                  {tr('Acomodamos Hoy y la barra de abajo para ti. Nada se pierde, y lo cambias cuando quieras en «Zarza para ti».')}
+                  {tr('Elige una y acomodamos Hoy, la barra de abajo y los avisos para ti. Nada se pierde: lo cambias cuando quieras tocando tu foto.')}
                 </Text>
               </Appear>
-              <Appear delay={60}>
-                <ElegirTipo valor={tipo} onChange={elegirTipo} />
-              </Appear>
+              <ElegirTipo valor={tipo} onChange={elegirTipo} forma="portadas" />
+              {tipo && (
+                <Aparecer key={tipo} style={[styles.asi, { backgroundColor: colors.warmSoft }]} >
+                  <View style={[styles.asiIcono, { backgroundColor: colors.surface }]}>
+                    {(() => {
+                      const Icono = ICONO_TIPO[tipo];
+                      return <Icono color={colors.warm} size={20} />;
+                    })()}
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[tipo_.sobretitulo, { color: colors.text }]}>{tr('Así será tu Zarza')}</Text>
+                    <Text style={[tipo_.nota, { color: colors.text, fontSize: 14, lineHeight: 20 }]} testID="bienvenida-cambia">
+                      {tr(infoTipo(tipo).cambia)}
+                    </Text>
+                  </View>
+                </Aparecer>
+              )}
             </>
           )}
 
@@ -201,7 +217,9 @@ const styles = StyleSheet.create({
   punto: { width: 8, height: 8, borderRadius: 4 },
   puntoActivo: { width: 24 },
   saltar: { fontSize: 15, fontWeight: '600' },
-  page: { padding: 20, paddingTop: 16, gap: 18, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  page: { padding: 20, paddingTop: 16, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  asi: { flexDirection: 'row', gap: espacio.s, alignItems: 'center', borderRadius: radio.campo, padding: espacio.m },
+  asiIcono: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   halo: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   title: { fontFamily: serif, fontSize: 30, lineHeight: 38, fontWeight: '700', textAlign: 'center' },
   tagline: { fontFamily: serif, fontStyle: 'italic', fontSize: 17 },

@@ -56,7 +56,7 @@ test('lo del teléfono pasa a la cuenta y aparece en otro dispositivo', async ({
   await expect(page2.getByText('Romanos 8')).toBeVisible();
   await expect(page2.getByTestId('aviso-sincronia')).toHaveCount(0);
   await expect(page2.getByTestId('nube-estado')).toBeVisible();
-  await expect(page2.getByRole('button', { name: 'Tu perfil · Guardado en tu cuenta' })).toBeVisible();
+  await expect(page2.getByRole('button', { name: 'Tu perfil y cómo usas Zarza · Guardado en tu cuenta' })).toBeVisible();
   await page2.goto('/notas');
   await expect(v(page2.getByLabel('Editar nota'))).toHaveText('Todo ayuda a bien.');
 

@@ -8,14 +8,17 @@ import { conSesion, cuentaNueva, expect, test } from './support/fixtures';
 const FOTO = path.resolve('assets/icon.png');
 
 test('el perfil se abre desde Hoy, con la foto cuando la hay', async ({ page, request }) => {
+  // La foto lleva un chevron: abre un menú con tu perfil arriba y cómo usas Zarza debajo.
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tu perfil' }).click();
+  await page.getByRole('button', { name: 'Tu perfil y cómo usas Zarza' }).click();
+  await page.getByRole('link', { name: /Entra o crea tu cuenta/ }).click();
   await expect(page).toHaveURL(/\/cuenta$/);
 
   const ana = await cuentaNueva(request, 'Ana');
   await conSesion(page, ana);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tu perfil' }).click();
+  await page.getByTestId('hoy-perfil').click();
+  await page.getByRole('link', { name: /Ver tu perfil y tus ajustes/ }).click();
   // El formulario se abre con «Editar perfil», para que el perfil no sea una pared de campos.
   await page.getByRole('button', { name: 'Editar perfil' }).click();
   await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
