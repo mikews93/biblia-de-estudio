@@ -8,7 +8,10 @@ import { Book } from '@/lib/data';
 import { MyPlan, Words, dayMinutes, parseDate, planDays, planDef, planStatus, todayKey } from '@/lib/planes';
 import { chapterHref } from '@/lib/routes';
 import { fraseEnPlan, useEnPlan } from '@/lib/enPlanes';
+import { PremiosLinea } from '@/components/reto/PremiosDelPlan';
+import { proximoRegalo } from '@/lib/premiosBibliaAnio';
 import { seasonTint } from '@/lib/retos';
+import { HITOS_HISTORIA, PLAN_BIBLIA_ANIO } from '@/lib/sellosBibliaAnio';
 import { PREDICADORES, autorDe, useMarcas } from '@/lib/sermones';
 import { Colors, serif } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
@@ -50,6 +53,8 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
   const marcas = useMarcas();
   const sermonLeido = !!(sermon && marcas[sermon]?.leido);
 
+  // En La Biblia en un año se anuncia el próximo sello y su regalo (src/lib/premiosBibliaAnio.ts).
+  const proximo = plan.def === PLAN_BIBLIA_ANIO && !plan.finished ? proximoRegalo(status.doneDays, HITOS_HISTORIA) : null;
   const open = () => navigate(() => router.push(`/planes/${plan.def}`), 'forward');
   const read = () => {
     if (firstPending === undefined) return open();
@@ -101,6 +106,16 @@ export default function PlanCard({ plan, books, words, colors }: { plan: MyPlan;
             )}
           </>
         )
+      )}
+      {proximo && tint && (
+        <View style={{ marginTop: 10 }} testID="plan-proximo-regalo">
+          <PremiosLinea
+            tint={tint}
+            colors={colors}
+            dibujos={[proximo.dibujo]}
+            texto={`A ${proximo.faltan} ${proximo.faltan === 1 ? 'día' : 'días'} de lectura, el sello «${proximo.titulo}»${proximo.regalo ? `: ${proximo.regalo.charAt(0).toLowerCase()}${proximo.regalo.slice(1)}` : ''}`}
+          />
+        </View>
       )}
       {status.behind > 1 && !plan.finished && (
         <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>

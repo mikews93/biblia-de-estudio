@@ -54,7 +54,7 @@ export async function savePending(codigo: string) {
 }
 
 export const getPending = () => AsyncStorage.getItem(KEY).catch(() => null);
-const clearPending = () => AsyncStorage.removeItem(KEY).catch(() => {});
+export const clearPending = () => AsyncStorage.removeItem(KEY).catch(() => {});
 
 export type Aceptada = { id: string; nombre: string; relacion: Relacion; codigo: string };
 

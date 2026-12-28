@@ -16,6 +16,8 @@ export type PreguntaRepaso = {
   /** Ruleta: la categoría de la pregunta (una de CATEGORIAS) y su dificultad, de 1 (fácil) a 3 (difícil). */
   categoria?: Categoria;
   nivel?: number;
+  /** En el reto del día de La Biblia en un año (src/lib/retoDelDia.ts): la pregunta especial que sale de un juego. */
+  juego?: 'quien' | 'mentira' | 'ruleta';
 };
 
 /**

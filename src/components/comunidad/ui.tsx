@@ -86,6 +86,7 @@ export function Avatar({
   size = 40,
   racha = 0,
   servicio = 0,
+  camino = 0,
 }: {
   name: string;
   foto?: string | null;
@@ -95,6 +96,8 @@ export function Avatar({
   racha?: number;
   /** Veces que ha servido: desde el primer nivel, una corona de estrellas sobre la foto (src/lib/servicio.ts). */
   servicio?: number;
+  /** Sellos del camino de La Biblia en un año (0 a 12): un aro de doce tramos que se cierra al terminar. */
+  camino?: number;
 }) {
   const colors = useColors();
   const [broken, setBroken] = useState<string | null>(null);
@@ -123,9 +126,9 @@ export function Avatar({
     );
   const luz = resplandorDe(racha)?.intensidad ?? 0;
   const estrellas = nivelDe(servicio)?.nivel ?? 0;
-  if (!luz && !estrellas) return foto_;
+  if (!luz && !estrellas && !camino) return foto_;
   return (
-    <LuzDeLaFoto size={size} racha={racha} intensidad={luz} servicio={estrellas}>
+    <LuzDeLaFoto size={size} racha={racha} intensidad={luz} servicio={estrellas} camino={camino}>
       {foto_}
     </LuzDeLaFoto>
   );

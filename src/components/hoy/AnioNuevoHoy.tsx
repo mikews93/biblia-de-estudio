@@ -7,11 +7,13 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Appear from '@/components/Appear';
 import { Boton, BotonIcono, Etiqueta, Tarjeta } from '@/components/ds';
 import { CloseIcon, OpenBookIcon } from '@/components/icons';
+import { PremiosLinea } from '@/components/reto/PremiosDelPlan';
 import { ANIO_NUEVO, anioNuevoEnHoy, momentoAnioNuevo } from '@/lib/anioNuevo';
 import { espacio, tipo } from '@/lib/diseno';
 import { t } from '@/lib/i18n';
 import { usePlans } from '@/lib/planes';
 import { usePropositos } from '@/lib/propositos';
+import { seasonTint } from '@/lib/retos';
 import { ColoresForzados, historia as noche } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
@@ -84,8 +86,9 @@ export function AnioNuevoHoy() {
           <Text style={[tipo.cuerpo, styles.invitacion]}>
             {enElPlan
               ? t('Ya estás en «La Biblia en un año, juntos». Sigue un día a la vez y encomienda a Dios tus propósitos para {ano}.', { ano: año })
-              : t('Empieza {ano} leyendo toda la Biblia, juntos, desde el 1 de enero, y encomienda a Dios tus propósitos del año.', { ano: año })}
+              : t('Empieza {ano} leyendo toda la Biblia, juntos, desde el 1 de enero, y encomienda a Dios tus propósitos del año. En el camino hay regalos:', { ano: año })}
           </Text>
+          {!enElPlan && <PremiosLinea tint={seasonTint('biblia-anio', noche)} colors={noche} />}
           <View style={styles.botones}>
             <Boton
               tono="calido"

@@ -104,7 +104,7 @@ export default function ComentariosHoja({
                   <AvatarZarza size={34} />
                 ) : (
                   <Pressable onPress={() => (onClose(), navigate(() => router.push(`/comunidades/persona/${c.autorId}` as never), 'forward'))}>
-                    <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={34} />
+                    <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} camino={c.autorCamino} size={34} />
                   </Pressable>
                 )}
                 <View style={{ flex: 1, gap: 2 }}>

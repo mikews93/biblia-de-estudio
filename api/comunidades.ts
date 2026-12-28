@@ -42,6 +42,7 @@ import { RECUPERAR_SCHEMA, recuperarActions } from './_recuperar';
 import { cuidadores, esCuidador } from './_senales';
 import { COMPARTIDOS_SCHEMA, compartidosActions } from './_compartidos';
 import { RETOS_SCHEMA, retosActions } from './_retos';
+import { JUNTOS_SCHEMA, juntosActions } from './_juntosAnio';
 import { MUROS_SCHEMA, murosActions } from './_muros';
 import { MODERACION_SCHEMA, revisarTexto } from './_moderar';
 import { PLANES_SCHEMA, planesActions } from './_planes';
@@ -200,6 +201,7 @@ alter table usuarios add column if not exists fotos_n int not null default 0;
 alter table usuarios add column if not exists racha int not null default 0;
 alter table usuarios add column if not exists racha_vence date;
 alter table usuarios add column if not exists servicio int not null default 0;
+alter table usuarios add column if not exists camino_anio int not null default 0;
 -- Quién le pasó a la persona su enlace de invitación a Zarza (/i/CODIGO), para contarle cuántos se unieron.
 alter table usuarios add column if not exists invitado_por uuid references usuarios on delete set null;
 -- El idioma de la app la última vez que usó su cuenta (cabecera X-Idioma): los correos salen en ese idioma.
@@ -420,6 +422,8 @@ type User = {
   etapa: string | null;
   /** Cuántas veces ha servido (src/lib/servicio.ts): una corona de estrellas sobre la foto. */
   servicio: number;
+  /** Sellos del camino de La Biblia en un año (0 a 12): el aro de la foto. */
+  camino: number;
 };
 
 // La racha devocional que la app cuenta (src/lib/rachaTexto.ts), viva hasta su último día; un día de margen por las
@@ -430,7 +434,7 @@ const RACHA = `case when u.racha_vence >= current_date - 1 then u.racha else 0 e
 const USER_COLUMNS = `u.id, u.nombre, u.correo, u.foto, u.bio, u.iglesia, u.ciudad, u.apodo, u.clave_hash is not null as "conClave",
   coalesce((select json_agg(json_build_object('proveedor', c.proveedor, 'nombre', c.nombre) order by c.creado)
     from cuentas_externas c where c.usuario_id = u.id), '[]'::json) as cuentas,
-  case when u.racha_vence >= current_date - 1 then u.racha else 0 end as racha, u.etapa, u.servicio`;
+  case when u.racha_vence >= current_date - 1 then u.racha else 0 end as racha, u.etapa, u.servicio, u.camino_anio as camino`;
 /** El plan del grupo: un libro a un ritmo fijo, o un reto de temporada («adviento-2026») con sus fechas. */
 type Plan = { libro: string | null; inicio: string | null; porDia: number; reto: string | null; propio?: string | null };
 
@@ -451,7 +455,7 @@ async function db() {
   if (!DB_URL) throw new Fail('Falta conectar la base de datos de las comunidades en el servidor.', 503);
   sql ??= postgres(DB_URL, { max: 3, idle_timeout: 20, onnotice: () => {} });
   marcarBaseUsada();
-  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA).catch((err) => {
+  ready ??= migrar(sql, SCHEMA + PUSH_SCHEMA + PAREJA_SCHEMA + CUIDAR_SCHEMA + CIRCULO_SCHEMA + ERRORES_SCHEMA + RECUPERAR_SCHEMA + ZARZA_SCHEMA + SEMBRAR_SCHEMA + COMPARTIDOS_SCHEMA + CORREO_VUELTA_SCHEMA + RETOS_SCHEMA + PLANES_SCHEMA + MUROS_SCHEMA + MODERACION_SCHEMA + JUNTOS_SCHEMA).catch((err) => {
     ready = null;
     throw err;
   });
@@ -761,6 +765,7 @@ type GroupRow = {
   plan_reto: string | null;
   plan_propio?: string | null;
   foto?: string | null;
+  abierto?: string | null;
 };
 
 const planOf = (g: GroupRow): Plan => ({ libro: g.plan_libro, inicio: g.plan_inicio, porDia: g.plan_por_dia, reto: g.plan_reto, ...(g.plan_propio ? { propio: g.plan_propio } : {}) });
@@ -769,10 +774,10 @@ async function summary(sql: Sql, g: GroupRow, today: string) {
   const reading = await todaysReading(planOf(g), today);
   const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from miembros where grupo_id = ${g.id}`;
   const read = await readToday(sql, g.id, reading, today);
-  return { id: g.id, nombre: g.nombre, tipo: g.tipo, foto: g.foto ?? null, miembros: n, leyeronHoy: read.size, lectura: reading };
+  return { id: g.id, nombre: g.nombre, tipo: g.tipo, foto: g.foto ?? null, abierto: g.abierto ?? null, miembros: n, leyeronHoy: read.size, lectura: reading };
 }
 
-const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio, g.foto';
+const GROUP_COLUMNS = 'g.id, g.nombre, g.tipo, g.codigo, g.plan_libro, to_char(g.plan_inicio, \'YYYY-MM-DD\') as plan_inicio, g.plan_por_dia, g.plan_reto, g.plan_propio, g.foto, g.abierto';
 
 async function getGroup(sql: Sql, id: string) {
   const [g] = await sql.unsafe<GroupRow[]>(`select ${GROUP_COLUMNS} from grupos g where g.id = $1`, [id]);
@@ -866,7 +871,7 @@ const comentarioVisible = (sql: Sql, me: string, jovenes: boolean) => sql`
 async function posts(sql: Sql, me: string, where: Fragment, limit = PAGE, jovenes = false) {
   const rows = await sql<PostRow[]>`
     select p.id, p.tipo, p.audiencia, p.libro, p.capitulo, p.versiculo, p.version, p.cita, p.texto, p.datos,
-      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.oficial as "autorOficial", p.usuario_id = ${me} as mia,
+      p.creado, p.actualizado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.camino_anio as "autorCamino", u.oficial as "autorOficial", p.usuario_id = ${me} as mia,
       (select count(*)::int from me_gusta g where g.publicacion_id = p.id) as "meGusta",
       exists (select 1 from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "yoMeGusta",
       (select coalesce(g.reaccion, 'megusta') from me_gusta g where g.publicacion_id = p.id and g.usuario_id = ${me}) as "miReaccion",
@@ -1234,6 +1239,19 @@ const actions: Record<string, Handler> = {
     return {};
   },
 
+  /**
+   * Pone al día el aro del camino de La Biblia en un año: cuenta los sellos del camino que la cuenta ya sincronizó
+   * (tabla datos, almacén «sellos»), sin creerle a un número que mande la app.
+   */
+  async camino({ sql, request }) {
+    const user = await auth(sql, request);
+    const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from datos
+      where usuario_id = ${user.id} and almacen = 'sellos' and clave like 'g.anio-%'`.catch(() => [{ n: 0 }]);
+    const camino = Math.min(n, 12);
+    await sql`update usuarios set camino_anio = ${camino} where id = ${user.id}`;
+    return { camino };
+  },
+
   async leido({ sql, body, request }) {
     const user = await auth(sql, request);
     const book = await bookOf(body.libro);
@@ -1293,7 +1311,7 @@ const actions: Record<string, Handler> = {
     const reading = await todaysReading(planOf(g), today);
     const read = await readToday(sql, id, reading, today);
     const members = await sql<{ id: string; nombre: string; foto: string | null; rol: string }[]>`
-      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, m.rol from miembros m join usuarios u on u.id = m.usuario_id
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, m.rol from miembros m join usuarios u on u.id = m.usuario_id
       where m.grupo_id = ${id} order by m.rol = 'admin' desc, m.unido`;
     return {
       grupo: {
@@ -1301,6 +1319,7 @@ const actions: Record<string, Handler> = {
         nombre: g.nombre,
         tipo: g.tipo,
         foto: g.foto ?? null,
+        abierto: g.abierto ?? null,
         codigo: g.codigo,
         plan: planOf(g),
         lectura: reading,
@@ -1863,7 +1882,7 @@ const actions: Record<string, Handler> = {
     const jovenes = body.jovenes === true;
     const post = await visiblePost(sql, user.id, body.id, jovenes);
     const comentarios = await sql`
-      select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio",
+      select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto", ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.camino_anio as "autorCamino",
         u.oficial as "autorOficial", c.usuario_id = ${user.id} as mio
       from comentarios c join usuarios u on u.id = c.usuario_id join publicaciones p on p.id = c.publicacion_id
       where c.publicacion_id = ${post.id} and not ${blocked(sql, user.id, sql`c.usuario_id`)} and ${comentarioVisible(sql, user.id, jovenes)}
@@ -2069,14 +2088,14 @@ const actions: Record<string, Handler> = {
     const codigo = await friendCode(sql, user.id);
     const [{ compartir }] = await sql<{ compartir: boolean }[]>`
       select compartir_lecturas as compartir from usuarios where id = ${user.id}`;
-    const links = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; estado: string }[]>`
-      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, case when a.aceptada then 'amigos' when a.de = ${user.id} then 'enviada' else 'recibida' end as estado
+    const links = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; camino: number; estado: string }[]>`
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, case when a.aceptada then 'amigos' when a.de = ${user.id} then 'enviada' else 'recibida' end as estado
       from amistades a join usuarios u on u.id = case when a.de = ${user.id} then a.para else a.de end
       where a.de = ${user.id} or a.para = ${user.id}
       order by u.nombre`;
     // Sugerencias: gente de tus grupos con la que aún no tienes amistad.
     const sugerencias = await sql`
-      select distinct on (u.id) u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, g.nombre as grupo
+      select distinct on (u.id) u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, g.nombre as grupo
       from miembros mine join miembros other on other.grupo_id = mine.grupo_id and other.usuario_id <> ${user.id}
       join usuarios u on u.id = other.usuario_id join grupos g on g.id = mine.grupo_id
       where mine.usuario_id = ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
@@ -2084,7 +2103,7 @@ const actions: Record<string, Handler> = {
       order by u.id limit 30`;
     // Amigos de Facebook que ya usan Zarza: en mi lista o yo en la suya (Facebook solo da los que dieron el permiso).
     const deFacebook = await sql`
-      select distinct u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, 'Amigo en Facebook' as grupo, 'facebook' as origen
+      select distinct u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, 'Amigo en Facebook' as grupo, 'facebook' as origen
       from usuarios u join cuentas_externas c on c.usuario_id = u.id and c.proveedor = 'facebook'
       where u.id <> ${user.id} and not ${blocked(sql, user.id, sql`u.id`)}
         and not exists (select 1 from amistades a where (a.de = ${user.id} and a.para = u.id) or (a.de = u.id and a.para = ${user.id}))
@@ -2096,8 +2115,8 @@ const actions: Record<string, Handler> = {
     // Gente que lee lo mismo que tú (Mike, 2026-12-15: «¿cómo conocerían gente?»): quienes comparten sus lecturas y leyeron
     // en 14 días los mismos capítulos que tú; primero con quien más coincides. Nunca a quienes cuidan Zarza.
     const fueraCuidan = cuidadores();
-    const deLecturas = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; libro: string; capitulo: number; n: number }[]>`
-      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, x.libro, x.capitulo, x.n
+    const deLecturas = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; camino: number; libro: string; capitulo: number; n: number }[]>`
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, x.libro, x.capitulo, x.n
       from (
         select o.usuario_id, count(distinct (o.libro, o.capitulo))::int as n, max(o.libro) as libro,
           (array_agg(o.capitulo order by o.dia desc))[1] as capitulo
@@ -2117,7 +2136,7 @@ const actions: Record<string, Handler> = {
     const bloqueadas = await sql`
       select u.id, u.nombre, u.foto from bloqueos b join usuarios u on u.id = b.a where b.de = ${user.id} order by u.nombre`;
     const pick = (estado: string) =>
-      links.filter((l) => l.estado === estado).map(({ id, nombre, foto, racha, servicio }) => ({ id, nombre, foto, racha, servicio }));
+      links.filter((l) => l.estado === estado).map(({ id, nombre, foto, racha, servicio, camino }) => ({ id, nombre, foto, racha, servicio, camino }));
     const [{ nuevos }] = await sql<{ nuevos: number }[]>`
       select count(*)::int as nuevos from versiculos_enviados v
       where v.para = ${user.id} and not v.visto and not ${blocked(sql, user.id, sql`v.de`)}`;
@@ -2315,8 +2334,8 @@ const actions: Record<string, Handler> = {
     const today = day(body.hoy);
     const amigos = friendIds(sql, user.id);
     // Lo que leyeron hoy mis amigos que comparten sus lecturas.
-    const hoy = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; libro: string; capitulos: number[] }[]>`
-      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, l.libro, array_agg(l.capitulo order by l.capitulo) as capitulos
+    const hoy = await sql<{ id: string; nombre: string; foto: string | null; racha: number; servicio: number; camino: number; libro: string; capitulos: number[] }[]>`
+      select u.id, u.nombre, u.foto, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino, l.libro, array_agg(l.capitulo order by l.capitulo) as capitulos
       from lecturas l join usuarios u on u.id = l.usuario_id
       where l.dia = ${today} and l.usuario_id in (${amigos}) and u.compartir_lecturas and not ${blocked(sql, user.id, sql`u.id`)}
       group by u.id, l.libro order by u.nombre limit 60`;
@@ -2325,7 +2344,7 @@ const actions: Record<string, Handler> = {
     const leyeron = [...new Map(hoy.map((r) => [r.id, r])).values()].map((r) => {
       const libros = hoy.filter((x) => x.id === r.id).sort((a, b) => b.capitulos.length - a.capitulos.length);
       const { libro, capitulos } = libros[0];
-      return { id: r.id, nombre: r.nombre, foto: r.foto, racha: r.racha, servicio: r.servicio, libro, libroNombre: nombre(libro), capitulos };
+      return { id: r.id, nombre: r.nombre, foto: r.foto, racha: r.racha, servicio: r.servicio, camino: r.camino, libro, libroNombre: nombre(libro), capitulos };
     });
     // Leer juntos: capítulos que leí y que también leyó algún amigo en los últimos días, con su charla.
     const juntos = await sql<{ libro: string; capitulo: number; amigos: string[]; mensajes: number; ultimo: string }[]>`
@@ -2394,7 +2413,7 @@ const actions: Record<string, Handler> = {
     const mensajes = leido
       ? await sql`
           select c.id, c.texto, c.creado, u.id as "autorId", u.nombre as autor, u.foto as "autorFoto",
-            ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", c.usuario_id = ${user.id} as mio,
+            ${sql.unsafe(RACHA)} as "autorRacha", u.servicio as "autorServicio", u.camino_anio as "autorCamino", c.usuario_id = ${user.id} as mio,
             c.usuario_id in (${amigos}) as amigo
           from charlas c join usuarios u on u.id = c.usuario_id
           where c.libro = ${book.id} and c.capitulo = ${chapter} and c.creado > now() - make_interval(days => ${DIAS_JUNTOS})
@@ -2444,7 +2463,7 @@ const actions: Record<string, Handler> = {
     const user = await auth(sql, request);
     const id = uuid(body.usuario);
     const [p] = await sql<{ id: string; nombre: string; foto: string | null; amigos: number }[]>`
-      select u.id, u.nombre, u.foto, u.bio, u.iglesia, u.ciudad, ${sql.unsafe(RACHA)} as racha, u.servicio,
+      select u.id, u.nombre, u.foto, u.bio, u.iglesia, u.ciudad, ${sql.unsafe(RACHA)} as racha, u.servicio, u.camino_anio as camino,
         (select count(*)::int from amistades a where a.aceptada and (a.de = u.id or a.para = u.id)) as amigos
       from usuarios u where u.id = ${id}`;
     if (!p) throw new Fail('Esa persona ya no está en la comunidad', 404);
@@ -2507,6 +2526,27 @@ Object.assign(
     quien: async (sql, request) => (request.headers.get('authorization') ? await auth(sql, request) : null),
     fail: (message, status) => new Fail(message, status),
     codigoDe: friendCode,
+    libros: books,
+  }),
+);
+// «La Biblia en un año» acompañados (api/_juntosAnio.ts): empezar donde va quien invita, grupos abiertos, recordar.
+Object.assign(
+  actions,
+  juntosActions({
+    auth,
+    fail: (message, status) => new Fail(message, status),
+    codigoDe: friendCode,
+    crearGrupo: (sql, campos) =>
+      insertGroupWithCode(sql, { ...campos, plan_libro: null, plan_inicio: null, plan_por_dia: 1, plan_propio: null }),
+    lecturaDeGrupo: async (sql, user, grupo, hoy) => {
+      const { id } = await membership(sql, user as User, grupo);
+      const g = await getGroup(sql, id);
+      const reading = await todaysReading(planOf(g), hoy);
+      const leyeron = await readToday(sql, id, reading, hoy);
+      const activa = reading?.estado === 'activo' && reading.capitulos.length > 0;
+      const lectura = activa && reading ? `${reading.nombre} ${reading.capitulos.length > 1 ? `${reading.capitulos[0]}–${reading.capitulos[reading.capitulos.length - 1]}` : reading.capitulos[0]}` : null;
+      return { id, nombre: g.nombre, lectura, activa, leyeron };
+    },
   }),
 );
 // «Muros con candado» (api/_muros.ts): un toque y una línea que abre lo de los demás, con o sin cuenta.
@@ -2639,7 +2679,8 @@ async function leave(sql: Sql, groupId: string, userId: string) {
       const [g] = await tx<{ foto: string | null }[]>`delete from grupos where id = ${groupId} returning foto`;
       fotoSuelta = g?.foto ?? null;
     }
-    else if (left.admins === 0) {
+    // En un grupo abierto (api/_juntosAnio.ts) nadie administra, ni siquiera cuando alguien sale
+    else if (left.admins === 0 && !(await tx`select 1 from grupos where id = ${groupId} and abierto is not null`).length) {
       await tx`
         update miembros set rol = 'admin' where grupo_id = ${groupId} and usuario_id =
           (select usuario_id from miembros where grupo_id = ${groupId} order by unido limit 1)`;

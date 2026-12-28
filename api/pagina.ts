@@ -1,7 +1,7 @@
 // Función de Vercel: las páginas en HTML para buscadores y asistentes de IA (api/_paginas.ts). vercel.json manda aquí
 //   /juan/10/28            versículo        → ?t=v&l=juan&c=10&v=28
 //   /concordancia/G0026    palabra original → ?t=palabra&id=G0026
-//   /ficha/h1732           persona o lugar  → ?t=ficha&id=h1732
+//   /ficha/h1732-david     persona o lugar  → ?t=ficha&id=h1732-david (/ficha/h1732 lleva ahí con 301)
 //   /diccionario/838113    artículo         → ?t=diccionario&id=838113
 //   /mapa/juan/10          lugares          → ?t=mapa&l=juan&c=10
 //   /e/Ab3dEf7h            estudio compartido → ?t=estudio&id=Ab3dEf7h (de la base, no de los archivos)
@@ -128,5 +128,11 @@ export async function GET(request: Request) {
   };
   // Sin página propia (un id que no existe): la app sola, que muestra «no encontrada», y que Google no la guarde.
   if (!pagina) return new Response(shell.replace('</title>', '</title>\n    <meta name="robots" content="noindex" />'), { status: 404, headers });
+  // Una ficha pedida sin el nombre (/ficha/h1732) o con otro (/ficha/h1732-davd): a la dirección canónica con nombre,
+  // la misma que enlaza la app (src/lib/fichaRuta.ts).
+  if (q.get('t') === 'ficha' && `/ficha/${q.get('id') ?? ''}` !== pagina.ruta) {
+    const resto = new URLSearchParams([...q].filter(([k]) => k !== 't' && k !== 'id')).toString();
+    return new Response(null, { status: 301, headers: { Location: pagina.ruta + (resto ? `?${resto}` : ''), ...CACHE } });
+  }
   return new Response(armar(shell, pagina), { status: 200, headers });
 }

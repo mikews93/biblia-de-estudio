@@ -114,7 +114,7 @@ export default function PostScreen() {
               <AvatarZarza size={32} />
             ) : (
               <Pressable onPress={() => navigate(() => router.push(`/comunidades/persona/${c.autorId}`), 'forward')}>
-                <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} size={32} />
+                <Avatar name={c.autor} foto={c.autorFoto} racha={c.autorRacha} servicio={c.autorServicio} camino={c.autorCamino} size={32} />
               </Pressable>
             )}
             <View

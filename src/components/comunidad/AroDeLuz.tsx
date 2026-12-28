@@ -7,6 +7,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
+import { seasonTint } from '@/lib/retos';
 import { useColors } from '@/lib/theme';
 
 const native = Platform.OS !== 'web';
@@ -45,8 +46,18 @@ const ALCANCE = [0, 0.1, 0.16, 0.27, 0.3, 0.36, 0.42, 0.48];
 
 type Props = { size: number; intensidad: number; racha: number; children: ReactNode };
 
-/** El aro de la racha (si hay) y, por fuera, la corona de estrellas del servicio (si hay). */
-export function LuzDeLaFoto({ size, racha, intensidad, servicio, children }: Props & { servicio: number }) {
+/**
+ * El aro de la racha (si hay), el aro del camino de La Biblia en un año (si hay) y, por fuera, la corona de estrellas
+ * del servicio (si hay).
+ */
+export function LuzDeLaFoto({
+  size,
+  racha,
+  intensidad,
+  servicio,
+  camino = 0,
+  children,
+}: Props & { servicio: number; camino?: number }) {
   const foto = intensidad ? (
     <AroDeLuz size={size} intensidad={intensidad} racha={racha}>
       {children}
@@ -54,11 +65,68 @@ export function LuzDeLaFoto({ size, racha, intensidad, servicio, children }: Pro
   ) : (
     children
   );
-  if (!servicio) return <>{foto}</>;
+  if (!servicio && !camino) return <>{foto}</>;
   return (
     <View style={{ width: size, height: size }}>
       {foto}
-      <CoronaDeEstrellas size={size} nivel={servicio} lejos={ALCANCE[intensidad] ?? 0} />
+      {camino ? <AroDelCamino size={size} sellos={camino} /> : null}
+      {servicio ? <CoronaDeEstrellas size={size} nivel={servicio} lejos={ALCANCE[intensidad] ?? 0} /> : null}
+    </View>
+  );
+}
+
+/** Los sellos del camino de La Biblia en un año (src/lib/sellosBibliaAnio.ts). */
+export const SELLOS_DEL_CAMINO = 12;
+
+/**
+ * El aro del camino de La Biblia en un año: doce tramos finos pegados a la foto, uno por sello de la historia, en el
+ * verde del plan. Se encienden en orden desde arriba, como un reloj; con los doce, el aro se cierra entero.
+ */
+export function AroDelCamino({ size, sellos }: { size: number; sellos: number }) {
+  const colors = useColors();
+  const tint = seasonTint('biblia-anio', colors);
+  const n = Math.max(0, Math.min(SELLOS_DEL_CAMINO, Math.round(sellos)));
+  const grosor = Math.max(2, Math.min(4, size / 18));
+  const hueco = grosor + 1.5;
+  const total = size + hueco * 2;
+  const r = size / 2 + hueco / 2 + 0.5;
+  const c = total / 2;
+  const completo = n >= SELLOS_DEL_CAMINO;
+  const tramo = (i: number) => {
+    const sep = (Math.PI / 180) * 7;
+    const a0 = -Math.PI / 2 + (i / SELLOS_DEL_CAMINO) * Math.PI * 2 + sep / 2;
+    const a1 = -Math.PI / 2 + ((i + 1) / SELLOS_DEL_CAMINO) * Math.PI * 2 - sep / 2;
+    const p = (a: number) => `${(c + Math.cos(a) * r).toFixed(2)} ${(c + Math.sin(a) * r).toFixed(2)}`;
+    return `M${p(a0)} A${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${p(a1)}`;
+  };
+  return (
+    <View
+      pointerEvents="none"
+      accessible
+      accessibilityLabel={completo ? 'Terminó La Biblia en un año' : `La Biblia en un año: ${n} de ${SELLOS_DEL_CAMINO} sellos`}
+      testID="aro-del-camino"
+      style={{ position: 'absolute', left: -hueco, top: -hueco, width: total, height: total }}
+    >
+      <Svg width={total} height={total}>
+        {completo ? (
+          <>
+            <Circle cx={c} cy={c} r={r} stroke={colors.surface} strokeWidth={grosor + 2} fill="none" />
+            <Circle cx={c} cy={c} r={r} stroke={tint.accent} strokeWidth={grosor} fill="none" />
+          </>
+        ) : (
+          Array.from({ length: SELLOS_DEL_CAMINO }, (_, i) => (
+            <Path
+              key={i}
+              d={tramo(i)}
+              stroke={i < n ? tint.accent : colors.border}
+              strokeOpacity={i < n ? 1 : 0.7}
+              strokeWidth={grosor}
+              strokeLinecap="round"
+              fill="none"
+            />
+          ))
+        )}
+      </Svg>
     </View>
   );
 }

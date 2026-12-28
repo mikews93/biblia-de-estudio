@@ -121,7 +121,7 @@ export default function Post({ post: original, detail, onRemoved }: Props) {
       ) : (
       <View style={styles.head}>
         <Pressable onPress={() => go(`/comunidades/persona/${post.autorId}`)} accessibilityRole="link">
-          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} size={38} />
+          <Avatar name={post.autor} foto={post.autorFoto} racha={post.autorRacha} servicio={post.autorServicio} camino={post.autorCamino} size={38} />
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.text }} numberOfLines={2}>

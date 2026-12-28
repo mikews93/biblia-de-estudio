@@ -3,15 +3,24 @@
 // un mensaje que anima; el muro de la pregunta abierta, solo después de escribir la tuya. Al final, la tarea de la
 // semana con «Me sumo».
 //
-// Tres tipos: «mensaje» (lo crea quien predica en el Taller), «semana» (Zarza, uno cada semana) y «grupo» (alguien del
-// grupo, sobre un capítulo). Sin React ni red: lo usan la app y el servidor (api/_retos.ts), y se prueba con vitest.
+// Cuatro tipos: «mensaje» (lo crea quien predica en el Taller), «semana» (Zarza, uno cada semana), «grupo» (alguien del
+// grupo, sobre un capítulo) y «dia» (Zarza, uno por cada día de «La Biblia en un año, juntos»: src/lib/retoDelDia.ts). Sin React ni red: lo usan la app y el servidor (api/_retos.ts), y se prueba con vitest.
 
 import type { PreguntaRepaso } from './repaso';
 
-export type TipoReto = 'mensaje' | 'semana' | 'grupo';
+export type TipoReto = 'mensaje' | 'semana' | 'grupo' | 'dia';
 
 /** Una pregunta como llega al teléfono antes de responderla: sin la correcta ni la explicación. */
-export type PreguntaReto = { texto: string; opciones: string[]; cita: string | null };
+export type PreguntaReto = {
+  texto: string;
+  opciones: string[];
+  cita: string | null;
+  /** La pregunta especial del reto del día: «¿Quién lo dijo?», «Dos verdades y una mentira» o la ruleta. */
+  juego?: 'quien' | 'mentira' | 'ruleta';
+  /** En la de la ruleta: la casilla donde cae (la misma para todos, para comparar las respuestas). */
+  categoria?: PreguntaRepaso['categoria'];
+  nivel?: number;
+};
 
 /** Lo que vuelve al responder una pregunta. `elegida` es la de la persona. */
 export type ResultadoPregunta = {
@@ -235,7 +244,14 @@ export function limpiarPreguntas(v: unknown): PreguntaRepaso[] | null {
 }
 
 /** Lo que llega al teléfono antes de responder: sin la correcta ni la solución. */
-export const sinRespuesta = (qs: PreguntaRepaso[]): PreguntaReto[] => qs.map((q) => ({ texto: q.texto, opciones: q.opciones, cita: q.cita }));
+export const sinRespuesta = (qs: PreguntaRepaso[]): PreguntaReto[] =>
+  qs.map((q) => ({
+    texto: q.texto,
+    opciones: q.opciones,
+    cita: q.cita,
+    ...(q.juego && { juego: q.juego }),
+    ...(q.juego === 'ruleta' && q.categoria && q.nivel && { categoria: q.categoria, nivel: q.nivel }),
+  }));
 
 // El reto de la semana de Zarza: un capítulo por semana, de los que más se leen y se predican. La semana empieza el
 // lunes (hora de Bogotá, como el resto de Zarza) y el reto dura hasta el domingo en la noche.
@@ -297,7 +313,7 @@ export function retoSemana(fecha: string) {
   const [libro, capitulo, nombre] = CAPITULOS_SEMANA[((semanas % CAPITULOS_SEMANA.length) + CAPITULOS_SEMANA.length) % CAPITULOS_SEMANA.length];
   // Un código de 6 letras que se deduce de la semana: nunca choca con los al azar (que no empiezan por «Z»).
   const n = semanas % 100000;
-  const codigo = `Z${codigoDe(n)}`;
+  const codigo = `Z${codigoDeNumero(n)}`;
   const domingo = new Date(`${lunes}T12:00:00Z`);
   domingo.setUTCDate(domingo.getUTCDate() + 6);
   // Hasta el domingo a las 23:59 de Bogotá (UTC−5).
@@ -306,7 +322,8 @@ export function retoSemana(fecha: string) {
 }
 
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXY23456789';
-function codigoDe(n: number) {
+/** Cinco letras que salen de un número (el de la semana, o el del día de La Biblia en un año). */
+export function codigoDeNumero(n: number) {
   let s = '';
   for (let i = 0; i < 5; i++) {
     s = ALFABETO[n % ALFABETO.length] + s;

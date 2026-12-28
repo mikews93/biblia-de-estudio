@@ -1,0 +1,120 @@
+{
+ "realia-11.2.1": {
+  "tipo": "realia",
+  "en": "Tyrian shekel",
+  "es": "Siclo de Tiro",
+  "desc": "Moneda de plata de Tiro, la que pedía el templo para el tributo; treinta piezas de plata como estas pagaron a Judas.",
+  "texto": "A thick silver coin from Tyre (1st century BC to AD 66), about 14 grams. Obverse: laureate head of the god Melqart facing right. Reverse: an eagle standing on the prow of a ship, palm branch at its shoulder. Paint both faces of the coin side by side, worn silver with soft shadows, as a museum study.",
+  "refs": [
+   "mat.17.27",
+   "mat.26.15",
+   "mat.27.3",
+   "exo.30.13"
+  ],
+  "fuente": null
+ },
+ "realia-11.6.2.3": {
+  "tipo": "realia",
+  "en": "Lepton (widow's mite)",
+  "es": "Blanca (leptón)",
+  "desc": "La moneda más pequeña de Judea, de bronce. La viuda echó dos en el arca del templo.",
+  "texto": "A tiny, crude bronze coin of Judea under Alexander Jannaeus (about 103-76 BC), only about 1.5 cm across, irregular edge. Obverse: an eight-rayed star within a circle. Reverse: an anchor. Paint two of them together on a plain surface, dark green-brown bronze patina, small and humble.",
+  "refs": [
+   "mrk.12.42",
+   "luk.21.2",
+   "luk.12.59"
+  ],
+  "fuente": null
+ },
+ "realia-11.6.2.6": {
+  "tipo": "realia",
+  "en": "Drachma",
+  "es": "Dracma",
+  "desc": "Moneda griega de plata que valía más o menos un denario, el jornal de un día; la de la parábola de la moneda perdida.",
+  "texto": "A small silver Greek drachma of the 1st century, about 4 grams, worn. Obverse: a laureate head in profile. Reverse: a standing figure with a staff. Paint both faces side by side, soft worn silver, like a museum study.",
+  "refs": [
+   "luk.15.8",
+   "luk.15.9"
+  ],
+  "fuente": null
+ },
+ "realia-11.2.3": {
+  "tipo": "realia",
+  "en": "Talent",
+  "es": "Talento",
+  "desc": "No era una moneda, sino un peso de unos 34 kilos de plata (o de oro): una fortuna. En la parábola, el amo reparte talentos a sus siervos.",
+  "texto": "A heavy round ingot of silver, a talent weight of about 34 kg, flat and slightly irregular, resting on a wooden table beside a pair of bronze balance scales with small stone weights. No coins with faces.",
+  "refs": [
+   "mat.25.15",
+   "mat.18.24",
+   "exo.38.27",
+   "1ki.10.14"
+  ],
+  "fuente": null
+ },
+ "templo-salomon": {
+  "tipo": "realia",
+  "en": "Solomon's Temple",
+  "es": "El templo de Salomón",
+  "desc": "Cómo pudo ser el primer templo de Jerusalén según 1 Reyes 6 y 7: el pórtico con las columnas Jaquín y Boaz, el santuario y el altar de bronce en el atrio.",
+  "texto": "The First Temple in Jerusalem as described in 1 Kings 6-7: a long rectangular stone building of cut limestone with cedar, a tall porch in front flanked by two free-standing bronze pillars with lily capitals (Jachin and Boaz), side chambers in three storeys along the walls, in a walled courtyard with a large bronze altar and the great bronze basin on twelve oxen. View from the courtyard in morning light, on a hilltop.",
+  "refs": [
+   "1ki.6.2",
+   "1ki.7.21",
+   "2ch.3.1"
+  ],
+  "fuente": null
+ },
+ "templo-herodes": {
+  "tipo": "realia",
+  "en": "Herod's Temple",
+  "es": "El templo en tiempos de Jesús",
+  "desc": "El templo que amplió Herodes, con sus grandes atrios y pórticos, sobre el monte del templo de Jerusalén.",
+  "texto": "The Second Temple in Jerusalem as enlarged by Herod the Great in the 1st century: a tall white-and-gold sanctuary rising above walled inner courts, surrounded by a vast paved platform with long colonnaded porticoes (Solomon's Porch, the Royal Stoa) and massive retaining walls of large cut stones. Seen from the Mount of Olives across the valley.",
+  "refs": [
+   "jhn.2.20",
+   "mrk.13.1",
+   "luk.21.5"
+  ],
+  "fuente": null
+ },
+ "realia-4.3.5.1": {
+  "tipo": "realia",
+  "en": "Table of showbread",
+  "es": "La mesa de los panes de la proposición",
+  "desc": "Mesa de madera de acacia cubierta de oro con doce panes, en el lugar santo (Éxodo 25:23-30; Levítico 24:5-9).",
+  "texto": "The table of the bread of the presence from Exodus 25:23-30: a low table of acacia wood overlaid with gold, with a gold rim and moulding, rings and carrying poles, and on it twelve flat round loaves in two stacks of six, with small gold dishes and a pitcher. Inside a dim tent sanctuary lit by lamps.",
+  "refs": [
+   "exo.25.23",
+   "lev.24.5",
+   "heb.9.2"
+  ],
+  "fuente": null
+ },
+ "realia-4.1.1": {
+  "tipo": "realia",
+  "en": "Mercy seat",
+  "es": "El propiciatorio",
+  "desc": "La tapa de oro del arca del pacto, con dos querubines que la cubrían con sus alas (Éxodo 25:17-22).",
+  "texto": "The mercy seat, the solid gold lid of the ark of the covenant from Exodus 25:17-22: two golden cherubim facing each other at the two ends, their wings stretched forward and upward, overshadowing the cover. Close view, soft golden light, reverent.",
+  "refs": [
+   "exo.25.17",
+   "lev.16.14",
+   "heb.9.5",
+   "rom.3.25"
+  ],
+  "fuente": null
+ },
+ "realia-4.5.5": {
+  "tipo": "realia",
+  "en": "High priest's breastpiece",
+  "es": "El pectoral del sumo sacerdote",
+  "desc": "Pieza de tela bordada con doce piedras preciosas, una por cada tribu de Israel (Éxodo 28:15-21).",
+  "texto": "The breastpiece of judgment of the high priest from Exodus 28:15-21: a square of woven linen in gold, blue, purple and scarlet, a span on each side, set with twelve different precious stones in four rows of three, each in a gold setting, with gold chains and rings at the corners. Shown on its own, no lettering on the stones.",
+  "refs": [
+   "exo.28.15",
+   "exo.39.8"
+  ],
+  "fuente": null
+ }
+}

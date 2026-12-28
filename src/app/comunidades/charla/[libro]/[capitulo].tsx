@@ -109,7 +109,7 @@ export default function CharlaCapitulo() {
             ) : (
               charla.mensajes.map((m) => (
                 <View key={m.id} style={[styles.mensaje, m.mio && { flexDirection: 'row-reverse' }]} testID="charla-mensaje">
-                  <Avatar name={m.autor} foto={m.autorFoto} racha={m.autorRacha} servicio={m.autorServicio} size={30} />
+                  <Avatar name={m.autor} foto={m.autorFoto} racha={m.autorRacha} servicio={m.autorServicio} camino={m.autorCamino} size={30} />
                   <View
                     style={[
                       styles.burbuja,
