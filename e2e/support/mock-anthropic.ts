@@ -385,6 +385,13 @@ function answer(body: Body): { text: string; cite: boolean; segments?: Segment[]
       cite: true,
     };
   }
+  // La hoja libre del Taller: responde a la pregunta, lista para insertarla en la hoja.
+  if (system.includes('hoja libre del Taller') && first.includes('Mi pregunta mientras escribo')) {
+    return {
+      text: 'Respuesta simulada de la hoja: el padre corre hacia el hijo antes de que él diga nada ⟦1⟧.\n\n- ¿Qué te dice que el padre corra?',
+      cite: true,
+    };
+  }
   // Taller: una respuesta distinta por modo (preguntar, sugerir, revisar) en el primer turno.
   if (system.includes('Reglas del Taller') && !followUp) {
     if (first.includes('Hazme de 3 a 5 preguntas')) {

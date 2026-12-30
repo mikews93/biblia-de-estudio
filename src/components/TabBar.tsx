@@ -64,6 +64,8 @@ export default function TabBar() {
   if (path === '/despertar') return null;
   // El devocional y el estudio profundo a pantalla completa (Mike, 2026-12-18): abajo va la caja de preguntas.
   if (path.startsWith('/devocional/') || path.startsWith('/profundo/')) return null;
+  // La hoja del Taller y su bosquejo son papel de borde a borde, con su propia barra abajo.
+  if (/^\/taller\/(?!dinamicas$|tema$|preparar$)[^/]+(\/bosquejo)?$/.test(path)) return null;
   // Deslizar lo de hoy en Comunidad: una cosa por pantalla, de borde a borde.
   if (path === '/comunidades/deslizar' || path === '/comunidades/nueva-historia' || path.startsWith('/video/')) return null;
 

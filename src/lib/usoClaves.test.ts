@@ -82,6 +82,8 @@ describe('toques del Taller', () => {
     expect(claveDeUsoValida('toque:taller:paso-pasaje')).toBe(true);
     expect(claveDeUsoValida('toque:taller:p-borrador')).toBe(true);
     expect(claveDeUsoValida('toque:taller:nuevo-sermon')).toBe(true);
+    expect(claveDeUsoValida('toque:taller:elegir-sugerido')).toBe(true);
+    expect(claveDeUsoValida('toque:taller:idea-ayuda')).toBe(true);
     expect(claveDeUsoValida('toque:taller:paso-otro')).toBe(false);
   });
 });

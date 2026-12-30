@@ -1,27 +1,28 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Card, Field, SectionTitle, text } from '@/components/comunidad/ui';
-import { type IconProps, ChevronRightIcon, CopyIcon, LampIcon, LecternIcon, MicIcon, PeopleIcon, PlusIcon, TrashIcon } from '@/components/icons';
+import { Boton, BotonIcono, Campo, Chip, FilaEnlace, Tarjeta, TituloSeccion, Ventana, espacio, papel, tipo } from '@/components/ds';
+import { CopyIcon, MicIcon, PeopleIcon, PlusIcon, SearchIcon, SparkIcon, TrashIcon } from '@/components/icons';
 import ComoPresentar from '@/components/taller/ComoPresentar';
+import Comenzar from '@/components/taller/Comenzar';
 import Deslizable from '@/components/taller/Deslizable';
 import OpcionesMensaje, { type Opcion, PELIGRO } from '@/components/taller/OpcionesMensaje';
 import { ago } from '@/lib/comunidad';
 import { Book, getBooks } from '@/lib/data';
-import { fechaLarga } from '@/lib/documento';
+import { puntosDe, resumenDeHoja, romano } from '@/lib/hoja';
+import { versiculoParaHoja } from '@/lib/hojaVersiculo';
 import {
+  type Forma,
   Mensaje,
   Pasaje,
-  TIPOS,
-  Tipo,
+  actualizarHoja,
   borrarConDeshacer,
-  crearMensaje,
+  crearHoja,
   duplicarMensaje,
-  duracion,
   esTerminado,
-  ideaCentral,
+  hojaDe,
   pasajeLabel,
   terminarMensaje,
   tipoInfo,
@@ -29,7 +30,7 @@ import {
   useTaller,
   volverABorrador,
 } from '@/lib/taller';
-import { isDark, serif, useColors } from '@/lib/theme';
+import { isDark, serif, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 import EnlaceExportar from '@/components/EnlaceExportar';
@@ -41,29 +42,42 @@ const fold = (s: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-const ICONOS: Record<Tipo, (p: IconProps) => React.ReactNode> = { reflexion: LampIcon, encuentro: PeopleIcon, sermon: LecternIcon };
+type Inicio = { id: 'blanco' | 'ia' | 'sermon' | 'encuentro' | 'pasaje'; nombre: string; detalle: string };
+const INICIOS: Inicio[] = [
+  { id: 'blanco', nombre: 'En blanco', detalle: 'Solo la hoja' },
+  { id: 'ia', nombre: 'Con la IA', detalle: 'Te arma un borrador' },
+  { id: 'sermon', nombre: 'Sermón', detalle: '3 puntos' },
+  { id: 'encuentro', nombre: 'Encuentro', detalle: 'Para la célula' },
+  { id: 'pasaje', nombre: 'Desde un pasaje', detalle: 'El de hoy u otro' },
+];
 
-/** El Taller: preparar reflexiones, encuentros de grupo y sermones. Desde el lector llega con un pasaje. */
+type Filtro = 'todas' | 'borradores' | 'predicados';
+
+/**
+ * El Taller (rehecho como hoja libre, 2026-12-28): arriba, cómo empezar, como las plantillas de Word; abajo, las hojas
+ * recientes como páginas en miniatura. Desde el lector llega con un pasaje: «Llevar a una hoja».
+ */
 export default function TallerScreen() {
   const colors = useColors();
+  const { settings } = useSettings();
   const params = useLocalSearchParams<{ libro?: string; capitulo?: string; versiculo?: string; hasta?: string }>();
   const { mensajes, ready } = useTaller();
   const [books, setBooks] = useState<Book[]>([]);
   const [buscar, setBuscar] = useState('');
-  const borradores = mensajes.filter((m) => !esTerminado(m));
-  // Los terminados, del último que se predicó o terminó al primero.
-  const reciente = (m: (typeof mensajes)[number]) => m.ocasiones?.[0]?.fecha ?? m.terminado ?? '';
-  const terminados = mensajes.filter(esTerminado).sort((a, b) => reciente(b).localeCompare(reciente(a)));
+  const [buscando, setBuscando] = useState(false);
+  const [filtro, setFiltro] = useState<Filtro>('todas');
   const [opciones, setOpciones] = useState<Mensaje | null>(null);
   const [presentar, setPresentar] = useState<Mensaje | null>(null);
   const [borrado, setBorrado] = useState<{ titulo: string; terminado: boolean; deshacer: () => void; confirmar: () => void } | null>(null);
   const { width } = useWindowDimensions();
   const peligro = isDark(colors) ? PELIGRO.oscuro : PELIGRO.claro;
+  const p = papel(colors);
+  const insets = useSafeAreaInsets();
 
-  // Los borradores que escribió la IA se abren enteros, para leerlos de corrido; los demás, paso a paso.
+  // Los terminados se abren en su documento; los borradores, en la hoja.
   const abrir = (m: Mensaje) => {
     tocar('taller', 'abrir');
-    navigate(() => router.push(esTerminado(m) ? `/taller/${m.id}/documento` : m.ia ? `/taller/${m.id}/borrador` : `/taller/${m.id}`), 'forward');
+    navigate(() => router.push(esTerminado(m) ? `/taller/${m.id}/documento` : `/taller/${m.id}`), 'forward');
   };
   const copiar = async (m: Mensaje) => {
     const copia = await duplicarMensaje(m.id);
@@ -103,200 +117,291 @@ export default function TallerScreen() {
           to: params.versiculo && params.hasta ? Number(params.hasta) : undefined,
         }
       : null;
+  const [llevar, setLlevar] = useState(!!pasaje);
+  const [comenzar, setComenzar] = useState(false);
 
-  const crear = async (tipo: Tipo) => {
-    tocar('taller', `nuevo-${tipo}`);
-    const id = await crearMensaje(tipo, pasaje);
-    navigate(() => router.replace(`/taller/${id}`), 'forward');
+  const nueva = async (forma: Forma, conPasaje: Pasaje | null = null) => {
+    const id = await crearHoja(forma, conPasaje);
+    navigate(() => router.push(`/taller/${id}`), 'forward');
+  };
+  const empezar = (i: Inicio['id']) => {
+    tocar('taller', `empezar-${i}`);
+    if (i === 'ia') navigate(() => router.push('/taller/preparar'), 'forward');
+    else if (i === 'pasaje') setComenzar(true);
+    else nueva(i);
+  };
+  // Desde el lector: el versículo va al final de una hoja que ya existe, o abre una nueva con ese pasaje.
+  const llevarA = async (m: Mensaje | null) => {
+    if (!pasaje) return;
+    tocar('taller', 'llevar-hoja');
+    setLlevar(false);
+    if (!m) {
+      const verso = await versiculoParaHoja(pasaje, books, settings.version);
+      const id = await crearHoja('blanco', pasaje, '', [verso]);
+      navigate(() => router.replace(`/taller/${id}`), 'forward');
+      return;
+    }
+    const verso = await versiculoParaHoja(pasaje, books, settings.version);
+    actualizarHoja(m.id, [...hojaDe(m), verso]);
+    navigate(() => router.replace(`/taller/${m.id}`), 'forward');
   };
 
+  const reciente = (m: Mensaje) => m.ocasiones?.[0]?.fecha ?? m.actualizado;
+  const hojas = mensajes
+    .filter((m) => (filtro === 'borradores' ? !esTerminado(m) : filtro === 'predicados' ? esTerminado(m) : true))
+    .filter((m) => !buscar.trim() || fold(`${tituloDe(m, books)} ${pasajeLabel(m.pasaje, books)} ${m.tema} ${resumenDeHoja(hojaDe(m), 400)}`).includes(fold(buscar)))
+    .sort((a, b) => reciente(b).localeCompare(reciente(a)));
+  const columnas = width >= 900 ? 4 : width >= 560 ? 3 : 2;
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
-        <Stack.Screen options={{ title: tr('Taller') }} />
-        <Text style={[text.title, { color: colors.text }]}>{tr('Taller')}</Text>
-        <Text style={[text.body, { color: colors.muted, marginTop: 6 }]}>
-          {tr('Prepara lo que vas a compartir y preséntalo en vivo. La IA investiga contigo y te escribe un borrador que revisas, cambias y haces tuyo; o lo armas tú paso a paso.')}
-        </Text>
-
-        {pasaje && books.length > 0 && (
-          <View style={[styles.banner, { backgroundColor: colors.accentSoft }]}>
-            <Text style={{ color: colors.text }}>
-              {tr('Preparar con')} <Text style={{ fontWeight: '700' }}>{pasajeLabel(pasaje, books)}</Text>. Elige qué quieres preparar.
-            </Text>
-          </View>
-        )}
-
-        {!pasaje && (
-          <>
-            <Pressable
-              onPress={() => {
-                tocar('taller', 'preparar');
-                navigate(() => router.push('/taller/preparar'), 'forward');
-              }}
-              accessibilityRole="button"
-              accessibilityHint={tr('Ora, cuenta lo que Dios te puso y la IA investiga y te escribe un borrador para revisar')}
-              style={({ pressed }) => [styles.tema, { backgroundColor: colors.surface, borderColor: colors.accent }, pressed && { opacity: 0.8 }]}
-            >
-              <View style={[styles.temaMic, { backgroundColor: colors.accent }]}>
-                <MicIcon color={colors.surface} size={22} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.temaTitle, { color: colors.text }]}>{tr('Preparar un mensaje')}</Text>
-                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
-                  {tr('Ora y cuenta lo que Dios te puso. La IA investiga con comentarios, diccionario, teologías y predicaciones, y te escribe un borrador para revisar y practicar.')}
-                </Text>
-              </View>
-              <ChevronRightIcon color={colors.accent} size={20} />
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                tocar('taller', 'maqueta');
-                navigate(() => router.push('/taller/tema'), 'forward');
-              }}
-              style={{ marginTop: 10 }}
-              accessibilityRole="link"
-            >
-              <Text style={{ color: colors.muted, fontSize: 14 }}>
-                {tr('¿Prefieres escribirlo tú?')} <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Solo la maqueta ›')}</Text>
-              </Text>
-            </Pressable>
-          </>
-        )}
-
-        <SectionTitle>{tr('Preparar')}</SectionTitle>
-        <View style={{ gap: 10 }}>
-          {TIPOS.map((t) => (
-            <Pressable
-              key={t.tipo}
-              onPress={() => crear(t.tipo)}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.type, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && { opacity: 0.7 }]}
-            >
-              <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-                {(() => {
-                  const Icon = ICONOS[t.tipo];
-                  return <Icon color={colors.accent} size={24} />;
-                })()}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.typeName, { color: colors.text }]}>
-                  {tr(t.nombre)} <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '400' }}>· {tr(t.duracion)}</Text>
-                </Text>
-                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 2 }}>{tr(t.descripcion)}</Text>
-              </View>
-              <PlusIcon color={colors.accent} size={22} />
-            </Pressable>
-          ))}
+    <View style={{ flex: 1, backgroundColor: p.fondo }}>
+      <ScrollView style={{ backgroundColor: p.fondo }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+        {/* Como la portada de Word: sin barra arriba, el nombre en serif y lo demás debajo. */}
+        <Stack.Screen options={{ title: tr('Taller'), headerShown: false }} />
+        <View style={[styles.cabeza, { paddingTop: insets.top + 18 }]}>
+          <Text style={[styles.titulo, { color: colors.text }]}>{tr('Taller')}</Text>
+          {mensajes.length > 0 && (
+            <BotonIcono icono={SearchIcon} variante="nada" onPress={() => setBuscando((b) => !b)} accessibilityLabel={tr('Buscar en tus hojas')} />
+          )}
         </View>
+        {buscando && (
+          <Campo
+            value={buscar}
+            onChangeText={setBuscar}
+            placeholder={tr('Buscar por título, pasaje o lo que escribiste')}
+            accessibilityLabel={tr('Buscar en tus hojas')}
+            autoFocus
+          />
+        )}
 
-        <Pressable onPress={() => navigate(() => router.push('/taller/dinamicas'), 'forward')} style={{ marginTop: 14 }}>
-          <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Ver las 23 dinámicas para grupos ›')}</Text>
-        </Pressable>
+        <Text style={[styles.kicker, { color: colors.muted, marginTop: espacio.l }]}>{tr('EMPEZAR')}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.inicios} style={styles.carrusel}>
+          {INICIOS.map((i) => (
+            <Tarjeta
+              key={i.id}
+              onPress={() => empezar(i.id)}
+              accessibilityLabel={`${tr(i.nombre)}: ${tr(i.detalle)}`}
+              testID={`empezar-${i.id}`}
+              style={styles.inicio}
+            >
+              <Miniatura id={i.id} />
+              <View style={{ gap: 1 }}>
+                <Text style={[styles.inicioNombre, { color: colors.text }]} numberOfLines={1}>
+                  {tr(i.nombre)}
+                </Text>
+                <Text style={{ color: colors.muted, fontSize: 11.5 }} numberOfLines={2}>
+                  {tr(i.detalle)}
+                </Text>
+              </View>
+            </Tarjeta>
+          ))}
+        </ScrollView>
 
-        {ready && borradores.length > 0 && (
+        {ready && mensajes.length > 0 && (
           <>
-            <SectionTitle>{tr('Borradores')}</SectionTitle>
-            <View style={{ gap: 10 }}>
-              {borradores.map((m) => {
-                const mins = duracion(m);
-                const escritas = m.secciones.filter((x) => x.texto.trim() || x.claves?.trim() || x.paraGrupo?.trim()).length;
-                return (
+            <View style={[styles.cabeza, { marginTop: espacio.xl }]}>
+              <Text style={[styles.kicker, { color: colors.muted, flex: 1 }]}>{tr('RECIENTES')}</Text>
+            </View>
+            <View style={styles.filtros}>
+              {(
+                [
+                  ['todas', 'Todas'],
+                  ['borradores', 'Borradores'],
+                  ['predicados', 'Predicados'],
+                ] as [Filtro, string][]
+              ).map(([v, l]) => (
+                <Chip key={v} label={tr(l)} elegido={filtro === v} onPress={() => setFiltro(v)} rol="radio" lleno />
+              ))}
+            </View>
+            <View style={styles.rejilla}>
+              {hojas.map((m) => (
+                <View key={m.id} style={{ width: `${100 / columnas}%`, paddingHorizontal: 7, paddingBottom: 20 }}>
                   <Deslizable
-                    key={m.id}
                     acciones={acciones(m)}
                     onPress={() => abrir(m)}
                     onOpciones={() => setOpciones(m)}
-                    accessibilityLabel={`Borrador: ${tituloDe(m, books)}`}
+                    accessibilityLabel={`${esTerminado(m) ? tr('Predicado') : tr('Borrador')}: ${tituloDe(m, books)}`}
                   >
-                    <Card>
-                      <View style={styles.cardHead}>
-                        <Text style={[styles.kicker, { color: colors.muted, flex: 1 }]}>
-                          {tr(tipoInfo(m.tipo).nombre).toUpperCase()}
-                          {m.pasaje && m.titulo ? ` · ${pasajeLabel(m.pasaje, books).toUpperCase()}` : ''}
-                        </Text>
-                        {conBoton && <Mas onPress={() => setOpciones(m)} />}
-                      </View>
-                      <Text style={[styles.msgTitle, { color: colors.text }]}>{tituloDe(m, books)}</Text>
-                      <View style={styles.progreso}>
-                        <View style={[styles.barra, { backgroundColor: colors.accentSoft }]}>
-                          <View style={{ width: `${m.secciones.length ? (escritas / m.secciones.length) * 100 : 0}%`, height: '100%', borderRadius: 3, backgroundColor: colors.accent }} />
-                        </View>
-                        <Text style={{ color: colors.muted, fontSize: 12 }}>
-                          {escritas} de {m.secciones.length} partes
-                        </Text>
-                      </View>
-                      <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
-                        {m.tema.trim() ? `${m.tema.trim()} · ` : ''}
-                        {mins ? `${mins} min · ` : ''}editado {ago(m.actualizado)}
-                      </Text>
-                    </Card>
+                    <PaginaReciente m={m} books={books} conBoton={conBoton} onMas={() => setOpciones(m)} />
                   </Deslizable>
-                );
-              })}
+                  <EstadoHoja m={m} books={books} />
+                </View>
+              ))}
             </View>
+            {!hojas.length && <Text style={{ color: colors.muted, textAlign: 'center', marginTop: espacio.m }}>{tr('No hay hojas aquí.')}</Text>}
             <Pista conBoton={conBoton} />
           </>
         )}
 
-        {ready && terminados.length > 0 && (
-          <>
-            <SectionTitle>{tr('Mis sermones')}</SectionTitle>
-            {terminados.length > 4 && (
-              <Field value={buscar} onChangeText={setBuscar} placeholder={tr('Buscar por título, pasaje o tema')} accessibilityLabel={tr('Buscar en Mis sermones')} style={{ marginBottom: 10 }} />
-            )}
-            <View style={{ gap: 10 }}>
-              {terminados
-                .filter((m) => !buscar.trim() || fold(`${tituloDe(m, books)} ${pasajeLabel(m.pasaje, books)} ${m.tema} ${m.complemento}`).includes(fold(buscar)))
-                .map((m) => {
-                  const veces = m.ocasiones?.length ?? 0;
-                  const ultima = m.ocasiones?.[0];
-                  return (
-                    <Deslizable
-                      key={m.id}
-                      acciones={acciones(m)}
-                      onPress={() => abrir(m)}
-                      onOpciones={() => setOpciones(m)}
-                      accessibilityLabel={`Sermón: ${tituloDe(m, books)}`}
-                    >
-                      <View style={[styles.sermon, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                        <View style={[styles.lomo, { backgroundColor: colors.warm }]} />
-                        <View style={{ flex: 1, paddingVertical: 14, paddingRight: conBoton ? 4 : 14 }}>
-                          <Text style={[styles.kicker, { color: colors.muted }]}>
-                            {tr(tipoInfo(m.tipo).nombre).toUpperCase()}
-                            {m.pasaje ? ` · ${pasajeLabel(m.pasaje, books).toUpperCase()}` : ''}
-                          </Text>
-                          <Text style={[styles.msgTitle, { color: colors.text }]}>{tituloDe(m, books)}</Text>
-                          {ideaCentral(m) ? (
-                            <Text style={{ color: colors.text, fontFamily: serif, fontStyle: 'italic', fontSize: 15, lineHeight: 21, marginTop: 4 }} numberOfLines={2}>
-                              {ideaCentral(m)}
-                            </Text>
-                          ) : null}
-                          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>
-                            {veces
-                              ? `Predicado ${veces === 1 ? 'una vez' : `${veces} veces`} · la última el ${fechaLarga(ultima!.fecha)}${ultima!.lugar ? `, ${ultima!.lugar}` : ''}`
-                              : tr('Terminado el {fechaLarga}', { fechaLarga: fechaLarga(m.terminado!) })}
-                          </Text>
-                        </View>
-                        <View style={{ justifyContent: conBoton ? 'flex-start' : 'center', paddingRight: 12, paddingTop: conBoton ? 10 : 0 }}>
-                          {conBoton ? <Mas onPress={() => setOpciones(m)} /> : <ChevronRightIcon color={colors.muted} size={18} />}
-                        </View>
-                      </View>
-                    </Deslizable>
-                  );
-                })}
-            </View>
-          </>
-        )}
-        {ready && terminados.length > 0 && borradores.length === 0 && <Pista conBoton={conBoton} />}
+        <View style={{ marginTop: espacio.xl, gap: espacio.xs }}>
+          <Tarjeta style={{ padding: 0, overflow: 'hidden' }}>
+            <FilaEnlace titulo={tr('Dinámicas para grupos')} detalle={tr('Las 23, con sus pasos')} icono={PeopleIcon} onPress={() => navigate(() => router.push('/taller/dinamicas'), 'forward')} />
+            <FilaEnlace
+              titulo={tr('Desde un tema')}
+              detalle={tr('Cuenta de qué quieres hablar y la IA busca los pasajes')}
+              icono={MicIcon}
+              separada
+              onPress={() => {
+                tocar('taller', 'maqueta');
+                navigate(() => router.push('/taller/tema'), 'forward');
+              }}
+            />
+          </Tarjeta>
+        </View>
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 28, lineHeight: 17 }}>
-          {tr('Los borradores se guardan mientras escribes, en este dispositivo y en tu cuenta si entraste. Al terminarlos pasan a «Mis sermones». Los encuentros se pueden enviar a tus grupos.')}
+          {tr('Tus hojas se guardan mientras escribes, en este dispositivo y en tu cuenta si entraste. Al darlas por terminadas pasan a «Predicados».')}
         </Text>
-        {ready && terminados.length + borradores.length > 0 && <EnlaceExportar texto={tr('Guardar todos tus mensajes en un documento')} />}
+        {ready && mensajes.length > 0 && <EnlaceExportar texto={tr('Guardar todos tus mensajes en un documento')} />}
         {opciones && <OpcionesMensaje m={opciones} books={books} onElegir={(o) => elegir(opciones, o)} onClose={() => setOpciones(null)} />}
         {presentar && <ComoPresentar m={presentar} books={books} onClose={() => setPresentar(null)} />}
+        {comenzar && (
+          <Comenzar
+            tipo="reflexion"
+            books={books}
+            onElegir={(elegido) => {
+              setComenzar(false);
+              nueva('blanco', elegido);
+            }}
+            onClose={() => setComenzar(false)}
+          />
+        )}
+        {llevar && pasaje && (
+          <Ventana onClose={() => setLlevar(false)}>
+            <Text style={[styles.kicker, { color: colors.warm }]}>{pasajeLabel(pasaje, books).toUpperCase()}</Text>
+            <Text style={[tipo.titulo, { color: colors.text, marginTop: 4 }]}>{tr('Llevar a una hoja')}</Text>
+            <Boton label={tr('Hoja nueva con este pasaje')} icono={PlusIcon} onPress={() => llevarA(null)} ancho style={{ marginTop: espacio.m }} testID="llevar-nueva" />
+            {mensajes.filter((m) => !esTerminado(m)).length > 0 && (
+              <>
+                <TituloSeccion>{tr('O ponlo al final de')}</TituloSeccion>
+                <Tarjeta style={{ padding: 0, overflow: 'hidden' }}>
+                  {mensajes
+                    .filter((m) => !esTerminado(m))
+                    .slice(0, 6)
+                    .map((m, i) => (
+                      <FilaEnlace
+                        key={m.id}
+                        titulo={tituloDe(m, books)}
+                        detalle={`${tr(tipoInfo(m.tipo).nombre)} · ${ago(m.actualizado)}`}
+                        separada={i > 0}
+                        onPress={() => llevarA(m)}
+                      />
+                    ))}
+                </Tarjeta>
+              </>
+            )}
+          </Ventana>
+        )}
       </ScrollView>
       {borrado && <AvisoBorrado {...borrado} onFin={() => setBorrado(null)} />}
+    </View>
+  );
+}
+
+/** Una página en miniatura para cada forma de empezar, como las plantillas de Word. */
+function Miniatura({ id }: { id: Inicio['id'] }) {
+  const colors = useColors();
+  const p = papel(colors);
+  const linea = (w: `${number}%`) => <View style={{ height: 3, width: w, borderRadius: 2, backgroundColor: colors.border }} />;
+  const parte = (nombre: string) => (
+    <View key={nombre} style={{ gap: 4, marginTop: 3 }}>
+      <Text style={[styles.miniParte, { color: colors.warm }]}>{nombre}</Text>
+      {linea('92%')}
+      {linea('80%')}
+      {linea('60%')}
+    </View>
+  );
+  if (id === 'ia')
+    return (
+      <View style={[styles.mini, styles.miniCentro, { backgroundColor: colors.warmSoft, borderColor: colors.warm }, p.sombra]}>
+        <SparkIcon color={colors.warm} size={22} />
+        <Text style={[styles.miniParte, { color: colors.warm, fontSize: 10, textAlign: 'center' }]}>{tr('Cuéntale el tema')}</Text>
+      </View>
+    );
+  return (
+    <View style={[styles.mini, { backgroundColor: p.pagina, borderColor: colors.border }, p.sombra]}>
+      {id === 'blanco' && (
+        <View style={[styles.miniCentro, { flex: 1 }]}>
+          <PlusIcon color={colors.text} size={26} />
+        </View>
+      )}
+      {id === 'sermon' && (
+        <>
+          <Text style={[styles.miniNombre, { color: colors.text }]}>{tr('Sermón')}</Text>
+          {['I.', 'II.', 'III.'].map(parte)}
+        </>
+      )}
+      {id === 'encuentro' && (
+        <>
+          <Text style={[styles.miniNombre, { color: colors.text }]}>{tr('Encuentro')}</Text>
+          {[tr('Bienvenida'), tr('Palabra'), tr('Oración')].map(parte)}
+        </>
+      )}
+      {id === 'pasaje' && (
+        <>
+          <Text style={{ fontSize: 6.5, letterSpacing: 0.7, color: colors.warm }}>{tr('LUCAS 15')}</Text>
+          <Text style={[styles.miniVerso, { color: colors.text, borderLeftColor: colors.warm }]}>{tr('Y como aún estuviese lejos, viólo su padre…')}</Text>
+          {linea('90%')}
+          {linea('70%')}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Una hoja reciente como página en miniatura: el pasaje, el título, sus primeras líneas y sus puntos. */
+function PaginaReciente({ m, books, conBoton, onMas }: { m: Mensaje; books: Book[]; conBoton: boolean; onMas: () => void }) {
+  const colors = useColors();
+  const p = papel(colors);
+  const hoja = hojaDe(m);
+  const puntos = puntosDe(hoja).filter((b) => b.texto.trim());
+  return (
+    <View>
+      <View style={[styles.pagina, { backgroundColor: p.pagina, borderColor: colors.border }, p.sombra]}>
+        {conBoton && (
+          <View style={styles.masEsquina}>
+            <Mas onPress={onMas} />
+          </View>
+        )}
+        <Text style={[styles.miniKicker, { color: colors.warm }]} numberOfLines={1}>
+          {(m.pasaje ? pasajeLabel(m.pasaje, books) : tr(tipoInfo(m.tipo).nombre)).toUpperCase()}
+        </Text>
+        <Text style={[styles.paginaTitulo, { color: colors.text }]} numberOfLines={2}>
+          {tituloDe(m, books)}
+        </Text>
+        <Text style={[styles.paginaTexto, { color: colors.muted }]} numberOfLines={puntos.length ? 2 : 4}>
+          {resumenDeHoja(hoja, 220)}
+        </Text>
+        {puntos.slice(0, 2).map((b, i) => (
+          <Text key={b.id} style={[styles.paginaPunto, { color: colors.text }]} numberOfLines={1}>
+            {romano(i + 1)}. {b.texto}
+          </Text>
+        ))}
+        {/* Como en una página de verdad vista de lejos: el resto del texto son rayas. */}
+        {(['95%', '88%', '70%'] as const).map((w) => (
+          <View key={w} style={{ height: 3, width: w, borderRadius: 2, backgroundColor: colors.border }} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Debajo de la miniatura, fuera de lo que se desliza: si es borrador y cuándo se tocó, o cuántas veces se predicó. */
+function EstadoHoja({ m, books }: { m: Mensaje; books: Book[] }) {
+  const colors = useColors();
+  const veces = m.ocasiones?.length ?? 0;
+  const cuando = ago(m.actualizado);
+  return (
+    <View style={{ marginTop: 8, paddingHorizontal: 2, gap: 1 }}>
+      <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', lineHeight: 18 }} numberOfLines={2}>
+        {tituloDe(m, books)}
+      </Text>
+      <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
+        {esTerminado(m)
+          ? veces
+            ? tr('Predicado {n} veces', { n: String(veces) }).replace(/^Predicado 1 veces$/, tr('Predicado una vez'))
+            : tr('Terminado')
+          : cuando.charAt(0).toUpperCase() + cuando.slice(1)}
+      </Text>
     </View>
   );
 }
@@ -334,7 +439,7 @@ function Pista({ conBoton }: { conBoton: boolean }) {
 function AvisoBorrado({ titulo, terminado, deshacer, confirmar, onFin }: { titulo: string; terminado: boolean; deshacer: () => void; confirmar: () => void; onFin: () => void }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const y = useRef(new Animated.Value(0)).current;
+  const [y] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
     const t = setTimeout(() => {
@@ -374,21 +479,27 @@ function AvisoBorrado({ titulo, terminado, deshacer, confirmar, onFin }: { titul
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 20, paddingBottom: 80, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  tema: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1.5, padding: 16, marginTop: 20 },
-  temaMic: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  temaTitle: { fontFamily: serif, fontSize: 20, fontWeight: '700' },
-  banner: { borderRadius: 12, padding: 14, marginTop: 16 },
-  type: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  typeName: { fontSize: 17, fontWeight: '700' },
-  msgTitle: { fontFamily: serif, fontSize: 19, fontWeight: '700', marginTop: 4 },
-  kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  progreso: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
-  barra: { flex: 1, maxWidth: 160, height: 6, borderRadius: 3, overflow: 'hidden' },
-  sermon: { flexDirection: 'row', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', gap: 14 },
-  lomo: { width: 4 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  page: { padding: 20, paddingBottom: 80, maxWidth: 960, width: '100%', alignSelf: 'center' },
+  cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
+  kicker: { fontSize: 11, fontWeight: '600', letterSpacing: 1.5 },
+  carrusel: { marginHorizontal: -20, marginTop: espacio.xs },
+  inicios: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 10 },
+  titulo: { flex: 1, fontFamily: serif, fontSize: 30, fontWeight: '400', letterSpacing: -0.3 },
+  inicio: { width: 104, padding: 0, gap: 8, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
+  inicioNombre: { fontSize: 13, fontWeight: '600' },
+  mini: { height: 136, borderRadius: 4, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 10, gap: 5, overflow: 'hidden' },
+  miniCentro: { alignItems: 'center', justifyContent: 'center', gap: 6 },
+  miniNombre: { fontFamily: serif, fontSize: 9, lineHeight: 11 },
+  miniParte: { fontFamily: serif, fontStyle: 'italic', fontSize: 7 },
+  miniVerso: { borderLeftWidth: 1.5, paddingLeft: 5, fontFamily: serif, fontStyle: 'italic', fontSize: 7.5, lineHeight: 10 },
+  filtros: { flexDirection: 'row', gap: espacio.xs, marginTop: espacio.xs, marginBottom: espacio.xs },
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 },
+  pagina: { height: 190, borderRadius: 4, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 13, gap: 5, overflow: 'hidden' },
+  miniKicker: { fontSize: 7, letterSpacing: 0.9 },
+  paginaTitulo: { fontFamily: serif, fontSize: 13, lineHeight: 15 },
+  paginaTexto: { fontFamily: serif, fontSize: 8, lineHeight: 12 },
+  paginaPunto: { fontFamily: serif, fontSize: 9, fontStyle: 'italic', marginTop: 3 },
+  masEsquina: { position: 'absolute', top: 4, right: 4, zIndex: 1 },
   mas: { width: 32, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   aviso: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   avisoCaja: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, paddingLeft: 16, paddingRight: 8, paddingVertical: 10, maxWidth: 520, width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.22)' },

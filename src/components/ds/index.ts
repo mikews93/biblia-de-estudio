@@ -5,3 +5,4 @@ export * from './Formas';
 export * from '@/lib/diseno';
 export * from './Ceremonias';
 export * from './Ventana';
+export * from './Barra';

@@ -178,8 +178,9 @@ type Taller = {
    *  «corregir»: correcciones puntuales a lo que la persona ya escribió, según la revisión (src/lib/correcciones.ts).
    *  «borrador»: el mensaje completo, escrito como borrador para que la persona lo revise (src/lib/borrador.ts).
    *  «cambiar»: lo que la persona pide cambiar del borrador, hablándole a la IA, parte por parte.
-   *  «practicar»: un repaso hablado del mensaje, para escucharlo y aprenderlo antes de exponerlo. */
-  modo: 'preguntar' | 'sugerir' | 'revisar' | 'repaso' | 'ruleta' | 'maqueta' | 'corregir' | 'borrador' | 'cambiar' | 'practicar';
+   *  «practicar»: un repaso hablado del mensaje, para escucharlo y aprenderlo antes de exponerlo.
+   *  «hoja»: una pregunta suelta mientras escribe en la hoja libre; la respuesta se puede insertar en la hoja. */
+  modo: 'preguntar' | 'sugerir' | 'revisar' | 'repaso' | 'ruleta' | 'maqueta' | 'corregir' | 'borrador' | 'cambiar' | 'practicar' | 'hoja';
   tipo: 'reflexion' | 'encuentro' | 'sermon';
   paso: 'pasaje' | 'idea' | 'bosquejo' | 'revisar';
   plantilla?: string;
@@ -357,6 +358,19 @@ Reglas del borrador:
 - No inventes anécdotas como si fueran reales ni pongas palabras en boca de la persona («cuando yo estaba…»). Si una ilustración ayuda, márcala como «Ejemplo:» y que sea breve; si sirve una historia personal, deja el hueco entre corchetes para que la ponga ella: [Aquí, una historia tuya sobre…].
 - Las dinámicas salen solo del catálogo de la app.
 - Usa el momento histórico y a los protagonistas para que el texto se vea vivo: de dónde venían, qué pasaba alrededor, a quién escogió Dios (muchas veces a los pequeños o despreciados) y por qué eso importa hoy. Cada dato con su cita.`;
+
+// La hoja libre del Taller (2026-12-28, Mike: «una hoja en blanco… y la opción para preguntar y copiar»): la persona
+// escribe y pregunta algo concreto; la respuesta va directo al grano para insertarla en la hoja.
+const HOJA_SYSTEM = `
+
+Ahora acompañas a alguien que escribe su mensaje (una reflexión, un encuentro de grupo o un sermón) en una hoja libre del Taller de la app. Mientras escribe te hace una pregunta concreta, y lo que respondas lo puede insertar en su hoja con un toque.
+- Responde directo a lo que pregunta, sin introducciones ni despedidas, en pocas líneas (de 60 a 220 palabras), listo para pegar en la hoja.
+- Si pide que escribas una parte (una introducción, una ilustración, una transición, una aplicación, preguntas para el grupo), escríbela. Si pide el mensaje entero, da un esquema corto de puntos y dile que «Con la IA», en el inicio del Taller, escribe un borrador completo.
+- Cada dato sobre el texto, el hebreo o el griego, la historia o las costumbres lleva su cita, con la misma regla de fuentes. Si no lo encontraste en una fuente, no lo afirmes.
+- No nombres a comentaristas, teólogos ni predicadores en el texto: la cita ya dice de quién es.
+- No inventes anécdotas como si fueran reales: una ilustración inventada empieza con «Ejemplo:» y es breve.
+- Las dinámicas salen solo del catálogo de la app.
+- Sin títulos «##» salvo que pida varias cosas distintas: párrafos cortos, o una lista con «- » cuando son preguntas u opciones.`;
 
 const TEMA_SYSTEM = `
 
@@ -674,7 +688,9 @@ function tallerTask(book: Book, chapter: number, verse: number | undefined, t: T
     (t.situacion?.trim() ? `\n\nEmpecé por esto que quiero tratar, antes de tener el pasaje:\n«${t.situacion.trim()}»` : '');
   const draft = t.borrador?.trim() ? `\n\nLo que llevo:\n${t.borrador.trim()}` : '\n\nTodavía no he escrito nada.';
   let ask: string;
-  if (t.modo === 'borrador') {
+  if (t.modo === 'hoja') {
+    ask = `Mi pregunta mientras escribo: «${(t.pedido ?? '').trim()}»`;
+  } else if (t.modo === 'borrador') {
     ask = borradorAsk(t);
   } else if (t.modo === 'cambiar') {
     ask = cambiarAsk(t);
@@ -861,7 +877,7 @@ Reglas:
 - Solo dos niveles bajo la idea central.`,
 };
 
-const MODOS = ['preguntar', 'sugerir', 'revisar', 'repaso', 'ruleta', 'maqueta', 'corregir', 'borrador', 'cambiar', 'practicar'];
+const MODOS = ['preguntar', 'sugerir', 'revisar', 'repaso', 'ruleta', 'maqueta', 'corregir', 'borrador', 'cambiar', 'practicar', 'hoja'];
 /** Los modos en que la IA escribe: el borrador y sus cambios (BORRADOR_SYSTEM). */
 const ESCRIBE = ['borrador', 'cambiar'];
 const TALLER_TIPOS = ['reflexion', 'encuentro', 'sermon'];
@@ -885,7 +901,7 @@ function validTaller(t: unknown): t is Taller {
     (x.investigacion === undefined || (typeof x.investigacion === 'string' && x.investigacion.length <= MAX_DRAFT)) &&
     (x.direccion === undefined || (typeof x.direccion === 'string' && x.direccion.length <= MAX_TEMA)) &&
     (x.pedido === undefined || (typeof x.pedido === 'string' && x.pedido.trim().length > 0 && x.pedido.length <= MAX_TEMA)) &&
-    (x.modo !== 'cambiar' || typeof x.pedido === 'string') &&
+    ((x.modo !== 'cambiar' && x.modo !== 'hoja') || typeof x.pedido === 'string') &&
     optInt(x.minutos) &&
     (x.publico === undefined || PUBLICOS_TALLER.includes(x.publico as string)) &&
     optInt(x.desde) &&
@@ -2008,7 +2024,7 @@ export async function POST(request: Request) {
   try {
     ({ docs, focus, hasOriginal } = await buildSources(biblia, book, chapter, focusVerse, word, detallado || podcast, hasta));
     // Preparar un mensaje: cómo predicaron este pasaje los predicadores clásicos (el estudio detallado ya los trae).
-    if (taller && (taller.modo === 'maqueta' || taller.modo === 'borrador')) {
+    if (taller && (taller.modo === 'maqueta' || taller.modo === 'borrador' || (taller.modo === 'hoja' && /serm[oó]n|predic/i.test(taller.pedido ?? '')))) {
       const sermones = await sermonesDelPasaje(biblia, book, chapter, focusVerse).catch(() => null);
       if (sermones) docs.push(doc(sermones.title, sermones.blocks));
     }
@@ -2051,8 +2067,8 @@ export async function POST(request: Request) {
 
   // Investigar otros pasajes y fuentes: en las preguntas de la persona y en el estudio profundo, que antes de escribir
   // busca costumbres, temas y doctrina. La maqueta de un tema también lee los pasajes de apoyo que propone.
-  const investiga = turns.length > 0 || detallado || podcast || taller?.modo === 'maqueta' || taller?.modo === 'borrador' || taller?.modo === 'cambiar';
-  const tallerSystem = taller && ESCRIBE.includes(taller.modo) ? BORRADOR_SYSTEM : TALLER_SYSTEM;
+  const investiga = turns.length > 0 || detallado || podcast || taller?.modo === 'maqueta' || taller?.modo === 'borrador' || taller?.modo === 'cambiar' || taller?.modo === 'hoja';
+  const tallerSystem = taller?.modo === 'hoja' ? HOJA_SYSTEM : taller && ESCRIBE.includes(taller.modo) ? BORRADOR_SYSTEM : TALLER_SYSTEM;
   const system =
     (frecuente ? SYSTEM : semana ? SYSTEM + SEMANA_SYSTEM : taller ? SYSTEM + tallerSystem : devocional ? SYSTEM + DEVOCIONAL_SYSTEM : SYSTEM) +
     // Las marcas de versículo se leen donde la respuesta es texto libre: no en el Taller ni en la semana, que tienen su formato.

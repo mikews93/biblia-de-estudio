@@ -15,16 +15,18 @@ type Props = {
   children: ReactNode;
   /** Botón «Cerrar» al final (por defecto sí). */
   cerrar?: boolean;
+  /** Hoja que sube desde abajo, con su asa, en vez de la tarjeta centrada (en el teléfono, para elegir de una lista). */
+  abajo?: boolean;
 };
 
-export function Ventana({ onClose, children, cerrar = true }: Props) {
+export function Ventana({ onClose, children, cerrar = true, abajo = false }: Props) {
   const colors = useColors();
   // Al ir a otra pantalla desde dentro, la ventana se oculta para no taparla y vuelve al regresar
   const focused = useIsFocused();
   return (
     <Modal
       transparent
-      animationType="fade"
+      animationType={abajo ? "slide" : "fade"}
       visible={focused}
       onRequestClose={onClose}
     >
@@ -35,16 +37,18 @@ export function Ventana({ onClose, children, cerrar = true }: Props) {
         onPress={onClose}
         accessibilityLabel={t("Cerrar")}
       />
-      <View style={styles.centro} pointerEvents="box-none">
+      <View style={abajo ? styles.abajo : styles.centro} pointerEvents="box-none">
         <View
           style={[
             styles.tarjeta,
+            abajo && styles.hoja,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
+          {abajo && <View style={[styles.asa, { backgroundColor: colors.border }]} />}
           <ScrollView
             style={styles.scroll}
-            contentContainerStyle={styles.dentro}
+            contentContainerStyle={[styles.dentro, abajo && styles.dentroHoja]}
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
           >
@@ -88,6 +92,17 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
   },
+  abajo: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
+  hoja: {
+    maxWidth: 560,
+    maxHeight: "86%",
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  asa: { width: 38, height: 4, borderRadius: 2, alignSelf: "center", marginTop: 10 },
+  dentroHoja: { alignItems: "stretch", paddingHorizontal: espacio.l, paddingTop: espacio.m },
   // flexShrink: en React Native vale 0 por defecto, y sin él el ScrollView crecía a todo su contenido y la tarjeta
   // (con overflow hidden) lo cortaba sin dejarlo desplazar.
   scroll: { flexGrow: 0, flexShrink: 1 },

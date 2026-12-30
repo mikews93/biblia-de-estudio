@@ -1,799 +1,589 @@
-import * as Clipboard from 'expo-clipboard';
+// La hoja libre del Taller (Mike, 2026-12-28: «una hoja en blanco y empezar bocetos, y dar la opción para preguntar y
+// copiar, introducir dentro de esa hoja»). Se escribe de corrido sobre una página de papel; la barra flotante pone un
+// punto, un versículo, una nota o lo que se trae de Zarza, y «Pregunta» abre la IA con las fuentes. El bosquejo, el
+// documento, Presentar y lo demás salen de lo escrito (/taller/<id>/bosquejo).
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
-import { confirm } from '@/components/comunidad/confirm';
-import { Button, Card, Chips, ErrorText, Field, IconText, SectionTitle, text, useAction } from '@/components/comunidad/ui';
+import { BarraFlotante, Boton, BotonIcono, Campo, FilaEnlace, Ventana, espacio, papel, tipo } from '@/components/ds';
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
+  BooksIcon,
+  InterlinearIcon,
   CloseIcon,
-  DocumentIcon,
-  type IconProps,
-  LiveIcon,
-  PlayIcon,
+  CommentaryIcon,
+  LecternIcon,
+  MegaphoneIcon,
+  NotaIcon,
+  PeopleIcon,
+  PlusIcon,
+  PuntoIcon,
   SparkIcon,
+  VersoIcon,
+  type IconProps,
 } from '@/components/icons';
 import BuscarPasaje from '@/components/taller/BuscarPasaje';
-import DocumentoVista from '@/components/taller/DocumentoVista';
-import PublicarEvento from '@/components/evento/Publicar';
-import RetoDelMensaje from '@/components/reto/RetoDelMensaje';
-import { DinamicaDeParte } from '@/components/taller/Dinamicas';
-import TallerIA, { Modo, Paso } from '@/components/taller/TallerIA';
-import { api, useAccount } from '@/lib/comunidad';
-import { Book, Verse, getBooks, getChapter } from '@/lib/data';
-import { documentoDe, extremosQueFaltan, faltantes, fechaLarga } from '@/lib/documento';
-import { Momento, dinamica } from '@/lib/dinamicas';
-import { chapterHref, verseHref } from '@/lib/routes';
-import {
-  Mensaje,
-  PLANTILLAS,
-  Seccion,
-  actualizarMensaje,
-  actualizarSeccion,
-  anadirExtremo,
-  applyTemplate,
-  borrarMensaje,
-  comoTexto,
-  duplicarMensaje,
-  duracion,
-  enPasaje,
-  hojaDelGrupo,
-  ideaCentral,
-  nuevaSeccion,
-  parsePasaje,
-  pasajeLabel,
-  revisionPara,
-  terminarMensaje,
-  tipoInfo,
-  tituloDe,
-  useTaller,
-} from '@/lib/taller';
-import { guardarTallerIa, leerTallerIa } from '@/lib/tallerIa';
-import { serif, useColors } from '@/lib/theme';
+import { DinamicaPicker } from '@/components/taller/Dinamicas';
+import PreguntaHoja from '@/components/taller/PreguntaHoja';
+import { Book, getBooks } from '@/lib/data';
+import { dinamica } from '@/lib/dinamicas';
+import { type Bloque, type TipoBloque, bloque, insertar, puntosDe, romano } from '@/lib/hoja';
+import { versiculoParaHoja } from '@/lib/hojaVersiculo';
+import { t as tr } from '@/lib/i18n';
+import { type Pasaje, actualizarHoja, actualizarMensaje, hojaDe, pasajeLabel, tipoInfo, useTaller } from '@/lib/taller';
+import { useTecladoPanel, useTecladoPantalla } from '@/lib/teclado';
+import { serif, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
-import { t as tr } from '@/lib/i18n';
-type Step = 'pasaje' | 'idea' | 'bosquejo' | 'revisar' | 'documento' | 'compartir';
+type Traer = { despuesDe: string | null };
 
-const STEPS: { step: Step; label: string }[] = [
-  { step: 'pasaje', label: '1 Pasaje' },
-  { step: 'idea', label: '2 Idea central' },
-  { step: 'bosquejo', label: '3 Bosquejo' },
-  { step: 'revisar', label: '4 Revisar' },
-  { step: 'documento', label: '5 Documento' },
-  { step: 'compartir', label: '6 Presentar' },
-];
+/** En el navegador un campo de varias líneas empieza con dos filas de alto: aquí empieza con una. */
+const UNA_LINEA = Platform.OS === 'web' ? { numberOfLines: 1 } : {};
 
-const OBSERVAR = [
-  '¿Quién habla, a quién, dónde y cuándo?',
-  '¿Qué pasa o qué se enseña?',
-  '¿Qué palabras o ideas se repiten?',
-  '¿Qué conectores aparecen: «pero», «por tanto», «para que»?',
-  '¿Qué viene antes y después del pasaje?',
-];
+/**
+ * En el navegador el campo no crece solo con lo escrito: se mide su contenido y se le da ese alto, para que la hoja
+ * se lea entera, como una página. En el teléfono el campo ya crece por sí mismo.
+ */
+function useAltoWeb() {
+  const [alto, setAlto] = useState<number>();
+  if (Platform.OS !== 'web') return { medir: {}, alto: undefined };
+  return {
+    medir: { onContentSizeChange: (e: { nativeEvent: { contentSize: { height: number } } }) => setAlto(e.nativeEvent.contentSize.height) },
+    alto: alto ? { height: alto } : undefined,
+  };
+}
 
-export default function MensajeScreen() {
-  // `paso`: abrir en un paso («compartir» desde Mis sermones, para elegir qué ve la congregación).
+export default function HojaScreen() {
   const { id, paso } = useLocalSearchParams<{ id: string; paso?: string }>();
   const colors = useColors();
+  const altoTitulo = useAltoWeb();
+  const { settings } = useSettings();
+  const p = papel(colors);
   const { mensajes, ready } = useTaller();
-  const [books, setBooks] = useState<Book[]>([]);
-  const [step, setStep] = useState<Step>('pasaje');
-  const [ia, setIa] = useState<{ modo: Modo; paso: Paso } | null>(null);
-  const [restaurado, setRestaurado] = useState(false);
   const m = mensajes.find((x) => x.id === id);
+  const [books, setBooks] = useState<Book[]>([]);
+  // La hoja se lee una vez al abrir; los mensajes de antes llegan convertidos desde sus secciones (con ids nuevos, por
+  // eso no se vuelve a armar en cada render).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const inicial = useMemo(() => (m ? hojaDe(m) : null), [m?.id, ready]);
+  const [editada, setHoja] = useState<Bloque[] | null>(null);
+  const hoja = editada ?? inicial;
+  const [foco, setFoco] = useState<string | null>(null);
+  const [traer, setTraer] = useState<Traer | null>(null);
+  const [verso, setVerso] = useState<Traer | null>(null);
+  const [dinamicaPara, setDinamicaPara] = useState<Traer | null>(null);
+  const [elegirPasaje, setElegirPasaje] = useState(false);
+  const [pregunta, setPregunta] = useState<{ abierta: boolean; pedida: string | null }>({ abierta: false, pedida: null });
+  const refs = useRef(new Map<string, ComponentRef<typeof TextInput>>());
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { width } = useWindowDimensions();
+  const ancho = width >= 1024;
+  const teclado = useTecladoPantalla();
 
   useEffect(() => {
     getBooks().then(setBooks).catch(() => {});
   }, []);
 
-  // Vuelve al paso en que iba y al Acompañante si estaba abierto (también si la app se cerró).
-  // Uno nuevo con pasaje ya elegido empieza en la idea central.
+  // «Presentar» desde Mis sermones o un evento: lo que sale de la hoja está en el bosquejo.
   useEffect(() => {
-    if (!m || restaurado) return;
-    leerTallerIa(m.id).then((e) => {
-      const vista = e?.vista as { paso?: Step; ia?: { modo: Modo; paso: Paso } | null } | undefined;
-      if (paso && STEPS.some((s) => s.step === paso)) setStep(paso as Step);
-      else if (vista?.paso && STEPS.some((s) => s.step === vista.paso)) setStep(vista.paso);
-      else if (m.pasaje && !m.tema && !m.observacion) setStep('idea');
-      if (vista?.ia && m.pasaje) setIa(vista.ia);
-      setRestaurado(true);
-    });
+    if (m && (paso === 'compartir' || paso === 'documento')) router.replace(`/taller/${m.id}/bosquejo`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m?.id, paso]);
+
+  useEffect(() => {
+    if (m) tocar('taller', 'abrir');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m?.id]);
 
-  // Hasta qué paso llega la gente (src/lib/toquesClaves.ts), una vez al día por teléfono.
-  useEffect(() => {
-    if (restaurado) tocar('taller', `paso-${step}`);
-  }, [restaurado, step]);
+  const enfocar = (bid: string) => setTimeout(() => refs.current.get(bid)?.focus(), 60);
 
-  useEffect(() => {
-    if (restaurado && m) guardarTallerIa(m.id, { vista: { paso: step, ia } });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurado, step, ia]);
+  const guardar = (next: Bloque[]) => {
+    setHoja(next);
+    if (m) actualizarHoja(m.id, next);
+  };
+  const cambiar = (bid: string, patch: Partial<Bloque>) => hoja && guardar(hoja.map((b) => (b.id === bid ? { ...b, ...patch } : b)));
+  const poner = (despuesDe: string | null, nuevos: Bloque[], enfocarEn?: Bloque) => {
+    if (!hoja) return;
+    guardar(insertar(hoja, despuesDe, nuevos));
+    const destino = enfocarEn ?? nuevos.find((b) => b.tipo !== 'dinamica');
+    if (destino) {
+      setFoco(destino.id);
+      enfocar(destino.id);
+    }
+  };
+  // Después de un punto o un versículo sigue una línea para escribir.
+  const conLinea = (b: Bloque) => (b.tipo === 'punto' || b.tipo === 'versiculo' || b.tipo === 'dinamica' ? [b, bloque('texto')] : [b]);
+  const nuevo = (t: TipoBloque, texto = '') => {
+    tocar('taller', `hoja-${t === 'punto' ? 'punto' : t === 'nota' ? 'nota' : 'traer'}`);
+    const b = bloque(t, texto);
+    poner(foco, conLinea(b), b);
+  };
+  const borrar = (bid: string) => {
+    if (!hoja || hoja.length <= 1) return;
+    const i = hoja.findIndex((b) => b.id === bid);
+    const next = hoja.filter((b) => b.id !== bid);
+    guardar(next);
+    const antes = next[Math.max(0, i - 1)];
+    if (antes) {
+      setFoco(antes.id);
+      enfocar(antes.id);
+    }
+  };
 
-  if (!ready || (m && !restaurado)) return <ActivityIndicator color={colors.accent} style={{ marginTop: 60 }} />;
-  if (!m) {
+  const traerVersiculo = async (pas: Pasaje, despuesDe: string | null) => {
+    tocar('taller', 'hoja-versiculo');
+    const b = await versiculoParaHoja(pas, books, settings.version);
+    poner(despuesDe, conLinea(b));
+    if (m && !m.pasaje) actualizarMensaje(m.id, { pasaje: pas });
+  };
+
+  const abrirPregunta = (pedida: string | null = null) => {
+    tocar('taller', 'ia');
+    setPregunta({ abierta: true, pedida });
+  };
+
+  // El número del punto donde está el cursor (o el último), para decir dónde cae lo que se trae.
+  const puntoNumero = useMemo(() => {
+    if (!hoja) return 0;
+    const i = foco ? hoja.findIndex((b) => b.id === foco) : hoja.length - 1;
+    return hoja.slice(0, i + 1).filter((b) => b.tipo === 'punto').length;
+  }, [hoja, foco]);
+
+  const puntoActual = useMemo(() => {
+    if (!hoja) return undefined;
+    const i = foco ? hoja.findIndex((b) => b.id === foco) : hoja.length - 1;
+    for (let k = i; k >= 0; k--) if (hoja[k]?.tipo === 'punto') return hoja[k].texto.trim() || undefined;
+    return undefined;
+  }, [hoja, foco]);
+
+  if (!ready || (m && !hoja)) return <ActivityIndicator color={colors.accent} style={{ marginTop: 60 }} />;
+  if (!m || !hoja) {
     return (
-      <View style={styles.page}>
+      <View style={{ padding: 20 }}>
         <Stack.Screen options={{ title: tr('Taller') }} />
-        <Text style={[text.body, { color: colors.text }]}>{tr('Este mensaje ya no existe en este dispositivo.')}</Text>
-        <Button label={tr('Volver al Taller')} kind="outline" onPress={() => router.replace('/taller')} style={{ marginTop: 16 }} />
+        <Text style={{ color: colors.text, fontSize: 16 }}>{tr('Este mensaje ya no existe en este dispositivo.')}</Text>
+        <Boton label={tr('Volver al Taller')} variante="contorno" onPress={() => router.replace('/taller')} style={{ marginTop: 16, alignSelf: 'flex-start' }} />
       </View>
     );
   }
 
-  const set = (patch: Partial<Mensaje>) => actualizarMensaje(m.id, patch);
-  const iaPaso: Paso = step === 'compartir' || step === 'documento' ? 'revisar' : step;
-  const askAI = (modo: Modo) => {
-    tocar('taller', 'ia');
-    setIa({ modo, paso: iaPaso });
+  // Como en un procesador de texto: cuántas palabras lleva la hoja.
+  const palabras = hoja.reduce((n, b) => n + (b.texto.match(/\S+/g)?.length ?? 0), 0);
+  const kicker = [tr(tipoInfo(m.tipo).nombre), m.pasaje ? pasajeLabel(m.pasaje, books) : ''].filter(Boolean).join(' · ').toUpperCase();
+  const abrirBosquejo = () => {
+    tocar('taller', 'hoja-bosquejo');
+    navigate(() => router.push(`/taller/${m.id}/bosquejo`), 'forward');
   };
+  let puntoN = 0;
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Stack.Screen options={{ title: tipoInfo(m.tipo).nombre }} />
-      <View style={[styles.steps, { borderColor: colors.border }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stepsInner}>
-          {STEPS.map((s) => {
-            const on = s.step === step;
-            return (
-              <Pressable
-                key={s.step}
-                onPress={() => setStep(s.step)}
-                accessibilityRole="tab"
-                aria-selected={on}
-                style={[styles.stepTab, on && { borderBottomColor: colors.accent }]}
-              >
-                <Text style={{ color: on ? colors.text : colors.muted, fontWeight: '700' }}>{s.label}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.kicker, { color: colors.muted }]}>
-          {tipoInfo(m.tipo).nombre.toUpperCase()}
-          {m.pasaje && m.titulo.trim() ? ` · ${pasajeLabel(m.pasaje, books).toUpperCase()}` : ''}
-        </Text>
-        <Text style={[text.title, { color: colors.text }]}>{tituloDe(m, books)}</Text>
-        {m.terminado && step !== 'documento' && (
-          <Pressable
-            onPress={() => navigate(() => router.push(`/taller/${m.id}/documento?desde=editor`), 'forward')}
-            accessibilityRole="link"
-            style={({ pressed }) => [styles.terminado, { backgroundColor: colors.warmSoft }, pressed && { opacity: 0.8 }]}
-          >
-            <CheckIcon color={colors.warm} size={15} strokeWidth={2.4} />
-            <Text style={{ color: colors.text, fontSize: 14, flex: 1 }}>
-              {tr('En')} <Text style={{ fontWeight: '700' }}>{tr('Mis sermones')}</Text> desde el {fechaLarga(m.terminado)}. Lo que cambies se guarda en él.
-            </Text>
-            <ChevronRightIcon color={colors.warm} size={17} />
-          </Pressable>
-        )}
-
-        {step === 'pasaje' && <PasajeStep m={m} books={books} set={set} />}
-        {step === 'idea' && <IdeaStep m={m} set={set} />}
-        {step === 'bosquejo' && <BosquejoStep m={m} mensajes={mensajes} set={set} books={books} />}
-        {step === 'revisar' && <RevisarStep m={m} set={set} onReview={() => askAI('revisar')} />}
-        {step === 'documento' && <DocumentoStep m={m} set={set} books={books} />}
-        {step === 'compartir' && <CompartirStep m={m} books={books} />}
-
-        {step !== 'compartir' && (
-          <View style={[styles.aiBox, { borderColor: colors.border }]}>
-            <IconText icon={SparkIcon} color={colors.accent} size={13}>
-              <Text style={{ color: colors.accent, fontWeight: '700', fontSize: 12, letterSpacing: 1 }}>{tr('ACOMPAÑANTE')}</Text>
-            </IconText>
-            {m.pasaje ? (
-              <View style={styles.aiRow}>
-                <Button label={tr('Pregúntame')} kind="outline" onPress={() => askAI('preguntar')} style={{ flex: 1 }} />
-                <Button
-                  label={step === 'revisar' ? 'Revisa mi borrador' : 'Sugiéreme'}
-                  kind="outline"
-                  onPress={() => askAI(step === 'revisar' ? 'revisar' : 'sugerir')}
-                  style={{ flex: 1 }}
-                />
-              </View>
-            ) : (
-              <Text style={{ color: colors.muted, marginTop: 6 }}>{tr('Elige un pasaje para que la IA te acompañe.')}</Text>
-            )}
-          </View>
-        )}
-
-        <View style={styles.nav}>
-          {step !== 'pasaje' ? (
-            <Button label={tr('Anterior')} icon={ChevronLeftIcon} kind="quiet" onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) - 1].step)} />
-          ) : (
-            <View />
-          )}
-          {step !== 'compartir' && (
-            <Button label={tr('Siguiente')} icon={ChevronRightIcon} iconAfter onPress={() => setStep(STEPS[STEPS.findIndex((s) => s.step === step) + 1].step)} />
-          )}
-        </View>
-      </ScrollView>
-      {ia && m.pasaje && (
-        <TallerIA mensaje={m} paso={ia.paso} modo={ia.modo} title={pasajeLabel(m.pasaje, books)} onClose={() => setIa(null)} />
-      )}
-    </View>
-  );
-}
-
-type StepProps = { m: Mensaje; set: (patch: Partial<Mensaje>) => void };
-
-function PasajeStep({ m, books, set }: StepProps & { books: Book[] }) {
-  const colors = useColors();
-  const [verses, setVerses] = useState<Verse[] | null>(null);
-  const [whole, setWhole] = useState(false);
-  const p = m.pasaje;
-
-  useEffect(() => {
-    setVerses(null);
-    if (p) getChapter(p.book, p.chapter).then((v) => setVerses(v.filter(([n]) => enPasaje(p, n)))).catch(() => {});
-  }, [p?.book, p?.chapter, p?.from, p?.to]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <View style={{ marginTop: 16, gap: 14 }}>
-      {!!m.ia && (
-        <Pressable
-          onPress={() => navigate(() => router.push(`/taller/${m.id}/borrador`), 'forward')}
-          accessibilityRole="link"
-          style={({ pressed }) => [styles.situacion, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.8 }]}
-        >
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{tr('Ver el borrador completo ›')}</Text>
-          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 2 }}>{tr('Para leerlo de corrido, pedir cambios hablando y escucharlo.')}</Text>
-        </Pressable>
-      )}
-      {!!m.situacion && (
-        <View style={[styles.situacion, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('LO QUE QUERÍAS TRATAR')}</Text>
-          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, lineHeight: 25, marginTop: 4 }} numberOfLines={6}>
-            {m.situacion}
-          </Text>
-        </View>
-      )}
-      <BuscarPasaje books={books} pasaje={m.pasaje} onElegir={(pasaje) => set({ pasaje })} />
-      {p && (
-        <Card>
-          {verses ? (
-            <Text style={{ fontFamily: serif, fontSize: 16, lineHeight: 26, color: colors.text }} numberOfLines={whole ? undefined : 6}>
-              {verses.map(([n, t]) => (
-                <Text key={n}>
-                  <Text style={{ color: colors.accent, fontSize: 11 }}>{n} </Text>
-                  {t}{' '}
-                </Text>
-              ))}
-            </Text>
-          ) : (
-            <ActivityIndicator color={colors.accent} />
-          )}
-          {verses && verses.length > 3 && (
-            <Pressable onPress={() => setWhole(!whole)} style={{ marginTop: 6 }}>
-              <Text style={{ color: colors.muted, fontWeight: '600' }}>{whole ? 'Ver menos' : 'Ver todo el pasaje'}</Text>
-            </Pressable>
-          )}
-          <Pressable
-            onPress={() => navigate(() => router.push(p.from ? verseHref(p.book, p.chapter, p.from) : chapterHref(p.book, p.chapter)), 'forward')}
-            style={{ marginTop: 10 }}
-          >
-            <Text style={{ color: colors.accent, fontWeight: '700' }}>{tr('Estudiar en el lector: original, referencias, comentario ›')}</Text>
-          </Pressable>
-        </Card>
-      )}
-      <Field label={tr('Título (opcional)')} value={m.titulo} onChangeText={(titulo) => set({ titulo })} placeholder={tr('Cómo lo llamarás')} />
-      <SectionTitle>{tr('Observar')}</SectionTitle>
-      {OBSERVAR.map((q) => (
-        <Text key={q} style={{ color: colors.text, fontSize: 15, lineHeight: 22 }}>
-          • {q}
-        </Text>
-      ))}
-      <Field
-        multiline
-        value={m.observacion}
-        onChangeText={(observacion) => set({ observacion })}
-        placeholder={tr('Lo que ves en el texto, palabras del original, referencias que te ayudan…')}
-        style={{ minHeight: 120 }}
-      />
-    </View>
-  );
-}
-
-function IdeaStep({ m, set }: StepProps) {
-  const colors = useColors();
-  const idea = ideaCentral(m);
-  return (
-    <View style={{ marginTop: 16, gap: 14 }}>
-      <Text style={[text.body, { color: colors.muted }]}>
-        {tr('Un mensaje edifica cuando tiene una sola idea que sale del texto. Si no cabe en una frase, todavía no está clara.')}
-      </Text>
-      <Field label={tr('Tema: ¿de qué habla el pasaje?')} value={m.tema} onChangeText={(tema) => set({ tema })} placeholder={tr('Por ejemplo, el amor del Padre')} />
-      <Field
-        label={tr('Complemento: ¿qué dice de eso?')}
-        value={m.complemento}
-        onChangeText={(complemento) => set({ complemento })}
-        placeholder={tr('…sale a buscarnos antes de que lleguemos')}
-        multiline
-        style={{ minHeight: 60 }}
-      />
-      {idea ? (
-        <View style={[styles.idea, { backgroundColor: colors.accentSoft }]}>
-          <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('IDEA CENTRAL')}</Text>
-          <Text style={{ color: colors.text, fontFamily: serif, fontSize: 19, lineHeight: 27, marginTop: 4 }}>{idea}</Text>
-        </View>
-      ) : null}
-      <Field
-        label={tr('La necesidad: ¿qué debilidad o necesidad humana toca?')}
-        value={m.necesidad}
-        onChangeText={(necesidad) => set({ necesidad })}
-        multiline
-        style={{ minHeight: 60 }}
-        placeholder={tr('Lo que compartimos con los primeros lectores')}
-      />
-      <Field
-        label={tr('La gracia: ¿cómo responde Dios?')}
-        value={m.gracia}
-        onChangeText={(gracia) => set({ gracia })}
-        multiline
-        style={{ minHeight: 60 }}
-        placeholder={tr('Lo que Dios hace en Cristo, no solo «esfuérzate más»')}
-      />
-      <Field
-        label={tr('Tiempo disponible (minutos)')}
-        value={String(m.minutos || '')}
-        onChangeText={(v) => set({ minutos: Number(v.replace(/\D/g, '')) || 0 })}
-        keyboardType="number-pad"
-        style={{ width: 100 }}
-      />
-    </View>
-  );
-}
-
-const MOMENTO_DE: Record<string, Momento> = {
-  Conexión: 'conectar',
-  Bienvenida: 'conectar',
-  'Mirar arriba': 'texto',
-  Edificación: 'texto',
-  'Mirar adelante': 'aplicar',
-  Oración: 'aplicar',
-  Evangelismo: 'aplicar',
-};
-
-/** El pasaje de apoyo que la maqueta sugirió para una parte; se abre en el lector. */
-function Apoyo({ apoyo, books }: { apoyo: NonNullable<Seccion['apoyo']>; books: Book[] }) {
-  const colors = useColors();
-  const p = parsePasaje(apoyo.cita, books);
-  return (
-    <Pressable
-      disabled={!p}
-      onPress={() => p && navigate(() => router.push(p.from ? verseHref(p.book, p.chapter, p.from) : chapterHref(p.book, p.chapter)), 'forward')}
-      accessibilityRole={p ? 'link' : undefined}
-      style={({ pressed }) => [styles.apoyo, { borderColor: colors.accent, backgroundColor: colors.accentSoft }, pressed && { opacity: 0.75 }]}
+  const pagina = (
+    <ScrollView
+      ref={scroll}
+      style={{ flex: 1 }}
+      contentContainerStyle={[styles.lienzo, { paddingBottom: 140 + teclado }]}
+      keyboardShouldPersistTaps="handled"
     >
-      <Text style={{ color: colors.accent, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr('PASAJE DE APOYO')}</Text>
-      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 2 }}>
-        <Text style={{ fontWeight: '700' }}>{apoyo.cita}</Text>
-        {apoyo.porque ? ` · ${apoyo.porque}` : ''}
-        {p ? <Text style={{ color: colors.accent, fontWeight: '700' }}> ›</Text> : null}
-      </Text>
-    </Pressable>
-  );
-}
-
-function BosquejoStep({ m, mensajes, set, books }: StepProps & { mensajes: Mensaje[]; books: Book[] }) {
-  const colors = useColors();
-  const opciones = PLANTILLAS.filter((p) => p.tipo === m.tipo);
-  const total = duracion(m);
-  const encuentro = m.tipo === 'encuentro';
-  // Lo que quedó del encuentro anterior, para «Mirar atrás».
-  const anterior = mensajes
-    .filter((x) => x.tipo === 'encuentro' && x.id !== m.id && x.seguimiento.trim() && x.creado < m.creado)
-    .sort((a, b) => b.creado.localeCompare(a.creado))[0];
-
-  const move = (i: number, dir: -1 | 1) => {
-    const next = [...m.secciones];
-    [next[i], next[i + dir]] = [next[i + dir], next[i]];
-    set({ secciones: next });
-  };
-
-  const changeTemplate = async (id: string) => {
-    if (id === m.plantilla) return;
-    const written = m.secciones.some((s) => s.texto.trim() || s.paraGrupo?.trim());
-    if (written && !(await confirm(tr('¿Cambiar de estructura?'), tr('Lo que escribiste se mantiene, en el mismo orden de las partes.'), tr('Cambiar')))) return;
-    set(applyTemplate(m, id));
-  };
-
-  return (
-    <View style={{ marginTop: 16, gap: 14 }}>
-      <Text style={[styles.label, { color: colors.muted }]}>{tr('ESTRUCTURA')}</Text>
-      <Chips options={opciones.map((p) => ({ value: p.id, label: p.nombre }))} value={m.plantilla} onChange={changeTemplate} />
-      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{PLANTILLAS.find((p) => p.id === m.plantilla)?.descripcion}</Text>
-      {ideaCentral(m) ? (
-        <Text style={{ color: colors.text, fontFamily: serif, fontSize: 16, fontStyle: 'italic' }}>Idea central: {ideaCentral(m)}</Text>
-      ) : null}
-
-      {m.secciones.map((s, i) => {
-        return (
-          <Card key={s.id}>
-            <View style={styles.secHead}>
-              <View style={{ flex: 1 }}>
-                <Field
-                  value={s.titulo}
-                  onChangeText={(titulo) => actualizarSeccion(m.id, s.id, { titulo })}
-                  style={styles.secTitle}
-                  accessibilityLabel={tr('Título de la parte')}
-                />
-              </View>
-              <View style={styles.secTools}>
-                <Tool icon={ArrowUpIcon} disabled={i === 0} onPress={() => move(i, -1)} hint={tr('Subir')} />
-                <Tool icon={ArrowDownIcon} disabled={i === m.secciones.length - 1} onPress={() => move(i, 1)} hint={tr('Bajar')} />
-                <Tool
-                  icon={CloseIcon}
-                  hint={tr('Quitar')}
-                  onPress={async () => {
-                    const empty = !s.texto.trim() && !s.paraGrupo?.trim() && !s.claves?.trim();
-                    if (empty || (await confirm(`¿Quitar «${s.titulo}»?`, tr('Se borra lo que escribiste en esta parte.'), tr('Quitar')))) {
-                      set({ secciones: m.secciones.filter((x) => x.id !== s.id) });
-                    }
-                  }}
-                />
-              </View>
-            </View>
-            {!!s.ayuda && <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 8 }}>{tr(s.ayuda)}</Text>}
-            {s.apoyo && <Apoyo apoyo={s.apoyo} books={books} />}
-            {encuentro && /mirar atr/i.test(s.titulo) && anterior && (
-              <View style={[styles.previous, { backgroundColor: colors.accentSoft }]}>
-                <Text style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>{tr('LA VEZ ANTERIOR')}</Text>
-                <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, marginTop: 2 }}>{anterior.seguimiento.trim()}</Text>
-              </View>
-            )}
-            {encuentro && (
-              <>
-                <DinamicaDeParte m={m} s={s} momento={MOMENTO_DE[s.titulo]} />
-                <View style={{ height: 10 }} />
-                <Field
-                  label={tr('Para el grupo')}
-                  multiline
-                  value={s.paraGrupo ?? ''}
-                  onChangeText={(paraGrupo) => actualizarSeccion(m.id, s.id, { paraGrupo })}
-                  placeholder={tr('Preguntas o instrucciones que verá el grupo')}
-                />
-                <View style={{ height: 10 }} />
-              </>
-            )}
-            <Field
-              label={encuentro ? tr('Notas del líder') : tr('Borrador')}
-              multiline
-              value={s.texto}
-              onChangeText={(texto) => actualizarSeccion(m.id, s.id, { texto })}
-              placeholder={encuentro ? tr('Solo las ves tú') : tr('Escríbelo con tus palabras')}
-              style={{ minHeight: encuentro ? 70 : 110 }}
-            />
-            {!encuentro && (
-              <>
-                <View style={{ height: 10 }} />
-                <Field
-                  label={tr('Puntos para hablar (uno por línea)')}
-                  multiline
-                  value={s.claves ?? ''}
-                  onChangeText={(claves) => actualizarSeccion(m.id, s.id, { claves })}
-                  placeholder={'Lo concreto que no quieres olvidar\nUna historia, un dato, una pregunta…'}
-                  style={{ minHeight: 70 }}
-                />
-                <View style={{ height: 10 }} />
-                <DinamicaDeParte m={m} s={s} momento={/conclus|aplica|para hoy/i.test(s.titulo) ? 'aplicar' : undefined} />
-              </>
-            )}
-            <View style={styles.secFoot}>
-              <Field
-                label={tr('Min')}
-                value={String(s.minutos || '')}
-                onChangeText={(v) => actualizarSeccion(m.id, s.id, { minutos: Number(v.replace(/\D/g, '')) || 0 })}
-                keyboardType="number-pad"
-                style={{ width: 70, paddingVertical: 8 }}
-              />
-              {encuentro && (
-                <View style={{ flex: 1 }}>
-                  <Field
-                    label={tr('Guía esta parte')}
-                    value={s.responsable ?? ''}
-                    onChangeText={(responsable) => actualizarSeccion(m.id, s.id, { responsable })}
-                    placeholder={tr('Nombre')}
-                    style={{ paddingVertical: 8 }}
-                  />
-                </View>
-              )}
-            </View>
-          </Card>
-        );
-      })}
-      <Button label={m.tipo === 'sermon' ? '+ Añadir punto' : '+ Añadir parte'} kind="outline" onPress={() => set({ secciones: [...m.secciones, nuevaSeccion(m.tipo)] })} />
-      <Text style={{ color: total > m.minutos && m.minutos ? '#B3412E' : colors.muted, fontSize: 14 }}>
-        {encuentro
-          ? tr('Duración planeada: {total} min de {minutos} disponibles.', { total, minutos: m.minutos })
-          : tr('Lo escrito se lee en unos {total} min (a unas 130 palabras por minuto) de {minutos} disponibles.', { total, minutos: m.minutos })}
-      </Text>
-    </View>
-  );
-}
-
-function Tool({ icon: Icon, onPress, disabled, hint }: { icon: (p: IconProps) => React.ReactNode; onPress: () => void; disabled?: boolean; hint: string }) {
-  const colors = useColors();
-  return (
-    <Pressable onPress={onPress} disabled={disabled} hitSlop={6} accessibilityLabel={hint} style={[styles.tool, disabled && { opacity: 0.3 }]}>
-      <Icon color={colors.muted} size={17} />
-    </Pressable>
-  );
-}
-
-function RevisarStep({ m, set, onReview }: StepProps & { onReview: () => void }) {
-  const colors = useColors();
-  const items = revisionPara(m.tipo);
-  const done = items.filter((r) => m.revision.includes(r.id)).length;
-  const toggle = (id: string) => set({ revision: m.revision.includes(id) ? m.revision.filter((x) => x !== id) : [...m.revision, id] });
-  return (
-    <View style={{ marginTop: 16, gap: 10 }}>
-      <Text style={[text.body, { color: colors.muted }]}>
-        {tr('Repasa cada punto con honestidad ({done} de {total}). Si quieres otra mirada, pide a la IA que revise tu borrador.', { done, total: items.length })}
-      </Text>
-      {items.map((r) => {
-        const on = m.revision.includes(r.id);
-        return (
-          <Pressable
-            key={r.id}
-            onPress={() => toggle(r.id)}
-            accessibilityRole="checkbox"
-            aria-checked={on}
-            style={[styles.check, { borderColor: on ? colors.accent : colors.border, backgroundColor: on ? colors.accentSoft : colors.surface }]}
-          >
-            <View style={[styles.box, { borderColor: colors.accent }, on && { backgroundColor: colors.accent }]}>
-              {on && <CheckIcon color={colors.surface} size={15} strokeWidth={2.6} />}
-            </View>
-            <Text style={{ color: colors.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{tr(r.texto)}</Text>
-          </Pressable>
-        );
-      })}
-      {m.pasaje && <Button label={tr('Revisa mi borrador')} icon={SparkIcon} kind="outline" onPress={onReview} style={{ marginTop: 6 }} />}
-      <SectionTitle>{tr('Después de presentarlo')}</SectionTitle>
-      <Field
-        multiline
-        value={m.seguimiento}
-        onChangeText={(seguimiento) => set({ seguimiento })}
-        placeholder={
-          m.tipo === 'encuentro'
-            ? tr('Los «Yo voy a…» y las peticiones del grupo. Aparecerán en «Mirar atrás» del próximo encuentro.')
-            : tr('Qué funcionó, qué cambiarías, qué respondió la gente')
-        }
-        style={{ minHeight: 100 }}
-      />
-    </View>
-  );
-}
-
-function DocumentoStep({ m, set, books }: StepProps & { books: Book[] }) {
-  const colors = useColors();
-  const falta = faltantes(m);
-  const extremos = extremosQueFaltan(m);
-  const abrir = () => navigate(() => router.push(`/taller/${m.id}/documento?desde=editor`), 'forward');
-  return (
-    <View style={{ marginTop: 16, gap: 14 }}>
-      <Text style={[text.body, { color: colors.muted }]}>
-        {tr('El documento junta lo que escribiste: la introducción, los puntos que llevan a la idea central, lo que quieres decir en cada uno, la conclusión y los anuncios. Mientras sea borrador, se guarda solo.')}
-      </Text>
-
-      <View style={[styles.faltaCaja, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <Text style={[styles.label, { color: colors.muted }]}>{falta.length ? 'ANTES DE TERMINAR' : 'LISTO PARA TERMINAR'}</Text>
-        {falta.length === 0 && (
-          <IconText icon={CheckIcon} color={colors.warm} size={16} style={{ marginTop: 8 }}>
-            <Text style={{ color: colors.text, fontSize: 15 }}>{tr('Tiene idea central, cada parte escrita y puntos para hablar.')}</Text>
-          </IconText>
-        )}
-        {falta.map((f) => (
-          <View key={f.id} style={styles.faltaFila}>
-            <View style={[styles.faltaPunto, { borderColor: colors.muted }]} />
-            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21, flex: 1 }}>{f.texto}</Text>
-          </View>
-        ))}
-        {extremos.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-            {extremos.map((e) => (
-              <Button
-                key={e}
-                label={e === 'introduccion' ? '+ Introducción' : '+ Conclusión'}
-                kind="outline"
-                onPress={() => anadirExtremo(m.id, e)}
-                style={{ paddingVertical: 8 }}
-              />
-            ))}
-          </View>
-        )}
-      </View>
-
-      <Field
-        label={tr('Anuncios al final (uno por línea)')}
-        multiline
-        value={m.anuncios ?? ''}
-        onChangeText={(anuncios) => set({ anuncios })}
-        placeholder={'Célula el jueves a las 7 p. m.\nRetiro de jóvenes: inscripciones hasta el domingo'}
-        style={{ minHeight: 90 }}
-      />
-
-      <DocumentoVista d={documentoDe(m, books)} vacio={tr('Sin escribir todavía.')} />
-
-      <Button label={tr('Abrir el documento para imprimir o guardar')} icon={DocumentIcon} kind="outline" onPress={abrir} />
-      {m.terminado ? (
-        <Text style={{ color: colors.muted, fontSize: 14, textAlign: 'center' }}>Ya está en Mis sermones desde el {fechaLarga(m.terminado)}.</Text>
-      ) : (
-        <Button
-          label={tr('Terminar y guardar en Mis sermones')}
-          icon={CheckIcon}
-          onPress={() => {
-            terminarMensaje(m.id);
-            abrir();
-          }}
+      <View style={[styles.pagina, { backgroundColor: p.pagina, borderColor: colors.border }, p.sombra]}>
+        <Pressable onPress={() => setElegirPasaje(true)} accessibilityRole="button" accessibilityHint={tr('Elegir o cambiar el pasaje')} hitSlop={6}>
+          <Text style={[styles.kicker, { color: m.pasaje ? colors.warm : colors.muted }]}>{m.pasaje ? kicker : `${kicker} · ${tr('ELEGIR PASAJE')}`}</Text>
+        </Pressable>
+        <TextInput
+          value={m.titulo}
+          onChangeText={(titulo) => actualizarMensaje(m.id, { titulo })}
+          placeholder={tr('Título')}
+          placeholderTextColor={colors.muted}
+          style={[styles.titulo, { color: colors.text }, altoTitulo.alto]}
+          multiline
+          {...UNA_LINEA}
+          {...altoTitulo.medir}
+          accessibilityLabel={tr('Título del mensaje')}
         />
-      )}
-    </View>
+        {!!m.situacion?.trim() && (
+          <View style={[styles.situacion, { borderColor: colors.border }]}>
+            <Text style={[styles.etiquetaBloque, { color: colors.muted }]}>{tr('LO QUE QUERÍAS TRATAR')}</Text>
+            <Text style={{ color: colors.muted, fontFamily: serif, fontSize: 15, lineHeight: 22, fontStyle: 'italic' }}>{m.situacion.trim()}</Text>
+          </View>
+        )}
+        {hoja.map((b, i) => {
+          if (b.tipo === 'punto') puntoN++;
+          return (
+            <BloqueVista
+              key={b.id}
+              b={b}
+              n={puntoN}
+              solo={hoja.length === 1}
+              primero={i === 0}
+              refs={refs}
+              onChange={(texto) => {
+                if (b.tipo === 'texto' && texto === '/') {
+                  setTraer({ despuesDe: b.id });
+                  return;
+                }
+                cambiar(b.id, { texto });
+              }}
+              onFocus={() => setFoco(b.id)}
+              onBorrar={() => borrar(b.id)}
+              onCita={(cita) => cambiar(b.id, { cita })}
+            />
+          );
+        })}
+      </View>
+      <Text style={[styles.pie, { color: colors.muted }]}>{tr('Escribe «/» al empezar una línea para traer algo de Zarza.')}</Text>
+    </ScrollView>
   );
-}
 
-async function compartirTexto(message: string) {
-  try {
-    await Share.share({ message });
-    return false;
-  } catch {
-    await Clipboard.setStringAsync(message);
-    return true;
-  }
-}
+  const barra = (
+    <BarraFlotante
+      style={[styles.barra, { bottom: 22 + teclado }]}
+      herramientas={[
+        { icono: PuntoIcon, label: tr('Punto'), onPress: () => nuevo('punto'), testID: 'hoja-punto' },
+        { icono: VersoIcon, label: tr('Versículo'), onPress: () => setVerso({ despuesDe: foco }), testID: 'hoja-versiculo' },
+        { icono: NotaIcon, label: tr('Nota'), onPress: () => nuevo('nota'), testID: 'hoja-nota' },
+        { icono: PlusIcon, label: tr('Traer'), onPress: () => setTraer({ despuesDe: foco }), testID: 'hoja-traer' },
+      ]}
+      principal={ancho ? undefined : { icono: SparkIcon, label: tr('Pregunta'), onPress: () => abrirPregunta(), testID: 'hoja-pregunta' }}
+    />
+  );
 
-function CompartirStep({ m, books }: { m: Mensaje; books: Book[] }) {
-  const colors = useColors();
-  const { usuario, grupos } = useAccount();
-  const [note, setNote] = useState<string | null>(null);
-  const [grupo, setGrupo] = useState<string>('');
-  const { busy, error, run } = useAction();
-  const encuentro = m.tipo === 'encuentro';
-  const hoja = hojaDelGrupo(m, books, (id) => dinamica(id)?.nombre);
-  const conexion = m.secciones[0];
-  const preguntaConexion = conexion?.paraGrupo?.trim() || (conexion && dinamica(conexion.dinamica)?.pasos.join(' '));
-
-  const flash = (t: string) => {
-    setNote(t);
-    setTimeout(() => setNote(null), 2200);
-  };
-
-  const share = async (message: string) => {
-    if (await compartirTexto(message)) flash(tr('Copiado. Pégalo en WhatsApp o donde quieras.'));
-  };
-
-  const copy = async (message: string) => {
-    await Clipboard.setStringAsync(message);
-    flash(tr('Copiado.'));
-  };
-
-  const send = () =>
-    run(async () => {
-      await api('compartirGuia', { grupo, titulo: tituloDe(m, books), pasaje: pasajeLabel(m.pasaje, books), texto: hoja });
-      flash(tr('Enviado. El grupo lo verá en la pestaña «Reunión».'));
-    });
+  const panelPregunta = (
+    <PreguntaHoja
+      mensaje={m}
+      punto={puntoActual}
+      pregunta={pregunta.pedida}
+      onInsertar={(bloques) => {
+        poner(foco, bloques);
+        if (!ancho) setPregunta({ abierta: false, pedida: null });
+      }}
+      onElegirPasaje={() => setElegirPasaje(true)}
+      onClose={() => setPregunta({ abierta: false, pedida: null })}
+      sobre={m.pasaje ? pasajeLabel(m.pasaje, books) : undefined}
+    />
+  );
 
   return (
-    <View style={{ marginTop: 16, gap: 12 }}>
-      <Button label={tr('Presentar')} icon={PlayIcon} onPress={() => navigate(() => router.push(`/taller/${m.id}/presentar`), 'forward')} />
-      <Text style={{ color: colors.muted, fontSize: 13 }}>
-        {tr('Pantalla completa con letra grande, una parte a la vez, temporizador y el pasaje a un toque.')}
-      </Text>
-      <Button
-        label={tr('Guiar en vivo con el grupo')}
-        icon={LiveIcon}
-        kind="outline"
-        onPress={() => navigate(() => router.push(`/vivo?taller=${m.id}`), 'forward')}
+    <View style={{ flex: 1, backgroundColor: p.fondo }}>
+      <Stack.Screen
+        options={{
+          title: '',
+          headerStyle: { backgroundColor: p.fondo },
+          headerShadowVisible: false,
+          headerTitleAlign: 'center',
+          headerTitle: () => (
+            <Text style={{ color: colors.muted, fontSize: 12 }}>
+              {tr('Guardado')}
+              {palabras ? ` · ${palabras === 1 ? tr('1 palabra') : tr('{n} palabras', { n: palabras.toLocaleString('es') })}` : ''}
+            </Text>
+          ),
+          headerRight: () => <Boton label={tr('Bosquejo')} variante="quieto" tamano="chico" onPress={abrirBosquejo} style={{ marginRight: 4 }} testID="abrir-bosquejo" />,
+        }}
       />
-      <Text style={{ color: colors.muted, fontSize: 13 }}>
-        {tr('Cada uno lee en su teléfono solo los versículos de cada parte, en tu versión, y tú llevas cada parte con su dinámica y su reloj a la pantalla de todos.')}
-      </Text>
-
-      <PublicarEvento m={m} books={books} />
-
-      <RetoDelMensaje m={m} />
-
-      {encuentro && (
+      {ancho ? (
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          <Esquema hoja={hoja} onIr={(bid) => enfocar(bid)} onBosquejo={abrirBosquejo} />
+          <View style={{ flex: 1 }}>
+            {pagina}
+            {barra}
+          </View>
+          <View style={[styles.lateral, { borderColor: colors.border }]}>{panelPregunta}</View>
+        </View>
+      ) : (
         <>
-          <SectionTitle>{tr('Hoja para el grupo')}</SectionTitle>
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{tr('Lleva las partes, las dinámicas y lo que escribiste «para el grupo». Tus notas de líder no se incluyen.')}</Text>
-          <Card>
-            {hoja.split('\n').map((line, i) =>
-              line.startsWith('## ') ? (
-                <Text key={i} style={[styles.sheetHeading, { color: colors.accent }]}>
-                  {line.slice(3)}
-                </Text>
-              ) : line.trim() ? (
-                <Text key={i} style={{ color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: i === 0 ? serif : undefined, fontWeight: i === 0 ? '700' : '400' }}>
-                  {line}
-                </Text>
-              ) : null,
-            )}
-          </Card>
-          {usuario && grupos?.length ? (
-            <>
-              <Chips options={grupos.map((g) => ({ value: g.id, label: g.nombre }))} value={grupo} onChange={setGrupo} />
-              <Button label={tr('Enviar a mi grupo')} onPress={send} busy={busy} disabled={!grupo} />
-              <ErrorText>{error}</ErrorText>
-            </>
-          ) : (
-            <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Crea o únete a un grupo en Comunidad para enviarle la hoja.')}</Text>
-          )}
-          <Button label={tr('Compartir la hoja como texto')} kind="outline" onPress={() => share(hoja.replace(/^## /gm, ''))} />
-          {preguntaConexion && (
-            <Button
-              label={tr('Enviar antes la pregunta para conectar')}
-              kind="quiet"
-              onPress={() => share(tr('Para nuestro próximo encuentro, vayan pensando: {preguntaConexion}', { preguntaConexion }))}
-            />
-          )}
+          {pagina}
+          {barra}
         </>
       )}
 
-      <SectionTitle>{tr('Compartir')}</SectionTitle>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Button label={tr('Compartir texto')} kind="outline" onPress={() => share(comoTexto(m, books))} style={{ flex: 1 }} />
-        <Button label={tr('Copiar')} kind="outline" onPress={() => copy(comoTexto(m, books))} style={{ flex: 1 }} />
-      </View>
-      {note && <Text style={{ color: colors.accent, fontWeight: '600' }}>{note}</Text>}
+      {!ancho && pregunta.abierta && (
+        <HojaQueSube onClose={() => setPregunta({ abierta: false, pedida: null })}>{panelPregunta}</HojaQueSube>
+      )}
 
-      <View style={styles.footer}>
-        <Button
-          label={tr('Duplicar')}
-          kind="quiet"
-          onPress={async () => {
-            const copyId = await duplicarMensaje(m.id);
-            if (copyId) navigate(() => router.replace(`/taller/${copyId}`), 'forward');
+      {traer && (
+        <TraerVentana
+          tipo={m.tipo}
+          enPunto={puntoNumero}
+          onClose={() => setTraer(null)}
+          onBuscar={(texto) => {
+            setTraer(null);
+            abrirPregunta(texto);
+          }}
+          onElegir={(que) => {
+            const donde = traer.despuesDe;
+            setTraer(null);
+            if (que === 'versiculo') setVerso({ despuesDe: donde });
+            else if (que === 'dinamica') setDinamicaPara({ despuesDe: donde });
+            else if (que === 'pregunta' || que === 'anuncio' || que === 'nota') {
+              tocar('taller', 'hoja-traer');
+              const b = bloque(que);
+              poner(donde, [b], b);
+            } else abrirPregunta(PEDIDOS[que]);
           }}
         />
-        <Button
-          label={tr('Borrar')}
-          kind="quiet"
-          onPress={async () => {
-            if (await confirm(tr('¿Borrar este mensaje?'), tr('No se puede deshacer.'), tr('Borrar'))) {
-              borrarMensaje(m.id);
-              navigate(() => router.replace('/taller'), 'back');
-            }
+      )}
+
+      {(verso || elegirPasaje) && (
+        <Ventana
+          onClose={() => {
+            setVerso(null);
+            setElegirPasaje(false);
           }}
+        >
+          <Text style={[tipo.titulo, { color: colors.text, marginBottom: espacio.s }]}>{verso ? tr('Traer un versículo') : tr('El pasaje del mensaje')}</Text>
+          <BuscarPasaje
+            books={books}
+            pasaje={m.pasaje}
+            onElegir={(pas) => {
+              if (verso) {
+                const donde = verso.despuesDe;
+                setVerso(null);
+                traerVersiculo(pas, donde);
+              } else {
+                setElegirPasaje(false);
+                actualizarMensaje(m.id, { pasaje: pas });
+              }
+            }}
+          />
+        </Ventana>
+      )}
+
+      {dinamicaPara && (
+        <DinamicaPicker
+          onClose={() => setDinamicaPara(null)}
+          onPick={(d) => {
+            const donde = dinamicaPara.despuesDe;
+            setDinamicaPara(null);
+            tocar('taller', 'hoja-traer');
+            poner(donde, conLinea(bloque('dinamica', '', { dinamica: d.id })));
+          }}
+        />
+      )}
+    </View>
+  );
+}
+
+/** Lo que «Traer» y «/» le piden a la IA: la palabra del original, un comentario, un sermón clásico. */
+const PEDIDOS = {
+  original: '¿Qué palabra del hebreo o del griego de este pasaje vale la pena explicar en mi mensaje, y qué aporta?',
+  comentario: '¿Qué dicen los comentarios de este pasaje que me sirva para lo que estoy escribiendo?',
+  clasico: '¿Cómo predicaron este pasaje los predicadores clásicos? Dame una idea o una imagen que pueda usar.',
+  diario: '¿Qué de lo que escribí en mi devocional sobre este pasaje me puede servir aquí?',
+} as const;
+type Pedido = keyof typeof PEDIDOS;
+type QueTraer = 'versiculo' | 'pregunta' | 'dinamica' | 'anuncio' | 'nota' | Pedido;
+
+function TraerVentana({
+  tipo: t,
+  enPunto,
+  onElegir,
+  onBuscar,
+  onClose,
+}: {
+  tipo: string;
+  enPunto: number;
+  onElegir: (q: QueTraer) => void;
+  onBuscar: (texto: string) => void;
+  onClose: () => void;
+}) {
+  const colors = useColors();
+  const [busca, setBusca] = useState('');
+  const filas: { q: QueTraer; icono: (p: IconProps) => React.ReactNode; titulo: string; detalle: string }[] = [
+    { q: 'versiculo', icono: BooksIcon, titulo: tr('Versículo'), detalle: tr('De cualquier versión, con su cita') },
+    { q: 'original', icono: InterlinearIcon, titulo: tr('Palabra original'), detalle: tr('Del hebreo o del griego, explicada') },
+    { q: 'comentario', icono: CommentaryIcon, titulo: tr('Comentario'), detalle: tr('Lo que dicen los comentarios del pasaje') },
+    { q: 'clasico', icono: LecternIcon, titulo: tr('Sermón clásico'), detalle: tr('Cómo lo predicaron antes') },
+    { q: 'pregunta', icono: PeopleIcon, titulo: tr('Pregunta para el grupo'), detalle: tr('La ven todos al presentar') },
+    ...(t === 'sermon' ? [] : [{ q: 'dinamica' as const, icono: PeopleIcon, titulo: tr('Dinámica'), detalle: tr('Del catálogo, sin materiales') }]),
+    { q: 'diario', icono: NotaIcon, titulo: tr('De mi diario'), detalle: tr('Lo que escribiste en Medita y Vive') },
+    { q: 'anuncio', icono: MegaphoneIcon, titulo: tr('Anuncio'), detalle: tr('Va al final, al presentar') },
+  ];
+  const buscar = () => {
+    const q = busca.trim();
+    if (q) onBuscar(q);
+  };
+  return (
+    <Ventana onClose={onClose} abajo cerrar={false}>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{enPunto ? tr('EN EL PUNTO {n}', { n: romano(enPunto) }) : tr('EN LA HOJA')}</Text>
+      <Text style={[styles.traerTitulo, { color: colors.text }]}>{tr('Traer a la hoja')}</Text>
+      <Campo
+        value={busca}
+        onChangeText={setBusca}
+        placeholder={tr('Una cita, una palabra o un tema')}
+        onSubmitEditing={buscar}
+        returnKeyType="search"
+        accessibilityLabel={tr('Buscar qué traer')}
+        style={{ marginTop: espacio.s, marginBottom: espacio.xs }}
+      />
+      <View>
+        {filas.map((f, i) => (
+          <FilaEnlace key={f.q} titulo={f.titulo} detalle={f.detalle} icono={f.icono} circulo flecha={false} separada={i > 0} onPress={() => onElegir(f.q)} />
+        ))}
+      </View>
+      <Text style={{ color: colors.muted, fontSize: 12.5, textAlign: 'center', marginTop: espacio.s }}>{tr('En el computador, escribe «/» en la hoja.')}</Text>
+    </Ventana>
+  );
+}
+
+/** El panel «Pregunta» en el teléfono: sube desde abajo sobre la hoja. */
+function HojaQueSube({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  const colors = useColors();
+  const teclado = useTecladoPanel();
+  return (
+    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
+      <View style={styles.fondo}>
+        <Pressable style={{ height: '12%', minHeight: 40 }} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
+        <View style={[styles.sube, { backgroundColor: colors.background, borderColor: colors.border, paddingBottom: teclado }]}>{children}</View>
+      </View>
+    </Modal>
+  );
+}
+
+/** En el computador, a la izquierda: los puntos de la hoja para ir a cada uno, y el bosquejo. */
+function Esquema({ hoja, onIr, onBosquejo }: { hoja: Bloque[]; onIr: (id: string) => void; onBosquejo: () => void }) {
+  const colors = useColors();
+  const puntos = puntosDe(hoja);
+  return (
+    <View style={[styles.esquema, { borderColor: colors.border }]}>
+      <Text style={[styles.kicker, { color: colors.muted }]}>{tr('BOSQUEJO')}</Text>
+      {puntos.length ? (
+        puntos.map((b, i) => (
+          <Pressable key={b.id} onPress={() => onIr(b.id)} accessibilityRole="button" style={styles.esquemaFila}>
+            <Text style={{ fontFamily: serif, fontWeight: '700', color: colors.muted, width: 26 }}>{romano(i + 1)}.</Text>
+            <Text style={{ color: colors.text, fontSize: 14.5, flex: 1 }} numberOfLines={2}>
+              {b.texto.trim() || tr('Punto sin título')}
+            </Text>
+          </Pressable>
+        ))
+      ) : (
+        <Text style={{ color: colors.muted, fontSize: 13.5, lineHeight: 19, marginTop: espacio.xs }}>{tr('Los puntos que escribas salen aquí.')}</Text>
+      )}
+      <Boton label={tr('Abrir el bosquejo')} variante="contorno" tamano="chico" onPress={onBosquejo} style={{ marginTop: espacio.m, alignSelf: 'flex-start' }} />
+    </View>
+  );
+}
+
+type VistaProps = {
+  b: Bloque;
+  n: number;
+  solo: boolean;
+  primero: boolean;
+  refs: { current: Map<string, ComponentRef<typeof TextInput>> };
+  onChange: (t: string) => void;
+  onFocus: () => void;
+  onBorrar: () => void;
+  onCita: (c: string) => void;
+};
+
+/** Un bloque de la hoja: un párrafo, un punto, un versículo, una nota, una pregunta, una dinámica o un anuncio. */
+function BloqueVista({ b, n, solo, primero, refs, onChange, onFocus, onBorrar }: VistaProps) {
+  const colors = useColors();
+  const p = papel(colors);
+  const { medir, alto } = useAltoWeb();
+  const comun = {
+    ...medir,
+    ref: (r: ComponentRef<typeof TextInput> | null) => {
+      if (r) refs.current.set(b.id, r);
+      else refs.current.delete(b.id);
+    },
+    value: b.texto,
+    onChangeText: onChange,
+    onFocus,
+    multiline: true,
+    ...UNA_LINEA,
+    placeholderTextColor: colors.muted,
+    onKeyPress: (e: { nativeEvent: { key: string } }) => {
+      if (e.nativeEvent.key === 'Backspace' && !b.texto) onBorrar();
+    },
+    testID: `bloque-${b.tipo}`,
+  };
+  const quitar = <BotonIcono icono={CloseIcon} variante="nada" tamano={30} onPress={onBorrar} accessibilityLabel={tr('Quitar')} />;
+
+  if (b.tipo === 'punto')
+    return (
+      <View style={styles.punto}>
+        <Text style={[styles.numero, { color: colors.warm }]}>{romano(n)}.</Text>
+        <TextInput {...comun} placeholder={tr('Título del punto')} style={[styles.puntoTexto, { color: colors.text }, alto]} accessibilityLabel={tr('Punto {n}', { n: String(n) })} />
+      </View>
+    );
+  if (b.tipo === 'versiculo')
+    return (
+      <View style={[styles.verso, { borderLeftColor: p.linea }]}>
+        <TextInput {...comun} placeholder={tr('El versículo')} style={[styles.versoTexto, { color: colors.text }, alto]} accessibilityLabel={tr('Versículo')} />
+        <Text style={[styles.cita, { color: colors.muted }]}>{(b.cita ?? '').toUpperCase()}</Text>
+      </View>
+    );
+  if (b.tipo === 'nota')
+    return (
+      <View style={[styles.nota, { backgroundColor: p.suave }]}>
+        <View style={styles.notaCabeza}>
+          <Text style={[styles.notaEtiqueta, { color: colors.muted, flex: 1 }]}>{tr('Solo para ti: no sale en el documento')}</Text>
+          {!b.texto && quitar}
+        </View>
+        <TextInput {...comun} placeholder={tr('Una nota para ti')} style={[styles.notaTexto, { color: colors.muted }, alto]} accessibilityLabel={tr('Nota para ti')} />
+      </View>
+    );
+  if (b.tipo === 'pregunta' || b.tipo === 'anuncio')
+    return (
+      <View style={styles.marcado}>
+        <View style={styles.notaCabeza}>
+          <Text style={[styles.etiqueta, { color: colors.muted, flex: 1 }]}>{b.tipo === 'pregunta' ? tr('PARA EL GRUPO') : tr('ANUNCIO')}</Text>
+          {!b.texto && quitar}
+        </View>
+        <TextInput
+          {...comun}
+          placeholder={b.tipo === 'pregunta' ? tr('¿Qué le preguntas al grupo?') : tr('Célula el jueves a las 7 p. m.')}
+          style={[b.tipo === 'pregunta' ? styles.preguntaTexto : styles.parrafo, { color: colors.text }, alto]}
+          accessibilityLabel={b.tipo === 'pregunta' ? tr('Pregunta para el grupo') : tr('Anuncio')}
         />
       </View>
-    </View>
+    );
+  if (b.tipo === 'dinamica')
+    return (
+      <View style={[styles.dinamica, { borderColor: colors.border }]}>
+        <PeopleIcon color={colors.muted} size={17} />
+        <Text style={{ color: colors.text, fontSize: 14.5, flex: 1 }}>
+          {tr('Dinámica')}: <Text style={{ fontWeight: '700' }}>{dinamica(b.dinamica)?.nombre ?? b.dinamica}</Text>
+        </Text>
+        {quitar}
+      </View>
+    );
+  return (
+    <TextInput
+      {...comun}
+      placeholder={solo ? tr('Escribe lo que Dios te muestra en el pasaje…') : primero ? tr('Cómo empiezas…') : ''}
+      style={[styles.parrafo, { color: colors.text }, alto]}
+      accessibilityLabel={tr('Texto')}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  apoyo: { borderLeftWidth: 3, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 10 },
-  situacion: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 14 },
-  steps: { borderBottomWidth: StyleSheet.hairlineWidth },
-  stepsInner: { paddingHorizontal: 16, gap: 20, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  stepTab: { paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  page: { padding: 20, paddingBottom: 80, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  idea: { borderRadius: 14, padding: 16 },
-  aiBox: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 28, paddingTop: 16 },
-  aiRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
-  nav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 24 },
-  secHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  secTitle: { fontFamily: serif, fontSize: 18, fontWeight: '700', borderWidth: 0, paddingHorizontal: 0, paddingVertical: 4, backgroundColor: 'transparent' },
-  secTools: { flexDirection: 'row', gap: 4 },
-  tool: { paddingHorizontal: 6, paddingVertical: 4 },
-  secFoot: { flexDirection: 'row', gap: 10, marginTop: 10, alignItems: 'flex-end' },
-  previous: { borderRadius: 10, padding: 10, marginBottom: 10 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 12, padding: 12 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  sheetHeading: { fontSize: 13, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', marginTop: 12, marginBottom: 4 },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 },
-  terminado: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12 },
-  faltaCaja: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 14 },
-  faltaFila: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-  faltaPunto: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
+  lienzo: { paddingHorizontal: 12, paddingTop: 4, alignItems: 'center' },
+  pagina: { width: '100%', maxWidth: 720, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 26, paddingTop: 30, paddingBottom: 44, minHeight: 560 },
+  kicker: { fontSize: 11, fontWeight: '600', letterSpacing: 1.5 },
+  titulo: { fontFamily: serif, fontSize: 32, lineHeight: 38, fontWeight: '400', letterSpacing: -0.3, marginTop: 10, marginBottom: 14, padding: 0, borderWidth: 0 },
+  parrafo: { fontFamily: serif, fontSize: 18, lineHeight: 30, paddingVertical: 4, paddingHorizontal: 0, borderWidth: 0, minHeight: 34 },
+  punto: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 24, marginBottom: 4 },
+  numero: { fontFamily: serif, fontSize: 15, fontStyle: 'italic', minWidth: 22 },
+  puntoTexto: { flex: 1, fontFamily: serif, fontSize: 23, lineHeight: 30, fontWeight: '400', padding: 0, borderWidth: 0 },
+  verso: { borderLeftWidth: 2, paddingLeft: 16, marginVertical: 12 },
+  versoTexto: { fontFamily: serif, fontSize: 18, lineHeight: 29, fontStyle: 'italic', padding: 0, borderWidth: 0 },
+  cita: { fontSize: 11, fontWeight: '600', letterSpacing: 1.2, marginTop: 6 },
+  nota: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, marginVertical: 10 },
+  notaCabeza: { flexDirection: 'row', alignItems: 'center', minHeight: 20 },
+  notaEtiqueta: { fontSize: 12, fontStyle: 'italic' },
+  etiqueta: { fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
+  notaTexto: { fontSize: 13.5, lineHeight: 20, padding: 0, marginTop: 2, borderWidth: 0 },
+  marcado: { marginVertical: 8 },
+  preguntaTexto: { fontFamily: serif, fontSize: 17.5, lineHeight: 27, fontStyle: 'italic', padding: 0, borderWidth: 0 },
+  dinamica: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingLeft: 12, marginVertical: 8 },
+  traerTitulo: { fontFamily: serif, fontSize: 24, fontWeight: '400', marginTop: 4 },
+  pie: { fontSize: 12.5, marginTop: espacio.s, textAlign: 'center' },
+  situacion: { borderLeftWidth: 2, paddingLeft: espacio.s, marginBottom: espacio.s, gap: 2 },
+  etiquetaBloque: { fontSize: 10.5, fontWeight: '700', letterSpacing: 1 },
+  barra: { position: 'absolute', left: 16, right: 16 },
+  lateral: { width: 400, borderLeftWidth: StyleSheet.hairlineWidth },
+  esquema: { width: 250, borderRightWidth: StyleSheet.hairlineWidth, padding: espacio.l },
+  esquemaFila: { flexDirection: 'row', paddingVertical: 8 },
+  fondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  sube: { flex: 1, minHeight: 0, borderTopLeftRadius: 22, borderTopRightRadius: 22, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', maxWidth: 760, width: '100%', alignSelf: 'center' },
 });

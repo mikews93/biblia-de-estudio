@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   Aparecer,
   Aviso,
+  BarraFlotante,
   Boton,
   BotonIcono,
   Brasas,
@@ -34,7 +35,7 @@ import {
   Semilla,
 } from '@/components/ds';
 import { useDobleToque } from '@/components/comunidad/AmenQueSalta';
-import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
+import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, NotaIcon, PlusIcon, PrayIcon, PuntoIcon, SearchIcon, ShareIcon, SparkIcon, VersoIcon } from '@/components/icons';
 import { CloseIcon } from '@/components/audioIcons';
 import { t } from '@/lib/i18n';
 import { ColoresForzados, type Colors, historia, serif, themeSwatches, useColors } from '@/lib/theme';
@@ -229,6 +230,19 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
           <BotonIcono icono={CommentIcon} variante="suave" accessibilityLabel="Preguntas" insignia={2} onPress={nada} />
           <BotonIcono icono={HeartIcon} variante="nada" accessibilityLabel="Me gusta" onPress={nada} />
         </FilaBotones>
+        <TituloSeccion>Barra flotante</TituloSeccion>
+        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: espacio.s }}>
+          Herramientas que flotan sobre lo que se escribe (la hoja del Taller), con la acción de la IA aparte en ámbar. Una por pantalla.
+        </Text>
+        <BarraFlotante
+          herramientas={[
+            { icono: PuntoIcon, label: 'Punto', onPress: nada },
+            { icono: VersoIcon, label: 'Versículo', onPress: nada },
+            { icono: NotaIcon, label: 'Nota', onPress: nada },
+            { icono: PlusIcon, label: 'Traer', onPress: nada },
+          ]}
+          principal={{ icono: SparkIcon, label: 'Pregunta', onPress: nada }}
+        />
         <Regla
           si="Un verbo claro en la etiqueta («Guardar», «Empezar el plan»). «Ahora no» siempre al mismo tamaño que el sí, para que decir no sea fácil."
           no="Dibujar un botón propio con Pressable y un color de fondo, o dos botones llenos juntos."
@@ -421,9 +435,21 @@ const VOZ: [string, string][] = [
 function DemoVentana() {
   const colors = useColors();
   const [abierta, setAbierta] = useState(false);
+  const [abajo, setAbajo] = useState(false);
   return (
     <>
-      <Boton label="Abrir una ventana" variante="contorno" tamano="chico" onPress={() => setAbierta(true)} style={{ alignSelf: 'flex-start' }} />
+      <FilaBotones>
+        <Boton label="Abrir una ventana" variante="contorno" tamano="chico" onPress={() => setAbierta(true)} />
+        <Boton label="Hoja desde abajo" variante="contorno" tamano="chico" onPress={() => setAbajo(true)} />
+      </FilaBotones>
+      {abajo && (
+        <Ventana onClose={() => setAbajo(false)} abajo cerrar={false}>
+          <Text style={[tipo.sobretitulo, { color: colors.warm }]}>EN EL PUNTO I</Text>
+          <Text style={{ fontFamily: serif, fontSize: 24, color: colors.text }}>Traer a la hoja</Text>
+          <FilaEnlace titulo="Versículo" detalle="De cualquier versión, con su cita" icono={FlameIcon} circulo flecha={false} onPress={nada} />
+          <FilaEnlace titulo="Comentario" detalle="Ícono en círculo y sin flecha" icono={FlameIcon} circulo flecha={false} separada onPress={nada} />
+        </Ventana>
+      )}
       {abierta && (
         <Ventana onClose={() => setAbierta(false)}>
           <Text style={[tipo.sobretitulo, { color: colors.warm }]}>QUÉ SIGNIFICA SU NOMBRE</Text>
@@ -536,6 +562,12 @@ function DemoChips() {
           <Chip key={l} label={l} elegido={libro === l} onPress={() => setLibro(l)} />
         ))}
       </View>
+      {/* lleno: la elegida rellena de grafito, para filtrar una lista (Todas · Borradores · Predicados del Taller). */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs }}>
+        {['Todas', 'Borradores', 'Predicados'].map((l) => (
+          <Chip key={l} label={l} elegido={libro === l || (l === 'Todas' && !['Borradores', 'Predicados'].includes(libro))} onPress={() => setLibro(l)} lleno />
+        ))}
+      </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs }}>
         {['Fe', 'Esperanza', 'Perdón', 'Familia'].map((x) => (
           <Chip
@@ -586,6 +618,7 @@ function DemoFilaEnlace() {
       <FilaEnlace titulo="David" detalle="El rey en medio: catorce y catorce" icono={FlameIcon} onPress={nada} />
       <FilaEnlace titulo="Rut" detalle="La moabita, bisabuela de David" icono={FlameIcon} onPress={nada} separada />
       <FilaEnlace titulo="Sin ícono" detalle="Solo título, detalle y la flecha" onPress={nada} separada />
+      <FilaEnlace titulo="En círculo" detalle="circulo, sin flecha: listas para elegir" icono={FlameIcon} circulo flecha={false} onPress={nada} separada />
     </Tarjeta>
   );
 }

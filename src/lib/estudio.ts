@@ -43,7 +43,7 @@ type Event =
   | { type: 'error'; message: string };
 
 export type TallerRequest = {
-  modo: 'preguntar' | 'sugerir' | 'revisar' | 'repaso' | 'ruleta' | 'maqueta' | 'corregir' | 'borrador' | 'cambiar' | 'practicar';
+  modo: 'preguntar' | 'sugerir' | 'revisar' | 'repaso' | 'ruleta' | 'maqueta' | 'corregir' | 'borrador' | 'cambiar' | 'practicar' | 'hoja';
   tipo: 'reflexion' | 'encuentro' | 'sermon';
   paso: 'pasaje' | 'idea' | 'bosquejo' | 'revisar';
   plantilla?: string;
@@ -58,7 +58,7 @@ export type TallerRequest = {
   investigacion?: string;
   direccion?: string;
   minutos?: number;
-  /** Solo «cambiar»: lo que la persona pide cambiar. */
+  /** «cambiar»: lo que la persona pide cambiar. «hoja»: lo que pregunta mientras escribe en la hoja libre. */
   pedido?: string;
 };
 

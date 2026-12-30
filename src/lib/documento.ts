@@ -49,11 +49,12 @@ const lineas = (s?: string) =>
     .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim())
     .filter(Boolean);
 
+/** Los párrafos de una parte, sin las notas entre corchetes, que son solo para quien prepara (notaPropia). */
 const parrafos = (s?: string) =>
   (s ?? '')
     .split(/\n\s*\n/)
     .map((p) => p.trim())
-    .filter(Boolean);
+    .filter((p) => p && !/^\[[^[\]]+\]$/.test(p));
 
 /** Introducción y conclusión por su nombre; en un sermón, lo de en medio son los puntos. */
 function rolDe(m: Mensaje, s: Seccion): Rol {
