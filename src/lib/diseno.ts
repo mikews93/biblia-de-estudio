@@ -128,6 +128,8 @@ export function papel(colors: Colors) {
     letra: { fontFamily: serif, fontSize: 18, lineHeight: 29 },
     /** La línea al lado de un versículo. */
     linea: colors.warm,
+    /** Una caja apenas marcada dentro de la página (las notas para uno mismo). */
+    suave: oscuro ? 'rgba(255,255,255,0.05)' : '#F7F4EE',
     sombra: { boxShadow: oscuro ? '0 1px 2px rgba(0,0,0,0.5)' : '0 1px 2px rgba(28,27,25,0.06), 0 12px 32px rgba(28,27,25,0.07)' },
     /** La barra flotante: grafito en claro, superficie alta en oscuro. */
     barra: oscuro ? '#2C2B29' : '#23211E',

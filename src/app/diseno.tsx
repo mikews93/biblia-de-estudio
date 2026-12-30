@@ -435,9 +435,21 @@ const VOZ: [string, string][] = [
 function DemoVentana() {
   const colors = useColors();
   const [abierta, setAbierta] = useState(false);
+  const [abajo, setAbajo] = useState(false);
   return (
     <>
-      <Boton label="Abrir una ventana" variante="contorno" tamano="chico" onPress={() => setAbierta(true)} style={{ alignSelf: 'flex-start' }} />
+      <FilaBotones>
+        <Boton label="Abrir una ventana" variante="contorno" tamano="chico" onPress={() => setAbierta(true)} />
+        <Boton label="Hoja desde abajo" variante="contorno" tamano="chico" onPress={() => setAbajo(true)} />
+      </FilaBotones>
+      {abajo && (
+        <Ventana onClose={() => setAbajo(false)} abajo cerrar={false}>
+          <Text style={[tipo.sobretitulo, { color: colors.warm }]}>EN EL PUNTO I</Text>
+          <Text style={{ fontFamily: serif, fontSize: 24, color: colors.text }}>Traer a la hoja</Text>
+          <FilaEnlace titulo="Versículo" detalle="De cualquier versión, con su cita" icono={FlameIcon} circulo flecha={false} onPress={nada} />
+          <FilaEnlace titulo="Comentario" detalle="Ícono en círculo y sin flecha" icono={FlameIcon} circulo flecha={false} separada onPress={nada} />
+        </Ventana>
+      )}
       {abierta && (
         <Ventana onClose={() => setAbierta(false)}>
           <Text style={[tipo.sobretitulo, { color: colors.warm }]}>QUÉ SIGNIFICA SU NOMBRE</Text>
@@ -550,6 +562,12 @@ function DemoChips() {
           <Chip key={l} label={l} elegido={libro === l} onPress={() => setLibro(l)} />
         ))}
       </View>
+      {/* lleno: la elegida rellena de grafito, para filtrar una lista (Todas · Borradores · Predicados del Taller). */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs }}>
+        {['Todas', 'Borradores', 'Predicados'].map((l) => (
+          <Chip key={l} label={l} elegido={libro === l || (l === 'Todas' && !['Borradores', 'Predicados'].includes(libro))} onPress={() => setLibro(l)} lleno />
+        ))}
+      </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs }}>
         {['Fe', 'Esperanza', 'Perdón', 'Familia'].map((x) => (
           <Chip
@@ -600,6 +618,7 @@ function DemoFilaEnlace() {
       <FilaEnlace titulo="David" detalle="El rey en medio: catorce y catorce" icono={FlameIcon} onPress={nada} />
       <FilaEnlace titulo="Rut" detalle="La moabita, bisabuela de David" icono={FlameIcon} onPress={nada} separada />
       <FilaEnlace titulo="Sin ícono" detalle="Solo título, detalle y la flecha" onPress={nada} separada />
+      <FilaEnlace titulo="En círculo" detalle="circulo, sin flecha: listas para elegir" icono={FlameIcon} circulo flecha={false} onPress={nada} separada />
     </Tarjeta>
   );
 }

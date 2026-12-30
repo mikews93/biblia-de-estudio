@@ -132,7 +132,7 @@ for (const tema of ['claro', 'oscuro']) {
   }
 
   await p.getByTestId('hoja-pregunta').click();
-  const caja = p.getByPlaceholder('Pregunta sobre el pasaje o tu mensaje').filter({ visible: true });
+  const caja = p.getByPlaceholder('Pregunta lo que quieras').filter({ visible: true });
   await caja.fill('¿Por qué es tan fuerte que el padre corra?');
   await caja.press('Enter');
   await visible(p, /Respuesta simulada de la hoja/).waitFor();
@@ -150,7 +150,7 @@ const ctx = await contexto('claro', { viewport: { width: 1440, height: 900 }, de
 const p = await ctx.newPage();
 await p.goto(`${BASE}/taller/padre`);
 await p.getByLabel('Título del mensaje').waitFor();
-const caja = p.getByPlaceholder('Pregunta sobre el pasaje o tu mensaje').filter({ visible: true });
+const caja = p.getByPlaceholder('Pregunta lo que quieras').filter({ visible: true });
 await caja.fill('¿Por qué es tan fuerte que el padre corra?');
 await caja.press('Enter');
 await visible(p, /Respuesta simulada de la hoja/).waitFor();

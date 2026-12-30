@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { confirm } from '@/components/comunidad/confirm';
-import { Boton, BotonIcono, Campo, Chips, FilaBotones, FilaEnlace, Segmentos, Tarjeta, TextoError, TituloSeccion, espacio, papel, tipo } from '@/components/ds';
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, DocumentIcon, ListenIcon, LiveIcon, MinusIcon, PlayIcon, PlusIcon, ScreenIcon } from '@/components/icons';
+import { Boton, BotonIcono, Campo, Chips, FilaBotones, FilaEnlace, Segmentos, Tarjeta, TextoError, TituloSeccion, espacio, papel } from '@/components/ds';
+import { ArrowDownIcon, ArrowUpIcon, CheckIcon, MinusIcon, PlusIcon, ScreenIcon } from '@/components/icons';
 import PublicarEvento from '@/components/evento/Publicar';
 import RetoDelMensaje from '@/components/reto/RetoDelMensaje';
 import { useAction } from '@/components/comunidad/ui';
@@ -77,17 +77,27 @@ export default function BosquejoScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: p.fondo }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: tr('Bosquejo'), headerStyle: { backgroundColor: p.fondo }, headerShadowVisible: false }} />
-      <Text style={[styles.kicker, { color: colors.warm }]}>
-        {[tr(tipoInfo(m.tipo).nombre), pasajeLabel(m.pasaje, books)].filter(Boolean).join(' · ').toUpperCase()}
-      </Text>
-      <Text style={[tipo.titulo, { color: colors.text, marginTop: 4 }]}>{tituloDe(m, books)}</Text>
-      <Text style={{ color: colors.muted, marginTop: 4 }}>
-        {minutos ? tr('Unos {n} min en total', { n: String(minutos) }) : tr('Todavía sin escribir')}
-        {m.terminado ? ` · ${tr('terminado el {fecha}', { fecha: fechaLarga(m.terminado) })}` : ''}
+      <Stack.Screen
+        options={{
+          title: tr('Bosquejo'),
+          headerStyle: { backgroundColor: p.fondo },
+          headerShadowVisible: false,
+          headerTitleAlign: 'left',
+          headerTitle: () => <Text style={[styles.kicker, { color: colors.muted }]}>{tr('BOSQUEJO')}</Text>,
+        }}
+      />
+      <Text style={[styles.titulo, { color: colors.text }]}>{tituloDe(m, books)}</Text>
+      <Text style={{ color: colors.muted, fontSize: 13.5, marginTop: 6 }}>
+        {[
+          m.pasaje ? pasajeLabel(m.pasaje, books) : tr(tipoInfo(m.tipo).nombre),
+          minutos ? tr('unos {n} minutos', { n: String(minutos) }) : tr('todavía sin escribir'),
+          m.terminado ? tr('terminado el {fecha}', { fecha: fechaLarga(m.terminado) }) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </Text>
 
-      <View style={[styles.hoja, { backgroundColor: p.pagina, borderColor: colors.border }, p.sombra]}>
+      <View style={styles.hoja}>
         {intro && (intro.texto.trim() || intro.paraGrupo) ? (
           <Fila titulo={intro.titulo} minutos={intro.minutos} onMinutos={(n) => ajustarSeccion(m.id, intro.id, { minutos: n })} />
         ) : null}
@@ -113,6 +123,25 @@ export default function BosquejoScreen() {
       </View>
       <Boton label={tr('Volver a la hoja')} variante="quieto" tamano="chico" onPress={() => router.back()} style={{ alignSelf: 'flex-start', marginTop: espacio.xs }} />
 
+      <TituloSeccion>{tr('Con lo que escribiste')}</TituloSeccion>
+      {/* Como en el boceto: una rejilla de dos columnas, solo texto, separada por rayas finas. */}
+      <View style={styles.rejilla}>
+        {[
+          { t: tr('Presentar'), d: tr('Una parte a la vez, con reloj'), r: `/taller/${m.id}/presentar` },
+          { t: tr('Guiar en vivo'), d: tr('Lo siguen en su teléfono'), r: `/vivo?taller=${m.id}` },
+          { t: tr('Documento'), d: tr('PDF o Word'), r: `/taller/${m.id}/documento?desde=editor` },
+          { t: tr('Escuchar'), d: tr('Para practicar'), r: `/taller/${m.id}/borrador` },
+        ].map((c) => (
+          <View key={c.r} style={styles.celda}>
+            <FilaEnlace titulo={c.t} detalle={c.d} separada plana flecha={false} onPress={() => ir(c.r)} />
+          </View>
+        ))}
+      </View>
+
+      <PublicarEvento m={m} books={books} />
+      <RetoDelMensaje m={m} />
+      {m.tipo === 'encuentro' && <HojaParaElGrupo m={m} books={books} />}
+      <Compartir m={m} books={books} />
       <TituloSeccion>{tr('Qué es')}</TituloSeccion>
       <Segmentos options={TIPOS_HOJA.map((o) => ({ ...o, label: tr(o.label) }))} value={m.tipo} onChange={(t) => actualizarMensaje(m.id, { tipo: t })} />
       <Campo
@@ -123,18 +152,6 @@ export default function BosquejoScreen() {
         style={{ marginTop: espacio.m }}
       />
 
-      <TituloSeccion>{tr('Con lo que escribiste')}</TituloSeccion>
-      <Tarjeta style={{ padding: 0, overflow: 'hidden' }}>
-        <FilaEnlace titulo={tr('Presentar')} detalle={tr('Pantalla completa, una parte a la vez, con reloj')} icono={PlayIcon} onPress={() => ir(`/taller/${m.id}/presentar`)} />
-        <FilaEnlace titulo={tr('Guiar en vivo con el grupo')} detalle={tr('Cada uno lee en su teléfono y tú llevas las partes')} icono={LiveIcon} separada onPress={() => ir(`/vivo?taller=${m.id}`)} />
-        <FilaEnlace titulo={tr('Documento')} detalle={tr('Para imprimir, guardar en PDF o abrir en Word')} icono={DocumentIcon} separada onPress={() => ir(`/taller/${m.id}/documento?desde=editor`)} />
-        <FilaEnlace titulo={tr('Escuchar y practicar')} detalle={tr('Léelo de corrido, pide cambios a la IA o escúchalo')} icono={ListenIcon} separada onPress={() => ir(`/taller/${m.id}/borrador`)} />
-      </Tarjeta>
-
-      <PublicarEvento m={m} books={books} />
-      <RetoDelMensaje m={m} />
-      {m.tipo === 'encuentro' && <HojaParaElGrupo m={m} books={books} />}
-      <Compartir m={m} books={books} />
 
       <View style={{ marginTop: espacio.xl, gap: espacio.s }}>
         {m.terminado ? (
@@ -195,21 +212,21 @@ function Fila({
   const colors = useColors();
   return (
     <View style={[styles.fila, { borderColor: colors.border }]}>
-      <Text style={[styles.numero, { color: colors.muted }]}>{numero ? `${numero}.` : ''}</Text>
+      <Text style={[styles.numero, { color: colors.warm }]}>{numero ? `${numero}.` : ''}</Text>
       <Text style={[styles.filaTitulo, { color: colors.text }]} numberOfLines={2}>
         {titulo}
       </Text>
       {onMinutos && (
         <View style={styles.minutos}>
           <BotonIcono icono={MinusIcon} variante="nada" tamano={30} onPress={() => onMinutos(Math.max(1, minutos - 1))} accessibilityLabel={tr('Un minuto menos')} />
-          <Text style={{ color: colors.text, fontVariant: ['tabular-nums'], minWidth: 44, textAlign: 'center' }}>{tr('{n} min', { n: String(minutos) })}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, fontVariant: ['tabular-nums'], minWidth: 40, textAlign: 'center' }}>{tr('{n} min', { n: String(minutos) })}</Text>
           <BotonIcono icono={PlusIcon} variante="nada" tamano={30} onPress={() => onMinutos(minutos + 1)} accessibilityLabel={tr('Un minuto más')} />
         </View>
       )}
       {(onSubir || onBajar) && (
         <View style={styles.orden}>
-          <BotonIcono icono={ArrowUpIcon} variante="suave" tamano={30} onPress={() => onSubir?.()} accessibilityLabel={tr('Subir el punto')} style={!onSubir && { opacity: 0.3 }} />
-          <BotonIcono icono={ArrowDownIcon} variante="suave" tamano={30} onPress={() => onBajar?.()} accessibilityLabel={tr('Bajar el punto')} style={!onBajar && { opacity: 0.3 }} />
+          <BotonIcono icono={ArrowUpIcon} variante="nada" tamano={28} onPress={() => onSubir?.()} accessibilityLabel={tr('Subir el punto')} style={!onSubir && { opacity: 0.3 }} />
+          <BotonIcono icono={ArrowDownIcon} variante="nada" tamano={28} onPress={() => onBajar?.()} accessibilityLabel={tr('Bajar el punto')} style={!onBajar && { opacity: 0.3 }} />
         </View>
       )}
     </View>
@@ -316,11 +333,14 @@ function Compartir({ m, books }: { m: Mensaje; books: Book[] }) {
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 80, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
-  hoja: { borderRadius: 4, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 10, marginTop: espacio.l },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  numero: { fontFamily: serif, fontWeight: '700', fontSize: 17, width: 34 },
-  filaTitulo: { flex: 1, fontFamily: serif, fontSize: 17, lineHeight: 23, fontWeight: '700' },
+  kicker: { fontSize: 11, fontWeight: '600', letterSpacing: 1.5 },
+  titulo: { fontFamily: serif, fontSize: 30, lineHeight: 36, fontWeight: '400', letterSpacing: -0.3 },
+  hoja: { marginTop: espacio.l },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  numero: { fontFamily: serif, fontStyle: 'italic', fontSize: 15, width: 30 },
+  filaTitulo: { flex: 1, fontFamily: serif, fontSize: 18, lineHeight: 24, fontWeight: '400' },
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
+  celda: { width: '47%', flexGrow: 1 },
   minutos: { flexDirection: 'row', alignItems: 'center' },
   orden: { flexDirection: 'row', gap: 4 },
   hojaTitulo: { fontSize: 12, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 12, marginBottom: 4 },

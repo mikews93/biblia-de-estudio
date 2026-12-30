@@ -15,7 +15,7 @@ const guardado = (page: Page, texto: string) =>
 async function abrirPregunta(page: Page) {
   const boton = page.getByTestId('hoja-pregunta');
   if (await boton.isVisible()) await boton.click();
-  return page.getByPlaceholder('Pregunta sobre el pasaje o tu mensaje').filter({ visible: true });
+  return page.getByPlaceholder('Pregunta lo que quieras').filter({ visible: true });
 }
 
 test('una hoja en blanco: se escribe libre con puntos, versículo y nota, se conserva y el bosquejo sale de los puntos', async ({ page }) => {

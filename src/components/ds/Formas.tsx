@@ -255,6 +255,7 @@ export function Chip({
   icono: Icono,
   rol = 'radio',
   testID,
+  lleno,
 }: {
   label: string;
   elegido?: boolean;
@@ -263,9 +264,13 @@ export function Chip({
   /** «radio» si se elige una sola; «checkbox» si varias. */
   rol?: 'radio' | 'checkbox';
   testID?: string;
+  /** Elegida va rellena de grafito con la letra clara (filtros de una lista, como en el Taller). */
+  lleno?: boolean;
 }) {
   const colors = useColors();
   const { escala, onPressIn, onPressOut } = useHundir(0.94);
+  const relleno = elegido && lleno;
+  const tinta = relleno ? colors.background : elegido ? colors.accent : colors.text;
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -277,12 +282,15 @@ export function Chip({
       testID={testID}
       style={[
         styles.chip,
-        { borderColor: elegido ? colors.accent : colors.border, backgroundColor: elegido ? colors.accentSoft : 'transparent' },
+        {
+          borderColor: relleno ? colors.text : elegido ? colors.accent : colors.border,
+          backgroundColor: relleno ? colors.text : elegido ? colors.accentSoft : 'transparent',
+        },
         { transform: [{ scale: escala }] },
       ]}
     >
-      {Icono && <Icono color={elegido ? colors.accent : colors.muted} size={15} strokeWidth={2} />}
-      <Text style={{ color: elegido ? colors.accent : colors.text, fontWeight: elegido ? '700' : '500', fontSize: 14 }}>{label}</Text>
+      {Icono && <Icono color={elegido ? tinta : colors.muted} size={15} strokeWidth={2} />}
+      <Text style={{ color: tinta, fontWeight: elegido ? (relleno ? '600' : '700') : '500', fontSize: 14 }}>{label}</Text>
     </AnimatedPressable>
   );
 }
@@ -455,6 +463,9 @@ export function FilaEnlace({
   onPress,
   separada,
   accessibilityLabel,
+  circulo,
+  flecha = true,
+  plana,
 }: {
   titulo: string;
   detalle?: string;
@@ -462,6 +473,12 @@ export function FilaEnlace({
   onPress: () => void;
   separada?: boolean;
   accessibilityLabel?: string;
+  /** El ícono dentro de un círculo suave (listas para elegir qué traer). */
+  circulo?: boolean;
+  /** La flecha de la derecha (por defecto sí). */
+  flecha?: boolean;
+  /** Sin margen a los lados, para rejillas de texto (el bosquejo del Taller). */
+  plana?: boolean;
 }) {
   const colors = useColors();
   const { escala, onPressIn, onPressOut } = useHundir(0.985);
@@ -477,13 +494,20 @@ export function FilaEnlace({
         (pressed || hovered) && { backgroundColor: colors.accentSoft },
       ]}
     >
-      <Animated.View style={[styles.filaEnlace, { transform: [{ scale: escala }] }]}>
-        {Icono && <Icono color={colors.warm} size={18} />}
+      <Animated.View style={[styles.filaEnlace, plana && { paddingHorizontal: 0 }, { transform: [{ scale: escala }] }]}>
+        {Icono &&
+          (circulo ? (
+            <View style={[styles.circulo, { backgroundColor: colors.warmSoft }]}>
+              <Icono color={colors.warm} size={18} />
+            </View>
+          ) : (
+            <Icono color={colors.warm} size={18} />
+          ))}
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={[tipo.cuerpo, { color: colors.text, fontWeight: '600', fontSize: 15, lineHeight: 21 }]}>{titulo}</Text>
           {detalle && <Text style={[tipo.nota, { color: colors.muted }]}>{detalle}</Text>}
         </View>
-        <ChevronRightIcon color={colors.muted} size={15} strokeWidth={2} />
+        {flecha && <ChevronRightIcon color={colors.muted} size={15} strokeWidth={2} />}
       </Animated.View>
     </Pressable>
   );
@@ -553,6 +577,7 @@ const styles = StyleSheet.create({
   segmento: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: alto.botonChico },
   pista: { width: 48, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
   bolita: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' },
+  circulo: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   filaEnlace: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.s, paddingHorizontal: espacio.m },
   filaInterruptor: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, minHeight: alto.icono },
 });

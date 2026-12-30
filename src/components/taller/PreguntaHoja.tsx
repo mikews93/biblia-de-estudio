@@ -8,7 +8,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import AskBar from '@/components/AskBar';
 import Welcome from '@/components/comunidad/Welcome';
-import { Boton, BotonIcono, Chip, FilaBotones, espacio, papel } from '@/components/ds';
+import { Boton, BotonIcono, Chip, FilaBotones, espacio } from '@/components/ds';
 import { CloseIcon, CopyIcon, PlusIcon, SparkIcon } from '@/components/icons';
 import { NeedsConnection } from '@/components/SinConexion';
 import { Markdown, SourcePeek, Sources } from '@/components/StudyText';
@@ -33,9 +33,11 @@ type Props = {
   onInsertar: (bloques: Bloque[]) => void;
   onElegirPasaje: () => void;
   onClose: () => void;
+  /** El pasaje dicho para leer («Lucas 15:20»), bajo el título. */
+  sobre?: string;
 };
 
-export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onElegirPasaje, onClose }: Props) {
+export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onElegirPasaje, onClose, sobre }: Props) {
   const colors = useColors();
   const { settings } = useSettings();
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -133,11 +135,13 @@ export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onE
   return (
     <View style={[styles.panel, { backgroundColor: colors.background }]}>
       <View style={[styles.cabeza, { borderColor: colors.border }]}>
-        <SparkIcon color={colors.warm} size={16} />
-        <Text style={[styles.titulo, { color: colors.text }]}>{tr('Pregunta')}</Text>
-        <Text style={{ color: colors.muted, fontSize: 12.5, flex: 1 }} numberOfLines={1}>
-          {tr('con las fuentes de Zarza')}
-        </Text>
+        <SparkIcon color={colors.warm} size={18} />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.titulo, { color: colors.text }]}>{tr('Pregunta')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12.5 }} numberOfLines={1}>
+            {sobre ? tr('Sobre {pasaje}', { pasaje: sobre }) : tr('con las fuentes de Zarza')}
+          </Text>
+        </View>
         <BotonIcono icono={CloseIcon} variante="nada" tamano={36} onPress={onClose} accessibilityLabel={tr('Cerrar')} />
       </View>
 
@@ -174,7 +178,7 @@ export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onE
                   <Text style={{ color: colors.muted, fontSize: 14 }}>{tr('Buscando en el pasaje y las fuentes…')}</Text>
                 </View>
               ) : (
-                <View style={[styles.respuesta, { borderColor: colors.border, backgroundColor: papel(colors).pagina }]}>
+                <View style={styles.respuesta}>
                   <Markdown text={t.text} colors={colors} escribiendo={busy && i === turns.length - 1} sources={t.sources} onCite={setPeek} />
                   {!!t.text && (!busy || i < turns.length - 1) && (
                     <>
@@ -184,7 +188,7 @@ export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onE
                           label={tr('Insertar en la hoja')}
                           icono={PlusIcon}
                           tamano="chico"
-                          variante="secundario"
+                          variante="primario"
                           testID="hoja-insertar"
                           onPress={() => {
                             tocar('taller', 'hoja-insertar');
@@ -226,18 +230,18 @@ export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onE
 
       {!!p && (
         <View style={{ paddingHorizontal: espacio.m, paddingTop: espacio.xs }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio.xs }} keyboardShouldPersistTaps="handled">
+          <View style={styles.ideas}>
             {ideas.map((idea) => (
               <Chip key={idea} label={idea} onPress={() => preguntar(idea)} />
             ))}
-          </ScrollView>
+          </View>
         </View>
       )}
       <AskBar
         value={q}
         onChange={setQ}
         onSend={() => preguntar(q)}
-        placeholder={tr('Pregunta sobre el pasaje o tu mensaje')}
+        placeholder={tr('Pregunta lo que quieras')}
         busy={busy}
         onStop={() => {
           control.current?.abort();
@@ -254,9 +258,11 @@ export default function PreguntaHoja({ mensaje, punto, pregunta, onInsertar, onE
 const styles = StyleSheet.create({
   panel: { flex: 1, minHeight: 0 },
   cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, paddingHorizontal: espacio.m, paddingTop: espacio.s, paddingBottom: espacio.xs, borderBottomWidth: StyleSheet.hairlineWidth },
-  titulo: { fontFamily: serif, fontSize: 19, fontWeight: '700' },
+  titulo: { fontFamily: serif, fontSize: 21, fontWeight: '400' },
   cuerpo: { paddingHorizontal: espacio.m, paddingBottom: espacio.l },
-  yo: { alignSelf: 'flex-end', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, marginTop: espacio.m, maxWidth: '88%' },
+  yo: { alignSelf: 'flex-end', borderRadius: 18, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 10, marginTop: espacio.m, maxWidth: '88%' },
   esperando: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs, paddingVertical: espacio.m },
-  respuesta: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10 },
+  // La respuesta va como texto sobre el fondo, sin caja, igual que en el boceto; sus fuentes quedan como notas al pie.
+  respuesta: { paddingVertical: 6 },
+  ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.xs },
 });

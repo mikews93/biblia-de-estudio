@@ -6,7 +6,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
-import { BarraFlotante, Boton, BotonIcono, FilaEnlace, Tarjeta, Ventana, espacio, papel, tipo } from '@/components/ds';
+import { BarraFlotante, Boton, BotonIcono, Campo, FilaEnlace, Ventana, espacio, papel, tipo } from '@/components/ds';
 import {
   BooksIcon,
   InterlinearIcon,
@@ -30,7 +30,7 @@ import { dinamica } from '@/lib/dinamicas';
 import { type Bloque, type TipoBloque, bloque, insertar, puntosDe, romano } from '@/lib/hoja';
 import { versiculoParaHoja } from '@/lib/hojaVersiculo';
 import { t as tr } from '@/lib/i18n';
-import { type Pasaje, actualizarHoja, actualizarMensaje, duracion, hojaDe, pasajeLabel, tipoInfo, useTaller } from '@/lib/taller';
+import { type Pasaje, actualizarHoja, actualizarMensaje, hojaDe, pasajeLabel, tipoInfo, useTaller } from '@/lib/taller';
 import { useTecladoPanel, useTecladoPantalla } from '@/lib/teclado';
 import { serif, useColors, useSettings } from '@/lib/theme';
 import { tocar } from '@/lib/toques';
@@ -143,6 +143,13 @@ export default function HojaScreen() {
     setPregunta({ abierta: true, pedida });
   };
 
+  // El número del punto donde está el cursor (o el último), para decir dónde cae lo que se trae.
+  const puntoNumero = useMemo(() => {
+    if (!hoja) return 0;
+    const i = foco ? hoja.findIndex((b) => b.id === foco) : hoja.length - 1;
+    return hoja.slice(0, i + 1).filter((b) => b.tipo === 'punto').length;
+  }, [hoja, foco]);
+
   const puntoActual = useMemo(() => {
     if (!hoja) return undefined;
     const i = foco ? hoja.findIndex((b) => b.id === foco) : hoja.length - 1;
@@ -228,7 +235,7 @@ export default function HojaScreen() {
 
   const barra = (
     <BarraFlotante
-      style={[styles.barra, { bottom: (Platform.OS === 'web' ? 16 : 20) + teclado }]}
+      style={[styles.barra, { bottom: 22 + teclado }]}
       herramientas={[
         { icono: PuntoIcon, label: tr('Punto'), onPress: () => nuevo('punto'), testID: 'hoja-punto' },
         { icono: VersoIcon, label: tr('Versículo'), onPress: () => setVerso({ despuesDe: foco }), testID: 'hoja-versiculo' },
@@ -250,6 +257,7 @@ export default function HojaScreen() {
       }}
       onElegirPasaje={() => setElegirPasaje(true)}
       onClose={() => setPregunta({ abierta: false, pedida: null })}
+      sobre={m.pasaje ? pasajeLabel(m.pasaje, books) : undefined}
     />
   );
 
@@ -260,13 +268,14 @@ export default function HojaScreen() {
           title: '',
           headerStyle: { backgroundColor: p.fondo },
           headerShadowVisible: false,
+          headerTitleAlign: 'center',
           headerTitle: () => (
-            <Text style={{ color: colors.muted, fontSize: 13 }}>
+            <Text style={{ color: colors.muted, fontSize: 12 }}>
               {tr('Guardado')}
               {palabras ? ` · ${palabras === 1 ? tr('1 palabra') : tr('{n} palabras', { n: palabras.toLocaleString('es') })}` : ''}
             </Text>
           ),
-          headerRight: () => <Boton label={tr('Bosquejo')} variante="secundario" tamano="chico" onPress={abrirBosquejo} style={{ marginRight: 8 }} testID="abrir-bosquejo" />,
+          headerRight: () => <Boton label={tr('Bosquejo')} variante="quieto" tamano="chico" onPress={abrirBosquejo} style={{ marginRight: 4 }} testID="abrir-bosquejo" />,
         }}
       />
       {ancho ? (
@@ -292,7 +301,12 @@ export default function HojaScreen() {
       {traer && (
         <TraerVentana
           tipo={m.tipo}
+          enPunto={puntoNumero}
           onClose={() => setTraer(null)}
+          onBuscar={(texto) => {
+            setTraer(null);
+            abrirPregunta(texto);
+          }}
           onElegir={(que) => {
             const donde = traer.despuesDe;
             setTraer(null);
@@ -357,27 +371,54 @@ const PEDIDOS = {
 type Pedido = keyof typeof PEDIDOS;
 type QueTraer = 'versiculo' | 'pregunta' | 'dinamica' | 'anuncio' | 'nota' | Pedido;
 
-function TraerVentana({ tipo: t, onElegir, onClose }: { tipo: string; onElegir: (q: QueTraer) => void; onClose: () => void }) {
+function TraerVentana({
+  tipo: t,
+  enPunto,
+  onElegir,
+  onBuscar,
+  onClose,
+}: {
+  tipo: string;
+  enPunto: number;
+  onElegir: (q: QueTraer) => void;
+  onBuscar: (texto: string) => void;
+  onClose: () => void;
+}) {
   const colors = useColors();
+  const [busca, setBusca] = useState('');
   const filas: { q: QueTraer; icono: (p: IconProps) => React.ReactNode; titulo: string; detalle: string }[] = [
-    { q: 'versiculo', icono: BooksIcon, titulo: tr('Versículo'), detalle: tr('Con su texto y su cita') },
+    { q: 'versiculo', icono: BooksIcon, titulo: tr('Versículo'), detalle: tr('De cualquier versión, con su cita') },
     { q: 'original', icono: InterlinearIcon, titulo: tr('Palabra original'), detalle: tr('Del hebreo o del griego, explicada') },
     { q: 'comentario', icono: CommentaryIcon, titulo: tr('Comentario'), detalle: tr('Lo que dicen los comentarios del pasaje') },
     { q: 'clasico', icono: LecternIcon, titulo: tr('Sermón clásico'), detalle: tr('Cómo lo predicaron antes') },
     { q: 'pregunta', icono: PeopleIcon, titulo: tr('Pregunta para el grupo'), detalle: tr('La ven todos al presentar') },
     ...(t === 'sermon' ? [] : [{ q: 'dinamica' as const, icono: PeopleIcon, titulo: tr('Dinámica'), detalle: tr('Del catálogo, sin materiales') }]),
-    { q: 'nota', icono: NotaIcon, titulo: tr('Nota para ti'), detalle: tr('No sale en el documento') },
+    { q: 'diario', icono: NotaIcon, titulo: tr('De mi diario'), detalle: tr('Lo que escribiste en Medita y Vive') },
     { q: 'anuncio', icono: MegaphoneIcon, titulo: tr('Anuncio'), detalle: tr('Va al final, al presentar') },
   ];
+  const buscar = () => {
+    const q = busca.trim();
+    if (q) onBuscar(q);
+  };
   return (
-    <Ventana onClose={onClose}>
-      <Text style={[tipo.titulo, { color: colors.text }]}>{tr('Traer a la hoja')}</Text>
-      <Text style={{ color: colors.muted, fontSize: 14, marginTop: 4, marginBottom: espacio.s }}>{tr('Lo que traes queda donde está el cursor.')}</Text>
-      <Tarjeta style={{ padding: 0, overflow: 'hidden' }}>
+    <Ventana onClose={onClose} abajo cerrar={false}>
+      <Text style={[styles.kicker, { color: colors.warm }]}>{enPunto ? tr('EN EL PUNTO {n}', { n: romano(enPunto) }) : tr('EN LA HOJA')}</Text>
+      <Text style={[styles.traerTitulo, { color: colors.text }]}>{tr('Traer a la hoja')}</Text>
+      <Campo
+        value={busca}
+        onChangeText={setBusca}
+        placeholder={tr('Una cita, una palabra o un tema')}
+        onSubmitEditing={buscar}
+        returnKeyType="search"
+        accessibilityLabel={tr('Buscar qué traer')}
+        style={{ marginTop: espacio.s, marginBottom: espacio.xs }}
+      />
+      <View>
         {filas.map((f, i) => (
-          <FilaEnlace key={f.q} titulo={f.titulo} detalle={f.detalle} icono={f.icono} separada={i > 0} onPress={() => onElegir(f.q)} />
+          <FilaEnlace key={f.q} titulo={f.titulo} detalle={f.detalle} icono={f.icono} circulo flecha={false} separada={i > 0} onPress={() => onElegir(f.q)} />
         ))}
-      </Tarjeta>
+      </View>
+      <Text style={{ color: colors.muted, fontSize: 12.5, textAlign: 'center', marginTop: espacio.s }}>{tr('En el computador, escribe «/» en la hoja.')}</Text>
     </Ventana>
   );
 }
@@ -459,7 +500,7 @@ function BloqueVista({ b, n, solo, primero, refs, onChange, onFocus, onBorrar }:
   if (b.tipo === 'punto')
     return (
       <View style={styles.punto}>
-        <Text style={[styles.numero, { color: colors.muted }]}>{romano(n)}.</Text>
+        <Text style={[styles.numero, { color: colors.warm }]}>{romano(n)}.</Text>
         <TextInput {...comun} placeholder={tr('Título del punto')} style={[styles.puntoTexto, { color: colors.text }, alto]} accessibilityLabel={tr('Punto {n}', { n: String(n) })} />
       </View>
     );
@@ -472,12 +513,12 @@ function BloqueVista({ b, n, solo, primero, refs, onChange, onFocus, onBorrar }:
     );
   if (b.tipo === 'nota')
     return (
-      <View style={[styles.nota, { backgroundColor: colors.warmSoft }]}>
+      <View style={[styles.nota, { backgroundColor: p.suave }]}>
         <View style={styles.notaCabeza}>
-          <Text style={[styles.etiqueta, { color: colors.warm, flex: 1 }]}>{tr('SOLO PARA TI · NO SALE EN EL DOCUMENTO')}</Text>
+          <Text style={[styles.notaEtiqueta, { color: colors.muted, flex: 1 }]}>{tr('Solo para ti: no sale en el documento')}</Text>
           {!b.texto && quitar}
         </View>
-        <TextInput {...comun} placeholder={tr('Una nota para ti')} style={[styles.notaTexto, { color: colors.text }, alto]} accessibilityLabel={tr('Nota para ti')} />
+        <TextInput {...comun} placeholder={tr('Una nota para ti')} style={[styles.notaTexto, { color: colors.muted }, alto]} accessibilityLabel={tr('Nota para ti')} />
       </View>
     );
   if (b.tipo === 'pregunta' || b.tipo === 'anuncio')
@@ -516,28 +557,30 @@ function BloqueVista({ b, n, solo, primero, refs, onChange, onFocus, onBorrar }:
 }
 
 const styles = StyleSheet.create({
-  lienzo: { paddingHorizontal: 14, paddingTop: espacio.s, alignItems: 'center' },
-  pagina: { width: '100%', maxWidth: 720, borderRadius: 4, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 26, paddingTop: 28, paddingBottom: 40, minHeight: 520 },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
-  titulo: { fontFamily: serif, fontSize: 29, lineHeight: 36, fontWeight: '700', marginTop: 8, marginBottom: 10, padding: 0, borderWidth: 0 },
-  parrafo: { fontFamily: serif, fontSize: 18, lineHeight: 29, paddingVertical: 4, paddingHorizontal: 0, borderWidth: 0, minHeight: 33 },
-  punto: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 20, marginBottom: 2 },
-  numero: { fontFamily: serif, fontSize: 21, fontWeight: '700', minWidth: 30 },
-  puntoTexto: { flex: 1, fontFamily: serif, fontSize: 21, lineHeight: 28, fontWeight: '700', padding: 0, borderWidth: 0 },
-  verso: { borderLeftWidth: 2.5, paddingLeft: 16, marginVertical: 10 },
-  versoTexto: { fontFamily: serif, fontSize: 17.5, lineHeight: 28, fontStyle: 'italic', padding: 0, borderWidth: 0 },
-  cita: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 4 },
-  nota: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginVertical: 8 },
-  notaCabeza: { flexDirection: 'row', alignItems: 'center', minHeight: 22 },
-  etiqueta: { fontSize: 10, fontWeight: '800', letterSpacing: 0.9 },
-  notaTexto: { fontSize: 15.5, lineHeight: 23, padding: 0, marginTop: 2, borderWidth: 0 },
+  lienzo: { paddingHorizontal: 12, paddingTop: 4, alignItems: 'center' },
+  pagina: { width: '100%', maxWidth: 720, borderTopLeftRadius: 6, borderTopRightRadius: 6, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 26, paddingTop: 30, paddingBottom: 44, minHeight: 560 },
+  kicker: { fontSize: 11, fontWeight: '600', letterSpacing: 1.5 },
+  titulo: { fontFamily: serif, fontSize: 32, lineHeight: 38, fontWeight: '400', letterSpacing: -0.3, marginTop: 10, marginBottom: 14, padding: 0, borderWidth: 0 },
+  parrafo: { fontFamily: serif, fontSize: 18, lineHeight: 30, paddingVertical: 4, paddingHorizontal: 0, borderWidth: 0, minHeight: 34 },
+  punto: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 24, marginBottom: 4 },
+  numero: { fontFamily: serif, fontSize: 15, fontStyle: 'italic', minWidth: 22 },
+  puntoTexto: { flex: 1, fontFamily: serif, fontSize: 23, lineHeight: 30, fontWeight: '400', padding: 0, borderWidth: 0 },
+  verso: { borderLeftWidth: 2, paddingLeft: 16, marginVertical: 12 },
+  versoTexto: { fontFamily: serif, fontSize: 18, lineHeight: 29, fontStyle: 'italic', padding: 0, borderWidth: 0 },
+  cita: { fontSize: 11, fontWeight: '600', letterSpacing: 1.2, marginTop: 6 },
+  nota: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, marginVertical: 10 },
+  notaCabeza: { flexDirection: 'row', alignItems: 'center', minHeight: 20 },
+  notaEtiqueta: { fontSize: 12, fontStyle: 'italic' },
+  etiqueta: { fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
+  notaTexto: { fontSize: 13.5, lineHeight: 20, padding: 0, marginTop: 2, borderWidth: 0 },
   marcado: { marginVertical: 8 },
   preguntaTexto: { fontFamily: serif, fontSize: 17.5, lineHeight: 27, fontStyle: 'italic', padding: 0, borderWidth: 0 },
   dinamica: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, paddingLeft: 12, marginVertical: 8 },
+  traerTitulo: { fontFamily: serif, fontSize: 24, fontWeight: '400', marginTop: 4 },
   pie: { fontSize: 12.5, marginTop: espacio.s, textAlign: 'center' },
   situacion: { borderLeftWidth: 2, paddingLeft: espacio.s, marginBottom: espacio.s, gap: 2 },
   etiquetaBloque: { fontSize: 10.5, fontWeight: '700', letterSpacing: 1 },
-  barra: { position: 'absolute', left: 0, right: 0 },
+  barra: { position: 'absolute', left: 16, right: 16 },
   lateral: { width: 400, borderLeftWidth: StyleSheet.hairlineWidth },
   esquema: { width: 250, borderRightWidth: StyleSheet.hairlineWidth, padding: espacio.l },
   esquemaFila: { flexDirection: 'row', paddingVertical: 8 },

@@ -44,11 +44,11 @@ const fold = (s: string) =>
 
 type Inicio = { id: 'blanco' | 'ia' | 'sermon' | 'encuentro' | 'pasaje'; nombre: string; detalle: string };
 const INICIOS: Inicio[] = [
-  { id: 'blanco', nombre: 'En blanco', detalle: 'Escribe de corrido' },
-  { id: 'ia', nombre: 'Con la IA', detalle: 'Te escribe un borrador' },
-  { id: 'sermon', nombre: 'Sermón', detalle: 'Tres puntos' },
+  { id: 'blanco', nombre: 'En blanco', detalle: 'Solo la hoja' },
+  { id: 'ia', nombre: 'Con la IA', detalle: 'Te arma un borrador' },
+  { id: 'sermon', nombre: 'Sermón', detalle: '3 puntos' },
   { id: 'encuentro', nombre: 'Encuentro', detalle: 'Para la célula' },
-  { id: 'pasaje', nombre: 'Desde un pasaje', detalle: 'Elige el texto' },
+  { id: 'pasaje', nombre: 'Desde un pasaje', detalle: 'El de hoy u otro' },
 ];
 
 type Filtro = 'todas' | 'borradores' | 'predicados';
@@ -72,6 +72,7 @@ export default function TallerScreen() {
   const { width } = useWindowDimensions();
   const peligro = isDark(colors) ? PELIGRO.oscuro : PELIGRO.claro;
   const p = papel(colors);
+  const insets = useSafeAreaInsets();
 
   // Los terminados se abren en su documento; los borradores, en la hoja.
   const abrir = (m: Mensaje) => {
@@ -155,9 +156,10 @@ export default function TallerScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: p.fondo }}>
       <ScrollView style={{ backgroundColor: p.fondo }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-        <Stack.Screen options={{ title: tr('Taller') }} />
-        <View style={styles.cabeza}>
-          <Text style={[tipo.display, { color: colors.text, flex: 1 }]}>{tr('Taller')}</Text>
+        {/* Como la portada de Word: sin barra arriba, el nombre en serif y lo demás debajo. */}
+        <Stack.Screen options={{ title: tr('Taller'), headerShown: false }} />
+        <View style={[styles.cabeza, { paddingTop: insets.top + 18 }]}>
+          <Text style={[styles.titulo, { color: colors.text }]}>{tr('Taller')}</Text>
           {mensajes.length > 0 && (
             <BotonIcono icono={SearchIcon} variante="nada" onPress={() => setBuscando((b) => !b)} accessibilityLabel={tr('Buscar en tus hojas')} />
           )}
@@ -183,10 +185,14 @@ export default function TallerScreen() {
               style={styles.inicio}
             >
               <Miniatura id={i.id} />
-              <Text style={[styles.inicioNombre, { color: i.id === 'ia' ? colors.warm : colors.text }]}>{tr(i.nombre)}</Text>
-              <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
-                {tr(i.detalle)}
-              </Text>
+              <View style={{ gap: 1 }}>
+                <Text style={[styles.inicioNombre, { color: colors.text }]} numberOfLines={1}>
+                  {tr(i.nombre)}
+                </Text>
+                <Text style={{ color: colors.muted, fontSize: 11.5 }} numberOfLines={2}>
+                  {tr(i.detalle)}
+                </Text>
+              </View>
             </Tarjeta>
           ))}
         </ScrollView>
@@ -204,12 +210,12 @@ export default function TallerScreen() {
                   ['predicados', 'Predicados'],
                 ] as [Filtro, string][]
               ).map(([v, l]) => (
-                <Chip key={v} label={tr(l)} elegido={filtro === v} onPress={() => setFiltro(v)} rol="radio" />
+                <Chip key={v} label={tr(l)} elegido={filtro === v} onPress={() => setFiltro(v)} rol="radio" lleno />
               ))}
             </View>
             <View style={styles.rejilla}>
               {hojas.map((m) => (
-                <View key={m.id} style={{ width: `${100 / columnas}%`, padding: 6 }}>
+                <View key={m.id} style={{ width: `${100 / columnas}%`, paddingHorizontal: 7, paddingBottom: 20 }}>
                   <Deslizable
                     acciones={acciones(m)}
                     onPress={() => abrir(m)}
@@ -218,7 +224,7 @@ export default function TallerScreen() {
                   >
                     <PaginaReciente m={m} books={books} conBoton={conBoton} onMas={() => setOpciones(m)} />
                   </Deslizable>
-                  <EstadoHoja m={m} />
+                  <EstadoHoja m={m} books={books} />
                 </View>
               ))}
             </View>
@@ -295,51 +301,47 @@ export default function TallerScreen() {
 function Miniatura({ id }: { id: Inicio['id'] }) {
   const colors = useColors();
   const p = papel(colors);
-  const linea = (w: `${number}%`, fuerte?: boolean) => (
-    <View style={{ height: fuerte ? 4 : 3, width: w, borderRadius: 2, backgroundColor: fuerte ? colors.muted : colors.border, marginTop: fuerte ? 7 : 4 }} />
+  const linea = (w: `${number}%`) => <View style={{ height: 3, width: w, borderRadius: 2, backgroundColor: colors.border }} />;
+  const parte = (nombre: string) => (
+    <View key={nombre} style={{ gap: 4, marginTop: 3 }}>
+      <Text style={[styles.miniParte, { color: colors.warm }]}>{nombre}</Text>
+      {linea('92%')}
+      {linea('80%')}
+      {linea('60%')}
+    </View>
   );
+  if (id === 'ia')
+    return (
+      <View style={[styles.mini, styles.miniCentro, { backgroundColor: colors.warmSoft, borderColor: colors.warm }, p.sombra]}>
+        <SparkIcon color={colors.warm} size={22} />
+        <Text style={[styles.miniParte, { color: colors.warm, fontSize: 10, textAlign: 'center' }]}>{tr('Cuéntale el tema')}</Text>
+      </View>
+    );
   return (
-    <View style={[styles.mini, { backgroundColor: p.pagina, borderColor: colors.border }]}>
+    <View style={[styles.mini, { backgroundColor: p.pagina, borderColor: colors.border }, p.sombra]}>
       {id === 'blanco' && (
-        <View style={styles.miniCentro}>
-          <PlusIcon color={colors.muted} size={22} />
+        <View style={[styles.miniCentro, { flex: 1 }]}>
+          <PlusIcon color={colors.text} size={26} />
         </View>
       )}
-      {id === 'ia' && (
+      {id === 'sermon' && (
         <>
-          <SparkIcon color={colors.warm} size={16} />
-          {linea('80%')}
-          {linea('92%')}
-          {linea('70%')}
-          {linea('85%')}
-          {linea('60%')}
+          <Text style={[styles.miniNombre, { color: colors.text }]}>{tr('Sermón')}</Text>
+          {['I.', 'II.', 'III.'].map(parte)}
         </>
       )}
-      {id === 'sermon' &&
-        ['I', 'II', 'III'].map((n) => (
-          <View key={n} style={{ marginTop: n === 'I' ? 0 : 6 }}>
-            <Text style={{ fontFamily: serif, fontWeight: '700', fontSize: 9, color: colors.text }}>{n}.</Text>
-            {linea('86%')}
-          </View>
-        ))}
       {id === 'encuentro' && (
         <>
-          {linea('55%', true)}
-          {linea('90%')}
-          <Text style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 9, color: colors.muted, marginTop: 5 }}>¿…?</Text>
-          {linea('55%', true)}
-          {linea('80%')}
+          <Text style={[styles.miniNombre, { color: colors.text }]}>{tr('Encuentro')}</Text>
+          {[tr('Bienvenida'), tr('Palabra'), tr('Oración')].map(parte)}
         </>
       )}
       {id === 'pasaje' && (
         <>
-          <View style={{ borderLeftWidth: 2, borderLeftColor: colors.warm, paddingLeft: 5 }}>
-            {linea('90%')}
-            {linea('80%')}
-            {linea('60%')}
-          </View>
+          <Text style={{ fontSize: 6.5, letterSpacing: 0.7, color: colors.warm }}>{tr('LUCAS 15')}</Text>
+          <Text style={[styles.miniVerso, { color: colors.text, borderLeftColor: colors.warm }]}>{tr('Y como aún estuviese lejos, viólo su padre…')}</Text>
           {linea('90%')}
-          {linea('75%')}
+          {linea('70%')}
         </>
       )}
     </View>
@@ -366,13 +368,17 @@ function PaginaReciente({ m, books, conBoton, onMas }: { m: Mensaje; books: Book
         <Text style={[styles.paginaTitulo, { color: colors.text }]} numberOfLines={2}>
           {tituloDe(m, books)}
         </Text>
-        <Text style={[styles.paginaTexto, { color: colors.muted }]} numberOfLines={puntos.length ? 3 : 6}>
+        <Text style={[styles.paginaTexto, { color: colors.muted }]} numberOfLines={puntos.length ? 2 : 4}>
           {resumenDeHoja(hoja, 220)}
         </Text>
-        {puntos.slice(0, 3).map((b, i) => (
+        {puntos.slice(0, 2).map((b, i) => (
           <Text key={b.id} style={[styles.paginaPunto, { color: colors.text }]} numberOfLines={1}>
             {romano(i + 1)}. {b.texto}
           </Text>
+        ))}
+        {/* Como en una página de verdad vista de lejos: el resto del texto son rayas. */}
+        {(['95%', '88%', '70%'] as const).map((w) => (
+          <View key={w} style={{ height: 3, width: w, borderRadius: 2, backgroundColor: colors.border }} />
         ))}
       </View>
     </View>
@@ -380,13 +386,23 @@ function PaginaReciente({ m, books, conBoton, onMas }: { m: Mensaje; books: Book
 }
 
 /** Debajo de la miniatura, fuera de lo que se desliza: si es borrador y cuándo se tocó, o cuántas veces se predicó. */
-function EstadoHoja({ m }: { m: Mensaje }) {
+function EstadoHoja({ m, books }: { m: Mensaje; books: Book[] }) {
   const colors = useColors();
   const veces = m.ocasiones?.length ?? 0;
+  const cuando = ago(m.actualizado);
   return (
-    <Text style={{ color: colors.muted, fontSize: 12, marginTop: 6, paddingHorizontal: 2 }} numberOfLines={1}>
-      {esTerminado(m) ? (veces ? tr('Predicado {n} veces', { n: String(veces) }).replace(/^Predicado 1 veces$/, tr('Predicado una vez')) : tr('Terminado')) : `${tr('Borrador')} · ${ago(m.actualizado)}`}
-    </Text>
+    <View style={{ marginTop: 8, paddingHorizontal: 2, gap: 1 }}>
+      <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600', lineHeight: 18 }} numberOfLines={2}>
+        {tituloDe(m, books)}
+      </Text>
+      <Text style={{ color: colors.muted, fontSize: 12 }} numberOfLines={1}>
+        {esTerminado(m)
+          ? veces
+            ? tr('Predicado {n} veces', { n: String(veces) }).replace(/^Predicado 1 veces$/, tr('Predicado una vez'))
+            : tr('Terminado')
+          : cuando.charAt(0).toUpperCase() + cuando.slice(1)}
+      </Text>
+    </View>
   );
 }
 
@@ -465,20 +481,24 @@ function AvisoBorrado({ titulo, terminado, deshacer, confirmar, onFin }: { titul
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 80, maxWidth: 960, width: '100%', alignSelf: 'center' },
   cabeza: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+  kicker: { fontSize: 11, fontWeight: '600', letterSpacing: 1.5 },
   carrusel: { marginHorizontal: -20, marginTop: espacio.xs },
-  inicios: { gap: espacio.s, paddingHorizontal: 20, paddingVertical: 4 },
-  inicio: { width: 128, padding: espacio.xs, gap: 2 },
-  inicioNombre: { fontSize: 14.5, fontWeight: '700', marginTop: espacio.xs },
-  mini: { height: 132, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, padding: 10 },
-  miniCentro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  inicios: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 10 },
+  titulo: { flex: 1, fontFamily: serif, fontSize: 30, fontWeight: '400', letterSpacing: -0.3 },
+  inicio: { width: 104, padding: 0, gap: 8, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
+  inicioNombre: { fontSize: 13, fontWeight: '600' },
+  mini: { height: 136, borderRadius: 4, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 10, gap: 5, overflow: 'hidden' },
+  miniCentro: { alignItems: 'center', justifyContent: 'center', gap: 6 },
+  miniNombre: { fontFamily: serif, fontSize: 9, lineHeight: 11 },
+  miniParte: { fontFamily: serif, fontStyle: 'italic', fontSize: 7 },
+  miniVerso: { borderLeftWidth: 1.5, paddingLeft: 5, fontFamily: serif, fontStyle: 'italic', fontSize: 7.5, lineHeight: 10 },
   filtros: { flexDirection: 'row', gap: espacio.xs, marginTop: espacio.xs, marginBottom: espacio.xs },
-  rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
-  pagina: { aspectRatio: 0.74, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, padding: 12, overflow: 'hidden' },
-  miniKicker: { fontSize: 8.5, fontWeight: '800', letterSpacing: 0.8 },
-  paginaTitulo: { fontFamily: serif, fontSize: 14.5, lineHeight: 18, fontWeight: '700', marginTop: 4 },
-  paginaTexto: { fontFamily: serif, fontSize: 10.5, lineHeight: 15, marginTop: 6 },
-  paginaPunto: { fontFamily: serif, fontSize: 10.5, fontWeight: '700', marginTop: 4 },
+  rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 },
+  pagina: { height: 190, borderRadius: 4, borderWidth: 1, paddingVertical: 14, paddingHorizontal: 13, gap: 5, overflow: 'hidden' },
+  miniKicker: { fontSize: 7, letterSpacing: 0.9 },
+  paginaTitulo: { fontFamily: serif, fontSize: 13, lineHeight: 15 },
+  paginaTexto: { fontFamily: serif, fontSize: 8, lineHeight: 12 },
+  paginaPunto: { fontFamily: serif, fontSize: 9, fontStyle: 'italic', marginTop: 3 },
   masEsquina: { position: 'absolute', top: 4, right: 4, zIndex: 1 },
   mas: { width: 32, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   aviso: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },

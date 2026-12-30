@@ -50,7 +50,7 @@ function Principal({ h }: { h: Herramienta }) {
       style={[styles.principal, { backgroundColor: colors.warm }, sombras(colors).flota, { transform: [{ scale: escala }] }]}
     >
       <Icono color={colors.onWarm} size={19} />
-      <Text style={[styles.etiqueta, { color: colors.onWarm, fontSize: 11.5 }]}>{h.label}</Text>
+      <Text style={[styles.principalTexto, { color: colors.onWarm }]}>{h.label}</Text>
     </AnimatedPressable>
   );
 }
@@ -60,7 +60,7 @@ export function BarraFlotante({ herramientas, principal, style }: { herramientas
   const p = papel(colors);
   return (
     <View style={[styles.fila, style]} pointerEvents="box-none">
-      <View style={[styles.barra, { backgroundColor: p.barra }, sombras(colors).flota]}>
+      <View style={[styles.barra, principal && { flex: 1 }, { backgroundColor: p.barra }, sombras(colors).flota]}>
         {herramientas.map((h) => (
           <BotonDeBarra key={h.label} h={h} color={p.sobreBarra} />
         ))}
@@ -72,8 +72,10 @@ export function BarraFlotante({ herramientas, principal, style }: { herramientas
 
 const styles = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espacio.xs },
-  barra: { flexDirection: 'row', alignItems: 'center', borderRadius: radio.pildora, paddingHorizontal: espacio.xs, paddingVertical: 6 },
-  herramienta: { alignItems: 'center', justifyContent: 'center', gap: 2, minWidth: 52, paddingHorizontal: 6, paddingVertical: 4 },
-  etiqueta: { fontSize: 11, fontWeight: '600', letterSpacing: 0.2 },
-  principal: { alignItems: 'center', justifyContent: 'center', gap: 2, width: 64, height: 56, borderRadius: radio.pildora },
+  // La píldora ocupa lo que deja la acción principal (como en el boceto), sin pasar de un ancho cómodo.
+  barra: { maxWidth: 520, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderRadius: radio.pildora, paddingHorizontal: 6, paddingVertical: 4 },
+  herramienta: { alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 10, paddingVertical: 6 },
+  etiqueta: { fontSize: 11, fontWeight: '500' },
+  principal: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 58, paddingHorizontal: 18, borderRadius: radio.pildora },
+  principalTexto: { fontSize: 14, fontWeight: '600' },
 });
