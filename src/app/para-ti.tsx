@@ -2,11 +2,12 @@ import { Stack, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import ElegirTipo from '@/components/ElegirTipo';
+import MiniBarra from '@/components/MiniBarra';
 import { Aparecer, Boton, FilaEnlace, Tarjeta, TituloSeccion, espacio, tipo } from '@/components/ds';
-import { HomeIcon, LecternIcon, OpenBookIcon, PeopleIcon, PlansIcon, StarIcon, type IconProps } from '@/components/icons';
+import { StarIcon } from '@/components/icons';
 import { t } from '@/lib/i18n';
 import { useColors, useSettings } from '@/lib/theme';
-import { infoTipo, tallerEnPestanas, type TipoPersona } from '@/lib/tipoPersona';
+import { infoTipo, type TipoPersona } from '@/lib/tipoPersona';
 import { tocar } from '@/lib/toques';
 import { navigate } from '@/lib/transition';
 
@@ -26,13 +27,6 @@ export default function ParaTi() {
     tocar('persona', p);
   };
 
-  const pestanas: { label: string; icon: (p: IconProps) => React.ReactNode }[] = [
-    { label: 'Hoy', icon: HomeIcon },
-    { label: 'Leer', icon: OpenBookIcon },
-    { label: 'Planes', icon: PlansIcon },
-    ...(tallerEnPestanas(actual) ? [{ label: 'Taller', icon: LecternIcon }] : []),
-    { label: 'Comunidad', icon: PeopleIcon },
-  ];
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.page}>
@@ -54,15 +48,8 @@ export default function ParaTi() {
         <TituloSeccion>{t('Así queda')}</TituloSeccion>
         <Tarjeta style={{ gap: espacio.m }} testID="para-ti-cambia">
           <Text style={[tipo.cuerpo, { color: colors.text }]}>{t(info.cambia)}</Text>
-          <View style={[styles.barra, { borderColor: colors.border }]} accessibilityLabel={t('La barra de abajo: {pestanas}', { pestanas: pestanas.map((p) => t(p.label)).join(', ') })}>
-            {pestanas.map((p) => (
-              <View key={p.label} style={styles.pestana}>
-                <p.icon color={colors.muted} size={20} />
-                <Text style={[tipo.nota, { color: colors.muted, fontSize: 11.5 }]} numberOfLines={1}>
-                  {t(p.label)}
-                </Text>
-              </View>
-            ))}
+          <View style={[styles.barra, { borderColor: colors.border }]}>
+            <MiniBarra tipo={actual} />
           </View>
           <Boton label={t('Ver cómo queda Hoy')} variante="secundario" onPress={() => navigate(() => router.dismissTo('/'), 'back')} rol="link" style={{ alignSelf: 'flex-start' }} />
         </Tarjeta>
@@ -84,6 +71,5 @@ export default function ParaTi() {
 
 const styles = StyleSheet.create({
   page: { padding: espacio.l, gap: espacio.l, maxWidth: 560, width: '100%', alignSelf: 'center', paddingBottom: espacio.xxxl * 2 },
-  barra: { flexDirection: 'row', justifyContent: 'space-around', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: espacio.s },
-  pestana: { alignItems: 'center', gap: 3, flex: 1 },
+  barra: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: espacio.xs },
 });

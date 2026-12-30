@@ -18,7 +18,7 @@ import {
   FilaInterruptor,
   Segmentos,
   Eleccion,
-  EleccionPortada,
+  EleccionIcono,
   MenuAnclado,
   PildoraMenu,
   Recorrido,
@@ -43,7 +43,6 @@ import {
 import { useDobleToque } from '@/components/comunidad/AmenQueSalta';
 import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, LecternIcon, PlansIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
 import { CloseIcon } from '@/components/audioIcons';
-import { portadaUrl } from '@/components/PortadaPlan';
 import { t } from '@/lib/i18n';
 import { ColoresForzados, type Colors, historia, serif, themeSwatches, useColors } from '@/lib/theme';
 
@@ -260,8 +259,8 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <DemoSegmentos />
         <TituloSeccion>Elección grande</TituloSeccion>
         <DemoEleccion />
-        <TituloSeccion>Elección con portada</TituloSeccion>
-        <DemoEleccionPortada />
+        <TituloSeccion>Elección con ícono grande</TituloSeccion>
+        <DemoEleccionIcono />
         <TituloSeccion>Menú desde un botón y recorrido guiado</TituloSeccion>
         <DemoMenuYRecorrido />
         <TituloSeccion>Interruptor</TituloSeccion>
@@ -577,18 +576,18 @@ function DemoEleccion() {
   );
 }
 
-/** Pocas opciones grandes con su acuarela (la bienvenida): la elegida se levanta con aro ámbar, las demás se apagan. */
-function DemoEleccionPortada() {
+/** Pocas opciones grandes (la bienvenida): la elegida se vuelve grafito y su ícono se enciende; las demás se apagan. */
+function DemoEleccionIcono() {
   const [v, setV] = useState<string | null>(null);
   const op = [
-    { id: 'leer', titulo: 'Leer cada día', detalle: 'El plan, el devocional y el audio.', imagen: portadaUrl('juan') },
-    { id: 'predicar', titulo: 'Predico o enseño', detalle: 'El Taller y los sermones primero.', imagen: portadaUrl('predicadores') },
+    { id: 'leer', titulo: 'Leer cada día', detalle: 'El plan, el devocional y el audio.', icono: PlansIcon },
+    { id: 'predicar', titulo: 'Predico o enseño', detalle: 'El Taller y los sermones primero.', icono: LecternIcon },
   ];
   return (
     <View style={{ flexDirection: 'row', gap: espacio.s }} accessibilityRole="radiogroup">
       {op.map((o) => (
-        <View key={o.id} style={{ flex: 1 }}>
-          <EleccionPortada titulo={o.titulo} detalle={o.detalle} imagen={o.imagen} elegido={v === o.id} apagado={!!v && v !== o.id} onPress={() => setV(o.id)} />
+        <View key={o.id} style={{ flex: 1, flexDirection: 'row' }}>
+          <EleccionIcono titulo={o.titulo} detalle={o.detalle} icono={o.icono} elegido={v === o.id} apagado={!!v && v !== o.id} onPress={() => setV(o.id)} />
         </View>
       ))}
     </View>

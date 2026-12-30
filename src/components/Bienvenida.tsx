@@ -5,7 +5,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import Appear from '@/components/Appear';
 import { Button } from '@/components/comunidad/ui';
-import ElegirTipo, { ICONO_TIPO } from '@/components/ElegirTipo';
+import ElegirTipo from '@/components/ElegirTipo';
+import MiniBarra from '@/components/MiniBarra';
 import { Aparecer, Eleccion, espacio, radio, tipo as tipo_ } from '@/components/ds';
 import { BooksIcon, ContrastIcon, FlameIcon, type IconProps, MoonIcon, SunIcon } from '@/components/icons';
 import { SOBRE_VERSION, bienvenidaVista, guiaPersonaVista, ordenBienvenida } from '@/lib/bienvenida';
@@ -117,20 +118,15 @@ export default function Bienvenida({ onDone }: { onDone: () => void }) {
                   {tr('Elige una y acomodamos Hoy, la barra de abajo y los avisos para ti. Nada se pierde: lo cambias cuando quieras tocando tu foto.')}
                 </Text>
               </Appear>
-              <ElegirTipo valor={tipo} onChange={elegirTipo} forma="portadas" />
+              <ElegirTipo valor={tipo} onChange={elegirTipo} forma="tarjetas" />
               {tipo && (
-                <Aparecer key={tipo} style={[styles.asi, { backgroundColor: colors.warmSoft }]} >
-                  <View style={[styles.asiIcono, { backgroundColor: colors.surface }]}>
-                    {(() => {
-                      const Icono = ICONO_TIPO[tipo];
-                      return <Icono color={colors.warm} size={20} />;
-                    })()}
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[tipo_.sobretitulo, { color: colors.text }]}>{tr('Así será tu Zarza')}</Text>
-                    <Text style={[tipo_.nota, { color: colors.text, fontSize: 14, lineHeight: 20 }]} testID="bienvenida-cambia">
-                      {tr(infoTipo(tipo).cambia)}
-                    </Text>
+                <Aparecer key={tipo} style={[styles.asi, { backgroundColor: colors.warmSoft }]}>
+                  <Text style={[tipo_.sobretitulo, { color: colors.text }]}>{tr('Así será tu Zarza')}</Text>
+                  <Text style={[tipo_.nota, { color: colors.text, fontSize: 14, lineHeight: 20 }]} testID="bienvenida-cambia">
+                    {tr(infoTipo(tipo).cambia)}
+                  </Text>
+                  <View style={[styles.asiBarra, { backgroundColor: colors.surface }]}>
+                    <MiniBarra tipo={tipo} />
                   </View>
                 </Aparecer>
               )}
@@ -218,8 +214,8 @@ const styles = StyleSheet.create({
   puntoActivo: { width: 24 },
   saltar: { fontSize: 15, fontWeight: '600' },
   page: { padding: 20, paddingTop: 16, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  asi: { flexDirection: 'row', gap: espacio.s, alignItems: 'center', borderRadius: radio.campo, padding: espacio.m },
-  asiIcono: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  asi: { gap: espacio.xs, borderRadius: radio.campo, padding: espacio.m },
+  asiBarra: { borderRadius: radio.campo, paddingBottom: espacio.xs, marginTop: espacio.xxs },
   halo: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   title: { fontFamily: serif, fontSize: 30, lineHeight: 38, fontWeight: '700', textAlign: 'center' },
   tagline: { fontFamily: serif, fontStyle: 'italic', fontSize: 17 },

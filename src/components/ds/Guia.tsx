@@ -1,66 +1,59 @@
 // Mostrar y guiar, del design system de Zarza (src/lib/diseno.ts; guía viva en /diseno):
-// - EleccionPortada: elegir una entre pocas opciones grandes con su acuarela (la bienvenida, «Zarza para ti»).
+// - EleccionIcono: elegir una entre pocas opciones grandes, con su ícono (la bienvenida).
 // - PildoraMenu + MenuAnclado: un botón con chevron que despliega un menú pegado a él (la foto de perfil en Hoy).
 // - Recorrido + useObjetivo: un recorrido guiado que ilumina partes de la pantalla, una vez, al salir algo nuevo.
 // Todo respeta «reducir movimiento»: sin escalas ni pulsos, solo aparece.
 import { ComponentRef, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { ChevronDownIcon } from '@/components/icons';
+import { ChevronDownIcon, type IconProps } from '@/components/icons';
 import { t } from '@/lib/i18n';
-import { espacio, movimiento, nativo, radio, sombras, tipo, useMenosMovimiento, vibrar } from '@/lib/diseno';
-import { isDark, serif, useColors } from '@/lib/theme';
+import { espacio, llama, movimiento, nativo, radio, sombras, tipo, useMenosMovimiento, vibrar } from '@/lib/diseno';
+import { serif, useColors } from '@/lib/theme';
 
 import { Boton, ChuloQueSeDibuja, useHundir } from './Boton';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/* ───────────── Elegir con portada ───────────── */
+/* ───────────── Elegir con ícono grande ───────────── */
 
 /**
- * Una elección grande con su acuarela: la imagen llena la tarjeta, un velo oscuro de abajo hacia arriba deja leer el
- * título en serif y una línea. Quien la usa le da el ancho. Al elegirla se levanta un poco, se le enciende un aro ámbar y el chulo se dibuja; las
- * demás se apagan un poco para que se vea cuál quedó. «ancha» (toda la fila) deja el detalle en una línea.
+ * Una elección grande, de pocas (la bienvenida): un ícono grande en su círculo, el título en serif y una línea. Al
+ * elegirla, la tarjeta se vuelve grafito (como el botón principal), el ícono se enciende en ámbar y el chulo se
+ * dibuja; las demás se apagan un poco. «ancha» va en fila (ícono a la izquierda) para ocupar toda la línea.
  */
-export function EleccionPortada({
+export function EleccionIcono({
   titulo,
   detalle,
-  imagen,
+  icono: Icono,
   elegido,
   apagado,
   ancha,
-  alto: altoTarjeta = 168,
   onPress,
   testID,
-  style,
 }: {
   titulo: string;
   detalle?: string;
-  /** La dirección de la acuarela. */
-  imagen: string;
+  icono: (p: IconProps) => ReactNode;
   elegido?: boolean;
   /** Hay otra elegida: esta se apaga un poco. */
   apagado?: boolean;
   ancha?: boolean;
-  alto?: number;
   onPress: () => void;
   testID?: string;
-  style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
   const quieto = useMenosMovimiento();
   const { escala, onPressIn, onPressOut } = useHundir(0.97, 'elegir');
-  const [subir] = useState(() => new Animated.Value(elegido ? 1 : 0));
+  const [v] = useState(() => new Animated.Value(elegido ? 1 : 0));
   useEffect(() => {
-    if (quieto) {
-      subir.setValue(elegido ? 1 : 0);
-      return;
-    }
-    Animated.timing(subir, { toValue: elegido ? 1 : 0, duration: movimiento.normal, easing: movimiento.curvaResorte, useNativeDriver: nativo }).start();
-  }, [elegido, quieto, subir]);
-  const oscuro = isDark(colors);
+    if (quieto) return v.setValue(elegido ? 1 : 0);
+    Animated.timing(v, { toValue: elegido ? 1 : 0, duration: movimiento.normal, easing: movimiento.curvaResorte, useNativeDriver: nativo }).start();
+  }, [elegido, quieto, v]);
   const s = sombras(colors);
+  const fondo = elegido ? colors.accent : colors.surface;
+  const texto = elegido ? colors.background : colors.text;
+  const suave = elegido ? colors.background : colors.muted;
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -72,42 +65,28 @@ export function EleccionPortada({
       accessibilityLabel={detalle ? `${titulo}. ${detalle}` : titulo}
       testID={testID}
       style={[
-        styles.portada,
-        { height: altoTarjeta, backgroundColor: colors.surface, borderColor: elegido ? colors.warm : colors.border, borderWidth: elegido ? 2 : StyleSheet.hairlineWidth },
+        styles.icono,
+        ancha && styles.iconoAncha,
+        { backgroundColor: fondo, borderColor: elegido ? colors.accent : colors.border },
         elegido ? s.flota : s.tarjeta,
-        {
-          opacity: apagado ? 0.72 : 1,
-          transform: [
-            { scale: Animated.multiply(escala, subir.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] })) },
-            { translateY: subir.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) },
-          ],
-        },
-        style,
+        { opacity: apagado ? 0.6 : 1, transform: [{ scale: escala }] },
       ]}
     >
-      <Image source={{ uri: imagen }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
-      {oscuro && <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.18)' }]} />}
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
-        <Defs>
-          <LinearGradient id="veloPortada" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0.25" stopColor="#1C1B19" stopOpacity="0" />
-            <Stop offset="1" stopColor="#1C1B19" stopOpacity="0.86" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="10" height="10" fill="url(#veloPortada)" />
-      </Svg>
-      <View style={styles.portadaTexto}>
-        <Text style={[styles.portadaTitulo, { fontFamily: serif }]} numberOfLines={2}>
-          {titulo}
-        </Text>
-        {!!detalle && (
-          <Text style={styles.portadaDetalle} numberOfLines={ancha ? 1 : 2}>
-            {detalle}
-          </Text>
-        )}
+      <Animated.View
+        style={[
+          styles.iconoCirculo,
+          { backgroundColor: elegido ? colors.warmSoft : colors.accentSoft },
+          { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-6deg'] }) }] },
+        ]}
+      >
+        <Icono color={elegido ? colors.warm : colors.accent} size={28} />
+      </Animated.View>
+      <View style={[{ gap: 3 }, ancha && { flex: 1 }]}>
+        <Text style={[styles.iconoTitulo, { color: texto, fontFamily: serif }]}>{titulo}</Text>
+        {!!detalle && <Text style={[tipo.nota, { color: suave, opacity: elegido ? 0.8 : 1 }]}>{detalle}</Text>}
       </View>
-      <View style={[styles.portadaChulo, { backgroundColor: elegido ? colors.warm : 'rgba(255,255,255,0.22)', borderColor: elegido ? colors.warm : 'rgba(255,255,255,0.8)' }]}>
-        {elegido && <ChuloQueSeDibuja color="#1C1B19" size={16} quieto={quieto} />}
+      <View style={[styles.iconoChulo, { borderColor: elegido ? colors.warm : colors.border, backgroundColor: elegido ? colors.warm : 'transparent' }]}>
+        {elegido && <ChuloQueSeDibuja color={llama.sobre} size={14} quieto={quieto} />}
       </View>
     </AnimatedPressable>
   );
@@ -387,11 +366,11 @@ export function Recorrido({
 }
 
 const styles = StyleSheet.create({
-  portada: { borderRadius: radio.tarjeta, overflow: 'hidden', justifyContent: 'flex-end' },
-  portadaTexto: { padding: espacio.m, gap: 2 },
-  portadaTitulo: { color: '#FFFDF8', fontSize: 19, lineHeight: 23, fontWeight: '700' },
-  portadaDetalle: { color: 'rgba(255,253,248,0.86)', fontSize: 12.5, lineHeight: 17, fontWeight: '500' },
-  portadaChulo: { position: 'absolute', top: espacio.s, right: espacio.s, width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  icono: { flex: 1, borderRadius: radio.tarjeta, borderWidth: StyleSheet.hairlineWidth, padding: espacio.m, gap: espacio.s, minHeight: 164 },
+  iconoAncha: { flexDirection: 'row', alignItems: 'center', minHeight: 0 },
+  iconoCirculo: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  iconoTitulo: { fontSize: 18, lineHeight: 23, fontWeight: '700' },
+  iconoChulo: { position: 'absolute', top: espacio.s, right: espacio.s, width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   pildora: {
     flexDirection: 'row',
     alignItems: 'center',
