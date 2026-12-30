@@ -3872,6 +3872,11 @@ const en: Record<string, string> = {
   "Desde un pasaje": "From a passage",
   "Elige el texto": "Choose the text",
   "Predicados": "Preached",
+  "En su versículo": "In its verse",
+  "Escuchar cómo se pronuncia": "Listen to how it is pronounced",
+  "Escuchar el versículo en {idioma}": "Listen to the verse in {idioma}",
+  "Lectura en {idioma} de {lector}": "Read in {idioma} by {lector}",
+  "No se pudo cargar la grabación. Revisa la conexión.": "Couldn't load the recording. Check your connection.",
 };
 
 export default en;
