@@ -1,10 +1,11 @@
 // Cuándo vuelve a tocar algún aviso. El programador externo llama a /api/notificaciones?accion=enviar cada minuto
 // (por el despertador), y si cada llamada consultara la base de datos, Neon nunca se dormiría: con el plan gratis eso
 // gastaba casi todo el cómputo del mes. Con esta agenda, la función solo despierta la base cuando algo puede tocar
-// (recordatorio, despertador, «10 minutos más» o racha), cuando alguien cambió sus avisos o, como red de seguridad,
+// (recordatorio, despertador, «10 minutos más», racha o un aviso especial), cuando alguien cambió sus avisos o, como red de seguridad,
 // cada REVISAR_CADA minutos.
 
 import { enSilencio, isDue, localNow } from './avisosTexto';
+import { especialToca } from './avisoEspecial';
 import { despertarDue } from './despertarTexto';
 import { EstadoRacha, rachaDue, rachasDe } from './rachaTexto';
 import { VENTANA_MOMENTO } from './retoTexto';
@@ -33,6 +34,8 @@ export type FilaAgenda = {
   silencio_hasta: number | null;
   /** El minuto local en que toca el recordatorio de la tarea de un reto, si la persona eligió una hora (api/_retos.ts). */
   tarea_minuto?: number | null;
+  /** Los avisos especiales (src/lib/avisoEspecial.ts) que ya le llegaron. Sin el dato, no se cuentan. */
+  especiales?: Set<string>;
 };
 
 /** ¿Toca ahora el recordatorio de la tarea del reto? Desde su minuto y durante VENTANA_MOMENTO, fuera del silencio. */
@@ -50,6 +53,7 @@ export function algoToca(s: FilaAgenda, now: Date) {
     const local = localNow(s.zona, now);
     if (!enSilencio(local.minutos, s.silencio_desde, s.silencio_hasta) && rachaToca(s, local)) return true;
   }
+  if (s.especiales && especialToca(s, localNow(s.zona, now), s.especiales)) return true;
   return (s.lectura || s.tarjetas || s.reto) && isDue(s, now).due;
 }
 

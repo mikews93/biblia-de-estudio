@@ -20,6 +20,7 @@ import { join } from 'node:path';
 import postgres from 'postgres';
 
 import { dailyMessage, DiaReto, enSilencio, EstadoAvisos, HORA_POR_DEFECTO, horaLabel, isDue, localNow, validZone } from '../src/lib/avisosTexto';
+import { especialToca } from '../src/lib/avisoEspecial';
 import { despertarDue, despertarMessage, POSPONER_MINUTOS, validDias } from '../src/lib/despertarTexto';
 import { proximoAviso, rachaToca, REVISAR_CADA, tareaToca } from '../src/lib/avisosAgenda';
 import { MOMENTOS } from '../src/lib/retoTexto';
@@ -60,6 +61,7 @@ type Fila = Suscripcion & {
   usuario_id: string | null;
   comunidad: boolean;
   tarea_minuto?: number | null;
+  especiales?: Set<string>;
 };
 
 class Fail extends Error {
@@ -353,11 +355,17 @@ const actions: Record<string, Action> = {
     // Quien eligió a qué hora hará la tarea de un reto: ese recordatorio va a esa hora (y la agenda despierta la base).
     const tareas = await tareasConMomento(sql);
     for (const s of subs) s.tarea_minuto = s.usuario_id && s.comunidad ? (tareas.get(s.usuario_id) ?? null) : null;
+    // Los avisos especiales (Año Nuevo) que ya recibió cada dispositivo.
+    const especiales = await sql<{ endpoint: string; clave: string }[]>`select endpoint, clave from avisos_especiales`;
+    for (const s of subs) s.especiales = new Set();
+    const porEndpoint = new Map(subs.map((s) => [s.endpoint, s]));
+    for (const e of especiales) porEndpoint.get(e.endpoint)?.especiales?.add(e.clave);
     const now = new Date();
     const keys = await vapid(sql);
     let enviados = 0;
     let despertados = 0;
     let rachas = 0;
+    let especialesEnviados = 0;
     for (let i = 0; i < subs.length; i += 50) {
       await Promise.all(
         subs.slice(i, i + 50).map(async (s) => {
@@ -402,6 +410,24 @@ const actions: Record<string, Action> = {
             const aviso = momento ? await avisoTareaReto(sql, s.usuario_id, momento) : null;
             if (aviso) await sendMany(sql, [s], aviso);
           }
+          // El saludo de una fecha especial, una sola vez. Si su recordatorio toca ahora mismo, el saludo lo reemplaza.
+          const especial = especialToca(s, local, s.especiales ?? new Set());
+          if (especial) {
+            const [marcado] = await sql`
+              insert into avisos_especiales (endpoint, clave) values (${s.endpoint}, ${especial.clave})
+              on conflict do nothing returning 1`;
+            s.especiales?.add(especial.clave);
+            if (marcado) {
+              const diario = (s.lectura || s.tarjetas || s.reto) && isDue(s, now);
+              if (diario && diario.due) {
+                await sql`update suscripciones set enviado = ${diario.fecha}, diario_enviado = ${diario.fecha} where endpoint = ${s.endpoint}`;
+                s.enviado = diario.fecha;
+              }
+              const [r] = await sendMany(sql, [s], especial.aviso);
+              if (r === 'ok') especialesEnviados++;
+              if (diario && diario.due) return;
+            }
+          }
           if (!(s.lectura || s.tarjetas || s.reto)) return;
           const { due, fecha } = isDue(s, now);
           if (!due) return;
@@ -436,7 +462,7 @@ const actions: Record<string, Action> = {
     });
     // Hasta el próximo aviso (o REVISAR_CADA minutos) las llamadas del programador no despiertan la base.
     nadaHasta = proximoAviso(subs, now, now.getTime() + REVISAR_CADA * 60_000);
-    return { enviados, despertados, rachas, revisados: subs.length, correos: correos?.enviados ?? 0, proximo: new Date(nadaHasta).toISOString() };
+    return { enviados, despertados, rachas, especiales: especialesEnviados, revisados: subs.length, correos: correos?.enviados ?? 0, proximo: new Date(nadaHasta).toISOString() };
   },
 };
 

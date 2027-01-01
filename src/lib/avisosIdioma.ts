@@ -18,6 +18,13 @@ const FRASES: [string, string, string][] = [
   ["{n} caminando con la Palabra", "{n} walking with the Word", "{n} caminhando com a Palavra"],
   ["Ya usaste tu día libre de esta semana.", "You already used this week's free day.", "Você já usou seu dia livre desta semana."],
   ["Si hoy haces tu devocional, la racha sigue.", "If you do your devotional today, the streak continues.", "Se você fizer seu devocional hoje, a sequência continua."],
+  // Saludo de Año Nuevo (src/lib/avisoEspecial.ts).
+  ["¡Feliz año nuevo!", "Happy New Year!", "Feliz Ano Novo!"],
+  ["¡Feliz 2027!", "Happy 2027!", "Feliz 2027!"],
+  ["«He aquí que yo hago cosa nueva» (Isaías 43:19).", "“Behold, I will do a new thing” (Isaiah 43:19).", "“Eis que faço uma coisa nova” (Isaías 43:19)."],
+  ["Hoy empieza «La Biblia en un año, juntos».", "“The Bible in a year, together” starts today.", "“A Bíblia em um ano, juntos” começa hoje."],
+  ["Empecemos 2027 con la Palabra.", "Let's start 2027 with the Word.", "Vamos começar 2027 com a Palavra."],
+  ["«La Biblia en un año, juntos» empezó ayer y aún estás a tiempo de sumarte.", "“The Bible in a year, together” started yesterday and there's still time to join.", "“A Bíblia em um ano, juntos” começou ontem e ainda dá tempo de entrar."],
   ["«Venid a mí…»", "“Come to me…”", "“Vinde a mim…”"],
   ["Jesús sigue invitando.", "Jesus keeps inviting.", "Jesus continua convidando."],
   ["Tu devocional de hoy cuida tu racha de {n}.", "Today's devotional keeps your {n} streak.", "O devocional de hoje cuida da sua sequência de {n}."],

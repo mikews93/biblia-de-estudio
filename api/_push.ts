@@ -65,7 +65,14 @@ alter table suscripciones add column if not exists racha_final int default 1320;
 alter table suscripciones add column if not exists racha_final_enviado date;
 -- El día en que de verdad salió un recordatorio diario («enviado» también marca los días en que ya pasó la hora).
 alter table suscripciones add column if not exists diario_enviado date;
-alter table suscripciones add column if not exists idioma text not null default 'es';`;
+alter table suscripciones add column if not exists idioma text not null default 'es';
+-- Los avisos de un solo envío (Año Nuevo, src/lib/avisoEspecial.ts): a qué dispositivo ya le llegó cada uno.
+create table if not exists avisos_especiales (
+  endpoint text not null references suscripciones on delete cascade,
+  clave text not null,
+  enviado timestamptz not null default now(),
+  primary key (endpoint, clave)
+);`;
 
 const EXPO_TOKEN = /^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,200}\]$/;
 
