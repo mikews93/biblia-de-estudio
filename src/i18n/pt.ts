@@ -3813,6 +3813,11 @@ const pt: Record<string, string> = {
   "Ver qué cambia en cada una": "Ver o que muda em cada uma",
   "Elige una y acomodamos Hoy, la barra de abajo y los avisos para ti. Nada se pierde: lo cambias cuando quieras tocando tu foto.": "Escolha uma e ajustamos Hoje, a barra de baixo e os avisos para você. Nada se perde: mude quando quiser tocando sua foto.",
   "Así será tu Zarza": "Assim será seu Zarza",
+  "En su versículo": "No seu versículo",
+  "Escuchar cómo se pronuncia": "Ouvir como se pronuncia",
+  "Escuchar el versículo en {idioma}": "Ouvir o versículo em {idioma}",
+  "Lectura en {idioma} de {lector}": "Leitura em {idioma} de {lector}",
+  "No se pudo cargar la grabación. Revisa la conexión.": "Não foi possível carregar a gravação. Verifique a conexão.",
 };
 
 export default pt;
