@@ -22,12 +22,23 @@ export const NOMBRE_ZONA: Record<Zona, { titulo: string; detalle: string }> = {
   estudio: { titulo: 'Estudio con IA', detalle: 'Con qué enfoque se abre y si después se pregunta algo más.' },
   aviso: { titulo: 'Avisos', detalle: 'Cuántos abren Zarza tocando una notificación.' },
   bienvenida: { titulo: 'Bienvenida', detalle: 'Hasta qué paso llega la gente el primer día.' },
+  persona: { titulo: 'Cómo usan Zarza', detalle: 'Lo que cada quien elige en la bienvenida o en «Zarza para ti»: leer, estudiar, predicar, guiar un grupo o de todo.' },
   propositos: { titulo: 'Propósitos del año', detalle: 'Si escriben gratitud y propósitos, si los entregan en oración y si vuelven a decir cómo van.' },
   plan: { titulo: 'Planes', detalle: 'Si la gente sigue sus planes: días leídos, quién retoma, «Seguir desde hoy» y el aviso a su hora.' },
   taller: { titulo: 'Taller', detalle: 'Por dónde entra la gente, hasta qué paso llega y si escribe o termina.' },
 };
 
 export const NOMBRE_BOTON: Record<string, string> = {
+  'persona:leer': 'Leer la Biblia cada día',
+  'persona:estudiar': 'Estudiar a fondo',
+  'persona:predicar': 'Predico o enseño',
+  'persona:guiar': 'Guío un grupo o célula',
+  'persona:todo': 'De todo un poco',
+  'hoy:tipo': '«Zarza para…» (cambiar cómo la usa)',
+  'hoy:mensaje': 'Su mensaje en preparación (predica)',
+  'hoy:grupo': 'Preparar el encuentro de su grupo (guía)',
+  'aviso:mensaje': 'Aviso de su mensaje (predica)',
+  'aviso:grupo': 'Aviso del encuentro del grupo (guía)',
   'plan:leyo-dia': 'Leyó un día de su plan',
   'plan:retomo': 'Retomó su plan tras 3 días o más',
   'plan:seguir-desde-hoy': 'Seguir desde hoy (reto atrasado)',

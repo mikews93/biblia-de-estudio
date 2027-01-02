@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useObjetivo } from '@/components/ds';
 import { HeartIcon, HomeIcon, LecternIcon, OpenBookIcon, PeopleIcon, PlansIcon, StarIcon } from '@/components/icons';
 import { chrome, setChromeHidden } from '@/lib/chrome';
 import { chapterHref, enLector } from '@/lib/routes';
 import { Colors, getLastRead, useColors, useSettings } from '@/lib/theme';
 import { useTecladoAbierto } from '@/lib/teclado';
+import { tallerEnPestanas } from '@/lib/tipoPersona';
 import { t as tr } from '@/lib/i18n';
 import { fixedInTransition, navigate } from '@/lib/transition';
 
@@ -21,6 +23,9 @@ const TABS: Tab[] = [
   { key: 'comunidad', label: 'Comunidad', icon: PeopleIcon },
 ];
 
+// Quien solo lee o estudia (src/lib/tipoPersona.ts) no ve el Taller abajo: sigue en «Todo en Zarza».
+const TABS_SIN_TALLER: Tab[] = TABS.filter((t) => t.key !== 'taller');
+
 // En el Modo Jóvenes el Taller (preparar mensajes) deja su lugar a las misiones.
 const TABS_JOVENES: Tab[] = TABS.map((t) => (t.key === 'taller' ? { key: 'misiones', label: 'Misiones', icon: (p) => <StarIcon {...p} /> } : t));
 
@@ -33,7 +38,7 @@ const TABS_NINOS: Tab[] = [
 ];
 
 function current(path: string): Tab['key'] {
-  if (path === '/' || path === '/todo' || path === '/exportar' || path === '/modo' || path === '/sellos' || path === '/notas' || path === '/diario' || path === '/propositos' || path === '/mi-ano' || path === '/repaso' || path === '/descargas' || path.startsWith('/semana') || path.startsWith('/pareja')) return 'hoy';
+  if (path === '/' || path === '/todo' || path === '/exportar' || path === '/modo' || path === '/para-ti' || path === '/sellos' || path === '/notas' || path === '/diario' || path === '/propositos' || path === '/mi-ano' || path === '/repaso' || path === '/descargas' || path.startsWith('/semana') || path.startsWith('/pareja')) return 'hoy';
   if (/^\/(planes|grupos|unirse|vivo)(\/|$)/.test(path)) return 'planes';
   if (/^\/(comunidades|amigo|cuenta|eventos?)(\/|$)/.test(path)) return 'comunidad';
   if (path.startsWith('/taller')) return 'taller';
@@ -48,10 +53,12 @@ export default function TabBar() {
   const colors = useColors();
   const path = usePathname();
   const insets = useSafeAreaInsets();
-  const { modo } = useSettings().settings;
+  const { modo, persona } = useSettings().settings;
   const active = current(path);
   const [height, setHeight] = useState(0);
   const teclado = useTecladoAbierto();
+  // El recorrido de «Zarza para ti» ilumina la barra (src/components/ds/Guia.tsx).
+  const objetivo = useObjetivo('pestanas');
 
   // Las barras ocultas al leer vuelven en cuanto se cambia de pantalla.
   useEffect(() => setChromeHidden(false), [path]);
@@ -97,6 +104,7 @@ export default function TabBar() {
       ]}
     >
       <Animated.View
+        ref={objetivo}
         onLayout={(e) => {
           const h = e.nativeEvent.layout.height;
           if (h > 0 && Math.abs(h - height) > 0.5) setHeight(h);
@@ -108,7 +116,7 @@ export default function TabBar() {
         ]}
         accessibilityRole="tablist"
       >
-        {(modo === 'jovenes' ? TABS_JOVENES : modo === 'ninos' ? TABS_NINOS : TABS).map((t) => (
+        {(modo === 'jovenes' ? TABS_JOVENES : modo === 'ninos' ? TABS_NINOS : tallerEnPestanas(persona) ? TABS : TABS_SIN_TALLER).map((t) => (
           <TabButton key={t.key} tab={t} on={t.key === active} colors={colors} onPress={() => go(t.key)} />
         ))}
       </Animated.View>

@@ -102,6 +102,7 @@ export function catalogo(ultimo: { book: string; chapter: number }): Grupo[] {
       titulo: 'Tu Zarza',
       detalle: 'Ajustes, cuenta y cómo se sostiene la app.',
       funciones: [
+        { id: 'para-ti', titulo: 'Zarza para ti', detalle: 'Leer, estudiar, predicar o guiar un grupo: la app se acomoda a ti.', icono: 'person', href: '/para-ti', palabras: 'perfil tipo pastor predicador maestro lector líder célula ajustes' },
         { id: 'modo', titulo: 'Niños y jóvenes', detalle: 'La app para adolescentes, con misiones.', icono: 'star', href: '/modo', palabras: 'modo jóvenes niños' },
         { id: 'notificaciones', titulo: 'Notificaciones', detalle: 'Recordatorios y avisos de tus grupos.', icono: 'bell', href: '/notificaciones', palabras: 'recordatorio' },
         { id: 'cuenta', titulo: 'Tu cuenta', detalle: 'Tu perfil y lo que se guarda en tus dispositivos.', icono: 'person', href: '/cuenta', palabras: 'perfil entrar' },

@@ -17,6 +17,13 @@ import {
   FilaEnlace,
   FilaInterruptor,
   Segmentos,
+  Eleccion,
+  EleccionIcono,
+  MenuAnclado,
+  PildoraMenu,
+  Recorrido,
+  useObjetivo,
+  type Caja,
   Separador,
   Tarjeta,
   TituloSeccion,
@@ -34,7 +41,7 @@ import {
   Semilla,
 } from '@/components/ds';
 import { useDobleToque } from '@/components/comunidad/AmenQueSalta';
-import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
+import { ArrowRightIcon, BookmarkIcon, CommentIcon, FlameIcon, HeartIcon, LecternIcon, PlansIcon, PlusIcon, PrayIcon, SearchIcon, ShareIcon } from '@/components/icons';
 import { CloseIcon } from '@/components/audioIcons';
 import { t } from '@/lib/i18n';
 import { ColoresForzados, type Colors, historia, serif, themeSwatches, useColors } from '@/lib/theme';
@@ -250,6 +257,12 @@ function Guia({ tema, setTema }: { tema: string; setTema: (t: 'app' | 'claro' | 
         <DemoChips />
         <TituloSeccion>Segmentos</TituloSeccion>
         <DemoSegmentos />
+        <TituloSeccion>Elección grande</TituloSeccion>
+        <DemoEleccion />
+        <TituloSeccion>Elección con ícono grande</TituloSeccion>
+        <DemoEleccionIcono />
+        <TituloSeccion>Menú desde un botón y recorrido guiado</TituloSeccion>
+        <DemoMenuYRecorrido />
         <TituloSeccion>Interruptor</TituloSeccion>
         <DemoInterruptor />
         <TituloSeccion>Fila que lleva a otra pantalla</TituloSeccion>
@@ -548,6 +561,73 @@ function DemoChips() {
           />
         ))}
       </View>
+    </View>
+  );
+}
+
+function DemoEleccion() {
+  const [v, setV] = useState('leer');
+  return (
+    <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+      <Eleccion icono={PlansIcon} titulo="Leer la Biblia cada día" detalle="Un plan corto, el devocional, escuchar y orar." elegido={v === 'leer'} onPress={() => setV('leer')} />
+      <Eleccion icono={LecternIcon} titulo="Predico o enseño" detalle="Pastores, maestros y quien comparte la Palabra." elegido={v === 'predicar'} onPress={() => setV('predicar')} />
+      <Eleccion sigla="NBLA" titulo="Nueva Biblia de las Américas" detalle="Con sigla en vez de ícono: así se eligen las versiones." elegido={v === 'nbla'} onPress={() => setV('nbla')} />
+    </View>
+  );
+}
+
+/** Pocas opciones grandes (la bienvenida): la elegida se vuelve grafito y su ícono se enciende; las demás se apagan. */
+function DemoEleccionIcono() {
+  const [v, setV] = useState<string | null>(null);
+  const op = [
+    { id: 'leer', titulo: 'Leer cada día', detalle: 'El plan, el devocional y el audio.', icono: PlansIcon },
+    { id: 'predicar', titulo: 'Predico o enseño', detalle: 'El Taller y los sermones primero.', icono: LecternIcon },
+  ];
+  return (
+    <View style={{ flexDirection: 'row', gap: espacio.s }} accessibilityRole="radiogroup">
+      {op.map((o) => (
+        <View key={o.id} style={{ flex: 1, flexDirection: 'row' }}>
+          <EleccionIcono titulo={o.titulo} detalle={o.detalle} icono={o.icono} elegido={v === o.id} apagado={!!v && v !== o.id} onPress={() => setV(o.id)} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * La píldora con chevron despliega un menú pegado a ella (la foto en Hoy). El recorrido oscurece la pantalla salvo lo
+ * que explica, con un aro ámbar que respira; se marca qué iluminar con useObjetivo.
+ */
+function DemoMenuYRecorrido() {
+  const colors = useColors();
+  const [menu, setMenu] = useState<{ caja: Caja | null } | null>(null);
+  const [recorrido, setRecorrido] = useState(false);
+  const objetivo = useObjetivo('demo-pildora');
+  return (
+    <View style={{ flexDirection: 'row', gap: espacio.s, alignItems: 'center', flexWrap: 'wrap' }}>
+      <PildoraMenu abierto={!!menu} onPress={(caja) => setMenu({ caja })} accessibilityLabel="Tu perfil y cómo usas Zarza" viewRef={objetivo}>
+        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: colors.accent, fontWeight: '800' }}>A</Text>
+        </View>
+      </PildoraMenu>
+      <Boton label="Ver el recorrido" variante="contorno" tamano="chico" onPress={() => setRecorrido(true)} />
+      {menu && (
+        <MenuAnclado caja={menu.caja} onClose={() => setMenu(null)}>
+          <FilaEnlace titulo="Tu perfil" detalle="Ver tu perfil y tus ajustes" onPress={() => setMenu(null)} />
+          <Separador style={{ marginVertical: espacio.xs }} />
+          <Eleccion compacta icono={PlansIcon} titulo="Leer la Biblia cada día" elegido onPress={nada} />
+          <Eleccion compacta icono={LecternIcon} titulo="Predico o enseño" onPress={nada} />
+        </MenuAnclado>
+      )}
+      {recorrido && (
+        <Recorrido
+          sobretitulo="Nuevo en Zarza"
+          pasos={[{ objetivo: 'demo-pildora', titulo: 'Zarza se acomoda a ti', texto: 'Toca tu foto para elegir cómo usas Zarza.' }]}
+          final="Entendido"
+          onFinal={() => setRecorrido(false)}
+          onSaltar={() => setRecorrido(false)}
+        />
+      )}
     </View>
   );
 }

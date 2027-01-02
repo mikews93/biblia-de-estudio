@@ -365,6 +365,72 @@ export function Segmentos<T extends string>({
 }
 
 /**
+ * Una elección grande, de las que se elige una (la bienvenida, «Zarza para ti»): ícono en su cuadro, título, una
+ * línea que explica y el chulo a la derecha. Elegida: borde grafito y el chulo lleno; el ícono se enciende en ámbar,
+ * porque es lo activo. Se hunde al tocarla.
+ */
+export function Eleccion({
+  titulo,
+  detalle,
+  sigla,
+  icono: Icono,
+  elegido,
+  compacta,
+  onPress,
+  testID,
+}: {
+  titulo: string;
+  detalle?: string;
+  /** Más baja y sin borde, para listas dentro de un menú (la foto de perfil en Hoy). */
+  compacta?: boolean;
+  /** En vez de ícono, unas letras (la sigla de una versión). */
+  sigla?: string;
+  icono?: (p: IconProps) => ReactNode;
+  elegido?: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  const colors = useColors();
+  const { escala, onPressIn, onPressOut } = useHundir(0.985);
+  return (
+    <AnimatedPressable
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      accessibilityRole="radio"
+      aria-checked={!!elegido}
+      accessibilityState={{ checked: !!elegido }}
+      accessibilityLabel={detalle ? `${titulo}. ${detalle}` : titulo}
+      testID={testID}
+      style={[
+        styles.eleccion,
+        compacta
+          ? [styles.eleccionCompacta, { backgroundColor: elegido ? colors.accentSoft : 'transparent' }]
+          : { backgroundColor: colors.surface, borderColor: elegido ? colors.accent : colors.border, borderWidth: elegido ? 1.5 : StyleSheet.hairlineWidth },
+        { transform: [{ scale: escala }] },
+      ]}
+    >
+      {Icono ? (
+        <View style={[styles.eleccionIcono, compacta && styles.eleccionIconoCompacto, { backgroundColor: elegido ? colors.warmSoft : colors.accentSoft }]}>
+          <Icono color={elegido ? colors.warm : colors.accent} size={compacta ? 17 : 20} />
+        </View>
+      ) : sigla ? (
+        <View style={[styles.eleccionSigla, { backgroundColor: elegido ? colors.accent : colors.accentSoft }]}>
+          <Text style={{ color: elegido ? colors.background : colors.accent, fontSize: 12, fontWeight: '800', letterSpacing: 0.5 }}>{sigla}</Text>
+        </View>
+      ) : null}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.text, fontSize: compacta ? 15 : 16, fontWeight: '700' }}>{titulo}</Text>
+        {!!detalle && <Text style={[tipo.nota, { color: colors.muted, marginTop: 2 }]}>{detalle}</Text>}
+      </View>
+      <View style={[styles.eleccionCheck, { borderColor: elegido ? colors.accent : colors.border, backgroundColor: elegido ? colors.accent : 'transparent' }]}>
+        {elegido && <CheckIcon color={colors.background} size={14} />}
+      </View>
+    </AnimatedPressable>
+  );
+}
+
+/**
  * El interruptor de Zarza: encendido es un acento activo, así que se enciende en ámbar. La bolita se desliza con el
  * resorte de la casa. Se lee como «switch» con su nombre (accessibilityLabel).
  */
@@ -554,5 +620,11 @@ const styles = StyleSheet.create({
   pista: { width: 48, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
   bolita: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' },
   filaEnlace: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.s, paddingHorizontal: espacio.m },
+  eleccion: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: radio.campo + 2, paddingHorizontal: espacio.m, paddingVertical: 14 },
+  eleccionCompacta: { gap: espacio.s, paddingHorizontal: espacio.s, paddingVertical: espacio.xs, borderRadius: radio.campo },
+  eleccionIconoCompacto: { width: 34, height: 34, borderRadius: 11 },
+  eleccionIcono: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  eleccionSigla: { minWidth: 52, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  eleccionCheck: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   filaInterruptor: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, minHeight: alto.icono },
 });

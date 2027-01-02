@@ -3,7 +3,8 @@ import { Stack, router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Boton } from '@/components/ds/Boton';
+import { Boton, PildoraMenu, Recorrido, medirObjetivo, useObjetivo, type Caja } from '@/components/ds';
+import MenuPerfil from '@/components/MenuPerfil';
 
 import Appear from '@/components/Appear';
 import Bienvenida from '@/components/Bienvenida';
@@ -26,6 +27,8 @@ import {
   PrayIcon,
   type IconProps,
   RepeatIcon,
+  PeopleIcon,
+  LiveIcon,
 } from '@/components/icons';
 import { avisoHoy, usePropositos } from '@/lib/propositos';
 import InvitacionSembrar from '@/components/InvitacionSembrar';
@@ -47,7 +50,7 @@ import { Avatar } from '@/components/comunidad/ui';
 import { InvitacionCuenta, NubeEstado, useEstadoNube } from '@/components/Sincronia';
 import StudyPanel from '@/components/StudyPanel';
 import VerseImage from '@/components/VerseImage';
-import { debeVerBienvenida } from '@/lib/bienvenida';
+import { debeVerBienvenida, debeVerGuiaPersona, guiaPersonaVista } from '@/lib/bienvenida';
 import { useAccount } from '@/lib/comunidad';
 import { Book, Version, getBooks, getChapter, getVersions } from '@/lib/data';
 import { cerrarInvitacion, soporte, useAvisos } from '@/lib/avisos';
@@ -69,6 +72,8 @@ import { serif, useColors, useLastRead, useSettings } from '@/lib/theme';
 import { navigate } from '@/lib/transition';
 import { catalogo } from '@/lib/todo';
 import { ordenar, useUso } from '@/lib/usoFunciones';
+import { ordenHoy } from '@/lib/tipoPersona';
+import { esTerminado, tituloDe, tipoInfo, useTaller } from '@/lib/taller';
 import { compilacion, etiqueta } from '@/lib/version';
 import { voiceSupported } from '@/lib/voz';
 
@@ -81,23 +86,40 @@ export default function Hoy() {
   const { settings } = useSettings();
   const { ready, llave } = useAccount();
   const [bienvenida, setBienvenida] = useState(false);
-  // La primera vez que se abre Zarza (sin nada leído ni cuenta) sale la bienvenida de tres pasos.
+  const [guia, setGuia] = useState(false);
+  const yaEligio = (settings.persona ?? 'todo') !== 'todo';
+  // La primera vez que se abre Zarza (sin nada leído ni cuenta) sale la bienvenida de tres pasos. A quien ya la usaba,
+  // una vez, el recorrido que le enseña dónde elegir cómo la usa (el chevron de la foto).
   useEffect(() => {
-    if (ready && settings.modo === 'general') debeVerBienvenida(!!llave).then(setBienvenida);
+    if (!ready || settings.modo !== 'general') return;
+    debeVerBienvenida(!!llave).then((b) => {
+      setBienvenida(b);
+      if (!b) debeVerGuiaPersona(yaEligio).then(setGuia);
+    });
+    // yaEligio solo cuenta al abrir: elegir durante el recorrido no lo corta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, llave, settings.modo]);
   if (settings.modo === 'jovenes') return <HoyJovenes />;
   if (settings.modo === 'ninos') return <HoyNinos />;
   return (
     <>
-      <Today />
+      <Today
+        guia={guia}
+        finGuia={() => {
+          setGuia(false);
+          guiaPersonaVista();
+        }}
+      />
       {bienvenida && <Bienvenida onDone={() => setBienvenida(false)} />}
     </>
   );
 }
 
 /** Inicio para todos: seguir leyendo, el versículo del día, la semana y accesos. */
-function Today() {
+function Today({ guia, finGuia }: { guia: boolean; finGuia: () => void }) {
   const version = compilacion();
+  const [menu, setMenu] = useState<{ caja: Caja | null } | null>(null);
+  const objetivoPerfil = useObjetivo('perfil');
   const colors = useColors();
   const { usuario } = useAccount();
   const saludo = greetingName(usuario);
@@ -111,6 +133,10 @@ function Today() {
   const due = dueCards(useCards()).length;
   const orando = oracionDeHoy(useOraciones());
   const semana = semanaActiva(useSemanas().semanas);
+  // Quien predica o enseña (src/lib/tipoPersona.ts) ve arriba el mensaje que está preparando.
+  const persona = settings.persona ?? 'todo';
+  const { mensajes } = useTaller();
+  const preparando = persona === 'predicar' ? [...mensajes].filter((m) => !esTerminado(m)).sort((a, b) => b.actualizado.localeCompare(a.actualizado))[0] : undefined;
   const [books, setBooks] = useState<Book[]>([]);
   const last = useLastRead();
   const nube = useEstadoNube();
@@ -161,8 +187,10 @@ function Today() {
           .flatMap((g) => g.funciones)
           .filter((f) => !(f.soloAdultos && settings.modo === 'jovenes') && !(f.soloWeb && Platform.OS !== 'web')),
         uso,
+        undefined,
+        settings.persona,
       ),
-    [continueTo, uso, settings.modo],
+    [continueTo, uso, settings.modo, settings.persona],
   );
   // Los planes que aún no empiezan (un reto de temporada) aparecen tres semanas antes
   const soon = dateKey(new Date(Date.now() + 21 * 86_400_000));
@@ -205,6 +233,7 @@ function Today() {
               todo={() => navigate(() => router.push('/todo' as never), 'forward')}
             />
           </Appear>
+
     </>
   );
 
@@ -241,18 +270,22 @@ function Today() {
               <BellIcon color={colors.text} size={20} />
             </Pressable>
           )}
-          <Pressable
-            onPress={() => {
-              tocar('hoy', 'perfil');
-              navigate(() => router.push('/cuenta'), 'forward');
+          {/* La foto con su chevron: tu perfil y cómo usas Zarza (src/components/MenuPerfil.tsx). */}
+          <PildoraMenu
+            abierto={!!menu}
+            onPress={(caja) => {
+              tocar('hoy', 'tipo');
+              setMenu({ caja });
             }}
-            style={({ pressed }) => [styles.bell, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={nube ? `Tu perfil · ${nube}` : t('Tu perfil')}
+            viewRef={objetivoPerfil}
+            accessibilityLabel={nube ? `${t('Tu perfil y cómo usas Zarza')} · ${nube}` : t('Tu perfil y cómo usas Zarza')}
+            testID="hoy-perfil"
           >
-            {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} camino={settings.tranquila ? 0 : camino} size={38} /> : <PersonIcon color={colors.text} />}
-            <NubeEstado />
-          </Pressable>
+            <View>
+              {usuario ? <Avatar name={usuario.nombre} foto={usuario.foto} racha={settings.tranquila ? 0 : racha.actual} servicio={settings.tranquila ? 0 : servicio.total} camino={settings.tranquila ? 0 : camino} size={38} /> : <View style={styles.sinFoto}><PersonIcon color={colors.text} /></View>}
+              <NubeEstado />
+            </View>
+          </PildoraMenu>
         </View>
         <SemanaTira week={week} dias={daysThisWeek} colors={colors} />
       </Appear>
@@ -412,6 +445,47 @@ function Today() {
                   destacada={!planHoy}
                 />
               )}
+              {persona === 'predicar' && (
+                <FilaHoy
+                  key="mensaje"
+                  colors={colors}
+                  icono={<LecternIcon color={colors.text} size={22} />}
+                  kicker={preparando ? t('Tu mensaje en preparación') : t('Para tu próximo mensaje')}
+                  titulo={preparando ? tituloDe(preparando, books) : t('Prepara un mensaje')}
+                  detalle={preparando ? t(tipoInfo(preparando.tipo).nombre) : t('Desde un pasaje o un tema; la IA te ayuda con el borrador.')}
+                  onPress={() => {
+                    tocar('hoy', 'mensaje');
+                    navigate(() => router.push((preparando ? `/taller/${preparando.id}` : '/taller') as never), 'forward');
+                  }}
+                  label={preparando ? t('Sigue preparando {titulo}', { titulo: tituloDe(preparando, books) }) : t('Prepara un mensaje')}
+                  testID="hoy-mensaje"
+                />
+              )}
+              {persona === 'guiar' && (
+                <FilaHoy
+                  key="grupo"
+                  colors={colors}
+                  icono={<PeopleIcon color={colors.text} size={22} />}
+                  kicker={t('Para tu grupo')}
+                  titulo={t('Prepara el encuentro de esta semana')}
+                  detalle={t('Un reto de preguntas del pasaje, sin puntajes públicos')}
+                  onPress={() => {
+                    tocar('hoy', 'grupo');
+                    navigate(() => router.push('/reto/nuevo' as never), 'forward');
+                  }}
+                  accion={{
+                    label: t('Leer en vivo'),
+                    icono: <LiveIcon color={colors.text} size={14} />,
+                    testID: 'hoy-grupo-vivo',
+                    onPress: () => {
+                      tocar('hoy', 'grupo');
+                      navigate(() => router.push('/vivo' as never), 'forward');
+                    },
+                  }}
+                  label={t('Prepara el encuentro de esta semana para tu grupo')}
+                  testID="hoy-grupo"
+                />
+              )}
               {propositosAviso && (
                 <FilaHoy
                   key="propositos"
@@ -543,12 +617,15 @@ function Today() {
 
         <View style={ancho ? styles.derecha : styles.pila}>
           <HoyEnZarza colors={colors} columna={ancho}>
-            <MiAnoHoy key="mi-ano" />
-            {books.length > 0 && <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" />}
-            <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} />
-            {upcoming && upcomingTint && <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} />}
-            <PalabraSemana key="palabra" colors={colors} />
-            {books.length > 0 && <SermonDelDia key="sermon" books={books} colors={colors} />}
+            {/* El orden depende de cómo usa Zarza cada quien (src/lib/tipoPersona.ts). */}
+            {ordenHoy(persona, [
+              { key: 'mi-ano', el: <MiAnoHoy key="mi-ano" /> },
+              { key: 'para-ti', el: books.length > 0 ? <ParaTiHoy key="para-ti" books={books} comun={daily} colors={colors} parte="tarjeta" /> : null },
+              { key: 'comunidad', el: <ComunidadHoyCard key="comunidad" colors={colors} conCuenta={!!usuario} /> },
+              { key: 'reto', el: upcoming && upcomingTint ? <RetoTemporada key="reto" upcoming={upcoming} tint={upcomingTint} colors={colors} /> : null },
+              { key: 'palabra', el: <PalabraSemana key="palabra" colors={colors} /> },
+              { key: 'sermon', el: books.length > 0 ? <SermonDelDia key="sermon" books={books} colors={colors} /> : null },
+            ]).map((x) => x.el)}
           </HoyEnZarza>
 
           {!ancho && abajo}
@@ -589,6 +666,31 @@ function Today() {
             version: versions.find((v) => v.id === settings.version)?.abbr ?? 'RV1909',
           }}
           onClose={() => setSharing(false)}
+        />
+      )}
+      {menu && <MenuPerfil caja={menu.caja} onClose={() => setMenu(null)} />}
+      {guia && !menu && (
+        <Recorrido
+          sobretitulo={t('Nuevo en Zarza')}
+          pasos={[
+            {
+              objetivo: 'perfil',
+              titulo: t('Zarza se acomoda a ti'),
+              texto: t('Toca tu foto para elegir cómo usas Zarza: leer cada día, estudiar a fondo, predicar o guiar un grupo.'),
+            },
+            {
+              objetivo: 'pestanas',
+              titulo: t('Lo tuyo, a la mano'),
+              texto: t('Según lo que elijas cambian estas pestañas, tus accesos, lo primero de Hoy y los avisos. Nada se pierde: todo sigue en «Todo en Zarza».'),
+            },
+          ]}
+          final={t('Elegir ahora')}
+          onSaltar={finGuia}
+          onFinal={() => {
+            finGuia();
+            tocar('hoy', 'guia');
+            medirObjetivo('perfil').then((caja) => setMenu({ caja }));
+          }}
         />
       )}
     </ScrollView>
@@ -824,6 +926,7 @@ const styles = StyleSheet.create({
   retoSigno: { fontSize: 22, fontWeight: '700' },
   fuera: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sinFoto: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   bell: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   invite: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   inviteIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

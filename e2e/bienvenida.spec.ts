@@ -3,15 +3,15 @@ import { expect, test } from './support/fixtures';
 // La bienvenida de la primera vez (src/components/Bienvenida.tsx), «Todo en Zarza» (/todo) y los avisos de fallos
 // (src/lib/errores.ts → /cuidar). En las pruebas la bienvenida no sale sola: se pide con ?bienvenida=1.
 
-test('la bienvenida elige versión, meta y letra, y lleva a la meta elegida', async ({ page }) => {
+test('la bienvenida elige versión, cómo se usa Zarza y letra, y lleva a lo elegido', async ({ page }) => {
   await page.goto('/?bienvenida=1');
   await expect(page.getByText('Te damos la bienvenida a Zarza')).toBeVisible();
 
   await page.getByRole('radio', { name: /La Biblia en Español Sencillo/ }).click();
   await page.getByRole('button', { name: 'Seguir' }).click();
 
-  await expect(page.getByText('¿Qué te gustaría hacer?')).toBeVisible();
-  await page.getByRole('radio', { name: /Orar y escribir/ }).click();
+  await expect(page.getByText('¿Cómo vas a usar Zarza?')).toBeVisible();
+  await page.getByTestId('tipo-leer').click();
   await page.getByRole('button', { name: 'Seguir' }).click();
 
   await expect(page.getByText('Que se lea bien')).toBeVisible();
@@ -19,9 +19,9 @@ test('la bienvenida elige versión, meta y letra, y lleva a la meta elegida', as
   await page.getByRole('radio', { name: 'Oscuro' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
 
-  await expect(page).toHaveURL(/\/diario$/);
+  await expect(page).toHaveURL(/\/planes$/);
   const ajustes = await page.evaluate(() => JSON.parse(localStorage.getItem('ajustes') ?? '{}'));
-  expect(ajustes).toMatchObject({ version: 'bes', theme: 'oscuro', fontSize: 20 });
+  expect(ajustes).toMatchObject({ version: 'bes', theme: 'oscuro', fontSize: 20, persona: 'leer' });
 
   // Ya vista, no vuelve a salir.
   await page.goto('/?bienvenida=1');
